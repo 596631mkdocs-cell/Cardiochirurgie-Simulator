@@ -1,0 +1,446 @@
+{
+  "version": "0.2.0",
+  "language": "nl",
+  "module": "icu",
+  "layer": "L5",
+  "variability": {
+    "seed": 7710,
+    "sample": []
+  },
+  "findings_hints": {},
+  "references": [],
+  "id": "K7",
+  "title": "JET na correctie van Fallot",
+  "population_profile": {
+    "population": "zuigeling",
+    "parameter_overrides": {
+      "hemo.tau_fill": 0.08,
+      "rhythm.atrial_kick": 0.3
+    }
+  },
+  "difficulty": {
+    "level": "expert",
+    "parameters": {}
+  },
+  "levels": [
+    "aios",
+    "specialist"
+  ],
+  "learning_objectives": [
+    "Junctionele ectope tachycardie (JET) herkennen: smalle-complexentachycardie met AV-dissociatie kort na de operatie.",
+    "De uitlokkende factoren verminderen: catecholamines omlaag, koorts behandelen, sedatie en zo nodig verslapping.",
+    "Gecontroleerd koelen en amiodaron gebruiken om de frequentie te verlagen.",
+    "Atriaal pacen net boven de JET-frequentie om AV-synchronie te herstellen; weten dat cardioversie niet werkt."
+  ],
+  "patient": {
+    "label": "Virtuele patiënt K7",
+    "bed": "box 4",
+    "age_text": "7 maanden",
+    "age_years": 0.58,
+    "weight_kg": 7.5,
+    "height_cm": 67,
+    "diagnosis": "Tetralogie van Fallot",
+    "procedure": "Correctie van Fallot (VSD-patch, infundibulumresectie, transannulaire patch), dag 0",
+    "story": "Drie uur na de operatie. Beademd, gesedeerd met morfine. Adrenaline en milrinon. Temperatuur loopt op naar 37,9 °C. Epicardiale pacedraden in situ.",
+    "shift": "Avonddienst",
+    "clock_start": "18:05",
+    "baseline": {
+      "hemo.hr0": 145,
+      "hemo.map0": 60,
+      "hemo.sbp0": 82,
+      "hemo.cvp0": 10,
+      "hemo.ci0": 3.0,
+      "hemo.lap0": 8,
+      "hemo.mpap0": 18,
+      "hemo.spap0": 26,
+      "o2.hb0": 12.5
+    },
+    "initial": {
+      "infusions": {
+        "adrenaline": 0.08,
+        "milrinon": 0.5,
+        "morfine": 20
+      },
+      "ventilation": {
+        "mode": "mechanical",
+        "fio2": 0.35,
+        "peep": 6,
+        "rr": 26,
+        "vtMl": 55
+      },
+      "lactate": 1.8,
+      "sbe": -2,
+      "temperature": 37.9,
+      "drainMlH": 3,
+      "maintenanceMlH": 14,
+      "pacingWires": true,
+      "sternotomy": true
+    }
+  },
+  "monitor": {
+    "channels": [
+      "ecg",
+      "abp",
+      "cvp",
+      "pleth",
+      "co2",
+      "temp"
+    ]
+  },
+  "timeline": [
+    {
+      "id": "jet",
+      "t_s": 40,
+      "label": "Junctionele ectope tachycardie",
+      "log": "Monitoralarm: smalle-complexentachycardie rond 205/min; de arteriële curve wordt kleiner.",
+      "actions": [
+        {
+          "type": "rhythm",
+          "kind": "jet",
+          "rate": 205
+        }
+      ]
+    },
+    {
+      "id": "jet_sneller",
+      "t_s": 600,
+      "every_s": 30,
+      "until_s": 1200,
+      "once": true,
+      "label": "JET versnelt",
+      "log": "De frequentie loopt verder op.",
+      "actions": [
+        {
+          "type": "rhythm",
+          "kind": "jet",
+          "rate": 225
+        }
+      ],
+      "when": [
+        {
+          "variable": "ci",
+          "op": "<",
+          "value": 2.7
+        }
+      ]
+    },
+    {
+      "id": "jet_falen",
+      "t_s": 900,
+      "every_s": 30,
+      "until_s": 1500,
+      "once": true,
+      "label": "Laag-outputtoestand",
+      "log": "De verpleegkundige: \"Hij wordt grauw, de voetjes zijn koud en het lactaat stijgt.\"",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "contractility_mult",
+          "value": 0.5,
+          "rampS": 300
+        }
+      ],
+      "when": [
+        {
+          "variable": "ci",
+          "op": "<",
+          "value": 2.62
+        }
+      ]
+    }
+  ],
+  "available_actions": {
+    "fluids": [
+      "kristalloid",
+      "ery"
+    ],
+    "infusions": [
+      "noradrenaline",
+      "adrenaline",
+      "milrinon",
+      "dobutamine",
+      "propofol",
+      "midazolam",
+      "morfine",
+      "ino"
+    ],
+    "boluses": [
+      "fentanyl",
+      "amiodaron",
+      "rocuronium",
+      "calcium",
+      "adrenaline_bolus",
+      "bicarbonaat"
+    ],
+    "tests": [
+      "abg",
+      "vbg",
+      "co",
+      "echo",
+      "cxr",
+      "exam",
+      "coag",
+      "ecg"
+    ],
+    "ventilation": true,
+    "o2_devices": [],
+    "procedures": [
+      "pacing",
+      "cooling",
+      "ecmo"
+    ],
+    "calls": [
+      {
+        "id": "supervisor",
+        "label": "Kinderintensivist (supervisor)",
+        "delay_s": 120,
+        "response": "Dit lijkt JET. Adrenaline zo laag als kan, koelen naar 35 °C, goed sederen en eventueel verslappen. Amiodaron starten. Als de frequentie zakt: atriaal pacen erboven."
+      },
+      {
+        "id": "kindercardioloog",
+        "label": "Kindercardioloog",
+        "delay_s": 240,
+        "response": "Het atriale ECG via de pacedraden laat AV-dissociatie zien: JET. Cardioversie heeft geen zin; amiodaron en koelen, en pacen boven de JET-frequentie."
+      }
+    ],
+    "decisions": []
+  },
+  "hints": [],
+  "expected_actions": [
+    {
+      "id": "catecholamines_omlaag",
+      "label": "Adrenaline verlagen",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "adrenaline"
+          ],
+          "min_dose": 0,
+          "max_dose": 0.05
+        }
+      ],
+      "window": {
+        "start_s": 40,
+        "end_s": 360,
+        "late_end_s": 600
+      },
+      "weight": 1.5,
+      "rationale": "Catecholamines verhogen de automatie van de AV-knoop; zo laag als hemodynamisch kan."
+    },
+    {
+      "id": "koelen",
+      "label": "Gecontroleerd koelen (34–35,5 °C)",
+      "match": [
+        {
+          "type": "cooling",
+          "max_temp": 35.5,
+          "min_temp": 33.5
+        }
+      ],
+      "window": {
+        "start_s": 40,
+        "end_s": 360,
+        "late_end_s": 600
+      },
+      "weight": 2,
+      "rationale": "Koorts vermijden en mild koelen vertraagt de JET."
+    },
+    {
+      "id": "sedatie",
+      "label": "Sedatie of verslapping verdiepen",
+      "match": [
+        {
+          "type": "drug_bolus",
+          "drug": [
+            "fentanyl",
+            "rocuronium"
+          ]
+        },
+        {
+          "type": "infusion_set",
+          "drug": [
+            "morfine",
+            "midazolam"
+          ],
+          "min_dose": 0.01
+        }
+      ],
+      "window": {
+        "start_s": 40,
+        "end_s": 600,
+        "late_end_s": 900
+      },
+      "weight": 1,
+      "rationale": "Minder endogene catecholamines en minder zuurstofverbruik."
+    },
+    {
+      "id": "amiodaron",
+      "label": "Amiodaron",
+      "match": [
+        {
+          "type": "drug_bolus",
+          "drug": [
+            "amiodaron"
+          ],
+          "min_dose": 2
+        }
+      ],
+      "window": {
+        "start_s": 40,
+        "end_s": 900,
+        "late_end_s": 1200
+      },
+      "weight": 1.5,
+      "rationale": "Amiodaron verlaagt de JET-frequentie."
+    },
+    {
+      "id": "aai",
+      "label": "Atriaal pacen boven de JET-frequentie",
+      "match": [
+        {
+          "type": "pacing_set",
+          "mode": [
+            "AAI",
+            "DDD"
+          ],
+          "min_rate": 150
+        }
+      ],
+      "window": {
+        "start_s": 40,
+        "end_s": 1500,
+        "late_end_s": 1800
+      },
+      "weight": 1,
+      "levels": [
+        "specialist"
+      ],
+      "rationale": "Pacen net boven de (verlaagde) JET-frequentie herstelt AV-synchronie en daarmee het slagvolume."
+    },
+    {
+      "id": "hulp",
+      "label": "Supervisor of kindercardioloog inschakelen",
+      "match": [
+        {
+          "type": "call",
+          "who": [
+            "supervisor",
+            "kindercardioloog"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 40,
+        "end_s": 600,
+        "late_end_s": 900
+      },
+      "weight": 1,
+      "levels": [
+        "aios"
+      ],
+      "rationale": "JET is een complexe ritmestoornis; overleg vroeg."
+    }
+  ],
+  "harmful_actions": [
+    {
+      "id": "adrenaline_omhoog",
+      "label": "Adrenaline ophogen bij JET",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "adrenaline"
+          ],
+          "min_dose": 0.12
+        }
+      ],
+      "weight": 2,
+      "rationale": "Meer catecholamine versnelt de JET.",
+      "consequence": "De frequentie stijgt, de diastole wordt korter en de output daalt."
+    },
+    {
+      "id": "cardioversie_bij_jet",
+      "label": "Cardioversie bij JET",
+      "match": [
+        {
+          "type": "defibrillate"
+        }
+      ],
+      "weight": 1,
+      "rationale": "JET is een automatieritme: een schok beëindigt het niet.",
+      "consequence": "Geen effect, wel tijdverlies (en bij een niet-gesynchroniseerde schok kans op VF)."
+    },
+    {
+      "id": "opwarmen",
+      "label": "Opwarmen bij JET",
+      "match": [
+        {
+          "type": "cooling",
+          "min_temp": 37.5
+        }
+      ],
+      "weight": 1,
+      "rationale": "Een hogere temperatuur versnelt de JET.",
+      "consequence": "De frequentie stijgt."
+    }
+  ],
+  "end_conditions": {
+    "stabilized": {
+      "all": [
+        {
+          "variable": "map",
+          "op": ">=",
+          "value": 54
+        },
+        {
+          "variable": "ci",
+          "op": ">=",
+          "value": 2.7
+        }
+      ],
+      "hold_s": 180,
+      "not_before_s": 600
+    },
+    "deteriorated": {
+      "any": [],
+      "hold_s": 60
+    },
+    "time_limit_s": 2100
+  },
+  "known_limitations": [
+    "De JET-frequentie volgt in het model alleen catecholamines, temperatuur en amiodaron; magnesium en elektrolyten zijn niet gemodelleerd.",
+    "Het atriale ECG via de pacedraden is niet beschikbaar; de diagnose rust op het 12-afleidingen-ECG en de context.",
+    "Koelen werkt via een vaste helling van de temperatuur; rillen en de bijwerkingen van koelen zijn niet gemodelleerd.",
+    "Na een Fallotcorrectie is de rechter kamer vaak stijf (restrictief): in dit scenario zijn de vullingstijdconstante en het aandeel van de boezemkick daarom hoger dan standaard.",
+    "Er is geen richtlijn van een Europese vereniging voor JET; de verwachte handelingen volgen de gangbare praktijk en moeten door experts worden vastgesteld."
+  ],
+  "debrief": {
+    "summary": "Kort na een Fallotcorrectie ontstaat JET: een snelle junctionele focus met AV-dissociatie. Door de hoge frequentie en het wegvallen van de boezemkick daalt het slagvolume. Catecholamines omlaag, koorts voorkomen en koelen, sedatie en amiodaron verlagen de frequentie; atriaal pacen erboven herstelt de AV-synchronie.",
+    "learning_points": [
+      "Smalle-complexentachycardie met AV-dissociatie kort na een operatie bij een zuigeling: denk aan JET.",
+      "Niet cardioverteren: het is een automatieritme.",
+      "Elke uitlokkende factor telt: catecholamines, koorts, pijn en onrust.",
+      "Pacen boven de JET-frequentie herstelt de boezemkick zodra de frequentie gezakt is."
+    ],
+    "events": [
+      {
+        "ref": "jet",
+        "text": "Vanaf hier een snelle junctionele focus zonder boezemkick: het slagvolume daalt."
+      },
+      {
+        "ref": "jet_sneller",
+        "text": "Zonder behandeling versnelt de JET bij een dalende druk (meer endogene catecholamines)."
+      }
+    ]
+  },
+  "clinical_review": {
+    "author": "Claude (bouwer, concept)",
+    "reviewer": null,
+    "date": "2026-11-22",
+    "validation_status": "placeholder",
+    "sources": [
+      "ERC-PLS 2025"
+    ]
+  }
+}

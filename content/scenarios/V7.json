@@ -1,0 +1,482 @@
+{
+  "version": "0.2.0",
+  "language": "nl",
+  "module": "icu",
+  "layer": "L5",
+  "variability": {
+    "seed": 7733,
+    "sample": []
+  },
+  "findings_hints": {},
+  "references": [],
+  "id": "V7",
+  "title": "Nabloeding met stollingsstoornis",
+  "population_profile": {
+    "population": "volwassene",
+    "parameter_overrides": {}
+  },
+  "difficulty": {
+    "level": "gevorderd",
+    "parameters": {}
+  },
+  "levels": [
+    "aios",
+    "specialist"
+  ],
+  "learning_objectives": [
+    "Een postoperatieve bloeding met een stollingsstoornis herkennen en onderscheiden van een chirurgische bloeding.",
+    "Gericht corrigeren op basis van stollingsonderzoek: rest-heparine (protamine), fibrinogeen, trombocyten (EACTS-PBM 2024).",
+    "Restrictief maar tijdig transfunderen; verdunning met grote hoeveelheden kristalloïd vermijden.",
+    "Het moment bepalen waarop de chirurg moet re-exploreren."
+  ],
+  "patient": {
+    "label": "Virtuele patiënt V7",
+    "bed": "bed 7",
+    "age_text": "63 jaar",
+    "age_years": 63,
+    "weight_kg": 90,
+    "height_cm": 183,
+    "diagnosis": "Gedegenereerde bioprothese en aneurysma aorta ascendens",
+    "procedure": "Redo-AVR met vervanging van de aorta ascendens, dag 0 (pomptijd 240 min)",
+    "story": "Lange pomptijd. Na protamine bleef het diffuus bloeden; op de OK twee keer nagekeken. Bij aankomst op de IC 350 mL in het eerste uur, helderrood. Opwarmend vanaf 35,4 °C. Beademd, propofol, noradrenaline.",
+    "shift": "Nachtdienst",
+    "clock_start": "00:50",
+    "baseline": {
+      "hemo.hr0": 98,
+      "hemo.map0": 68,
+      "hemo.sbp0": 98,
+      "hemo.cvp0": 6,
+      "hemo.ci0": 2.4,
+      "hemo.lap0": 9,
+      "hemo.mpap0": 20,
+      "hemo.spap0": 28,
+      "o2.hb0": 8.6,
+      "o2.shunt_base": 0.12,
+      "o2.vo2_per_kg": 3.0
+    },
+    "initial": {
+      "infusions": {
+        "noradrenaline": 0.1,
+        "propofol": 2
+      },
+      "ventilation": {
+        "mode": "mechanical",
+        "fio2": 0.4,
+        "peep": 5,
+        "rr": 14,
+        "vtMl": 520
+      },
+      "lactate": 2.4,
+      "sbe": -3,
+      "temperature": 35.6,
+      "drainMlH": 0,
+      "maintenanceMlH": 60,
+      "pacingWires": true,
+      "sternotomy": true,
+      "coag": {
+        "heparin": 0.35,
+        "fib": 1.0,
+        "plt": 55,
+        "factor": 0.5
+      }
+    }
+  },
+  "monitor": {
+    "channels": [
+      "ecg",
+      "abp",
+      "cvp",
+      "pap",
+      "pleth",
+      "co2",
+      "temp"
+    ]
+  },
+  "timeline": [
+    {
+      "id": "chirurgisch",
+      "t_s": 1,
+      "label": "Bloeding uit naadlijnen en wondvlak",
+      "log": "",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "bleed_ml_h",
+          "value": 40,
+          "rampS": 0
+        }
+      ]
+    },
+    {
+      "id": "drains",
+      "t_s": 30,
+      "label": "Drains lopen hard",
+      "log": "De verpleegkundige: \"De drains lopen nog steeds flink, helderrood en zonder stolsels.\"",
+      "actions": []
+    },
+    {
+      "id": "naadlijn",
+      "t_s": 1200,
+      "every_s": 60,
+      "until_s": 2400,
+      "once": true,
+      "label": "Naadlijnbloeding bij aanhoudende stollingsstoornis",
+      "log": "De drains lopen ineens veel harder, met stolsels: de stolsels op de naadlijnen houden geen stand.",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "bleed_ml_h",
+          "value": 2200,
+          "rampS": 120
+        }
+      ],
+      "when": [
+        {
+          "variable": "fib",
+          "op": "<",
+          "value": 1.4
+        }
+      ]
+    }
+  ],
+  "available_actions": {
+    "fluids": [
+      "kristalloid",
+      "colloid",
+      "ery",
+      "ffp",
+      "plt"
+    ],
+    "infusions": [
+      "noradrenaline",
+      "adrenaline",
+      "vasopressine",
+      "dobutamine",
+      "milrinon",
+      "nitroglycerine",
+      "propofol",
+      "midazolam",
+      "morfine"
+    ],
+    "boluses": [
+      "fentanyl",
+      "protamine",
+      "tranexaminezuur",
+      "fibrinogeen",
+      "pcc",
+      "calcium",
+      "furosemide"
+    ],
+    "tests": [
+      "abg",
+      "vbg",
+      "co",
+      "echo",
+      "cxr",
+      "exam",
+      "coag",
+      "ecg"
+    ],
+    "ventilation": true,
+    "o2_devices": [],
+    "procedures": [
+      "drain_strip",
+      "reexploration",
+      "resternotomy",
+      "cooling",
+      "pacing"
+    ],
+    "calls": [
+      {
+        "id": "supervisor",
+        "label": "Intensivist (supervisor)",
+        "delay_s": 120,
+        "response": "Diffuus bloeden na een lange pomptijd: denk aan rest-heparine, laag fibrinogeen en trombocyten. Stuur op het stollingsonderzoek, geef protamine als de ACT verlengd is, en houd hem warm."
+      },
+      {
+        "id": "chirurg",
+        "label": "Cardiothoracaal chirurg",
+        "delay_s": 180,
+        "response": "Corrigeer eerst de stolling. Blijft het boven de 200 mL/u of komen er stolsels en zakt de druk: dan gaan we terug naar de OK."
+      }
+    ],
+    "decisions": []
+  },
+  "hints": [],
+  "expected_actions": [
+    {
+      "id": "stollingslab",
+      "label": "Stollingsonderzoek",
+      "match": [
+        {
+          "type": "lab_request",
+          "test": [
+            "coag"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 300,
+        "late_end_s": 600
+      },
+      "weight": 2,
+      "rationale": "Gerichte correctie vraagt stollingsonderzoek (viscoelastisch of standaard; EACTS-PBM 2024)."
+    },
+    {
+      "id": "protamine",
+      "label": "Protamine bij rest-heparine",
+      "match": [
+        {
+          "type": "drug_bolus",
+          "drug": [
+            "protamine"
+          ],
+          "min_dose": 0.2
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 1200,
+        "late_end_s": 1500
+      },
+      "weight": 1.5,
+      "rationale": "Een verlengde ACT/APTT na de bypass wijst op rest-heparine; een kleine extra dosis protamine (EACTS-PBM 2024)."
+    },
+    {
+      "id": "fibrinogeen",
+      "label": "Fibrinogeen suppleren",
+      "match": [
+        {
+          "type": "drug_bolus",
+          "drug": [
+            "fibrinogeen"
+          ],
+          "min_dose": 20
+        },
+        {
+          "type": "fluid_bolus",
+          "fluid": [
+            "ffp"
+          ],
+          "min_volume_ml_kg": 10
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 1500,
+        "late_end_s": 1800
+      },
+      "weight": 2,
+      "rationale": "Fibrinogeen onder 1,5 g/L met een microvasculaire bloeding: suppleren (EACTS-PBM 2024)."
+    },
+    {
+      "id": "trombocyten",
+      "label": "Trombocyten bij < 50 × 10⁹/L met bloeding",
+      "match": [
+        {
+          "type": "fluid_bolus",
+          "fluid": [
+            "plt"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 1500,
+        "late_end_s": 1800
+      },
+      "weight": 1.5,
+      "rationale": "Trombocytopenie met een actieve bloeding na de bypass (EACTS-PBM 2024)."
+    },
+    {
+      "id": "transfusie",
+      "label": "Erytrocyten bij bloedverlies en dalend Hb",
+      "match": [
+        {
+          "type": "fluid_bolus",
+          "fluid": [
+            "ery"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 1200,
+        "late_end_s": 1500
+      },
+      "weight": 1,
+      "rationale": "Het verlies vervangen met bloed, niet alleen met kristalloïd; transfusiedrempel individueel (EACTS-PBM 2024)."
+    },
+    {
+      "id": "chirurg",
+      "label": "De chirurg informeren",
+      "match": [
+        {
+          "type": "call",
+          "who": [
+            "chirurg"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 900,
+        "late_end_s": 1200
+      },
+      "weight": 1,
+      "rationale": "Bij aanhoudend bloedverlies beslist de chirurg over re-exploratie."
+    },
+    {
+      "id": "factoren",
+      "label": "Stollingsfactoren (PCC of plasma) bij aanhoudend bloeden",
+      "match": [
+        {
+          "type": "drug_bolus",
+          "drug": [
+            "pcc"
+          ],
+          "min_dose": 10
+        },
+        {
+          "type": "fluid_bolus",
+          "fluid": [
+            "ffp"
+          ],
+          "min_volume_ml_kg": 10
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 1500,
+        "late_end_s": 1800
+      },
+      "weight": 1,
+      "rationale": "Bij een tekort aan stollingsfactoren en een ernstige bloeding: PCC (of plasma) overwegen (EACTS-PBM 2024)."
+    },
+    {
+      "id": "warm",
+      "label": "Normothermie nastreven",
+      "match": [
+        {
+          "type": "cooling",
+          "min_temp": 36.5
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 900,
+        "late_end_s": 1200
+      },
+      "weight": 0.5,
+      "levels": [
+        "specialist"
+      ],
+      "rationale": "Hypothermie verergert de stollingsstoornis (niet apart gemodelleerd)."
+    }
+  ],
+  "harmful_actions": [
+    {
+      "id": "verdunnen",
+      "label": "Bloedverlies vervangen met veel kristalloïd",
+      "match": [
+        {
+          "type": "fluid_total",
+          "fluid": [
+            "kristalloid",
+            "colloid"
+          ],
+          "min_total_ml_kg": 25
+        }
+      ],
+      "weight": 1.5,
+      "rationale": "Grote volumes kristalloïd of colloïd verdunnen Hb en stollingsfactoren.",
+      "consequence": "Fibrinogeen, trombocyten en Hb dalen; het bloeden neemt toe."
+    },
+    {
+      "id": "vasopressor_zonder_volume",
+      "label": "Vasopressor ophogen zonder volume te vervangen",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "noradrenaline"
+          ],
+          "min_dose": 0.3,
+          "without_prior": [
+            {
+              "type": "fluid_bolus",
+              "fluid": [
+                "ery",
+                "ffp",
+                "kristalloid",
+                "colloid"
+              ]
+            }
+          ]
+        }
+      ],
+      "weight": 1,
+      "rationale": "Bij een bloeding is het volumeverlies het probleem.",
+      "consequence": "De MAP ziet er beter uit terwijl het verlies doorgaat."
+    }
+  ],
+  "end_conditions": {
+    "stabilized": {
+      "all": [
+        {
+          "variable": "map",
+          "op": ">=",
+          "value": 65
+        },
+        {
+          "variable": "drainRate",
+          "op": "<=",
+          "value": 150
+        },
+        {
+          "variable": "hb",
+          "op": ">=",
+          "value": 7.5
+        }
+      ],
+      "hold_s": 300,
+      "not_before_s": 900
+    },
+    "deteriorated": {
+      "any": [],
+      "hold_s": 60
+    },
+    "time_limit_s": 5400
+  },
+  "known_limitations": [
+    "De stolling is een index van vier grootheden (rest-heparine, fibrinogeen, trombocyten, factoren); er is geen viscoelastische curve.",
+    "Koude vermindert in het model de activiteit van de stollingsfactoren; het effect van acidose op de stolling is niet gemodelleerd.",
+    "De chirurgische bloeding is gescript; re-exploratie stopt die na een vaste tijd. Ook de naadlijnbloeding bij een niet-gecorrigeerd fibrinogeen is een gescripte gebeurtenis.",
+    "Het stollingsonderzoek duurt 10 minuten (register); hoe snel een (viscoelastische) uitslag er is, verschilt per ziekenhuis."
+  ],
+  "debrief": {
+    "summary": "Na een lange pomptijd bloedt de patiënt door een combinatie van rest-heparine, een laag fibrinogeen, trombocytopenie en verdunning van stollingsfactoren, bovenop een kleine chirurgische bloeding. Gericht corrigeren op geleide van het stollingsonderzoek en het verlies vervangen met bloedproducten stopt het grootste deel; blijft het boven de drempel, dan re-exploratie.",
+    "learning_points": [
+      "Diffuus bloeden zonder stolsels na een lange pomptijd: stollingsstoornis waarschijnlijk.",
+      "Stuur op een uitslag: protamine bij rest-heparine, fibrinogeen bij < 1,5 g/L, trombocyten bij < 50 × 10⁹/L (EACTS-PBM 2024).",
+      "Kristalloïd verdunt; vervang bloed met bloed.",
+      "Houd de patiënt warm en spreek met de chirurg een drempel af voor re-exploratie."
+    ],
+    "events": [
+      {
+        "ref": "naadlijn",
+        "text": "Zonder correctie van het fibrinogeen houden de stolsels op de naadlijnen geen stand: het verlies neemt sterk toe."
+      }
+    ]
+  },
+  "clinical_review": {
+    "author": "Claude (bouwer, concept)",
+    "reviewer": null,
+    "date": "2026-11-22",
+    "validation_status": "placeholder",
+    "sources": [
+      "EACTS-PBM 2024"
+    ]
+  }
+}

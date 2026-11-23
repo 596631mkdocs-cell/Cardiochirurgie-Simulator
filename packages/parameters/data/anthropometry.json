@@ -1,0 +1,43 @@
+{
+  "group": "anthro",
+  "title": "Antropometrie (standaardpatiënt per profiel, voor het fysiologie-lab)",
+  "row_format": ["population", "value", "range_low", "range_high"],
+  "parameters": [
+    {
+      "id": "anthro.age_default_y",
+      "description": "Standaardleeftijd van de lab-patiënt per profiel",
+      "unit": "jaar",
+      "source": "Leeftijdsgrenzen: Productspecificatie v0.3 §8.3; standaardwaarde: aanname bouwer R1a",
+      "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 0.02, 0, 0.077], ["zuigeling", 0.5, 0.083, 1], ["kind", 6, 1, 12], ["adolescent", 15, 12, 18], ["volwassene", 50, 18, 90]]
+    },
+    {
+      "id": "anthro.weight_default_kg",
+      "description": "Standaardgewicht van de lab-patiënt per profiel",
+      "unit": "kg",
+      "source": "Productspecificatie v0.3 §8.3 (bereik); adolescentbereik: aanname bouwer R1a",
+      "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 3.5, 2.5, 4], ["zuigeling", 7, 4, 10], ["kind", 20, 10, 40], ["adolescent", 55, 40, 75], ["volwassene", 75, 60, 90]]
+    },
+    {
+      "id": "anthro.height_default_cm",
+      "description": "Standaardlengte van de lab-patiënt per profiel (voor lichaamsoppervlak)",
+      "unit": "cm",
+      "source": "Aanname bouwer R1a (expert opinion nodig)",
+      "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 50, 45, 55], ["zuigeling", 67, 55, 76], ["kind", 115, 75, 155], ["adolescent", 165, 150, 185], ["volwassene", 175, 155, 195]]
+    },
+    {
+      "id": "anthro.temp0",
+      "description": "Standaard lichaamstemperatuur bij aanvang",
+      "unit": "°C",
+      "source": "Aanname bouwer R1a",
+      "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 37, 35, 38.5]]
+    }
+  ]
+}

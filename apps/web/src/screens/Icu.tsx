@@ -1,0 +1,376 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { UnitProfile } from '@dsim/parameters';
+import type { AlarmStatus } from '@dsim/physio-engine';
+import type { RunnerAction, ScenarioRunner } from '@dsim/scenario';
+import { audio } from '../audio/audio';
+import { BedsideMonitor, monitorScales } from '../icu/Monitor';
+import { DrainsPanel, LabPanel, Logbook, PatientPanel, PumpsPanel, SupportPanel, VentPanel } from '../icu/Panels';
+import { CallDialog, DecisionDialog, FluidDialog, MedDialog, Modal, PacingDialog, ProcDialog, RhythmDialog, TestDialog, VentDialog, type DialogId } from '../icu/Dialogs';
+import { fmt, gas, hms, PRIORITY_NL } from '../icu/format';
+import { MonitorRuntime, type SignalInputs } from '../monitor/signals';
+import { ParamsContext } from '../prov';
+import { navigate } from '../router';
+import { currentRunner, finalize, levelFor, referenceRun, SCENARIOS, setLast, startScenario } from '../sim/session';
+import { useApp } from '../store';
+import { AppHeader, Disclaimer, P, Panel } from '../ui';
+import { DemoBar } from '../demo/DemoBar';
+
+const POP_NL: Record<string, string> = { neonaat: 'neonaat', zuigeling: 'zuigeling', kind: 'kind', adolescent: 'adolescent', volwassene: 'volwassen' };
+
+const LEVEL_NL: Record<string, string> = { 'co-assistent': 'co-assistent', aios: 'AIOS/ANIOS', specialist: 'specialist' };
+
+export function IcuList() {
+  const { t, settings } = useApp();
+  const [all, setAll] = useState(false);
+  const openRef = (id: string) => {
+    setLast(referenceRun(id));
+    navigate('debrief');
+  };
+  const level = settings.level;
+  const shown = SCENARIOS.filter((s) => all || level === 'mdo' || (s.levels as string[]).includes(level));
+  const groups: [string, typeof shown][] = [
+    ['Volwassenen', shown.filter((s) => s.population_profile.population === 'volwassene' || s.population_profile.population === 'adolescent')],
+    ['Kinderen', shown.filter((s) => s.population_profile.population !== 'volwassene' && s.population_profile.population !== 'adolescent')],
+  ];
+  return (
+    <div className="screen">
+      <AppHeader />
+      <Disclaimer />
+      <DemoBar />
+      <main className="home">
+        <div className="list-head">
+          <p className="home-intro">
+            IC-dienst op niveau <strong>{t(`level.${level}`)}</strong>: {t(`level.${level}.body`)} Een onbehandelde patiënt verslechtert en kan overlijden.
+            De klinische inhoud is een eerste opzet (status placeholder) en wordt door experts herzien.
+          </p>
+          <label className="check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Alle scenario’s tonen</label>
+        </div>
+        {groups.map(([title, list]) => list.length > 0 && (
+          <section key={title} className="scen-group" aria-label={title}>
+            <h2 className="start-h">{title}</h2>
+            <div className="scen-grid">
+              {list.map((s) => {
+                const lv = levelFor(s, level);
+                return (
+                  <Panel key={s.id} title={`${s.id} · ${s.population_profile.population}`} className="scen-card">
+                    <h3 className="scen-title">{s.title}</h3>
+                    <p className="muted">{s.patient.age_text} · {fmt(s.patient.weight_kg)} kg · {s.patient.procedure}</p>
+                    <ul className="objectives">{s.learning_objectives.slice(0, 3).map((o) => <li key={o}>{o}</li>)}</ul>
+                    <p className="muted small">
+                      Niveaus: {s.levels.map((l) => LEVEL_NL[l]).join(', ')} · max. {fmt(s.end_conditions.time_limit_s / 60)} min · moeilijkheid {s.difficulty.level}
+                      {s.clinical_review.sources.length > 0 && <> · richtlijnbasis: {s.clinical_review.sources.join(', ')}</>} · review: {s.clinical_review.validation_status} <P />
+                    </p>
+                    <div className="scen-actions">
+                      <button className="btn primary big" onClick={() => { startScenario(s.id, lv); navigate('ic', s.id); }}>{t('icu.start')} als {LEVEL_NL[lv]}</button>
+                      <button className="btn" onClick={() => openRef(`${s.id}-goed`)}>Voorbeeldrun goed</button>
+                      <button className="btn" onClick={() => openRef(`${s.id}-schadelijk`)}>Voorbeeldrun schadelijk</button>
+                    </div>
+                  </Panel>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </main>
+    </div>
+  );
+}
+
+function inputsFrom(r: ScenarioRunner): SignalInputs {
+  const d = r.display;
+  const s = r.snap;
+  return {
+    hr: d.hr, sbp: d.sbp, dbp: d.dbp, cvp: d.cvp, spap: d.spap, dpap: d.dpap, spo2: d.spo2, perfusion: d.perfusionIndex,
+    etco2: d.etco2, rr: d.rr, mechanical: s.vent.mode === 'mechanical', ppv: d.ppv, vtMl: s.vent.mode === 'mechanical' ? s.vent.vtMl : 0,
+    peep: s.peep, ppeak: s.ppeak, pplat: s.pplat, tiFraction: r.patient.p.vent.tiFraction,
+    rhythm: d.rhythm, paced: d.paced, pacing: s.support.pacing.mode, cpr: d.cpr, map: d.map,
+    // Dissociated atrial activity: the sinus node keeps firing at about its baseline rate.
+    atrialRate: d.rhythm === 'jet' ? 0.7 * d.hr : r.patient.p.hemo.hr0 * 1.1,
+  };
+}
+
+const UNIT: Record<string, string> = { map: 'mmHg', hr: '/min', spo2: '%', cvp: 'mmHg', pap: 'mmHg', rr: '/min', temp: '°C', urine: 'mL/kg/u' };
+
+export function alarmText(a: AlarmStatus, units: UnitProfile): string {
+  if (a.value === undefined) return a.label;
+  const key = a.id.split('_')[0] as string;
+  if (key === 'etco2') {
+    const v = gas(a.value, units);
+    return `${a.label}: ${v.text} ${v.unit}${a.limit !== undefined ? ` (grens ${gas(a.limit, units).text})` : ''}`;
+  }
+  const dec = key === 'temp' || key === 'urine' ? 1 : 0;
+  return `${a.label}: ${fmt(a.value, dec)} ${UNIT[key] ?? ''}${a.limit !== undefined ? ` (grens ${fmt(a.limit, dec)})` : ''}`;
+}
+
+interface Toast {
+  id: number;
+  kind: string;
+  text: string;
+}
+
+const SPEEDS = [1, 2, 4, 8];
+
+export function IcuRun({ id }: { id: string }) {
+  const { settings, demo } = useApp();
+  const [runner, setRunner] = useState<ScenarioRunner>(() => {
+    const cur = currentRunner(id);
+    return cur && cur.status === 'running' ? cur : startScenario(id);
+  });
+  const finalized = useRef<ScenarioRunner | null>(null);
+  const runtime = useMemo(() => new MonitorRuntime(), []);
+  const [paused, setPaused] = useState(false);
+  const [speed, setSpeed] = useState(demo.active ? 4 : 1);
+  const [, setTick] = useState(0);
+  const [dialog, setDialog] = useState<DialogId | null>(null);
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const [soundOn, setSoundOn] = useState(audio.enabled);
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const [sideTab, setSideTab] = useState<'overview' | 'lab' | 'log' | 'patient'>('overview');
+  const shownHints = useRef(new Set<number>());
+  const pausedRef = useRef(paused);
+  const speedRef = useRef(speed);
+  pausedRef.current = paused;
+  speedRef.current = speed;
+  runtime.paused = paused || runner.status !== 'running';
+  const scales = useMemo(() => monitorScales(runner), [runner]);
+  const hourRef = useRef<{ idx: number; cum: number }>({ idx: -1, cum: 0 });
+
+  useEffect(() => {
+    audio.setVolume(settings.volume);
+  }, [settings.volume]);
+
+  // Monitor waveforms and pulse tone (wall clock).
+  useEffect(() => {
+    runtime.inputs = inputsFrom(runner);
+    runtime.gen.onBeat = () => {
+      if (runner.channels.includes('pleth')) audio.pulse(runner.display.spo2);
+    };
+    runtime.gen.onBreath = (b) => {
+      if (b.mechanical) audio.breath(Math.min(1.2, b.ti));
+    };
+    runtime.start();
+    return () => runtime.stop();
+  }, [runtime, runner]);
+
+  // Simulation loop: fixed 1 s steps, speed-scaled, independent of the waveform drawing.
+  useEffect(() => {
+    let debt = 0;
+    let last = performance.now();
+    let lastRender = 0;
+    let seen = runner.log.length;
+    let toastId = 0;
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      const dt = Math.min(1, (now - last) / 1000);
+      last = now;
+      let stepped = false;
+      if (!pausedRef.current && runner.status === 'running') {
+        debt += dt * speedRef.current;
+        let n = 0;
+        while (debt >= 1 && runner.status === 'running' && n < 40) {
+          runner.step();
+          debt -= 1;
+          n++;
+          stepped = true;
+        }
+      }
+      if (stepped) runtime.inputs = inputsFrom(runner);
+      if (runner.log.length > seen) {
+        const fresh = runner.log.slice(seen);
+        seen = runner.log.length;
+        const add: Toast[] = [];
+        for (const e of fresh) {
+          if (e.kind === 'uitslag') { add.push({ id: ++toastId, kind: e.kind, text: e.text }); audio.beeper(); }
+          else if (e.kind === 'oproep') { add.push({ id: ++toastId, kind: e.kind, text: e.text }); audio.phone(); }
+          else if (e.kind === 'besluit' || e.kind === 'waarschuwing' || e.kind === 'gebeurtenis') add.push({ id: ++toastId, kind: e.kind, text: e.text });
+        }
+        if (add.length) {
+          setToasts((ts) => [...ts, ...add].slice(-4));
+          for (const a of add) window.setTimeout(() => setToasts((ts) => ts.filter((x) => x.id !== a.id)), 9000);
+        }
+      }
+      // Hints for the co-assistent level (scenario content, shown once at their time).
+      if (runner.level === 'co-assistent') {
+        runner.scenario.hints.forEach((h, k) => {
+          if (runner.t >= h.t_s && !shownHints.current.has(k)) {
+            shownHints.current.add(k);
+            const id = ++toastId;
+            setToasts((ts) => [...ts, { id, kind: 'tip', text: `Tip: ${h.text}` }].slice(-4));
+            window.setTimeout(() => setToasts((ts) => ts.filter((x) => x.id !== id)), 20000);
+          }
+        });
+      }
+      const act = runner.activeAlarms();
+      audio.alarm(runner.status === 'running' ? act[0]?.priority ?? null : null, runner.muted());
+      if (stepped || now - lastRender > 500) {
+        lastRender = now;
+        setTick((x) => x + 1);
+      }
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [runner, runtime]);
+
+  const act = useCallback((a: RunnerAction) => {
+    if (a.type === 'call') audio.phone();
+    runner.act(a);
+    // Apply the queued action at once when paused, so the screen reflects it.
+    setTick((x) => x + 1);
+  }, [runner]);
+
+  const ensureFinal = () => {
+    if (finalized.current !== runner) {
+      finalized.current = runner;
+      finalize(runner);
+    }
+  };
+  const goDebrief = () => {
+    if (runner.status === 'running') runner.finish('beëindigd');
+    ensureFinal();
+    navigate('debrief');
+  };
+  const restart = () => {
+    shownHints.current = new Set();
+    const r = startScenario(id, runner.level);
+    setRunner(r);
+    setPaused(false);
+    hourRef.current = { idx: -1, cum: 0 };
+  };
+
+  useEffect(() => {
+    if (runner.status !== 'running' && finalized.current !== runner) {
+      finalized.current = runner;
+      finalize(runner);
+    }
+  });
+  const s = runner.scenario;
+  const d = runner.display;
+  const alarms = runner.activeAlarms();
+  const top = alarms[0];
+  const muted = runner.muted();
+  const muteLeft = Math.max(0, runner.alarms.mutedUntil - runner.t);
+  // Urimeter: volume collected in the current ward-clock hour.
+  const [hh, mm] = s.patient.clock_start.split(':').map(Number);
+  const clockSec = ((hh ?? 0) * 60 + (mm ?? 0)) * 60 + runner.t;
+  const hourIdx = Math.floor(clockSec / 3600);
+  if (hourRef.current.idx !== hourIdx) hourRef.current = { idx: hourIdx, cum: runner.snap.urineCum };
+  const urineThisHour = runner.snap.urineCum - hourRef.current.cum;
+  const dlgProps = { runner, onAct: act, onClose: () => setDialog(null) };
+  const ended = runner.status !== 'running';
+  const arrest = runner.snap.arrestInfo;
+
+  return (
+    <ParamsContext.Provider value={runner.params}>
+      <div className={`screen icu${settings.night ? ' night' : ''}`}>
+        <header className="icu-head">
+          <div className="pt">
+            <div className="pt-name">{s.patient.label} · {s.patient.bed}</div>
+            <div className="pt-sub">{s.patient.age_text} · {fmt(s.patient.weight_kg)} kg · {s.patient.procedure} · {POP_NL[s.population_profile.population]} profiel · niveau {LEVEL_NL[runner.level]}</div>
+          </div>
+          <div className={`alarmbar${top ? ` pr-${top.priority}` : ''}`} role="status" aria-live="polite">
+            {top ? (
+              <>
+                <span className="pr-chip">{PRIORITY_NL[top.priority]}</span>
+                <span className="alarm-main">{alarmText(top, settings.units)}</span>
+                {alarms.length > 1 && <span className="alarm-more" title={`Ook actief: ${alarms.slice(1).map((x) => x.label).join(' · ')}`}>+{alarms.length - 1}<span className="alarm-more-list"> · {alarms.slice(1, 3).map((x) => x.label).join(' · ')}</span></span>}
+                <button className="mute" onClick={() => act({ type: 'mute' })} disabled={muted || ended} aria-label={muted ? `Alarmgeluid gepauzeerd, nog ${Math.ceil(muteLeft)} seconden` : 'Alarmgeluid pauzeren'}>
+                  {muted ? `Gepauzeerd ${Math.floor(muteLeft / 60)}:${String(Math.floor(muteLeft % 60)).padStart(2, '0')}` : 'Geluid pauzeren'}
+                </button>
+              </>
+            ) : (
+              <span className="alarm-none">Geen actieve alarmen</span>
+            )}
+          </div>
+          <div className="clocks">
+            <div><div className="clk-lab">{s.patient.shift}</div><div className="clk tab">{runner.clock()}</div></div>
+            <div><div className="clk-lab">Scenario</div><div className="clk tab">{hms(runner.t)}</div></div>
+            <div className="clk-btns">
+              <button className="btn icon" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Simulatie hervatten' : 'Simulatie pauzeren'} disabled={ended}>
+                {paused ? <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg> : <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M5 3v10M11 3v10" /></svg>}
+              </button>
+              <button className="btn speed" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] as number)} aria-label={`Snelheid ${speed} keer, klik om te wijzigen`}>{speed}×</button>
+              <button className={`btn${soundOn ? '' : ' dim'}`} onClick={() => { if (soundOn) { audio.disable(); setSoundOn(false); } else setSoundOn(audio.enable()); }} aria-pressed={soundOn}>{soundOn ? 'Geluid aan' : 'Geluid uit'}</button>
+              <button className="btn" onClick={() => setConfirmEnd(true)}>Beëindigen</button>
+            </div>
+          </div>
+        </header>
+        <Disclaimer />
+        <DemoBar />
+        <main className="icu-main">
+          <BedsideMonitor runner={runner} runtime={runtime} units={settings.units} alarms={alarms} scales={scales} paused={paused} />
+          <aside className="icu-side">
+            <section className="ipanel grow" aria-label="Zijpaneel">
+              <div className="ipanel-head tabs" role="tablist">
+                {([
+                  ['overview', 'Overzicht'],
+                  ['lab', `Uitslagen${runner.labs.length ? ` (${runner.labs.length})` : ''}${runner.labsPending.length ? ` · ${runner.labsPending.length} onderweg` : ''}`],
+                  ['log', 'Logboek'],
+                  ['patient', 'Patiënt'],
+                ] as const).map(([k, l]) => (
+                  <button key={k} role="tab" aria-selected={sideTab === k} className={sideTab === k ? 'tab-btn on' : 'tab-btn'} onClick={() => setSideTab(k)}>{l}</button>
+                ))}
+              </div>
+              <div className="side-body">
+                {sideTab === 'overview' && (
+                  <>
+                    <PumpsPanel runner={runner} />
+                    <VentPanel runner={runner} runtime={runtime} />
+                    <DrainsPanel runner={runner} urineThisHour={urineThisHour} />
+                    <SupportPanel runner={runner} />
+                  </>
+                )}
+                {sideTab === 'lab' && <LabPanel runner={runner} units={settings.units} />}
+                {sideTab === 'log' && <Logbook runner={runner} />}
+                {sideTab === 'patient' && <PatientPanel runner={runner} />}
+              </div>
+            </section>
+          </aside>
+        </main>
+        {arrest.active && !ended && (
+          <div className="resus-bar" role="alert">
+            <strong>Circulatiestilstand</strong>
+            <span className="tab">{hms(runner.t - arrest.since)}</span>
+            <span>compressies {runner.snap.cpr ? 'lopen' : 'gestopt'} · {arrest.shocks} {arrest.shocks === 1 ? 'schok' : 'schokken'}</span>
+            <button className="btn" onClick={() => act({ type: 'cpr', on: !runner.snap.cpr })}>{runner.snap.cpr ? 'Compressies stoppen' : 'Compressies starten'}</button>
+            <button className="btn" onClick={() => act({ type: 'rhythm_check' })}>Ritmecontrole</button>
+            <button className="btn danger" onClick={() => setDialog('rhythm')}>Defibrillator en medicatie</button>
+          </div>
+        )}
+        <nav className="actionbar" aria-label="Acties">
+          <button className="abtn" onClick={() => setDialog('fluid')} disabled={ended}>Vocht en bloed</button>
+          <button className="abtn" onClick={() => setDialog('med')} disabled={ended}>Medicatie</button>
+          <button className="abtn" onClick={() => setDialog('vent')} disabled={ended}>{runner.snap.vent.mode === 'mechanical' ? 'Beademing' : 'Ademhaling en zuurstof'}</button>
+          <button className="abtn" onClick={() => setDialog('test')} disabled={ended}>Onderzoek</button>
+          <button className={`abtn${arrest.active ? ' urgent' : ''}`} onClick={() => setDialog('rhythm')} disabled={ended}>Ritme en reanimatie</button>
+          {runner.snap.support.wires && <button className="abtn" onClick={() => setDialog('pacing')} disabled={ended}>Pacing</button>}
+          {s.available_actions.procedures.some((x) => x !== 'suction' && x !== 'physio' && x !== 'intubate' && x !== 'pacing') && <button className="abtn" onClick={() => setDialog('proc')} disabled={ended}>Procedures</button>}
+          <button className="abtn" onClick={() => setDialog('call')} disabled={ended}>Team bellen</button>
+          {s.available_actions.decisions.length > 0 && <button className="abtn primary" onClick={() => setDialog('decision')} disabled={ended}>{s.available_actions.decisions.some((x) => x.id === 'ecmo') ? 'Ondersteuning overwegen' : s.available_actions.decisions.some((x) => x.id === 'reintubatie') ? 'Reïntubatie overwegen' : 'Heroperatie overwegen'}</button>}
+        </nav>
+        <div className="toasts" aria-live="polite">
+          {toasts.map((x) => <div key={x.id} className={`toast t-${x.kind}`}>{x.text}</div>)}
+        </div>
+        {dialog === 'fluid' && <FluidDialog {...dlgProps} />}
+        {dialog === 'med' && <MedDialog {...dlgProps} />}
+        {dialog === 'vent' && <VentDialog {...dlgProps} />}
+        {dialog === 'test' && <TestDialog {...dlgProps} />}
+        {dialog === 'call' && <CallDialog {...dlgProps} />}
+        {dialog === 'decision' && <DecisionDialog {...dlgProps} />}
+        {dialog === 'rhythm' && <RhythmDialog {...dlgProps} />}
+        {dialog === 'pacing' && <PacingDialog {...dlgProps} />}
+        {dialog === 'proc' && <ProcDialog {...dlgProps} />}
+        {confirmEnd && !ended && (
+          <Modal title="Scenario beëindigen?" onClose={() => setConfirmEnd(false)} footer={<><button className="btn big" onClick={() => setConfirmEnd(false)}>Doorgaan met spelen</button><button className="btn primary big" onClick={goDebrief}>Beëindigen en naar debrief</button></>}>
+            <p>Het scenario stopt nu en je gaat naar de debrief. De run wordt lokaal bewaard en kan exact worden herhaald (replay).</p>
+          </Modal>
+        )}
+        {ended && (
+          <Modal title={runner.status === 'overleden' ? 'De patiënt is overleden' : `Scenario afgelopen: ${runner.status}`} onClose={goDebrief} footer={<><button className="btn big" onClick={restart}>Opnieuw spelen</button><button className="btn primary big" onClick={goDebrief}>Naar debrief</button></>}>
+            <p>{runner.status === 'gestabiliseerd' ? 'De doelwaarden zijn gedurende de ingestelde tijd gehaald.' : runner.status === 'overleden' ? `De patiënt is overleden om ${runner.clock()}${arrest.deathReason ? ` (${arrest.deathReason})` : ''}. In de debrief zie je wat er gebeurde en wat het beloop had kunnen veranderen.` : runner.status === 'verslechterd' ? 'De patiënt verslechterde tot voorbij de drempels.' : runner.status === 'tijd verstreken' ? 'De tijd is verstreken zonder dat de doelwaarden stabiel werden gehaald.' : 'Het scenario is beëindigd.'}</p>
+            <p className="muted">Simulatietijd {hms(runner.t)} · {runner.runlog.actions.length} acties vastgelegd.</p>
+          </Modal>
+        )}
+        <span className="sr-only" aria-live="polite">{d.spo2 === null ? 'SpO2-signaal onbetrouwbaar' : ''}</span>
+      </div>
+    </ParamsContext.Provider>
+  );
+}

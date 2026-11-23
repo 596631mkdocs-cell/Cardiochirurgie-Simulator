@@ -1,0 +1,61 @@
+{
+  "group": "baro",
+  "title": "Baroreflex (L1) en algemene dynamiek",
+  "row_format": ["population", "value", "range_low", "range_high"],
+  "parameters": [
+    {
+      "id": "baro.gain", "description": "Versterking g in σ = tanh(g·e), e = (MAPset − MAP)/MAPset", "unit": "–",
+      "source": "Productspecificatie v0.3 §8.4 (vorm); waarde: aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 4, 1, 6]]
+    },
+    {
+      "id": "baro.a_hr", "description": "Maximale relatieve verandering van de hartfrequentie door de reflex", "unit": "–",
+      "source": "Productspecificatie v0.3 §8.4 (vorm); waarde: aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 0.35, 0.2, 0.5], ["zuigeling", 0.4, 0.2, 0.6], ["kind", 0.5, 0.3, 0.7], ["volwassene", 0.5, 0.3, 0.8]]
+    },
+    {
+      "id": "baro.a_svr", "description": "Maximale relatieve verandering van de SVR door de reflex", "unit": "–",
+      "source": "Productspecificatie v0.3 §8.4 (vorm); waarde: aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.4, 0.2, 0.6]]
+    },
+    {
+      "id": "baro.a_v", "description": "Maximale relatieve daling van het unstressed volume door veneuze tonus (mobilisatie van volume)", "unit": "–",
+      "source": "Productspecificatie v0.3 §8.4 (vorm); waarde: aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.18, 0.05, 0.25]]
+    },
+    {
+      "id": "baro.tau_hr", "description": "Tijdconstante van de reflexrespons op de hartfrequentie", "unit": "s",
+      "source": "Productspecificatie v0.3 §8.4 (placeholder 5–10 s)", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 7, 5, 10]]
+    },
+    {
+      "id": "baro.tau_svr", "description": "Tijdconstante van de reflexrespons op de SVR", "unit": "s",
+      "source": "Productspecificatie v0.3 §8.4 (placeholder 10–30 s)", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 20, 10, 30]]
+    },
+    {
+      "id": "baro.tau_v", "description": "Tijdconstante van de reflexrespons op de veneuze tonus", "unit": "s",
+      "source": "Productspecificatie v0.3 §8.4 (placeholder 10–30 s)", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 25, 10, 30]]
+    },
+    {
+      "id": "baro.sed_damping", "description": "Relatieve afname van de reflexversterking bij maximale sedatie", "unit": "–",
+      "source": "Productspecificatie v0.3 §8.4 (concept); waarde: aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.5, 0.2, 0.8]]
+    },
+    {
+      "id": "dyn.perturbation_ramp_s", "description": "Standaardduur waarover een parameterwijziging uit het lab of een scenario wordt doorgevoerd", "unit": "s",
+      "source": "Modelparameter, aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 10, 2, 30]]
+    }
+  ]
+}

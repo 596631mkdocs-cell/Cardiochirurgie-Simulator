@@ -1,0 +1,264 @@
+{
+ "group": "or",
+ "title": "OK-simulator: naald, weefsel en metrics (eerste versie)",
+ "row_format": [
+  "population",
+  "value",
+  "range_low",
+  "range_high"
+ ],
+ "parameters": [
+  {
+   "id": "or.needle_radius_mm",
+   "description": "Straal van de gebogen naald (3/8 cirkel) in het oefenmodel",
+   "unit": "mm",
+   "source": "Aanname bouwer run 2 (OK-simulator, eerste versie)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     4,
+     3,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "or.needle_arc_deg",
+   "description": "Booglengte van de naald (3/8 cirkel = 135°)",
+   "unit": "°",
+   "source": "Aanname bouwer run 2 (OK-simulator, eerste versie)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     135,
+     90,
+     180
+    ]
+   ]
+  },
+  {
+   "id": "or.tissue_thickness_mm",
+   "description": "Dikte van het weefselkussen",
+   "unit": "mm",
+   "source": "Aanname bouwer run 2 (OK-simulator, eerste versie)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     4,
+     2,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "or.bite_target_mm",
+   "description": "Gewenste afstand van in- en uitsteek tot de wondrand",
+   "unit": "mm",
+   "source": "Aanname bouwer run 2 (OK-simulator, eerste versie)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     3.5,
+     2,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "or.spacing_target_mm",
+   "description": "Gewenste afstand tussen twee steken",
+   "unit": "mm",
+   "source": "Aanname bouwer run 2 (OK-simulator, eerste versie)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     4,
+     3,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "or.target_tolerance_mm",
+   "description": "Straal waarbinnen een doelpunt als geraakt telt (T0) of een in- of uitsteek als op de markering (T1)",
+   "unit": "mm",
+   "source": "Aanname bouwer run 2 (OK-simulator, eerste versie)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.5,
+     0.5,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "or.entry_angle_ideal_deg",
+   "description": "Gewenste insteekhoek tussen de naaldpunt en het weefseloppervlak (90° = loodrecht)",
+   "unit": "°",
+   "source": "Aanname bouwer run 2 (OK-simulator, eerste versie)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     80,
+     70,
+     90
+    ]
+   ]
+  },
+  {
+   "id": "or.strain_per_mm",
+   "description": "Rek van het weefsel per millimeter dwarsverplaatsing van de naald in het weefsel (los van de boog)",
+   "unit": "/mm",
+   "source": "Aanname bouwer run 2 (OK-simulator, eerste versie)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.08,
+     0.03,
+     0.15
+    ]
+   ]
+  },
+  {
+   "id": "or.tear_strain",
+   "description": "Rek waarboven het weefsel scheurt (scheurdrempel)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2 (OK-simulator, eerste versie)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.35,
+     0.2,
+     0.6
+    ]
+   ]
+  },
+  {
+   "id": "or.blanch_strain",
+   "description": "Rek waarboven het weefsel zichtbaar verbleekt (visuele krachtfeedback)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2 (OK-simulator, eerste versie)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.15,
+     0.08,
+     0.3
+    ]
+   ]
+  },
+  {
+   "id": "or.noise_floor_s",
+   "description": "Duur van de ruisvloermeting met stilliggende instrumenten",
+   "unit": "s",
+   "source": "Productspecificatie v0.3 §10.4 (tien seconden)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     10,
+     5,
+     15
+    ]
+   ]
+  },
+  {
+   "id": "or.submove_speed_mm_s",
+   "description": "Snelheidsdrempel voor het tellen van deelbewegingen (piek boven deze waarde)",
+   "unit": "mm/s",
+   "source": "Aanname bouwer run 2 (OK-simulator, eerste versie)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     8,
+     3,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "or.t0_targets",
+   "description": "Aantal doelpunten in taak T0",
+   "unit": "n",
+   "source": "Aanname bouwer run 2 (OK-simulator, eerste versie)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     8,
+     4,
+     12
+    ]
+   ]
+  },
+  {
+   "id": "or.t1_stitches",
+   "description": "Aantal steken in taak T1 (losse hechtingen)",
+   "unit": "n",
+   "source": "Aanname bouwer run 2 (OK-simulator, eerste versie)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     3,
+     1,
+     6
+    ]
+   ]
+  }
+ ]
+}

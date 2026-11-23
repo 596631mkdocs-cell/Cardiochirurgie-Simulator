@@ -1,0 +1,73 @@
+# Open vragen voor klinische experts
+
+Bij deze vragen kan de bouwer niet verder zonder klinisch oordeel. Antwoorden kunnen in de reviewmodus (scorekaart,
+markeringen, parameterfeedback) of in het parameterregister worden gegeven en in een volgende run worden verwerkt
+(vervolgprompt §19). Nummering is vast.
+
+## Modelstructuur en waarden
+
+- **V1** Kloppen de startwaarden per profiel in het register (§8.3) en de afgeleide interne grootheden? De
+  gevoeligheidsanalyse (`docs/sensitivity.md`) laat zien welke het zwaarst wegen: uitgangs-CI en -MAP, bloedvolume per
+  kg, het stressed deel van het bloedvolume, de CVD in rust en de veneuze tak van de baroreflex.
+- **V2** Met de huidige placeholders komt de SvO2 bij zuigelingen en neonaten op ca. 80–87 % uit, boven het
+  registerbereik van 65–75 %. Ligt het aan VO2 per kg, Hb, CI of het bereik zelf?
+- **V3** Is de sterkte van de baroreflex (versterking, maximale toename van HR en SVR, veneuze tonus) per leeftijd
+  realistisch? Hoe sterk moet sedatie de reflex dempen?
+- **V4** Moet noradrenaline in dit model ook venoconstrictie geven (onbelast volume omlaag), en hoeveel?
+- **V5** Zijn de Emax-, EC50- en tijdconstanten van de vasoactiva, sedativa en iNO plausibel? Welke middelen en
+  doseringsbereiken horen in R1, en wat zijn de waarschuwingsgrenzen voor een te hoge dosis?
+- **V6** Is de verdeling van een vochtbolus (deel dat naar het interstitium gaat en de tijdconstante) per producttype
+  acceptabel?
+- **V7** Dode ruimte en CO2: de alveolaire dode ruimte stijgt in het model bij een lage output. Klopt de grootte?
+- **V8** Spontane ademhaling: is de ademprikkel op CO2 en hypoxie en de ademdepressie door opioïden plausibel? In V6
+  ziet een opioïd er vooral uit als hypercapnie zonder duidelijke desaturatie (sedatie verlaagt ook de VO2). Klopt dat
+  beeld, of moet de desaturatie sterker zijn?
+- **V9** Pulmonale hypertensieve crisis (K1): is een PVR ×3 met extra V/Q-mismatch een bruikbare benadering tot L5?
+  Hoe groot moet de pulmonale polsdruk bij een crisis zijn (in het model wordt die klein bij een lage output)?
+- **V10** Urine tot L4: is een MAP-afhankelijke urineproductie met vertraging acceptabel voor de basisscenario's?
+
+## Monitor, alarmen en lab
+
+- **V11** Welke alarmgrenzen per leeftijdsgroep zijn leidend (lokaal protocol of richtlijn), en welke vertraging
+  voordat een alarm afgaat? Welke alarmen horen bij welke prioriteit?
+- **V12** Welke monitor- en beademingsconventies zijn de clinici gewend (kleuren, volgorde van de rijen,
+  veegsnelheid, druk- of volumegestuurde beademing), zodat het scherm herkenbaar is zonder een merk te kopiëren?
+- **V13** Kloppen de labvertragingen (bloedgas, veneus bloedgas, CO-meting, echo, thoraxfoto) en de meetruis?
+- **V14** Kloppen de referentiewaarden in de labtabel (pH, pCO2, pO2, bicarbonaat, base excess, lactaat, Hb, SaO2,
+  ScvO2, CI) en de drempels waarmee echo-, thorax- en onderzoeksbevindingen uit de modeltoestand worden afgeleid?
+- **V15** De effectieve FiO2 per zuurstofsysteem (neusbril per L/min, masker, high-flow, CPAP) is een vaste schatting.
+  Welke waarden willen jullie?
+
+## Scenario's en scoring
+
+- **V16** Zijn per scenario de verwachte en schadelijke handelingen, hun tijdvensters en gewichten juist? Zijn er
+  meerdere acceptabele aanpakken die nu niet herkend worden?
+- **V17** Zijn de eindcondities (doelwaarden, duur, drempels voor "verslechterd") per scenario redelijk?
+- **V18** Welke weging van handelingen, veiligheid en beloop is verdedigbaar zolang er geen expertbenchmark is?
+- **V19** Welke patiëntgroep en ingreep zijn de beste eerste keuze voor de kinderlijn (§15)?
+- **V20** Welk achtergrondmateriaal (titel, auteurs, link) mag per scenario in het paneel "Achtergrond" (§18)? De
+  bouwer heeft daar bewust niets ingevuld.
+
+## Organisatie
+
+- **V21** Mag scoring van artsen in opleiding later centraal worden opgeslagen, en zo ja onder welke voorwaarden
+  (privacyfunctionaris, WMO-toets, §11)?
+- **V22** Wie bezit welke IP en wat is de rol van het technology transfer office (§15)?
+
+## Run 2: vragen aan de experts
+
+- **V23** Klopt het beloop zonder behandeling per scenario (tijd tot stilstand en overlijden)? Met name: is een
+  tamponade die na ongeveer 25 minuten tot een stilstand leidt realistisch, en hoe snel moet een onbehandelde
+  postoperatieve AF met een frequentie rond 175/min verslechteren (V5 overlijdt nu niet binnen 45 minuten)?
+- **V24** Zijn de drempels voor ischemie (coronaire perfusiedruk onder 60 % van de uitgangswaarde) en de kansen op
+  een plotse stilstand en op VT naar VF verdedigbaar, of moeten ze per leeftijd verschillen?
+- **V25** Welke verwachte handelingen horen bij welk niveau? De huidige indeling (co-assistent: herkennen, SBAR,
+  eerste maatregelen; specialist: heroperatie en mechanische ondersteuning) is een voorstel.
+- **V26** JET (K7): welke behandelvolgorde en welke streeftemperatuur hanteert het eigen centrum? Er is geen Europese
+  richtlijn gebruikt.
+- **V27** Drains strippen staat als verwachte handeling bij V2 voor co-assistenten en AIOS. Is dat lokaal beleid, of
+  moet het eruit?
+- **V28** MDO-casussen: kloppen de paneloverwegingen en de neiging van het panel? Welke casussen uit de eigen praktijk
+  (geanonimiseerd en fictief gemaakt) zouden beter passen?
+- **V29** OK-simulator: welke naaldmaten, weefseldikte en scheurdrempel passen bij de eerste oefentaak? Wie kan de
+  headsettest (WebXR via HTTPS op een Meta Quest) uitvoeren?

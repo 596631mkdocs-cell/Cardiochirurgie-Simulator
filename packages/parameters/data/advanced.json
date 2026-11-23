@@ -1,0 +1,2340 @@
+{
+ "group": "adv",
+ "title": "Run 2: bloeding, stolling, tamponade, ritme, ischemie, reanimatie en ondersteuning (L4/L5)",
+ "row_format": [
+  "population",
+  "value",
+  "range_low",
+  "range_high"
+ ],
+ "parameters": [
+  {
+   "id": "bleed.med_max_ml_kg_h",
+   "description": "Maximale bloeding door een stollingsstoornis (bij volledige stollingsindex)",
+   "unit": "mL/kg/u",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     4,
+     1,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "coag.fib_adequate",
+   "description": "Fibrinogeenconcentratie waarboven fibrinogeen niet meer bijdraagt aan een bloeding",
+   "unit": "g/L",
+   "source": "Aanname bouwer run 2, afgeleid van de drempel in de 2024 EACTS/EACTAIC PBM-richtlijn (fibrinogeen < 1,5 g/L met bloeding suppleren)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     1.5,
+     1.0,
+     2.0
+    ],
+    [
+     "zuigeling",
+     1.5,
+     1.0,
+     2.0
+    ],
+    [
+     "kind",
+     1.8,
+     1.5,
+     2.0
+    ],
+    [
+     "volwassene",
+     2.0,
+     1.5,
+     2.5
+    ]
+   ]
+  },
+  {
+   "id": "coag.fib_crit",
+   "description": "Fibrinogeen waaronder bij microvasculaire bloeding suppletie wordt overwogen",
+   "unit": "g/L",
+   "source": "2024 EACTS/EACTAIC PBM-richtlijn (Casselman et al., Eur J Cardiothorac Surg 2025;67:ezae352)",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.5,
+     1.0,
+     2.0
+    ]
+   ]
+  },
+  {
+   "id": "coag.plt_adequate",
+   "description": "Trombocytenaantal waarboven trombocyten niet meer bijdragen aan een bloeding",
+   "unit": "×10⁹/L",
+   "source": "Aanname bouwer run 2, afgeleid van de drempel in de 2024 EACTS/EACTAIC PBM-richtlijn (< 50 × 10⁹/L met bloeding transfunderen)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     100,
+     80,
+     150
+    ]
+   ]
+  },
+  {
+   "id": "coag.plt_crit",
+   "description": "Trombocytengetal waaronder bij bloeding transfusie wordt geadviseerd",
+   "unit": "×10⁹/L",
+   "source": "2024 EACTS/EACTAIC PBM-richtlijn (Casselman et al., Eur J Cardiothorac Surg 2025;67:ezae352)",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     50,
+     30,
+     100
+    ]
+   ]
+  },
+  {
+   "id": "coag.factor_crit",
+   "description": "Relatieve stollingsfactoractiviteit waarbij de PT duidelijk verlengd is",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.4,
+     0.3,
+     0.6
+    ]
+   ]
+  },
+  {
+   "id": "coag.w_heparin",
+   "description": "Gewicht van restheparine in de stollingsindex",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.35,
+     0.1,
+     0.6
+    ]
+   ]
+  },
+  {
+   "id": "coag.w_fib",
+   "description": "Gewicht van fibrinogeentekort in de stollingsindex",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.1,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "coag.w_plt",
+   "description": "Gewicht van trombocytentekort in de stollingsindex",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.2,
+     0.1,
+     0.4
+    ]
+   ]
+  },
+  {
+   "id": "coag.w_factor",
+   "description": "Gewicht van factortekort in de stollingsindex",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.15,
+     0.05,
+     0.3
+    ]
+   ]
+  },
+  {
+   "id": "coag.protamine_full_mg_kg",
+   "description": "Protaminedosis die de restheparine volledig neutraliseert",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2; PBM 2024: protamine:heparine-verhouding < 1,0",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.25,
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "coag.fib_rise_per_mg_kg",
+   "description": "Stijging fibrinogeen per mg/kg concentraat",
+   "unit": "g/L per mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.017,
+     0.01,
+     0.025
+    ]
+   ]
+  },
+  {
+   "id": "coag.pcc_factor_per_u_kg",
+   "description": "Stijging relatieve factoractiviteit per E/kg PCC",
+   "unit": "per E/kg",
+   "source": "Aanname bouwer run 2; PBM 2024: PCC 25 E/kg overwegen bij ernstige bloeding",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.012,
+     0.008,
+     0.02
+    ]
+   ]
+  },
+  {
+   "id": "coag.txa_emax",
+   "description": "Maximale relatieve vermindering van stollingsbloeding door tranexaminezuur",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.1,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "coag.txa_full_mg_kg",
+   "description": "Tranexaminezuurdosis voor het volledige effect",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2; PBM 2024 bespreekt 50 en 100 mg/kg (ATACAS)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     50,
+     20,
+     100
+    ]
+   ]
+  },
+  {
+   "id": "coag.txa_tau_s",
+   "description": "Tijdconstante afname effect tranexaminezuur",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     21600,
+     10800,
+     43200
+    ]
+   ]
+  },
+  {
+   "id": "blood.rbc_hb",
+   "description": "Hb in een erytrocytenconcentraat",
+   "unit": "g/dL",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     19,
+     17,
+     21
+    ]
+   ]
+  },
+  {
+   "id": "blood.ffp_fib",
+   "description": "Fibrinogeen in plasma (FFP)",
+   "unit": "g/L",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2.0,
+     1.5,
+     3.0
+    ]
+   ]
+  },
+  {
+   "id": "blood.ffp_factor",
+   "description": "Relatieve factoractiviteit in plasma (FFP)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.9,
+     0.7,
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "blood.plt_conc",
+   "description": "Trombocyten in een trombocytenconcentraat",
+   "unit": "×10⁹/L",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1000,
+     700,
+     1500
+    ]
+   ]
+  },
+  {
+   "id": "peri.p0",
+   "description": "Schaal pericarddruk (P = p0·(e^(V/Vref) − 1))",
+   "unit": "mmHg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.0,
+     0.5,
+     2.0
+    ]
+   ]
+  },
+  {
+   "id": "peri.vref_ml_kg",
+   "description": "Referentievolume pericard (steilheid van de druk-volumecurve)",
+   "unit": "mL/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.8,
+     1.2,
+     2.5
+    ]
+   ]
+  },
+  {
+   "id": "peri.drain_strip_gain",
+   "description": "Herstel van de doorgankelijkheid van drains door strippen/melken",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.2,
+     0.8
+    ]
+   ]
+  },
+  {
+   "id": "peri.drain_strip_tau_s",
+   "description": "Tijdconstante waarmee gestripte drains weer verstoppen",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     900,
+     300,
+     1800
+    ]
+   ]
+  },
+  {
+   "id": "peri.evac_tau_s",
+   "description": "Tijdconstante waarmee pericardbloed via open drains afloopt",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     240,
+     60,
+     600
+    ]
+   ]
+  },
+  {
+   "id": "reexpl.duration_s",
+   "description": "Tijd van besluit tot afgeronde re-exploratie (bloeding gestopt, pericard leeg)",
+   "unit": "s",
+   "source": "Aanname bouwer run 2; PBM 2024: vroege re-exploratie",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1500,
+     900,
+     3600
+    ]
+   ]
+  },
+  {
+   "id": "resternotomy.duration_s",
+   "description": "Tijd tot de borstkas bij een spoedresternotomie open is",
+   "unit": "s",
+   "source": "ERC Guidelines 2025 Special Circumstances (Resuscitation 2025;215 Suppl 1:110753) (resternotomie binnen 5 min)",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     150,
+     60,
+     300
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.atrial_kick",
+   "description": "Aandeel van het slagvolume dat wegvalt zonder atriale bijdrage (AF, JET, AV-dissociatie)",
+   "unit": "–",
+   "source": "Productspecificatie v0.3 §8.4 (L5) (15–25 %)",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.2,
+     0.15,
+     0.25
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.avb_escape_rate",
+   "description": "Ventriculair escaperitme bij compleet AV-blok",
+   "unit": "/min",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     70,
+     50,
+     90
+    ],
+    [
+     "zuigeling",
+     65,
+     50,
+     85
+    ],
+    [
+     "kind",
+     50,
+     35,
+     70
+    ],
+    [
+     "volwassene",
+     40,
+     30,
+     50
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.vt_sv_factor",
+   "description": "Slagvolume bij VT met output, relatief",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.3,
+     0.7
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.af_cv_success",
+   "description": "Kans dat gesynchroniseerde cardioversie boezemfibrilleren beëindigt",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.85,
+     0.6,
+     0.95
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.vt_cv_success",
+   "description": "Kans dat gesynchroniseerde cardioversie VT met output beëindigt",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.9,
+     0.7,
+     0.98
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.vf_shock_p0",
+   "description": "Kans dat een vroege schok VF beëindigt",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.75,
+     0.5,
+     0.9
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.vf_shock_decay_min",
+   "description": "Relatieve afname van die kans per minuut circulatiestilstand",
+   "unit": "/min",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.12,
+     0.05,
+     0.25
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.amio_shock_bonus",
+   "description": "Extra kans op succesvolle defibrillatie bij volledig amiodaroneffect",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.15,
+     0,
+     0.3
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.unsync_vf_risk",
+   "description": "Kans op VF door een niet-gesynchroniseerde schok bij een georganiseerd ritme",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.15,
+     0.05,
+     0.3
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.amio_rate_reduction",
+   "description": "Maximale verlaging van de AF- of JET-frequentie door amiodaron",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.1,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.amio_conversion_per_min",
+   "description": "Kans per minuut op omslag naar sinusritme bij volledig amiodaroneffect",
+   "unit": "/min",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.03,
+     0.01,
+     0.08
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.jet_cooling_per_c",
+   "description": "Relatieve daling van de JET-frequentie per °C onder 37 °C",
+   "unit": "/°C",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.06,
+     0.03,
+     0.1
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.shock_j_per_kg",
+   "description": "Schokenergie per kg die als adequaat geldt",
+   "unit": "J/kg",
+   "source": "ERC Guidelines 2025 Paediatric Life Support (Resuscitation 2025;215 Suppl 1:110767) (4 J/kg); volwassene: ERC Guidelines 2025 Adult ALS (Resuscitation 2025;215 Suppl 1:110769) (≥ 150 J bifasisch)",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     4,
+     2,
+     8
+    ],
+    [
+     "zuigeling",
+     4,
+     2,
+     8
+    ],
+    [
+     "kind",
+     4,
+     2,
+     8
+    ],
+    [
+     "volwassene",
+     2,
+     1.5,
+     4.8
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.pea_rate",
+   "description": "Elektrische frequentie bij PEA",
+   "unit": "/min",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     40,
+     20,
+     60
+    ]
+   ]
+  },
+  {
+   "id": "isch.cpp_rel_crit",
+   "description": "Coronaire perfusiedruk (diastolisch − CVD) relatief t.o.v. uitgang waaronder ischemie ontstaat",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.6,
+     0.45,
+     0.75
+    ]
+   ]
+  },
+  {
+   "id": "isch.sao2_crit",
+   "description": "Arteriële saturatie waaronder myocardhypoxie ontstaat",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.7,
+     0.6,
+     0.8
+    ]
+   ]
+  },
+  {
+   "id": "isch.tau_on",
+   "description": "Tijdconstante opbouw ischemie",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     90,
+     45,
+     240
+    ]
+   ]
+  },
+  {
+   "id": "isch.tau_off",
+   "description": "Tijdconstante herstel ischemie",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     900,
+     300,
+     1800
+    ]
+   ]
+  },
+  {
+   "id": "isch.contractility_loss",
+   "description": "Verlies van contractiliteit bij volledige ischemie",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.7,
+     0.4,
+     0.9
+    ]
+   ]
+  },
+  {
+   "id": "isch.hr_loss",
+   "description": "Daling hartfrequentie bij ernstige ischemie/hypoxie (bradycardie vóór het arrest)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2; ERC PLS 2025: bradycardie < 60/min met slechte perfusie behandelen als arrest",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     0.7,
+     0.4,
+     0.9
+    ],
+    [
+     "zuigeling",
+     0.7,
+     0.4,
+     0.9
+    ],
+    [
+     "kind",
+     0.6,
+     0.3,
+     0.8
+    ],
+    [
+     "volwassene",
+     0.2,
+     0,
+     0.4
+    ]
+   ]
+  },
+  {
+   "id": "isch.arrest_threshold",
+   "description": "Ischemie-index waarboven het hart stilvalt",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.85,
+     0.7,
+     0.95
+    ]
+   ]
+  },
+  {
+   "id": "isch.arrest_hold_s",
+   "description": "Duur boven die drempel tot het arrest",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     20,
+     10,
+     60
+    ]
+   ]
+  },
+  {
+   "id": "arrest.cpr_co_rel",
+   "description": "Output tijdens borstcompressies, relatief t.o.v. normaal",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.25,
+     0.15,
+     0.35
+    ]
+   ]
+  },
+  {
+   "id": "arrest.internal_co_rel",
+   "description": "Output bij interne hartmassage (open borstkas), relatief",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.3,
+     0.6
+    ]
+   ]
+  },
+  {
+   "id": "arrest.check_interval_s",
+   "description": "Duur van een reanimatiecyclus tot de ritmecontrole",
+   "unit": "s",
+   "source": "ERC Guidelines 2025 Adult ALS (Resuscitation 2025;215 Suppl 1:110769)",
+   "confidence": "high",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     120,
+     120,
+     120
+    ]
+   ]
+  },
+  {
+   "id": "arrest.rosc_isch_max",
+   "description": "Maximale ischemie-index waarbij terugkeer van circulatie mogelijk is",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.8,
+     0.6,
+     0.9
+    ]
+   ]
+  },
+  {
+   "id": "arrest.rosc_map_rel",
+   "description": "Benodigde potentiële MAP (relatief) voor terugkeer van circulatie",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.55,
+     0.4,
+     0.7
+    ]
+   ]
+  },
+  {
+   "id": "arrest.noflow_death_s",
+   "description": "Cumulatieve tijd zonder circulatie waarna de patiënt overlijdt",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     600,
+     300,
+     900
+    ]
+   ]
+  },
+  {
+   "id": "arrest.max_duration_s",
+   "description": "Duur van de reanimatie waarna het team stopt zonder ROSC",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1800,
+     1200,
+     2700
+    ]
+   ]
+  },
+  {
+   "id": "arrest.stunning",
+   "description": "Verlies van contractiliteit direct na ROSC",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.1,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "arrest.stunning_tau_s",
+   "description": "Tijdconstante herstel na ROSC",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1800,
+     600,
+     3600
+    ]
+   ]
+  },
+  {
+   "id": "arrest.adrenaline_bolus_equiv",
+   "description": "Infuusequivalent van een adrenalinebolus (µg/kg/min per µg/kg)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.1,
+     0.05,
+     0.2
+    ]
+   ]
+  },
+  {
+   "id": "ecmo.setup_s",
+   "description": "Tijd tot VA-ECMO loopt (gepland)",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2400,
+     1200,
+     3600
+    ]
+   ]
+  },
+  {
+   "id": "ecmo.ecpr_setup_s",
+   "description": "Tijd tot VA-ECMO loopt tijdens reanimatie (ECPR)",
+   "unit": "s",
+   "source": "Aanname bouwer run 2; ERC Guidelines 2025 Special Circumstances (Resuscitation 2025;215 Suppl 1:110753): ECPR overwegen",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1200,
+     600,
+     2400
+    ]
+   ]
+  },
+  {
+   "id": "ecmo.ramp_tau_s",
+   "description": "Tijdconstante waarmee de ECMO-flow wordt opgevoerd",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     20,
+     180
+    ]
+   ]
+  },
+  {
+   "id": "iabp.afterload_reduction",
+   "description": "Afterloadverlaging LV door IABP",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.1,
+     0.05,
+     0.2
+    ]
+   ]
+  },
+  {
+   "id": "iabp.cpp_gain",
+   "description": "Toename coronaire perfusiedruk door IABP (relatief)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.15,
+     0.05,
+     0.25
+    ]
+   ]
+  },
+  {
+   "id": "par.stress_block",
+   "description": "Demping van stress (tegen de beademing in, rillen) door spierverslapping",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.3,
+     0.8
+    ]
+   ]
+  },
+  {
+   "id": "par.vo2_reduction",
+   "description": "Daling zuurstofverbruik door spierverslapping",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.08,
+     0.03,
+     0.15
+    ]
+   ]
+  },
+  {
+   "id": "fluid.ffp.f_loss",
+   "description": "Aandeel plasma (FFP) dat naar het interstitium verdwijnt",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.2,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "fluid.ffp.tau",
+   "description": "Tijdconstante herverdeling plasma",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     3600,
+     1800,
+     7200
+    ]
+   ]
+  },
+  {
+   "id": "fluid.plt.f_loss",
+   "description": "Aandeel trombocytenconcentraat dat naar het interstitium verdwijnt",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.2,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "fluid.plt.tau",
+   "description": "Tijdconstante herverdeling trombocytenconcentraat",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     3600,
+     1800,
+     7200
+    ]
+   ]
+  },
+  {
+   "id": "lab.delay_coag",
+   "description": "Tijd tot uitslag stolling (PT, APTT, fibrinogeen, trombocyten)",
+   "unit": "s",
+   "source": "Aanname bouwer run 2; PBM 2024: viscoelastische uitslag in 10–30 min",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     600,
+     300,
+     1800
+    ]
+   ]
+  },
+  {
+   "id": "lab.ref_fib_low",
+   "description": "Referentie fibrinogeen ondergrens",
+   "unit": "g/L",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2.0,
+     1.5,
+     2.0
+    ]
+   ]
+  },
+  {
+   "id": "lab.ref_plt_low",
+   "description": "Referentie trombocyten ondergrens",
+   "unit": "×10⁹/L",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     150,
+     100,
+     150
+    ]
+   ]
+  },
+  {
+   "id": "lab.ref_inr_high",
+   "description": "Referentie INR bovengrens",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.2,
+     1.1,
+     1.3
+    ]
+   ]
+  },
+  {
+   "id": "lab.ref_aptt_high",
+   "description": "Referentie APTT bovengrens",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     35,
+     30,
+     40
+    ]
+   ]
+  },
+  {
+   "id": "lab.noise_coag_rel",
+   "description": "Relatieve meetfout stollingslab",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.05,
+     0.02,
+     0.1
+    ]
+   ]
+  },
+  {
+   "id": "isch.sao2_floor",
+   "description": "Arteriële saturatie waarbij de hypoxische myocardschade maximaal is",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.4,
+     0.25,
+     0.55
+    ]
+   ]
+  },
+  {
+   "id": "isch.rv_ratio_crit",
+   "description": "Verhouding PAP/MAP waarboven de rechter kamer ischemisch wordt (RV-perfusie valt weg)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2; EPPVDN 2016: PH-crisis leidt via RV-falen tot verlies van coronaire perfusie",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.9,
+     0.75,
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "isch.rv_ratio_width",
+   "description": "Breedte van het overgangsgebied voor RV-ischemie (PAP/MAP)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.4,
+     0.2,
+     0.6
+    ]
+   ]
+  },
+  {
+   "id": "isch.cpp_rel_floor",
+   "description": "Relatieve coronaire perfusiedruk waarbij de ischemie maximaal is",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.25,
+     0.1,
+     0.35
+    ]
+   ]
+  },
+  {
+   "id": "isch.ph_crit",
+   "description": "pH waaronder acidose de contractiliteit gaat verminderen",
+   "unit": "–",
+   "source": "Aanname bouwer run 2 (algemene fysiologische kennis: ernstige acidose drukt contractiliteit en catecholaminerespons)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     7.2,
+     7.1,
+     7.25
+    ]
+   ]
+  },
+  {
+   "id": "isch.ph_floor",
+   "description": "pH waarbij het acidose-effect op de contractiliteit maximaal is",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     6.9,
+     6.8,
+     7.0
+    ]
+   ]
+  },
+  {
+   "id": "isch.acidosis_contractility_loss",
+   "description": "Maximale relatieve daling van de contractiliteit door acidose",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.3,
+     0.7
+    ]
+   ]
+  },
+  {
+   "id": "arrest.lactate_mmol_h",
+   "description": "Extra lactaatstijging bij volledig ontbrekende doorbloeding (anaerobe stofwisseling tijdens een circulatiestilstand)",
+   "unit": "mmol/L/h",
+   "source": "Aanname bouwer run 2 (orde van grootte uit algemene kennis: het lactaat stijgt tijdens een reanimatie met enkele mmol/L per tien minuten)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     9,
+     5,
+     15
+    ]
+   ]
+  },
+  {
+   "id": "reexpl.open_s",
+   "description": "Tijd van het besluit tot re-exploratie tot een geopende borstkas op de OK (transport, voorbereiden, openen)",
+   "unit": "s",
+   "source": "Aanname bouwer run 2; PBM 2024: bij tekenen van tamponade vroeg re-exploreren",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     600,
+     300,
+     1200
+    ]
+   ]
+  },
+  {
+   "id": "lab.delay_ecg",
+   "description": "Tijd tot een beoordeeld 12-afleidingen-ECG",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     90,
+     30,
+     300
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.af_irregularity",
+   "description": "Extra daling van het gemiddelde slagvolume door de onregelmatige vulling bij atriumfibrilleren (los van de boezemkick)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2 (orde van grootte uit fysiologische studies naar onregelmatige ritmes; expert moet beoordelen)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.1,
+     0.0,
+     0.15
+    ]
+   ]
+  },
+  {
+   "id": "coag.factor_adequate",
+   "description": "Relatieve stollingsfactoractiviteit waarboven factoren niet meer bijdragen aan een bloeding",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.7,
+     0.5,
+     0.8
+    ]
+   ]
+  },
+  {
+   "id": "coag.fib_start",
+   "description": "Fibrinogeenconcentratie bij aanvang als het scenario niets opgeeft",
+   "unit": "g/L",
+   "source": "Aanname bouwer run 2 (normaalwaarden)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     2.0,
+     1.5,
+     3.0
+    ],
+    [
+     "zuigeling",
+     2.0,
+     1.5,
+     3.0
+    ],
+    [
+     "kind",
+     2.5,
+     1.8,
+     4.0
+    ],
+    [
+     "volwassene",
+     3.0,
+     2.0,
+     4.0
+    ]
+   ]
+  },
+  {
+   "id": "coag.plt_start",
+   "description": "Trombocytenaantal bij aanvang als het scenario niets opgeeft",
+   "unit": "×10⁹/L",
+   "source": "Aanname bouwer run 2 (normaalwaarden)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     250,
+     150,
+     400
+    ]
+   ]
+  },
+  {
+   "id": "coag.temp_loss_per_c",
+   "description": "Relatieve daling van de stollingsfactoractiviteit per graad onder 37 °C (koude remt de enzymreacties)",
+   "unit": "/°C",
+   "source": "Aanname bouwer run 2 (algemene kennis: hypothermie verergert een stollingsstoornis)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.08,
+     0.04,
+     0.12
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.vt_vf_hazard_per_min",
+   "description": "Kans per minuut dat een ventrikeltachycardie met output overgaat in ventrikelfibrilleren (geschaald met de ischemie)",
+   "unit": "/min",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.15,
+     0.05,
+     0.4
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.shock_min_j_adult",
+   "description": "Laagste energie (bifasisch) die bij volwassenen als volledige schok telt",
+   "unit": "J",
+   "source": "ERC Guidelines 2025 Adult Advanced Life Support (eerste schok ten minste 150 J bifasisch; 120 J als ondergrens aangehouden)",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     120,
+     120,
+     150
+    ]
+   ]
+  },
+  {
+   "id": "isch.arrest_hazard_per_min",
+   "description": "Kans per minuut op een circulatiestilstand (ritmestoornis) bij aanhoudende ischemie, lineair boven een ischemie van 0,3",
+   "unit": "/min",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.2,
+     0.05,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "lab.ref_act_high",
+   "description": "Referentiewaarde ACT, bovengrens (na neutralisatie van heparine)",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     130,
+     110,
+     150
+    ]
+   ]
+  },
+  {
+   "id": "defib.adult_j_max",
+   "description": "Hoogste instelbare energie (bifasisch) op de defibrillator voor volwassenen in de simulator",
+   "unit": "J",
+   "source": "Aanname bouwer run 2 (verschilt per apparaat; ERC-ALS 2025: bij aanhoudend VF hogere energie overwegen)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     200,
+     150,
+     360
+    ]
+   ]
+  },
+  {
+   "id": "ecmo.flow_target_ml_kg_min",
+   "description": "Gebruikelijke streefflow bij VA-ECMO (startwaarde in de keuzelijst)",
+   "unit": "mL/kg/min",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     150,
+     100,
+     200
+    ],
+    [
+     "zuigeling",
+     120,
+     80,
+     150
+    ],
+    [
+     "kind",
+     100,
+     70,
+     120
+    ],
+    [
+     "adolescent",
+     70,
+     50,
+     90
+    ],
+    [
+     "volwassene",
+     60,
+     40,
+     80
+    ]
+   ]
+  },
+  {
+   "id": "coag.factor_max",
+   "description": "Hoogste relatieve stollingsfactoractiviteit na suppletie (PCC)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.2,
+     1.0,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.energy_adequate_fraction",
+   "description": "Deel van de aanbevolen energie per kg dat bij kinderen als volledige schok telt",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.9,
+     0.75,
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.low_energy_factor",
+   "description": "Relatieve kans op succes van een schok met te lage energie",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.6,
+     0.3,
+     0.9
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.shock_success_max",
+   "description": "Hoogste kans dat één schok een ritme beëindigt",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.97,
+     0.9,
+     0.99
+    ]
+   ]
+  },
+  {
+   "id": "arrest.cpr_pp_gain",
+   "description": "Polsdruk tijdens borstcompressies als deel van het verschil tussen arteriële en veneuze druk",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.35,
+     0.2,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "arrest.cpr_pp_offset_mmhg",
+   "description": "Vaste polsdruk tijdens borstcompressies",
+   "unit": "mmHg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     5,
+     2,
+     10
+    ]
+   ]
+  },
+  {
+   "id": "arrest.lowfill_ppericard",
+   "description": "Pericarddruk waarboven een stilstand als PEA verloopt (vullingsprobleem)",
+   "unit": "mmHg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     8,
+     5,
+     15
+    ]
+   ]
+  },
+  {
+   "id": "arrest.no_flow_rel",
+   "description": "Flow (als deel van de normale output) waaronder de tijd zonder circulatie meetelt",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.05,
+     0.02,
+     0.1
+    ]
+   ]
+  },
+  {
+   "id": "pacing.capture_isch_max",
+   "description": "Ischemie waarboven pacing op maximale output geen capture meer geeft",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.95,
+     0.85,
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "isch.no_output_rel",
+   "description": "Output (als deel van de normale) waaronder het myocard volledig tekortkomt",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.1,
+     0.05,
+     0.2
+    ]
+   ]
+  },
+  {
+   "id": "isch.onset",
+   "description": "Ischemie waarboven de hartfrequentie daalt, ritmestoornissen kunnen optreden en het ECG afwijkt",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.2,
+     0.4
+    ]
+   ]
+  },
+  {
+   "id": "co2.renewal_flow_rel",
+   "description": "Longdoorbloeding (als deel van de normale output) waaronder het arteriële bloed langzamer ververst",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.1,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "co2.renewal_min",
+   "description": "Laagste verversingsfractie van het arteriële bloed zonder flow",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.05,
+     0.01,
+     0.1
+    ]
+   ]
+  },
+  {
+   "id": "vent.apnea_fio2_floor",
+   "description": "Laagste effectieve FiO2 bij apneu zonder beademing (zuurstofreserve in de long)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.05,
+     0.02,
+     0.1
+    ]
+   ]
+  },
+  {
+   "id": "vent.apnea_fio2_tau_s",
+   "description": "Tijdconstante waarmee de zuurstofreserve in de long bij apneu opraakt",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     120,
+     60,
+     300
+    ]
+   ]
+  },
+  {
+   "id": "lab.inr_per_deficit",
+   "description": "Toename van de INR per eenheid tekort aan stollingsfactoren",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.5,
+     1.0,
+     3.0
+    ]
+   ]
+  },
+  {
+   "id": "lab.aptt_base",
+   "description": "APTT bij normale stolling",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     30,
+     25,
+     35
+    ]
+   ]
+  },
+  {
+   "id": "lab.aptt_per_heparin",
+   "description": "Toename van de APTT bij volledige rest-heparine",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     30,
+     120
+    ]
+   ]
+  },
+  {
+   "id": "lab.aptt_per_deficit",
+   "description": "Toename van de APTT per eenheid tekort aan stollingsfactoren",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     25,
+     10,
+     40
+    ]
+   ]
+  },
+  {
+   "id": "lab.act_base",
+   "description": "ACT zonder heparine",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     115,
+     100,
+     130
+    ]
+   ]
+  },
+  {
+   "id": "lab.act_per_heparin",
+   "description": "Toename van de ACT bij volledige rest-heparine",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     250,
+     150,
+     400
+    ]
+   ]
+  },
+  {
+   "id": "interp.peri_fluid_ml_kg",
+   "description": "Pericardvolume waarboven de echo pericardvocht beschrijft",
+   "unit": "mL/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2,
+     1,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "interp.tamponade_ppericard",
+   "description": "Pericarddruk waarboven de echo diastolische compressie beschrijft",
+   "unit": "mmHg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     5,
+     3,
+     10
+    ]
+   ]
+  },
+  {
+   "id": "interp.wound_bleeding_ml_h",
+   "description": "Bloedingssnelheid waarboven het wondgebied als bloederig wordt beschreven",
+   "unit": "mL/u",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     200,
+     100,
+     400
+    ]
+   ]
+  },
+  {
+   "id": "interp.drain_strip_visible",
+   "description": "Effect van drains strippen waaronder stolsels in de slang zichtbaar blijven",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.1,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "defib.adult_j_default",
+   "description": "Standaardenergie (bifasisch) voor de eerste schok bij volwassenen in de keuzelijst",
+   "unit": "J",
+   "source": "ERC Guidelines 2025 Adult Advanced Life Support (eerste schok ten minste 150 J bifasisch)",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     150,
+     120,
+     200
+    ]
+   ]
+  }
+ ]
+}

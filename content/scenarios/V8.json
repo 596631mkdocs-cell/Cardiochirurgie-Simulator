@@ -1,0 +1,368 @@
+{
+  "version": "0.2.0",
+  "language": "nl",
+  "module": "icu",
+  "layer": "L5",
+  "variability": {
+    "seed": 8801,
+    "sample": []
+  },
+  "findings_hints": {},
+  "references": [],
+  "id": "V8",
+  "title": "Ventrikelfibrilleren na hartchirurgie",
+  "population_profile": {
+    "population": "volwassene",
+    "parameter_overrides": {}
+  },
+  "difficulty": {
+    "level": "gevorderd",
+    "parameters": {}
+  },
+  "levels": [
+    "co-assistent",
+    "aios",
+    "specialist"
+  ],
+  "learning_objectives": [
+    "Een circulatiestilstand op de IC na hartchirurgie direct herkennen (monitor, arteriële curve) en alarm slaan.",
+    "Bij gemonitord VF tot drie snel opeenvolgende schokken geven vóór de borstcompressies (ERC-SC 2025).",
+    "Bij uitblijven van herstel: reanimeren, amiodaron, adrenaline in lage dosis en een resternotomie binnen 5 minuten voorbereiden.",
+    "Na herstel van circulatie de bloeddruk ondersteunen zonder doorschieten."
+  ],
+  "patient": {
+    "label": "Virtuele patiënt V8",
+    "bed": "bed 5",
+    "age_text": "58 jaar",
+    "age_years": 58,
+    "weight_kg": 92,
+    "height_cm": 181,
+    "diagnosis": "Drievatslijden, matige LV-functie",
+    "procedure": "CABG ×3, dag 0",
+    "story": "Zes uur na de operatie. Beademd, gesedeerd met propofol, lage dosis noradrenaline. Drains rustig. Kort geleden enkele ventriculaire extrasystolen gezien.",
+    "shift": "Nachtdienst",
+    "clock_start": "03:12",
+    "baseline": {
+      "hemo.hr0": 84,
+      "hemo.map0": 75,
+      "hemo.sbp0": 110,
+      "hemo.cvp0": 8,
+      "hemo.ci0": 2.5,
+      "hemo.lap0": 11,
+      "hemo.mpap0": 20,
+      "hemo.spap0": 30,
+      "o2.hb0": 10.2,
+      "o2.shunt_base": 0.12,
+      "o2.vo2_per_kg": 3.2
+    },
+    "initial": {
+      "infusions": {
+        "noradrenaline": 0.05,
+        "propofol": 2
+      },
+      "ventilation": {
+        "mode": "mechanical",
+        "fio2": 0.4,
+        "peep": 5,
+        "rr": 14,
+        "vtMl": 540
+      },
+      "lactate": 1.5,
+      "sbe": -1,
+      "temperature": 36.8,
+      "drainMlH": 40,
+      "maintenanceMlH": 80,
+      "pacingWires": true,
+      "sternotomy": true
+    }
+  },
+  "monitor": {
+    "channels": [
+      "ecg",
+      "abp",
+      "cvp",
+      "pleth",
+      "co2",
+      "temp"
+    ]
+  },
+  "timeline": [
+    {
+      "id": "vf",
+      "t_s": 40,
+      "label": "Ventrikelfibrilleren",
+      "log": "Monitoralarm. Chaotische lijn op het ECG, de arteriële curve is vlak.",
+      "actions": [
+        {
+          "type": "rhythm",
+          "kind": "vf",
+          "pulseless": true
+        }
+      ]
+    }
+  ],
+  "available_actions": {
+    "fluids": [
+      "kristalloid",
+      "colloid",
+      "ery"
+    ],
+    "infusions": [
+      "noradrenaline",
+      "adrenaline",
+      "vasopressine",
+      "dobutamine",
+      "milrinon",
+      "nitroglycerine",
+      "propofol",
+      "midazolam",
+      "morfine"
+    ],
+    "boluses": [
+      "adrenaline_bolus",
+      "amiodaron",
+      "calcium",
+      "fentanyl",
+      "metoprolol"
+    ],
+    "tests": [
+      "abg",
+      "vbg",
+      "co",
+      "echo",
+      "cxr",
+      "exam",
+      "coag",
+      "ecg"
+    ],
+    "ventilation": true,
+    "o2_devices": [],
+    "procedures": [
+      "resternotomy",
+      "pacing",
+      "ecmo",
+      "iabp"
+    ],
+    "calls": [
+      {
+        "id": "reanimatieteam",
+        "label": "Reanimatiealarm (IC-team)",
+        "delay_s": 30,
+        "response": "Het team is er. Wie leidt? Ritme: VF. Drie schokken direct na elkaar, daarna compressies als het niet lukt."
+      },
+      {
+        "id": "chirurg",
+        "label": "Cardiothoracaal chirurg",
+        "delay_s": 120,
+        "response": "Ik kom eraan. Leg de resternotomieset klaar; als drie schokken niet helpen, open ik binnen vijf minuten."
+      },
+      {
+        "id": "supervisor",
+        "label": "Intensivist (supervisor)",
+        "delay_s": 90,
+        "response": "Drie schokken, daarna compressies en amiodaron 300 mg. Adrenaline alleen in lage dosis, en pas later. Denk aan resternotomie."
+      }
+    ],
+    "decisions": []
+  },
+  "hints": [
+    {
+      "t_s": 50,
+      "text": "Geen arteriële curve en een chaotisch ECG: dit is een circulatiestilstand. Sla alarm."
+    },
+    {
+      "t_s": 90,
+      "text": "Bij gemonitord VF na hartchirurgie: eerst tot drie schokken, snel achter elkaar."
+    }
+  ],
+  "expected_actions": [
+    {
+      "id": "alarm",
+      "label": "Alarm slaan (team en chirurg)",
+      "match": [
+        {
+          "type": "call"
+        }
+      ],
+      "window": {
+        "start_s": 30,
+        "end_s": 100,
+        "late_end_s": 160
+      },
+      "weight": 2,
+      "rationale": "Direct hulp halen; na hartchirurgie hoort de chirurg erbij (ERC-SC 2025)."
+    },
+    {
+      "id": "eerste_schok",
+      "label": "Eerste schok binnen een minuut",
+      "match": [
+        {
+          "type": "defibrillate",
+          "sync": false,
+          "min_joules_per_kg": 1.5
+        }
+      ],
+      "window": {
+        "start_s": 30,
+        "end_s": 100,
+        "late_end_s": 160
+      },
+      "weight": 3,
+      "rationale": "Bij gemonitord VF zo snel mogelijk schokken; tot drie keer na elkaar (ERC-SC 2025)."
+    },
+    {
+      "id": "ritmecontrole",
+      "label": "Ritme en output controleren na de schok",
+      "match": [
+        {
+          "type": "rhythm_check"
+        },
+        {
+          "type": "lab_request",
+          "test": [
+            "ecg"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 30,
+        "end_s": 300,
+        "late_end_s": 480
+      },
+      "weight": 1,
+      "levels": [
+        "aios",
+        "specialist"
+      ],
+      "rationale": "Na elke schok kort het ritme en de arteriële curve beoordelen."
+    },
+    {
+      "id": "post_rosc",
+      "label": "Na herstel de bloeddruk ondersteunen",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "noradrenaline",
+            "adrenaline",
+            "dobutamine"
+          ],
+          "min_dose": 0.02
+        }
+      ],
+      "window": {
+        "start_s": 30,
+        "end_s": 900,
+        "late_end_s": 1200
+      },
+      "weight": 1,
+      "levels": [
+        "aios",
+        "specialist"
+      ],
+      "rationale": "Een gestund myocard na de stilstand: ondersteunen, gericht op een MAP van 65."
+    }
+  ],
+  "harmful_actions": [
+    {
+      "id": "compressies_voor_schok",
+      "label": "Borstcompressies vóór de eerste schok",
+      "match": [
+        {
+          "type": "cpr",
+          "without_prior": [
+            {
+              "type": "defibrillate"
+            }
+          ]
+        }
+      ],
+      "weight": 1.5,
+      "rationale": "Bij gemonitord VF na hartchirurgie eerst schokken: compressies vertragen de schok en kunnen sternum en grafts beschadigen (ERC-SC 2025).",
+      "consequence": "De kans dat een schok het ritme herstelt, daalt met elke minuut uitstel."
+    },
+    {
+      "id": "adrenaline_hoge_dosis",
+      "label": "Adrenaline 1 mg in de eerste minuten",
+      "match": [
+        {
+          "type": "drug_bolus",
+          "drug": [
+            "adrenaline_bolus"
+          ],
+          "min_dose": 5
+        }
+      ],
+      "weight": 1.5,
+      "rationale": "Na hartchirurgie adrenaline alleen in lage dosis (50–100 µg) en niet vóór de schokken (ERC-SC 2025).",
+      "consequence": "Na herstel schiet de bloeddruk omhoog: risico op bloeding van anastomosen en nieuwe ritmestoornissen."
+    },
+    {
+      "id": "synchroon_bij_vf",
+      "label": "Gesynchroniseerde schok bij VF",
+      "match": [
+        {
+          "type": "defibrillate",
+          "sync": true
+        }
+      ],
+      "weight": 1,
+      "rationale": "Bij VF vindt de synchronisatie geen R-top: er wordt geen schok afgegeven.",
+      "consequence": "Tijdverlies."
+    }
+  ],
+  "end_conditions": {
+    "stabilized": {
+      "all": [
+        {
+          "variable": "map",
+          "op": ">=",
+          "value": 60
+        },
+        {
+          "variable": "hr",
+          "op": ">=",
+          "value": 50
+        }
+      ],
+      "hold_s": 180,
+      "not_before_s": 240
+    },
+    "deteriorated": {
+      "any": [],
+      "hold_s": 60
+    },
+    "time_limit_s": 1500
+  },
+  "known_limitations": [
+    "De kans dat een schok VF beëindigt, is een registerwaarde die met de duur van de stilstand en de ischemie afneemt; elektrodepositie en impedantie zijn niet gemodelleerd.",
+    "Borstcompressies geven een vaste fractie van de output; kwaliteit, frequentie en onderbrekingen worden niet gemeten.",
+    "Schade aan sternum of grafts door compressies is niet gemodelleerd; alleen het tijdverlies telt.",
+    "De stunning na herstel van circulatie is een vaste, langzaam verdwijnende vermindering van de contractiliteit."
+  ],
+  "debrief": {
+    "summary": "Zes uur na een CABG ontstaat ventrikelfibrilleren. Zonder flow ontstaat ischemie; de kans op succes per schok daalt met elke minuut. Bij gemonitord VF na hartchirurgie zijn drie snel opeenvolgende schokken de eerste stap, daarna compressies, amiodaron en een resternotomie binnen 5 minuten als het ritme niet herstelt.",
+    "learning_points": [
+      "Gemonitord VF: drie schokken direct na elkaar, vóór de compressies (ERC-SC 2025).",
+      "Geen herstel? Compressies, amiodaron 300 mg, adrenaline hooguit in lage dosis, en heropenen binnen 5 minuten.",
+      "Na herstel: myocardiale stunning, dus ondersteunen en doorschieten van de druk vermijden."
+    ],
+    "events": [
+      {
+        "ref": "vf",
+        "text": "Vanaf hier geen output. Elke minuut zonder schok verkleint de kans op succes."
+      }
+    ]
+  },
+  "clinical_review": {
+    "author": "Claude (bouwer, concept)",
+    "reviewer": null,
+    "date": "2026-11-22",
+    "validation_status": "placeholder",
+    "sources": [
+      "ERC-SC 2025",
+      "ERC-ALS 2025",
+      "STS 2017 / EACTS 2009"
+    ]
+  }
+}

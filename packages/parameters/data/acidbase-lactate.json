@@ -1,0 +1,97 @@
+{
+  "group": "ab",
+  "title": "Zuur-base en lactaat (L3)",
+  "row_format": ["population", "value", "range_low", "range_high"],
+  "parameters": [
+    {
+      "id": "ab.sbe0", "description": "Standard base excess bij aanvang", "unit": "mmol/L",
+      "source": "Aanname bouwer R1a", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0, -2, 2]]
+    },
+    {
+      "id": "ab.pk", "description": "pK van het bicarbonaatbuffersysteem (Henderson-Hasselbalch)", "unit": "–",
+      "source": "Productspecificatie v0.3 §8.4; fysiologische constante", "confidence": "high",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 6.1, 6.09, 6.11]]
+    },
+    {
+      "id": "ab.s_co2", "description": "Oplosbaarheid van CO2 in plasma", "unit": "mmol/L/mmHg",
+      "source": "Productspecificatie v0.3 §8.4; fysiologische constante", "confidence": "high",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.03, 0.03, 0.0307]]
+    },
+    {
+      "id": "ab.vs_hco3_ref", "description": "Referentiebicarbonaat in de Van Slyke-benadering van het base excess", "unit": "mmol/L",
+      "source": "Productspecificatie v0.3 §8.4 (formule), te bevestigen door expert", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 24.4, 24, 24.8]]
+    },
+    {
+      "id": "ab.vs_beta", "description": "Niet-bicarbonaatbuffercapaciteit in de Van Slyke-benadering", "unit": "mmol/L per pH",
+      "source": "Productspecificatie v0.3 §8.4 (formule), te bevestigen door expert", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 14.8, 14, 16]]
+    },
+    {
+      "id": "ab.vs_factor", "description": "Voorfactor in de Van Slyke-benadering van het base excess", "unit": "–",
+      "source": "Productspecificatie v0.3 §8.4 (formule), te bevestigen door expert", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.93, 0.9, 1.0]]
+    },
+    {
+      "id": "ab.vs_ph_ref", "description": "Referentie-pH in de Van Slyke-benadering", "unit": "–",
+      "source": "Productspecificatie v0.3 §8.4 (formule)", "confidence": "high",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 7.4, 7.4, 7.4]]
+    },
+    {
+      "id": "ab.lactate_be_ratio", "description": "Daling van het base excess per mmol/L lactaatstijging", "unit": "–",
+      "source": "Productspecificatie v0.3 §8.4 (één-op-één, vereenvoudiging)", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 1.0, 0.8, 1.0]]
+    },
+    {
+      "id": "ab.bicarb_vd_per_kg", "description": "Verdelingsvolume van toegediend natriumbicarbonaat", "unit": "L/kg",
+      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.3, 0.2, 0.5]]
+    },
+    {
+      "id": "ab.bicarb_tau", "description": "Tijdconstante waarmee toegediend bicarbonaat zich verdeelt", "unit": "s",
+      "source": "Aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 300, 60, 600]]
+    },
+    {
+      "id": "lac.l0", "description": "Lactaat in evenwicht bij normaal zuurstofaanbod", "unit": "mmol/L",
+      "source": "Productspecificatie v0.3 §8.3 (onder 2)", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 1.0, 0.5, 2.0]]
+    },
+    {
+      "id": "lac.k_clear", "description": "Klaringsconstante van lactaat", "unit": "/u",
+      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 1.0, 0.3, 2.0]]
+    },
+    {
+      "id": "lac.p_max", "description": "Maximale extra lactaatproductie bij ernstig tekort aan zuurstofaanbod", "unit": "mmol/L/u",
+      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 8, 3, 15]]
+    },
+    {
+      "id": "lac.ratio_crit", "description": "Kritieke verhouding DO2:VO2 waaronder de lactaatproductie stijgt", "unit": "–",
+      "source": "Productspecificatie v0.3 §8.4 (placeholder ca. 2:1)", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 2.0, 1.5, 2.5]]
+    },
+    {
+      "id": "lac.ratio_width", "description": "Breedte van de overgang rond de kritieke DO2:VO2", "unit": "–",
+      "source": "Modelparameter, aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.25, 0.1, 0.5]]
+    }
+  ]
+}

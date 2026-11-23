@@ -1,0 +1,14 @@
+{
+  "group": "stress",
+  "title": "Pijn/stress en sedatie (gecombineerd effect)",
+  "row_format": ["population", "value", "range_low", "range_high"],
+  "parameters": [
+    { "id": "stress.tau", "description": "Tijdconstante waarmee een stressprikkel (pijn, uitzuigen, onrust) uitdooft", "unit": "s", "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low", "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder", "rows": [["alle", 600, 120, 1800]] },
+    { "id": "stress.suction_level", "description": "Stressniveau (0–1) dat uitzuigen van de tube oproept", "unit": "–", "source": "Aanname bouwer R1a", "confidence": "low", "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder", "rows": [["alle", 0.8, 0.3, 1.0]] },
+    { "id": "stress.hr_gain", "description": "Relatieve stijging van de hartfrequentie bij maximale stress", "unit": "–", "source": "Aanname bouwer R1a", "confidence": "low", "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder", "rows": [["alle", 0.15, 0, 0.3]] },
+    { "id": "stress.svr_gain", "description": "Relatieve stijging van de SVR bij maximale stress", "unit": "–", "source": "Aanname bouwer R1a", "confidence": "low", "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder", "rows": [["alle", 0.1, 0, 0.3]] },
+    { "id": "stress.vo2_gain", "description": "Relatieve stijging van het zuurstofverbruik bij maximale stress", "unit": "–", "source": "Aanname bouwer R1a", "confidence": "low", "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder", "rows": [["alle", 0.15, 0, 0.3]] },
+    { "id": "sed.stress_block", "description": "Deel van de stressrespons dat bij maximale sedatie wordt onderdrukt", "unit": "–", "source": "Productspecificatie v0.3 §8.5 (sedatie dempt PVR-stijging door pijn en stress); waarde: aanname bouwer R1a", "confidence": "low", "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder", "rows": [["alle", 0.9, 0.5, 1.0]] },
+    { "id": "sed.vo2_reduction", "description": "Relatieve daling van het zuurstofverbruik bij maximale sedatie", "unit": "–", "source": "Productspecificatie v0.3 §8.5 (VO2 omlaag); waarde: aanname bouwer R1a", "confidence": "low", "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder", "rows": [["alle", 0.15, 0.05, 0.25]] }
+  ]
+}

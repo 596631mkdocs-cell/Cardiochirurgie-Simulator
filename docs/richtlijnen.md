@@ -1,0 +1,50 @@
+# Richtlijnbasis (run 2)
+
+Welke Europese richtlijnen de bouwer in run 2 heeft gebruikt, en voor welke parameters en behandelregels. Alleen
+publicaties die de bouwer zelf heeft opgezocht en gecontroleerd (titel, jaar, tijdschrift, DOI) staan hier. De
+waarden in het register blijven `validation_status = placeholder` tot een klinisch expert ze heeft beoordeeld; de
+bron staat per registerregel in het veld `source`. Er is geen tekst uit de richtlijnen overgenomen, alleen
+getallen en regels in eigen woorden.
+
+| Afkorting | Publicatie | Gebruikt voor |
+| --- | --- | --- |
+| ERC-ALS 2025 | Soar J, et al. European Resuscitation Council Guidelines 2025 Adult Advanced Life Support. *Resuscitation* 2025;215 Suppl 1:110769. doi:10.1016/j.resuscitation.2025.110769 | Reanimatie volwassenen: adrenaline zo snel mogelijk bij een niet-schokbaar ritme en na drie schokken bij een schokbaar ritme, cycli van 2 minuten, reversibele oorzaken (4H/4T) |
+| ERC-SC 2025 | European Resuscitation Council Guidelines 2025 Special Circumstances in Resuscitation. *Resuscitation* 2025;215 Suppl 1:110753. doi:10.1016/j.resuscitation.2025.110753 | Arrest na hartchirurgie: tot drie opeenvolgende schokken bij VF/pVT, verlaagde dosis adrenaline (0,05–0,1 mg iv), resternotomie binnen 5 minuten (tot 10 dagen postoperatief), pacing op maximale output bij asystolie of extreme bradycardie, ECPR overwegen |
+| ERC-PLS 2025 | Djakow J, et al. European Resuscitation Council Guidelines 2025 Paediatric Life Support. *Resuscitation* 2025;215 Suppl 1:110767. doi:10.1016/j.resuscitation.2025.110767 | Kinderreanimatie: adrenaline 10 µg/kg (max 1 mg), schok 4 J/kg, na drie schokken adrenaline en amiodaron 5 mg/kg, tot drie gestapelde schokken bij gemonitorde VF; noradrenaline als eerste vasopressor, adrenaline als eerste inotroop, milrinon als eerste inodilatator; vochtbolus 10 mL/kg |
+| STS 2017 / EACTS 2009 | The Society of Thoracic Surgeons Expert Consensus for the Resuscitation of Patients Who Arrest After Cardiac Surgery. *Ann Thorac Surg* 2017;103:1005–20 · Dunning J, et al. Guideline for resuscitation in cardiac arrest after cardiac surgery. *Eur J Cardiothorac Surg* 2009;36:3–28 | Achtergrond van het protocol voor arrest na hartchirurgie (vroege heropening en interne massage) |
+| EACTS-PBM 2024 | Casselman FPA, et al. 2024 EACTS/EACTAIC Guidelines on patient blood management in adult cardiac surgery in collaboration with EBCP. *Eur J Cardiothorac Surg* 2025;67(5):ezae352. doi:10.1093/ejcts/ezae352 | Bloeding: restrictieve transfusie (studiedrempels Hb 7,5 g/dL, individueel beoordelen), fibrinogeen bij < 1,5 g/L met microvasculaire bloeding, trombocyten bij < 50 × 10⁹/L met bloeding, protamine:heparine < 1,0, PCC 25 E/kg bij ernstige bloeding, vroege re-exploratie bij tekenen van tamponade |
+| EACTS-CPB 2024 | 2024 EACTS/EACTAIC/EBCP Guidelines on cardiopulmonary bypass in adult cardiac surgery | Achtergrond vasoactiva, mechanische ondersteuning en heraansluiten op de hart-longmachine |
+| EACTS-MED 2024 | 2024 EACTS Guidelines on perioperative medication in adult cardiac surgery (EACTS, oktober 2024) | Achtergrond postoperatieve medicatie (onder meer boezemfibrilleren) |
+| ESC-AF 2024 | Van Gelder IC, et al. 2024 ESC Guidelines for the management of atrial fibrillation developed in collaboration with EACTS. *Eur Heart J* 2024;45:3314–3414. doi:10.1093/eurheartj/ehae176 | Postoperatief boezemfibrilleren: elektrische cardioversie bij hemodynamische instabiliteit, frequentie- en ritmecontrole |
+| ESICM-ARDS 2023 | Grasselli G, et al. ESICM guidelines on acute respiratory distress syndrome: definition, phenotyping and respiratory support strategies. *Intensive Care Med* 2023;49:727–759. doi:10.1007/s00134-023-07050-7 | Longbeschermende beademing: teugvolume 6 mL/kg voorspeld lichaamsgewicht als standaard (bereik 6–8) |
+| ESC/EACTS-VHD 2025 | Praz F, Borger MA, et al. 2025 ESC/EACTS Guidelines for the management of valvular heart disease. *Eur Heart J* 2025. doi:10.1093/eurheartj/ehaf194 | MDO-casus M3 (aortaklepstenose): het besluit ligt bij het Heart Team, samen met de patiënt; geen leeftijdsgrenzen of andere getallen overgenomen |
+| EACTS/ELSO-PC-ECLS 2020 | Lorusso R, Whitman G, et al. 2020 EACTS/ELSO/STS/AATS expert consensus on post-cardiotomy extracorporeal life support in adult patients. *Eur J Cardiothorac Surg* 2021;59:12–53. doi:10.1093/ejcts/ezaa283 | MDO-casus M4 (laag-outputsyndroom): tijdig mechanische ondersteuning overwegen, eerst herstelbare oorzaken uitsluiten |
+| EPPVDN 2016 | European Paediatric Pulmonary Vascular Disease Network. Pulmonary hypertension in the intensive care unit. Expert consensus statement on the diagnosis and treatment of paediatric pulmonary hypertension. *Heart* 2016;102 Suppl 2:ii57–ii66 | PH-crisis na hartchirurgie bij kinderen: triggers vermijden, sedatie en analgesie, zuurstof, iNO, ondersteuning van de RV, ECMO als redding |
+
+## Wat niet uit een richtlijn komt
+
+Modelconstanten (tijdconstanten, Emax, EC50, de kans dat een schok een ritme beëindigt, de snelheid waarmee
+ischemie een hart laat stilvallen) staan niet in richtlijnen. Die blijven aannames van de bouwer met
+`confidence = low`. Hetzelfde geldt voor de verwachte handelingen en tijdvensters per scenario: die volgen de
+richtlijnen in hun logica, maar de vensters en gewichten moeten door experts worden vastgesteld.
+
+## Per scenario
+
+| Scenario | Richtlijnbasis |
+| --- | --- |
+| V1 hypovolemie | ERC-SC 2025 (bij een stilstand) |
+| V2 tamponade | EACTS-PBM 2024, ERC-SC 2025 |
+| V3 vasoplegie | EACTS-CPB 2024 |
+| V4 laag-outputsyndroom | EACTS-CPB 2024; MDO-casus M4 ook EACTS/ELSO-PC-ECLS 2020 |
+| V5 boezemfibrilleren met hypotensie | ESC-AF 2024, ERC-ALS 2025, EACTS-MED 2024 |
+| V6 hypoxemie na extubatie | ESICM-ARDS 2023 |
+| V7 nabloeding met stollingsstoornis | EACTS-PBM 2024 |
+| V8 VF na hartchirurgie | ERC-SC 2025, ERC-ALS 2025, STS 2017 / EACTS 2009 |
+| K1 PH-crisis | EPPVDN 2016, ERC-PLS 2025 |
+| K6 AV-blok na VSD-sluiting | ERC-PLS 2025, ERC-SC 2025 (pacing) |
+| K7 JET na Fallotcorrectie | ERC-PLS 2025; voor JET zelf is geen Europese richtlijn gebruikt (gangbare praktijk, door experts vast te stellen) |
+
+## Niet opgenomen of nog te doen
+
+- Klepafwijkingen: alleen als MDO-casus (M3), zonder getallen uit de richtlijn.
+- Kalium, magnesium en nierfunctie zijn niet gemodelleerd; de richtlijnadviezen daarover zitten nog niet in de engine.

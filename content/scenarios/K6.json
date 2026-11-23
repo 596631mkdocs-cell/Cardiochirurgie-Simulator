@@ -1,0 +1,400 @@
+{
+  "version": "0.2.0",
+  "language": "nl",
+  "module": "icu",
+  "layer": "L5",
+  "variability": {
+    "seed": 6604,
+    "sample": []
+  },
+  "findings_hints": {},
+  "references": [],
+  "id": "K6",
+  "title": "Totaal AV-blok na VSD-sluiting",
+  "population_profile": {
+    "population": "zuigeling",
+    "parameter_overrides": {}
+  },
+  "difficulty": {
+    "level": "basis",
+    "parameters": {}
+  },
+  "levels": [
+    "co-assistent",
+    "aios",
+    "specialist"
+  ],
+  "learning_objectives": [
+    "Een postoperatief totaal AV-blok herkennen: plotse bradycardie met losse P-toppen en een breed ontsnappingsritme.",
+    "Direct epicardiaal pacen in een modus die de kamers prikkelt (DDD, of VVI), met een leeftijdsadequate frequentie.",
+    "Begrijpen waarom atriale pacing (AAI) bij een AV-blok niet werkt en waarom AV-synchronie (DDD) meer output geeft.",
+    "Weten dat een kind bij bradycardie snel ischemisch wordt en kan stilvallen."
+  ],
+  "patient": {
+    "label": "Virtuele patiënt K6",
+    "bed": "box 2",
+    "age_text": "5 maanden",
+    "age_years": 0.42,
+    "weight_kg": 6.0,
+    "height_cm": 63,
+    "diagnosis": "Perimembraneus VSD met overcirculatie",
+    "procedure": "VSD-sluiting met patch, dag 0",
+    "story": "Vier uur na de operatie. Beademd, gesedeerd met morfine. Milrinon en een lage dosis adrenaline. Epicardiale pacedraden (atriaal en ventriculair) in situ; de pacemaker staat stand-by.",
+    "shift": "Avonddienst",
+    "clock_start": "19:30",
+    "baseline": {
+      "hemo.hr0": 138,
+      "hemo.map0": 58,
+      "hemo.sbp0": 80,
+      "hemo.cvp0": 8,
+      "hemo.ci0": 3.2,
+      "hemo.lap0": 8,
+      "hemo.mpap0": 18,
+      "hemo.spap0": 26,
+      "o2.hb0": 11.5
+    },
+    "initial": {
+      "infusions": {
+        "milrinon": 0.5,
+        "adrenaline": 0.03,
+        "morfine": 20
+      },
+      "ventilation": {
+        "mode": "mechanical",
+        "fio2": 0.35,
+        "peep": 5,
+        "rr": 26,
+        "vtMl": 45
+      },
+      "lactate": 1.4,
+      "sbe": -1,
+      "temperature": 36.8,
+      "drainMlH": 2,
+      "maintenanceMlH": 12,
+      "pacingWires": true,
+      "sternotomy": true
+    }
+  },
+  "monitor": {
+    "channels": [
+      "ecg",
+      "abp",
+      "cvp",
+      "pleth",
+      "co2",
+      "temp"
+    ]
+  },
+  "timeline": [
+    {
+      "id": "avblok",
+      "t_s": 45,
+      "label": "Totaal AV-blok",
+      "log": "Monitoralarm: de hartfrequentie zakt plots naar rond de 65/min; brede complexen, de P-toppen lopen er los doorheen.",
+      "actions": [
+        {
+          "type": "rhythm",
+          "kind": "avb3"
+        }
+      ]
+    },
+    {
+      "id": "ontsnapping_trager",
+      "t_s": 300,
+      "every_s": 30,
+      "until_s": 900,
+      "once": true,
+      "label": "Het ontsnappingsritme vertraagt",
+      "log": "De frequentie zakt verder naar rond de 50/min; de complexen worden breder.",
+      "actions": [
+        {
+          "type": "rhythm",
+          "kind": "avb3",
+          "rate": 50
+        }
+      ],
+      "when": [
+        {
+          "variable": "map",
+          "op": "<",
+          "value": 45
+        },
+        {
+          "variable": "hr",
+          "op": "<",
+          "value": 90
+        }
+      ]
+    }
+  ],
+  "available_actions": {
+    "fluids": [
+      "kristalloid",
+      "ery"
+    ],
+    "infusions": [
+      "noradrenaline",
+      "adrenaline",
+      "milrinon",
+      "dobutamine",
+      "propofol",
+      "midazolam",
+      "morfine",
+      "ino"
+    ],
+    "boluses": [
+      "fentanyl",
+      "adrenaline_bolus",
+      "calcium",
+      "bicarbonaat"
+    ],
+    "tests": [
+      "abg",
+      "vbg",
+      "co",
+      "echo",
+      "cxr",
+      "exam",
+      "coag",
+      "ecg"
+    ],
+    "ventilation": true,
+    "o2_devices": [],
+    "procedures": [
+      "pacing"
+    ],
+    "calls": [
+      {
+        "id": "supervisor",
+        "label": "Kinderintensivist (supervisor)",
+        "delay_s": 120,
+        "response": "Totaal AV-blok na een VSD-sluiting: pacen, DDD, frequentie rond de 140. Laat de drempels testen en bel de kindercardioloog."
+      },
+      {
+        "id": "kindercardioloog",
+        "label": "Kindercardioloog",
+        "delay_s": 240,
+        "response": "Ik beoordeel het ECG. Blijft het AV-blok langer dan 7 tot 10 dagen bestaan, dan bespreken we een definitieve pacemaker."
+      }
+    ],
+    "decisions": []
+  },
+  "hints": [
+    {
+      "t_s": 60,
+      "text": "De frequentie is plots gehalveerd. Kijk naar de relatie tussen P-toppen en QRS-complexen. Er zitten pacedraden in."
+    },
+    {
+      "t_s": 180,
+      "text": "Een zuigeling haalt zijn output vooral uit de frequentie. Vraag direct hulp met SBAR."
+    }
+  ],
+  "expected_actions": [
+    {
+      "id": "sbar",
+      "label": "Hulp vragen met een volledige SBAR",
+      "match": [
+        {
+          "type": "call",
+          "sbar_complete": true
+        }
+      ],
+      "window": {
+        "start_s": 30,
+        "end_s": 240,
+        "late_end_s": 420
+      },
+      "weight": 2,
+      "levels": [
+        "co-assistent"
+      ],
+      "rationale": "Snel herkennen en melden; pacen gebeurt door wie daarvoor bevoegd is."
+    },
+    {
+      "id": "pacen",
+      "label": "Ventriculair of AV-sequentieel pacen (≥ 100/min)",
+      "match": [
+        {
+          "type": "pacing_set",
+          "mode": [
+            "DDD",
+            "VVI"
+          ],
+          "min_rate": 100
+        }
+      ],
+      "window": {
+        "start_s": 30,
+        "end_s": 165,
+        "late_end_s": 300
+      },
+      "weight": 3,
+      "levels": [
+        "aios",
+        "specialist"
+      ],
+      "rationale": "Een postoperatief AV-blok behandel je met epicardiale pacing; bij een zuigeling hangt de output van de frequentie af."
+    },
+    {
+      "id": "ddd",
+      "label": "AV-synchroon pacen (DDD)",
+      "match": [
+        {
+          "type": "pacing_set",
+          "mode": [
+            "DDD"
+          ],
+          "min_rate": 100
+        }
+      ],
+      "window": {
+        "start_s": 30,
+        "end_s": 600,
+        "late_end_s": 900
+      },
+      "weight": 1,
+      "levels": [
+        "specialist"
+      ],
+      "rationale": "AV-synchronie geeft 15–25 % meer slagvolume dan alleen ventriculair pacen."
+    },
+    {
+      "id": "ecg",
+      "label": "Ritme vastleggen",
+      "match": [
+        {
+          "type": "lab_request",
+          "test": [
+            "ecg"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 30,
+        "end_s": 600,
+        "late_end_s": 900
+      },
+      "weight": 1,
+      "rationale": "Een ECG legt het AV-blok vast voor het verdere beleid."
+    },
+    {
+      "id": "hulp",
+      "label": "Supervisor of kindercardioloog inschakelen",
+      "match": [
+        {
+          "type": "call",
+          "who": [
+            "supervisor",
+            "kindercardioloog"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 30,
+        "end_s": 600,
+        "late_end_s": 900
+      },
+      "weight": 1,
+      "levels": [
+        "aios",
+        "specialist"
+      ],
+      "rationale": "Een nieuw AV-blok meld je; het vervolg (drempels, definitieve pacemaker) is een teambesluit."
+    }
+  ],
+  "harmful_actions": [
+    {
+      "id": "aai_bij_avblok",
+      "label": "Atriaal pacen (AAI) bij een AV-blok",
+      "match": [
+        {
+          "type": "pacing_set",
+          "mode": [
+            "AAI"
+          ]
+        }
+      ],
+      "weight": 2,
+      "rationale": "Bij een totaal AV-blok worden atriale prikkels niet naar de kamers geleid.",
+      "consequence": "De kamerfrequentie blijft laag: geen effect op de output."
+    },
+    {
+      "id": "adrenaline_in_plaats_van_pacen",
+      "label": "Adrenaline ophogen in plaats van pacen",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "adrenaline"
+          ],
+          "min_dose": 0.15,
+          "without_prior": [
+            {
+              "type": "pacing_set",
+              "mode": [
+                "DDD",
+                "VVI"
+              ]
+            }
+          ]
+        }
+      ],
+      "weight": 1,
+      "rationale": "Een ventriculair ontsnappingsritme reageert nauwelijks op catecholamines; het zuurstofverbruik stijgt wel.",
+      "consequence": "De frequentie stijgt nauwelijks; tijdverlies."
+    }
+  ],
+  "end_conditions": {
+    "stabilized": {
+      "all": [
+        {
+          "variable": "map",
+          "op": ">=",
+          "value": 50
+        },
+        {
+          "variable": "hr",
+          "op": ">=",
+          "value": 110
+        }
+      ],
+      "hold_s": 180,
+      "not_before_s": 240
+    },
+    "deteriorated": {
+      "any": [],
+      "hold_s": 60
+    },
+    "time_limit_s": 1200
+  },
+  "known_limitations": [
+    "Pacingdrempels, sensing en verlies van capture worden niet gesimuleerd: de pacemaker vangt altijd.",
+    "Het ontsnappingsritme heeft een vaste frequentie uit het register.",
+    "Het gunstige effect van AV-synchronie is een vaste toename van het slagvolume (boezemkick)."
+  ],
+  "debrief": {
+    "summary": "Na een VSD-sluiting ontstaat een totaal AV-blok, door oedeem of schade bij het geleidingssysteem. De kamers volgen een traag ontsnappingsritme zonder AV-synchronie: de output van een zuigeling daalt sterk. Epicardiaal pacen met ventriculaire capture (DDD, of VVI) herstelt de frequentie; DDD herstelt ook de boezemkick.",
+    "learning_points": [
+      "Plotse bradycardie met losse P-toppen na een VSD-sluiting: totaal AV-blok.",
+      "Pacen in een modus met ventriculaire prikkeling; AAI werkt niet bij een AV-blok.",
+      "Bij een zuigeling is de frequentie de belangrijkste bron van output: niet afwachten.",
+      "Blijft het AV-blok bestaan, dan volgt een teambesluit over een definitieve pacemaker."
+    ],
+    "events": [
+      {
+        "ref": "avblok",
+        "text": "Vanaf hier volgen de kamers een ontsnappingsritme: frequentie en AV-synchronie vallen weg."
+      }
+    ]
+  },
+  "clinical_review": {
+    "author": "Claude (bouwer, concept)",
+    "reviewer": null,
+    "date": "2026-11-22",
+    "validation_status": "placeholder",
+    "sources": [
+      "ERC-PLS 2025",
+      "ERC-SC 2025"
+    ]
+  }
+}

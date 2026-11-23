@@ -1,0 +1,152 @@
+{
+  "group": "vent",
+  "title": "Beademing, spontane ademhaling, CO2 en zuurstoftoediening (L3)",
+  "row_format": ["population", "value", "range_low", "range_high"],
+  "parameters": [
+    {
+      "id": "vent.rr0", "description": "Standaard beademingsfrequentie (gecontroleerde beademing)", "unit": "/min",
+      "source": "Aanname bouwer R1a, afgestemd op PaCO2 ≈ 40 mmHg bij de standaard-VO2", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 30, 20, 45], ["zuigeling", 24, 18, 35], ["kind", 20, 14, 28], ["volwassene", 14, 10, 20]]
+    },
+    {
+      "id": "vent.vt_per_kg", "description": "Standaard teugvolume", "unit": "mL/kg",
+      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 7, 5, 8], ["zuigeling", 7, 5, 8], ["kind", 7, 5, 8], ["volwassene", 6.5, 5, 8]]
+    },
+    {
+      "id": "vent.peep0", "description": "Standaard PEEP", "unit": "cmH2O",
+      "source": "Aanname bouwer R1a", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 5, 3, 8]]
+    },
+    {
+      "id": "vent.fio2_0", "description": "Standaard FiO2 bij beademing", "unit": "–",
+      "source": "Aanname bouwer R1a", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.4, 0.21, 0.6]]
+    },
+    {
+      "id": "vent.compliance_per_kg", "description": "Compliantie van het respiratoire systeem", "unit": "mL/cmH2O/kg",
+      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.8, 0.4, 1.2]]
+    },
+    {
+      "id": "vent.resistance", "description": "Luchtwegweerstand inclusief tube", "unit": "cmH2O/L/s",
+      "source": "Aanname bouwer R1a; kinderen allometrisch geschaald", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "allometric_exponent": -0.75, "reference_weight_kg": 75,
+      "rows": [["volwassene", 10, 5, 20]]
+    },
+    {
+      "id": "vent.ti_fraction", "description": "Deel van de ademcyclus dat inspiratie is (I:E 1:2 ≈ 0,33)", "unit": "–",
+      "source": "Aanname bouwer R1a", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.33, 0.25, 0.5]]
+    },
+    {
+      "id": "co2.k", "description": "Constante in PaCO2 = k · VCO2 / VA (VCO2 in mL/min, VA in L/min)", "unit": "mmHg·L/mL",
+      "source": "Productspecificatie v0.3 §8.4; fysiologische constante", "confidence": "high",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.863, 0.86, 0.87]]
+    },
+    {
+      "id": "co2.tau", "description": "Tijdconstante waarmee PaCO2 een nieuwe ventilatie volgt (CO2-voorraad)", "unit": "s",
+      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 120, 60, 300]]
+    },
+    {
+      "id": "co2.vd_anat_per_kg", "description": "Anatomische en apparatuurdode ruimte", "unit": "mL/kg",
+      "source": "Aanname bouwer R1a", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 2.2, 1.5, 3.0]]
+    },
+    {
+      "id": "co2.vd_alv_base", "description": "Alveolaire dode ruimte als deel van het teugvolume bij normaal hartminuutvolume", "unit": "–",
+      "source": "Aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.05, 0.02, 0.1]]
+    },
+    {
+      "id": "co2.vd_alv_lowflow", "description": "Extra alveolaire dode ruimte bij laag hartminuutvolume (per relatieve daling van de CO)", "unit": "–",
+      "source": "Aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.15, 0.05, 0.4]]
+    },
+    {
+      "id": "co2.paco2_0", "description": "PaCO2 waarop de spontane ademhaling bij aanvang wordt gekalibreerd", "unit": "mmHg",
+      "source": "Aanname bouwer R1a", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 40, 35, 45]]
+    },
+    {
+      "id": "spont.rr0", "description": "Spontane ademfrequentie bij aanvang", "unit": "/min",
+      "source": "Productspecificatie v0.3 §8.3 (placeholder)", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 50, 40, 60], ["zuigeling", 40, 30, 50], ["kind", 24, 18, 30], ["volwassene", 16, 12, 20]]
+    },
+    {
+      "id": "spont.co2_gain", "description": "Relatieve toename van de ventilatie per mmHg PaCO2 boven de uitgangswaarde", "unit": "/mmHg",
+      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.08, 0.03, 0.15]]
+    },
+    {
+      "id": "spont.hypoxic_threshold", "description": "PaO2 waaronder de hypoxische ademprikkel toeneemt", "unit": "mmHg",
+      "source": "Aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 60, 50, 70]]
+    },
+    {
+      "id": "spont.hypoxic_gain", "description": "Relatieve toename van de ventilatie per mmHg PaO2 onder de drempel", "unit": "/mmHg",
+      "source": "Aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.03, 0.01, 0.06]]
+    },
+    {
+      "id": "spont.resp_depression", "description": "Relatieve afname van de ademprikkel bij maximale sedatie of opioïden", "unit": "–",
+      "source": "Productspecificatie v0.3 §8.5 (concept); waarde: aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.75, 0.3, 0.9]]
+    },
+    {
+      "id": "spont.drive_min", "description": "Ondergrens van de ademprikkel (deel van de uitgangsventilatie) bij lage PaCO2 of diepe sedatie", "unit": "–",
+      "source": "Modelparameter, aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.2, 0.05, 0.5]]
+    },
+    {
+      "id": "spont.rr_exponent", "description": "Deel van een ventilatieverandering dat via de frequentie loopt (rest via teugvolume)", "unit": "–",
+      "source": "Modelparameter, aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.6, 0.4, 0.8]]
+    },
+    {
+      "id": "o2dev.nasal_fio2_per_lpm", "description": "Toename van de FiO2 per L/min via een neusbril", "unit": "/(L/min)",
+      "source": "Gangbare vuistregel, te bevestigen", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.03, 0.02, 0.04]]
+    },
+    {
+      "id": "o2dev.nasal_max_fio2", "description": "Maximale effectieve FiO2 via een neusbril", "unit": "–",
+      "source": "Aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.45, 0.4, 0.5]]
+    },
+    {
+      "id": "o2dev.mask_fio2", "description": "Effectieve FiO2 via een masker met reservoir", "unit": "–",
+      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.6, 0.4, 0.8]]
+    },
+    {
+      "id": "o2dev.hfnc_peep", "description": "Effectieve positieve luchtwegdruk bij high-flow neuszuurstof", "unit": "cmH2O",
+      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 3, 1, 5]]
+    }
+  ]
+}

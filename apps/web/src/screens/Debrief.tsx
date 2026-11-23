@@ -1,0 +1,134 @@
+import { useMemo, useState } from 'react';
+import { replay } from '@dsim/scenario';
+import { mmss } from '../charts/LineChart';
+import { debriefMarkdown } from '../debrief/report';
+import { ExpectedLane, markersFor, TrendStack, trendDefs } from '../debrief/timeline';
+import { DemoBar } from '../demo/DemoBar';
+import { fmt } from '../icu/format';
+import { navigate } from '../router';
+import { lastRun, startScenario, type FinishedRun } from '../sim/session';
+import { download } from '../storage';
+import { useApp } from '../store';
+import { AppHeader, CopyButton, Disclaimer, P, Panel } from '../ui';
+
+const KIND: Record<string, string> = { verwacht: 'verwacht', schadelijk: 'schadelijk', gebeurtenis: 'gebeurtenis' };
+
+export function Debrief() {
+  const run = lastRun();
+  if (!run) {
+    return (
+      <div className="screen">
+        <AppHeader />
+        <Disclaimer />
+        <main className="home"><p>Nog geen afgeronde run in deze sessie. Speel eerst een scenario of open een voorbeeldrun via “IC-scenario’s”.</p></main>
+      </div>
+    );
+  }
+  return <DebriefView run={run} />;
+}
+
+function DebriefView({ run }: { run: FinishedRun }) {
+  const { settings } = useApp();
+  const { scenario: s, runner: r, score, debrief: d } = run;
+  const defs = useMemo(() => trendDefs(s, settings.units), [s, settings.units]);
+  const markers = useMemo(() => markersFor(r, score, { harmful: true }), [r, score]);
+  const [rep, setRep] = useState<{ identical: boolean | null; hash: string; ms: number } | null>(null);
+  const checkReplay = () => {
+    const t0 = performance.now();
+    const res = replay(s, JSON.parse(JSON.stringify(r.runlog)));
+    setRep({ identical: res.identical, hash: res.hash, ms: performance.now() - t0 });
+  };
+  const sub = score.subscores;
+  return (
+    <div className={`screen${settings.night ? ' night' : ''}`}>
+      <AppHeader />
+      <Disclaimer />
+      <DemoBar />
+      <main className="debrief">
+        <div className="debrief-head">
+          <div>
+            <h1 className="screen-title">Debrief · {d.title}</h1>
+            <p className="muted">{run.source === 'voorbeeldrun' ? 'Voorbeeldrun (gescript), geen eigen poging. ' : ''}{run.label}</p>
+          </div>
+          <div className={`outcome o-${score.outcome.replace(' ', '-')}`}>
+            <span className="outcome-lab">Uitkomst</span>
+            <strong>{score.outcome}</strong>
+            <span className="muted small">na {mmss(score.endT)} simulatietijd</span>
+          </div>
+          <div className="scorebox" aria-label="Score met subscores">
+            <div className="score-total"><span className="outcome-lab">Indicatieve score <P title="Placeholder-weging, nog niet door experts vastgesteld" /></span><strong className="num">{fmt(score.total)}</strong></div>
+            <div className="subscores">
+              <div><span>Handelingen</span><strong className="tab">{fmt(sub.handelingen)} %</strong></div>
+              <div><span>Veiligheid</span><strong className="tab">{fmt(sub.veiligheid)} %</strong></div>
+              <div><span>Beloop</span><strong className="tab">{fmt(sub.beloop)} %</strong></div>
+            </div>
+            <div className="muted small">{score.weightsNote}</div>
+          </div>
+        </div>
+        <div className="debrief-grid">
+          <Panel title="Tijdlijn: waarden, acties en verwachte handelingen" className="dpanel">
+            <div className="legend-row small muted">
+              <span><i className="lg-line act" /> jouw actie</span>
+              <span><i className="lg-line harm" /> schadelijke actie</span>
+              <span><i className="lg-line ev" /> gebeurtenis in het scenario</span>
+              <span>tijd = simulatietijd (mm:ss)</span>
+            </div>
+            <ExpectedLane runner={r} score={score} />
+            <TrendStack runner={r} defs={defs} markers={markers} height={88} />
+          </Panel>
+          <div className="dside">
+            <Panel title="Wat gebeurde er" className="dpanel">
+              <p>{d.outcomeText}</p>
+              <p className="muted">{d.summary}</p>
+              <ol className="events">
+                {d.events.map((e, i) => (
+                  <li key={i} className={`ev-${e.kind}`}>
+                    <span className="tab muted">{mmss(e.t)}</span>
+                    <span className={`logkind k-${e.kind}`}>{KIND[e.kind]}</span>
+                    <span><strong>{e.title}</strong>{e.text ? ` — ${e.text}` : ''}</span>
+                  </li>
+                ))}
+              </ol>
+            </Panel>
+            <Panel title="Leerpunten" className="dpanel">
+              <ul className="bullets">{d.learningPoints.map((x) => <li key={x}>{x}</li>)}</ul>
+            </Panel>
+            <Panel title="Beperkingen van het model" className="dpanel limits">
+              <ul className="bullets">{d.limitations.map((x) => <li key={x}>{x}</li>)}</ul>
+              <p className="muted small">Klinische review van dit scenario: <strong>{d.review.validation_status}</strong> · auteur {d.review.author} · reviewer {d.review.reviewer ?? '–'}.</p>
+            </Panel>
+            <Panel title="Achtergrond" className="dpanel">
+              {d.references.length ? (
+                <ul className="bullets">{d.references.map((x) => <li key={x.link}><a href={x.link} target="_blank" rel="noreferrer">{x.title}</a> — {x.authors}, {x.source}</li>)}</ul>
+              ) : (
+                <p className="muted">Nog geen achtergrondmateriaal. Alleen door de gebruiker aangeleverde of door de bouwer zelf gecontroleerde links worden hier getoond (§18); er zijn geen titels of links verzonnen.</p>
+              )}
+            </Panel>
+            <Panel title="Replay en export" className="dpanel">
+              <p className="muted small">Een replay speelt hetzelfde runlog (engine {r.runlog.engine_version}, scenario {s.version}, seed {r.runlog.seed}, {r.runlog.actions.length} acties) opnieuw af.</p>
+              <div className="btnrow">
+                <button className="btn" onClick={checkReplay}>Replay controleren</button>
+                <button className="btn" onClick={() => download(`runlog-${s.id}-${Date.now()}.json`, JSON.stringify(r.runlog, null, 2))}>Runlog exporteren</button>
+                <button className="btn" onClick={() => download(`debrief-${s.id}.md`, debriefMarkdown(run), 'text/markdown')}>Verslag exporteren</button>
+              </div>
+              <div className="btnrow">
+                <CopyButton label="Kopieer runlog" text={() => JSON.stringify(r.runlog, null, 2)} />
+                <CopyButton label="Kopieer verslag" text={() => debriefMarkdown(run)} />
+              </div>
+              {rep && (
+                <p className={rep.identical ? 'ok' : 'warn'} role="status">
+                  {rep.identical ? 'Replay identiek' : rep.identical === null ? 'Geen opgeslagen uitkomsthash om mee te vergelijken' : 'Replay wijkt af'}: hash {rep.hash} {rep.identical !== null ? `(${rep.identical ? '=' : '≠'} ${r.runlog.outcome_hash})` : ''} · {fmt(rep.ms)} ms
+                </p>
+              )}
+              <div className="btnrow">
+                <button className="btn primary" onClick={() => { startScenario(s.id); navigate('ic', s.id); }}>Opnieuw spelen</button>
+                <button className="btn" onClick={() => navigate('review', 'laatste')}>Naar reviewmodus</button>
+                <button className="btn" onClick={() => navigate('ic')}>Andere scenario’s</button>
+              </div>
+            </Panel>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,145 @@
+{
+  "group": "o2",
+  "title": "Zuurstoftransport en gasuitwisseling (L3)",
+  "row_format": ["population", "value", "range_low", "range_high"],
+  "parameters": [
+    {
+      "id": "o2.hb0", "description": "Hemoglobine bij aanvang", "unit": "g/dL",
+      "source": "Productspecificatie v0.3 §8.3 (placeholder)", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 16, 13, 20], ["zuigeling", 11, 9.5, 13], ["kind", 12.5, 11, 14], ["volwassene", 14, 12, 17.5]]
+    },
+    {
+      "id": "o2.vo2_per_kg", "description": "Zuurstofverbruik bij aanvang", "unit": "mL/kg/min",
+      "source": "Productspecificatie v0.3 §8.3 (placeholder)", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 7, 6, 8], ["zuigeling", 6, 5, 7], ["kind", 5, 4, 6], ["volwassene", 3.5, 3, 4]]
+    },
+    {
+      "id": "o2.p50", "description": "P50 van de zuurstofdissociatiecurve bij pH 7,4", "unit": "mmHg",
+      "source": "Productspecificatie v0.3 §8.3 (placeholder)", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 21, 20, 22], ["zuigeling", 25, 24, 27], ["kind", 26.5, 26, 27], ["volwassene", 26.5, 26, 27]]
+    },
+    {
+      "id": "o2.hill_n", "description": "Hill-exponent van de zuurstofdissociatiecurve", "unit": "–",
+      "source": "Productspecificatie v0.3 §8.4 (placeholder)", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 2.7, 2.5, 2.9]]
+    },
+    {
+      "id": "o2.huefner", "description": "Zuurstofbindingscapaciteit van hemoglobine", "unit": "mL O2/g",
+      "source": "Productspecificatie v0.3 §8.4; fysiologische constante, te bevestigen", "confidence": "high",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 1.34, 1.31, 1.39]]
+    },
+    {
+      "id": "o2.solubility", "description": "Oplosbaarheid van zuurstof in plasma", "unit": "mL/dL/mmHg",
+      "source": "Productspecificatie v0.3 §8.4; fysiologische constante, te bevestigen", "confidence": "high",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.0031, 0.003, 0.0032]]
+    },
+    {
+      "id": "o2.p_atm", "description": "Barometerdruk", "unit": "mmHg",
+      "source": "Productspecificatie v0.3 §8.4 (zeeniveau), te bevestigen", "confidence": "high",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 760, 700, 780]]
+    },
+    {
+      "id": "o2.p_h2o", "description": "Waterdampspanning bij 37 °C", "unit": "mmHg",
+      "source": "Productspecificatie v0.3 §8.4; fysiologische constante", "confidence": "high",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 47, 47, 47]]
+    },
+    {
+      "id": "o2.rq", "description": "Respiratoir quotiënt (VCO2/VO2)", "unit": "–",
+      "source": "Productspecificatie v0.3 §8.4 (placeholder)", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.8, 0.7, 1.0]]
+    },
+    {
+      "id": "o2.shunt_base", "description": "Intrapulmonale shuntfractie bij aanvang (Qs/Qt)", "unit": "–",
+      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.05, 0.02, 0.3]]
+    },
+    {
+      "id": "o2.er_max", "description": "Maximale zuurstofextractie; daarboven wordt het verbruik aanbodafhankelijk", "unit": "–",
+      "source": "Modelparameter, aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.65, 0.5, 0.8]]
+    },
+    {
+      "id": "o2.bohr", "description": "Bohr-effect: verschuiving van log10(P50) per pH-eenheid", "unit": "per pH-eenheid",
+      "source": "Aanname bouwer R1a (gangbare leerboekorde), te bevestigen", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.48, 0.4, 0.5]]
+    },
+    {
+      "id": "o2.temp_vo2_coeff", "description": "Relatieve verandering van het zuurstofverbruik per °C", "unit": "/°C",
+      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.07, 0.05, 0.1]]
+    },
+    {
+      "id": "o2.cong_lap_threshold", "description": "LAP waarboven longcongestie de shuntfractie laat stijgen", "unit": "mmHg",
+      "source": "Productspecificatie v0.3 §8.4 (concept); waarde: aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 12, 8, 16], ["zuigeling", 14, 10, 18], ["kind", 15, 11, 19], ["volwassene", 18, 14, 22]]
+    },
+    {
+      "id": "o2.cong_gain", "description": "Maximale extra shuntfractie door longcongestie", "unit": "–",
+      "source": "Modelparameter, aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.25, 0.1, 0.4]]
+    },
+    {
+      "id": "o2.cong_scale", "description": "Schaal (mmHg boven de drempel) waarmee de congestieshunt verzadigt", "unit": "mmHg",
+      "source": "Modelparameter, aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 8, 4, 12]]
+    },
+    {
+      "id": "o2.recruit_peep50", "description": "PEEP waarbij de rekrutering half-maximaal is", "unit": "cmH2O",
+      "source": "Modelparameter, aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 6, 3, 10]]
+    },
+    {
+      "id": "o2.recruit_base_fraction", "description": "Deel van de basisshunt dat met PEEP te rekruteren is", "unit": "–",
+      "source": "Modelparameter, aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.5, 0.2, 0.8]]
+    },
+    {
+      "id": "o2.atel_max_recruitable", "description": "Deel van een atelectase dat met PEEP/CPAP te rekruteren is", "unit": "–",
+      "source": "Modelparameter, aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.7, 0.4, 0.9]]
+    },
+    {
+      "id": "o2.atel_tau_recruit", "description": "Tijdconstante van rekrutering na het verhogen van PEEP/CPAP", "unit": "s",
+      "source": "Modelparameter, aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 300, 120, 900]]
+    },
+    {
+      "id": "o2.atel_tau_derecruit", "description": "Tijdconstante van derekrutering na het verlagen van PEEP/CPAP", "unit": "s",
+      "source": "Modelparameter, aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 120, 30, 300]]
+    },
+    {
+      "id": "o2.physio_atel_reduction", "description": "Relatieve afname van een atelectase door fysiotherapie en mobilisatie", "unit": "–",
+      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.3, 0.1, 0.5]]
+    },
+    {
+      "id": "o2.physio_tau", "description": "Tijdconstante van het effect van fysiotherapie", "unit": "s",
+      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 1200, 600, 2400]]
+    }
+  ]
+}

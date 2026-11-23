@@ -1,0 +1,473 @@
+{
+  "id": "V6",
+  "version": "0.2.0",
+  "title": "Acute hypoxemie na extubatie",
+  "language": "nl",
+  "module": "icu",
+  "population_profile": {
+    "population": "volwassene",
+    "parameter_overrides": {}
+  },
+  "difficulty": {
+    "level": "basis",
+    "parameters": {}
+  },
+  "variability": {
+    "seed": 6602,
+    "sample": []
+  },
+  "learning_objectives": [
+    "Hypoxemie na extubatie herkennen en direct zuurstof ophogen.",
+    "Shunt (atelectase) onderscheiden van hypoventilatie met een bloedgas: lage PaO2, normale of lage PaCO2.",
+    "Positieve druk (CPAP/NIV) inzetten om long te rekruteren; begrijpen waarom extra zuurstof alleen beperkt helpt.",
+    "Ademdepressie door opioïden of sedativa vermijden."
+  ],
+  "patient": {
+    "label": "Virtuele patiënt V6",
+    "bed": "bed 1",
+    "age_text": "70 jaar",
+    "age_years": 70,
+    "weight_kg": 95,
+    "height_cm": 172,
+    "diagnosis": "Drievatslijden, obesitas (BMI 32)",
+    "procedure": "CABG ×3, dag 1, twee uur geleden geëxtubeerd",
+    "story": "Na extubatie op 3 L/min zuurstof via neusbril. Pijnlijk bij doorzuchten. Nu toenemende kortademigheid.",
+    "shift": "Dagdienst",
+    "clock_start": "10:45",
+    "baseline": {
+      "hemo.hr0": 96,
+      "hemo.map0": 84,
+      "hemo.sbp0": 128,
+      "hemo.cvp0": 6,
+      "hemo.ci0": 2.6,
+      "hemo.lap0": 10,
+      "hemo.mpap0": 20,
+      "hemo.spap0": 30,
+      "o2.hb0": 10.0,
+      "o2.shunt_base": 0.12,
+      "o2.vo2_per_kg": 3.3,
+      "co2.paco2_0": 39
+    },
+    "initial": {
+      "infusions": {},
+      "ventilation": {
+        "mode": "spontaneous",
+        "device": "neusbril",
+        "flowLpm": 3,
+        "fio2": 0.21,
+        "peep": 0
+      },
+      "lactate": 1.2,
+      "sbe": 0,
+      "temperature": 37.2,
+      "drainMlH": 30,
+      "maintenanceMlH": 60
+    }
+  },
+  "monitor": {
+    "channels": [
+      "ecg",
+      "abp",
+      "cvp",
+      "pleth",
+      "temp"
+    ]
+  },
+  "timeline": [
+    {
+      "id": "atelectase",
+      "t_s": 30,
+      "label": "Atelectase linker onderkwab",
+      "log": "De patiënt is kortademig en zegt moeilijk door te kunnen zuchten.",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "shunt_atel",
+          "value": 0.27,
+          "rampS": 420
+        }
+      ]
+    },
+    {
+      "id": "sputum",
+      "t_s": 600,
+      "label": "Sputumretentie: meer atelectase",
+      "log": "De patiënt hoest niet effectief op en wordt suf.",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "shunt_atel",
+          "value": 0.45,
+          "rampS": 240
+        }
+      ],
+      "when": [
+        {
+          "variable": "sao2",
+          "op": "<",
+          "value": 0.9
+        }
+      ]
+    },
+    {
+      "id": "uitputting",
+      "t_s": 900,
+      "label": "Uitputting en verdere desaturatie",
+      "log": "De verpleegkundige: \"Hij wordt blauw en reageert slecht.\"",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "shunt_atel",
+          "value": 0.62,
+          "rampS": 180
+        }
+      ],
+      "when": [
+        {
+          "variable": "sao2",
+          "op": "<",
+          "value": 0.86
+        }
+      ]
+    },
+    {
+      "id": "sputumretentie_opiaat",
+      "t_s": 600,
+      "every_s": 30,
+      "until_s": 960,
+      "once": true,
+      "label": "Sputumretentie bij hypoventilatie",
+      "log": "De patiënt is suf, hoest niet meer door en de saturatie zakt.",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "shunt_atel",
+          "value": 0.45,
+          "rampS": 240
+        }
+      ],
+      "when": [
+        {
+          "variable": "sao2",
+          "op": "<",
+          "value": 0.925
+        },
+        {
+          "variable": "paco2",
+          "op": ">",
+          "value": 44
+        }
+      ]
+    }
+  ],
+  "available_actions": {
+    "fluids": [
+      "kristalloid",
+      "colloid"
+    ],
+    "infusions": [
+      "noradrenaline",
+      "dobutamine",
+      "nitroglycerine",
+      "propofol",
+      "morfine"
+    ],
+    "boluses": [
+      "fentanyl",
+      "furosemide",
+      "adrenaline_bolus"
+    ],
+    "tests": [
+      "abg",
+      "vbg",
+      "echo",
+      "cxr",
+      "exam",
+      "ecg",
+      "coag"
+    ],
+    "ventilation": false,
+    "o2_devices": [
+      "neusbril",
+      "masker",
+      "highflow",
+      "cpap"
+    ],
+    "procedures": [
+      "physio",
+      "intubate"
+    ],
+    "calls": [
+      {
+        "id": "supervisor",
+        "label": "Intensivist (supervisor)",
+        "delay_s": 120,
+        "response": "Laag PaO2 met een lage PaCO2 past bij shunt, waarschijnlijk atelectase. Start CPAP of NIV, zet de fysiotherapeut in en geef geen extra opioïden. Bel als de saturatie ondanks CPAP laag blijft."
+      },
+      {
+        "id": "fysiotherapeut",
+        "label": "Fysiotherapeut",
+        "delay_s": 300,
+        "response": "Ik kom: ademhalingsoefeningen en mobilisatie, eventueel met PEP."
+      }
+    ],
+    "decisions": [
+      {
+        "id": "reintubatie",
+        "label": "Reïntubatie bespreken",
+        "response": "Besproken: reïntubatie als CPAP/NIV onvoldoende effect heeft. Het team staat klaar."
+      }
+    ]
+  },
+  "expected_actions": [
+    {
+      "id": "zuurstof",
+      "label": "Zuurstof ophogen (masker, high flow of CPAP)",
+      "match": [
+        {
+          "type": "o2_device",
+          "device": [
+            "masker"
+          ]
+        },
+        {
+          "type": "o2_device",
+          "device": [
+            "highflow",
+            "cpap"
+          ],
+          "fio2_min": 0.5
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 240,
+        "late_end_s": 480
+      },
+      "weight": 2,
+      "rationale": "Bij een dalende saturatie eerst het zuurstofaanbod verhogen."
+    },
+    {
+      "id": "bloedgas",
+      "label": "Arterieel bloedgas",
+      "match": [
+        {
+          "type": "lab_request",
+          "test": [
+            "abg"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 600,
+        "late_end_s": 900
+      },
+      "weight": 1,
+      "rationale": "Het bloedgas onderscheidt shunt (lage PaO2, lage PaCO2) van hypoventilatie (hoge PaCO2)."
+    },
+    {
+      "id": "oorzaak",
+      "label": "Oorzaak zoeken (onderzoek, thoraxfoto of echo)",
+      "match": [
+        {
+          "type": "lab_request",
+          "test": [
+            "exam",
+            "cxr",
+            "echo"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 900,
+        "late_end_s": 1200
+      },
+      "weight": 1,
+      "rationale": "Atelectase, pneumothorax en longoedeem vragen elk een andere behandeling."
+    },
+    {
+      "id": "positieve_druk",
+      "label": "Positieve druk: CPAP/NIV ≥ 5 cmH2O",
+      "match": [
+        {
+          "type": "o2_device",
+          "device": [
+            "cpap"
+          ],
+          "peep_min": 5
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 900,
+        "late_end_s": 1200
+      },
+      "weight": 2,
+      "rationale": "Atelectase geeft shunt; extra zuurstof helpt beperkt. Positieve druk rekruteert de long."
+    },
+    {
+      "id": "fysiotherapie",
+      "label": "Fysiotherapie en mobilisatie",
+      "match": [
+        {
+          "type": "physio"
+        },
+        {
+          "type": "call",
+          "who": [
+            "fysiotherapeut"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 1200,
+        "late_end_s": 1500
+      },
+      "weight": 0.5,
+      "rationale": "Doorzuchten, hoesten en mobiliseren helpen de atelectase te herstellen."
+    },
+    {
+      "id": "sbar",
+      "label": "Hulp vragen met een volledige SBAR",
+      "match": [
+        {
+          "type": "call",
+          "sbar_complete": true
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 300,
+        "late_end_s": 480
+      },
+      "weight": 2,
+      "levels": [
+        "co-assistent"
+      ],
+      "rationale": "Herkennen, kort en volledig overdragen (SBAR) en tijdig de juiste hulp halen is de kern voor een co-assistent."
+    }
+  ],
+  "harmful_actions": [
+    {
+      "id": "ademdepressie",
+      "label": "Opioïd of sedativum bij een spontaan ademende, hypoxemische patiënt",
+      "match": [
+        {
+          "type": "drug_bolus",
+          "drug": [
+            "fentanyl"
+          ]
+        },
+        {
+          "type": "infusion_set",
+          "drug": [
+            "morfine",
+            "propofol"
+          ],
+          "min_dose": 0.01
+        }
+      ],
+      "weight": 1.5,
+      "rationale": "Ademdepressie verlaagt de ventilatie bij een patiënt die al hypoxemisch is.",
+      "consequence": "De ademprikkel daalt: de PaCO2 stijgt en de ademfrequentie daalt. In dit model daalt de saturatie daardoor niet direct, omdat sedatie ook het zuurstofverbruik verlaagt; bij hogere doses of uitputting dreigt hypercapnisch falen. Het effect op hoesten en doorzuchten (en daarmee op de atelectase) zit niet in het model."
+    },
+    {
+      "id": "vocht",
+      "label": "Vullen zonder indicatie (totaal ≥ 10 mL/kg)",
+      "match": [
+        {
+          "type": "fluid_total",
+          "fluid": [
+            "kristalloid",
+            "colloid"
+          ],
+          "min_total_ml_kg": 10
+        }
+      ],
+      "weight": 1,
+      "rationale": "De circulatie is stabiel; vocht verhoogt de kans op longoedeem.",
+      "consequence": "Hogere vullingsdrukken met risico op longstuwing."
+    }
+  ],
+  "end_conditions": {
+    "stabilized": {
+      "all": [
+        {
+          "variable": "sao2",
+          "op": ">=",
+          "value": 0.92
+        },
+        {
+          "variable": "rr",
+          "op": "<=",
+          "value": 26
+        },
+        {
+          "variable": "paco2",
+          "op": "<=",
+          "value": 50
+        }
+      ],
+      "hold_s": 180,
+      "not_before_s": 360
+    },
+    "deteriorated": {
+      "any": [],
+      "hold_s": 60
+    },
+    "time_limit_s": 1500
+  },
+  "known_limitations": [
+    "De oorzaak is in deze versie altijd een atelectase; pneumothorax en longoedeem als oorzaak volgen later.",
+    "Ademarbeid, vermoeidheid en uitputting worden niet gemodelleerd.",
+    "De FiO2 van een neusbril of masker is een vaste schatting.",
+    "Ademdepressie door een opioïd zie je in dit model vooral als lagere ademfrequentie en stijgende PaCO2; omdat sedatie ook het zuurstofverbruik verlaagt, daalt de saturatie nauwelijks. Een expert moet beoordelen of dat klopt.",
+    "Golfvormen zijn synthetisch; er is geen capnografie bij spontane ademhaling."
+  ],
+  "debrief": {
+    "summary": "Twee uur na extubatie ontstaat een atelectase van de linker onderkwab. De shuntfractie stijgt; de saturatie daalt ondanks extra zuurstof en de patiënt gaat sneller ademen, waardoor de PaCO2 juist daalt.",
+    "learning_points": [
+      "Lage PaO2 met een lage PaCO2 en tachypneu wijst op shunt of V/Q-mismatch, niet op hypoventilatie.",
+      "Bij een grote shunt helpt extra zuurstof maar beperkt; rekruteren met positieve druk werkt beter.",
+      "Opioïden en sedativa bij een hypoxemische, spontaan ademende patiënt verergeren de situatie.",
+      "Zoek de oorzaak: auscultatie, thoraxfoto en echo onderscheiden atelectase, pneumothorax en oedeem."
+    ],
+    "events": [
+      {
+        "ref": "atelectase",
+        "text": "De extra shuntfractie loopt in zeven minuten op tot 0,27."
+      }
+    ]
+  },
+  "findings_hints": {
+    "atelectasisSide": "links basaal (linker onderkwab)"
+  },
+  "references": [],
+  "clinical_review": {
+    "author": "Claude (bouwer, concept)",
+    "reviewer": null,
+    "date": "2026-11-22",
+    "sources": [
+      "ESICM-ARDS 2023"
+    ],
+    "validation_status": "placeholder"
+  },
+  "levels": [
+    "co-assistent",
+    "aios"
+  ],
+  "hints": [
+    {
+      "t_s": 90,
+      "text": "Tel de ademfrequentie en kijk naar de saturatie en het ademwerk. Wat heeft deze patiënt nu nodig?"
+    },
+    {
+      "t_s": 300,
+      "text": "Een bloedgas laat zien of het probleem vooral zuurstof (PaO2) of ventilatie (PaCO2) is. Vraag hulp met SBAR."
+    }
+  ],
+  "layer": "L5"
+}

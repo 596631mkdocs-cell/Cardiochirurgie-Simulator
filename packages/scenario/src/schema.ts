@@ -1,0 +1,159 @@
+import { z } from 'zod';
+import { Population, ValidationStatus } from '@dsim/parameters';
+import { BOLUS_DRUG_IDS, INFUSION_DRUG_IDS, LAB_TESTS, PERTURB_TARGETS, RHYTHM_KINDS } from '@dsim/physio-engine';
+
+const tuple = <T extends string>(arr: readonly T[]) => arr as unknown as [T, ...T[]];
+
+export const FluidId = z.enum(['kristalloid', 'colloid', 'ery', 'ffp', 'plt']);
+export const InfusionDrug = z.enum(tuple(INFUSION_DRUG_IDS));
+export const BolusDrug = z.enum(tuple(BOLUS_DRUG_IDS));
+export const LabTestId = z.enum(tuple(LAB_TESTS));
+export const O2DeviceId = z.enum(['geen', 'neusbril', 'masker', 'highflow', 'cpap']);
+export const ChannelId = z.enum(['ecg', 'abp', 'cvp', 'pap', 'lap', 'pleth', 'co2', 'temp']);
+
+/** Engine actions a scenario timeline may issue (§7: scenarios steer the engine via parameter changes and events). */
+export const EngineActionSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('perturb'), target: z.enum(tuple(PERTURB_TARGETS)), value: z.number(), rampS: z.number().nonnegative().optional() }),
+  z.object({ type: z.literal('stress'), level: z.number().min(0).max(1) }),
+  z.object({ type: z.literal('suction') }),
+  z.object({ type: z.literal('physio') }),
+  z.object({ type: z.literal('fluid_bolus'), fluid: FluidId, volumeMl: z.number().positive(), durationS: z.number().positive() }),
+  z.object({ type: z.literal('infusion_set'), drug: InfusionDrug, dose: z.number().nonnegative() }),
+  z.object({ type: z.literal('drug_bolus'), drug: BolusDrug, dose: z.number().positive() }),
+  z.object({ type: z.literal('vent_set'), fio2: z.number().optional(), peep: z.number().optional(), rr: z.number().optional(), vtMl: z.number().optional() }),
+  z.object({ type: z.literal('rhythm'), kind: z.enum(tuple(RHYTHM_KINDS)), rate: z.number().nonnegative().optional(), pulseless: z.boolean().optional() }),
+  z.object({ type: z.literal('coag_set'), heparin: z.number().min(0).max(1).optional(), fib: z.number().nonnegative().optional(), plt: z.number().nonnegative().optional(), factor: z.number().nonnegative().optional() }),
+]);
+
+export const LEVELS = ['co-assistent', 'aios', 'specialist'] as const;
+export const Level = z.enum(LEVELS);
+export type Level = z.infer<typeof Level>;
+
+export const MechanicalVentSchema = z.object({ mode: z.literal('mechanical'), fio2: z.number().min(0.21).max(1), peep: z.number().min(0), rr: z.number().positive(), vtMl: z.number().positive() });
+export const SpontaneousVentSchema = z.object({ mode: z.literal('spontaneous'), device: O2DeviceId, flowLpm: z.number().min(0), fio2: z.number().min(0.21).max(1), peep: z.number().min(0) });
+
+export const ConditionSchema = z.object({
+  variable: z.string(),
+  op: z.enum(['<', '<=', '>', '>=']),
+  value: z.number(),
+});
+export type Condition = z.infer<typeof ConditionSchema>;
+
+/** Criteria that recognise a learner action (used for expected and harmful actions). */
+export const ActionMatchSchema = z.object({
+  type: z.enum([
+    'fluid_bolus', 'fluid_total', 'infusion_set', 'drug_bolus', 'vent_set', 'o2_device', 'intubate', 'suction', 'physio', 'lab_request', 'call', 'decision', 'ino_stop',
+    'defibrillate', 'cpr', 'pacing_set', 'resternotomy', 'reexploration', 'drain_strip', 'ecmo', 'iabp', 'cooling', 'stop_resus', 'rhythm_check',
+  ]),
+  sync: z.boolean().optional(),
+  min_joules_per_kg: z.number().optional(),
+  max_dose_per_kg: z.number().optional(),
+  mode: z.array(z.enum(['uit', 'AAI', 'VVI', 'DDD'])).optional(),
+  min_rate: z.number().optional(),
+  max_temp: z.number().optional(),
+  min_temp: z.number().optional(),
+  fluid: z.array(FluidId).optional(),
+  drug: z.array(z.union([InfusionDrug, BolusDrug])).optional(),
+  min_dose: z.number().optional(),
+  max_dose: z.number().optional(),
+  min_volume_ml_kg: z.number().optional(),
+  min_total_ml_kg: z.number().optional(),
+  fio2_min: z.number().optional(),
+  fio2_max: z.number().optional(),
+  rr_rel_min: z.number().optional(),
+  vt_rel_min: z.number().optional(),
+  peep_min: z.number().optional(),
+  device: z.array(O2DeviceId).optional(),
+  test: z.array(LabTestId).optional(),
+  who: z.array(z.string()).optional(),
+  what: z.array(z.string()).optional(),
+  sbar_complete: z.boolean().optional(),
+  from_min_ppm: z.number().optional(),
+  /** The match only counts if no earlier learner action matched this. */
+  without_prior: z.lazy((): z.ZodTypeAny => z.array(ActionMatchSchema)).optional(),
+});
+export type ActionMatch = z.infer<typeof ActionMatchSchema>;
+
+const Window = z.object({ start_s: z.number().nonnegative(), end_s: z.number().positive(), late_end_s: z.number().positive().optional() });
+
+export const ScenarioSchema = z
+  .object({
+    id: z.string().regex(/^[A-Z][0-9]+$/),
+    version: z.string().regex(/^\d+\.\d+\.\d+$/),
+    title: z.string(),
+    language: z.literal('nl'),
+    module: z.enum(['icu', 'mdo', 'communication', 'or']),
+    population_profile: z.object({ population: Population, parameter_overrides: z.record(z.number()).default({}) }),
+    difficulty: z.object({ level: z.enum(['basis', 'gevorderd', 'expert']), parameters: z.record(z.number()).default({}) }),
+    variability: z.object({ seed: z.number().int(), sample: z.array(z.object({ id: z.string(), spread: z.number().min(0).max(1) })).default([]) }),
+    learning_objectives: z.array(z.string()).min(1),
+    patient: z.object({
+      label: z.string(),
+      bed: z.string(),
+      age_text: z.string(),
+      age_years: z.number().nonnegative(),
+      weight_kg: z.number().positive(),
+      height_cm: z.number().positive(),
+      diagnosis: z.string(),
+      procedure: z.string(),
+      story: z.string(),
+      shift: z.string(),
+      clock_start: z.string().regex(/^\d\d:\d\d$/),
+      baseline: z.record(z.number()).default({}),
+      initial: z.object({
+        infusions: z.record(InfusionDrug, z.number().nonnegative()).default({}),
+        ventilation: z.discriminatedUnion('mode', [MechanicalVentSchema, SpontaneousVentSchema]),
+        lactate: z.number().nonnegative().optional(),
+        sbe: z.number().optional(),
+        temperature: z.number().optional(),
+        drainMlH: z.number().nonnegative().optional(),
+        maintenanceMlH: z.number().nonnegative().optional(),
+        stress: z.number().min(0).max(1).optional(),
+        pacingWires: z.boolean().optional(),
+        sternotomy: z.boolean().optional(),
+        pericardialMl: z.number().nonnegative().optional(),
+        coag: z.object({ heparin: z.number().optional(), fib: z.number().optional(), plt: z.number().optional(), factor: z.number().optional() }).optional(),
+      }),
+    }),
+    monitor: z.object({ channels: z.array(ChannelId).min(1) }),
+    timeline: z.array(z.object({ id: z.string(), t_s: z.number().nonnegative(), label: z.string(), log: z.string().optional(), actions: z.array(EngineActionSchema), when: z.array(ConditionSchema).optional(), every_s: z.number().positive().optional(), until_s: z.number().positive().optional(), once: z.boolean().optional() })),
+    available_actions: z.object({
+      fluids: z.array(FluidId),
+      infusions: z.array(InfusionDrug),
+      boluses: z.array(BolusDrug),
+      tests: z.array(LabTestId),
+      ventilation: z.boolean(),
+      o2_devices: z.array(O2DeviceId).default([]),
+      procedures: z.array(z.enum(['suction', 'physio', 'intubate', 'drain_strip', 'reexploration', 'resternotomy', 'pacing', 'ecmo', 'iabp', 'cooling'])).default([]),
+      calls: z.array(z.object({ id: z.string(), label: z.string(), response: z.string(), delay_s: z.number().nonnegative() })),
+      decisions: z.array(z.object({ id: z.string(), label: z.string(), response: z.string() })),
+    }),
+    levels: z.array(Level).min(1).default(['aios']),
+    layer: z.enum(['L3', 'L4', 'L5']).default('L5'),
+    hints: z.array(z.object({ t_s: z.number().nonnegative(), text: z.string() })).default([]),
+    expected_actions: z.array(z.object({ id: z.string(), label: z.string(), match: z.array(ActionMatchSchema).min(1), window: Window, weight: z.number().positive(), rationale: z.string(), levels: z.array(Level).optional() })),
+    harmful_actions: z.array(z.object({ id: z.string(), label: z.string(), match: z.array(ActionMatchSchema).min(1), weight: z.number().positive(), rationale: z.string(), consequence: z.string() })),
+    end_conditions: z.object({
+      stabilized: z.object({ all: z.array(ConditionSchema).min(1), hold_s: z.number().positive(), not_before_s: z.number().nonnegative().default(0) }),
+      deteriorated: z.object({ any: z.array(ConditionSchema), hold_s: z.number().positive() }).default({ any: [], hold_s: 60 }),
+      time_limit_s: z.number().positive(),
+    }),
+    known_limitations: z.array(z.string()).min(1),
+    debrief: z.object({ summary: z.string(), learning_points: z.array(z.string()).min(1), events: z.array(z.object({ ref: z.string(), text: z.string() })).default([]) }),
+    findings_hints: z.object({ atelectasisSide: z.string().optional() }).default({}),
+    references: z.array(z.object({ title: z.string(), authors: z.string(), source: z.string(), link: z.string().url() })).default([]),
+    clinical_review: z.object({ author: z.string(), reviewer: z.string().nullable(), date: z.string(), sources: z.array(z.string()), validation_status: ValidationStatus }),
+  })
+  .superRefine((s, ctx) => {
+    const ids = new Set<string>();
+    for (const list of [s.expected_actions, s.harmful_actions, s.timeline]) {
+      for (const x of list) {
+        if (ids.has(x.id)) ctx.addIssue({ code: 'custom', message: `dubbele id ${x.id}` });
+        ids.add(x.id);
+      }
+    }
+    for (const e of s.expected_actions) {
+      if (e.window.late_end_s !== undefined && e.window.late_end_s < e.window.end_s) ctx.addIssue({ code: 'custom', message: `${e.id}: late_end_s < end_s` });
+    }
+  });
+export type Scenario = z.infer<typeof ScenarioSchema>;

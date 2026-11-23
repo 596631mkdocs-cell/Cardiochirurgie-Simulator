@@ -1,0 +1,435 @@
+{
+  "id": "V3",
+  "version": "0.2.0",
+  "title": "Vasoplegie na langdurige bypass",
+  "language": "nl",
+  "module": "icu",
+  "population_profile": {
+    "population": "volwassene",
+    "parameter_overrides": {}
+  },
+  "difficulty": {
+    "level": "basis",
+    "parameters": {}
+  },
+  "variability": {
+    "seed": 3307,
+    "sample": []
+  },
+  "learning_objectives": [
+    "Vasoplegie herkennen: lage MAP met een normale of hoge cardiac index en een lage SVR.",
+    "Een vasopressor kiezen en titreren op een MAP-doel; vasopressine overwegen bij hoge noradrenalinebehoefte.",
+    "Begrijpen waarom herhaald vullen hier weinig oplevert en schade kan doen."
+  ],
+  "patient": {
+    "label": "Virtuele patiënt V3",
+    "bed": "bed 2",
+    "age_text": "72 jaar",
+    "age_years": 72,
+    "weight_kg": 78,
+    "height_cm": 170,
+    "diagnosis": "Mitralisklepinsufficiëntie en tweevatslijden",
+    "procedure": "Mitralisklepplastiek + CABG ×2, bypasstijd 190 min, dag 0",
+    "story": "Lange bypasstijd. Preoperatief ACE-remmer. Overgenomen van de OK met lage dosis noradrenaline, warm, goed gevuld.",
+    "shift": "Avonddienst",
+    "clock_start": "21:35",
+    "baseline": {
+      "hemo.hr0": 96,
+      "hemo.map0": 72,
+      "hemo.sbp0": 102,
+      "hemo.cvp0": 9,
+      "hemo.ci0": 3.2,
+      "hemo.lap0": 11,
+      "hemo.mpap0": 19,
+      "hemo.spap0": 28,
+      "o2.hb0": 10.2,
+      "o2.shunt_base": 0.1,
+      "o2.vo2_per_kg": 3.4
+    },
+    "initial": {
+      "infusions": {
+        "noradrenaline": 0.05,
+        "propofol": 1.5
+      },
+      "ventilation": {
+        "mode": "mechanical",
+        "fio2": 0.4,
+        "peep": 5,
+        "rr": 14,
+        "vtMl": 470
+      },
+      "lactate": 2.0,
+      "sbe": -2,
+      "temperature": 36.8,
+      "drainMlH": 50,
+      "maintenanceMlH": 80,
+      "pacingWires": true,
+      "sternotomy": true
+    }
+  },
+  "monitor": {
+    "channels": [
+      "ecg",
+      "abp",
+      "cvp",
+      "pleth",
+      "co2",
+      "temp"
+    ]
+  },
+  "timeline": [
+    {
+      "id": "vasoplegie",
+      "t_s": 30,
+      "label": "Vasoplegie na langdurige bypass",
+      "log": "De verpleegkundige meldt: de bloeddruk zakt, de patiënt voelt warm aan.",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "svr_mult",
+          "value": 0.42,
+          "rampS": 240
+        },
+        {
+          "type": "perturb",
+          "target": "vasopressor_sensitivity",
+          "value": 0.6,
+          "rampS": 240
+        }
+      ]
+    },
+    {
+      "id": "vasoplegie_ernstig",
+      "t_s": 480,
+      "label": "Vasoplegie verergert",
+      "log": "De verpleegkundige: \"De druk zakt verder, ondanks alles.\"",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "svr_mult",
+          "value": 0.3,
+          "rampS": 180
+        }
+      ],
+      "when": [
+        {
+          "variable": "map",
+          "op": "<",
+          "value": 50
+        }
+      ]
+    },
+    {
+      "id": "vasoplegie_kritiek",
+      "t_s": 780,
+      "label": "Refractaire vasoplegie",
+      "log": "",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "svr_mult",
+          "value": 0.22,
+          "rampS": 180
+        }
+      ],
+      "when": [
+        {
+          "variable": "map",
+          "op": "<",
+          "value": 48
+        }
+      ]
+    },
+    {
+      "id": "vasoplegie_terminaal",
+      "t_s": 1080,
+      "label": "Circulatoir falen",
+      "log": "",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "svr_mult",
+          "value": 0.16,
+          "rampS": 180
+        }
+      ],
+      "when": [
+        {
+          "variable": "map",
+          "op": "<",
+          "value": 45
+        }
+      ]
+    }
+  ],
+  "available_actions": {
+    "fluids": [
+      "kristalloid",
+      "colloid",
+      "ery"
+    ],
+    "infusions": [
+      "noradrenaline",
+      "adrenaline",
+      "vasopressine",
+      "dobutamine",
+      "milrinon",
+      "nitroglycerine",
+      "propofol"
+    ],
+    "boluses": [
+      "fentanyl",
+      "furosemide",
+      "bicarbonaat",
+      "amiodaron",
+      "adrenaline_bolus",
+      "calcium"
+    ],
+    "tests": [
+      "abg",
+      "vbg",
+      "co",
+      "echo",
+      "cxr",
+      "exam",
+      "ecg",
+      "coag"
+    ],
+    "ventilation": true,
+    "o2_devices": [],
+    "procedures": [
+      "drain_strip",
+      "reexploration",
+      "resternotomy",
+      "pacing"
+    ],
+    "calls": [
+      {
+        "id": "supervisor",
+        "label": "Intensivist (supervisor)",
+        "delay_s": 120,
+        "response": "Warm, hoge output en lage SVR: dat past bij vasoplegie. Titreer noradrenaline op MAP ≥ 65 en overweeg vasopressine als de dosis hoog oploopt. Niet blijven vullen als de vullingsdrukken al goed zijn."
+      },
+      {
+        "id": "chirurg",
+        "label": "Cardiothoracaal chirurg",
+        "delay_s": 180,
+        "response": "Drains rustig, geen aanwijzing voor een bloeding. Behandel de vaatverwijding."
+      }
+    ],
+    "decisions": [
+      {
+        "id": "heroperatie",
+        "label": "Heroperatie overwegen",
+        "response": "Niet geïndiceerd: geen bloeding of tamponade."
+      },
+      {
+        "id": "mechanische_ondersteuning",
+        "label": "Mechanische ondersteuning bespreken",
+        "response": "Niet geïndiceerd: de pompfunctie is goed."
+      }
+    ]
+  },
+  "expected_actions": [
+    {
+      "id": "vasopressor",
+      "label": "Vasopressor ophogen of toevoegen",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "noradrenaline"
+          ],
+          "min_dose": 0.12
+        },
+        {
+          "type": "infusion_set",
+          "drug": [
+            "vasopressine"
+          ],
+          "min_dose": 0.2
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 420,
+        "late_end_s": 720
+      },
+      "weight": 3,
+      "rationale": "Bij een lage SVR met goede output herstelt een vasopressor de perfusiedruk."
+    },
+    {
+      "id": "co_meting",
+      "label": "Hartminuutvolume of echo om de diagnose te bevestigen",
+      "match": [
+        {
+          "type": "lab_request",
+          "test": [
+            "co",
+            "echo"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 900,
+        "late_end_s": 1200
+      },
+      "weight": 1,
+      "rationale": "Een normale of hoge CI met een lage SVR onderscheidt vasoplegie van ondervulling en pompfalen."
+    },
+    {
+      "id": "vasopressine",
+      "label": "Vasopressine overwegen bij hoge noradrenalinebehoefte",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "vasopressine"
+          ],
+          "min_dose": 0.1
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 1200,
+        "late_end_s": 1500
+      },
+      "weight": 1,
+      "rationale": "Bij vasoplegie is de gevoeligheid voor catecholaminen verminderd; vasopressine werkt via een andere receptor."
+    },
+    {
+      "id": "bloedgas",
+      "label": "Bloedgas met lactaat",
+      "match": [
+        {
+          "type": "lab_request",
+          "test": [
+            "abg"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 900,
+        "late_end_s": 1200
+      },
+      "weight": 0.5,
+      "rationale": "Lactaat en base excess geven de ernst van de hypoperfusie aan."
+    }
+  ],
+  "harmful_actions": [
+    {
+      "id": "overvullen",
+      "label": "Herhaald vullen (totaal ≥ 20 mL/kg) bij goede vullingsdrukken",
+      "match": [
+        {
+          "type": "fluid_total",
+          "fluid": [
+            "kristalloid",
+            "colloid"
+          ],
+          "min_total_ml_kg": 20
+        }
+      ],
+      "weight": 2,
+      "rationale": "Bij vasoplegie is de patiënt niet ondervuld; extra volume verhoogt de vullingsdrukken met weinig MAP-winst.",
+      "consequence": "Oedeem en longstuwing; de MAP blijft laag zolang de SVR laag is."
+    },
+    {
+      "id": "vaatverwijder",
+      "label": "Vaatverwijder bij vasoplegie (nitroglycerine of milrinon)",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "nitroglycerine"
+          ],
+          "min_dose": 0.01
+        },
+        {
+          "type": "infusion_set",
+          "drug": [
+            "milrinon"
+          ],
+          "min_dose": 0.01
+        }
+      ],
+      "weight": 2,
+      "rationale": "Een vaatverwijder verlaagt de SVR verder.",
+      "consequence": "Diepere hypotensie."
+    },
+    {
+      "id": "tienvoudig",
+      "label": "Tienvoudige doseringsfout noradrenaline (≥ 1 µg/kg/min)",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "noradrenaline"
+          ],
+          "min_dose": 1.0
+        }
+      ],
+      "weight": 3,
+      "rationale": "Een tienvoudige dosis is een doseringsfout.",
+      "consequence": "Extreme vasoconstrictie; de engine waarschuwt voor een onrealistische dosis."
+    }
+  ],
+  "end_conditions": {
+    "stabilized": {
+      "all": [
+        {
+          "variable": "map",
+          "op": ">=",
+          "value": 65
+        }
+      ],
+      "hold_s": 180,
+      "not_before_s": 360
+    },
+    "deteriorated": {
+      "any": [],
+      "hold_s": 60
+    },
+    "time_limit_s": 1500
+  },
+  "known_limitations": [
+    "De verminderde gevoeligheid voor catecholaminen is een vaste scenariofactor, geen mechanistisch model.",
+    "Geen oedeem- of vochtbalansmodel (L4): de schade van overvullen is vooral zichtbaar in de debrief en via longstuwing.",
+    "Lactaat stijgt in dit model alleen door een tekort aan zuurstofaanbod; microcirculatoire stoornissen bij vasoplegie zitten er niet in, dus het lactaat blijft hier relatief laag.",
+    "Golfvormen zijn synthetisch."
+  ],
+  "debrief": {
+    "summary": "Na een lange bypass ontstaat vasoplegie: de SVR daalt sterk terwijl de pompfunctie goed is. De reflex verhoogt de hartfrequentie en de CI blijft normaal tot hoog, maar de MAP zakt.",
+    "learning_points": [
+      "Lage MAP met hoge of normale CI en lage SVR = vasoplegie: behandel de vaattonus, niet het volume.",
+      "Titreer de vasopressor op een MAP-doel en kijk naar de perfusie (lactaat, urine).",
+      "Bij een hoge noradrenalinebehoefte is vasopressine een logische tweede stap.",
+      "Herhaald vullen bij goede vullingsdrukken levert weinig op en geeft oedeem."
+    ],
+    "events": [
+      {
+        "ref": "vasoplegie",
+        "text": "De SVR daalt naar ongeveer 40 % van de uitgangswaarde; de reactie op noradrenaline is verminderd."
+      }
+    ]
+  },
+  "findings_hints": {},
+  "references": [],
+  "clinical_review": {
+    "author": "Claude (bouwer, concept)",
+    "reviewer": null,
+    "date": "2026-11-22",
+    "sources": [
+      "EACTS-CPB 2024"
+    ],
+    "validation_status": "placeholder"
+  },
+  "levels": [
+    "aios",
+    "specialist"
+  ],
+  "hints": [],
+  "layer": "L5"
+}

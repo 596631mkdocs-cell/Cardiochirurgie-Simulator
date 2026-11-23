@@ -1,0 +1,112 @@
+# Dienstsimulator kinder-cardiothoracale chirurgie – release R2 (IC-dienst, MDO en OK, eerste versie)
+
+**Trainingssimulatie, niet voor klinisch gebruik.** Dit is een trainingsprototype, geen klinisch hulpmiddel. Alle
+klinische waarden zijn placeholders die nog door experts beoordeeld moeten worden; de app laat bij elke waarde zien
+waar die vandaan komt.
+
+Release R2 bouwt voort op R1a (register, fysiologie-engine L0–L3, lab, IC-module, scoring, replay, reviewmodus,
+demopad) en voegt toe:
+
+- **Engine L4 en L5:** bloeding en stolling, hemodilutie, tamponade, ritmestoornissen (AF, JET, AV-blok, VT, VF,
+  asystolie, PEA), myocardischemie, circulatiestilstand, reanimatie met defibrillatie en ROSC, overlijden, pacing,
+  resternotomie, re-exploratie, ECMO en IABP. Een onbehandelde patiënt verslechtert en kan overlijden.
+- **Elf IC-scenario's** (zes nieuw: V2 tamponade, V5 boezemfibrilleren met hypotensie, V7 nabloeding met
+  stollingsstoornis, V8 VF na CABG, K6 AV-blok na VSD-sluiting, K7 JET na Fallotcorrectie), met verwachte handelingen
+  per **niveau**: co-assistent, AIOS/ANIOS en specialist.
+- **Startmenu** met rolkeuze (co-assistent, AIOS/ANIOS, specialist, MDO) en modules; **IC-scherm met tabbladen** en
+  actiepanelen voor ritme en reanimatie, pacing en procedures.
+- **MDO-module** met vier casussen (TGA, Fallot, aortaklepstenose, mechanische ondersteuning na hartchirurgie).
+- **OK-simulator, eerste versie:** 3D-weefselkussen met gebogen naald, naaldvoerder en pincet; taken T0 (punten
+  raken) en T1 (losse hechtingen) met de kernmaten, ruisvloer- en fps-meting en export van poses.
+- **Richtlijnbasis:** ERC 2025 (ALS, Special Circumstances, PLS), EACTS-PBM 2024, ESC-AF 2024, ESICM-ARDS 2023,
+  EPPVDN 2016 en voor de MDO de ESC/EACTS-klepenrichtlijn 2025 en de EACTS/ELSO-consensus 2020; zie
+  `docs/richtlijnen.md`.
+
+## Openen zonder installatie
+
+Open **`dist/dienstsimulator-R2.html`** (ook in de zip `release/`) in een recente browser: Chrome, Edge, Firefox of
+Safari, op een laptop of groter scherm. Het bestand bevat alles (code, lettertypen, geluid wordt in de browser
+gemaakt); er is geen netwerk of installatie nodig. Je kunt het bestand mailen of op een gedeelde schijf zetten.
+
+- Geluid staat standaard uit (browsers staan geluid pas toe na een klik): zet het aan met **Geluid uit/aan** rechtsboven
+  op het IC-scherm. Volume en nachtstand staan onder **Instellingen**.
+- Gegevens (runs, reviews, registerfeedback) blijven in je eigen browser en zijn te exporteren en te verwijderen.
+- In de gedeelde webversie (claude.ai-link) vraagt de browser bij elke export om bevestiging; de knoppen **Kopieer …**
+  zetten dezelfde export op het klembord.
+
+## Demopad van tien minuten
+
+Klik in het startmenu op **Demopad van tien minuten**. Een balk bovenin leidt door vier stappen, met een klok per stap:
+
+1. **Fysiologie-lab (2 min).** Kies *L1 Guyton*, zet *Vergelijk met reflex uit* aan en verschuif alleen de SVR. Kijk
+   hoe MAP, CO en HF reageren met en zonder baroreflex, en hoe het snijpunt in het Guyton-diagram verschuift.
+2. **Scenario V1, hypovolemie na CABG (4 min, op 4× snelheid).** MAP en CVD dalen, de HF stijgt. Geef via
+   **Vocht en bloed** een bolus (bijv. 500 mL in 10 min), vraag via **Onderzoek** een bloedgas aan en kijk
+   naar het effect. Klik daarna op **Volgende stap**.
+3. **Debrief (2 min).** Eén tijdlijn met waarden, jouw acties en de verwachte handelingen (venster op tijd en te
+   laat), de score met subscores, leerpunten en de beperkingen van het model. **Replay controleren** speelt de run
+   opnieuw af en vergelijkt de uitkomst.
+4. **Reviewmodus (2 min).** Beoordeel de tijdreeks eerst blind met de scorekaart (vier items, 1–5), klik in een
+   grafiek om een tijdstip te markeren, leg de scorekaart vast (pas dan verschijnen de verwachte handelingen) en
+   exporteer de feedback als JSON en als leesbaar verslag.
+
+## Wat er in de app zit
+
+| Scherm | Inhoud |
+| --- | --- |
+| Start | Rolkeuze (co-assistent, AIOS/ANIOS, specialist, MDO) en modules |
+| IC-dienst | Elf scenario's, gegroepeerd naar volwassenen en kinderen, gefilterd op het gekozen niveau; elk ook als gescripte voorbeeldrun *goed* en *schadelijk* |
+| IC-scherm | Bedside monitor met ECG per ritme (ook pacingspikes en compressie-artefacten), alarmen met geluid, tabbladen *Overzicht* (pompen, beademing, drains, ondersteuning), *Uitslagen*, *Logboek* en *Patiënt*; actiebalk voor vocht en bloed, medicatie, beademing, onderzoek, ritme en reanimatie, pacing, procedures en team; reanimatiebalk tijdens een stilstand; hints voor co-assistenten |
+| MDO | Casus, eigen beleidskeuze met onderbouwing, daarna de overwegingen van een fictief panel per optie en een eenvoudige trefwoordcontrole |
+| OK-simulator | Weefselkussen, naald en instrumenten in 3D; T0 en T1 met kernmaten; ruisvloer en beeldsnelheid; export van poses en gebeurtenissen |
+| Fysiologie-lab | Eén concept tegelijk met schuiven per profiel en modellaag L0–L3; reflex aan/uit naast elkaar; Guyton-diagram |
+| Debrief | Tijdlijn, uitkomst (ook *overleden*), score met subscores, gebeurtenissen met uitleg, leerpunten, beperkingen, replay-controle en export |
+| Reviewmodus | Blinde scorekaart, markeringen met opmerking, herkomst van parameters, export JSON en verslag, runlog importeren |
+| Parameterregister | Alle registerregels met profiel, waarde, bereik, bron, vertrouwen en status; zoeken, filteren en feedback per regel |
+
+### OK-simulator bedienen (desktop)
+
+Muis: naald over het kussen bewegen · wiel of Q/E: naald draaien (pronatie en supinatie) · W/S of Shift+wiel: naald
+omhoog en omlaag · spatie: naald doortrekken na de uitsteek (T1). Eerst meet de app tien seconden de ruisvloer: laat
+de muis dan stil liggen. VR via WebXR is aangesloten maar niet op een headset getest.
+
+**Herkomst tonen** (Instellingen) zet op elke waarde met een registerbasis een **P**-markering die bij een klik
+parameter, bereik, bron en validatiestatus toont.
+
+## Met ontwikkelomgeving
+
+Vereist: Node 20+ en pnpm 9+.
+
+```bash
+pnpm install
+pnpm dev          # ontwikkelserver op http://127.0.0.1:5173
+pnpm test         # alle unit-, schema-, scenario- en replaytests (Vitest)
+pnpm lint         # ESLint (engine zonder klinische getallen: no-magic-numbers)
+pnpm typecheck    # TypeScript strict
+pnpm build        # statische build naar dist/dienstsimulator-R2.html
+pnpm e2e          # end-to-end-tests in Chromium op de build (eenmalig: pnpm exec playwright install chromium)
+pnpm sensitivity  # gevoeligheidsanalyse ±20 % → docs/sensitivity.md
+```
+
+`node e2e/shots.mjs` maakt schermafbeeldingen van elk scherm op 1366×768 en 1920×1080 in `docs/screenshots/`.
+
+## Structuur
+
+| Pad | Inhoud |
+| --- | --- |
+| `packages/parameters` | Parameterregister (JSON + Zod-validatie), profielen, interpolatie, allometrische schaling, eenhedenprofiel (NL: Hb mmol/L, gassen kPa) |
+| `packages/physio-engine` | Pure TypeScript zonder DOM: `createPatient`, `step`, `snapshot`; lagen L0–L5; meet-, alarm- en labmodel met seed |
+| `packages/scenario` | Scenarioschema, runner, runlog, replay met uitkomsthash |
+| `packages/scoring` | Herkenning van verwachte en schadelijke handelingen, score met subscores, debriefgenerator |
+| `apps/web` | React-app: start, IC-scherm, MDO, OK-simulator (Three.js), lab, debrief, review, register, demopad, synthetische golfvormen en geluid |
+| `content/scenarios`, `content/runs` | Scenario's als data en vaste voorbeeldruns |
+| `docs/` | `plan.md`, `assumptions.md`, `open-questions.md`, `physiology-model.md`, `sensitivity.md`, `test-report.md`, `adr/`, `screenshots/` |
+| `ASSETS.md` | Lettertypen en licenties; geluid en golfvormen zijn zelf gemaakt |
+
+## Grenzen van deze versie
+
+Zie `docs/test-report.md`, `docs/verslag-run2-R2.md` en de debrief van elk scenario. Kort: geen pulsatiel model
+(golfvormen zijn synthetisch); geen nier, kalium of magnesium; ischemie is een vereenvoudigde index en het overlijden
+in sommige scenario's wordt versneld door gescripte verergering; V5 laat zonder behandeling binnen 45 minuten geen
+overlijden zien; de OK-simulator heeft geen haptiek, een vereenvoudigde weefselfysica en is niet in VR getest; de score
+heeft een placeholder-weging. Niets is klinisch gevalideerd.

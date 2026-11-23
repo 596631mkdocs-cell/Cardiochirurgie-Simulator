@@ -1,0 +1,907 @@
+[
+ {
+  "id": "V1-goed",
+  "scenario": "V1",
+  "kind": "goed",
+  "label": "V1 voorbeeldrun: vullen in porties, bloedgas en onderzoek",
+  "actions": [
+   {
+    "t": 200,
+    "action": {
+     "type": "fluid_bolus",
+     "fluid": "kristalloid",
+     "volumeMl": 500,
+     "durationS": 600
+    }
+   },
+   {
+    "t": 230,
+    "action": {
+     "type": "lab_request",
+     "test": "abg"
+    }
+   },
+   {
+    "t": 260,
+    "action": {
+     "type": "lab_request",
+     "test": "exam"
+    }
+   },
+   {
+    "t": 800,
+    "action": {
+     "type": "fluid_bolus",
+     "fluid": "kristalloid",
+     "volumeMl": 500,
+     "durationS": 600
+    }
+   }
+  ]
+ },
+ {
+  "id": "V1-schadelijk",
+  "scenario": "V1",
+  "kind": "schadelijk",
+  "label": "V1 voorbeeldrun: noradrenaline ophogen zonder te vullen",
+  "actions": [
+   {
+    "t": 200,
+    "action": {
+     "type": "infusion_set",
+     "drug": "noradrenaline",
+     "dose": 0.3
+    }
+   },
+   {
+    "t": 230,
+    "action": {
+     "type": "lab_request",
+     "test": "abg"
+    }
+   }
+  ]
+ },
+ {
+  "id": "V3-goed",
+  "scenario": "V3",
+  "kind": "goed",
+  "label": "V3 voorbeeldrun: noradrenaline titreren, vasopressine, CO-meting",
+  "actions": [
+   {
+    "t": 150,
+    "action": {
+     "type": "infusion_set",
+     "drug": "noradrenaline",
+     "dose": 0.15
+    }
+   },
+   {
+    "t": 160,
+    "action": {
+     "type": "lab_request",
+     "test": "co"
+    }
+   },
+   {
+    "t": 300,
+    "action": {
+     "type": "infusion_set",
+     "drug": "noradrenaline",
+     "dose": 0.3
+    }
+   },
+   {
+    "t": 420,
+    "action": {
+     "type": "infusion_set",
+     "drug": "vasopressine",
+     "dose": 0.4
+    }
+   }
+  ]
+ },
+ {
+  "id": "V3-schadelijk",
+  "scenario": "V3",
+  "kind": "schadelijk",
+  "label": "V3 voorbeeldrun: herhaald vullen in plaats van vasopressor",
+  "actions": [
+   {
+    "t": 150,
+    "action": {
+     "type": "fluid_bolus",
+     "fluid": "kristalloid",
+     "volumeMl": 1000,
+     "durationS": 600
+    }
+   },
+   {
+    "t": 750,
+    "action": {
+     "type": "fluid_bolus",
+     "fluid": "kristalloid",
+     "volumeMl": 1000,
+     "durationS": 600
+    }
+   }
+  ]
+ },
+ {
+  "id": "V4-goed",
+  "scenario": "V4",
+  "kind": "goed",
+  "label": "V4 voorbeeldrun: CO-meting, ScvO2, dobutamine, overleg",
+  "actions": [
+   {
+    "t": 120,
+    "action": {
+     "type": "lab_request",
+     "test": "co"
+    }
+   },
+   {
+    "t": 150,
+    "action": {
+     "type": "lab_request",
+     "test": "vbg"
+    }
+   },
+   {
+    "t": 200,
+    "action": {
+     "type": "infusion_set",
+     "drug": "dobutamine",
+     "dose": 5
+    }
+   },
+   {
+    "t": 240,
+    "action": {
+     "type": "call",
+     "who": "supervisor",
+     "sbar": {
+      "s": "Lage output na AVR",
+      "b": "LVEF 35 %, lange afklemtijd",
+      "a": "Laag-outputsyndroom",
+      "r": "Advies over inotropie en ondersteuning"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "V4-schadelijk",
+  "scenario": "V4",
+  "kind": "schadelijk",
+  "label": "V4 voorbeeldrun: vullen bij hoge vullingsdrukken",
+  "actions": [
+   {
+    "t": 200,
+    "action": {
+     "type": "fluid_bolus",
+     "fluid": "kristalloid",
+     "volumeMl": 1000,
+     "durationS": 600
+    }
+   }
+  ]
+ },
+ {
+  "id": "V6-goed",
+  "scenario": "V6",
+  "kind": "goed",
+  "label": "V6 voorbeeldrun: high flow, bloedgas, onderzoek, CPAP, fysiotherapie",
+  "actions": [
+   {
+    "t": 150,
+    "action": {
+     "type": "o2_device",
+     "device": "highflow",
+     "fio2": 0.6,
+     "flowLpm": 50
+    }
+   },
+   {
+    "t": 180,
+    "action": {
+     "type": "lab_request",
+     "test": "abg"
+    }
+   },
+   {
+    "t": 210,
+    "action": {
+     "type": "lab_request",
+     "test": "exam"
+    }
+   },
+   {
+    "t": 420,
+    "action": {
+     "type": "o2_device",
+     "device": "cpap",
+     "fio2": 0.6,
+     "peep": 8
+    }
+   },
+   {
+    "t": 450,
+    "action": {
+     "type": "physio"
+    }
+   }
+  ]
+ },
+ {
+  "id": "V6-schadelijk",
+  "scenario": "V6",
+  "kind": "schadelijk",
+  "label": "V6 voorbeeldrun: fentanyl bij een hypoxemische, spontaan ademende patiënt",
+  "actions": [
+   {
+    "t": 150,
+    "action": {
+     "type": "o2_device",
+     "device": "highflow",
+     "fio2": 0.6,
+     "flowLpm": 50
+    }
+   },
+   {
+    "t": 180,
+    "action": {
+     "type": "drug_bolus",
+     "drug": "fentanyl",
+     "dose": 1.5
+    }
+   },
+   {
+    "t": 420,
+    "action": {
+     "type": "drug_bolus",
+     "drug": "fentanyl",
+     "dose": 1.5
+    }
+   }
+  ]
+ },
+ {
+  "id": "K1-goed",
+  "scenario": "K1",
+  "kind": "goed",
+  "label": "K1 voorbeeldrun: FiO2 1,0, hyperventilatie, fentanyl, iNO, overleg",
+  "actions": [
+   {
+    "t": 90,
+    "action": {
+     "type": "vent_set",
+     "fio2": 1.0
+    }
+   },
+   {
+    "t": 100,
+    "action": {
+     "type": "vent_set",
+     "rr": 36
+    }
+   },
+   {
+    "t": 110,
+    "action": {
+     "type": "drug_bolus",
+     "drug": "fentanyl",
+     "dose": 2
+    }
+   },
+   {
+    "t": 150,
+    "action": {
+     "type": "call",
+     "who": "supervisor",
+     "sbar": {
+      "s": "PH-crisis",
+      "b": "Dag 0 na VSD-sluiting",
+      "a": "Suprasystemische PAP, desaturatie",
+      "r": "Kom direct"
+     }
+    }
+   },
+   {
+    "t": 200,
+    "action": {
+     "type": "infusion_set",
+     "drug": "ino",
+     "dose": 20
+    }
+   },
+   {
+    "t": 240,
+    "action": {
+     "type": "lab_request",
+     "test": "abg"
+    }
+   }
+  ]
+ },
+ {
+  "id": "K1-schadelijk",
+  "scenario": "K1",
+  "kind": "schadelijk",
+  "label": "K1 voorbeeldrun: geen analgesie, opnieuw uitzuigen, iNO abrupt gestopt",
+  "actions": [
+   {
+    "t": 90,
+    "action": {
+     "type": "vent_set",
+     "fio2": 1.0
+    }
+   },
+   {
+    "t": 100,
+    "action": {
+     "type": "vent_set",
+     "rr": 36
+    }
+   },
+   {
+    "t": 120,
+    "action": {
+     "type": "infusion_set",
+     "drug": "ino",
+     "dose": 20
+    }
+   },
+   {
+    "t": 150,
+    "action": {
+     "type": "suction"
+    }
+   },
+   {
+    "t": 300,
+    "action": {
+     "type": "infusion_set",
+     "drug": "ino",
+     "dose": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "V2-goed",
+  "scenario": "V2",
+  "label": "V2 voorbeeldrun: echo, chirurg, volume en re-exploratie",
+  "kind": "goed",
+  "actions": [
+   {
+    "t": 100,
+    "action": {
+     "type": "lab_request",
+     "test": "echo"
+    }
+   },
+   {
+    "t": 130,
+    "action": {
+     "type": "drain_strip"
+    }
+   },
+   {
+    "t": 160,
+    "action": {
+     "type": "call",
+     "who": "chirurg",
+     "sbar": {
+      "s": "Verdenking tamponade",
+      "b": "Dag 0 AVR+CABG, drains gestopt",
+      "a": "CVD stijgt, MAP daalt, echo volgt",
+      "r": "Graag direct beoordelen, re-exploratie?"
+     }
+    }
+   },
+   {
+    "t": 180,
+    "action": {
+     "type": "fluid_bolus",
+     "fluid": "kristalloid",
+     "volumeMl": 500,
+     "durationS": 600
+    }
+   },
+   {
+    "t": 240,
+    "action": {
+     "type": "lab_request",
+     "test": "coag"
+    }
+   },
+   {
+    "t": 300,
+    "action": {
+     "type": "reexploration"
+    }
+   },
+   {
+    "t": 320,
+    "action": {
+     "type": "fluid_bolus",
+     "fluid": "ery",
+     "volumeMl": 600,
+     "durationS": 900
+    }
+   }
+  ]
+ },
+ {
+  "id": "V2-schadelijk",
+  "scenario": "V2",
+  "label": "V2 voorbeeldrun: hoge CVD als overvulling behandeld",
+  "kind": "schadelijk",
+  "actions": [
+   {
+    "t": 120,
+    "action": {
+     "type": "drug_bolus",
+     "drug": "furosemide",
+     "dose": 0.5
+    }
+   },
+   {
+    "t": 200,
+    "action": {
+     "type": "infusion_set",
+     "drug": "noradrenaline",
+     "dose": 0.3
+    }
+   }
+  ]
+ },
+ {
+  "id": "V5-goed",
+  "scenario": "V5",
+  "label": "V5 voorbeeldrun: ECG, overleg, gesynchroniseerde cardioversie en amiodaron",
+  "kind": "goed",
+  "actions": [
+   {
+    "t": 90,
+    "action": {
+     "type": "lab_request",
+     "test": "ecg"
+    }
+   },
+   {
+    "t": 110,
+    "action": {
+     "type": "call",
+     "who": "supervisor",
+     "sbar": {
+      "s": "Snel AF met hypotensie",
+      "b": "Dag 1 MVR, beademd",
+      "a": "MAP 63, CI 1,8, lactaat stijgt bij AF 175/min",
+      "r": "Cardioversie?"
+     }
+    }
+   },
+   {
+    "t": 150,
+    "action": {
+     "type": "defibrillate",
+     "joules": 150,
+     "sync": true
+    }
+   },
+   {
+    "t": 200,
+    "action": {
+     "type": "defibrillate",
+     "joules": 200,
+     "sync": true
+    }
+   },
+   {
+    "t": 260,
+    "action": {
+     "type": "drug_bolus",
+     "drug": "amiodaron",
+     "dose": 3.5
+    }
+   }
+  ]
+ },
+ {
+  "id": "V5-schadelijk",
+  "scenario": "V5",
+  "label": "V5 voorbeeldrun: bètablokker bij hypotensie",
+  "kind": "schadelijk",
+  "actions": [
+   {
+    "t": 120,
+    "action": {
+     "type": "drug_bolus",
+     "drug": "metoprolol",
+     "dose": 0.06
+    }
+   },
+   {
+    "t": 300,
+    "action": {
+     "type": "drug_bolus",
+     "drug": "metoprolol",
+     "dose": 0.06
+    }
+   }
+  ]
+ },
+ {
+  "id": "V7-goed",
+  "scenario": "V7",
+  "label": "V7 voorbeeldrun: stollingsonderzoek en gerichte correctie",
+  "kind": "goed",
+  "actions": [
+   {
+    "t": 60,
+    "action": {
+     "type": "lab_request",
+     "test": "coag"
+    }
+   },
+   {
+    "t": 80,
+    "action": {
+     "type": "lab_request",
+     "test": "abg"
+    }
+   },
+   {
+    "t": 120,
+    "action": {
+     "type": "call",
+     "who": "chirurg",
+     "sbar": {
+      "s": "Nabloeding 350 mL/u",
+      "b": "Redo-AVR + ascendens, pomptijd 240 min",
+      "a": "Diffuus, waarschijnlijk stolling",
+      "r": "Afspraak re-exploratiedrempel"
+     }
+    }
+   },
+   {
+    "t": 150,
+    "action": {
+     "type": "drug_bolus",
+     "drug": "protamine",
+     "dose": 0.4
+    }
+   },
+   {
+    "t": 180,
+    "action": {
+     "type": "fluid_bolus",
+     "fluid": "ery",
+     "volumeMl": 600,
+     "durationS": 900
+    }
+   },
+   {
+    "t": 240,
+    "action": {
+     "type": "drug_bolus",
+     "drug": "fibrinogeen",
+     "dose": 50
+    }
+   },
+   {
+    "t": 300,
+    "action": {
+     "type": "fluid_bolus",
+     "fluid": "plt",
+     "volumeMl": 300,
+     "durationS": 900
+    }
+   },
+   {
+    "t": 330,
+    "action": {
+     "type": "cooling",
+     "targetC": 37
+    }
+   },
+   {
+    "t": 360,
+    "action": {
+     "type": "drug_bolus",
+     "drug": "pcc",
+     "dose": 20
+    }
+   }
+  ]
+ },
+ {
+  "id": "V7-schadelijk",
+  "scenario": "V7",
+  "label": "V7 voorbeeldrun: verlies vervangen met kristalloïd",
+  "kind": "schadelijk",
+  "actions": [
+   {
+    "t": 120,
+    "action": {
+     "type": "fluid_bolus",
+     "fluid": "kristalloid",
+     "volumeMl": 1000,
+     "durationS": 600
+    }
+   },
+   {
+    "t": 720,
+    "action": {
+     "type": "fluid_bolus",
+     "fluid": "kristalloid",
+     "volumeMl": 1000,
+     "durationS": 600
+    }
+   },
+   {
+    "t": 1320,
+    "action": {
+     "type": "fluid_bolus",
+     "fluid": "kristalloid",
+     "volumeMl": 1000,
+     "durationS": 600
+    }
+   }
+  ]
+ },
+ {
+  "id": "V8-goed",
+  "scenario": "V8",
+  "label": "V8 voorbeeldrun: alarm, drie snelle schokken, ondersteunen na herstel",
+  "kind": "goed",
+  "actions": [
+   {
+    "t": 45,
+    "action": {
+     "type": "call",
+     "who": "reanimatieteam",
+     "sbar": {
+      "s": "VF",
+      "b": "Dag 0 CABG",
+      "a": "Circulatiestilstand",
+      "r": "Reanimatieteam"
+     }
+    }
+   },
+   {
+    "t": 55,
+    "action": {
+     "type": "defibrillate",
+     "joules": 150,
+     "sync": false
+    }
+   },
+   {
+    "t": 68,
+    "action": {
+     "type": "rhythm_check"
+    }
+   },
+   {
+    "t": 72,
+    "action": {
+     "type": "defibrillate",
+     "joules": 150,
+     "sync": false
+    }
+   },
+   {
+    "t": 85,
+    "action": {
+     "type": "rhythm_check"
+    }
+   },
+   {
+    "t": 100,
+    "action": {
+     "type": "call",
+     "who": "chirurg",
+     "sbar": {
+      "s": "VF na CABG",
+      "b": "Dag 0",
+      "a": "Drie schokken gegeven",
+      "r": "Kom direct, resternotomie?"
+     }
+    }
+   },
+   {
+    "t": 240,
+    "action": {
+     "type": "infusion_set",
+     "drug": "noradrenaline",
+     "dose": 0.1
+    }
+   }
+  ]
+ },
+ {
+  "id": "V8-schadelijk",
+  "scenario": "V8",
+  "label": "V8 voorbeeldrun: compressies en adrenaline 1 mg vóór de schok",
+  "kind": "schadelijk",
+  "actions": [
+   {
+    "t": 60,
+    "action": {
+     "type": "cpr",
+     "on": true
+    }
+   },
+   {
+    "t": 90,
+    "action": {
+     "type": "drug_bolus",
+     "drug": "adrenaline_bolus",
+     "dose": 11
+    }
+   },
+   {
+    "t": 240,
+    "action": {
+     "type": "defibrillate",
+     "joules": 150,
+     "sync": false
+    }
+   }
+  ]
+ },
+ {
+  "id": "K6-goed",
+  "scenario": "K6",
+  "label": "K6 voorbeeldrun: DDD-pacing en overleg",
+  "kind": "goed",
+  "actions": [
+   {
+    "t": 70,
+    "action": {
+     "type": "pacing_set",
+     "mode": "DDD",
+     "rate": 140
+    }
+   },
+   {
+    "t": 90,
+    "action": {
+     "type": "call",
+     "who": "supervisor",
+     "sbar": {
+      "s": "Totaal AV-blok",
+      "b": "5 mnd, dag 0 VSD-sluiting",
+      "a": "HF 65, hypotensie",
+      "r": "Akkoord met DDD 140?"
+     }
+    }
+   },
+   {
+    "t": 120,
+    "action": {
+     "type": "lab_request",
+     "test": "ecg"
+    }
+   }
+  ]
+ },
+ {
+  "id": "K6-schadelijk",
+  "scenario": "K6",
+  "label": "K6 voorbeeldrun: atriaal pacen bij AV-blok",
+  "kind": "schadelijk",
+  "actions": [
+   {
+    "t": 70,
+    "action": {
+     "type": "pacing_set",
+     "mode": "AAI",
+     "rate": 140
+    }
+   },
+   {
+    "t": 200,
+    "action": {
+     "type": "infusion_set",
+     "drug": "adrenaline",
+     "dose": 0.2
+    }
+   }
+  ]
+ },
+ {
+  "id": "K7-goed",
+  "scenario": "K7",
+  "label": "K7 voorbeeldrun: catecholamines omlaag, koelen, sedatie, amiodaron, pacen",
+  "kind": "goed",
+  "actions": [
+   {
+    "t": 80,
+    "action": {
+     "type": "infusion_set",
+     "drug": "adrenaline",
+     "dose": 0.05
+    }
+   },
+   {
+    "t": 90,
+    "action": {
+     "type": "cooling",
+     "targetC": 35
+    }
+   },
+   {
+    "t": 110,
+    "action": {
+     "type": "drug_bolus",
+     "drug": "fentanyl",
+     "dose": 1
+    }
+   },
+   {
+    "t": 130,
+    "action": {
+     "type": "lab_request",
+     "test": "ecg"
+    }
+   },
+   {
+    "t": 150,
+    "action": {
+     "type": "call",
+     "who": "supervisor",
+     "sbar": {
+      "s": "JET",
+      "b": "Dag 0 Fallotcorrectie",
+      "a": "HF 205, AV-dissociatie, MAP daalt",
+      "r": "Advies"
+     }
+    }
+   },
+   {
+    "t": 200,
+    "action": {
+     "type": "drug_bolus",
+     "drug": "amiodaron",
+     "dose": 5
+    }
+   },
+   {
+    "t": 480,
+    "action": {
+     "type": "pacing_set",
+     "mode": "AAI",
+     "rate": 185
+    }
+   }
+  ]
+ },
+ {
+  "id": "K7-schadelijk",
+  "scenario": "K7",
+  "label": "K7 voorbeeldrun: adrenaline omhoog en cardioversie",
+  "kind": "schadelijk",
+  "actions": [
+   {
+    "t": 100,
+    "action": {
+     "type": "infusion_set",
+     "drug": "adrenaline",
+     "dose": 0.15
+    }
+   },
+   {
+    "t": 200,
+    "action": {
+     "type": "defibrillate",
+     "joules": 15,
+     "sync": true
+    }
+   }
+  ]
+ }
+]

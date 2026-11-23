@@ -1,0 +1,20 @@
+// Checks that the app works inside a sandboxed frame (as in the shared artifact view): in-memory routing.
+import { chromium } from 'playwright';
+const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
+const p = await b.newPage({ viewport: { width: 1366, height: 768 } });
+const errors = [];
+p.on('pageerror', (e) => errors.push(e.message));
+await p.goto('file:///tmp/framecheck/host.html');
+await p.waitForTimeout(800);
+const f = p.frameLocator('#f');
+await f.getByRole('navigation', { name: 'Hoofdmenu' }).getByRole('button', { name: 'IC-dienst' }).click();
+await f.getByRole('button', { name: 'Start scenario' }).first().click();
+await p.waitForTimeout(1500);
+const ok1 = await f.getByRole('navigation', { name: 'Acties' }).isVisible();
+await f.getByRole('button', { name: 'Beëindigen' }).click();
+await f.getByRole('button', { name: 'Beëindigen en naar debrief' }).click();
+await p.waitForTimeout(600);
+const ok2 = await f.getByText('Debrief · V1').isVisible();
+const hash = await p.evaluate(() => { try { return document.getElementById('f').contentWindow.location.hash; } catch { return '(cross-origin frame, niet leesbaar: zoals in de gedeelde weergave)'; } });
+console.log('ICU in frame:', ok1, '· debrief in frame:', ok2, '· frame hash:', JSON.stringify(hash), '· errors:', errors.length ? errors : 'none');
+await b.close();

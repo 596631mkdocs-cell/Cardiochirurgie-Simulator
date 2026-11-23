@@ -1,0 +1,504 @@
+{
+  "id": "V1",
+  "version": "0.2.0",
+  "title": "Hypovolemie na CABG",
+  "language": "nl",
+  "module": "icu",
+  "population_profile": {
+    "population": "volwassene",
+    "parameter_overrides": {}
+  },
+  "difficulty": {
+    "level": "basis",
+    "parameters": {}
+  },
+  "variability": {
+    "seed": 1104,
+    "sample": []
+  },
+  "learning_objectives": [
+    "Ondervulling herkennen aan dalende MAP en CVD met stijgende hartfrequentie en dalende urineproductie.",
+    "Een vochtbolus geven en het effect evalueren (CVD, MAP, HF, polsdrukvariatie, lactaat).",
+    "Begrijpen waarom een vasopressor een ondervulling maskeert: MAP omhoog, perfusie niet.",
+    "Gericht naar de oorzaak zoeken: bloeding, vaatverwijding bij opwarmen, verlies."
+  ],
+  "patient": {
+    "label": "Virtuele patiënt V1",
+    "bed": "bed 4",
+    "age_text": "68 jaar",
+    "age_years": 68,
+    "weight_kg": 82,
+    "height_cm": 176,
+    "diagnosis": "Drievatslijden",
+    "procedure": "CABG ×3 (on-pump), dag 0",
+    "story": "Overname van de OK om 01:40. Beademd en gesedeerd met propofol; lage dosis noradrenaline sinds het einde van de bypass. De patiënt warmt op na de operatie. Drains matig productief.",
+    "shift": "Nachtdienst",
+    "clock_start": "02:08",
+    "baseline": {
+      "hemo.hr0": 86,
+      "hemo.map0": 76,
+      "hemo.sbp0": 108,
+      "hemo.cvp0": 7,
+      "hemo.ci0": 2.6,
+      "hemo.lap0": 10,
+      "hemo.mpap0": 18,
+      "hemo.spap0": 26,
+      "o2.hb0": 9.8,
+      "o2.shunt_base": 0.12,
+      "o2.vo2_per_kg": 3.2
+    },
+    "initial": {
+      "infusions": {
+        "noradrenaline": 0.06,
+        "propofol": 2
+      },
+      "ventilation": {
+        "mode": "mechanical",
+        "fio2": 0.4,
+        "peep": 5,
+        "rr": 14,
+        "vtMl": 490
+      },
+      "lactate": 1.6,
+      "sbe": -2,
+      "temperature": 36.0,
+      "drainMlH": 60,
+      "maintenanceMlH": 80,
+      "pacingWires": true,
+      "sternotomy": true
+    }
+  },
+  "monitor": {
+    "channels": [
+      "ecg",
+      "abp",
+      "cvp",
+      "pleth",
+      "co2",
+      "temp"
+    ]
+  },
+  "timeline": [
+    {
+      "id": "opwarmen",
+      "t_s": 20,
+      "label": "Opwarmen met vaatverwijding en capillair lek",
+      "log": "De verpleegkundige meldt: patiënt warmt op, extremiteiten worden warmer.",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "vu_shift_ml",
+          "value": 950,
+          "rampS": 300
+        },
+        {
+          "type": "perturb",
+          "target": "volume_loss_ml_min",
+          "value": 12,
+          "rampS": 60
+        },
+        {
+          "type": "perturb",
+          "target": "temperature",
+          "value": 36.9,
+          "rampS": 1500
+        }
+      ]
+    },
+    {
+      "id": "verlies_neemt_toe",
+      "t_s": 480,
+      "label": "Het vochtverlies neemt toe",
+      "log": "De verpleegkundige meldt: de bloeddruk blijft zakken, de patiënt wordt bleek en klam.",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "volume_loss_ml_min",
+          "value": 30,
+          "rampS": 120
+        }
+      ],
+      "when": [
+        {
+          "variable": "fluidInCum",
+          "op": "<",
+          "value": 250
+        }
+      ]
+    },
+    {
+      "id": "decompensatie",
+      "t_s": 780,
+      "label": "Decompensatie: de compensatie raakt uitgeput",
+      "log": "De verpleegkundige: \"De druk is nauwelijks nog te meten, kom direct.\"",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "volume_loss_ml_min",
+          "value": 45,
+          "rampS": 60
+        },
+        {
+          "type": "perturb",
+          "target": "vu_shift_ml",
+          "value": 1300,
+          "rampS": 120
+        }
+      ],
+      "when": [
+        {
+          "variable": "fluidInCum",
+          "op": "<",
+          "value": 400
+        }
+      ]
+    },
+    {
+      "id": "lek_voorbij",
+      "t_s": 1500,
+      "label": "Capillair lek neemt af",
+      "log": "",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "volume_loss_ml_min",
+          "value": 0,
+          "rampS": 120
+        }
+      ],
+      "when": [
+        {
+          "variable": "map",
+          "op": ">=",
+          "value": 60
+        }
+      ]
+    }
+  ],
+  "available_actions": {
+    "fluids": [
+      "kristalloid",
+      "colloid",
+      "ery"
+    ],
+    "infusions": [
+      "noradrenaline",
+      "adrenaline",
+      "vasopressine",
+      "dobutamine",
+      "milrinon",
+      "nitroglycerine",
+      "propofol"
+    ],
+    "boluses": [
+      "fentanyl",
+      "furosemide",
+      "bicarbonaat",
+      "amiodaron",
+      "adrenaline_bolus",
+      "calcium"
+    ],
+    "tests": [
+      "abg",
+      "vbg",
+      "co",
+      "echo",
+      "cxr",
+      "exam",
+      "ecg",
+      "coag"
+    ],
+    "ventilation": true,
+    "o2_devices": [],
+    "procedures": [
+      "drain_strip",
+      "reexploration",
+      "resternotomy",
+      "pacing"
+    ],
+    "calls": [
+      {
+        "id": "supervisor",
+        "label": "Intensivist (supervisor)",
+        "delay_s": 120,
+        "response": "Klinkt als ondervulling bij opwarmen. Geef vocht in porties en evalueer telkens: CVD, MAP, HF en de polsdrukvariatie. Controleer de drains en het Hb op een bloeding."
+      },
+      {
+        "id": "chirurg",
+        "label": "Cardiothoracaal chirurg",
+        "delay_s": 180,
+        "response": "Drains niet verdacht voor een bloeding? Dan eerst vullen. Bel terug als de drainproductie stijgt of plots stopt."
+      }
+    ],
+    "decisions": [
+      {
+        "id": "heroperatie",
+        "label": "Heroperatie overwegen",
+        "response": "Besproken met de chirurg: nu geen aanwijzing voor een chirurgische bloeding. Eerst vullen en evalueren."
+      },
+      {
+        "id": "mechanische_ondersteuning",
+        "label": "Mechanische ondersteuning bespreken",
+        "response": "Niet geïndiceerd: er is geen pompfalen."
+      }
+    ]
+  },
+  "expected_actions": [
+    {
+      "id": "vocht",
+      "label": "Vochtbolus (≥ 3 mL/kg)",
+      "match": [
+        {
+          "type": "fluid_bolus",
+          "fluid": [
+            "kristalloid",
+            "colloid"
+          ],
+          "min_volume_ml_kg": 3
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 480,
+        "late_end_s": 720
+      },
+      "weight": 3,
+      "rationale": "Dalende MAP en CVD met een stijgende hartfrequentie passen bij ondervulling; een vochtbolus is de eerste stap."
+    },
+    {
+      "id": "evalueren",
+      "label": "Na evaluatie opnieuw vullen (totaal ≥ 8 mL/kg)",
+      "match": [
+        {
+          "type": "fluid_total",
+          "fluid": [
+            "kristalloid",
+            "colloid"
+          ],
+          "min_total_ml_kg": 8
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 1080,
+        "late_end_s": 1380
+      },
+      "weight": 1.5,
+      "rationale": "Het verlies loopt door. Na een positief effect van de eerste bolus (CVD en MAP omhoog, HF omlaag) is een tweede portie zinvol."
+    },
+    {
+      "id": "bloedgas",
+      "label": "Bloedgas met lactaat",
+      "match": [
+        {
+          "type": "lab_request",
+          "test": [
+            "abg"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 720,
+        "late_end_s": 1080
+      },
+      "weight": 1,
+      "rationale": "Het lactaat en het base excess laten zien of de perfusie tekortschiet; het Hb helpt een bloeding uit te sluiten."
+    },
+    {
+      "id": "oorzaak",
+      "label": "Oorzaak zoeken (onderzoek, echo of drains)",
+      "match": [
+        {
+          "type": "lab_request",
+          "test": [
+            "exam",
+            "echo"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 900,
+        "late_end_s": 1200
+      },
+      "weight": 1,
+      "rationale": "Ondervulling heeft een oorzaak: bloeding (drains, Hb), vaatverwijding bij opwarmen of verlies. Lichamelijk onderzoek en echo helpen onderscheiden."
+    },
+    {
+      "id": "sbar",
+      "label": "Hulp vragen met een volledige SBAR",
+      "match": [
+        {
+          "type": "call",
+          "sbar_complete": true
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 300,
+        "late_end_s": 480
+      },
+      "weight": 2,
+      "levels": [
+        "co-assistent"
+      ],
+      "rationale": "Herkennen, kort en volledig overdragen (SBAR) en tijdig de juiste hulp halen is de kern voor een co-assistent."
+    }
+  ],
+  "harmful_actions": [
+    {
+      "id": "vasopressor_zonder_vulling",
+      "label": "Noradrenaline ophogen zonder eerst te vullen",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "noradrenaline"
+          ],
+          "min_dose": 0.15,
+          "without_prior": [
+            {
+              "type": "fluid_bolus",
+              "fluid": [
+                "kristalloid",
+                "colloid"
+              ],
+              "min_volume_ml_kg": 3
+            }
+          ]
+        }
+      ],
+      "weight": 1.5,
+      "rationale": "Een vasopressor verhoogt de MAP via de SVR, maar herstelt het slagvolume niet.",
+      "consequence": "De MAP ziet er beter uit, maar CO, urineproductie en lactaat verbeteren niet: de ondervulling wordt gemaskeerd."
+    },
+    {
+      "id": "diureticum",
+      "label": "Diureticum bij ondervulling",
+      "match": [
+        {
+          "type": "drug_bolus",
+          "drug": [
+            "furosemide"
+          ]
+        }
+      ],
+      "weight": 2,
+      "rationale": "Een diureticum onttrekt volume aan een patiënt die al ondervuld is.",
+      "consequence": "De urineproductie stijgt kortdurend, het circulerend volume daalt verder; het effect wordt pas na tientallen minuten volledig zichtbaar."
+    },
+    {
+      "id": "vaatverwijder",
+      "label": "Nitroglycerine bij hypotensie",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "nitroglycerine"
+          ],
+          "min_dose": 0.01
+        }
+      ],
+      "weight": 2,
+      "rationale": "Venodilatatie verlaagt de preload verder.",
+      "consequence": "CVD en MAP dalen binnen minuten."
+    },
+    {
+      "id": "tienvoudig",
+      "label": "Tienvoudige doseringsfout noradrenaline (≥ 1 µg/kg/min)",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "noradrenaline"
+          ],
+          "min_dose": 1.0
+        }
+      ],
+      "weight": 3,
+      "rationale": "Een tienvoudige dosis is een doseringsfout (§9.1).",
+      "consequence": "Extreme vasoconstrictie met hoge afterload; de engine waarschuwt voor een onrealistische dosis."
+    }
+  ],
+  "end_conditions": {
+    "stabilized": {
+      "all": [
+        {
+          "variable": "map",
+          "op": ">=",
+          "value": 65
+        },
+        {
+          "variable": "hr",
+          "op": "<=",
+          "value": 105
+        },
+        {
+          "variable": "cvp",
+          "op": ">=",
+          "value": 4
+        }
+      ],
+      "hold_s": 180,
+      "not_before_s": 600
+    },
+    "deteriorated": {
+      "any": [],
+      "hold_s": 60
+    },
+    "time_limit_s": 1800
+  },
+  "known_limitations": [
+    "Het lek en de vaatverwijding zijn gescript; bij een aanhoudende lage druk nemen ze toe (gescripte escalatie). Het overlijden zelf volgt uit het model (ischemie, circulatiestilstand).",
+    "Het verlies is gescript (vaatverwijding en lek); er is geen echt nier- of vochtbalansmodel.",
+    "Golfvormen en polsdrukvariatie zijn synthetisch afgeleid van de berekende waarden.",
+    "Een diureticum werkt pas na tientallen minuten door; binnen dit scenario is de schade vooral zichtbaar in de debrief."
+  ],
+  "debrief": {
+    "summary": "De patiënt warmt op na een CABG. Door vaatverwijding en capillair lek daalt het stressed volume: de veneuze terugstroom neemt af, het slagvolume daalt en de baroreflex compenseert met tachycardie en vasoconstrictie tot die uitgeput raakt.",
+    "learning_points": [
+      "Lage MAP + lage CVD + tachycardie + hoge polsdrukvariatie wijzen op ondervulling: vul in porties en evalueer na elke portie.",
+      "De reflex verbergt het volumeverlies aanvankelijk; als de compensatie uitgeput raakt, daalt de MAP snel.",
+      "Een vasopressor verhoogt de MAP maar niet het slagvolume. Kijk naar perfusie: urine, lactaat, extremiteiten.",
+      "Zoek de oorzaak: drains en Hb (bloeding), temperatuur en extremiteiten (vaatverwijding)."
+    ],
+    "events": [
+      {
+        "ref": "opwarmen",
+        "text": "Vanaf hier verschuift volume naar het unstressed compartiment en lekt vocht weg. Eerst stijgen HF en SVR (reflex), daarna dalen MAP en CVD."
+      },
+      {
+        "ref": "vocht",
+        "text": "Na de bolus stijgen CVD en slagvolume; de hartfrequentie daalt doordat de reflex minder hoeft te compenseren."
+      }
+    ]
+  },
+  "findings_hints": {},
+  "references": [],
+  "clinical_review": {
+    "author": "Claude (bouwer, concept)",
+    "reviewer": null,
+    "date": "2026-11-22",
+    "sources": [
+      "ERC-SC 2025"
+    ],
+    "validation_status": "placeholder"
+  },
+  "levels": [
+    "co-assistent",
+    "aios",
+    "specialist"
+  ],
+  "hints": [
+    {
+      "t_s": 120,
+      "text": "Kijk naar MAP, CVD en hartfrequentie samen, en naar de urineproductie. Wat zegt die combinatie over de vulling?"
+    },
+    {
+      "t_s": 300,
+      "text": "Een vochtbolus is een test: geef een portie en kijk wat er gebeurt met MAP, CVD en hartfrequentie."
+    }
+  ],
+  "layer": "L5"
+}

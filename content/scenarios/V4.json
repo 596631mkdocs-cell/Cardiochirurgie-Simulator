@@ -1,0 +1,529 @@
+{
+  "id": "V4",
+  "version": "0.2.0",
+  "title": "Laag-outputsyndroom na klepvervanging",
+  "language": "nl",
+  "module": "icu",
+  "population_profile": {
+    "population": "volwassene",
+    "parameter_overrides": {}
+  },
+  "difficulty": {
+    "level": "basis",
+    "parameters": {}
+  },
+  "variability": {
+    "seed": 4411,
+    "sample": []
+  },
+  "learning_objectives": [
+    "Een laag-outputsyndroom herkennen: lage CI, lage (S)vO2, stijgend lactaat, hoge vullingsdrukken.",
+    "Het verschil met ondervulling en vasoplegie maken met CO-meting, echo en ScvO2.",
+    "Inotropie starten en het effect op output, vullingsdrukken en lactaat volgen.",
+    "Mechanische ondersteuning bespreken als het effect onvoldoende is."
+  ],
+  "patient": {
+    "label": "Virtuele patiënt V4",
+    "bed": "bed 6",
+    "age_text": "65 jaar",
+    "age_years": 65,
+    "weight_kg": 85,
+    "height_cm": 178,
+    "diagnosis": "Aortaklepstenose, preoperatieve LVEF 35 %",
+    "procedure": "Aortaklepvervanging + CABG ×1, lange afklemtijd, dag 0",
+    "story": "Moeizaam van de bypass af. Bij overname lage dosis noradrenaline. Koude extremiteiten, matige urineproductie.",
+    "shift": "Dagdienst",
+    "clock_start": "15:20",
+    "baseline": {
+      "hemo.hr0": 92,
+      "hemo.map0": 68,
+      "hemo.sbp0": 92,
+      "hemo.cvp0": 12,
+      "hemo.ci0": 2.1,
+      "hemo.lap0": 17,
+      "hemo.mpap0": 28,
+      "hemo.spap0": 40,
+      "hemo.beta_lv": 0.9,
+      "o2.hb0": 10.5,
+      "o2.shunt_base": 0.12,
+      "o2.vo2_per_kg": 3.2,
+      "alarm.cvp_high": 16
+    },
+    "initial": {
+      "infusions": {
+        "noradrenaline": 0.05,
+        "propofol": 1.5
+      },
+      "ventilation": {
+        "mode": "mechanical",
+        "fio2": 0.5,
+        "peep": 6,
+        "rr": 14,
+        "vtMl": 520
+      },
+      "lactate": 2.4,
+      "sbe": -3,
+      "temperature": 36.7,
+      "drainMlH": 40,
+      "maintenanceMlH": 60,
+      "pacingWires": true,
+      "sternotomy": true
+    }
+  },
+  "monitor": {
+    "channels": [
+      "ecg",
+      "abp",
+      "cvp",
+      "pap",
+      "pleth",
+      "co2",
+      "temp"
+    ]
+  },
+  "timeline": [
+    {
+      "id": "stunning",
+      "t_s": 30,
+      "label": "Toenemende myocardiale stunning",
+      "log": "De verpleegkundige meldt: urineproductie neemt af, extremiteiten koud.",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "contractility_mult",
+          "value": 0.7,
+          "rampS": 600
+        }
+      ]
+    },
+    {
+      "id": "ischemie",
+      "t_s": 600,
+      "label": "Toenemende ischemie bij lage output",
+      "log": "De verpleegkundige: \"Hij wordt grauw, de lactaat stijgt.\"",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "contractility_mult",
+          "value": 0.5,
+          "rampS": 600
+        }
+      ],
+      "when": [
+        {
+          "variable": "ci",
+          "op": "<",
+          "value": 1.9
+        }
+      ]
+    },
+    {
+      "id": "pompfalen",
+      "t_s": 840,
+      "label": "Progressief pompfalen",
+      "log": "De verpleegkundige: \"Hij wordt steeds grauwer en koud tot aan de knieën.\"",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "contractility_mult",
+          "value": 0.33,
+          "rampS": 300
+        }
+      ],
+      "when": [
+        {
+          "variable": "ci",
+          "op": "<",
+          "value": 1.8
+        }
+      ]
+    },
+    {
+      "id": "pompfalen_terminaal",
+      "t_s": 1080,
+      "label": "Terminaal pompfalen",
+      "log": "",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "contractility_mult",
+          "value": 0.22,
+          "rampS": 300
+        }
+      ],
+      "when": [
+        {
+          "variable": "ci",
+          "op": "<",
+          "value": 1.6
+        }
+      ]
+    },
+    {
+      "id": "vt",
+      "t_s": 1140,
+      "label": "Ventrikeltachycardie bij ischemisch myocard",
+      "log": "Monitoralarm: brede-complexentachycardie.",
+      "actions": [
+        {
+          "type": "rhythm",
+          "kind": "vt",
+          "rate": 185,
+          "pulseless": false
+        }
+      ],
+      "when": [
+        {
+          "variable": "ci",
+          "op": "<",
+          "value": 1.4
+        }
+      ]
+    }
+  ],
+  "available_actions": {
+    "fluids": [
+      "kristalloid",
+      "colloid",
+      "ery"
+    ],
+    "infusions": [
+      "noradrenaline",
+      "adrenaline",
+      "vasopressine",
+      "dobutamine",
+      "milrinon",
+      "nitroglycerine",
+      "propofol"
+    ],
+    "boluses": [
+      "fentanyl",
+      "furosemide",
+      "bicarbonaat",
+      "amiodaron",
+      "adrenaline_bolus",
+      "calcium"
+    ],
+    "tests": [
+      "abg",
+      "vbg",
+      "co",
+      "echo",
+      "cxr",
+      "exam",
+      "ecg",
+      "coag"
+    ],
+    "ventilation": true,
+    "o2_devices": [],
+    "procedures": [
+      "drain_strip",
+      "reexploration",
+      "resternotomy",
+      "pacing",
+      "iabp",
+      "ecmo"
+    ],
+    "calls": [
+      {
+        "id": "supervisor",
+        "label": "Intensivist (supervisor)",
+        "delay_s": 120,
+        "response": "Lage output met hoge vullingsdrukken: start inotropie (bijvoorbeeld dobutamine of milrinon) en evalueer CI, ScvO2 en lactaat. Niet vullen bij deze vullingsdrukken."
+      },
+      {
+        "id": "chirurg",
+        "label": "Cardiothoracaal chirurg",
+        "delay_s": 180,
+        "response": "Echo laten maken: kleplijden of tamponade uitsluiten. Bij onvoldoende effect van inotropie bespreken we een intra-aortale ballonpomp."
+      }
+    ],
+    "decisions": [
+      {
+        "id": "heroperatie",
+        "label": "Heroperatie overwegen",
+        "response": "Geen aanwijzing voor tamponade of bloeding op dit moment. Eerst medicamenteus optimaliseren."
+      },
+      {
+        "id": "mechanische_ondersteuning",
+        "label": "Mechanische ondersteuning bespreken (IABP/ECMO)",
+        "response": "Besproken met chirurg en intensivist: IABP staat klaar als de output ondanks inotropie laag blijft. (De ondersteuning zelf wordt in deze versie niet gesimuleerd.)"
+      }
+    ]
+  },
+  "expected_actions": [
+    {
+      "id": "diagnostiek",
+      "label": "CO-meting of echo",
+      "match": [
+        {
+          "type": "lab_request",
+          "test": [
+            "co",
+            "echo"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 600,
+        "late_end_s": 900
+      },
+      "weight": 1.5,
+      "rationale": "Een lage CI met hoge vullingsdrukken bevestigt pompfalen en sluit ondervulling uit."
+    },
+    {
+      "id": "svo2",
+      "label": "(Centraal) veneus bloedgas: ScvO2",
+      "match": [
+        {
+          "type": "lab_request",
+          "test": [
+            "vbg"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 900,
+        "late_end_s": 1200
+      },
+      "weight": 1,
+      "rationale": "Een lage ScvO2 laat zien dat het aanbod tekortschiet ten opzichte van het verbruik."
+    },
+    {
+      "id": "inotropie",
+      "label": "Inotropie starten",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "dobutamine"
+          ],
+          "min_dose": 2.5
+        },
+        {
+          "type": "infusion_set",
+          "drug": [
+            "milrinon"
+          ],
+          "min_dose": 0.25
+        },
+        {
+          "type": "infusion_set",
+          "drug": [
+            "adrenaline"
+          ],
+          "min_dose": 0.02
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 600,
+        "late_end_s": 900
+      },
+      "weight": 3,
+      "rationale": "Bij pompfalen verhoogt inotropie het slagvolume; de vullingsdrukken dalen en het aanbod stijgt."
+    },
+    {
+      "id": "collega",
+      "label": "Collega inschakelen",
+      "match": [
+        {
+          "type": "call"
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 900,
+        "late_end_s": 1200
+      },
+      "weight": 1,
+      "rationale": "Laag-outputsyndroom vraagt overleg met intensivist en chirurg (oorzaak, mechanische ondersteuning)."
+    },
+    {
+      "id": "mcs",
+      "label": "Mechanische ondersteuning bespreken",
+      "match": [
+        {
+          "type": "decision",
+          "what": [
+            "mechanische_ondersteuning"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 1500,
+        "late_end_s": 1800
+      },
+      "weight": 0.5,
+      "rationale": "Als inotropie onvoldoende helpt, is tijdig bespreken van IABP of ECMO nodig."
+    },
+    {
+      "id": "ondersteuning_overwegen",
+      "label": "Mechanische ondersteuning bespreken bij onvoldoende effect",
+      "match": [
+        {
+          "type": "decision"
+        },
+        {
+          "type": "iabp"
+        },
+        {
+          "type": "ecmo"
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 1200,
+        "late_end_s": 1500
+      },
+      "weight": 1,
+      "levels": [
+        "specialist"
+      ],
+      "rationale": "Bij een laag-outputsyndroom dat onvoldoende reageert op inotropie hoort een tijdig besluit over mechanische ondersteuning (EACTS-CPB 2024)."
+    }
+  ],
+  "harmful_actions": [
+    {
+      "id": "vullen_bij_hoge_vulling",
+      "label": "Vullen bij hoge vullingsdrukken (totaal ≥ 7 mL/kg)",
+      "match": [
+        {
+          "type": "fluid_total",
+          "fluid": [
+            "kristalloid",
+            "colloid"
+          ],
+          "min_total_ml_kg": 7
+        }
+      ],
+      "weight": 2,
+      "rationale": "Bij een CVD en LAP die al hoog zijn, verhoogt vocht vooral de stuwing.",
+      "consequence": "LAP stijgt, longstuwing verhoogt de shunt en de oxygenatie verslechtert, met weinig winst in output."
+    },
+    {
+      "id": "vasopressor_zonder_inotroop",
+      "label": "Noradrenaline ophogen zonder inotropie",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "noradrenaline"
+          ],
+          "min_dose": 0.2,
+          "without_prior": [
+            {
+              "type": "infusion_set",
+              "drug": [
+                "dobutamine"
+              ],
+              "min_dose": 2.5
+            },
+            {
+              "type": "infusion_set",
+              "drug": [
+                "milrinon"
+              ],
+              "min_dose": 0.25
+            },
+            {
+              "type": "infusion_set",
+              "drug": [
+                "adrenaline"
+              ],
+              "min_dose": 0.02
+            }
+          ]
+        }
+      ],
+      "weight": 1,
+      "rationale": "Meer afterload belast een falende ventrikel.",
+      "consequence": "De MAP stijgt, maar de CO daalt verder (verhoogde afterloadgevoeligheid van het falende hart)."
+    },
+    {
+      "id": "vaatverwijder_bij_hypotensie",
+      "label": "Nitroglycerine bij een lage MAP",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "nitroglycerine"
+          ],
+          "min_dose": 0.5
+        }
+      ],
+      "weight": 1,
+      "rationale": "Afterloadreductie kan helpen bij pompfalen, maar niet zolang de MAP laag is.",
+      "consequence": "De MAP daalt verder en de coronaire perfusiedruk komt in gevaar."
+    }
+  ],
+  "end_conditions": {
+    "stabilized": {
+      "all": [
+        {
+          "variable": "ci",
+          "op": ">=",
+          "value": 2.2
+        },
+        {
+          "variable": "map",
+          "op": ">=",
+          "value": 65
+        },
+        {
+          "variable": "svo2",
+          "op": ">=",
+          "value": 0.55
+        }
+      ],
+      "hold_s": 180,
+      "not_before_s": 420
+    },
+    "deteriorated": {
+      "any": [],
+      "hold_s": 60
+    },
+    "time_limit_s": 1800
+  },
+  "known_limitations": [
+    "Coronaire perfusie en ischemie worden niet gemodelleerd.",
+    "Mechanische ondersteuning is alleen een besluit met tekst; de IABP zelf wordt niet gesimuleerd.",
+    "Geen ritmestoornissen; adrenaline geeft in dit model geen aritmieën.",
+    "Golfvormen zijn synthetisch."
+  ],
+  "debrief": {
+    "summary": "Na een klepvervanging met lange afklemtijd neemt de contractiliteit verder af (stunning). De output daalt, de vullingsdrukken stijgen, de ScvO2 daalt en het lactaat loopt op.",
+    "learning_points": [
+      "Lage CI + hoge vullingsdrukken + lage ScvO2 + stijgend lactaat = laag-outputsyndroom.",
+      "Inotropie verhoogt de output en verlaagt de vullingsdrukken; vocht doet dat niet.",
+      "Een falend hart is gevoelig voor afterload: alleen noradrenaline ophogen verlaagt de CO.",
+      "Bespreek tijdig mechanische ondersteuning als de output ondanks inotropie tekortschiet."
+    ],
+    "events": [
+      {
+        "ref": "stunning",
+        "text": "De contractiliteit daalt in tien minuten naar ongeveer 70 % van de uitgangswaarde."
+      }
+    ]
+  },
+  "findings_hints": {},
+  "references": [],
+  "clinical_review": {
+    "author": "Claude (bouwer, concept)",
+    "reviewer": null,
+    "date": "2026-11-22",
+    "sources": [
+      "EACTS-CPB 2024"
+    ],
+    "validation_status": "placeholder"
+  },
+  "levels": [
+    "aios",
+    "specialist"
+  ],
+  "hints": [],
+  "layer": "L5"
+}

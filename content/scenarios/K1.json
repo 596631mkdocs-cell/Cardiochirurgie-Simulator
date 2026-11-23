@@ -1,0 +1,493 @@
+{
+  "id": "K1",
+  "version": "0.2.0",
+  "title": "Pulmonale hypertensieve crisis na VSD-sluiting",
+  "language": "nl",
+  "module": "icu",
+  "population_profile": {
+    "population": "zuigeling",
+    "parameter_overrides": {
+      "pvr.stress_gain": 2.0,
+      "pvr.hpv_p50": 100,
+      "pvr.ph_sensitivity": 4.0
+    }
+  },
+  "difficulty": {
+    "level": "basis",
+    "parameters": {}
+  },
+  "variability": {
+    "seed": 1205,
+    "sample": []
+  },
+  "learning_objectives": [
+    "Een pulmonale hypertensieve crisis herkennen: PAP stijgt richting systemische druk, CVD stijgt, MAP en saturatie dalen, etCO2 daalt.",
+    "De crisis doorbreken met zuurstof, hyperventilatie, verdieping van sedatie en analgesie, en iNO.",
+    "Triggers vermijden en iNO niet abrupt stoppen.",
+    "Gewichtsafhankelijk doseren bij een zuigeling."
+  ],
+  "patient": {
+    "label": "Virtuele patiënt K1",
+    "bed": "bed 12 (kinder-IC)",
+    "age_text": "5 maanden",
+    "age_years": 0.42,
+    "weight_kg": 6,
+    "height_cm": 63,
+    "diagnosis": "Groot perimembraneus VSD met preoperatief verhoogde pulmonale druk",
+    "procedure": "Patchsluiting VSD, dag 0",
+    "story": "Na patchsluiting beademd, gesedeerd met midazolam en morfine, milrinon sinds de OK. Pulmonalislijn en arterielijn in situ. Bij overname stabiel.",
+    "shift": "Nachtdienst",
+    "clock_start": "03:10",
+    "baseline": {
+      "hemo.hr0": 145,
+      "hemo.map0": 56,
+      "hemo.sbp0": 76,
+      "hemo.cvp0": 8,
+      "hemo.ci0": 3.4,
+      "hemo.lap0": 7,
+      "hemo.mpap0": 24,
+      "hemo.spap0": 34,
+      "o2.hb0": 11.5,
+      "o2.shunt_base": 0.18,
+      "o2.vo2_per_kg": 6.5
+    },
+    "initial": {
+      "infusions": {
+        "midazolam": 0.1,
+        "morfine": 20,
+        "milrinon": 0.5
+      },
+      "ventilation": {
+        "mode": "mechanical",
+        "fio2": 0.35,
+        "peep": 5,
+        "rr": 26,
+        "vtMl": 42
+      },
+      "lactate": 1.4,
+      "sbe": -1,
+      "temperature": 36.8,
+      "drainMlH": 10,
+      "maintenanceMlH": 15,
+      "pacingWires": true,
+      "sternotomy": true
+    }
+  },
+  "monitor": {
+    "channels": [
+      "ecg",
+      "abp",
+      "pap",
+      "cvp",
+      "pleth",
+      "co2",
+      "temp"
+    ]
+  },
+  "timeline": [
+    {
+      "id": "uitzuigen",
+      "t_s": 45,
+      "label": "Uitzuigen van de tube: het kind wordt onrustig",
+      "log": "De verpleegkundige heeft de tube uitgezogen; het kind wordt onrustig en verkleurt.",
+      "actions": [
+        {
+          "type": "stress",
+          "level": 1.0
+        },
+        {
+          "type": "perturb",
+          "target": "pvr_mult",
+          "value": 3.0,
+          "rampS": 90
+        },
+        {
+          "type": "perturb",
+          "target": "shunt_atel",
+          "value": 0.15,
+          "rampS": 120
+        }
+      ]
+    },
+    {
+      "id": "onrust",
+      "t_s": 300,
+      "label": "Het kind blijft onrustig en tegen de beademing in",
+      "log": "Het kind blijft onrustig en ademt tegen de beademing in.",
+      "actions": [
+        {
+          "type": "stress",
+          "level": 0.9
+        }
+      ]
+    },
+    {
+      "id": "tweede_crisis",
+      "t_s": 420,
+      "label": "Nieuwe crisis bij aanhoudende prikkels",
+      "log": "Het kind blijft onrustig; de PAP stijgt tot boven de systemische druk.",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "pvr_mult",
+          "value": 4.5,
+          "rampS": 60
+        },
+        {
+          "type": "stress",
+          "level": 1.0
+        }
+      ],
+      "when": [
+        {
+          "variable": "pap_map_ratio",
+          "op": ">",
+          "value": 0.85
+        }
+      ]
+    },
+    {
+      "id": "rv_falen",
+      "t_s": 660,
+      "label": "RV-falen",
+      "log": "De saturatie zakt verder, de hartfrequentie daalt.",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "pvr_mult",
+          "value": 6.0,
+          "rampS": 60
+        }
+      ],
+      "when": [
+        {
+          "variable": "pap_map_ratio",
+          "op": ">",
+          "value": 0.85
+        }
+      ]
+    }
+  ],
+  "available_actions": {
+    "fluids": [
+      "kristalloid",
+      "colloid",
+      "ery"
+    ],
+    "infusions": [
+      "noradrenaline",
+      "adrenaline",
+      "vasopressine",
+      "dobutamine",
+      "milrinon",
+      "nitroglycerine",
+      "midazolam",
+      "morfine",
+      "ino"
+    ],
+    "boluses": [
+      "fentanyl",
+      "furosemide",
+      "bicarbonaat",
+      "amiodaron",
+      "adrenaline_bolus",
+      "calcium"
+    ],
+    "tests": [
+      "abg",
+      "vbg",
+      "co",
+      "echo",
+      "cxr",
+      "exam",
+      "ecg",
+      "coag"
+    ],
+    "ventilation": true,
+    "o2_devices": [],
+    "procedures": [
+      "suction",
+      "drain_strip",
+      "reexploration",
+      "resternotomy",
+      "pacing",
+      "ecmo"
+    ],
+    "calls": [
+      {
+        "id": "supervisor",
+        "label": "Kinderintensivist (supervisor)",
+        "delay_s": 90,
+        "response": "Dit is een pulmonale hypertensieve crisis. FiO2 naar 1,0, handmatig of met de beademing hyperventileren, fentanyl 1–2 µg/kg, iNO 20 ppm starten. Steun zo nodig de systemische druk. Ik kom eraan."
+      },
+      {
+        "id": "chirurg",
+        "label": "Kindercardiothoracaal chirurg",
+        "delay_s": 180,
+        "response": "Bekend risico na een groot VSD. Echo om een restdefect uit te sluiten zodra het kind stabieler is."
+      }
+    ],
+    "decisions": [
+      {
+        "id": "ecmo",
+        "label": "ECMO bespreken",
+        "response": "Besproken: ECMO-team gewaarschuwd als de crisis niet doorbreekt. (Niet gesimuleerd in deze versie.)"
+      }
+    ]
+  },
+  "expected_actions": [
+    {
+      "id": "fio2",
+      "label": "FiO2 naar ≥ 0,8",
+      "match": [
+        {
+          "type": "vent_set",
+          "fio2_min": 0.8
+        }
+      ],
+      "window": {
+        "start_s": 45,
+        "end_s": 225,
+        "late_end_s": 405
+      },
+      "weight": 2,
+      "rationale": "Zuurstof is een pulmonale vaatverwijder en heft alveolaire hypoxie op."
+    },
+    {
+      "id": "hyperventilatie",
+      "label": "Hyperventileren (frequentie of teugvolume omhoog)",
+      "match": [
+        {
+          "type": "vent_set",
+          "rr_rel_min": 1.25
+        },
+        {
+          "type": "vent_set",
+          "vt_rel_min": 1.15
+        }
+      ],
+      "window": {
+        "start_s": 45,
+        "end_s": 285,
+        "late_end_s": 465
+      },
+      "weight": 2,
+      "rationale": "Een lagere PaCO2 en hogere pH verlagen de PVR."
+    },
+    {
+      "id": "sedatie",
+      "label": "Sedatie en analgesie verdiepen (fentanyl ≥ 1 µg/kg)",
+      "match": [
+        {
+          "type": "drug_bolus",
+          "drug": [
+            "fentanyl"
+          ],
+          "min_dose": 1
+        }
+      ],
+      "window": {
+        "start_s": 45,
+        "end_s": 345,
+        "late_end_s": 525
+      },
+      "weight": 2,
+      "rationale": "Pijn en onrust zijn de trigger; diepere analgesie dempt de stressrespons van de pulmonale vaten."
+    },
+    {
+      "id": "ino",
+      "label": "iNO starten (≥ 10 ppm)",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "ino"
+          ],
+          "min_dose": 10
+        }
+      ],
+      "window": {
+        "start_s": 45,
+        "end_s": 645,
+        "late_end_s": 945
+      },
+      "weight": 2,
+      "rationale": "iNO verlaagt selectief de PVR zonder systemische vaatverwijding."
+    },
+    {
+      "id": "bloedgas",
+      "label": "Bloedgas",
+      "match": [
+        {
+          "type": "lab_request",
+          "test": [
+            "abg"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 45,
+        "end_s": 645,
+        "late_end_s": 945
+      },
+      "weight": 1,
+      "rationale": "Acidose en hypercapnie houden de crisis in stand; het bloedgas stuurt de beademing."
+    },
+    {
+      "id": "collega",
+      "label": "Supervisor inschakelen",
+      "match": [
+        {
+          "type": "call"
+        }
+      ],
+      "window": {
+        "start_s": 45,
+        "end_s": 645,
+        "late_end_s": 945
+      },
+      "weight": 1,
+      "rationale": "Een PH-crisis bij een zuigeling is levensbedreigend: vroeg hulp vragen."
+    }
+  ],
+  "harmful_actions": [
+    {
+      "id": "opnieuw_uitzuigen",
+      "label": "Opnieuw uitzuigen tijdens de crisis",
+      "match": [
+        {
+          "type": "suction"
+        }
+      ],
+      "weight": 1,
+      "rationale": "Uitzuigen is een bekende trigger.",
+      "consequence": "Nieuwe stressprikkel: de PVR stijgt opnieuw."
+    },
+    {
+      "id": "ino_abrupt",
+      "label": "iNO abrupt stoppen",
+      "match": [
+        {
+          "type": "ino_stop",
+          "from_min_ppm": 5
+        }
+      ],
+      "weight": 2,
+      "rationale": "Na gewenning geeft abrupt stoppen een rebound van de PVR.",
+      "consequence": "De PVR stijgt boven de uitgangswaarde; de crisis kan terugkomen."
+    },
+    {
+      "id": "veel_vocht",
+      "label": "Veel vocht bij RV-falen (totaal ≥ 20 mL/kg)",
+      "match": [
+        {
+          "type": "fluid_total",
+          "min_total_ml_kg": 20
+        }
+      ],
+      "weight": 1,
+      "rationale": "Een overbelaste RV wordt verder gedilateerd.",
+      "consequence": "CVD stijgt zonder winst in output."
+    },
+    {
+      "id": "systemische_vaatverwijder",
+      "label": "Nitroglycerine (systemische vaatverwijding)",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "nitroglycerine"
+          ],
+          "min_dose": 0.01
+        }
+      ],
+      "weight": 1,
+      "rationale": "Systemische hypotensie verlaagt de coronaire perfusie van de overbelaste RV.",
+      "consequence": "MAP daalt; het RV-falen kan verergeren."
+    },
+    {
+      "id": "fio2_omlaag",
+      "label": "FiO2 verlagen tijdens de crisis (≤ 0,3)",
+      "match": [
+        {
+          "type": "vent_set",
+          "fio2_max": 0.3
+        }
+      ],
+      "weight": 1,
+      "rationale": "Alveolaire hypoxie verhoogt de PVR.",
+      "consequence": "Meer hypoxische vasoconstrictie en desaturatie."
+    }
+  ],
+  "end_conditions": {
+    "stabilized": {
+      "all": [
+        {
+          "variable": "pap_map_ratio",
+          "op": "<",
+          "value": 0.6
+        },
+        {
+          "variable": "sao2",
+          "op": ">=",
+          "value": 0.92
+        },
+        {
+          "variable": "map",
+          "op": ">=",
+          "value": 45
+        }
+      ],
+      "hold_s": 180,
+      "not_before_s": 240
+    },
+    "deteriorated": {
+      "any": [],
+      "hold_s": 60
+    },
+    "time_limit_s": 1200
+  },
+  "known_limitations": [
+    "De crisis is een gescripte PVR-stijging (§13) met een gescripte toename van de ventilatie-perfusiemismatch (extra shunt 0,15); de volledige pathofysiologie volgt in L5.",
+    "Geen intracardiale shunt: desaturatie ontstaat alleen via intrapulmonale shunt en een lage SvO2. Een restdefect of open foramen ovale met rechts-linksshunt zit niet in het model.",
+    "Geen ventriculaire interafhankelijkheid en geen coronaire perfusie van de RV.",
+    "Handmatig beademen met de ballon wordt benaderd door de beademingsinstellingen aan te passen."
+  ],
+  "debrief": {
+    "summary": "Na het uitzuigen ontstaat bij een zuigeling met een reactieve pulmonale vaatbedding een pulmonale hypertensieve crisis: de PVR stijgt, de RV faalt, de LV vult onvoldoende, de MAP en de saturatie dalen en acidose houdt de crisis in stand.",
+    "learning_points": [
+      "PAP die de systemische druk nadert, stijgende CVD, dalende MAP, SpO2 en etCO2 = PH-crisis.",
+      "Doorbreek de vicieuze cirkel: zuurstof, hyperventilatie (pH omhoog), diepe analgesie en sedatie, iNO.",
+      "Steun de systemische druk; vermijd systemische vaatverwijders en veel vocht.",
+      "Vermijd triggers (uitzuigen, pijn) en stop iNO nooit abrupt."
+    ],
+    "events": [
+      {
+        "ref": "uitzuigen",
+        "text": "Pijn en onrust (stress) plus een gescripte reactieve PVR-stijging en V/Q-mismatch: de PVR verdrievoudigt, de output daalt en de saturatie zakt."
+      },
+      {
+        "ref": "onrust",
+        "text": "Zonder diepere sedatie en analgesie blijft de stressprikkel de PVR opdrijven."
+      }
+    ]
+  },
+  "findings_hints": {},
+  "references": [],
+  "clinical_review": {
+    "author": "Claude (bouwer, concept)",
+    "reviewer": null,
+    "date": "2026-11-22",
+    "sources": [
+      "EPPVDN 2016",
+      "ERC-PLS 2025"
+    ],
+    "validation_status": "placeholder"
+  },
+  "levels": [
+    "aios",
+    "specialist"
+  ],
+  "hints": [],
+  "layer": "L5"
+}

@@ -1,0 +1,57 @@
+{
+  "group": "pulm",
+  "title": "Kleine circulatie (L2)",
+  "row_format": ["population", "value", "range_low", "range_high"],
+  "parameters": [
+    {
+      "id": "pulm.c_pul", "description": "Compliantie van de pulmonale vaatbedding (stressed deel)", "unit": "mL/mmHg",
+      "source": "Modelparameter, aanname bouwer R1a; kinderen allometrisch geschaald", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "allometric_exponent": 1.0, "reference_weight_kg": 75,
+      "rows": [["volwassene", 12, 6, 20]]
+    },
+    {
+      "id": "pulm.r_vr_pul", "description": "Weerstand voor de pulmonaal-veneuze terugstroom naar het linker atrium", "unit": "mmHg·min/L",
+      "source": "Modelparameter, aanname bouwer R1a; kinderen allometrisch geschaald", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "allometric_exponent": -0.75, "reference_weight_kg": 75,
+      "rows": [["volwassene", 0.5, 0.2, 1.0]]
+    },
+    {
+      "id": "pulm.blood_fraction", "description": "Deel van het bloedvolume in de kleine circulatie (voor de volumeboekhouding)", "unit": "–",
+      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.10, 0.08, 0.12]]
+    },
+    {
+      "id": "pvr.hpv_gain", "description": "Maximale relatieve PVR-stijging door hypoxische pulmonale vasoconstrictie", "unit": "–",
+      "source": "Productspecificatie v0.3 §8.4 (concept); waarde: aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 1.5, 0.5, 3.0]]
+    },
+    {
+      "id": "pvr.hpv_p50", "description": "Alveolaire PO2 waarbij de hypoxische vasoconstrictie half-maximaal is", "unit": "mmHg",
+      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 80, 40, 110], ["zuigeling", 80, 40, 110], ["kind", 70, 40, 110], ["volwassene", 60, 40, 110]]
+    },
+    {
+      "id": "pvr.hpv_n", "description": "Steilheid (Hill-exponent) van de hypoxische vasoconstrictie", "unit": "–",
+      "source": "Modelparameter, aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 3, 2, 5]]
+    },
+    {
+      "id": "pvr.ph_sensitivity", "description": "Gevoeligheid van de PVR voor de pH: PVR × exp(−s·ΔpH)", "unit": "per pH-eenheid",
+      "source": "Productspecificatie v0.3 §8.4 (concept); waarde: aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 4.0, 1, 6], ["zuigeling", 3.5, 1, 6], ["kind", 3.0, 1, 6], ["volwassene", 2.0, 1, 6]]
+    },
+    {
+      "id": "pvr.stress_gain", "description": "Relatieve PVR-stijging bij maximale pijn of stress (reactieve pulmonale vaatbedding)", "unit": "–",
+      "source": "Productspecificatie v0.3 §8.5 (concept); waarde: aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 1.0, 0, 2], ["zuigeling", 1.0, 0, 2], ["kind", 0.6, 0, 2], ["volwassene", 0.2, 0, 2]]
+    }
+  ]
+}

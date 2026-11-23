@@ -1,0 +1,1506 @@
+{
+ "group": "drug2",
+ "title": "Run 2: medicatie voor reanimatie, ritme, spierverslapping en hemostase",
+ "row_format": [
+  "population",
+  "value",
+  "range_low",
+  "range_high"
+ ],
+ "parameters": [
+  {
+   "id": "drug.adrenaline_bolus.tau_off",
+   "description": "Adrenaline bolus: tijdconstante uitwas",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     120,
+     60.0,
+     240
+    ]
+   ]
+  },
+  {
+   "id": "drug.adrenaline_bolus.tau_e0",
+   "description": "Adrenaline bolus: tijdconstante effectcompartiment",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     15,
+     7.5,
+     30
+    ]
+   ]
+  },
+  {
+   "id": "drug.adrenaline_bolus.dose_low",
+   "description": "Adrenaline bolus: gangbare ondergrens",
+   "unit": "µg/kg",
+   "source": "ERC Guidelines 2025 Paediatric Life Support (Resuscitation 2025;215 Suppl 1:110767) (10 µg/kg, max 1 mg); ERC Guidelines 2025 Adult ALS (Resuscitation 2025;215 Suppl 1:110769) (1 mg); na hartchirurgie verlaagd: ERC Guidelines 2025 Special Circumstances (Resuscitation 2025;215 Suppl 1:110753) (0,05–0,1 mg)",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     0.7,
+     1.4
+    ]
+   ]
+  },
+  {
+   "id": "drug.adrenaline_bolus.dose_high",
+   "description": "Adrenaline bolus: gangbare bovengrens",
+   "unit": "µg/kg",
+   "source": "ERC Guidelines 2025 Paediatric Life Support (Resuscitation 2025;215 Suppl 1:110767) (10 µg/kg, max 1 mg); ERC Guidelines 2025 Adult ALS (Resuscitation 2025;215 Suppl 1:110769) (1 mg); na hartchirurgie verlaagd: ERC Guidelines 2025 Special Circumstances (Resuscitation 2025;215 Suppl 1:110753) (0,05–0,1 mg)",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     10,
+     10,
+     10
+    ],
+    [
+     "zuigeling",
+     10,
+     10,
+     10
+    ],
+    [
+     "kind",
+     10,
+     10,
+     10
+    ],
+    [
+     "volwassene",
+     14,
+     7,
+     14
+    ]
+   ]
+  },
+  {
+   "id": "drug.adrenaline_bolus.dose_warn",
+   "description": "Adrenaline bolus: dosis waarboven de app waarschuwt",
+   "unit": "µg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     20,
+     15,
+     30
+    ]
+   ]
+  },
+  {
+   "id": "drug.adrenaline_bolus.conc",
+   "description": "Adrenaline bolus: concentratie",
+   "unit": "µg/mL",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     10,
+     10,
+     100
+    ],
+    [
+     "zuigeling",
+     10,
+     10,
+     100
+    ],
+    [
+     "kind",
+     100,
+     10,
+     100
+    ],
+    [
+     "volwassene",
+     100,
+     100,
+     1000
+    ]
+   ]
+  },
+  {
+   "id": "drug.amiodaron.tau_off",
+   "description": "Amiodaron: tijdconstante uitwas",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     7200,
+     3600.0,
+     14400
+    ]
+   ]
+  },
+  {
+   "id": "drug.amiodaron.tau_e0",
+   "description": "Amiodaron: tijdconstante effectcompartiment",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     300,
+     150.0,
+     600
+    ]
+   ]
+  },
+  {
+   "id": "drug.amiodaron.dose_low",
+   "description": "Amiodaron: gangbare ondergrens",
+   "unit": "mg/kg",
+   "source": "ERC Guidelines 2025 Paediatric Life Support (Resuscitation 2025;215 Suppl 1:110767) (5 mg/kg na 3 schokken)",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2.5,
+     1.25,
+     3.75
+    ]
+   ]
+  },
+  {
+   "id": "drug.amiodaron.dose_high",
+   "description": "Amiodaron: gangbare bovengrens",
+   "unit": "mg/kg",
+   "source": "ERC Guidelines 2025 Paediatric Life Support (Resuscitation 2025;215 Suppl 1:110767) (5 mg/kg na 3 schokken)",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     5,
+     2.5,
+     7.5
+    ]
+   ]
+  },
+  {
+   "id": "drug.amiodaron.dose_warn",
+   "description": "Amiodaron: dosis waarboven de app waarschuwt",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     10,
+     5.0,
+     15.0
+    ]
+   ]
+  },
+  {
+   "id": "drug.amiodaron.conc",
+   "description": "Amiodaron: concentratie",
+   "unit": "mg/mL",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     50,
+     25.0,
+     100
+    ]
+   ]
+  },
+  {
+   "id": "drug.amiodaron.antiarrhythmic.emax",
+   "description": "Amiodaron: maximaal relatief effect (antiarrhythmic)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.0,
+     0.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "drug.amiodaron.antiarrhythmic.ec50",
+   "description": "Amiodaron: EC50 (antiarrhythmic)",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2.5,
+     1.25,
+     5.0
+    ]
+   ]
+  },
+  {
+   "id": "drug.amiodaron.antiarrhythmic.hill",
+   "description": "Amiodaron: Hill-exponent (antiarrhythmic)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.5,
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "drug.amiodaron.svr.emax",
+   "description": "Amiodaron: maximaal relatief effect (svr)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     -0.15,
+     -0.22499999999999998,
+     -0.075
+    ]
+   ]
+  },
+  {
+   "id": "drug.amiodaron.svr.ec50",
+   "description": "Amiodaron: EC50 (svr)",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     4,
+     2.0,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "drug.amiodaron.svr.hill",
+   "description": "Amiodaron: Hill-exponent (svr)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "drug.amiodaron.contractility.emax",
+   "description": "Amiodaron: maximaal relatief effect (contractility)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     -0.1,
+     -0.15000000000000002,
+     -0.05
+    ]
+   ]
+  },
+  {
+   "id": "drug.amiodaron.contractility.ec50",
+   "description": "Amiodaron: EC50 (contractility)",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     4,
+     2.0,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "drug.amiodaron.contractility.hill",
+   "description": "Amiodaron: Hill-exponent (contractility)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "drug.calcium.tau_off",
+   "description": "Calciumchloride: tijdconstante uitwas",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     300,
+     150.0,
+     600
+    ]
+   ]
+  },
+  {
+   "id": "drug.calcium.tau_e0",
+   "description": "Calciumchloride: tijdconstante effectcompartiment",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     30,
+     15.0,
+     60
+    ]
+   ]
+  },
+  {
+   "id": "drug.calcium.dose_low",
+   "description": "Calciumchloride: gangbare ondergrens",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     10,
+     5.0,
+     15.0
+    ]
+   ]
+  },
+  {
+   "id": "drug.calcium.dose_high",
+   "description": "Calciumchloride: gangbare bovengrens",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     20,
+     10.0,
+     30.0
+    ]
+   ]
+  },
+  {
+   "id": "drug.calcium.dose_warn",
+   "description": "Calciumchloride: dosis waarboven de app waarschuwt",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     40,
+     20.0,
+     60.0
+    ]
+   ]
+  },
+  {
+   "id": "drug.calcium.conc",
+   "description": "Calciumchloride: concentratie",
+   "unit": "mg/mL",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     100,
+     50.0,
+     200
+    ]
+   ]
+  },
+  {
+   "id": "drug.calcium.contractility.emax",
+   "description": "Calciumchloride: maximaal relatief effect (contractility)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.15,
+     0.075,
+     0.22499999999999998
+    ]
+   ]
+  },
+  {
+   "id": "drug.calcium.contractility.ec50",
+   "description": "Calciumchloride: EC50 (contractility)",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     10,
+     5.0,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "drug.calcium.contractility.hill",
+   "description": "Calciumchloride: Hill-exponent (contractility)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "drug.calcium.svr.emax",
+   "description": "Calciumchloride: maximaal relatief effect (svr)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.1,
+     0.05,
+     0.15000000000000002
+    ]
+   ]
+  },
+  {
+   "id": "drug.calcium.svr.ec50",
+   "description": "Calciumchloride: EC50 (svr)",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     10,
+     5.0,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "drug.calcium.svr.hill",
+   "description": "Calciumchloride: Hill-exponent (svr)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "drug.metoprolol.tau_off",
+   "description": "Metoprolol: tijdconstante uitwas",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     5400,
+     2700.0,
+     10800
+    ]
+   ]
+  },
+  {
+   "id": "drug.metoprolol.tau_e0",
+   "description": "Metoprolol: tijdconstante effectcompartiment",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     300,
+     150.0,
+     600
+    ]
+   ]
+  },
+  {
+   "id": "drug.metoprolol.dose_low",
+   "description": "Metoprolol: gangbare ondergrens",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.03,
+     0.015,
+     0.045
+    ]
+   ]
+  },
+  {
+   "id": "drug.metoprolol.dose_high",
+   "description": "Metoprolol: gangbare bovengrens",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.1,
+     0.05,
+     0.15000000000000002
+    ]
+   ]
+  },
+  {
+   "id": "drug.metoprolol.dose_warn",
+   "description": "Metoprolol: dosis waarboven de app waarschuwt",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.2,
+     0.1,
+     0.30000000000000004
+    ]
+   ]
+  },
+  {
+   "id": "drug.metoprolol.conc",
+   "description": "Metoprolol: concentratie",
+   "unit": "mg/mL",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     0.5,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "drug.metoprolol.hr.emax",
+   "description": "Metoprolol: maximaal relatief effect (hr)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     -0.35,
+     -0.5249999999999999,
+     -0.175
+    ]
+   ]
+  },
+  {
+   "id": "drug.metoprolol.hr.ec50",
+   "description": "Metoprolol: EC50 (hr)",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.05,
+     0.025,
+     0.1
+    ]
+   ]
+  },
+  {
+   "id": "drug.metoprolol.hr.hill",
+   "description": "Metoprolol: Hill-exponent (hr)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.2,
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "drug.metoprolol.contractility.emax",
+   "description": "Metoprolol: maximaal relatief effect (contractility)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     -0.15,
+     -0.22499999999999998,
+     -0.075
+    ]
+   ]
+  },
+  {
+   "id": "drug.metoprolol.contractility.ec50",
+   "description": "Metoprolol: EC50 (contractility)",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.08,
+     0.04,
+     0.16
+    ]
+   ]
+  },
+  {
+   "id": "drug.metoprolol.contractility.hill",
+   "description": "Metoprolol: Hill-exponent (contractility)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "drug.rocuronium.tau_off",
+   "description": "Rocuronium: tijdconstante uitwas",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2700,
+     1350.0,
+     5400
+    ]
+   ]
+  },
+  {
+   "id": "drug.rocuronium.tau_e0",
+   "description": "Rocuronium: tijdconstante effectcompartiment",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     120,
+     60.0,
+     240
+    ]
+   ]
+  },
+  {
+   "id": "drug.rocuronium.dose_low",
+   "description": "Rocuronium: gangbare ondergrens",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.6,
+     0.3,
+     0.8999999999999999
+    ]
+   ]
+  },
+  {
+   "id": "drug.rocuronium.dose_high",
+   "description": "Rocuronium: gangbare bovengrens",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.2,
+     0.6,
+     1.7999999999999998
+    ]
+   ]
+  },
+  {
+   "id": "drug.rocuronium.dose_warn",
+   "description": "Rocuronium: dosis waarboven de app waarschuwt",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2,
+     1.0,
+     3.0
+    ]
+   ]
+  },
+  {
+   "id": "drug.rocuronium.conc",
+   "description": "Rocuronium: concentratie",
+   "unit": "mg/mL",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     10,
+     5.0,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "drug.rocuronium.paralysis.emax",
+   "description": "Rocuronium: maximaal relatief effect (paralysis)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.0,
+     0.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "drug.rocuronium.paralysis.ec50",
+   "description": "Rocuronium: EC50 (paralysis)",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.2,
+     0.1,
+     0.4
+    ]
+   ]
+  },
+  {
+   "id": "drug.rocuronium.paralysis.hill",
+   "description": "Rocuronium: Hill-exponent (paralysis)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2,
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "drug.protamine.tau_off",
+   "description": "Protamine: tijdconstante uitwas",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     600,
+     300.0,
+     1200
+    ]
+   ]
+  },
+  {
+   "id": "drug.protamine.tau_e0",
+   "description": "Protamine: tijdconstante effectcompartiment",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     30.0,
+     120
+    ]
+   ]
+  },
+  {
+   "id": "drug.protamine.dose_low",
+   "description": "Protamine: gangbare ondergrens",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2; PBM 2024: protamine:heparine < 1,0",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.25,
+     0.125,
+     0.375
+    ]
+   ]
+  },
+  {
+   "id": "drug.protamine.dose_high",
+   "description": "Protamine: gangbare bovengrens",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2; PBM 2024: protamine:heparine < 1,0",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.0,
+     0.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "drug.protamine.dose_warn",
+   "description": "Protamine: dosis waarboven de app waarschuwt",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2,
+     1.0,
+     3.0
+    ]
+   ]
+  },
+  {
+   "id": "drug.protamine.conc",
+   "description": "Protamine: concentratie",
+   "unit": "mg/mL",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     10,
+     5.0,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "drug.protamine.svr.emax",
+   "description": "Protamine: maximaal relatief effect (svr)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     -0.15,
+     -0.22499999999999998,
+     -0.075
+    ]
+   ]
+  },
+  {
+   "id": "drug.protamine.svr.ec50",
+   "description": "Protamine: EC50 (svr)",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.5,
+     0.75,
+     3.0
+    ]
+   ]
+  },
+  {
+   "id": "drug.protamine.svr.hill",
+   "description": "Protamine: Hill-exponent (svr)",
+   "unit": "–",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2,
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "drug.tranexaminezuur.tau_off",
+   "description": "Tranexaminezuur: tijdconstante uitwas",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     21600,
+     10800.0,
+     43200
+    ]
+   ]
+  },
+  {
+   "id": "drug.tranexaminezuur.tau_e0",
+   "description": "Tranexaminezuur: tijdconstante effectcompartiment",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     30.0,
+     120
+    ]
+   ]
+  },
+  {
+   "id": "drug.tranexaminezuur.dose_low",
+   "description": "Tranexaminezuur: gangbare ondergrens",
+   "unit": "mg/kg",
+   "source": "2024 EACTS/EACTAIC PBM-richtlijn (Casselman et al., Eur J Cardiothorac Surg 2025;67:ezae352)",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     10,
+     5.0,
+     15.0
+    ]
+   ]
+  },
+  {
+   "id": "drug.tranexaminezuur.dose_high",
+   "description": "Tranexaminezuur: gangbare bovengrens",
+   "unit": "mg/kg",
+   "source": "2024 EACTS/EACTAIC PBM-richtlijn (Casselman et al., Eur J Cardiothorac Surg 2025;67:ezae352)",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     50,
+     25.0,
+     75.0
+    ]
+   ]
+  },
+  {
+   "id": "drug.tranexaminezuur.dose_warn",
+   "description": "Tranexaminezuur: dosis waarboven de app waarschuwt",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     100,
+     50.0,
+     150.0
+    ]
+   ]
+  },
+  {
+   "id": "drug.tranexaminezuur.conc",
+   "description": "Tranexaminezuur: concentratie",
+   "unit": "mg/mL",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     100,
+     50.0,
+     200
+    ]
+   ]
+  },
+  {
+   "id": "drug.fibrinogeen.tau_off",
+   "description": "Fibrinogeenconcentraat: tijdconstante uitwas",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     21600,
+     10800.0,
+     43200
+    ]
+   ]
+  },
+  {
+   "id": "drug.fibrinogeen.tau_e0",
+   "description": "Fibrinogeenconcentraat: tijdconstante effectcompartiment",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     30.0,
+     120
+    ]
+   ]
+  },
+  {
+   "id": "drug.fibrinogeen.dose_low",
+   "description": "Fibrinogeenconcentraat: gangbare ondergrens",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2; PBM 2024: suppletie bij < 1,5 g/L met bloeding",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     25,
+     12.5,
+     37.5
+    ]
+   ]
+  },
+  {
+   "id": "drug.fibrinogeen.dose_high",
+   "description": "Fibrinogeenconcentraat: gangbare bovengrens",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2; PBM 2024: suppletie bij < 1,5 g/L met bloeding",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     70,
+     35.0,
+     105.0
+    ]
+   ]
+  },
+  {
+   "id": "drug.fibrinogeen.dose_warn",
+   "description": "Fibrinogeenconcentraat: dosis waarboven de app waarschuwt",
+   "unit": "mg/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     100,
+     50.0,
+     150.0
+    ]
+   ]
+  },
+  {
+   "id": "drug.fibrinogeen.conc",
+   "description": "Fibrinogeenconcentraat: concentratie",
+   "unit": "mg/mL",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     20,
+     10.0,
+     40
+    ]
+   ]
+  },
+  {
+   "id": "drug.pcc.tau_off",
+   "description": "Protrombinecomplex: tijdconstante uitwas",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     21600,
+     10800.0,
+     43200
+    ]
+   ]
+  },
+  {
+   "id": "drug.pcc.tau_e0",
+   "description": "Protrombinecomplex: tijdconstante effectcompartiment",
+   "unit": "s",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     30.0,
+     120
+    ]
+   ]
+  },
+  {
+   "id": "drug.pcc.dose_low",
+   "description": "Protrombinecomplex: gangbare ondergrens",
+   "unit": "E/kg",
+   "source": "2024 EACTS/EACTAIC PBM-richtlijn (Casselman et al., Eur J Cardiothorac Surg 2025;67:ezae352) (25 E/kg overwegen)",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     15,
+     7.5,
+     22.5
+    ]
+   ]
+  },
+  {
+   "id": "drug.pcc.dose_high",
+   "description": "Protrombinecomplex: gangbare bovengrens",
+   "unit": "E/kg",
+   "source": "2024 EACTS/EACTAIC PBM-richtlijn (Casselman et al., Eur J Cardiothorac Surg 2025;67:ezae352) (25 E/kg overwegen)",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     25,
+     12.5,
+     37.5
+    ]
+   ]
+  },
+  {
+   "id": "drug.pcc.dose_warn",
+   "description": "Protrombinecomplex: dosis waarboven de app waarschuwt",
+   "unit": "E/kg",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     50,
+     25.0,
+     75.0
+    ]
+   ]
+  },
+  {
+   "id": "drug.pcc.conc",
+   "description": "Protrombinecomplex: concentratie",
+   "unit": "E/mL",
+   "source": "Aanname bouwer run 2",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     25,
+     12.5,
+     50
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+{
+  "group": "fluid",
+  "title": "Urineproductie (vereenvoudigd tot L4) en vochttoediening",
+  "row_format": ["population", "value", "range_low", "range_high"],
+  "parameters": [
+    {
+      "id": "renal.u_max", "description": "Maximale urineproductie bij ruime perfusiedruk (vereenvoudigd model tot L4)", "unit": "mL/kg/u",
+      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 3, 1.5, 4], ["zuigeling", 3, 1.5, 4], ["kind", 2.5, 1.5, 3.5], ["volwassene", 1.5, 1, 2.5]]
+    },
+    {
+      "id": "renal.map50", "description": "MAP waarbij de urineproductie half-maximaal is", "unit": "mmHg",
+      "source": "Productspecificatie v0.3 §8.4 (autoregulatiegrens volwassene ca. 60–70 mmHg); kinderen: aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 30, 25, 38], ["zuigeling", 36, 30, 45], ["kind", 45, 38, 55], ["volwassene", 60, 55, 70]]
+    },
+    {
+      "id": "renal.width", "description": "Breedte van de overgang in de urine-MAP-relatie", "unit": "mmHg",
+      "source": "Modelparameter, aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 6, 3, 10]]
+    },
+    {
+      "id": "renal.tau", "description": "Vertraging (tijdconstante) van de urineproductie ten opzichte van de MAP", "unit": "s",
+      "source": "Productspecificatie v0.3 §8.6 (concept); waarde: aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 900, 300, 1800]]
+    },
+    {
+      "id": "renal.target", "description": "Streefwaarde urineproductie", "unit": "mL/kg/u",
+      "source": "Productspecificatie v0.3 §8.3 (placeholder)", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 1, 0.5, 2], ["zuigeling", 1, 0.5, 2], ["kind", 1, 0.5, 2], ["volwassene", 0.5, 0.3, 1]]
+    },
+    {
+      "id": "fluid.kristalloid.f_loss", "description": "Deel van toegediend kristalloïd dat naar het interstitium verdwijnt", "unit": "–",
+      "source": "Productspecificatie v0.3 §8.5 (concept); waarde: aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.7, 0.5, 0.8]]
+    },
+    {
+      "id": "fluid.kristalloid.tau", "description": "Tijdconstante van de herverdeling van kristalloïd", "unit": "s",
+      "source": "Productspecificatie v0.3 §8.5 (placeholder 30–60 min)", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 2400, 1800, 3600]]
+    },
+    {
+      "id": "fluid.colloid.f_loss", "description": "Deel van toegediend colloïd dat naar het interstitium verdwijnt", "unit": "–",
+      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.2, 0.1, 0.4]]
+    },
+    {
+      "id": "fluid.colloid.tau", "description": "Tijdconstante van de herverdeling van colloïd", "unit": "s",
+      "source": "Aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 7200, 3600, 14400]]
+    },
+    {
+      "id": "fluid.ery.f_loss", "description": "Deel van toegediende erytrocyten dat de circulatie verlaat", "unit": "–",
+      "source": "Aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.0, 0.0, 0.1]]
+    },
+    {
+      "id": "fluid.ery.tau", "description": "Tijdconstante van herverdeling na erytrocytentransfusie", "unit": "s",
+      "source": "Aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 7200, 3600, 14400]]
+    },
+    {
+      "id": "fluid.ery.hb_rise_per_ml_kg", "description": "Hb-stijging per mL/kg erytrocytenconcentraat (zonder hemodilutiemodel tot L4)", "unit": "g/dL per mL/kg",
+      "source": "Aanname bouwer R1a (gangbare vuistregel), te bevestigen", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.25, 0.2, 0.3]]
+    },
+    {
+      "id": "fluid.bolus_preset_ml_per_kg", "description": "Standaardvolume van een vochtbolus in het actiepaneel", "unit": "mL/kg",
+      "source": "Productspecificatie v0.3 §9.1 (kind 5–10 mL/kg); volwassene: aanname bouwer R1a", "confidence": "medium",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 10, 5, 10], ["zuigeling", 10, 5, 10], ["kind", 10, 5, 10], ["volwassene", 6, 3, 7]]
+    },
+    {
+      "id": "fluid.max_warn_ml_per_kg", "description": "Bolusvolume waarboven de app om bevestiging vraagt", "unit": "mL/kg",
+      "source": "Aanname bouwer R1a", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 20, 15, 30]]
+    }
+  ]
+}

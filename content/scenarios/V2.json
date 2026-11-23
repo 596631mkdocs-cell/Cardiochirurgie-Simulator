@@ -1,0 +1,517 @@
+{
+  "version": "0.2.0",
+  "language": "nl",
+  "module": "icu",
+  "layer": "L5",
+  "variability": {
+    "seed": 2207,
+    "sample": []
+  },
+  "findings_hints": {},
+  "references": [],
+  "id": "V2",
+  "title": "Tamponade na hartchirurgie",
+  "population_profile": {
+    "population": "volwassene",
+    "parameter_overrides": {
+      "peri.vref_ml_kg": 1.4
+    }
+  },
+  "difficulty": {
+    "level": "gevorderd",
+    "parameters": {}
+  },
+  "levels": [
+    "co-assistent",
+    "aios",
+    "specialist"
+  ],
+  "learning_objectives": [
+    "Een postoperatieve tamponade herkennen: drains die plots stoppen, stijgende CVD, dalende MAP en output, tachycardie en minder urine.",
+    "Gericht diagnosticeren met echo, en de behandeling niet laten wachten op een klassiek beeld (na hartchirurgie kan de tamponade lokaal zijn).",
+    "Overbruggen met volume en de chirurg direct inschakelen: re-exploratie op tijd.",
+    "Weten wanneer een resternotomie op de IC nodig is (dreigende of actuele circulatiestilstand) en waarom een diureticum of vaatverwijder hier schaadt."
+  ],
+  "patient": {
+    "label": "Virtuele patiënt V2",
+    "bed": "bed 3",
+    "age_text": "71 jaar",
+    "age_years": 71,
+    "weight_kg": 78,
+    "height_cm": 172,
+    "diagnosis": "Aortaklepstenose en hoofdstamstenose",
+    "procedure": "Aortaklepvervanging + CABG ×2, dag 0",
+    "story": "Vier uur na terugkomst van de OK. De eerste twee uur liepen de drains 150–200 mL/u, daarna steeds minder; het afgelopen halfuur vrijwel niets. Beademd en gesedeerd met propofol, lage dosis noradrenaline. Epicardiale pacedraden in situ.",
+    "shift": "Avonddienst",
+    "clock_start": "21:15",
+    "baseline": {
+      "hemo.hr0": 92,
+      "hemo.map0": 72,
+      "hemo.sbp0": 104,
+      "hemo.cvp0": 10,
+      "hemo.ci0": 2.4,
+      "hemo.lap0": 12,
+      "hemo.mpap0": 22,
+      "hemo.spap0": 32,
+      "o2.hb0": 9.6,
+      "o2.shunt_base": 0.12,
+      "o2.vo2_per_kg": 3.2
+    },
+    "initial": {
+      "infusions": {
+        "noradrenaline": 0.08,
+        "propofol": 2
+      },
+      "ventilation": {
+        "mode": "mechanical",
+        "fio2": 0.4,
+        "peep": 5,
+        "rr": 14,
+        "vtMl": 470
+      },
+      "lactate": 2.0,
+      "sbe": -2,
+      "temperature": 36.4,
+      "drainMlH": 10,
+      "maintenanceMlH": 70,
+      "pacingWires": true,
+      "sternotomy": true,
+      "pericardialMl": 170,
+      "coag": {
+        "heparin": 0.05,
+        "fib": 2.2,
+        "plt": 140,
+        "factor": 0.85
+      }
+    }
+  },
+  "monitor": {
+    "channels": [
+      "ecg",
+      "abp",
+      "cvp",
+      "pap",
+      "pleth",
+      "co2",
+      "temp"
+    ]
+  },
+  "timeline": [
+    {
+      "id": "bloeding",
+      "t_s": 1,
+      "label": "Bloeding in het pericard bij verstopte drains",
+      "log": "",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "bleed_ml_h",
+          "value": 400,
+          "rampS": 0
+        },
+        {
+          "type": "perturb",
+          "target": "drain_patency",
+          "value": 0.03,
+          "rampS": 0
+        }
+      ]
+    },
+    {
+      "id": "stolsels",
+      "t_s": 30,
+      "label": "Drains productie vrijwel nul",
+      "log": "De verpleegkundige: \"De drains lopen al een halfuur bijna niet meer. Er zitten stolsels in de slangen.\"",
+      "actions": []
+    },
+    {
+      "id": "oligurie",
+      "t_s": 420,
+      "label": "Weinig urine",
+      "log": "De verpleegkundige: \"Het afgelopen uur maar 15 mL urine.\"",
+      "actions": []
+    },
+    {
+      "id": "bloeding_neemt_toe",
+      "t_s": 900,
+      "label": "Toenemend bloedverlies",
+      "log": "",
+      "actions": [
+        {
+          "type": "perturb",
+          "target": "bleed_ml_h",
+          "value": 600,
+          "rampS": 120
+        }
+      ],
+      "when": [
+        {
+          "variable": "map",
+          "op": "<",
+          "value": 55
+        }
+      ]
+    }
+  ],
+  "available_actions": {
+    "fluids": [
+      "kristalloid",
+      "colloid",
+      "ery",
+      "ffp",
+      "plt"
+    ],
+    "infusions": [
+      "noradrenaline",
+      "adrenaline",
+      "vasopressine",
+      "dobutamine",
+      "milrinon",
+      "nitroglycerine",
+      "propofol",
+      "midazolam",
+      "morfine"
+    ],
+    "boluses": [
+      "fentanyl",
+      "furosemide",
+      "calcium",
+      "protamine",
+      "tranexaminezuur",
+      "fibrinogeen",
+      "adrenaline_bolus",
+      "amiodaron"
+    ],
+    "tests": [
+      "abg",
+      "vbg",
+      "co",
+      "echo",
+      "cxr",
+      "exam",
+      "coag",
+      "ecg"
+    ],
+    "ventilation": true,
+    "o2_devices": [],
+    "procedures": [
+      "drain_strip",
+      "reexploration",
+      "resternotomy",
+      "pacing"
+    ],
+    "calls": [
+      {
+        "id": "supervisor",
+        "label": "Intensivist (supervisor)",
+        "delay_s": 120,
+        "response": "Stijgende CVD met dalende MAP en stille drains na hartchirurgie: denk aan tamponade. Laat een echo maken, geef volume als brug en bel direct de chirurg."
+      },
+      {
+        "id": "chirurg",
+        "label": "Cardiothoracaal chirurg",
+        "delay_s": 180,
+        "response": "Ik kom. Bereid de patiënt voor op re-exploratie; de OK wordt klaargezet. Als hij een circulatiestilstand krijgt of de druk niet meer houdt: resternotomie hier op de IC, de set ligt klaar."
+      }
+    ],
+    "decisions": []
+  },
+  "hints": [
+    {
+      "t_s": 60,
+      "text": "Kijk naar de drains én naar de trend van CVD en MAP samen. Wat past bij een stijgende CVD met een dalende bloeddruk na hartchirurgie?"
+    },
+    {
+      "t_s": 240,
+      "text": "Een echo laat zien of er vocht of stolsel rond het hart zit. Overleg met je supervisor met SBAR."
+    },
+    {
+      "t_s": 480,
+      "text": "Na hartchirurgie is een tamponade een chirurgisch probleem: de chirurg moet het weten."
+    }
+  ],
+  "expected_actions": [
+    {
+      "id": "sbar",
+      "label": "Hulp vragen met een volledige SBAR",
+      "match": [
+        {
+          "type": "call",
+          "sbar_complete": true
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 300,
+        "late_end_s": 480
+      },
+      "weight": 2,
+      "levels": [
+        "co-assistent"
+      ],
+      "rationale": "Een snel en volledig overdrachtsgesprek brengt de juiste hulp op tijd."
+    },
+    {
+      "id": "echo",
+      "label": "Echo van het hart",
+      "match": [
+        {
+          "type": "lab_request",
+          "test": [
+            "echo"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 360,
+        "late_end_s": 600
+      },
+      "weight": 2,
+      "rationale": "Een echo toont vocht of stolsel rond het hart en compressie van de rechterboezem en -kamer."
+    },
+    {
+      "id": "chirurg",
+      "label": "De chirurg inschakelen",
+      "match": [
+        {
+          "type": "call",
+          "who": [
+            "chirurg"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 360,
+        "late_end_s": 600
+      },
+      "weight": 3,
+      "levels": [
+        "aios",
+        "specialist"
+      ],
+      "rationale": "Een postoperatieve tamponade vraagt een chirurgische oplossing; vroege re-exploratie (EACTS-PBM 2024)."
+    },
+    {
+      "id": "drains",
+      "label": "Drains controleren en vrijmaken",
+      "match": [
+        {
+          "type": "drain_strip"
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 300,
+        "late_end_s": 480
+      },
+      "weight": 1,
+      "levels": [
+        "co-assistent",
+        "aios"
+      ],
+      "rationale": "Controleer de drains en maak ze vrij volgens lokaal protocol. Dat wint soms tijd, maar lost een tamponade zelden op."
+    },
+    {
+      "id": "volume",
+      "label": "Volume als brug (≥ 3 mL/kg)",
+      "match": [
+        {
+          "type": "fluid_bolus",
+          "fluid": [
+            "kristalloid",
+            "colloid",
+            "ery"
+          ],
+          "min_volume_ml_kg": 3
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 480,
+        "late_end_s": 720
+      },
+      "weight": 1.5,
+      "levels": [
+        "aios",
+        "specialist"
+      ],
+      "rationale": "Volume houdt de vullingsdruk boven de pericarddruk tot het hart ontlast is."
+    },
+    {
+      "id": "heroperatie",
+      "label": "Re-exploratie (of resternotomie bij dreigende stilstand)",
+      "match": [
+        {
+          "type": "reexploration"
+        },
+        {
+          "type": "resternotomy"
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 600,
+        "late_end_s": 900
+      },
+      "weight": 3,
+      "levels": [
+        "aios",
+        "specialist"
+      ],
+      "rationale": "Ontlasten is de behandeling; bij tekenen van tamponade vroeg re-exploreren (EACTS-PBM 2024)."
+    },
+    {
+      "id": "stolling",
+      "label": "Stolling en Hb controleren",
+      "match": [
+        {
+          "type": "lab_request",
+          "test": [
+            "coag",
+            "abg"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 600,
+        "late_end_s": 900
+      },
+      "weight": 1,
+      "levels": [
+        "aios",
+        "specialist"
+      ],
+      "rationale": "Het bloedverlies loopt door: Hb en stolling sturen de bloedproducten."
+    }
+  ],
+  "harmful_actions": [
+    {
+      "id": "diureticum_bij_tamponade",
+      "label": "Diureticum bij hoge CVD door tamponade",
+      "match": [
+        {
+          "type": "drug_bolus",
+          "drug": [
+            "furosemide"
+          ]
+        }
+      ],
+      "weight": 2,
+      "rationale": "De hoge CVD komt door druk van buitenaf, niet door overvulling.",
+      "consequence": "Het circulerend volume daalt; de vulling van het hart neemt verder af."
+    },
+    {
+      "id": "vaatverwijder",
+      "label": "Vaatverwijder bij tamponade",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "nitroglycerine"
+          ],
+          "min_dose": 0.1
+        }
+      ],
+      "weight": 1.5,
+      "rationale": "Nitroglycerine verlaagt de veneuze terugstroom terwijl het hart al slecht vult.",
+      "consequence": "Slagvolume en MAP dalen."
+    },
+    {
+      "id": "alleen_vasopressor",
+      "label": "Vasopressor ophogen zonder chirurg of ontlasting",
+      "match": [
+        {
+          "type": "infusion_set",
+          "drug": [
+            "noradrenaline"
+          ],
+          "min_dose": 0.25,
+          "without_prior": [
+            {
+              "type": "call",
+              "who": [
+                "chirurg"
+              ]
+            },
+            {
+              "type": "reexploration"
+            },
+            {
+              "type": "resternotomy"
+            }
+          ]
+        }
+      ],
+      "weight": 1.5,
+      "rationale": "Een vasopressor koopt hooguit kort tijd; het probleem is de vulling van het hart.",
+      "consequence": "De MAP stijgt kort, de output niet; de tijd tot ontlasting verstrijkt."
+    }
+  ],
+  "end_conditions": {
+    "stabilized": {
+      "all": [
+        {
+          "variable": "map",
+          "op": ">=",
+          "value": 65
+        },
+        {
+          "variable": "hr",
+          "op": "<=",
+          "value": 110
+        },
+        {
+          "variable": "pPeri",
+          "op": "<=",
+          "value": 2
+        }
+      ],
+      "hold_s": 180,
+      "not_before_s": 600
+    },
+    "deteriorated": {
+      "any": [],
+      "hold_s": 60
+    },
+    "time_limit_s": 2100
+  },
+  "known_limitations": [
+    "Het pericard is één compartiment met een exponentiële druk-volumerelatie; een lokale tamponade (alleen de rechterboezem) wordt niet apart gemodelleerd.",
+    "Drains vrijmaken (\"strippen\") is in het model een tijdelijke verbetering van de doorgankelijkheid; het nut ervan is in de praktijk omstreden en het lokale protocol beslist.",
+    "Pulsus paradoxus en ademvariatie worden niet uit de mechanica berekend; de golfvormen zijn synthetisch.",
+    "De OK-fase van de re-exploratie (transport, openen, bloeding stoppen) is samengevat in twee tijdstippen uit het register."
+  ],
+  "debrief": {
+    "summary": "Na een AVR met CABG blijft het bloeden, maar de drains zijn verstopt: het bloed verzamelt zich in het pericard. Zodra de pericarddruk de vullingsdruk nadert, vult het hart slecht: de CVD stijgt, slagvolume en MAP dalen en de baroreflex geeft tachycardie. Volume overbrugt kort; ontlasten (re-exploratie, of resternotomie bij een stilstand) is de behandeling.",
+    "learning_points": [
+      "Stille drains na een periode van bloeden betekenen niet dat het bloeden gestopt is.",
+      "Stijgende CVD met dalende MAP en output na hartchirurgie: tamponade tot het tegendeel bewezen is.",
+      "Echo helpt, maar sluit een lokale tamponade niet uit; de kliniek beslist.",
+      "Volume is een brug, geen oplossing. Diuretica en vaatverwijders verslechteren de vulling.",
+      "Bij een stilstand na hartchirurgie: resternotomie binnen 5 minuten (ERC-SC 2025)."
+    ],
+    "events": [
+      {
+        "ref": "bloeding",
+        "text": "Vanaf hier verzamelt het bloed zich in het pericard. De pericarddruk stijgt eerst langzaam, daarna steeds sneller (steile druk-volumecurve)."
+      },
+      {
+        "ref": "bloeding_neemt_toe",
+        "text": "Zonder ontlasting en met een dalende druk neemt het bloedverlies toe."
+      }
+    ]
+  },
+  "clinical_review": {
+    "author": "Claude (bouwer, concept)",
+    "reviewer": null,
+    "date": "2026-11-22",
+    "validation_status": "placeholder",
+    "sources": [
+      "EACTS-PBM 2024",
+      "ERC-SC 2025"
+    ]
+  }
+}

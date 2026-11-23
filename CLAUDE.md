@@ -1,0 +1,58 @@
+# Werkafspraken voor dit project
+
+Dienstsimulator kinder-cardiothoracale chirurgie: een trainingsprototype voor de cardio-IC en de OK. Lees dit
+bestand aan het begin van elke ronde.
+
+## Vaste regels
+
+- **Trainingssimulatie, geen klinisch hulpmiddel.** Dat blijft op elk scherm zichtbaar.
+- **Geen klinische getallen in code.** Elke klinische of fysiologische waarde staat in het parameterregister
+  (`packages/parameters/data/*.json`) met bron, bereik, vertrouwen en `validation_status`. ESLint bewaakt dit voor
+  de engine (`no-magic-numbers`). Structurele constanten mogen als benoemde constante met uitleg.
+- **Alle waarden blijven `placeholder`** tot een klinisch expert ze heeft beoordeeld, ook als er een richtlijn als
+  bron staat.
+- **Geen echte patiëntgegevens.** Alle patiënten zijn fictief.
+- **Bronnen.** Alleen publicaties die je zelf hebt gecontroleerd (titel, jaar, tijdschrift, DOI). Nooit een bron
+  verzinnen. Geen tekst uit richtlijnen of MMCTS overnemen; regels en drempels in eigen woorden. Overzicht in
+  `docs/richtlijnen.md`.
+- **Eerlijk labelen.** Wat niet gemodelleerd is, zegt de app; een uitblijvende reactie mag niet als veilig
+  overkomen.
+
+## Werkwijze in rondes
+
+1. Eén ronde heeft één doel. Het rondeplan staat in `docs/rondeplan.md`.
+2. Schrijf de acceptatiecriteria eerst als tests (Vitest of end-to-end), daarna de code.
+3. Een ronde is af als `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build` en `node e2e/run.mjs` slagen.
+4. Werk op een branch per ronde (`ronde-N-korte-naam`), voeg samen in `main` als alles groen is.
+5. Leg aan het eind vast: wat er veranderde, wat nog niet klopt (`docs/verslag-*.md`), nieuwe aannames
+   (`docs/assumptions.md`) en vragen voor experts (`docs/open-questions.md`).
+
+## Commando's
+
+```bash
+pnpm install
+pnpm test        # Vitest: register, engine, scenario's, scoring, web-logica
+pnpm lint        # ESLint
+pnpm typecheck   # TypeScript strict
+pnpm build       # dist/dienstsimulator-R2.html (één bestand)
+PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node e2e/run.mjs   # end-to-end op de build
+```
+
+Hulpscripts voor het afstellen staan in `scripts/dev/` (bijvoorbeeld `check-scen.ts`: uitkomst per scenario zonder
+behandeling, met goed en met schadelijk spel; `probes.ts`: de proeven uit de externe review).
+
+## Structuur
+
+| Pad | Inhoud |
+| --- | --- |
+| `packages/parameters` | Register en profielen |
+| `packages/physio-engine` | Fysiologie L0–L5 zonder DOM; meet-, alarm- en labmodel |
+| `packages/scenario` | Scenarioschema, runner, runlog, replay |
+| `packages/scoring` | Herkenning van handelingen, score, debrief |
+| `apps/web` | React-app (IC, MDO, OK met Three.js, lab, review, register) |
+| `content/` | Scenario's en voorbeeldruns als data |
+| `docs/` | Plan, aannames, open vragen, richtlijnen, verslagen, schermafbeeldingen |
+
+## Taal
+
+UI, scenario's en documentatie in het Nederlands; code en codecommentaar in het Engels.
