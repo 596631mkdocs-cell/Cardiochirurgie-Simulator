@@ -4,6 +4,7 @@ import { cv, distanceToCircle, needlePoint, needleTangent, OrSim, pathLength, su
 const P: OrParams = {
   needleRadius: 4, needleArc: 135, thickness: 4, biteTarget: 3.5, spacingTarget: 4, tolerance: 1.5, entryAngleIdeal: 80,
   strainPerMm: 0.08, tearStrain: 0.35, blanchStrain: 0.15, noiseFloorS: 1, submoveSpeed: 8, t0Targets: 3, t1Stitches: 1,
+  minBite: 1.5, minDepth: 1.5, sameHole: 1, shaftContact: 0.3,
 };
 
 /** Drive the needle by pure rotation about a fixed centre: the textbook technique. */
@@ -54,5 +55,62 @@ describe('OK-simulator: geometrie en metrics', () => {
     for (let i = 0; i < 40; i++) s.update(1 / 60, [0, 10, 0], 200);
     expect(s.started).toBe(true);
     expect(s.noise.value).toBeCloseTo(0, 6);
+  });
+});
+
+describe('OK-simulator ronde 1: een steek telt alleen als hij echt gezet is (review R2)', () => {
+  const ready = () => {
+    const s = new OrSim({ ...P, t1Stitches: 3 }, 'T1');
+    for (let i = 0; i < 80; i++) s.update(1 / 60, [0, 8, 6], 270);
+    return s;
+  };
+  it('reviewproef: drie keer 0,18 mm zakken en via hetzelfde gat terug, aan één kant: nul steken, drie fouten', () => {
+    const s = ready();
+    for (let k = 0; k < 3; k++) {
+      for (const y of [4.1, 3.82, 4.1]) s.update(1 / 60, [k * 4, y, 6], 270);
+      expect(s.pullThrough()).toBe(false);
+    }
+    expect(s.stitches.length).toBe(0);
+    expect(s.errors.zelfde_gat).toBe(3);
+    expect(s.done).toBe(false);
+    expect(Object.fromEntries(s.metrics().map((m) => [m.id, m.value])).fouten).toBe(3);
+  });
+  it('in- en uitsteek aan dezelfde kant van de wond: geen steek', () => {
+    const s = ready();
+    // Centre far on the far side: the needle circle cuts the surface at z ≈ 4,1 and z ≈ 11,9.
+    bite(s, [0, 1, 8], 190, 360);
+    expect(s.current?.exit ?? null).toBeNull();
+    expect(s.errors.zijde).toBe(1);
+    expect(s.pullThrough()).toBe(false);
+  });
+  it('over de wond maar te oppervlakkig: geen steek', () => {
+    const s = ready();
+    // Centre 3 mm above the surface: deepest point 1 mm, below the minimum depth.
+    bite(s, [0, 3, 0], 215, 330);
+    expect(s.errors.oppervlakkig).toBe(1);
+    expect(s.pullThrough()).toBe(false);
+  });
+  it('strijken met de schacht: het naaldlijf drukt in het weefsel terwijl de punt boven blijft', () => {
+    const s = ready();
+    for (let i = 0; i < 30; i++) s.update(1 / 60, [0, 3 - (1.5 * i) / 29, 0], 100);
+    expect(s.tip()[1]).toBeGreaterThan(0);
+    expect(s.errors.schacht).toBe(1);
+    expect(s.stitches.length).toBe(0);
+  });
+  it('zijwaarts trekken tijdens de steek rekt en scheurt het weefsel', () => {
+    const s = ready();
+    bite(s, [0, 1, 0], 190, 270);
+    expect(s.inTissue).toBe(true);
+    bite(s, [0, 1, 0], 270, 270, [6, 0, 0]);
+    expect(s.tears).toBeGreaterThan(0);
+  });
+  it('een correcte steek telt wel, met twee verschillende gaten aan weerszijden', () => {
+    const s = ready();
+    bite(s, [0, 1, 0], 190, 360);
+    expect(s.pullThrough()).toBe(true);
+    const st = s.stitches[0] as (typeof s.stitches)[number];
+    expect(st.entry[2]).toBeLessThan(-P.minBite);
+    expect((st.exit as Vec3)[2]).toBeGreaterThan(P.minBite);
+    expect(s.errors).toEqual({ zijde: 0, oppervlakkig: 0, zelfde_gat: 0, schacht: 0 });
   });
 });

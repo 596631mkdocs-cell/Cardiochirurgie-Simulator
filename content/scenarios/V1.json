@@ -221,13 +221,37 @@
         "id": "supervisor",
         "label": "Intensivist (supervisor)",
         "delay_s": 120,
-        "response": "Klinkt als ondervulling bij opwarmen. Geef vocht in porties en evalueer telkens: CVD, MAP, HF en de polsdrukvariatie. Controleer de drains en het Hb op een bloeding."
+        "response": "MAP {map}, frequentie {hr}, CVD {cvp}: dat klinkt nu acceptabel. Blijf evalueren en bel me als de druk zakt.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "map",
+                "op": "<",
+                "value": 70
+              }
+            ],
+            "text": "Een MAP van {map} met een CVD van {cvp} en een frequentie van {hr}: hoe staat het met de vulling? Bij ondervulling: vocht in porties en telkens evalueren (CVD, MAP, HF en de polsdrukvariatie). Controleer de drains en het Hb op een bloeding."
+          }
+        ]
       },
       {
         "id": "chirurg",
         "label": "Cardiothoracaal chirurg",
         "delay_s": 180,
-        "response": "Drains niet verdacht voor een bloeding? Dan eerst vullen. Bel terug als de drainproductie stijgt of plots stopt."
+        "response": "Dank je. Bel me als de drainproductie stijgt of plots stopt.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "map",
+                "op": "<",
+                "value": 70
+              }
+            ],
+            "text": "Drains niet verdacht voor een bloeding? Dan eerst vullen. Bel terug als de drainproductie stijgt of plots stopt."
+          }
+        ]
       }
     ],
     "decisions": [
@@ -260,10 +284,12 @@
       "window": {
         "start_s": 0,
         "end_s": 480,
-        "late_end_s": 720
+        "late_end_s": 720,
+        "anchor": "start"
       },
       "weight": 3,
-      "rationale": "Dalende MAP en CVD met een stijgende hartfrequentie passen bij ondervulling; een vochtbolus is de eerste stap."
+      "rationale": "Dalende MAP en CVD met een stijgende hartfrequentie passen bij ondervulling; een vochtbolus is de eerste stap.",
+      "critical": true
     },
     {
       "id": "evalueren",
@@ -281,7 +307,8 @@
       "window": {
         "start_s": 0,
         "end_s": 1080,
-        "late_end_s": 1380
+        "late_end_s": 1380,
+        "anchor": "start"
       },
       "weight": 1.5,
       "rationale": "Het verlies loopt door. Na een positief effect van de eerste bolus (CVD en MAP omhoog, HF omlaag) is een tweede portie zinvol."
@@ -300,7 +327,8 @@
       "window": {
         "start_s": 0,
         "end_s": 720,
-        "late_end_s": 1080
+        "late_end_s": 1080,
+        "anchor": "start"
       },
       "weight": 1,
       "rationale": "Het lactaat en het base excess laten zien of de perfusie tekortschiet; het Hb helpt een bloeding uit te sluiten."
@@ -320,7 +348,8 @@
       "window": {
         "start_s": 0,
         "end_s": 900,
-        "late_end_s": 1200
+        "late_end_s": 1200,
+        "anchor": "start"
       },
       "weight": 1,
       "rationale": "Ondervulling heeft een oorzaak: bloeding (drains, Hb), vaatverwijding bij opwarmen of verlies. Lichamelijk onderzoek en echo helpen onderscheiden."
@@ -337,13 +366,15 @@
       "window": {
         "start_s": 0,
         "end_s": 300,
-        "late_end_s": 480
+        "late_end_s": 480,
+        "anchor": "start"
       },
       "weight": 2,
       "levels": [
         "co-assistent"
       ],
-      "rationale": "Herkennen, kort en volledig overdragen (SBAR) en tijdig de juiste hulp halen is de kern voor een co-assistent."
+      "rationale": "Herkennen, kort en volledig overdragen (SBAR) en tijdig de juiste hulp halen is de kern voor een co-assistent.",
+      "critical": true
     }
   ],
   "harmful_actions": [
@@ -472,6 +503,20 @@
         "ref": "vocht",
         "text": "Na de bolus stijgen CVD en slagvolume; de hartfrequentie daalt doordat de reflex minder hoeft te compenseren."
       }
+    ],
+    "decision_moments": [
+      {
+        "anchor": "start",
+        "question": "Bij de overdracht: welke gegevens wogen het zwaarst in je eerste inschatting van de circulatie?"
+      },
+      {
+        "anchor": "na:vocht",
+        "question": "Na je eerste vochtbolus: waarop beoordeelde je het effect, en wanneer besloot je opnieuw te vullen of te stoppen?"
+      },
+      {
+        "anchor": "verlies_neemt_toe",
+        "question": "De bloeddruk bleef zakken en de patiënt werd bleek en klam. Wat was op dat moment je werkhypothese?"
+      }
     ]
   },
   "findings_hints": {},
@@ -500,5 +545,6 @@
       "text": "Een vochtbolus is een test: geef een portie en kijk wat er gebeurt met MAP, CVD en hartfrequentie."
     }
   ],
-  "layer": "L5"
+  "layer": "L5",
+  "anchors": []
 }

@@ -5,3 +5,4 @@ release/
 *.log
 *.tsbuildinfo
 .vite/
+dist/

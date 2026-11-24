@@ -205,13 +205,59 @@
         "id": "supervisor",
         "label": "Intensivist (supervisor)",
         "delay_s": 120,
-        "response": "Stijgende CVD met dalende MAP en stille drains na hartchirurgie: denk aan tamponade. Laat een echo maken, geef volume als brug en bel direct de chirurg."
+        "response": "Ik hoor een MAP van {map} en een CVD van {cvp}. Hoe lopen de drains, en wat zie je op de echo? Bel direct terug als de druk verder daalt.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "cvp",
+                "op": ">=",
+                "value": 11
+              },
+              {
+                "variable": "map",
+                "op": "<",
+                "value": 70
+              }
+            ],
+            "text": "Een CVD van {cvp} bij een MAP van {map} en stille drains na hartchirurgie: denk aan tamponade. Laat een echo maken, geef volume als brug en bel direct de chirurg."
+          }
+        ]
       },
       {
         "id": "chirurg",
         "label": "Cardiothoracaal chirurg",
         "delay_s": 180,
-        "response": "Ik kom. Bereid de patiënt voor op re-exploratie; de OK wordt klaargezet. Als hij een circulatiestilstand krijgt of de druk niet meer houdt: resternotomie hier op de IC, de set ligt klaar."
+        "response": "Ik hoor het. Houd de drains en de druk in de gaten en bel me direct als de drains stoppen of de druk zakt.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "arrest",
+                "op": ">=",
+                "value": 1
+              }
+            ],
+            "text": "Ik kom direct. Resternotomie hier op de IC; leg de set klaar.",
+            "comes": true
+          },
+          {
+            "when": [
+              {
+                "variable": "cvp",
+                "op": ">=",
+                "value": 11
+              },
+              {
+                "variable": "map",
+                "op": "<",
+                "value": 70
+              }
+            ],
+            "text": "Ik kom. Bereid de patiënt voor op re-exploratie; de OK wordt klaargezet. Als hij een circulatiestilstand krijgt of de druk niet meer houdt: resternotomie hier op de IC, de set ligt klaar.",
+            "comes": true
+          }
+        ]
       }
     ],
     "decisions": []
@@ -242,14 +288,16 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 300,
-        "late_end_s": 480
+        "end_s": 270,
+        "late_end_s": 450,
+        "anchor": "stolsels"
       },
       "weight": 2,
       "levels": [
         "co-assistent"
       ],
-      "rationale": "Een snel en volledig overdrachtsgesprek brengt de juiste hulp op tijd."
+      "rationale": "Een snel en volledig overdrachtsgesprek brengt de juiste hulp op tijd.",
+      "critical": true
     },
     {
       "id": "echo",
@@ -264,8 +312,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 360,
-        "late_end_s": 600
+        "end_s": 330,
+        "late_end_s": 570,
+        "anchor": "stolsels"
       },
       "weight": 2,
       "rationale": "Een echo toont vocht of stolsel rond het hart en compressie van de rechterboezem en -kamer."
@@ -278,20 +327,23 @@
           "type": "call",
           "who": [
             "chirurg"
-          ]
+          ],
+          "sbar_complete": true
         }
       ],
       "window": {
         "start_s": 0,
-        "end_s": 360,
-        "late_end_s": 600
+        "end_s": 330,
+        "late_end_s": 570,
+        "anchor": "stolsels"
       },
       "weight": 3,
       "levels": [
         "aios",
         "specialist"
       ],
-      "rationale": "Een postoperatieve tamponade vraagt een chirurgische oplossing; vroege re-exploratie (EACTS-PBM 2024)."
+      "rationale": "Een postoperatieve tamponade vraagt een chirurgische oplossing; vroege re-exploratie (EACTS-PBM 2024).",
+      "critical": true
     },
     {
       "id": "drains",
@@ -303,8 +355,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 300,
-        "late_end_s": 480
+        "end_s": 270,
+        "late_end_s": 450,
+        "anchor": "stolsels"
       },
       "weight": 1,
       "levels": [
@@ -329,8 +382,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 480,
-        "late_end_s": 720
+        "end_s": 450,
+        "late_end_s": 690,
+        "anchor": "stolsels"
       },
       "weight": 1.5,
       "levels": [
@@ -352,15 +406,17 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 600,
-        "late_end_s": 900
+        "end_s": 570,
+        "late_end_s": 870,
+        "anchor": "stolsels"
       },
       "weight": 3,
       "levels": [
         "aios",
         "specialist"
       ],
-      "rationale": "Ontlasten is de behandeling; bij tekenen van tamponade vroeg re-exploreren (EACTS-PBM 2024)."
+      "rationale": "Ontlasten is de behandeling; bij tekenen van tamponade vroeg re-exploreren (EACTS-PBM 2024).",
+      "critical": true
     },
     {
       "id": "stolling",
@@ -376,8 +432,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 600,
-        "late_end_s": 900
+        "end_s": 570,
+        "late_end_s": 870,
+        "anchor": "stolsels"
       },
       "weight": 1,
       "levels": [
@@ -502,6 +559,20 @@
         "ref": "bloeding_neemt_toe",
         "text": "Zonder ontlasting en met een dalende druk neemt het bloedverlies toe."
       }
+    ],
+    "decision_moments": [
+      {
+        "anchor": "stolsels",
+        "question": "De drains liepen bijna niet meer en er zaten stolsels in. Wat betekende dat voor jou, en welke verklaringen hield je open?"
+      },
+      {
+        "anchor": "oligurie",
+        "question": "Bij de melding van weinig urine: hoe paste dat in je beeld van de circulatie, en wat deed je ermee?"
+      },
+      {
+        "anchor": "bloeding_neemt_toe",
+        "question": "De druk zakte verder. Wat was je plan, en wie had je op dat moment al ingeschakeld?"
+      }
     ]
   },
   "clinical_review": {
@@ -513,5 +584,6 @@
       "EACTS-PBM 2024",
       "ERC-SC 2025"
     ]
-  }
+  },
+  "anchors": []
 }

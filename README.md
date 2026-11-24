@@ -1,8 +1,26 @@
-# Dienstsimulator kinder-cardiothoracale chirurgie – release R2 (IC-dienst, MDO en OK, eerste versie)
+# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.1 (ronde 1: eerlijke beoordeling en terugkoppeling)
 
 **Trainingssimulatie, niet voor klinisch gebruik.** Dit is een trainingsprototype, geen klinisch hulpmiddel. Alle
 klinische waarden zijn placeholders die nog door experts beoordeeld moeten worden; de app laat bij elke waarde zien
 waar die vandaan komt.
+
+## Nieuw in R2.1 (ronde 1)
+
+Na een feedbackronde (`docs/feedbackronde-R2.md`) wordt in rondes gewerkt, elk met één doel en vooraf vastgelegde
+acceptatiecriteria (`docs/rondeplan.md`). Ronde 1 zorgt dat de simulator geen succes meldt als de handeling niet is
+gedaan, en dat de debrief over het eigen beloop gaat (`docs/verslag-ronde-1.md`):
+
+- **Eerlijke score:** tijdvensters starten bij het eerste waarneembare signaal; statussen op tijd, te laat, later
+  uitgevoerd, te vroeg, niet gedaan en n.v.t.; gemiste kritieke stappen tellen mee in de veiligheid.
+- **Reanimatiesein** als één knop, los van **collega bellen**; de collega antwoordt op wat er bij het bellen te zien is
+  en op de volledigheid van de SBAR, en meldt bij aankomst de toestand van dat moment.
+- **Persoonlijke debrief:** wat ging goed en wat niet in dit beloop, en 2–3 beslismomenten met de toestand van dat
+  moment, wat je deed en een vraag.
+- **Thoraxfoto** volgens de patiënt (tube, lijnen, drains, pacedraden) en **high flow** die van de flow afhangt.
+- **OK:** een steek telt alleen over beide wondranden, diep genoeg en door twee gaten; via hetzelfde gat terughalen,
+  strijken met de schacht en zijwaarts trekken worden herkend.
+
+## Inhoud van R2
 
 Release R2 bouwt voort op R1a (register, fysiologie-engine L0–L3, lab, IC-module, scoring, replay, reviewmodus,
 demopad) en voegt toe:
@@ -24,7 +42,7 @@ demopad) en voegt toe:
 
 ## Openen zonder installatie
 
-Open **`dist/dienstsimulator-R2.html`** (ook in de zip `release/`) in een recente browser: Chrome, Edge, Firefox of
+Open **`dist/dienstsimulator.html`** (ook in de zip `release/`) in een recente browser: Chrome, Edge, Firefox of
 Safari, op een laptop of groter scherm. Het bestand bevat alles (code, lettertypen, geluid wordt in de browser
 gemaakt); er is geen netwerk of installatie nodig. Je kunt het bestand mailen of op een gedeelde schijf zetten.
 
@@ -43,8 +61,9 @@ Klik in het startmenu op **Demopad van tien minuten**. Een balk bovenin leidt do
 2. **Scenario V1, hypovolemie na CABG (4 min, op 4× snelheid).** MAP en CVD dalen, de HF stijgt. Geef via
    **Vocht en bloed** een bolus (bijv. 500 mL in 10 min), vraag via **Onderzoek** een bloedgas aan en kijk
    naar het effect. Klik daarna op **Volgende stap**.
-3. **Debrief (2 min).** Eén tijdlijn met waarden, jouw acties en de verwachte handelingen (venster op tijd en te
-   laat), de score met subscores, leerpunten en de beperkingen van het model. **Replay controleren** speelt de run
+3. **Debrief (2 min).** Eén tijdlijn met waarden, jouw acties en de verwachte handelingen (venster vanaf het
+   signaal), de score met subscores, wat in jouw beloop goed en minder goed ging, je beslismomenten, de algemene
+   leerpunten en de beperkingen van het model. **Replay controleren** speelt de run
    opnieuw af en vergelijkt de uitkomst.
 4. **Reviewmodus (2 min).** Beoordeel de tijdreeks eerst blind met de scorekaart (vier items, 1–5), klik in een
    grafiek om een tijdstip te markeren, leg de scorekaart vast (pas dan verschijnen de verwachte handelingen) en
@@ -56,7 +75,7 @@ Klik in het startmenu op **Demopad van tien minuten**. Een balk bovenin leidt do
 | --- | --- |
 | Start | Rolkeuze (co-assistent, AIOS/ANIOS, specialist, MDO) en modules |
 | IC-dienst | Elf scenario's, gegroepeerd naar volwassenen en kinderen, gefilterd op het gekozen niveau; elk ook als gescripte voorbeeldrun *goed* en *schadelijk* |
-| IC-scherm | Bedside monitor met ECG per ritme (ook pacingspikes en compressie-artefacten), alarmen met geluid, tabbladen *Overzicht* (pompen, beademing, drains, ondersteuning), *Uitslagen*, *Logboek* en *Patiënt*; actiebalk voor vocht en bloed, medicatie, beademing, onderzoek, ritme en reanimatie, pacing, procedures en team; reanimatiebalk tijdens een stilstand; hints voor co-assistenten |
+| IC-scherm | Bedside monitor met ECG per ritme (ook pacingspikes en compressie-artefacten), alarmen met geluid, tabbladen *Overzicht* (pompen, beademing, drains, ondersteuning), *Uitslagen*, *Logboek* en *Patiënt*; actiebalk voor vocht en bloed, medicatie, beademing, onderzoek, ritme en reanimatie, pacing, procedures en collega bellen (SBAR, desgewenst vragen te komen); reanimatiesein bovenin; reanimatiebalk tijdens een stilstand; hints voor co-assistenten |
 | MDO | Casus, eigen beleidskeuze met onderbouwing, daarna de overwegingen van een fictief panel per optie en een eenvoudige trefwoordcontrole |
 | OK-simulator | Weefselkussen, naald en instrumenten in 3D; T0 en T1 met kernmaten; ruisvloer en beeldsnelheid; export van poses en gebeurtenissen |
 | Fysiologie-lab | Eén concept tegelijk met schuiven per profiel en modellaag L0–L3; reflex aan/uit naast elkaar; Guyton-diagram |
@@ -83,7 +102,7 @@ pnpm dev          # ontwikkelserver op http://127.0.0.1:5173
 pnpm test         # alle unit-, schema-, scenario- en replaytests (Vitest)
 pnpm lint         # ESLint (engine zonder klinische getallen: no-magic-numbers)
 pnpm typecheck    # TypeScript strict
-pnpm build        # statische build naar dist/dienstsimulator-R2.html
+pnpm build        # statische build naar dist/dienstsimulator.html
 pnpm e2e          # end-to-end-tests in Chromium op de build (eenmalig: pnpm exec playwright install chromium)
 pnpm sensitivity  # gevoeligheidsanalyse ±20 % → docs/sensitivity.md
 ```

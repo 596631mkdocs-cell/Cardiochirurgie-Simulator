@@ -1,5 +1,5 @@
-import type { Scenario, ScenarioRunner } from '@dsim/scenario';
-import type { ScoreReport } from './score';
+import type { Scenario, ScenarioRunner, TrendPoint } from '@dsim/scenario';
+import { anchorLabel, type ExpectedResult, type ScoreReport } from './score';
 
 export interface DebriefEvent {
   t: number;
@@ -8,11 +8,25 @@ export interface DebriefEvent {
   text: string;
 }
 
+/** A moment in the learner's own run, with the state at that time, what they did next and a question to reflect on. */
+export interface DecisionMoment {
+  t: number;
+  anchor: string;
+  anchorLabel: string;
+  state: string;
+  actions: { t: number; text: string }[];
+  question: string;
+}
+
 export interface Debrief {
   title: string;
   outcomeText: string;
   summary: string;
+  /** Points about this run: what went well, what was missed, late or harmful (in that order of importance). */
+  personalPoints: string[];
+  /** The scenario's general learning points (the same for every run). */
   learningPoints: string[];
+  decisionMoments: DecisionMoment[];
   events: DebriefEvent[];
   limitations: string[];
   references: Scenario['references'];
@@ -28,6 +42,116 @@ const OUTCOME_TEXT: Record<string, string> = {
   running: 'Het scenario loopt nog.',
 };
 
+/** How long after a decision moment the learner's actions are shown (presentation choice, not a clinical value). */
+const DECISION_SPAN_S = 180;
+/** At most this many actions per decision moment. */
+const DECISION_MAX_ACTIONS = 6;
+
+const RHYTHM_NL: Record<string, string> = {
+  sinus: 'sinusritme', af: 'boezemfibrilleren', jet: 'JET', avb3: 'totaal AV-blok', vt: 'ventrikeltachycardie', vf: 'ventrikelfibrilleren', asystole: 'asystolie', pea: 'PEA',
+};
+
+export function fmtClock(t: number): string {
+  const s = Math.max(0, Math.round(t));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** Duration in words: "40 s" or "3:20 min". */
+function fmtSpan(s: number): string {
+  const r = Math.max(0, Math.round(s));
+  return r < 60 ? `${r} s` : `${fmtClock(r)} min`;
+}
+
+/** The state just after a moment (the first trend point after it): what the learner saw once the signal was there. */
+function after(trend: TrendPoint[], t: number): TrendPoint | undefined {
+  return trend.find((p) => p.t > t) ?? trend[trend.length - 1];
+}
+
+function stateText(p: TrendPoint | undefined): string {
+  if (!p) return 'geen gegevens';
+  const n = (v: number) => (Number.isFinite(v) ? String(Math.round(v)) : '–');
+  const lac = `lactaat ${Number.isFinite(p.lactate) ? p.lactate.toFixed(1).replace('.', ',') : '–'} mmol/L`;
+  // Without output there is no pressure, pulse rate or saturation to read: say so instead of showing model values.
+  if (p.arrest) return ['geen output (circulatiestilstand)', `CVD ${n(p.cvp)} mmHg`, lac, RHYTHM_NL[p.rhythm] ?? p.rhythm].join(' · ');
+  const parts = [`MAP ${n(p.map)} mmHg`, `frequentie ${n(p.hr)}/min`, `CVD ${n(p.cvp)} mmHg`, `SaO2 ${n(p.sao2)} %`];
+  if (Number.isFinite(p.pap) && p.pap > 0) parts.push(`PAP ${n(p.pap)} mmHg`);
+  parts.push(lac);
+  parts.push(RHYTHM_NL[p.rhythm] ?? p.rhythm);
+  return parts.join(' · ');
+}
+
+/** One sentence per expected action that did not go as intended, and one for the critical steps that did. */
+function expectedPoint(e: ExpectedResult): string | null {
+  const since = (t: number) => (e.anchorT !== null ? fmtSpan(t - e.anchorT) : fmtClock(t));
+  const why = e.rationale ? ` ${e.rationale}` : '';
+  switch (e.status) {
+    case 'op tijd':
+      return e.critical ? `Goed: ${lc(e.label)}, ${since(e.at ?? 0)} na ${e.anchorLabel}.` : null;
+    case 'te laat':
+      return `${e.label}: pas ${since(e.at ?? 0)} na ${e.anchorLabel}; het venster liep tot ${since(e.window.end_s)}.${why}`;
+    case 'later uitgevoerd':
+      return `${e.label}: pas ${since(e.at ?? 0)} na ${e.anchorLabel}, ruim na het venster (tot ${since(e.window.late_end_s ?? e.window.end_s)}).${why}`;
+    case 'te vroeg':
+      return `${e.label}: alleen gedaan vóór ${e.anchorLabel} (om ${fmtClock(e.earlyAt ?? 0)}) en daarna niet meer; dat telt niet voor deze stap.${why}`;
+    case 'niet gedaan':
+      return `${e.label}: niet gedaan${e.critical ? ' (een kritieke stap: dit telt ook mee in de veiligheid)' : ''}.${why}`;
+    case 'n.v.t.':
+      return null;
+  }
+}
+
+const lc = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
+
+function personalPoints(score: ScoreReport): string[] {
+  const out: string[] = [];
+  for (const h of score.harmful) out.push(`Schadelijk: ${lc(h.label)} om ${fmtClock(h.at)}. ${[h.rationale, h.consequence].filter(Boolean).join(' ')}`.trim());
+  const order: ExpectedResult['status'][] = ['niet gedaan', 'te vroeg', 'later uitgevoerd', 'te laat'];
+  const byImportance = [...score.expected].sort((a, b) => Number(b.critical) - Number(a.critical) || order.indexOf(a.status) - order.indexOf(b.status));
+  for (const e of byImportance) {
+    if (e.status === 'op tijd' || e.status === 'n.v.t.') continue;
+    const p = expectedPoint(e);
+    if (p) out.push(p);
+  }
+  for (const e of score.expected) {
+    if (e.status !== 'op tijd') continue;
+    const p = expectedPoint(e);
+    if (p) out.push(p);
+  }
+  const otherOnTime = score.expected.filter((e) => e.status === 'op tijd' && !e.critical).map((e) => lc(e.label));
+  if (otherOnTime.length) out.push(`Op tijd: ${otherOnTime.join('; ')}.`);
+  const na = score.expected.filter((e) => e.status === 'n.v.t.');
+  if (na.length) out.push(`Niet beoordeeld, omdat het moment in jouw beloop niet voorkwam: ${na.map((e) => `${lc(e.label)} (na ${e.anchorLabel})`).join('; ')}.`);
+  if (!out.length) out.push('Er zijn in dit beloop geen verwachte handelingen beoordeeld.');
+  return out;
+}
+
+/** Anchor time in this run (same rules as the scoring windows, plus 'na:<id>' = the learner's own expected action). */
+function anchorTime(anchor: string, runner: ScenarioRunner, score: ScoreReport): number | null {
+  if (anchor.startsWith('na:')) return score.expected.find((e) => e.id === anchor.slice(3))?.at ?? null;
+  if (anchor === 'start') return 0;
+  if (anchor === 'schok') return runner.runlog.actions.find((a) => a.action.type === 'defibrillate')?.t ?? null;
+  return runner.log.find((l) => l.ref === anchor)?.t ?? null;
+}
+
+function momentLabel(scenario: Scenario, score: ScoreReport, anchor: string): string {
+  if (!anchor.startsWith('na:')) return anchorLabel(scenario, anchor);
+  const e = score.expected.find((x) => x.id === anchor.slice(3));
+  return e ? `jouw handeling: ${lc(e.label)}` : anchor;
+}
+
+function decisionMoments(scenario: Scenario, runner: ScenarioRunner, score: ScoreReport): DecisionMoment[] {
+  const moments = scenario.debrief.decision_moments
+    .map((m) => ({ m, t: anchorTime(m.anchor, runner, score) }))
+    .filter((x): x is { m: (typeof x)['m']; t: number } => x.t !== null)
+    .sort((a, b) => a.t - b.t);
+  return moments.map(({ m, t }, i) => {
+    const next = moments[i + 1]?.t;
+    const until = Math.min(t + DECISION_SPAN_S, next !== undefined && next > t ? next : Number.POSITIVE_INFINITY);
+    const actions = runner.log.filter((l) => l.kind === 'actie' && l.t >= t && l.t < until).slice(0, DECISION_MAX_ACTIONS).map((l) => ({ t: l.t, text: l.text }));
+    return { t, anchor: m.anchor, anchorLabel: momentLabel(scenario, score, m.anchor), state: stateText(after(runner.trend, t)), actions, question: m.question };
+  });
+}
+
 /** Debrief generator (§7, §9.1): one timeline with values, actions and expected actions, plus limitations. */
 export function buildDebrief(scenario: Scenario, runner: ScenarioRunner, score: ScoreReport): Debrief {
   const events: DebriefEvent[] = [];
@@ -36,10 +160,13 @@ export function buildDebrief(scenario: Scenario, runner: ScenarioRunner, score: 
   for (const entry of runner.log) {
     const ev = entry.ref ? scenario.timeline.find((x) => x.id === entry.ref) : undefined;
     if (ev && (entry.kind === 'gebeurtenis' || entry.kind === 'scenario')) events.push({ t: entry.t, kind: 'gebeurtenis', title: ev.label, text: explain(ev.id) ?? '' });
+    const sig = entry.ref && entry.kind === 'scenario' ? scenario.anchors.find((a) => a.id === entry.ref) : undefined;
+    if (sig) events.push({ t: entry.t, kind: 'gebeurtenis', title: sig.label, text: explain(sig.id) ?? '' });
   }
   for (const e of score.expected) {
+    if (e.status === 'n.v.t.') continue;
     events.push({
-      t: e.at ?? e.window.end_s,
+      t: e.at ?? e.earlyAt ?? e.window.end_s,
       kind: 'verwacht',
       title: `${e.label} — ${e.status}`,
       text: [explain(e.id), e.rationale].filter(Boolean).join(' '),
@@ -53,7 +180,9 @@ export function buildDebrief(scenario: Scenario, runner: ScenarioRunner, score: 
     title: `${scenario.id} · ${scenario.title}`,
     outcomeText: OUTCOME_TEXT[score.outcome] ?? '',
     summary: scenario.debrief.summary,
+    personalPoints: personalPoints(score),
     learningPoints: scenario.debrief.learning_points,
+    decisionMoments: decisionMoments(scenario, runner, score),
     events,
     limitations: scenario.known_limitations,
     references: scenario.references,

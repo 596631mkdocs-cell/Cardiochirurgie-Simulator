@@ -143,3 +143,41 @@ Alle getallen hieronder staan in het register (`packages/parameters/data/advance
   verbleekt het zichtbaar. Draaien om het naaldcentrum geeft geen rek. De knoop legt de simulatie zelf (§10.2).
 - **A51** De ruisvloermeting duurt 10 s (§10.4). Met een muis is de ruisvloer nul; maten als tremor worden daarom niet
   getoond.
+
+## Ronde 1 (eerlijke beoordeling en terugkoppeling)
+
+- **A52** Elk tijdvenster begint bij een anker: het eerste waarneembare signaal (melding of monitoralarm uit de
+  tijdlijn van het scenario), de circulatiestilstand, de eerste schok of het herstel van de circulatie. Waar het
+  probleem bij de overdracht al zichtbaar is (V1), is het anker de start. De eindtijden van R2 zijn ongewijzigd
+  gebleven door de vensters met het ankertijdstip te verschuiven.
+- **A53** Waardering per status: op tijd 1, te laat 0,5, later uitgevoerd 0,25, te vroeg 0, niet gedaan 0. "N.v.t."
+  (anker kwam niet voor) telt niet mee. Een infuus dat de cursist eerder startte en dat op het ankermoment nog in het
+  bereik loopt, telt vanaf het anker. Dit is een keuze van de bouwer, geen klinische waarde.
+- **A54** Veiligheid = 100 − 25 × (gewicht van schadelijke handelingen + gewicht van gemiste of te late kritieke
+  stappen). Een gemiste kritieke stap telt volledig, "later uitgevoerd" voor de helft, "te laat" voor een kwart. Welke
+  stap kritiek is, is per scenario een voorstel van de bouwer (V30).
+- **A55** Overleg is een telefoongesprek: de collega antwoordt na 20 s (register `team.phone_answer_s`) op wat de
+  beller op dat moment kan zien. Een veld van de SBAR telt als ingevuld bij een getal of een woord met minstens twee
+  verschillende letters ("VF" telt, "x" niet); dat meet aanwezigheid, geen klinische kwaliteit. Bij een onvolledige
+  SBAR volgt een wedervraag en komt niemand. Bij een circulatiestilstand is een korte melding genoeg en komt de
+  collega direct.
+- **A56** Een collega komt als de beller daarom vraagt of als het antwoord dat zelf zegt (bijvoorbeeld de chirurg bij
+  een tamponade); de aankomsttijd is de bestaande `delay_s` van het scenario maal de niveaufactor. Bij aankomst meldt de
+  collega de toestand van dat moment. Het reanimatieteam komt na 60 s (register `team.rea_delay_s`).
+- **A57** De drempels waarbij een collega het probleem herkent (bijvoorbeeld MAP < 70 met CVD ≥ 11 in V2) zijn
+  scenario-inhoud van de bouwer, afgeleid van het onbehandelde beloop in het model (`scripts/dev/course.ts`).
+- **A58** High flow: de gemiddelde luchtwegdruk stijgt met 0,05 cmH2O per L/min (tussen de 0,035 met open en 0,069 met
+  gesloten mond uit Parke e.a. 2011). Ligt de flow onder de piekinspiratoire flow (3,9 × het ademminuutvolume, aanname),
+  dan wordt kamerlucht meegezogen en daalt de alveolaire FiO2. High flow spoelt tot 30 % van de anatomische dode ruimte
+  uit, evenredig met flow gedeeld door piekflow (aanname; grootte niet gemeten).
+- **A59** De thoraxfoto toont alleen wat in de patiënt zit: de tube bij beademing; een centrale lijn bij een CVD-meting;
+  een pulmonaliskatheter (volwassene) of transthoracale lijn (kind) bij een PA-meting; drains bij elke postoperatieve
+  patiënt; pacedraden, cerclages, open sternum, ECMO en IABP volgens de toestand; een verbrede hartschaduw boven de
+  drempel voor pericardvocht van de echo. Een pneumothorax wordt niet gemodelleerd en komt dus nooit voor.
+- **A60** V6 (CABG dag 1) heeft nu sternumcerclages en epicardiale pacedraden, zoals de andere volwassenen na een
+  sternotomie.
+- **A61** OK: een steek telt alleen als in- en uitsteek aan weerszijden van de wond liggen, elk minstens 1,5 mm van de
+  rand, de naald minstens 1,5 mm diep ging en de gaten meer dan 1 mm uit elkaar liggen. Het naaldlijf (buiten 12° bij de
+  punt) dat buiten een steek meer dan 0,3 mm in het weefsel drukt, telt als schachtcontact. Alle vier zijn placeholders.
+- **A62** Zolang het overlegvenster open is, staat de klok stil: typen duurt langer dan spreken. Bij runs op meer dan 1×
+  snelheid meldt de debrief dat de tijdscores minder vergelijkbaar zijn.

@@ -145,22 +145,64 @@
     ],
     "calls": [
       {
-        "id": "reanimatieteam",
-        "label": "Reanimatiealarm (IC-team)",
-        "delay_s": 30,
-        "response": "Het team is er. Wie leidt? Ritme: VF. Drie schokken direct na elkaar, daarna compressies als het niet lukt."
-      },
-      {
         "id": "chirurg",
         "label": "Cardiothoracaal chirurg",
         "delay_s": 120,
-        "response": "Ik kom eraan. Leg de resternotomieset klaar; als drie schokken niet helpen, open ik binnen vijf minuten."
+        "response": "Dank je voor het bericht. Bel me direct als er iets verandert.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "arrest",
+                "op": ">=",
+                "value": 1
+              }
+            ],
+            "text": "Ik kom eraan. Leg de resternotomieset klaar; als drie schokken niet helpen, open ik binnen vijf minuten.",
+            "comes": true
+          },
+          {
+            "when": [
+              {
+                "variable": "rosc_count",
+                "op": ">=",
+                "value": 1
+              }
+            ],
+            "text": "Ik kom kijken. Let op de drains en de druk; na een reanimatie kan het gaan bloeden.",
+            "comes": true
+          }
+        ]
       },
       {
         "id": "supervisor",
         "label": "Intensivist (supervisor)",
         "delay_s": 90,
-        "response": "Drie schokken, daarna compressies en amiodaron 300 mg. Adrenaline alleen in lage dosis, en pas later. Denk aan resternotomie."
+        "response": "Ik hoor een MAP van {map} en een frequentie van {hr}. Wat zie je op het ECG? Bel me direct als er iets verandert.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "arrest",
+                "op": ">=",
+                "value": 1
+              }
+            ],
+            "text": "Ik hoor dat hij geen output heeft. Gemonitord VF na hartchirurgie: drie schokken direct na elkaar, daarna compressies en amiodaron 300 mg. Adrenaline alleen in lage dosis, en pas later. Denk aan resternotomie. Ik kom.",
+            "comes": true
+          },
+          {
+            "when": [
+              {
+                "variable": "rosc_count",
+                "op": ">=",
+                "value": 1
+              }
+            ],
+            "text": "Goed dat hij terug is. Na de stilstand is het myocard gestund: ondersteun de druk zonder te laten doorschieten, maak een bloedgas en een ECG, en zoek de oorzaak.",
+            "comes": true
+          }
+        ]
       }
     ],
     "decisions": []
@@ -178,19 +220,21 @@
   "expected_actions": [
     {
       "id": "alarm",
-      "label": "Alarm slaan (team en chirurg)",
+      "label": "Reanimatiesein geven",
       "match": [
         {
-          "type": "call"
+          "type": "rea_alarm"
         }
       ],
       "window": {
-        "start_s": 30,
-        "end_s": 100,
-        "late_end_s": 160
+        "start_s": 0,
+        "end_s": 60,
+        "late_end_s": 120,
+        "anchor": "vf"
       },
       "weight": 2,
-      "rationale": "Direct hulp halen; na hartchirurgie hoort de chirurg erbij (ERC-SC 2025)."
+      "rationale": "Direct hulp halen bij een circulatiestilstand: het reanimatieteam komt op één sein, zonder overleg vooraf.",
+      "critical": true
     },
     {
       "id": "eerste_schok",
@@ -203,12 +247,38 @@
         }
       ],
       "window": {
-        "start_s": 30,
-        "end_s": 100,
-        "late_end_s": 160
+        "start_s": 0,
+        "end_s": 60,
+        "late_end_s": 120,
+        "anchor": "vf"
       },
       "weight": 3,
-      "rationale": "Bij gemonitord VF zo snel mogelijk schokken; tot drie keer na elkaar (ERC-SC 2025)."
+      "rationale": "Bij gemonitord VF zo snel mogelijk schokken; tot drie keer na elkaar (ERC-SC 2025).",
+      "critical": true
+    },
+    {
+      "id": "chirurg",
+      "label": "De chirurg erbij halen",
+      "match": [
+        {
+          "type": "call",
+          "who": [
+            "chirurg"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 180,
+        "late_end_s": 420,
+        "anchor": "vf"
+      },
+      "weight": 1,
+      "levels": [
+        "aios",
+        "specialist"
+      ],
+      "rationale": "Na hartchirurgie hoort de chirurg er direct bij: helpen drie schokken niet, dan volgt binnen 5 minuten een resternotomie (ERC-SC 2025)."
     },
     {
       "id": "ritmecontrole",
@@ -225,9 +295,10 @@
         }
       ],
       "window": {
-        "start_s": 30,
-        "end_s": 300,
-        "late_end_s": 480
+        "start_s": 0,
+        "end_s": 120,
+        "late_end_s": 240,
+        "anchor": "schok"
       },
       "weight": 1,
       "levels": [
@@ -251,9 +322,10 @@
         }
       ],
       "window": {
-        "start_s": 30,
-        "end_s": 900,
-        "late_end_s": 1200
+        "start_s": 0,
+        "end_s": 600,
+        "late_end_s": 900,
+        "anchor": "rosc"
       },
       "weight": 1,
       "levels": [
@@ -352,6 +424,20 @@
         "ref": "vf",
         "text": "Vanaf hier geen output. Elke minuut zonder schok verkleint de kans op succes."
       }
+    ],
+    "decision_moments": [
+      {
+        "anchor": "vf",
+        "question": "Het ECG werd chaotisch en de arteriële curve vlak. Wat deed je in de eerste minuut, en in welke volgorde?"
+      },
+      {
+        "anchor": "schok",
+        "question": "Na de eerste schok: hoe beoordeelde je of het gelukt was, en wanneer koos je voor een volgende schok of voor compressies?"
+      },
+      {
+        "anchor": "rosc",
+        "question": "Na het herstel van de circulatie: welke doelen stelde je, en hoe voorkwam je dat de druk doorschoot?"
+      }
     ]
   },
   "clinical_review": {
@@ -364,5 +450,6 @@
       "ERC-ALS 2025",
       "STS 2017 / EACTS 2009"
     ]
-  }
+  },
+  "anchors": []
 }

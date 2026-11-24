@@ -208,13 +208,37 @@
         "id": "supervisor",
         "label": "Intensivist (supervisor)",
         "delay_s": 120,
-        "response": "Warm, hoge output en lage SVR: dat past bij vasoplegie. Titreer noradrenaline op MAP ≥ 65 en overweeg vasopressine als de dosis hoog oploopt. Niet blijven vullen als de vullingsdrukken al goed zijn."
+        "response": "MAP {map} en frequentie {hr}: houd het in de gaten en bel me als de druk zakt.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "map",
+                "op": "<",
+                "value": 65
+              }
+            ],
+            "text": "Een MAP van {map} met een frequentie van {hr} en een CVD van {cvp}: hoe zijn de extremiteiten en de output? Warm, hoge output en lage SVR passen bij vasoplegie: titreer noradrenaline op MAP ≥ 65 en overweeg vasopressine als de dosis hoog oploopt. Niet blijven vullen als de vullingsdrukken al goed zijn."
+          }
+        ]
       },
       {
         "id": "chirurg",
         "label": "Cardiothoracaal chirurg",
         "delay_s": 180,
-        "response": "Drains rustig, geen aanwijzing voor een bloeding. Behandel de vaatverwijding."
+        "response": "Dank je. De drains lopen rustig; bel me als dat verandert.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "map",
+                "op": "<",
+                "value": 65
+              }
+            ],
+            "text": "Drains rustig ({drain} mL/u), geen aanwijzing voor een bloeding. Zoek de oorzaak van de lage druk."
+          }
+        ]
       }
     ],
     "decisions": [
@@ -252,11 +276,13 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 420,
-        "late_end_s": 720
+        "end_s": 390,
+        "late_end_s": 690,
+        "anchor": "vasoplegie"
       },
       "weight": 3,
-      "rationale": "Bij een lage SVR met goede output herstelt een vasopressor de perfusiedruk."
+      "rationale": "Bij een lage SVR met goede output herstelt een vasopressor de perfusiedruk.",
+      "critical": true
     },
     {
       "id": "co_meting",
@@ -272,8 +298,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 900,
-        "late_end_s": 1200
+        "end_s": 870,
+        "late_end_s": 1170,
+        "anchor": "vasoplegie"
       },
       "weight": 1,
       "rationale": "Een normale of hoge CI met een lage SVR onderscheidt vasoplegie van ondervulling en pompfalen."
@@ -292,8 +319,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 1200,
-        "late_end_s": 1500
+        "end_s": 1170,
+        "late_end_s": 1470,
+        "anchor": "vasoplegie"
       },
       "weight": 1,
       "rationale": "Bij vasoplegie is de gevoeligheid voor catecholaminen verminderd; vasopressine werkt via een andere receptor."
@@ -311,8 +339,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 900,
-        "late_end_s": 1200
+        "end_s": 870,
+        "late_end_s": 1170,
+        "anchor": "vasoplegie"
       },
       "weight": 0.5,
       "rationale": "Lactaat en base excess geven de ernst van de hypoperfusie aan."
@@ -413,6 +442,20 @@
         "ref": "vasoplegie",
         "text": "De SVR daalt naar ongeveer 40 % van de uitgangswaarde; de reactie op noradrenaline is verminderd."
       }
+    ],
+    "decision_moments": [
+      {
+        "anchor": "vasoplegie",
+        "question": "De bloeddruk zakte terwijl de patiënt warm aanvoelde. Welke oorzaken van hypotensie overwoog je, en hoe onderscheidde je ze?"
+      },
+      {
+        "anchor": "na:vasopressor",
+        "question": "Na het ophogen van de vasopressor: welk doel had je, en hoe controleerde je of de perfusie verbeterde?"
+      },
+      {
+        "anchor": "vasoplegie_ernstig",
+        "question": "De druk zakte verder ondanks je behandeling. Wat was je volgende stap, en waarom?"
+      }
     ]
   },
   "findings_hints": {},
@@ -431,5 +474,6 @@
     "specialist"
   ],
   "hints": [],
-  "layer": "L5"
+  "layer": "L5",
+  "anchors": []
 }

@@ -274,6 +274,8 @@ export interface LabResult {
 
 export interface FindingsHints {
   atelectasisSide?: string;
+  /** Lines and drains present in this patient (from the scenario: monitored channels, drains). */
+  lines?: { cvc?: boolean; pac?: boolean; la?: boolean; drains?: boolean };
 }
 
 /** Take a sample now; the result becomes available after the register delay. Fixed number of draws. */
@@ -398,9 +400,26 @@ export function findings(test: 'echo' | 'cxr' | 'exam', s: Snapshot, patient: Pa
     if (s.vPeri > i.periFluidMlKg * patient.weightKg) out.push(`Pericardvocht en stolsel (ca. ${Math.round(s.vPeri / ROUND_ML) * ROUND_ML} mL)${s.pPeri > i.tamponadePPeri ? ' met diastolische compressie van rechter atrium en ventrikel: beeld van tamponade' : ''}.`);
     else out.push('Geen pericardvocht van betekenis.');
   } else if (test === 'cxr') {
+    // Only what is actually in this patient: tube, lines, drains, wires and devices follow the current state.
+    const sp = patient.support;
+    const child = patient.population !== 'volwassene';
+    const present: string[] = [];
+    if (s.vent.mode === 'mechanical') present.push('endotracheale tube met de tip boven de carina');
+    if (hints.lines?.cvc) present.push('centraal veneuze lijn met de tip in de vena cava superior');
+    if (hints.lines?.pac) present.push(child ? 'transthoracale lijn naar de longslagader' : 'pulmonaliskatheter met de tip in de rechter longslagader');
+    if (hints.lines?.la) present.push('transthoracale lijn naar het linker atrium');
+    if (hints.lines?.drains) present.push('mediastinale drains');
+    if (sp.wires) present.push('epicardiale pacedraden');
+    if (sp.ecmoFlow > 0) present.push('ECMO-canules');
+    if (sp.iabp) present.push('IABP met de tip net onder de aortaboog');
+    out.push(present.length ? `In situ: ${present.join(', ')}.` : 'Geen tube, lijnen of drains in beeld.');
+    if (s.vent.mode !== 'mechanical') out.push('Geen endotracheale tube.');
+    if (sp.chestOpen) out.push('Sternum open, wond gedekt met verbandmateriaal.');
+    else if (sp.sternotomy) out.push('Sternumcerclages, intact.');
+    if (s.vPeri > i.periFluidMlKg * patient.weightKg) out.push('Verbrede hartschaduw en mediastinum.');
     if (atel) out.push(`Atelectase ${hints.atelectasisSide ?? 'basaal'}, mogelijk met een kleine hoeveelheid pleuravocht.`);
     if (congestion) out.push('Tekenen van longstuwing (gestuwde vaten, interstitieel oedeem).');
-    out.push('Geen pneumothorax. Tube, lijnen en drains in goede positie.');
+    out.push('Geen pneumothorax.');
     if (!atel && !congestion) out.push('Geen nieuwe parenchymafwijkingen.');
   } else {
     const svrRel = s.svr / k.svr0Obs;

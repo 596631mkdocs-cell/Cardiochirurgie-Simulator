@@ -17,13 +17,26 @@ export function debriefMarkdown(run: FinishedRun): string {
   L.push(`- Engine ${ENGINE_VERSION} · scenario ${s.id} versie ${s.version} · seed ${r.runlog.seed} · uitkomsthash ${r.runlog.outcome_hash ?? '–'}`, '');
   L.push('## Samenvatting', '', d.outcomeText, '', d.summary, '');
   L.push('## Verwachte handelingen', '');
-  for (const e of score.expected) L.push(`- ${e.label}: **${e.status}**${e.at !== null ? ` (${mmss(e.at)})` : ''}; venster tot ${mmss(e.window.end_s)}. ${e.rationale}`);
+  for (const e of score.expected) {
+    const win = e.status === 'n.v.t.' ? `niet beoordeeld: ${e.anchorLabel} kwam niet voor` : `venster vanaf ${e.anchorLabel} (${mmss(e.window.start_s)}) tot ${mmss(e.window.end_s)}`;
+    L.push(`- ${e.label}${e.critical ? ' (kritiek)' : ''}: **${e.status}**${e.at !== null ? ` (${mmss(e.at)})` : e.earlyAt !== null ? ` (alleen om ${mmss(e.earlyAt)})` : ''}; ${win}. ${e.rationale}`);
+  }
   L.push('', '## Schadelijke handelingen', '');
   if (!score.harmful.length) L.push('- Geen.');
   for (const h of score.harmful) L.push(`- ${mmss(h.at)} ${h.label}: ${h.consequence}`);
   L.push('', '## Tijdlijn', '');
   for (const e of d.events) L.push(`- ${mmss(e.t)} [${e.kind}] ${e.title}${e.text ? `: ${e.text}` : ''}`);
-  L.push('', '## Leerpunten', '', ...d.learningPoints.map((x) => `- ${x}`), '');
+  L.push('', '## Jouw beloop', '', ...d.personalPoints.map((x) => `- ${x}`), '');
+  if (d.decisionMoments.length) {
+    L.push('## Beslismomenten', '');
+    for (const m of d.decisionMoments) {
+      L.push(`- ${mmss(m.t)} · ${m.anchorLabel}: ${m.state}`);
+      L.push(`  - Jij deed: ${m.actions.length ? m.actions.map((a) => `${mmss(a.t)} ${a.text}`).join('; ') : 'niets in de minuten erna'}`);
+      L.push(`  - Vraag: ${m.question}`);
+    }
+    L.push('');
+  }
+  L.push('## Algemene leerpunten', '', ...d.learningPoints.map((x) => `- ${x}`), '');
   L.push('## Beperkingen van het model in dit scenario', '', ...d.limitations.map((x) => `- ${x}`), '');
   L.push('## Achtergrond', '', d.references.length ? d.references.map((x) => `- ${x.title}, ${x.authors}, ${x.source}: ${x.link}`).join('\n') : '- Nog geen achtergrondmateriaal toegevoegd (alleen door de gebruiker aangeleverde of gecontroleerde bronnen, §18).', '');
   L.push(`Klinische review van dit scenario: ${d.review.validation_status}; auteur ${d.review.author}; reviewer ${d.review.reviewer ?? '–'}.`);

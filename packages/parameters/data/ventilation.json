@@ -143,10 +143,22 @@
       "rows": [["alle", 0.6, 0.4, 0.8]]
     },
     {
-      "id": "o2dev.hfnc_peep", "description": "Effectieve positieve luchtwegdruk bij high-flow neuszuurstof", "unit": "cmH2O",
-      "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
+      "id": "o2dev.hfnc_peep_per_lpm", "description": "Toename van de gemiddelde luchtwegdruk per L/min high-flow (positieve luchtwegdruk neemt lineair toe met de flow)", "unit": "cmH2O per L/min",
+      "source": "Parke RL, Eccleston ML, McGuinness SP. Respir Care 2011;56:1151–5 (doi:10.4187/respcare.01106): na hartchirurgie ca. 0,69 cmH2O per 10 L/min met gesloten mond en 0,35 met open mond; tussenwaarde gekozen", "confidence": "medium",
       "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
-      "rows": [["alle", 3, 1, 5]]
+      "rows": [["alle", 0.05, 0.035, 0.069]]
+    },
+    {
+      "id": "o2dev.pif_per_ve", "description": "Piekinspiratoire flow als veelvoud van het ademminuutvolume (bepaalt hoeveel kamerlucht wordt meegezogen bij een te lage high-flow)", "unit": "–",
+      "source": "Aanname bouwer ronde 1 (sinusvormige inspiratie, inspiratie ca. 40 % van de cyclus)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 3.9, 3.0, 5.0]]
+    },
+    {
+      "id": "o2dev.hfnc_vd_washout_max", "description": "Grootste deel van de anatomische dode ruimte dat high-flow uitspoelt (bij een flow boven de piekinspiratoire flow)", "unit": "–",
+      "source": "Aanname bouwer ronde 1 (uitspoeling van de bovenste luchtweg; grootte niet gemeten)", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 0.3, 0.1, 0.5]]
     }
   ]
 }

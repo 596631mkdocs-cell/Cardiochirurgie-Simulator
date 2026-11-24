@@ -194,13 +194,37 @@
         "id": "supervisor",
         "label": "Kinderintensivist (supervisor)",
         "delay_s": 120,
-        "response": "Dit lijkt JET. Adrenaline zo laag als kan, koelen naar 35 °C, goed sederen en eventueel verslappen. Amiodaron starten. Als de frequentie zakt: atriaal pacen erboven."
+        "response": "Ik hoor een frequentie van {hr} en een MAP van {map}. Wat zie je op het ECG? Bel me direct als het ritme verandert.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "hr",
+                "op": ">",
+                "value": 180
+              }
+            ],
+            "text": "Een regelmatige tachycardie van {hr} per minuut bij een MAP van {map}, kort na de operatie: kijk naar de relatie tussen P-toppen en QRS. Past het bij JET, dan adrenaline zo laag als kan, koelen naar 35 °C, goed sederen en eventueel verslappen. Amiodaron starten. Als de frequentie zakt: atriaal pacen erboven."
+          }
+        ]
       },
       {
         "id": "kindercardioloog",
         "label": "Kindercardioloog",
         "delay_s": 240,
-        "response": "Het atriale ECG via de pacedraden laat AV-dissociatie zien: JET. Cardioversie heeft geen zin; amiodaron en koelen, en pacen boven de JET-frequentie."
+        "response": "Maak een atriaal ECG via de pacedraden als het ritme verandert; dan kijk ik mee.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "hr",
+                "op": ">",
+                "value": 180
+              }
+            ],
+            "text": "Het atriale ECG via de pacedraden laat AV-dissociatie zien: JET. Cardioversie heeft geen zin; amiodaron en koelen, en pacen boven de JET-frequentie."
+          }
+        ]
       }
     ],
     "decisions": []
@@ -221,12 +245,14 @@
         }
       ],
       "window": {
-        "start_s": 40,
-        "end_s": 360,
-        "late_end_s": 600
+        "start_s": 0,
+        "end_s": 320,
+        "late_end_s": 560,
+        "anchor": "jet"
       },
       "weight": 1.5,
-      "rationale": "Catecholamines verhogen de automatie van de AV-knoop; zo laag als hemodynamisch kan."
+      "rationale": "Catecholamines verhogen de automatie van de AV-knoop; zo laag als hemodynamisch kan.",
+      "critical": true
     },
     {
       "id": "koelen",
@@ -239,9 +265,10 @@
         }
       ],
       "window": {
-        "start_s": 40,
-        "end_s": 360,
-        "late_end_s": 600
+        "start_s": 0,
+        "end_s": 320,
+        "late_end_s": 560,
+        "anchor": "jet"
       },
       "weight": 2,
       "rationale": "Koorts vermijden en mild koelen vertraagt de JET."
@@ -267,9 +294,10 @@
         }
       ],
       "window": {
-        "start_s": 40,
-        "end_s": 600,
-        "late_end_s": 900
+        "start_s": 0,
+        "end_s": 560,
+        "late_end_s": 860,
+        "anchor": "jet"
       },
       "weight": 1,
       "rationale": "Minder endogene catecholamines en minder zuurstofverbruik."
@@ -287,9 +315,10 @@
         }
       ],
       "window": {
-        "start_s": 40,
-        "end_s": 900,
-        "late_end_s": 1200
+        "start_s": 0,
+        "end_s": 860,
+        "late_end_s": 1160,
+        "anchor": "jet"
       },
       "weight": 1.5,
       "rationale": "Amiodaron verlaagt de JET-frequentie."
@@ -308,9 +337,10 @@
         }
       ],
       "window": {
-        "start_s": 40,
-        "end_s": 1500,
-        "late_end_s": 1800
+        "start_s": 0,
+        "end_s": 1460,
+        "late_end_s": 1760,
+        "anchor": "jet"
       },
       "weight": 1,
       "levels": [
@@ -327,13 +357,15 @@
           "who": [
             "supervisor",
             "kindercardioloog"
-          ]
+          ],
+          "sbar_complete": true
         }
       ],
       "window": {
-        "start_s": 40,
-        "end_s": 600,
-        "late_end_s": 900
+        "start_s": 0,
+        "end_s": 560,
+        "late_end_s": 860,
+        "anchor": "jet"
       },
       "weight": 1,
       "levels": [
@@ -432,6 +464,20 @@
         "ref": "jet_sneller",
         "text": "Zonder behandeling versnelt de JET bij een dalende druk (meer endogene catecholamines)."
       }
+    ],
+    "decision_moments": [
+      {
+        "anchor": "start",
+        "question": "Bij de overdracht: welke medicatie en welke temperatuur had het kind, en wat betekende dat voor het risico op ritmestoornissen?"
+      },
+      {
+        "anchor": "jet",
+        "question": "Er ontstond een snelle, regelmatige tachycardie. Hoe kwam je tot een diagnose, en welke uitlokkende factoren pakte je als eerste aan?"
+      },
+      {
+        "anchor": "jet_falen",
+        "question": "Het kind werd grauw en het lactaat steeg. Wat had je tot dan toe gedaan, en wat was je volgende stap?"
+      }
     ]
   },
   "clinical_review": {
@@ -442,5 +488,6 @@
     "sources": [
       "ERC-PLS 2025"
     ]
-  }
+  },
+  "anchors": []
 }

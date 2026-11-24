@@ -18,6 +18,7 @@ function orParams(): OrParams {
     spacingTarget: v('or.spacing_target_mm'), tolerance: v('or.target_tolerance_mm'), entryAngleIdeal: v('or.entry_angle_ideal_deg'),
     strainPerMm: v('or.strain_per_mm'), tearStrain: v('or.tear_strain'), blanchStrain: v('or.blanch_strain'), noiseFloorS: v('or.noise_floor_s'),
     submoveSpeed: v('or.submove_speed_mm_s'), t0Targets: v('or.t0_targets'), t1Stitches: v('or.t1_stitches'),
+    minBite: v('or.min_bite_mm'), minDepth: v('or.min_depth_mm'), sameHole: v('or.same_hole_mm'), shaftContact: v('or.shaft_contact_mm'),
   };
 }
 

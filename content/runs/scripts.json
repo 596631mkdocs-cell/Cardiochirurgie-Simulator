@@ -661,14 +661,7 @@
    {
     "t": 45,
     "action": {
-     "type": "call",
-     "who": "reanimatieteam",
-     "sbar": {
-      "s": "VF",
-      "b": "Dag 0 CABG",
-      "a": "Circulatiestilstand",
-      "r": "Reanimatieteam"
-     }
+     "type": "rea_alarm"
     }
    },
    {

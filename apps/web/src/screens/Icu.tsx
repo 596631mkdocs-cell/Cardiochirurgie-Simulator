@@ -131,6 +131,13 @@ export function IcuRun({ id }: { id: string }) {
   const speedRef = useRef(speed);
   pausedRef.current = paused;
   speedRef.current = speed;
+  // Typing an SBAR takes longer than saying it: the clock stands still while the call dialog is open (the call itself
+  // costs the register time until the colleague answers).
+  const holdRef = useRef(false);
+  holdRef.current = dialog === 'call';
+  // Highest speed used in this run: time scores at accelerated speed are less comparable (shown in the debrief).
+  const maxSpeedRef = useRef(speed);
+  maxSpeedRef.current = Math.max(maxSpeedRef.current, speed);
   runtime.paused = paused || runner.status !== 'running';
   const scales = useMemo(() => monitorScales(runner), [runner]);
   const hourRef = useRef<{ idx: number; cum: number }>({ idx: -1, cum: 0 });
@@ -164,7 +171,7 @@ export function IcuRun({ id }: { id: string }) {
       const dt = Math.min(1, (now - last) / 1000);
       last = now;
       let stepped = false;
-      if (!pausedRef.current && runner.status === 'running') {
+      if (!pausedRef.current && !holdRef.current && runner.status === 'running') {
         debt += dt * speedRef.current;
         let n = 0;
         while (debt >= 1 && runner.status === 'running' && n < 40) {
@@ -220,7 +227,7 @@ export function IcuRun({ id }: { id: string }) {
   const ensureFinal = () => {
     if (finalized.current !== runner) {
       finalized.current = runner;
-      finalize(runner);
+      finalize(runner, 'eigen run', undefined, { maxSpeed: maxSpeedRef.current });
     }
   };
   const goDebrief = () => {
@@ -230,6 +237,7 @@ export function IcuRun({ id }: { id: string }) {
   };
   const restart = () => {
     shownHints.current = new Set();
+    maxSpeedRef.current = speed;
     const r = startScenario(id, runner.level);
     setRunner(r);
     setPaused(false);
@@ -239,7 +247,7 @@ export function IcuRun({ id }: { id: string }) {
   useEffect(() => {
     if (runner.status !== 'running' && finalized.current !== runner) {
       finalized.current = runner;
-      finalize(runner);
+      finalize(runner, 'eigen run', undefined, { maxSpeed: maxSpeedRef.current });
     }
   });
   const s = runner.scenario;
@@ -257,6 +265,9 @@ export function IcuRun({ id }: { id: string }) {
   const dlgProps = { runner, onAct: act, onClose: () => setDialog(null) };
   const ended = runner.status !== 'running';
   const arrest = runner.snap.arrestInfo;
+  // Resuscitation call: one action, separate from consulting a colleague.
+  const rea = runner.calls.filter((c) => c.who === 'reanimatieteam');
+  const reaState = rea.some((c) => !c.delivered) ? 'onderweg' : rea.length ? 'aan bed' : null;
 
   return (
     <ParamsContext.Provider value={runner.params}>
@@ -289,6 +300,9 @@ export function IcuRun({ id }: { id: string }) {
               </button>
               <button className="btn speed" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] as number)} aria-label={`Snelheid ${speed} keer, klik om te wijzigen`}>{speed}×</button>
               <button className={`btn${soundOn ? '' : ' dim'}`} onClick={() => { if (soundOn) { audio.disable(); setSoundOn(false); } else setSoundOn(audio.enable()); }} aria-pressed={soundOn}>{soundOn ? 'Geluid aan' : 'Geluid uit'}</button>
+              <button className="btn danger rea-btn" onClick={() => act({ type: 'rea_alarm' })} disabled={ended || reaState === 'onderweg'} aria-label="Reanimatiesein geven">
+                {reaState === 'onderweg' ? 'Reanimatieteam onderweg' : reaState === 'aan bed' ? 'Reanimatiesein (team aan bed)' : 'Reanimatiesein'}
+              </button>
               <button className="btn" onClick={() => setConfirmEnd(true)}>Beëindigen</button>
             </div>
           </div>
@@ -343,7 +357,7 @@ export function IcuRun({ id }: { id: string }) {
           <button className={`abtn${arrest.active ? ' urgent' : ''}`} onClick={() => setDialog('rhythm')} disabled={ended}>Ritme en reanimatie</button>
           {runner.snap.support.wires && <button className="abtn" onClick={() => setDialog('pacing')} disabled={ended}>Pacing</button>}
           {s.available_actions.procedures.some((x) => x !== 'suction' && x !== 'physio' && x !== 'intubate' && x !== 'pacing') && <button className="abtn" onClick={() => setDialog('proc')} disabled={ended}>Procedures</button>}
-          <button className="abtn" onClick={() => setDialog('call')} disabled={ended}>Team bellen</button>
+          <button className="abtn" onClick={() => setDialog('call')} disabled={ended}>Collega bellen</button>
           {s.available_actions.decisions.length > 0 && <button className="abtn primary" onClick={() => setDialog('decision')} disabled={ended}>{s.available_actions.decisions.some((x) => x.id === 'ecmo') ? 'Ondersteuning overwegen' : s.available_actions.decisions.some((x) => x.id === 'reintubatie') ? 'Reïntubatie overwegen' : 'Heroperatie overwegen'}</button>}
         </nav>
         <div className="toasts" aria-live="polite">

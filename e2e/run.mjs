@@ -1,9 +1,9 @@
 // End-to-end checks per module (§11): drives the static build in a real browser.
-// Usage: node e2e/run.mjs   (needs dist/dienstsimulator-R2.html; PLAYWRIGHT_BROWSERS_PATH if browsers live elsewhere)
+// Usage: node e2e/run.mjs   (needs dist/dienstsimulator.html; PLAYWRIGHT_BROWSERS_PATH if browsers live elsewhere)
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 
-const file = 'file://' + new URL('../dist/dienstsimulator-R2.html', import.meta.url).pathname;
+const file = 'file://' + new URL('../dist/dienstsimulator.html', import.meta.url).pathname;
 const results = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`); };
 
@@ -86,7 +86,7 @@ async function uiAct(p, a) {
       return;
     }
     case 'call': {
-      await bar.getByRole('button', { name: 'Team bellen' }).click();
+      await bar.getByRole('button', { name: 'Collega bellen' }).click();
       const d = p.getByRole('dialog', { name: 'Collega bellen (SBAR)' });
       const label = await p.evaluate((who) => window.dsim.runner().scenario.available_actions.calls.find((c) => c.id === who).label, a.who);
       await d.getByRole('radio', { name: label }).click();
@@ -94,7 +94,12 @@ async function uiAct(p, a) {
       await d.getByPlaceholder('Patiënt, ingreep, beloop').fill(a.sbar.b);
       await d.getByPlaceholder('Wat denk je dat er speelt?').fill(a.sbar.a);
       await d.getByPlaceholder('Wat vraag je van de ander?').fill(a.sbar.r);
+      if (a.come) await d.getByRole('checkbox', { name: 'Vraag om aan bed te komen' }).check();
       await d.getByRole('button', { name: /^Bellen/ }).click();
+      return;
+    }
+    case 'rea_alarm': {
+      await p.getByRole('button', { name: 'Reanimatiesein geven' }).click();
       return;
     }
     case 'suction':
@@ -211,6 +216,7 @@ for (const sc of scripts) {
   const deb = await p.locator('main').innerText();
   check(`debrief ${sc.id}: uitkomst en beperkingen zichtbaar`, deb.includes(ui.status) && deb.includes('Beperkingen van het model'.toUpperCase()) || deb.includes('Beperkingen van het model'));
   if (sc.kind === 'schadelijk') check(`debrief ${sc.id}: schadelijke actie uitgelegd`, /schadelijk/i.test(deb));
+  check(`debrief ${sc.id}: persoonlijke punten en beslismomenten`, /Jouw beloop: wat ging goed, wat niet/i.test(deb) && /Beslismomenten in jouw beloop/i.test(deb), deb.slice(0, 0));
   await p.getByRole('button', { name: 'Replay controleren' }).click();
   await p.waitForTimeout(300);
   check(`replay ${sc.id}: identiek in de app`, (await p.getByRole('status').filter({ hasText: 'Replay' }).innerText()).startsWith('Replay identiek'));

@@ -229,13 +229,47 @@
         "id": "supervisor",
         "label": "Intensivist (supervisor)",
         "delay_s": 120,
-        "response": "Lage output met hoge vullingsdrukken: start inotropie (bijvoorbeeld dobutamine of milrinon) en evalueer CI, ScvO2 en lactaat. Niet vullen bij deze vullingsdrukken."
+        "response": "Ik hoor een MAP van {map} en een CVD van {cvp}. Hoe zijn de perfusie en de urineproductie? Bel me met een output-meting of een veneus bloedgas.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "cvp",
+                "op": ">=",
+                "value": 11
+              },
+              {
+                "variable": "map",
+                "op": "<",
+                "value": 70
+              }
+            ],
+            "text": "Een MAP van {map} met een CVD van {cvp} en een PAP van {pap}: hoge vullingsdrukken bij een krappe druk. Laat de output meten of een echo maken; is de output laag, start dan inotropie (bijvoorbeeld dobutamine of milrinon) en evalueer CI, ScvO2 en lactaat. Niet vullen bij deze vullingsdrukken."
+          }
+        ]
       },
       {
         "id": "chirurg",
         "label": "Cardiothoracaal chirurg",
         "delay_s": 180,
-        "response": "Echo laten maken: kleplijden of tamponade uitsluiten. Bij onvoldoende effect van inotropie bespreken we een intra-aortale ballonpomp."
+        "response": "Dank je. Laat het me weten als de output tekortschiet; dan kijk ik mee.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "cvp",
+                "op": ">=",
+                "value": 11
+              },
+              {
+                "variable": "map",
+                "op": "<",
+                "value": 70
+              }
+            ],
+            "text": "Echo laten maken: kleplijden of tamponade uitsluiten. Bij onvoldoende effect van inotropie bespreken we een intra-aortale ballonpomp."
+          }
+        ]
       }
     ],
     "decisions": [
@@ -266,8 +300,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 600,
-        "late_end_s": 900
+        "end_s": 570,
+        "late_end_s": 870,
+        "anchor": "stunning"
       },
       "weight": 1.5,
       "rationale": "Een lage CI met hoge vullingsdrukken bevestigt pompfalen en sluit ondervulling uit."
@@ -285,8 +320,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 900,
-        "late_end_s": 1200
+        "end_s": 870,
+        "late_end_s": 1170,
+        "anchor": "stunning"
       },
       "weight": 1,
       "rationale": "Een lage ScvO2 laat zien dat het aanbod tekortschiet ten opzichte van het verbruik."
@@ -319,24 +355,28 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 600,
-        "late_end_s": 900
+        "end_s": 570,
+        "late_end_s": 870,
+        "anchor": "stunning"
       },
       "weight": 3,
-      "rationale": "Bij pompfalen verhoogt inotropie het slagvolume; de vullingsdrukken dalen en het aanbod stijgt."
+      "rationale": "Bij pompfalen verhoogt inotropie het slagvolume; de vullingsdrukken dalen en het aanbod stijgt.",
+      "critical": true
     },
     {
       "id": "collega",
       "label": "Collega inschakelen",
       "match": [
         {
-          "type": "call"
+          "type": "call",
+          "sbar_complete": true
         }
       ],
       "window": {
         "start_s": 0,
-        "end_s": 900,
-        "late_end_s": 1200
+        "end_s": 870,
+        "late_end_s": 1170,
+        "anchor": "stunning"
       },
       "weight": 1,
       "rationale": "Laag-outputsyndroom vraagt overleg met intensivist en chirurg (oorzaak, mechanische ondersteuning)."
@@ -354,8 +394,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 1500,
-        "late_end_s": 1800
+        "end_s": 1470,
+        "late_end_s": 1770,
+        "anchor": "stunning"
       },
       "weight": 0.5,
       "rationale": "Als inotropie onvoldoende helpt, is tijdig bespreken van IABP of ECMO nodig."
@@ -376,8 +417,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 1200,
-        "late_end_s": 1500
+        "end_s": 1170,
+        "late_end_s": 1470,
+        "anchor": "stunning"
       },
       "weight": 1,
       "levels": [
@@ -507,6 +549,20 @@
         "ref": "stunning",
         "text": "De contractiliteit daalt in tien minuten naar ongeveer 70 % van de uitgangswaarde."
       }
+    ],
+    "decision_moments": [
+      {
+        "anchor": "stunning",
+        "question": "De urineproductie nam af en de extremiteiten werden koud. Welke gegevens had je nodig om de oorzaak te bepalen?"
+      },
+      {
+        "anchor": "na:inotropie",
+        "question": "Na het starten van de inotropie: hoe beoordeelde je het effect, en wanneer was het genoeg?"
+      },
+      {
+        "anchor": "ischemie",
+        "question": "De patiënt werd grauw en het lactaat steeg. Wat had je tot dan toe gedaan, en wat besloot je toen?"
+      }
     ]
   },
   "findings_hints": {},
@@ -525,5 +581,6 @@
     "specialist"
   ],
   "hints": [],
-  "layer": "L5"
+  "layer": "L5",
+  "anchors": []
 }
