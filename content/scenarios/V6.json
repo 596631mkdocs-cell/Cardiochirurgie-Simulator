@@ -1,6 +1,6 @@
 {
   "id": "V6",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "title": "Acute hypoxemie na extubatie",
   "language": "nl",
   "module": "icu",
@@ -552,5 +552,10 @@
     "atelectase",
     "hypoxemie",
     "sputumretentie"
+  ],
+  "prefilled": [
+    "adrenaline_bolus",
+    "calcium",
+    "kristalloid"
   ]
 }

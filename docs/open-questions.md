@@ -115,3 +115,22 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
 - **V47** Moet de herkenning in K6 ook tellen als iemand eerst pacet en daarna het onderliggende ritme beoordeelt
   (pacemaker kort lager), en hoe lang mag dat?
 
+## Ronde 4: vragen aan de experts
+
+- **V48** Kloppen de bereidingstijden per soort opdracht (`order.*`) voor het eigen centrum, ook 's nachts? En wat
+  ligt er lokaal klaar aan bed (nu in elke casus adrenaline, calciumchloride en een zak kristalloïd)?
+- **V49** Welk formularium en welke doseerbereiken per leeftijd horen erbij? Welke van de niet-gemodelleerde middelen
+  zijn het eerst nodig in het model (bijvoorbeeld levosimendan, adenosine, esmolol)?
+- **V50** Hoe lang na de start van een behandeling hoort een herbeoordeling (nu 10 minuten), en welke handelingen
+  tellen daarvoor?
+- **V51** Amiodaron intraveneus in sinusritme: welk direct effect op de sinusfrequentie en de AV-geleiding moet het
+  model geven? Nu geen; de frequentie stijgt licht via de baroreflex door de vaatverwijding.
+- **V52** Adrenaline als bolus bij een zuigeling: hoe sterk mag de baroreflex de directe versnelling in de eerste
+  minuut tegengaan? Nu daalt de frequentie 4/min bij een MAP-stijging van 12 mmHg (K6 met DDD 100); bij de volwassene
+  stijgt ze wel.
+- **V53** DDD: welke bovengrens per leeftijd (nu 200, 190, 170 en 130/min voor neonaat, zuigeling, kind en
+  volwassene), en is gedrag bij de bovengrens (Wenckebach, 2:1) nodig om te oefenen?
+- **V54** Vanaf welk volume per bolus is het beloop niet meer betrouwbaar te berekenen (nu 40 mL/kg)? Moet de
+  inloopsnelheid meetellen?
+- **V55** Moet de werkwijze (herkennen, opdragen, uitvoeren, herbeoordelen) meetellen in de score, en hoe zwaar?
+

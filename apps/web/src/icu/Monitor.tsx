@@ -117,10 +117,12 @@ export function BedsideMonitor({ runner, runtime, units, alarms, scales, paused 
       {has('abp') && row('abp', 'abp', COLORS.abp, 'ABP', ` · schaal 0 – ${scales.abpHi} mmHg`, 0, scales.abpHi, `Arteriële drukcurve, ${fmt(d.sbp)} over ${fmt(d.dbp)}, gemiddeld ${fmt(d.map)} mmHg`,
         <Tile label="ABP mmHg" limits={<Prov ids={['alarm.map_low', 'alarm.map_low_crit']} label="alarmgrens MAP">MAP &gt; {fmt(a.mapLow)}</Prov>} color={COLORS.abp} alarm={abpAlarm}>
           <Prov ids={['hemo.sbp0', 'hemo.map0', 'mon.noise_bp']} label="arteriële druk">
-            <span className="nval lg">{fmt(d.sbp)}/{fmt(d.dbp)}</span>
+            <span className="nval lg sd">{fmt(d.sbp)}/{fmt(d.dbp)}</span>
           </Prov>
-          <span className="nval md">({fmt(d.map)})</span>
-          {mech && <span className="nsub">PPV <Prov ids={['mon.ppv_max']} label="PPV">{fmt(d.ppv)} %</Prov></span>}
+          <span className="nline">
+            <span className="nval md">({fmt(d.map)})</span>
+            {mech && <span className="nsub inl">PPV <Prov ids={['mon.ppv_max']} label="PPV">{fmt(d.ppv)} %</Prov></span>}
+          </span>
         </Tile>, SWEEP, true)}
       {has('pap') && row('pap', 'pap', COLORS.pap, 'PAP', ` · schaal 0 – ${scales.papHi} mmHg`, 0, scales.papHi, `Pulmonalisdrukcurve, gemiddeld ${fmt(d.pap)} mmHg`,
         <Tile label="PAP mmHg" limits={<Prov ids={['alarm.pap_mean_high', 'alarm.pap_map_ratio_crit']} label="alarmgrens PAP">gem. &lt; {fmt(a.papHigh)}</Prov>} color={COLORS.pap} alarm={papAlarm}>

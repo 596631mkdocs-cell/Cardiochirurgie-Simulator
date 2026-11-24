@@ -1,6 +1,6 @@
 {
   "id": "V4",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "title": "Laag-outputsyndroom na klepvervanging",
   "language": "nl",
   "module": "icu",
@@ -638,5 +638,10 @@
     "low-output",
     "pompfalen",
     "stunning"
+  ],
+  "prefilled": [
+    "adrenaline_bolus",
+    "calcium",
+    "kristalloid"
   ]
 }

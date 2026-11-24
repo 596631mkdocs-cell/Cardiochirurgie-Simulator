@@ -172,7 +172,7 @@ function ReviewRun({ run }: { run: FinishedRun }) {
         {rv.revealed && <ExpectedLane runner={run.runner} score={run.score} />}
         <TrendStack runner={run.runner} defs={defs} markers={markers} onClickT={onClickT} height={86} />
         {rv.revealed && (
-          <p className="small">Uitkomst <strong>{run.score.outcome}</strong> · indicatieve score {fmt(run.score.total)} (handelingen {fmt(run.score.subscores.handelingen)} %, veiligheid {fmt(run.score.subscores.veiligheid)} %, beloop {fmt(run.score.subscores.beloop)} %){run.score.harmful.length ? ` · schadelijk: ${run.score.harmful.map((h) => h.label).join(', ')}` : ''}.</p>
+          <p className="small">Uitkomst <strong>{run.score.outcome}</strong> · indicatieve score {fmt(run.score.total)} (handelingen {fmt(run.score.subscores.handelingen)} %, veiligheid {fmt(run.score.subscores.veiligheid)} %, beloop {run.score.subscores.beloop === null ? 'telt niet mee, buiten het model' : `${fmt(run.score.subscores.beloop)} %`}){run.score.harmful.length ? ` · schadelijk: ${run.score.harmful.map((h) => h.label).join(', ')}` : ''}.</p>
         )}
       </Panel>
       <div className="dside">

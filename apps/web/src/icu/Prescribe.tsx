@@ -1,0 +1,212 @@
+import { useState } from 'react';
+import { pumpRateMlH, type BolusDrugId, type DrugId, type FluidId, type InfusionDrugId } from '@dsim/physio-engine';
+import { CATEGORIES, CATEGORY_LABEL, FORMULARY, modelInfo, type FormularyCategory, type FormularyItem, type Order, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
+import { Prov } from '../prov';
+import { Modal } from './Dialogs';
+import { concText, doseText, fmt } from './format';
+
+/*
+ * Round 4: one prescribing panel for medication, fluids and blood, the same formulary in every case. An order goes to
+ * the nurse (prepare, check, give); the panel shows when it would start. What the model does not compute is marked,
+ * and ordering it asks for a confirmation: the consequence is unknown.
+ */
+const DURATIONS = [5, 10, 15, 30];
+
+const minutes = (s: number) => `${fmt(Math.max(1, Math.round(s / 60)))} min`;
+
+function matches(f: FormularyItem, q: string): boolean {
+  const n = q.trim().toLowerCase();
+  return !n || f.label.toLowerCase().includes(n) || f.id.includes(n);
+}
+
+export function PrescribeDialog({ runner, onAct, onClose }: { runner: ScenarioRunner; onAct: (a: RunnerAction) => void; onClose: () => void }) {
+  const [query, setQuery] = useState('');
+  const [cat, setCat] = useState<'alle' | FormularyCategory>('alle');
+  const items = FORMULARY.filter((f) => (cat === 'alle' || f.category === cat) && matches(f, query));
+  return (
+    <Modal title="Voorschrijven" onClose={onClose} wide footer={<button className="btn big" onClick={onClose}>Klaar</button>}>
+      <p className="muted small">
+        Een opdracht gaat naar de verpleegkundige: klaarmaken, controleren en toedienen. Het effect begint bij de start, niet bij de opdracht. Doseringen per kg
+        lichaamsgewicht ({fmt(runner.weightKg)} kg). Bereiken en tijden zijn placeholders.
+      </p>
+      <div className="rx-filter">
+        <input type="search" placeholder="Zoek middel of product" aria-label="Zoek middel of product" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <div className="chips" role="radiogroup" aria-label="Categorie">
+          {(['alle', ...CATEGORIES] as const).map((c) => (
+            <button key={c} type="button" role="radio" aria-checked={cat === c} className={cat === c ? 'chip on' : 'chip'} onClick={() => setCat(c)}>
+              {c === 'alle' ? 'Alle' : CATEGORY_LABEL[c]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <table className="dose-table rx-table">
+        <thead>
+          <tr><th scope="col">Middel of product</th><th scope="col">Nu</th><th scope="col">Opdracht</th><th scope="col"><span className="sr-only">Actie</span></th></tr>
+        </thead>
+        <tbody>{items.map((f) => <RxRow key={f.id} item={f} runner={runner} onAct={onAct} />)}</tbody>
+      </table>
+      {items.length === 0 && <p className="muted">Niets gevonden in deze categorie. Zoek op een andere naam of kies "Alle".</p>}
+      <section aria-label="Opdrachten">
+        <h3 className="rx-h">Opdrachten</h3>
+        <OrderList runner={runner} />
+      </section>
+    </Modal>
+  );
+}
+
+function RxRow({ item, runner, onAct }: { item: FormularyItem; runner: ScenarioRunner; onAct: (a: RunnerAction) => void }) {
+  const w = runner.weightKg;
+  const info = item.modelled ? modelInfo(item.id, runner) : null;
+  const fluid = item.kind === 'fluid';
+  const drug = info ? (item.id as DrugId) : null;
+  const current = drug && item.kind === 'infusion' ? runner.snap.infusions[drug] ?? 0 : 0;
+  const fp = runner.patient.p.fluid;
+  const start = fluid ? (w >= 40 ? 500 : Math.round(fp.presetMlKg * w)) : info ? (current > 0 ? current : info.usual[0]) : null;
+  const [dose, setDose] = useState(start === null ? '' : fluid ? String(start) : doseText(start));
+  const [min, setMin] = useState(10);
+  const [armed, setArmed] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+  const val = Number(dose.replace(',', '.'));
+  const valid = dose.trim() !== '' && Number.isFinite(val) && val >= 0 && (item.kind === 'infusion' || val > 0);
+  const action: RunnerAction | null = !valid
+    ? null
+    : fluid
+      ? { type: 'fluid_bolus', fluid: item.id as FluidId, volumeMl: val, durationS: min * 60 }
+      : !item.modelled
+        ? { type: 'order_unmodelled', item: item.id, dose: val }
+        : item.kind === 'infusion'
+          ? { type: 'infusion_set', drug: item.id as InfusionDrugId, dose: val }
+          : { type: 'drug_bolus', drug: item.id as BolusDrugId, dose: val };
+  const plan = action ? runner.planOrder(action) : null;
+  const tenfold = !!info && valid && val >= 10 * info.usual[1];
+  const outside = (!!info && valid && val > info.modelMax) || (fluid && valid && val / w > fp.modelMaxMlKg);
+  const above = !!info && valid && val > info.usual[1];
+  const fluidWarn = fluid && valid && val / w > fp.maxWarnMlKg;
+  const confirm = outside || tenfold || fluidWarn || !item.modelled;
+  const ready = runner.scenario.prefilled.includes(item.id);
+  const pending = allOrders(runner).filter((o) => o.startedAt === null && orderItem(o) === item.id);
+  const conc = drug ? runner.patient.p.drugs[drug].conc : 0;
+  const rate = drug && item.kind === 'infusion' && valid && val > 0 ? pumpRateMlH(drug, val, w, conc) : null;
+  const give = () => {
+    if (!action) return;
+    if (confirm && !armed) {
+      setArmed(true);
+      return;
+    }
+    onAct(action);
+    setArmed(false);
+    setDone(`Opgedragen: ${plan?.label ?? item.label}`);
+  };
+  return (
+    <tr data-item={item.id} className={confirm && valid ? 'warnrow' : undefined}>
+      <th scope="row">
+        <span className="rx-name">{item.label}</span>
+        {ready && <span className="badge ok-badge">ligt klaar</span>}
+        {!item.modelled && <span className="badge warn-badge">niet gemodelleerd</span>}
+        <div className="muted small">
+          {info ? (
+            <>
+              gebruikelijk <Prov ids={[`drug.${item.id}.dose_low`, `drug.${item.id}.dose_high`]} label={`doseringsbereik ${item.label}`}>{doseText(info.usual[0])} – {doseText(info.usual[1])}</Prov> {info.unit} · gemodelleerd tot{' '}
+              <Prov ids={[`drug.${item.id}.dose_warn`]} label={`gemodelleerd bereik ${item.label}`}>{doseText(info.modelMax)}</Prov>
+              {item.kind === 'infusion' && drug ? ` · ${concText(drug, conc)}` : ''}
+            </>
+          ) : fluid ? (
+            <>
+              {item.id === 'ery' || item.id === 'ffp' || item.id === 'plt' ? 'via de bloedbank' : 'vochtzak'} · gemodelleerd tot{' '}
+              <Prov ids={['fluid.model_max_ml_per_kg']} label="gemodelleerd bolusvolume">{fmt(fp.modelMaxMlKg)} mL/kg</Prov> per bolus
+            </>
+          ) : (
+            'het model berekent geen effect: gevolg onbekend'
+          )}
+          {' · '}{item.route}
+        </div>
+        {info && (
+          <details className="rx-model">
+            <summary className="small">Wat het model doet</summary>
+            <span className="small">{info.effects.join(', ')}.</span>
+          </details>
+        )}
+      </th>
+      <td className="tab small">
+        {item.kind === 'infusion' && info ? (current > 0 ? `${doseText(current)} ${info.unit}` : 'uit') : ''}
+        {pending.map((o) => <div key={o.id} className="muted">opgedragen, start {runner.clock(o.readyAt)}</div>)}
+      </td>
+      <td>
+        <label className="dose-input">
+          <input
+            type="text"
+            inputMode="decimal"
+            value={dose}
+            onChange={(e) => { setDose(e.target.value); setArmed(false); setDone(null); }}
+            aria-label={fluid ? `Volume ${item.label} in mL` : `Dosis ${item.label} in ${item.unit}`}
+          />
+          <span className="unit">{item.unit}</span>
+          {rate !== null && <span className="muted small tab">= {fmt(rate, rate < 10 ? 1 : 0)} mL/u</span>}
+          {item.kind === 'bolus' && valid && <span className="muted small tab">= {doseText(val * w)} {item.unit.replace('/kg', '')} totaal</span>}
+          {fluid && valid && <span className="muted small tab">= {fmt(val / w, 1)} mL/kg</span>}
+        </label>
+        {fluid && (
+          <label className="small rx-dur">
+            in
+            <select value={min} onChange={(e) => setMin(Number(e.target.value))} aria-label={`Inloopduur ${item.label}`}>
+              {DURATIONS.map((m) => <option key={m} value={m}>{m} min</option>)}
+            </select>
+          </label>
+        )}
+        {plan && <div className="muted small">{plan.kind === 'infuus_stop' ? 'stoppen' : 'start'} ca. {minutes(plan.readyAt - runner.t)} na de opdracht{plan.prefilled ? ' (ligt klaar)' : ''}</div>}
+        {tenfold && <div className="warn small" role="alert">≥ 10× de gebruikelijke maximale dosis: mogelijk een tienvoudige fout.</div>}
+        {outside && <div className="warn small" role="alert">Boven het gemodelleerde bereik: gevolg onbekend. Het beloop telt daarna niet mee.</div>}
+        {above && !outside && <div className="warn small">Boven de gebruikelijke dosis.</div>}
+        {fluidWarn && <div className="warn small" role="alert">Meer dan {fmt(fp.maxWarnMlKg)} mL/kg in één bolus. Controleer volume en gewicht.</div>}
+        {!item.modelled && armed && <div className="warn small" role="alert">Dit middel is niet gemodelleerd: het model laat geen effect zien en het beloop is daarna niet betrouwbaar.</div>}
+        {done && <div className="ok small" aria-live="polite">{done}</div>}
+      </td>
+      <td>
+        <button className={`btn${armed ? ' danger' : ''}`} onClick={give} disabled={!action}>{armed ? 'Toch opdragen' : 'Opdragen'}</button>
+        {item.kind === 'infusion' && info && current > 0 && (
+          <button className="btn ghost" onClick={() => { onAct({ type: 'infusion_set', drug: item.id as InfusionDrugId, dose: 0 }); setDone('Opgedragen: stoppen'); }}>Stop</button>
+        )}
+      </td>
+    </tr>
+  );
+}
+
+/** The formulary id an order is about. */
+function orderItem(o: Order): string | null {
+  const a = o.action;
+  if (a.type === 'infusion_set' || a.type === 'drug_bolus') return a.drug;
+  if (a.type === 'fluid_bolus') return a.fluid;
+  if (a.type === 'order_unmodelled') return a.item;
+  return null;
+}
+
+/**
+ * All orders, oldest first. An order given while the simulation is paused waits in the queue until the clock runs
+ * again; it is shown at once, planned as if given now (which is when it will count).
+ */
+function allOrders(runner: ScenarioRunner): Order[] {
+  const waiting = runner.queued().map((a, i) => {
+    const plan = runner.planOrder(a);
+    return plan ? { ...plan, id: -1 - i } : null;
+  }).filter((o): o is Order => o !== null);
+  return [...runner.orders, ...waiting];
+}
+
+/** Orders with their state: being prepared until the start, then started (newest first). */
+export function OrderList({ runner, limit }: { runner: ScenarioRunner; limit?: number }) {
+  const all = allOrders(runner).reverse();
+  const shown = limit ? [...all.filter((o) => o.startedAt === null), ...all.filter((o) => o.startedAt !== null).slice(0, limit)] : all;
+  if (!shown.length) return <p className="muted small">Nog geen opdrachten.</p>;
+  return (
+    <ol className="orders">
+      {shown.map((o) => (
+        <li key={o.id} className={o.startedAt === null ? 'pending-order' : undefined}>
+          <span>{o.label}{o.outOfModel && <span className="badge warn-badge">gevolg onbekend</span>}</span>
+          <span className="muted small tab">
+            opgedragen {runner.clock(o.t)} · {o.startedAt === null ? `${o.kind === 'infuus_stop' ? 'stopt' : 'start'} ${runner.clock(o.readyAt)}` : `gestart ${runner.clock(o.startedAt)}`}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}

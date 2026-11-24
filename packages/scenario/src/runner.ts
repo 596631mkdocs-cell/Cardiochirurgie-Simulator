@@ -11,6 +11,7 @@ import {
   readMonitorParams,
   Rng,
   EXAM_LABEL,
+  DRUGS,
   optionLabel,
   type InterpretableTest,
   sampleExam,
@@ -32,6 +33,7 @@ import {
   type Snapshot,
 } from '@dsim/physio-engine';
 import type { Condition, Level, Scenario } from './schema';
+import { FLUID_NAME, formularyItem, nlNumber, O2_NAME } from './formulary';
 
 export interface Sbar {
   s: string;
@@ -51,7 +53,31 @@ export type RunnerAction =
   | { type: 'zero_transducer'; channel: 'abp' | 'cvp' | 'pap' }
   | { type: 'rea_alarm' }
   | { type: 'exam'; part: ExamPart }
-  | { type: 'interpret'; labId: number; answers: string[]; note?: string };
+  | { type: 'interpret'; labId: number; answers: string[]; note?: string }
+  /** Round 4: a formulary drug the model does not compute (given, with a visible "gevolg onbekend"). */
+  | { type: 'order_unmodelled'; item: string; dose: number };
+
+/**
+ * Round 4: medication, fluids, blood and oxygen are orders. The nurse prepares, checks and gives them; the effect
+ * starts after the register time for that kind of order (faster for what lies ready). Ventilator settings, iNO,
+ * procedures and decisions stay direct.
+ */
+export type OrderKind = 'infuus_nieuw' | 'infuus_wijzigen' | 'infuus_stop' | 'bolus' | 'vocht' | 'bloed_ery' | 'bloed_ffp' | 'bloed_plt' | 'zuurstof' | 'niet_gemodelleerd';
+export interface Order {
+  id: number;
+  /** Time of the order (the learner's decision). */
+  t: number;
+  action: RunnerAction;
+  kind: OrderKind;
+  /** Lies ready at the bed (prefilled syringe, connected bag): only checking and giving. */
+  prefilled: boolean;
+  /** When the nurse starts it. */
+  readyAt: number;
+  startedAt: number | null;
+  label: string;
+  /** Why the consequence is unknown, if it is. */
+  outOfModel: string | null;
+}
 
 export interface LoggedAction {
   step: number;
@@ -78,7 +104,7 @@ export interface RunLog {
 
 export type EndReason = 'gestabiliseerd' | 'verslechterd' | 'overleden' | 'tijd verstreken' | 'beëindigd';
 /** 'scenario' = a scripted change without a visible message: hidden during play, shown in the debrief. */
-export type LogKind = 'gebeurtenis' | 'actie' | 'alarm' | 'uitslag' | 'bevinding' | 'interpretatie' | 'oproep' | 'besluit' | 'waarschuwing' | 'systeem' | 'scenario';
+export type LogKind = 'gebeurtenis' | 'actie' | 'opdracht' | 'alarm' | 'uitslag' | 'bevinding' | 'interpretatie' | 'oproep' | 'besluit' | 'waarschuwing' | 'systeem' | 'scenario';
 export interface LogEntry {
   t: number;
   kind: LogKind;
@@ -329,6 +355,11 @@ export class ScenarioRunner {
   status: 'running' | EndReason = 'running';
   newAlarms: AlarmStatus[] = [];
   private queue: RunnerAction[] = [];
+  /** Round 4: orders in the order given, with their start. */
+  orders: Order[] = [];
+  /** Round 4: moments from which the course is outside what the model computes (unknown consequence). */
+  outOfModel: { t: number; reason: string }[] = [];
+  private orderCounter = 0;
   private labRng: number;
   private labCounter = 0;
   private stableFor = 0;
@@ -409,6 +440,100 @@ export class ScenarioRunner {
   }
   muted(): boolean {
     return this.t < this.alarms.mutedUntil;
+  }
+
+  /** An order for the nurse, or null for an action the learner does directly. */
+  private makeOrder(a: RunnerAction, t: number): Order | null {
+    const plan = this.planOrder(a, t);
+    return plan ? { id: ++this.orderCounter, ...plan } : null;
+  }
+
+  /** What an order would be (kind, ready-at-bed, start) without giving it: for the prescribing panel. */
+  planOrder(a: RunnerAction, t: number = this.t): Omit<Order, 'id'> | null {
+    const d = this.mp.order;
+    const ready = new Set(this.scenario.prefilled);
+    let kind: OrderKind;
+    let delay: number;
+    let label: string;
+    let prefilled = false;
+    switch (a.type) {
+      case 'infusion_set': {
+        if (a.drug === 'ino') return null;
+        const def = DRUGS[a.drug];
+        const pending = this.orders.some((o) => o.startedAt === null && o.action.type === 'infusion_set' && o.action.drug === a.drug && o.action.dose > 0);
+        const running = this.patient.drugs[a.drug].rate > 0 || pending;
+        kind = a.dose <= 0 ? 'infuus_stop' : running ? 'infuus_wijzigen' : 'infuus_nieuw';
+        prefilled = kind === 'infuus_nieuw' && ready.has(a.drug);
+        delay = kind === 'infuus_stop' ? d.infusionStop : kind === 'infuus_wijzigen' ? d.infusionChange : prefilled ? d.prefilled : d.infusionNew;
+        label = kind === 'infuus_stop' ? `${def.label.nl} stoppen` : kind === 'infuus_wijzigen' ? `${def.label.nl} naar ${nlNumber(a.dose)} ${def.unit}` : `${def.label.nl} ${nlNumber(a.dose)} ${def.unit} (nieuwe spuit)`;
+        break;
+      }
+      case 'drug_bolus': {
+        const def = DRUGS[a.drug];
+        kind = 'bolus';
+        prefilled = ready.has(a.drug);
+        delay = prefilled ? d.prefilled : d.bolus;
+        label = `${def.label.nl} ${nlNumber(a.dose)} ${def.unit}`;
+        break;
+      }
+      case 'fluid_bolus': {
+        kind = a.fluid === 'ery' ? 'bloed_ery' : a.fluid === 'ffp' ? 'bloed_ffp' : a.fluid === 'plt' ? 'bloed_plt' : 'vocht';
+        prefilled = ready.has(a.fluid);
+        delay = prefilled ? d.prefilled : kind === 'bloed_ery' ? d.bloodEry : kind === 'bloed_ffp' ? d.bloodFfp : kind === 'bloed_plt' ? d.bloodPlt : d.fluid;
+        label = `${FLUID_NAME[a.fluid]} ${nlNumber(a.volumeMl)} mL in ${nlNumber(a.durationS / 60)} min`;
+        break;
+      }
+      case 'o2_device': {
+        kind = 'zuurstof';
+        delay = d.oxygen;
+        label = [O2_NAME[a.device], a.flowLpm !== undefined && a.device !== 'geen' ? `${nlNumber(a.flowLpm)} L/min` : '', a.fio2 !== undefined && a.device !== 'geen' ? `FiO2 ${nlNumber(a.fio2)}` : '', a.peep !== undefined && a.device === 'cpap' ? `${nlNumber(a.peep)} cmH2O` : ''].filter(Boolean).join(', ');
+        break;
+      }
+      case 'order_unmodelled': {
+        const item = formularyItem(a.item);
+        kind = 'niet_gemodelleerd';
+        prefilled = ready.has(a.item);
+        delay = prefilled ? d.prefilled : d.unmodelled;
+        label = `${item?.label ?? a.item} ${nlNumber(a.dose)} ${item?.unit ?? ''}`.trim();
+        break;
+      }
+      default:
+        return null;
+    }
+    // Changes to the same pump keep their order: a change starts no earlier than the one before it.
+    let readyAt = t + delay;
+    if (a.type === 'infusion_set') {
+      for (const o of this.orders) if (o.startedAt === null && o.action.type === 'infusion_set' && o.action.drug === a.drug) readyAt = Math.max(readyAt, o.readyAt);
+    }
+    return { t, action: a, kind, prefilled, readyAt, startedAt: null, label, outOfModel: null };
+  }
+
+  /** The nurse starts an order: log it, mark an unknown consequence, and hand the engine what it computes. */
+  private startOrder(o: Order, t: number): EngineAction[] {
+    const a = o.action;
+    const verb = o.kind === 'infuus_stop' ? 'Gestopt' : o.kind === 'infuus_wijzigen' ? 'Aangepast' : o.kind === 'bolus' || o.kind === 'niet_gemodelleerd' ? 'Toegediend' : 'Gestart';
+    this.log.push({ t, kind: 'opdracht', text: `${verb}: ${o.label} (opgedragen ${this.clock(o.t)})`, ref: `gestart:${o.id}` });
+    if (a.type === 'order_unmodelled') {
+      o.outOfModel = `${o.label}: dit middel is in dit model niet gemodelleerd`;
+      this.outOfModel.push({ t, reason: o.outOfModel });
+      this.log.push({ t, kind: 'waarschuwing', text: `Gevolg onbekend: ${o.label} is in dit model niet gemodelleerd. Het model laat geen effect zien; het beloop vanaf nu is niet betrouwbaar.`, ref: `buiten_model:${o.id}` });
+      return [];
+    }
+    if ((a.type === 'infusion_set' || a.type === 'drug_bolus') && a.dose > this.patient.p.drugs[a.drug].doseWarn) {
+      const max = `${nlNumber(this.patient.p.drugs[a.drug].doseWarn)} ${DRUGS[a.drug].unit}`;
+      o.outOfModel = `${o.label}: boven het gemodelleerde bereik (tot ${max})`;
+      this.outOfModel.push({ t, reason: o.outOfModel });
+      this.log.push({ t, kind: 'waarschuwing', text: `Gevolg onbekend: ${o.label} ligt boven het gemodelleerde bereik (tot ${max}). Wat deze dosis doet, berekent het model niet; het beloop vanaf nu is niet betrouwbaar.`, ref: `buiten_model:${o.id}` });
+    }
+    // The same for one bolus of fluid or blood above the modelled volume (round 4 own check: such a bolus looked harmless).
+    const fluidMax = this.patient.p.fluid.modelMaxMlKg;
+    if (a.type === 'fluid_bolus' && a.volumeMl / this.weightKg > fluidMax) {
+      const max = `${nlNumber(fluidMax)} mL/kg per bolus`;
+      o.outOfModel = `${o.label}: boven het gemodelleerde bereik (tot ${max})`;
+      this.outOfModel.push({ t, reason: o.outOfModel });
+      this.log.push({ t, kind: 'waarschuwing', text: `Gevolg onbekend: ${o.label} (${nlNumber(Math.round(a.volumeMl / this.weightKg))} mL/kg) ligt boven het gemodelleerde bereik (tot ${max}). Wat dit volume doet, berekent het model niet betrouwbaar; het beloop vanaf nu is niet betrouwbaar.`, ref: `buiten_model:${o.id}` });
+    }
+    return this.handle(a);
   }
 
   /** "Interpretatie ECG (afgenomen 03:14): Boezemfibrilleren." */
@@ -499,6 +624,21 @@ export class ScenarioRunner {
     this.queue = [];
     for (const a of queued) {
       this.runlog.actions.push({ step: this.stepIndex, t, action: a });
+      const order = this.makeOrder(a, t);
+      if (order) {
+        this.orders.push(order);
+        const min = Math.max(1, Math.round((order.readyAt - t) / 60));
+        this.log.push({ t, kind: 'opdracht', text: `Opdracht: ${order.label} — start om ${this.clock(order.readyAt)} (${order.prefilled ? 'ligt klaar, ' : ''}over ca. ${min} min)`, ref: `opdracht:${order.id}` });
+        continue;
+      }
+      // iNO is set directly at the ventilator; above its modelled range the consequence is unknown as well.
+      if (a.type === 'infusion_set' && a.dose > this.patient.p.drugs[a.drug].doseWarn) {
+        const def = DRUGS[a.drug];
+        const max = `${nlNumber(this.patient.p.drugs[a.drug].doseWarn)} ${def.unit}`;
+        const reason = `${def.label.nl} ${nlNumber(a.dose)} ${def.unit}: boven het gemodelleerde bereik (tot ${max})`;
+        this.outOfModel.push({ t, reason });
+        this.log.push({ t, kind: 'waarschuwing', text: `Gevolg onbekend: ${reason}. Wat deze dosis doet, berekent het model niet; het beloop vanaf nu is niet betrouwbaar.`, ref: 'buiten_model' });
+      }
       // An interpretation is the learner's own reading: its own log kind, with the answers in words. It can only refer
       // to a result that is there (the app offers no other); otherwise it is noted and not judged.
       if (a.type === 'interpret') {
@@ -506,6 +646,12 @@ export class ScenarioRunner {
         this.log.push(ok ? { t, kind: 'interpretatie', text: this.describeInterpretation(a) } : { t, kind: 'waarschuwing', text: `Interpretatie niet vastgelegd: uitslag ${a.labId} is (nog) niet beschikbaar.` });
       } else this.log.push({ t, kind: 'actie', text: describeAction(a, this.scenario, this.weightKg) });
       engineActions.push(...this.handle(a));
+    }
+    // Orders whose time has come: the nurse starts them now.
+    for (const o of this.orders) {
+      if (o.startedAt !== null || o.readyAt > t) continue;
+      o.startedAt = t;
+      engineActions.push(...this.startOrder(o, t));
     }
     this.patient = engineStep(this.patient, dt, engineActions);
     this.snap = snapshot(this.patient);
@@ -641,6 +787,9 @@ export class ScenarioRunner {
         return [];
       case 'interpret':
         // The learner's reading changes nothing in the patient; it is logged and judged in the debrief.
+        return [];
+      case 'order_unmodelled':
+        // Not computed by the model (handled as an order; see startOrder).
         return [];
       default:
         return [a];

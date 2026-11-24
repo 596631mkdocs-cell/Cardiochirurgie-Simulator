@@ -102,6 +102,13 @@
     }
    },
    {
+    "t": 165,
+    "action": {
+     "type": "lab_request",
+     "test": "abg"
+    }
+   },
+   {
     "t": 290,
     "action": {
      "type": "interpret",
@@ -126,6 +133,17 @@
      "type": "infusion_set",
      "drug": "vasopressine",
      "dose": 0.4
+    }
+   },
+   {
+    "t": 475,
+    "action": {
+     "type": "interpret",
+     "labId": 3,
+     "answers": [
+      "anemie",
+      "respiratoire_acidose"
+     ]
     }
    }
   ]
@@ -202,6 +220,13 @@
       "a": "Laag-outputsyndroom",
       "r": "Advies over inotropie en ondersteuning"
      }
+    }
+   },
+   {
+    "t": 250,
+    "action": {
+     "type": "decision",
+     "what": "mechanische_ondersteuning"
     }
    },
    {
@@ -296,6 +321,7 @@
      "labId": 1,
      "answers": [
       "normaal_zuurbase",
+      "hypoxemie",
       "anemie"
      ]
     }

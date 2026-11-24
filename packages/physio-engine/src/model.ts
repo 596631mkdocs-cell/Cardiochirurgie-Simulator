@@ -101,7 +101,7 @@ function emptyOutputs(): Outputs {
     fio2: n, peep: n, pit: n, pao2Alv: n, pao2: n, sao2: n, cao2: n, cvo2: n, svo2: n, pvo2: n, do2: n, vo2: n,
     vo2Demand: n, o2er: n, shunt: n, paco2: n, etco2: n, va: n, ve: n, rr: n, vt: n, ph: n, hco3: n, sbe: n,
     lactate: n, hb: n, p50: n, ppeak: n, pplat: n, urine: n, temp: n, sedation: n, stressEff: n, newtonIterations: 0,
-    rhythm: 'sinus', paced: false, pulse: true, arrest: false, cpr: false, ischemia: 0, pPeri: 0, vPeri: 0, bleedRate: 0, drainRate: 0,
+    rhythm: 'sinus', paced: false, pacedAtria: false, atrialRate: 0, pulse: true, arrest: false, cpr: false, ischemia: 0, pPeri: 0, vPeri: 0, bleedRate: 0, drainRate: 0,
     ecmoFlow: 0, cpp: n,
   };
 }
@@ -767,12 +767,14 @@ function evaluate(s: PatientState, dt: number): void {
   let hr = hrSinus;
   let svFactor = 1;
   let paced = false;
+  let pacedAtria = false;
   let pulseless = false;
   if (L5) {
     const r = rhythmEffect(s, hrSinus, fx.hr, fx.antiarrhythmic, temp);
     hr = r.hr;
     svFactor = r.svFactor;
     paced = r.paced;
+    pacedAtria = r.pacedAtria;
     pulseless = r.pulseless;
   }
 
@@ -1052,7 +1054,7 @@ function evaluate(s: PatientState, dt: number): void {
     svr, pvr: s.layer === 'L1' ? Number.NaN : pvr, msfp, vs, vu, vpul,
     contractility: cGlobal, contractilityRV: s.layer === 'L1' ? cGlobal : cRV, contractilityLV: s.layer === 'L1' ? cGlobal : cLV, fill, ppv, preloadIndex, perfusionIndex, pit,
     urine: s.urineRate, temp, sedation: S, stressEff,
-    rhythm: s.rhythm.kind, paced, pulse: !pulseless && !s.arrest.active, arrest: s.arrest.active, cpr: s.arrest.cpr,
+    rhythm: s.rhythm.kind, paced, pacedAtria, atrialRate: hrSinus, pulse: !pulseless && !s.arrest.active, arrest: s.arrest.active, cpr: s.arrest.cpr,
     ischemia: s.ischemia, pPeri, vPeri: s.vPeri, bleedRate,
     drainRate: pv('drain_ml_h') + (L4 ? (s.support.chestOpen || !L5 ? bleedRate : bleedRate * patency) + evacRate : 0),
     ecmoFlow: ecmo, cpp,
@@ -1061,18 +1063,18 @@ function evaluate(s: PatientState, dt: number): void {
   if (dt > 0) s.step += 1;
 }
 
-/** Heart rate and atrial contribution for the current rhythm and pacing (L5). */
-function rhythmEffect(s: PatientState, hrSinus: number, hrDrug: number, antiarrhythmic: number, temp: number) {
+/** Heart rate and atrial contribution for the current rhythm and pacing (L5). Exported for tests. */
+export function rhythmEffect(s: PatientState, hrSinus: number, hrDrug: number, antiarrhythmic: number, temp: number) {
   const r = s.p.adv.rhythm;
   const kick = 1 - r.atrialKick;
   const pc = s.support.pacing;
   const on = s.support.wires && pc.mode !== 'uit' && pc.rate > 0;
   const atrialPacing = on && (pc.mode === 'AAI' || pc.mode === 'DDD');
   const ventPacing = on && (pc.mode === 'VVI' || pc.mode === 'DDD');
-  const out = (hr: number, svFactor: number, paced = false, pulseless = false) => ({ hr, svFactor, paced, pulseless });
+  const out = (hr: number, svFactor: number, paced = false, pulseless = false, pacedAtria = false) => ({ hr, svFactor, paced, pulseless, pacedAtria });
   switch (s.rhythm.kind) {
     case 'sinus':
-      if (atrialPacing && pc.rate > hrSinus) return out(pc.rate, 1, true);
+      if (atrialPacing && pc.rate > hrSinus) return out(pc.rate, 1, true, false, true);
       if (on && pc.mode === 'VVI' && pc.rate > hrSinus) return out(pc.rate, kick, true);
       return out(hrSinus, 1);
     case 'af': {
@@ -1084,15 +1086,24 @@ function rhythmEffect(s: PatientState, hrSinus: number, hrDrug: number, antiarrh
     case 'jet': {
       // Catecholamines relative to the level at onset; cooling below the onset temperature and amiodarone slow it.
       const jet = s.rhythm.rate * (hrDrug / (s.rhythm.drugRef ?? 1)) * (1 - r.jetCoolPerC * Math.max(0, (s.rhythm.tempRef ?? s.p.temp0) - temp)) * (1 - r.amioRate * antiarrhythmic);
-      if (atrialPacing && pc.rate > jet) return out(pc.rate, 1, true);
+      if (atrialPacing && pc.rate > jet) return out(pc.rate, 1, true, false, true);
       return out(jet, kick);
     }
     case 'avb3': {
-      if (ventPacing) return out(pc.rate, pc.mode === 'DDD' ? 1 : kick, true);
       // Escape rhythm: register rate unless the scenario sets one; it slows in ischaemic myocardium.
       const base = s.rhythm.rate > 0 ? s.rhythm.rate : r.avbEscape;
       const slowing = 1 - s.p.adv.isch.hrLoss * Math.max(0, (s.ischemia - s.p.adv.isch.onset) / (1 - s.p.adv.isch.onset));
-      return out(base * Math.sqrt(hrDrug) * slowing, kick);
+      const escape = base * Math.sqrt(hrDrug) * slowing;
+      if (ventPacing && pc.mode === 'DDD') {
+        // DDD senses the atria and paces the ventricles after each P wave: a sinus rate above the set (lower) rate is
+        // followed up to the upper tracking rate, so chronotropes and the baroreflex act through the sinus node again.
+        // Below the set rate the pacemaker paces atria and ventricles, AV-sequentially. AV synchrony either way.
+        if (hrSinus > pc.rate) return out(Math.min(hrSinus, r.dddUpper), 1, true);
+        return out(pc.rate, 1, true, false, true);
+      }
+      // VVI paces the ventricles at the set rate; a faster escape rhythm inhibits it. No atrial contribution.
+      if (ventPacing && pc.rate >= escape) return out(pc.rate, kick, true);
+      return out(escape, kick);
     }
     case 'vt':
       if (s.rhythm.pulseless) return out(0, 0, false, true);

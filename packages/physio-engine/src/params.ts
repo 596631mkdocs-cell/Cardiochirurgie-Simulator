@@ -104,7 +104,7 @@ export function readModelParams(v: Record<string, number>) {
       ery: { fLoss: r('fluid.ery.f_loss'), tau: r('fluid.ery.tau'), hbRisePerMlKg: r('fluid.ery.hb_rise_per_ml_kg') },
       ffp: { fLoss: r('fluid.ffp.f_loss'), tau: r('fluid.ffp.tau') },
       plt: { fLoss: r('fluid.plt.f_loss'), tau: r('fluid.plt.tau') },
-      presetMlKg: r('fluid.bolus_preset_ml_per_kg'), maxWarnMlKg: r('fluid.max_warn_ml_per_kg'),
+      presetMlKg: r('fluid.bolus_preset_ml_per_kg'), maxWarnMlKg: r('fluid.max_warn_ml_per_kg'), modelMaxMlKg: r('fluid.model_max_ml_per_kg'),
     },
     stress: {
       tau: r('stress.tau'), suctionLevel: r('stress.suction_level'), hrGain: r('stress.hr_gain'),

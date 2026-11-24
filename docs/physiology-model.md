@@ -171,7 +171,10 @@ schaalt met de MAP.
 de pericarddruk volgt een exponentiële druk-volumerelatie en werkt als extra druk van buitenaf op beide kamers. Ritmes
 veranderen frequentie en slagvolume (boezemkick, vullingstijd, polsdeficit bij AF, AV-dissociatie bij JET en AV-blok,
 een klein slagvolume bij VT; geen ejectie bij VF, asystolie en PEA). Pacing herstelt de frequentie en, in DDD of bij
-atriaal pacen boven JET, de AV-synchronie. Ischemie volgt uit coronaire perfusiedruk maal diastolisch tijdsdeel,
+atriaal pacen boven JET, de AV-synchronie. Bij een compleet AV-blok volgt DDD een snellere sinus tot de bovengrens
+(`rhythm.ddd_upper_rate`, ronde 4): kamerfrequentie = min(sinusfrequentie, bovengrens) als de sinus sneller is dan de
+ingestelde frequentie, anders de ingestelde frequentie. Middelen en de baroreflex werken zo via de sinusknoop weer op
+de kamerfrequentie. VVI pacet op de ingestelde frequentie, tenzij het escaperitme sneller is (geremd). Ischemie volgt uit coronaire perfusiedruk maal diastolisch tijdsdeel,
 hypoxemie, drukbelasting van de RV en ontbrekende output; ze verlaagt contractiliteit en (bij kinderen) frequentie,
 en leidt via een drempel of een kans per minuut tot een stilstand. Tijdens een stilstand komt flow alleen uit
 borstcompressies (intern bij een open borstkas) en ECMO; een schok, pacing op maximale output of herstel van de
@@ -179,6 +182,15 @@ oorzaak kan circulatie teruggeven (ROSC, met tijdelijke stunning). Te lang zonde
 reanimatie betekent overlijden.
 
 De parameters staan in `packages/parameters/data/advanced.json`; de aannames in `docs/assumptions.md` (A37 tot A49).
+
+## Opdrachten en het gemodelleerde bereik (ronde 4)
+
+Een opdracht verandert de fysiologie pas bij de start: de runner houdt de actie vast tot de bereidingstijd uit het
+register voorbij is (`order.*`) en geeft haar dan aan de engine. Tot dan rekent de engine verder zonder het middel.
+Het model rekent binnen een bereik: per middel tot `drug.*.dose_warn`, per bolus vocht of bloed tot
+`fluid.model_max_ml_per_kg`. Daarboven, of bij een middel dat het model niet kent, voert de runner de opdracht uit
+maar markeert het beloop vanaf de start als onbetrouwbaar (gevolg onbekend); een niet-gemodelleerd middel heeft geen
+effect in de engine. Aannames A83–A93.
 
 ## Lichamelijk onderzoek (ronde 2)
 

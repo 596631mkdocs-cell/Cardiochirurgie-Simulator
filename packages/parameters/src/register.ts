@@ -17,6 +17,7 @@ import drugsR2 from '../data/drugs-r2.json';
 import orSim from '../data/or.json';
 import exam from '../data/exam.json';
 import results from '../data/results.json';
+import orders from '../data/orders.json';
 
 /** Raw register files in a fixed order (order matters only for display). */
 export const REGISTER_FILES: unknown[] = [
@@ -38,6 +39,7 @@ export const REGISTER_FILES: unknown[] = [
   orSim,
   exam,
   results,
+  orders,
 ];
 
 export interface Register {

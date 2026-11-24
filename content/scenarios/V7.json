@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -585,5 +585,10 @@
     "nabloeding",
     "stollingsstoornis",
     "coagulopathie"
+  ],
+  "prefilled": [
+    "adrenaline_bolus",
+    "calcium",
+    "kristalloid"
   ]
 }

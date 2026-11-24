@@ -18,6 +18,13 @@ export function readMonitorParams(v: Record<string, number>) {
     spo2Tau: r('mon.spo2_tau'),
     lowperfThreshold: r('mon.lowperf_threshold'),
     lowperfDropoutProb: r('mon.lowperf_dropout_prob'),
+    // Round 4: from order to start (the nurse prepares, checks and gives), and the window for reassessment.
+    order: {
+      infusionNew: r('order.delay_infusion_new_s'), infusionChange: r('order.delay_infusion_change_s'), infusionStop: r('order.delay_infusion_stop_s'),
+      bolus: r('order.delay_bolus_s'), fluid: r('order.delay_fluid_s'), prefilled: r('order.delay_prefilled_s'), bloodEry: r('order.delay_blood_ery_s'),
+      bloodFfp: r('order.delay_blood_ffp_s'), bloodPlt: r('order.delay_blood_plt_s'), oxygen: r('order.delay_oxygen_s'), unmodelled: r('order.delay_unmodelled_s'),
+      reassess: r('order.reassess_s'),
+    },
     lab: {
       delay: { abg: r('lab.delay_abg'), vbg: r('lab.delay_vbg'), co: r('lab.delay_co'), echo: r('lab.delay_echo'), cxr: r('lab.delay_cxr'), exam: 0, coag: r('lab.delay_coag'), ecg: r('lab.delay_ecg') },
       coag: { inrPerDeficit: r('lab.inr_per_deficit'), apttBase: r('lab.aptt_base'), apttPerHeparin: r('lab.aptt_per_heparin'), apttPerDeficit: r('lab.aptt_per_deficit'), actBase: r('lab.act_base'), actPerHeparin: r('lab.act_per_heparin') },
@@ -182,7 +189,8 @@ export const ALARMS: AlarmDef[] = [
   { id: 'vf_vt', priority: 'high', channel: 'ecg', label: 'VF/VT', check: (d) => ({ on: d.rhythm === 'vf' || d.rhythm === 'vt' }) },
   { id: 'no_pulse', priority: 'high', channel: 'abp', label: 'Geen arteriële pulsatie', check: (d) => ({ on: !d.pulse && d.rhythm !== 'vf' && d.rhythm !== 'asystole' }) },
   { id: 'apnea', priority: 'high', label: 'Apneu', check: (d, _a, c) => ({ on: c.spontaneous && d.rr < 3, value: d.rr }) },
-  { id: 'rhythm_change', priority: 'medium', channel: 'ecg', label: 'Ritmestoornis', check: (d) => ({ on: d.rhythm === 'af' || d.rhythm === 'jet' || d.rhythm === 'avb3' }) },
+  // A rhythm the pacemaker takes over (paced beats with capture) is no rhythm alarm on a monitor with pacer detection.
+  { id: 'rhythm_change', priority: 'medium', channel: 'ecg', label: 'Ritmestoornis', check: (d) => ({ on: (d.rhythm === 'af' || d.rhythm === 'jet' || d.rhythm === 'avb3') && !d.paced }) },
   { id: 'map_low_crit', priority: 'high', channel: 'abp', label: 'MAP kritisch laag', check: (d, a) => ({ on: d.map < a.mapLowCrit, value: d.map, limit: a.mapLowCrit }) },
   { id: 'map_low', priority: 'medium', channel: 'abp', label: 'MAP laag', check: (d, a) => ({ on: d.map < a.mapLow && d.map >= a.mapLowCrit, value: d.map, limit: a.mapLow }) },
   { id: 'map_high', priority: 'medium', channel: 'abp', label: 'MAP hoog', check: (d, a) => ({ on: d.map > a.mapHigh, value: d.map, limit: a.mapHigh }) },
@@ -293,7 +301,7 @@ export interface LabResult {
   /** Round 3: what the right interpretation is, from the state at sampling (not shown during play). */
   key?: InterpretationKey;
   /** ECG: what the strip shows (drawn by the app with the monitor's waveform generator). */
-  ecg?: { rhythm: RhythmKind; hr: number; paced: boolean; pacing: PacingMode; cpr: boolean; ischemia: boolean };
+  ecg?: { rhythm: RhythmKind; hr: number; paced: boolean; pacing: PacingMode; cpr: boolean; ischemia: boolean; pacedAtria: boolean; atrialRate: number };
   /** Chest X-ray: what the schematic image shows. */
   cxr?: CxrScene;
 }
@@ -387,7 +395,7 @@ export function sampleLab(test: LabTest, s: Snapshot, patient: PatientState, mp:
     case 'ecg':
       values.hr = s.hr;
       // Ischaemia shows as ST depression on an organised rhythm.
-      ecg = { rhythm: s.rhythm, hr: s.hr, paced: s.paced, pacing: patient.support.pacing.mode, cpr: s.cpr, ischemia: patient.ischemia > patient.p.adv.isch.onset && s.rhythm !== 'vf' && s.rhythm !== 'asystole' };
+      ecg = { rhythm: s.rhythm, hr: s.hr, paced: s.paced, pacing: patient.support.pacing.mode, cpr: s.cpr, ischemia: patient.ischemia > patient.p.adv.isch.onset && s.rhythm !== 'vf' && s.rhythm !== 'asystole', pacedAtria: s.pacedAtria, atrialRate: s.atrialRate };
       text = [NO_RATE.includes(s.rhythm) ? 'Automatische meting: geen frequentie te bepalen.' : `Automatische meting: frequentie ca. ${Math.round(s.hr)}/min.`];
       key = ecgKey(s.rhythm, s.hr, s.paced, ecg.ischemia, s.cpr, mp);
       break;

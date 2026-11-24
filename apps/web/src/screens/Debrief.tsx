@@ -60,7 +60,7 @@ function DebriefView({ run }: { run: FinishedRun }) {
             <div className="subscores">
               <div><span>Handelingen</span><strong className="tab">{fmt(sub.handelingen)} %</strong></div>
               <div title="Schadelijke handelingen en gemiste of te late kritieke stappen"><span>Veiligheid</span><strong className="tab">{fmt(sub.veiligheid)} %</strong></div>
-              <div><span>Beloop</span><strong className="tab">{fmt(sub.beloop)} %</strong></div>
+              <div title={sub.beloop === null ? 'Het beloop ging buiten het model; het telt niet mee.' : undefined}><span>Beloop</span><strong className="tab">{sub.beloop === null ? 'n.v.t.' : `${fmt(sub.beloop)} %`}</strong></div>
             </div>
             <div className="muted small">{score.weightsNote}</div>
             {(run.maxSpeed ?? 1) > 1 && <div className="muted small">Deze run liep (deels) op {run.maxSpeed}× snelheid. Tijdsscores zijn dan minder goed vergelijkbaar; oefen tijdkritische stappen op 1×.</div>}
@@ -79,6 +79,19 @@ function DebriefView({ run }: { run: FinishedRun }) {
             <TrendStack runner={r} defs={defs} markers={markers} height={88} />
           </Panel>
           <div className="dside">
+            <Panel title="Werkwijze: herkennen, opdragen, uitvoeren, herbeoordelen" className="dpanel">
+              <dl className="werkwijze small">
+                <dt>Herkennen</dt>
+                <dd>{score.werkwijze.herkennen.totaal ? `${score.werkwijze.herkennen.juist} van ${score.werkwijze.herkennen.totaal} interpretaties juist` : 'geen uitslag geïnterpreteerd'}{score.werkwijze.herkennen.nietGeinterpreteerd ? `; ${score.werkwijze.herkennen.nietGeinterpreteerd} niet geïnterpreteerd` : ''}</dd>
+                <dt>Opdragen</dt>
+                <dd>{score.werkwijze.opdragen.opTijd} van {score.werkwijze.opdragen.totaal} verwachte handelingen op tijd (op het moment van opdragen)</dd>
+                <dt>Uitvoeren</dt>
+                <dd>{score.werkwijze.uitvoeren.totaal ? `${score.werkwijze.uitvoeren.gestart} van ${score.werkwijze.uitvoeren.totaal} opdrachten gestart${score.werkwijze.uitvoeren.mediaanWachtS !== null ? `; mediane tijd tot de start ${mmss(score.werkwijze.uitvoeren.mediaanWachtS)}` : ''}` : 'geen opdrachten'}</dd>
+                <dt>Herbeoordelen</dt>
+                <dd>{score.werkwijze.herbeoordelen.totaal ? `na ${score.werkwijze.herbeoordelen.ja} van ${score.werkwijze.herbeoordelen.totaal} gestarte opdrachten opnieuw beoordeeld` : 'niets te beoordelen'}</dd>
+              </dl>
+              <p className="muted small">Deze vier tellen (nog) niet apart mee in de score; de weging is aan experts.</p>
+            </Panel>
             <Panel title="Wat gebeurde er" className="dpanel">
               <p>{d.outcomeText}</p>
               <p className="muted">{d.summary}</p>
@@ -93,7 +106,22 @@ function DebriefView({ run }: { run: FinishedRun }) {
               </ol>
             </Panel>
             <Panel title="Jouw beloop: wat ging goed, wat niet" className="dpanel">
-              <ul className="bullets personal">{d.personalPoints.map((x) => <li key={x} className={x.startsWith('Schadelijk') ? 'pp-harm' : x.startsWith('Goed') || x.startsWith('Op tijd') ? 'pp-good' : x.startsWith('Interpretaties') || x.startsWith('Niet geïnterpreteerd') ? 'pp-info' : 'pp-miss'}>{x}</li>)}</ul>
+              <ul className="bullets personal">{d.personalPoints.map((x) => <li key={x} className={x.startsWith('Schadelijk') ? 'pp-harm' : x.startsWith('Goed') || x.startsWith('Op tijd') ? 'pp-good' : x.startsWith('Buiten het model') ? 'pp-harm' : x.startsWith('Interpretaties') || x.startsWith('Niet geïnterpreteerd') || x.startsWith('Herbeoordeling') ? 'pp-info' : 'pp-miss'}>{x}</li>)}</ul>
+            </Panel>
+            <Panel title="Opdrachten: opgedragen en gestart" className="dpanel">
+              <p className="muted small">Een opdracht telt op het moment van opdragen; het effect begint bij de start. Herbeoordeling: onderzoek, een uitslagaanvraag of een interpretatie binnen {mmss(r.mp.order.reassess)} na de start.</p>
+              {d.orders.length ? (
+                <ol className="orders">
+                  {d.orders.map((o) => (
+                    <li key={`${o.ordered}-${o.label}`}>
+                      <span>{o.label}{o.outOfModel && <span className="badge warn-badge">gevolg onbekend</span>}</span>
+                      <span className="muted small tab">opgedragen {mmss(o.ordered)} · {o.started !== null ? `gestart ${mmss(o.started)}` : 'niet gestart'} ({o.wait}){o.reassessed ? ` · ${o.reassessed}` : ''}</span>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="small">Geen opdrachten in deze run.</p>
+              )}
             </Panel>
             <Panel title="Jouw interpretaties" className="dpanel">
               <p className="muted small">Jouw lezing van elke uitslag naast de toestand van de patiënt op het moment van afname (niet op het moment dat je de uitslag zag).</p>

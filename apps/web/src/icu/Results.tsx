@@ -20,9 +20,12 @@ const DT = 0.004;
 /** The strip starts mid-rhythm: the generator runs this long before drawing. */
 const WARM_S = 3;
 
-/** Atrial rate for dissociated P waves; the same convention as the monitor (sinus node at about its baseline rate). */
-export function atrialRateFor(rhythm: Rhythm, hr: number, hr0: number): number {
-  return rhythm === 'jet' ? 0.7 * hr : hr0 * 1.1;
+/**
+ * Atrial rate for dissociated P waves, the same on the monitor and the strip. In complete AV block the sinus node rate
+ * from the engine (baroreflex and drugs included); in JET a drawing convention (the junction outpaces the sinus node).
+ */
+export function atrialRateFor(rhythm: Rhythm, hr: number, sinusRate: number): number {
+  return rhythm === 'jet' ? 0.7 * hr : sinusRate;
 }
 
 function gridPath(step: number): string {
@@ -40,7 +43,7 @@ export function stripSamples(ecg: NonNullable<LabResult['ecg']>, atrialRate: num
   const g = new SignalGenerator(0x2f6b + seed * 7919);
   g.inputs = {
     ...DEFAULT_INPUTS,
-    hr: ecg.hr, rhythm: ecg.rhythm, paced: ecg.paced, pacing: ecg.paced ? ecg.pacing : 'uit', cpr: ecg.cpr, atrialRate,
+    hr: ecg.hr, rhythm: ecg.rhythm, paced: ecg.paced, pacing: ecg.paced ? ecg.pacing : 'uit', pacedAtria: ecg.pacedAtria, cpr: ecg.cpr, atrialRate,
     st: ecg.ischemia ? ST_ISCHEMIA_MV : 0,
   };
   for (let t = 0; t < WARM_S; t += DT) g.advance(t);
