@@ -73,29 +73,33 @@ describe('A3: niets doen is niet veilig', () => {
   });
 });
 
-describe('A4: de thoraxfoto beschrijft wat er echt in de patiënt zit', () => {
-  // The report is made at the moment of the request (it becomes visible after the register delay).
+describe('A4: de thoraxfoto toont wat er echt in de patiënt zit', () => {
+  // The image is made at the moment of the request (it becomes visible after the register delay).
+  // Round 3: the result is a scene (what is in the image), drawn schematically; no conclusions in the text.
   const cxr = (id: string, script: Step[], until: number) => {
     const r = runUntil(id, [...script, { t: until - 5, action: { type: 'lab_request', test: 'cxr' } }], until);
-    return [...r.labs, ...r.labsPending].find((l) => l.test === 'cxr')?.text.join(' ') ?? '';
+    const res = [...r.labs, ...r.labsPending].find((l) => l.test === 'cxr');
+    if (!res?.cxr) throw new Error(`${id}: geen thoraxfoto`);
+    return res.cxr;
   };
   it('V6 (geëxtubeerd): geen tube, wel de lijnen, drains, pacedraden en sternumcerclages', () => {
-    const t = cxr('V6', [], 400);
-    expect(t).toMatch(/Geen endotracheale tube/);
-    expect(t).not.toMatch(/Tube, lijnen en drains in goede positie/);
-    expect(t).toMatch(/centraal veneuze lijn/);
-    expect(t).toMatch(/mediastinale drains/);
-    expect(t).toMatch(/epicardiale pacedraden/);
-    expect(t).toMatch(/Sternumcerclages/);
+    const c = cxr('V6', [], 400);
+    expect(c.tube).toBe(false);
+    expect(c.cvc).toBe(true);
+    expect(c.drains).toBe(true);
+    expect(c.wires).toBe(true);
+    expect(c.sternotomy).toBe(true);
+    expect(c.chestOpen).toBe(false);
   });
   it('V8 (beademd): de tube staat erin, geen pulmonaliskatheter (niet gemonitord)', () => {
-    const t = cxr('V8', [], 30);
-    expect(t).toMatch(/endotracheale tube met de tip boven de carina/);
-    expect(t).not.toMatch(/pulmonaliskatheter/);
+    const c = cxr('V8', [], 30);
+    expect(c.tube).toBe(true);
+    expect(c.pac).toBe(false);
   });
-  it('K1 (zuigeling met een PA-lijn): een transthoracale lijn, geen volwassen pulmonaliskatheter', () => {
-    const t = cxr('K1', [], 30);
-    expect(t).toMatch(/transthoracale lijn naar de longslagader/);
+  it('K1 (zuigeling met een PA-lijn): een kinderthorax met een lijn naar de longslagader', () => {
+    const c = cxr('K1', [], 30);
+    expect(c.pac).toBe(true);
+    expect(c.child).toBe(true);
   });
 });
 

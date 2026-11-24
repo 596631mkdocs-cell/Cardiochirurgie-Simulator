@@ -132,8 +132,15 @@ L3 voegt bij normale bloedgassen vrijwel niets toe aan de hemodynamiek (zelfde t
   eerste-orde vertraging (`mon.spo2_tau`) en signaaluitval bij een lage perfusie-index. Alarmen worden op de getoonde
   waarden beoordeeld, met een vertraging bij aan- en uitgaan (`alarm.delay_s`).
 - Lab op aanvraag: de uitslag wordt bemonsterd op het moment van afname (met registerruis) en komt na de vertraging uit
-  het register beschikbaar. Echo, thoraxfoto en lichamelijk onderzoek zijn tekstuele bevindingen met drempels uit het
-  register (`interp.*`).
+  het register beschikbaar. Sinds ronde 3 zijn uitslagen gegevens zonder conclusie: het ECG slaat ritme, frequentie,
+  pacing, compressies en ischemie op (de app tekent er een ritmestrook van met de golfvormgenerator), de thoraxfoto een
+  scène (wat in de patiënt zit en het longbeeld), de echo metingen. Echo: LV-diameter = referentie × ∛(relatieve
+  transmurale LV-vullingsdruk, pericarddruk meegerekend), VCI = referentie × √(veneuze druk ten opzichte van de thorax,
+  relatief), EF en TAPSE schalen met de contractiliteit, pericardvocht in mm = factor × volume per kg (`echo.*`).
+  Lichamelijk onderzoek blijft een beschrijvende bevinding met drempels uit het register (`interp.*`, `exam.*`).
+- Elke uitslag krijgt bij afname een interpretatiesleutel (`packages/physio-engine/src/interpretation.ts`), berekend
+  uit de uitslag zelf met de referentiewaarden en een grenszone: binnen `interp.borderline_sd` meetfout-SD van een
+  labgrens, of binnen `interp.borderline_rel` van de grens bij afgeleide metingen, tellen beide lezingen.
 - De golfvormen op het IC-scherm zijn synthetisch (`apps/web/src/monitor/signals.ts`): per hartslag worden HF en
   drukken overgenomen, de arteriële en pleth-curve krijgen pulse pressure variation (`mon.ppv_max` × preload-index² ×
   teugvolumeverhouding) mee met de beademing. De vorm zelf is een tekenconventie en voedt de engine niet.

@@ -1,0 +1,231 @@
+import { useMemo } from 'react';
+import type { CxrScene, LabResult } from '@dsim/physio-engine';
+import { DEFAULT_INPUTS, SignalGenerator, ST_ISCHEMIA_MV, type Rhythm } from '../monitor/signals';
+
+/*
+ * Round 3: results as data. The ECG strip is drawn with the monitor's own waveform generator from what the result
+ * stored (rhythm, rate, pacing, compressions, ST shift); the chest X-ray is a schematic picture of the stored scene.
+ * Neither image carries a caption that names a finding: reading them is the learner's job.
+ */
+
+// Paper conventions of a printed rhythm strip (display only).
+const MM_PER_S = 25;
+const MM_PER_MV = 10;
+const STRIP_S = 10;
+const CAL_MM = 8;
+const STRIP_H = 30;
+const BASE_MM = 19;
+const STRIP_W = CAL_MM + STRIP_S * MM_PER_S;
+const DT = 0.004;
+/** The strip starts mid-rhythm: the generator runs this long before drawing. */
+const WARM_S = 3;
+
+/** Atrial rate for dissociated P waves; the same convention as the monitor (sinus node at about its baseline rate). */
+export function atrialRateFor(rhythm: Rhythm, hr: number, hr0: number): number {
+  return rhythm === 'jet' ? 0.7 * hr : hr0 * 1.1;
+}
+
+function gridPath(step: number): string {
+  const d: string[] = [];
+  for (let x = 0; x <= STRIP_W + 0.01; x += step) d.push(`M${x.toFixed(1)} 0V${STRIP_H}`);
+  for (let y = 0; y <= STRIP_H + 0.01; y += step) d.push(`M0 ${y.toFixed(1)}H${STRIP_W}`);
+  return d.join('');
+}
+const GRID_MINOR = gridPath(1);
+const GRID_MAJOR = gridPath(5);
+const CAL_PATH = `M0 ${BASE_MM}H2V${BASE_MM - MM_PER_MV}H7V${BASE_MM}H${CAL_MM}`;
+
+/** The strip as samples (mV-like units, every DT seconds over STRIP_S), from the stored result. */
+export function stripSamples(ecg: NonNullable<LabResult['ecg']>, atrialRate: number, seed: number): { dt: number; v: number[] } {
+  const g = new SignalGenerator(0x2f6b + seed * 7919);
+  g.inputs = {
+    ...DEFAULT_INPUTS,
+    hr: ecg.hr, rhythm: ecg.rhythm, paced: ecg.paced, pacing: ecg.paced ? ecg.pacing : 'uit', cpr: ecg.cpr, atrialRate,
+    st: ecg.ischemia ? ST_ISCHEMIA_MV : 0,
+  };
+  for (let t = 0; t < WARM_S; t += DT) g.advance(t);
+  const v: number[] = [];
+  const n = Math.round(STRIP_S / DT);
+  for (let i = 0; i <= n; i++) {
+    const t = WARM_S + i * DT;
+    g.advance(t);
+    v.push(g.sample('ecg', t));
+  }
+  return { dt: DT, v };
+}
+
+export function stripPath(ecg: NonNullable<LabResult['ecg']>, atrialRate: number, seed: number): string {
+  const { v } = stripSamples(ecg, atrialRate, seed);
+  return `M${v.map((x, i) => `${(CAL_MM + i * DT * MM_PER_S).toFixed(2)} ${Math.min(STRIP_H, Math.max(0, BASE_MM - x * MM_PER_MV)).toFixed(2)}`).join('L')}`;
+}
+
+/** A printed lead II rhythm strip: 10 s, 25 mm/s, 10 mm/mV, with a calibration pulse. */
+export function EcgStrip({ ecg, atrialRate, seed, large }: { ecg: NonNullable<LabResult['ecg']>; atrialRate: number; seed: number; large?: boolean }) {
+  const d = useMemo(() => stripPath(ecg, atrialRate, seed), [ecg, atrialRate, seed]);
+  return (
+    <svg className={`ecg-strip${large ? ' large' : ''}`} viewBox={`0 0 ${STRIP_W} ${STRIP_H}`} role="img" aria-label="Ritmestrook afleiding II, 10 seconden, 25 mm per seconde, 10 mm per millivolt">
+      <rect width={STRIP_W} height={STRIP_H} className="paper" />
+      {large && <path d={GRID_MINOR} className="grid-minor" />}
+      <path d={GRID_MAJOR} className="grid-major" />
+      <path d={CAL_PATH} className="trace" />
+      <path d={d} className="trace" />
+      <text x={CAL_MM + 1} y={4} className="lead">II</text>
+      <text x={STRIP_W - 2} y={STRIP_H - 1.5} className="scale" textAnchor="end">25 mm/s · 10 mm/mV</text>
+    </svg>
+  );
+}
+
+const RIBS = [0, 1, 2, 3, 4, 5, 6, 7];
+const WIRES = [74, 98, 122, 150, 178, 206];
+const KERLEY = [222, 229, 236, 243];
+
+/**
+ * Schematic supine AP chest X-ray of the stored scene: the patient's right is on the left of the image. Devices
+ * follow what is really in the patient; lung findings follow the model state at the moment of the image.
+ */
+export function CxrImage({ scene, uid, large }: { scene: CxrScene; uid: string; large?: boolean }) {
+  const heartScale = (scene.child ? 1.15 : 1) * (scene.widened ? 1.22 : 1);
+  const right = scene.side === 'rechts';
+  const blur = `${uid}-blur`;
+  const soft = `${uid}-soft`;
+  const hilum = `${uid}-hilum`;
+  const body = `${uid}-body`;
+  return (
+    <svg className={`cxr${large ? ' large' : ''}`} viewBox="0 0 300 320" role="img" aria-label="Schematische thoraxfoto, voor-achterwaarts, liggend">
+      <defs>
+        <filter id={blur} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" /></filter>
+        <filter id={soft} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.2" /></filter>
+        <radialGradient id={hilum}>
+          <stop offset="0" stopColor="#fff" stopOpacity="0.42" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={body} cx="0.5" cy="0.45" r="0.7">
+          <stop offset="0" stopColor="#4a4a4a" />
+          <stop offset="1" stopColor="#262626" />
+        </radialGradient>
+      </defs>
+      <rect width="300" height="320" fill="#070707" />
+      {/* Soft tissue, neck and shoulders. */}
+      <path d="M120 0H180V34C220 38 262 44 288 62L296 320H4L12 62C38 44 80 38 120 34Z" fill={`url(#${body})`} />
+      {/* Lungs (air). */}
+      <g filter={`url(#${soft})`}>
+        <path d="M96 52C70 56 52 82 48 132C44 186 46 236 52 270Q92 252 136 246L138 150C138 100 128 60 96 52Z" fill="#0b0b0b" />
+        <path d="M204 52C230 56 248 82 252 132C256 186 254 240 248 280Q212 262 170 256L162 150C162 100 172 60 204 52Z" fill="#0b0b0b" />
+      </g>
+      {/* Vascular markings from the hila. */}
+      <g stroke="#fff" strokeOpacity="0.14" strokeWidth="1.1" fill="none" strokeLinecap="round">
+        <path d="M128 150C110 135 92 120 74 100M128 152C108 160 88 170 66 186M130 156C116 180 104 205 92 228M126 146C114 120 106 98 100 78" />
+        <path d="M172 154C190 138 208 122 226 102M172 156C192 164 212 174 234 190M170 160C184 184 196 208 208 232M174 150C186 124 194 102 200 82" />
+      </g>
+      {/* Ribs and clavicles. */}
+      <g stroke="#fff" strokeOpacity="0.13" strokeWidth="3.2" fill="none" strokeLinecap="round">
+        {RIBS.map((i) => {
+          const y = 66 + i * 24;
+          return <path key={i} d={`M140 ${y}C112 ${y - 12} 74 ${y - 6} 50 ${y + 16}M160 ${y}C188 ${y - 12} 226 ${y - 6} 250 ${y + 16}`} />;
+        })}
+      </g>
+      <g stroke="#ddd" strokeOpacity="0.45" strokeWidth="6" fill="none" strokeLinecap="round">
+        <path d="M140 56C114 50 84 46 54 52" />
+        <path d="M160 56C186 50 216 46 246 52" />
+      </g>
+      {/* Spine behind the mediastinum. */}
+      <g fill="#fff" fillOpacity="0.08">
+        {Array.from({ length: 20 }, (_, i) => <rect key={i} x="142" y={30 + i * 14} width="16" height="11" rx="2" />)}
+      </g>
+      {/* Trachea and main bronchi (air). */}
+      <path d="M150 0V118M150 118L132 140M150 118L168 140" stroke="#121212" strokeWidth="7" strokeLinecap="round" fill="none" />
+      {/* Gastric bubble under the left hemidiaphragm. */}
+      <ellipse cx="216" cy="292" rx="16" ry="9" fill="#0c0c0c" />
+      {/* Mediastinum and heart. */}
+      {/* One outline: superior vena cava and right atrium (image left); aortic knob, pulmonary trunk and left ventricle (image right). */}
+      <g transform={`translate(150 0) scale(${heartScale} 1) translate(-150 0)`} filter={`url(#${soft})`}>
+        <path
+          d="M137 34C135 66 131 98 129 126C119 150 115 192 121 228C125 246 141 254 162 256C192 258 214 250 216 230C218 200 205 167 186 142C183 134 187 124 185 114C184 106 188 98 183 90C177 78 169 60 164 34Z"
+          fill="#a9a9a9"
+          fillOpacity="0.8"
+        />
+      </g>
+      {/* Lung findings. */}
+      {scene.atelectasis && (
+        <g filter={`url(#${blur})`} fill="#fff">
+          {right ? <path d="M52 214Q92 238 134 246L122 204Q86 196 52 214Z" fillOpacity="0.5" /> : <path d="M166 190L234 266L174 256Z" fillOpacity="0.42" />}
+        </g>
+      )}
+      {scene.effusion && (
+        <g filter={`url(#${soft})`} fill="#fff" fillOpacity="0.5">
+          {right ? <path d="M72 264Q54 256 48 232L46 278Z" /> : <path d="M228 274Q246 264 252 238L254 286Z" />}
+        </g>
+      )}
+      {scene.congestion && (
+        <>
+          <ellipse cx="124" cy="152" rx="48" ry="40" fill={`url(#${hilum})`} />
+          <ellipse cx="176" cy="156" rx="48" ry="40" fill={`url(#${hilum})`} />
+          <g stroke="#fff" strokeOpacity="0.4" strokeWidth="0.8">
+            {KERLEY.map((y) => <path key={y} d={`M50 ${y}H59M241 ${y + 6}H250`} />)}
+          </g>
+        </>
+      )}
+      {/* Devices (radiopaque). */}
+      <g fill="none" stroke="#f2f2f2" strokeLinecap="round">
+        {scene.tube && (
+          <>
+            <path d="M150 0V100" strokeOpacity="0.22" strokeWidth="5.5" />
+            <path d="M150 0V100" strokeWidth="1.3" />
+          </>
+        )}
+        {scene.cvc && !scene.pac && <path d="M126 8C132 40 138 72 140 98L141 124" strokeWidth="1.2" />}
+        {scene.pac && !scene.child && <path d="M122 8C130 40 136 80 138 120C136 150 132 176 146 196C166 212 180 190 172 160C168 145 158 138 140 140L128 143" strokeWidth="1.3" />}
+        {scene.pac && scene.cvc && !scene.child && <path d="M130 8C135 40 140 72 142 98L143 120" strokeWidth="1.1" />}
+        {scene.pac && scene.child && (
+          <>
+            {scene.cvc && <path d="M126 8C132 40 138 72 140 98L141 124" strokeWidth="1.2" />}
+            <path d="M150 312C152 282 158 232 162 182L163 146" strokeWidth="1" />
+          </>
+        )}
+        {scene.la && <path d="M168 312C172 282 176 232 172 178L170 166" strokeWidth="1" />}
+        {scene.drains && (
+          <>
+            <path d="M140 320C142 290 146 252 148 192" strokeOpacity="0.22" strokeWidth="5" />
+            <path d="M140 320C142 290 146 252 148 192" strokeWidth="1.1" strokeDasharray="14 3" />
+            <path d="M164 320C168 296 180 266 202 250" strokeOpacity="0.22" strokeWidth="5" />
+            <path d="M164 320C168 296 180 266 202 250" strokeWidth="1.1" strokeDasharray="14 3" />
+          </>
+        )}
+        {scene.wires && (
+          <g strokeWidth="0.6" stroke="#dcdcdc">
+            <path d="M126 306C120 280 118 240 124 214" />
+            <path d="M176 306C172 290 168 268 160 250" />
+            <circle cx="124" cy="212" r="1.4" />
+            <circle cx="160" cy="249" r="1.4" />
+          </g>
+        )}
+        {scene.sternotomy && !scene.chestOpen && (
+          <g strokeWidth="1.4">
+            {WIRES.map((y) => <path key={y} d={`M144 ${y}C147 ${y - 3} 153 ${y - 3} 156 ${y}C153 ${y + 3} 147 ${y + 3} 144 ${y}M150 ${y - 2.5}V${y + 4.5}`} />)}
+          </g>
+        )}
+        {scene.chestOpen && (
+          <path d="M138 64L162 74L138 86L162 98L138 110L162 122L138 134L162 146L138 158L162 170L138 182L162 194L138 206L162 218" strokeWidth="1" strokeOpacity="0.9" />
+        )}
+        {scene.ecmo && (
+          <>
+            <path d="M138 320L136 214" strokeOpacity="0.4" strokeWidth="8" />
+            <path d="M138 320L136 214" strokeWidth="1.4" />
+            <path d="M178 320C192 250 190 160 166 106" strokeOpacity="0.4" strokeWidth="7" />
+            <path d="M178 320C192 250 190 160 166 106" strokeWidth="1.4" />
+          </>
+        )}
+        {scene.iabp && (
+          <>
+            <path d="M177 112L172 262" strokeOpacity="0.25" strokeWidth="3.5" />
+            <path d="M174.5 106L179.5 106L177 113Z" fill="#f2f2f2" strokeWidth="0.6" />
+          </>
+        )}
+      </g>
+      {/* Side marker and projection. */}
+      <rect x="14" y="16" width="20" height="22" rx="2" fill="none" stroke="#e6e6e6" strokeWidth="1.2" />
+      <text x="24" y="32.5" textAnchor="middle" className="cxr-mark">R</text>
+      <text x="286" y="30" textAnchor="end" className="cxr-note">AP liggend</text>
+    </svg>
+  );
+}

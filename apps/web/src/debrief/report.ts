@@ -27,6 +27,13 @@ export function debriefMarkdown(run: FinishedRun): string {
   L.push('', '## Tijdlijn', '');
   for (const e of d.events) L.push(`- ${mmss(e.t)} [${e.kind}] ${e.title}${e.text ? `: ${e.text}` : ''}`);
   L.push('', '## Jouw beloop', '', ...d.personalPoints.map((x) => `- ${x}`), '');
+  L.push('## Jouw interpretaties', '');
+  if (!d.interpretations.length) L.push('- Geen uitslagen geïnterpreteerd.');
+  for (const i of d.interpretations) {
+    L.push(`- ${mmss(i.t)} ${i.result}: **${i.verdict}**. Jij: ${i.yours}${i.note ? ` („${i.note}”)` : ''}. Op dat moment: ${i.truth}. ${i.feedback ? `${i.feedback} ` : ''}${i.basis}`);
+  }
+  if (d.uninterpreted.length) L.push(`- Niet geïnterpreteerd: ${d.uninterpreted.join('; ')}.`);
+  L.push('');
   if (d.decisionMoments.length) {
     L.push('## Beslismomenten', '');
     for (const m of d.decisionMoments) {

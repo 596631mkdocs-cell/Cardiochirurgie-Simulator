@@ -96,6 +96,10 @@ export function AppHeader({ right }: { right?: ReactNode }) {
               <input type="checkbox" checked={settings.provenance} onChange={(e) => setSettings({ provenance: e.target.checked })} />
               {t('settings.provenance')}
             </label>
+            <label className="check">
+              <input type="checkbox" checked={settings.rhythmLabels} onChange={(e) => setSettings({ rhythmLabels: e.target.checked })} />
+              {t('settings.rhythmLabels')}
+            </label>
             <label>
               {t('settings.volume')}
               <input type="range" min={0} max={1} step={0.05} value={settings.volume} onChange={(e) => setSettings({ volume: Number(e.target.value) })} />

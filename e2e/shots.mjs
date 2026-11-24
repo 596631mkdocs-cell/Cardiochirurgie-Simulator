@@ -29,6 +29,30 @@ const routes = [
     await p.evaluate(() => window.dsim.fastForward(40));
     await p.waitForTimeout(5000);
   }],
+  // Round 3: results as data, and the interpretation dialog.
+  ['ic-uitslagen', '#/ic/V6', async (p) => {
+    await bed(p);
+    await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+    await p.evaluate(() => { const r = window.dsim.runner(); r.runFor(60); r.act({ type: 'lab_request', test: 'cxr' }); r.act({ type: 'lab_request', test: 'ecg' }); r.runFor(905); });
+    await p.getByRole('tab', { name: /^Uitslagen/ }).click();
+    await p.waitForTimeout(1500);
+  }],
+  ['dlg-interpretatie-ecg', '#/ic/V5', async (p) => {
+    await bed(p);
+    await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+    await p.evaluate(() => { const r = window.dsim.runner(); r.runFor(60); r.act({ type: 'lab_request', test: 'ecg' }); r.runFor(100); });
+    await p.getByRole('tab', { name: /^Uitslagen/ }).click();
+    await p.getByRole('button', { name: 'Interpretatie vastleggen' }).first().click();
+    await p.waitForTimeout(600);
+  }],
+  ['dlg-interpretatie-cxr', '#/ic/V6', async (p) => {
+    await bed(p);
+    await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+    await p.evaluate(() => { const r = window.dsim.runner(); r.runFor(60); r.act({ type: 'lab_request', test: 'cxr' }); r.runFor(905); });
+    await p.getByRole('tab', { name: /^Uitslagen/ }).click();
+    await p.getByRole('button', { name: 'Interpretatie vastleggen' }).first().click();
+    await p.waitForTimeout(600);
+  }],
   ['dlg-ritme', '#/ic/V5', async (p) => { await bed(p); await p.evaluate(() => window.dsim.fastForward(60)); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Ritme en reanimatie' }).click(); await p.waitForTimeout(400); }],
   ['dlg-procedures', '#/ic/V2', async (p) => { await bed(p); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Procedures en besluiten' }).click(); await p.waitForTimeout(400); }],
   ['mdo', '#/mdo/M4', async (p) => { await p.waitForTimeout(400); }],

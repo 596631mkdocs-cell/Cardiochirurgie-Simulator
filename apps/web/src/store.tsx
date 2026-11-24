@@ -16,9 +16,11 @@ export interface Settings {
   night: boolean;
   /** Review overlay: P markers and provenance popovers on every value (§9.5, §17.5). */
   provenance: boolean;
+  /** Round 3: the monitor names VF/VT and asystole in its alarms (off: "Ritmealarm", the learner reads the ECG). */
+  rhythmLabels: boolean;
 }
 
-const DEFAULT_SETTINGS: Settings = { level: 'aios', lang: 'nl', units: 'nl', sound: false, volume: 0.6, night: false, provenance: false };
+const DEFAULT_SETTINGS: Settings = { level: 'aios', lang: 'nl', units: 'nl', sound: false, volume: 0.6, night: false, provenance: false, rhythmLabels: true };
 
 export type DemoStep = 'lab' | 'scenario' | 'debrief' | 'review';
 export interface DemoState {

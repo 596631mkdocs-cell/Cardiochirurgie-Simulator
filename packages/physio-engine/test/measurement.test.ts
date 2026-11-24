@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeAlarms, createAlarmState, createMonitor, deriveSeed, evaluateAlarms, measure, readMonitorParams, sampleLab, snapshot, type Channel, type MonitorState } from '../src';
+import { activeAlarms, createAlarmState, createMonitor, deriveSeed, evaluateAlarms, measure, readMonitorParams, sampleLab, snapshot, type Channel, type MonitorState, echoReferences } from '../src';
 import { defaultRegister, resolveParameters, profileDefaults } from '@dsim/parameters';
 import { makePatient, run } from './helpers';
 
@@ -98,9 +98,14 @@ describe('lab op aanvraag', () => {
   });
   it('echo en lichamelijk onderzoek volgen de toestand (hypovolemie vs vasoplegie)', () => {
     const hypo = run(makePatient({ layer: 'L3' }), 600, [{ t: 0, a: { type: 'perturb', target: 'vu_shift_ml', value: 900, rampS: 0 } }]);
-    const echo = sampleLab('echo', snapshot(hypo), hypo, mp, 1, 1).result.text.join(' ');
-    expect(echo).toMatch(/kleine eind-diastolische afmeting/);
-    expect(echo).toMatch(/smal met sterke ademvariatie/);
+    // Round 3: the echo reports measurements; the conclusion is in the key, not in the text.
+    const echo = sampleLab('echo', snapshot(hypo), hypo, mp, 1, 1).result;
+    const ref = echoReferences(mp);
+    expect(echo.values.lvedd).toBeLessThan(ref.lvedd[0]);
+    expect(echo.values.vci).toBeLessThan(ref.vci[0]);
+    expect(echo.values.vciVar).toBeGreaterThan(mp.echo.vciVarRef);
+    expect(echo.key?.truth).toContain('ondervuld');
+    expect(echo.text.join(' ')).not.toMatch(/ondervuld|hypovolem|tamponade/i);
     const vaso = run(makePatient({ layer: 'L3' }), 600, [{ t: 0, a: { type: 'perturb', target: 'svr_mult', value: 0.5, rampS: 0 } }]);
     expect(sampleLab('exam', snapshot(vaso), vaso, mp, 1, 1).result.text[0]).toMatch(/Warme/);
   });

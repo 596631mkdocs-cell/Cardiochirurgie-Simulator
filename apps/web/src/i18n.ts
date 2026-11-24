@@ -3,7 +3,7 @@ export type Lang = 'nl' | 'en';
 
 const nl = {
   'app.title': 'Dienstsimulator kinder-cardiothoracale chirurgie',
-  'app.release': 'Release R2.2 · ronde 2: de patiënt aan bed',
+  'app.release': 'Release R2.3 · ronde 3: zelf interpreteren',
   'disclaimer.main': 'Trainingssimulatie, niet voor klinisch gebruik',
   'disclaimer.waves': 'Golfvormen zijn synthetisch.',
   'disclaimer.placeholder': 'Waarden met {p} rusten op placeholders die nog niet door een expert zijn beoordeeld.',
@@ -40,6 +40,7 @@ const nl = {
   'settings.volume': 'Volume',
   'settings.night': 'Nachtstand',
   'settings.provenance': 'Herkomst tonen',
+  'settings.rhythmLabels': 'Monitor benoemt ritmes (uit: alleen "Ritmealarm")',
   'common.on': 'aan',
   'common.off': 'uit',
   'common.reset': 'Herstel',
@@ -103,7 +104,7 @@ export type Key = keyof typeof nl;
 
 const en: Record<Key, string> = {
   'app.title': 'Shift simulator paediatric cardiothoracic surgery',
-  'app.release': 'Release R2.2 · round 2: the patient at the bedside',
+  'app.release': 'Release R2.3 · round 3: interpret it yourself',
   'disclaimer.main': 'Training simulation, not for clinical use',
   'disclaimer.waves': 'Waveforms are synthetic.',
   'disclaimer.placeholder': 'Values marked {p} rest on placeholders not yet reviewed by an expert.',
@@ -140,6 +141,7 @@ const en: Record<Key, string> = {
   'settings.volume': 'Volume',
   'settings.night': 'Night mode',
   'settings.provenance': 'Show provenance',
+  'settings.rhythmLabels': 'Monitor names rhythms (off: "Rhythm alarm" only)',
   'common.on': 'on',
   'common.off': 'off',
   'common.reset': 'Reset',

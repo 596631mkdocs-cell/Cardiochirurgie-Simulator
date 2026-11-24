@@ -1,8 +1,22 @@
-# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.2 (ronde 2: de patiënt aan bed)
+# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.3 (ronde 3: zelf interpreteren)
 
 **Trainingssimulatie, niet voor klinisch gebruik.** Dit is een trainingsprototype, geen klinisch hulpmiddel. Alle
 klinische waarden zijn placeholders die nog door experts beoordeeld moeten worden; de app laat bij elke waarde zien
 waar die vandaan komt.
+
+## Nieuw in R2.3 (ronde 3)
+
+Uitslagen tonen gegevens en je interpreteert ze zelf (`docs/verslag-ronde-3.md`):
+
+- **Uitslagen als gegevens:** het ECG is een ritmestrook op ruitjespapier, de thoraxfoto een schematisch beeld van wat
+  er in de patiënt zit en wat de longen doen, de echo een set metingen met referentiewaarden; geen conclusie in de
+  tekst.
+- **Je eigen lezing:** bij elke uitslag leg je een interpretatie vast (vaste keuzelijst per uitslagtype plus
+  toelichting); de klok staat stil zolang je leest. De lezing komt bij de uitslag, in het logboek en in de replay.
+- **Beoordeling tegen het afnamemoment:** de debrief zet je lezing naast de toestand op het moment van afname (juist,
+  deels juist, onjuist), met wat je miste; randwaarden en gemengde beelden laten elke passende lezing toe. Herkenning
+  van het ritme (V5, K6, K7) en van pericardvocht (V2) telt als verwachte handeling.
+- **Monitor zonder ritmenamen:** zet "Monitor benoemt ritmes" uit en de monitor geeft alleen "Ritmealarm".
 
 ## Nieuw in R2.2 (ronde 2)
 

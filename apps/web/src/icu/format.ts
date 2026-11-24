@@ -28,11 +28,11 @@ export const TEST_LABEL: Record<LabTest, string> = {
   abg: 'Bloedgas arterieel',
   vbg: 'Veneus bloedgas (ScvO2)',
   co: 'Cardiac output',
-  echo: 'Echo (tekstuele bevinding)',
-  cxr: 'Thoraxfoto (tekstuele bevinding)',
+  echo: 'Echo hart (metingen)',
+  cxr: 'Thoraxfoto (schematisch beeld)',
   exam: 'Lichamelijk onderzoek',
   coag: 'Stolling (PT/INR, APTT, ACT, fibrinogeen, trombocyten)',
-  ecg: '12-afleidingen-ECG (tekstuele beoordeling)',
+  ecg: 'ECG-ritmestrook (afleiding II)',
 };
 
 /** Requests that exist on a real ICU but are not modelled before L4 (shown disabled, honestly). */

@@ -9,7 +9,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
 
 const FLUID = { kristalloid: 'Kristalloïd (gebalanceerd)', colloid: 'Colloïd', ery: 'Erytrocytenconcentraat', ffp: 'Plasma (FFP)', plt: 'Trombocytenconcentraat' };
 const DRUG = { noradrenaline: 'Noradrenaline', adrenaline: 'Adrenaline', vasopressine: 'Vasopressine', dobutamine: 'Dobutamine', milrinon: 'Milrinon', nitroglycerine: 'Nitroglycerine', propofol: 'Propofol', midazolam: 'Midazolam', morfine: 'Morfine', fentanyl: 'Fentanyl (bolus)', furosemide: 'Furosemide (bolus)', bicarbonaat: 'Natriumbicarbonaat', adrenaline_bolus: 'Adrenaline (bolus)', amiodaron: 'Amiodaron (bolus)', calcium: 'Calciumchloride (bolus)', metoprolol: 'Metoprolol (bolus)', rocuronium: 'Rocuronium (spierverslapper)', protamine: 'Protamine', tranexaminezuur: 'Tranexaminezuur', fibrinogeen: 'Fibrinogeenconcentraat', pcc: 'Protrombinecomplex (PCC)', ino: 'Stikstofmonoxide (iNO)' };
-const TEST = { abg: 'Bloedgas arterieel', vbg: 'Veneus bloedgas (ScvO2)', co: 'Cardiac output', echo: 'Echo (tekstuele bevinding)', cxr: 'Thoraxfoto (tekstuele bevinding)', exam: 'Lichamelijk onderzoek', coag: 'Stolling (PT/INR, APTT, ACT, fibrinogeen, trombocyten)', ecg: '12-afleidingen-ECG (tekstuele beoordeling)' };
+const TEST = { abg: 'Bloedgas arterieel', vbg: 'Veneus bloedgas (ScvO2)', co: 'Cardiac output', echo: 'Echo hart (metingen)', cxr: 'Thoraxfoto (schematisch beeld)', exam: 'Lichamelijk onderzoek', coag: 'Stolling (PT/INR, APTT, ACT, fibrinogeen, trombocyten)', ecg: 'ECG-ritmestrook (afleiding II)' };
 const DEVICE = { geen: 'Geen zuurstof', neusbril: 'Neusbril', masker: 'Zuurstofmasker', highflow: 'High-flow neusbril', cpap: 'CPAP / NIV-masker' };
 const nl = (x) => String(x).replace('.', ',');
 const fio2 = (x) => x.toFixed(2).replace('.', ',');
@@ -19,7 +19,8 @@ async function playText(p) {
   return p.evaluate(() => {
     const root = document.querySelector('.screen.icu')?.cloneNode(true);
     if (!root) return '';
-    root.querySelectorAll('.alarmbar, .toast.t-oproep, .toast.t-uitslag, .log-oproep, .log-uitslag, .log-alarm, .log-scenario, .sr-only').forEach((n) => n.remove());
+    // Round 3: the learner's own interpretations (log, result card) and the fixed answer list are not the case talking.
+    root.querySelectorAll('.alarmbar, .toast.t-oproep, .toast.t-uitslag, .log-oproep, .log-uitslag, .log-alarm, .log-scenario, .log-interpretatie, .own-interp, .interp-options, .sr-only').forEach((n) => n.remove());
     return root.textContent ?? '';
   });
 }
@@ -147,6 +148,22 @@ async function uiAct(p, a) {
       await d.getByRole('radio', { name: a.mode === 'uit' ? 'Uit' : a.mode, exact: true }).click();
       await d.getByLabel('Pacingfrequentie').fill(String(a.rate));
       await d.getByRole('button', { name: 'Instellen' }).click();
+      return;
+    }
+    case 'interpret': {
+      // Round 3: from the result card, through the interpretation dialog.
+      await p.getByRole('tab', { name: /^Uitslagen/ }).click();
+      const card = p.locator(`.labcard[data-lab-id="${a.labId}"]`);
+      await card.getByRole('button', { name: /^(Interpretatie vastleggen|Opnieuw interpreteren)$/ }).click();
+      const d = p.getByRole('dialog', { name: /^Interpretatie/ });
+      const test = await p.evaluate((id) => window.dsim.runner().labs.find((l) => l.id === id).test, a.labId);
+      for (const id of a.answers) {
+        const label = await p.evaluate(([t, x]) => window.dsim.optionLabel(t, x), [test, id]);
+        await d.getByLabel(label, { exact: true }).check();
+      }
+      if (a.note) await d.getByLabel('Toelichting (optioneel)').fill(a.note);
+      await d.getByRole('button', { name: 'Interpretatie vastleggen' }).click();
+      await p.getByRole('tab', { name: 'Overzicht' }).click();
       return;
     }
     case 'exam': {
@@ -279,6 +296,10 @@ for (const sc of scripts) {
   check(`debrief ${sc.id}: uitkomst en beperkingen zichtbaar`, deb.includes(ui.status) && deb.includes('Beperkingen van het model'.toUpperCase()) || deb.includes('Beperkingen van het model'));
   if (sc.kind === 'schadelijk') check(`debrief ${sc.id}: schadelijke actie uitgelegd`, /schadelijk/i.test(deb));
   check(`debrief ${sc.id}: persoonlijke punten en beslismomenten`, /Jouw beloop: wat ging goed, wat niet/i.test(deb) && /Beslismomenten in jouw beloop/i.test(deb), deb.slice(0, 0));
+  if (sc.actions.some((x) => x.action.type === 'interpret')) {
+    const own = await p.locator('.interps').innerText();
+    check(`debrief ${sc.id}: eigen interpretaties beoordeeld tegen het afnamemoment`, /✓ juist/.test(own) && !/onjuist|deels juist/.test(own), own.split('\n')[0]);
+  }
   await p.getByRole('button', { name: 'Replay controleren' }).click();
   await p.waitForTimeout(300);
   check(`replay ${sc.id}: identiek in de app`, (await p.getByRole('status').filter({ hasText: 'Replay' }).innerText()).startsWith('Replay identiek'));
@@ -317,6 +338,65 @@ await p.getByLabel('Opmerking baro.gain').fill('lijkt hoog (test)');
 await p.getByRole('button', { name: 'Klaar' }).click();
 const [dl3] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /Feedback exporteren/ }).click()]);
 check('register: feedback exporteerbaar', JSON.stringify(JSON.parse(readFileSync(await dl3.path(), 'utf8'))).includes('lijkt hoog'));
+
+// Round 3: results show data and the learner interprets them (C1–C4 in the browser)
+await p.goto(file + '#/ic');
+await p.goto(file + '#/ic/V6');
+await p.waitForTimeout(300);
+await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+await p.evaluate(() => { const r = window.dsim.runner(); r.runFor(60 - r.t); });
+await uiAct(p, { type: 'lab_request', test: 'cxr' });
+await uiAct(p, { type: 'lab_request', test: 'ecg' });
+await p.evaluate(() => window.dsim.fastForward(905));
+await p.waitForTimeout(400);
+await p.getByRole('tab', { name: /^Uitslagen/ }).click();
+await p.waitForTimeout(200);
+const shown = await p.evaluate(() => ({
+  cxr: !!document.querySelector('.labcard svg.cxr'),
+  strip: !!document.querySelector('.labcard svg.ecg-strip path.trace'),
+  exam: [...document.querySelectorAll('.labcard strong')].some((x) => x.textContent === 'Lichamelijk onderzoek'),
+  text: document.querySelector('.labs')?.textContent ?? '',
+}));
+check('uitslag: ritmestrook en thoraxfoto als beeld, zonder conclusie in de tekst', shown.cxr && shown.strip && !shown.exam && !blindHits(shown.text, terms.V6).length && !/sinusritme|verdichting/i.test(shown.text));
+const cxrId = await p.evaluate(() => window.dsim.runner().labs.find((l) => l.test === 'cxr').id);
+await p.getByRole('button', { name: 'Simulatie hervatten' }).click();
+await p.locator(`.labcard[data-lab-id="${cxrId}"]`).getByRole('button', { name: 'Interpretatie vastleggen' }).click();
+const tOpen = await p.evaluate(() => window.dsim.runner().t);
+await p.waitForTimeout(1500);
+const idlg = p.getByRole('dialog', { name: /^Interpretatie/ });
+check('interpretatie: de klok staat stil zolang het venster open is, met het beeld groot erbij', (await p.evaluate(() => window.dsim.runner().t)) === tOpen && (await idlg.locator('svg.cxr.large').count()) === 1);
+await idlg.getByLabel('Atelectase', { exact: true }).check();
+await idlg.getByRole('button', { name: 'Interpretatie vastleggen' }).click();
+await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+await p.waitForTimeout(200);
+check('interpretatie: ook bij pauze direct zichtbaar bij de uitslag', (await p.locator(`.labcard[data-lab-id="${cxrId}"] .own-interp`).count()) === 1);
+await p.evaluate(() => window.dsim.fastForward(1));
+await p.waitForTimeout(300);
+check('interpretatie: eigen lezing bij de uitslag en in het logboek', (await p.locator(`.labcard[data-lab-id="${cxrId}"] .own-interp`).innerText()).includes('Atelectase') && (await p.evaluate(() => window.dsim.runner().log.some((e) => e.kind === 'interpretatie' && /thoraxfoto/.test(e.text)))));
+await p.getByRole('button', { name: 'Beëindigen', exact: true }).click();
+await p.getByRole('button', { name: 'Beëindigen en naar debrief' }).click();
+await p.waitForTimeout(400);
+const interps = await p.locator('.interps').innerText();
+const notInterp = await p.locator('main').innerText();
+check('debrief: lezing beoordeeld tegen het afnamemoment, niet-geïnterpreteerde uitslag genoemd', /✓ juist/.test(interps) && /Op dat moment: Atelectase/.test(interps) && /Niet geïnterpreteerd: ECG/i.test(notInterp));
+
+// Round 3: with "Monitor benoemt ritmes" off the monitor gives a rhythm alarm without naming the rhythm
+await p.goto(file + '#/');
+await p.getByRole('button', { name: 'Instellingen' }).click();
+await p.getByLabel(/^Monitor benoemt ritmes/).uncheck();
+await p.goto(file + '#/ic');
+await p.goto(file + '#/ic/V8');
+await p.waitForTimeout(300);
+await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+await p.evaluate(() => window.dsim.fastForward(60));
+await p.waitForTimeout(400);
+const bar = await p.locator('.alarmbar').innerText();
+check('monitor zonder ritmenamen: "Ritmealarm" in plaats van VF/VT', /Ritmealarm/.test(bar) && !/VF\/VT/.test(bar), bar);
+await p.goto(file + '#/');
+await p.getByRole('button', { name: 'Instellingen' }).click();
+await p.getByLabel(/^Monitor benoemt ritmes/).check();
 
 // Demo path
 await p.goto(file + '#/');

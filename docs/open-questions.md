@@ -98,3 +98,20 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
 - **V39** Klopt de overdracht per casus zoals een verpleegkundige die zou geven?
 - **V40** Welke procedures en besluiten zijn in welke casus onnodig of schadelijk (nu kan alles overal, zonder
   oordeel)?
+
+## Ronde 3: vragen aan de experts
+
+- **V41** Klopt de interpretatiesleutel per uitslagtype en toestand: welke lezingen zijn juist, welke verdedigbaar
+  (A75–A77)? Dit is het belangrijkste wat vooraf vastgelegd moet worden.
+- **V42** Is de grenszone redelijk (1 SD meetfout bij labwaarden, 5 % bij afgeleide metingen), of liever vaste
+  klinische grenzen per waarde en leeftijdsgroep?
+- **V43** Welke keuzes ontbreken (bijvoorbeeld atriumflutter, tweedegraads AV-blok, klepafwijkingen, een
+  low-outputbeeld met normale echo), en zijn de labels de woorden die een IC-arts gebruikt?
+- **V44** Moet interpreteren speltijd kosten, en moet een vergeten interpretatie meetellen in de score?
+- **V45** Zijn de schematische beelden (ritmestrook, thoraxfoto) bruikbaar om te oefenen, of is een bibliotheek met
+  echte geanonimiseerde beelden nodig (met licentie, §18)?
+- **V46** De strook en de foto zijn voor schermlezers niet te beoordelen; een beschrijving zou het antwoord geven.
+  Welke andere oefenvorm past dan?
+- **V47** Moet de herkenning in K6 ook tellen als iemand eerst pacet en daarna het onderliggende ritme beoordeelt
+  (pacemaker kort lager), en hoe lang mag dat?
+

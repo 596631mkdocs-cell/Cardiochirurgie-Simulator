@@ -1,23 +1,38 @@
-# Testverslag release R2.2 (ronde 2)
+# Testverslag release R2.3 (ronde 3)
 
-Stand bij oplevering van ronde 2 (24 november 2026). Alle tests draaien op de statische build
+Stand bij oplevering van ronde 3 (24 november 2026). Alle tests draaien op de statische build
 `dist/dienstsimulator.html` of op de broncode; niets is klinisch gevalideerd.
 
 ## Samenvatting
 
 | Onderdeel | Resultaat |
 | --- | --- |
-| Unit-, schema-, scenario-, replay- en acceptatietests (Vitest) | 237 van 237 geslaagd, 10 testbestanden |
+| Unit-, schema-, scenario-, replay- en acceptatietests (Vitest) | 266 van 266 geslaagd, 12 testbestanden |
 | ESLint (engine met `no-magic-numbers`: geen klinische getallen in code) | 0 meldingen |
 | TypeScript strict | 0 fouten |
-| End-to-end in Chromium op de build | 170 van 170 geslaagd |
-| Schermafbeeldingen | 23 schermen op 1366×768 en 1920×1080 opnieuw gemaakt (`docs/screenshots/`), zonder consolefouten en zonder overloop |
+| End-to-end in Chromium op de build | 185 van 185 geslaagd |
+| Schermafbeeldingen | 26 schermen op 1366×768 en 1920×1080 opnieuw gemaakt (`docs/screenshots/`), zonder consolefouten en zonder overloop |
 | Beeldsnelheid IC-scherm met patiënt en monitor (headless, softwarerendering, 8× simulatiesnelheid) | 60 beelden/s op 1366×768 en 1920×1080 |
 
-Nieuw in ronde 2: `content/test/ronde2.test.ts` (37 tests, criteria B1, B2 en B4) en in de end-to-end-run de
-overdracht met wachtende klok, patiënt en monitor als paneel, monitor vergroten, het IC-menu zonder diagnose, per run
-geen diagnose in beeld (logboek inbegrepen), geen reanimatiebalk vóór herkenning, een gelijke actiebalk in elke casus
-en het onderzoek via de echte knoppen.
+Nieuw in ronde 3: `content/test/ronde3.test.ts` (23 tests, criteria C1–C4) en `apps/web/src/icu/results.test.ts`
+(6 tests: de getekende ritmestrook volgt ritme, frequentie, pacing en ST-segment). In de end-to-end-run: elke goede
+voorbeeldrun legt haar interpretaties vast via het echte venster en de debrief beoordeelt ze als juist; ritmestrook en
+thoraxfoto in beeld zonder conclusie in de tekst; de klok staat stil tijdens het interpreteren; de eigen lezing staat
+bij de uitslag (ook bij pauze) en in het logboek; de debrief noemt een niet-geïnterpreteerde uitslag; met "Monitor
+benoemt ritmes" uit meldt de monitor "Ritmealarm". Nieuwe schermafbeeldingen: `ic-uitslagen`,
+`dlg-interpretatie-ecg` en `dlg-interpretatie-cxr`.
+
+## Stand bij R2.2 (ronde 2)
+
+| Onderdeel | Resultaat |
+| --- | --- |
+| Vitest | 237 van 237, 10 testbestanden |
+| End-to-end op de build | 170 van 170 |
+| Schermafbeeldingen | 23 schermen op beide formaten, zonder consolefouten en zonder overloop |
+
+Nieuw in ronde 2 waren `content/test/ronde2.test.ts` (37 tests, criteria B1, B2 en B4) en in de end-to-end-run de
+overdracht met wachtende klok, patiënt en monitor als paneel, het IC-menu zonder diagnose en per run geen diagnose in
+beeld.
 
 ## Stand bij R2.1 (ronde 1)
 
@@ -50,6 +65,8 @@ en het onderzoek via de echte knoppen.
 | `apps/web/src/monitor/signals.test.ts` | 7 | Golfvormen, ook VF zonder slagen, onregelmatige AF en compressie-artefacten |
 | `apps/web/src/ok/sim.test.ts` | 10 | OK-geometrie, weglengte en deelbewegingen, T1: draaien om het naaldcentrum geeft geen rek en schuiven scheurt, ruisvloermeting; ronde 1: reviewproef (nul steken), steek aan één kant, te oppervlakkig, strijken met de schacht, zijwaarts trekken, correcte steek |
 | `content/test/ronde2.test.ts` | 37 | Ronde 2: blinde termen (menu, overdracht, meldingen, hints, logboek), lichamelijk onderzoek per onderdeel (tijd en toestand), gelijke keuzes in elke casus en elke handeling overal zonder fouten |
+| `content/test/ronde3.test.ts` | 23 | Ronde 3: geen conclusie of blinde term in uitslagteksten, sleutels uit de vaste keuzelijst, interpretatie in logboek, runlog en tijdlijn met identieke replay, beoordeling tegen het afnamemoment, grenswaarden en gemengde beelden, strook, foto en echo volgen de toestand |
+| `apps/web/src/icu/results.test.ts` | 6 | Ronde 3: de getekende ritmestrook (regelmaat, breedte van het complex, pacingspikes, asystolie en VF, ST-depressie) |
 | `content/test/ronde1.test.ts` | 31 | Ronde 1, A1–A8: ritmecontrole na de schok, vensters vanaf het signaal en n.v.t., veiligheid bij niets doen, thoraxfoto volgens de patiënt, high flow volgens de flow, antwoorden naar toestand en SBAR, reanimatiesein, persoonlijke debrief en beslismomenten |
 
 ## Beloop per scenario (gescripte runs)

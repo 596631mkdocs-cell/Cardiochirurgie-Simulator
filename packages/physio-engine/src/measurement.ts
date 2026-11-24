@@ -2,8 +2,10 @@ import { clamp, relax } from './math';
 import { MIN_PRESSURE_SPAN } from './numerics';
 import { req } from './params';
 import { Rng } from './rng';
-import type { PatientState, RhythmKind, Snapshot } from './types';
+import type { PacingMode, PatientState, RhythmKind, Snapshot } from './types';
 import type { ExamPart } from './exam';
+import { abgKey, coagKey, coKey, ecgKey, echoKey, NO_RATE, vbgKey, type InterpretationKey } from './interpretation';
+import { WOOD_TO_DYN } from './numerics';
 
 /**
  * Monitor and lab model (§8.6): the learner sees measurements, not the true engine values —
@@ -31,6 +33,7 @@ export function readMonitorParams(v: Record<string, number>) {
         svo2: [r('lab.ref_svo2_low'), r('lab.ref_svo2_high')] as [number, number],
         sao2Low: r('lab.ref_sao2_low'),
         ciLow: r('lab.ref_ci_low'),
+        svri: [r('lab.ref_svri_low'), r('lab.ref_svri_high')] as [number, number],
         fibLow: r('lab.ref_fib_low'),
         pltLow: r('lab.ref_plt_low'),
         inrHigh: r('lab.ref_inr_high'),
@@ -52,6 +55,11 @@ export function readMonitorParams(v: Record<string, number>) {
       functionSevere: r('interp.function_severe'), papHighRel: r('interp.pap_high_rel'), svrLowRel: r('interp.svr_low_rel'),
       perfusionLow: r('interp.perfusion_low'), atelShunt: r('interp.atel_shunt'), congLap: r('o2.cong_lap_threshold'),
       periFluidMlKg: r('interp.peri_fluid_ml_kg'), tamponadePPeri: r('interp.tamponade_ppericard'), woundBleedingMlH: r('interp.wound_bleeding_ml_h'), drainStripVisible: r('interp.drain_strip_visible'),
+      borderlineSd: r('interp.borderline_sd'), borderlineRel: r('interp.borderline_rel'),
+    },
+    echo: {
+      lveddRef: r('echo.lvedd_ref_mm'), lvefRef: r('echo.lvef_ref'), tapseRef: r('echo.tapse_ref_mm'), vciRef: r('echo.vci_ref_mm'),
+      vciVarRef: r('echo.vci_var_ref'), effusionMmPerMlKg: r('echo.effusion_mm_per_ml_kg'),
     },
     exam: {
       durationShort: r('exam.duration_short_s'), durationLong: r('exam.duration_long_s'), sedated: r('exam.sedated_level'), agitation: r('exam.agitation_stress'),
@@ -282,6 +290,32 @@ export interface LabResult {
   method?: string;
   /** Physical examination: which part was examined. */
   part?: ExamPart;
+  /** Round 3: what the right interpretation is, from the state at sampling (not shown during play). */
+  key?: InterpretationKey;
+  /** ECG: what the strip shows (drawn by the app with the monitor's waveform generator). */
+  ecg?: { rhythm: RhythmKind; hr: number; paced: boolean; pacing: PacingMode; cpr: boolean; ischemia: boolean };
+  /** Chest X-ray: what the schematic image shows. */
+  cxr?: CxrScene;
+}
+
+/** Chest X-ray scene: devices and lung findings at the moment of the image. */
+export interface CxrScene {
+  child: boolean;
+  tube: boolean;
+  cvc: boolean;
+  pac: boolean;
+  la: boolean;
+  drains: boolean;
+  wires: boolean;
+  sternotomy: boolean;
+  chestOpen: boolean;
+  ecmo: boolean;
+  iabp: boolean;
+  atelectasis: boolean;
+  side: 'links' | 'rechts';
+  congestion: boolean;
+  effusion: boolean;
+  widened: boolean;
 }
 
 export interface FindingsHints {
@@ -299,6 +333,9 @@ export function sampleLab(test: LabTest, s: Snapshot, patient: PatientState, mp:
   const values: Record<string, number> = {};
   let text: string[] = [];
   let method: string | undefined;
+  let key: InterpretationKey | undefined;
+  let ecg: LabResult['ecg'];
+  let cxr: CxrScene | undefined;
   switch (test) {
     case 'abg':
       values.ph = s.ph + n.ph * (z0 as number);
@@ -309,11 +346,13 @@ export function sampleLab(test: LabTest, s: Snapshot, patient: PatientState, mp:
       values.lactate = Math.max(0, s.lactate + n.lactate * (z5 as number));
       values.hb = s.hb + n.hb * (z6 as number);
       values.sao2 = clamp(s.sao2 * 100 + n.sat * (z7 as number), 0, 100);
+      key = abgKey(values, mp);
       break;
     case 'vbg':
       values.svo2 = clamp(s.svo2 * 100 + n.sat * (z0 as number), 0, 100);
       values.pvo2 = Math.max(1, s.pvo2 + n.po2 * 0.5 * (z1 as number));
       values.lactate = Math.max(0, s.lactate + n.lactate * (z2 as number));
+      key = vbgKey(values, mp);
       break;
     case 'co': {
       const f = 1 + n.coRel * (z0 as number);
@@ -322,17 +361,35 @@ export function sampleLab(test: LabTest, s: Snapshot, patient: PatientState, mp:
       values.sv = s.sv * f;
       values.svr = (s.map - s.cvp) / values.co;
       if (Number.isFinite(s.pap)) values.pvr = (s.pap - s.lap) / values.co;
+      // Indexed vascular resistance: body surface area from CO and CI.
+      values.svri = values.svr * WOOD_TO_DYN * (values.co / Math.max(values.ci, Number.MIN_VALUE));
       method = patient.population === 'volwassene' ? 'thermodilutie' : 'schatting';
+      key = coKey(values, mp);
       break;
     }
-    case 'echo':
-    case 'cxr':
+    case 'echo': {
+      const e = echoReport(s, patient, mp);
+      Object.assign(values, e.values);
+      text = e.text;
+      key = e.key;
+      break;
+    }
+    case 'cxr': {
+      const c = cxrScene(s, patient, mp, hints);
+      cxr = c.scene;
+      text = ['Voor-achterwaartse opname, liggend.'];
+      key = c.key;
+      break;
+    }
     case 'exam':
-      text = findings(test, s, patient, mp, hints);
+      text = findings(s, patient, mp, hints);
       break;
     case 'ecg':
-      text = ecgFindings(s, patient);
       values.hr = s.hr;
+      // Ischaemia shows as ST depression on an organised rhythm.
+      ecg = { rhythm: s.rhythm, hr: s.hr, paced: s.paced, pacing: patient.support.pacing.mode, cpr: s.cpr, ischemia: patient.ischemia > patient.p.adv.isch.onset && s.rhythm !== 'vf' && s.rhythm !== 'asystole' };
+      text = [NO_RATE.includes(s.rhythm) ? 'Automatische meting: geen frequentie te bepalen.' : `Automatische meting: frequentie ca. ${Math.round(s.hr)}/min.`];
+      key = ecgKey(s.rhythm, s.hr, s.paced, ecg.ischemia, s.cpr, mp);
       break;
     case 'coag': {
       const c = patient.coag;
@@ -343,97 +400,112 @@ export function sampleLab(test: LabTest, s: Snapshot, patient: PatientState, mp:
       values.inr = (1 + cl.inrPerDeficit * Math.max(0, 1 - c.factor)) * f(z2 as number);
       values.aptt = (cl.apttBase + cl.apttPerHeparin * c.heparin + cl.apttPerDeficit * Math.max(0, 1 - c.factor)) * f(z3 as number);
       values.act = (cl.actBase + cl.actPerHeparin * c.heparin) * f(z4 as number);
+      key = coagKey(values, mp);
       break;
     }
   }
   const delay = mp.lab.delay[test];
-  return { result: { id, test, sampledAt: s.t, availableAt: s.t + delay, values, text, method }, rng: rng.state };
+  const result: LabResult = { id, test, sampledAt: s.t, availableAt: s.t + delay, values, text, method };
+  // The key is computed now, from the state at sampling: the debrief judges against this moment, not the moment of reading.
+  if (key) result.key = key;
+  if (ecg) result.ecg = ecg;
+  if (cxr) result.cxr = cxr;
+  return { result, rng: rng.state };
 }
 
-/** 12-lead ECG read-out derived from the rhythm state (synthetic; no QRS morphology is simulated). */
-export function ecgFindings(s: Snapshot, patient: PatientState): string[] {
-  const r = patient.rhythm;
-  const hr = Math.round(s.hr);
-  const pc = patient.support.pacing;
-  const out: string[] = [];
-  switch (r.kind) {
-    case 'sinus':
-      out.push(s.paced ? `Gepacet ritme ${hr}/min (${pc.mode}), elke prikkel gevolgd door een complex.` : `Sinusritme ${hr}/min, smalle QRS-complexen.`);
-      break;
-    case 'af':
-      out.push(`Atriumfibrilleren met een onregelmatige ventrikelvolgfrequentie van ongeveer ${hr}/min; geen P-toppen.`);
-      break;
-    case 'jet':
-      out.push(s.paced ? `Atriaal gepacet ${hr}/min boven de junctionele frequentie; AV-synchronie hersteld.` : `Smalle-complexentachycardie ${hr}/min met AV-dissociatie (P-toppen trager dan de QRS-complexen): past bij junctionele ectope tachycardie (JET).`);
-      break;
-    case 'avb3':
-      out.push(s.paced ? `Ventriculair gepacet ${hr}/min (${pc.mode}); onderliggend totaal AV-blok.` : `Totaal AV-blok: P-toppen zonder geleiding naar de kamers, breed ontsnappingsritme ${hr}/min.`);
-      break;
-    case 'vt':
-      out.push(`Regelmatige brede-complexentachycardie ${Math.round(r.rate)}/min: ventrikeltachycardie${r.pulseless ? ' zonder output' : ''}.`);
-      break;
-    case 'vf':
-      out.push('Ventrikelfibrilleren: geen georganiseerde complexen.');
-      break;
-    case 'asystole':
-      out.push('Asystolie: vlakke lijn (controleer afleidingen en versterking).');
-      break;
-    case 'pea':
-      out.push(`Georganiseerd ritme ${Math.round(r.rate)}/min zonder palpabele output (PEA).`);
-      break;
-  }
-  if (patient.ischemia > patient.p.adv.isch.onset && !PULSELESS_ECG.includes(r.kind)) out.push('ST-segmentafwijkingen: tekenen van myocardischemie.');
-  return out;
-}
-const PULSELESS_ECG = ['vf', 'asystole'];
-/** Echo volumes are reported rounded (display convention). */
-const ROUND_ML = 50;
+/** Display bounds for echo measurements (structural: keep numbers within a readable, physical range). */
+const FILL_MIN = 0.3;
+const FILL_MAX = 3;
+const EF_MIN = 0.1;
+const EF_MAX = 0.8;
+const CONTRACTILITY_MIN = 0.2;
+const CONTRACTILITY_MAX = 1.6;
+const VCI_VAR_MIN = 5;
+const VCI_VAR_MAX = 60;
+const EFFUSION_MAX_MM = 40;
 
-/** Textual findings derived from the engine state with register thresholds (synthetic, marked as such in the UI). */
-export function findings(test: 'echo' | 'cxr' | 'exam', s: Snapshot, patient: PatientState, mp: MonitorParams, hints: FindingsHints): string[] {
-  const i = mp.interp;
+/**
+ * Relative filling (1 = handover state). The ventricles see the pericardial pressure from outside (their size
+ * follows the transmural pressure: small in tamponade); the inferior caval vein lies outside the pericardium and
+ * follows the venous pressure relative to the thorax (wide in tamponade).
+ */
+function fills(s: Snapshot, patient: PatientState) {
   const k = patient.k;
   const h = patient.p.hemo;
-  const rvFill = (s.cvp - s.pit) / Math.max(MIN_PRESSURE_SPAN, h.cvp0 - k.pit0);
-  const lvFill = Number.isFinite(s.lap) ? (s.lap - s.pit) / Math.max(MIN_PRESSURE_SPAN, h.lap0 - k.pit0) : rvFill;
+  const ivc = (s.cvp - s.pit) / Math.max(MIN_PRESSURE_SPAN, h.cvp0 - k.pit0);
+  const rv = (s.cvp - s.pit - s.pPeri) / Math.max(MIN_PRESSURE_SPAN, h.cvp0 - k.pit0);
+  const lv = Number.isFinite(s.lap) ? (s.lap - s.pit - s.pPeri) / Math.max(MIN_PRESSURE_SPAN, h.lap0 - k.pit0) : rv;
+  return { ivc, lv };
+}
+
+/**
+ * Echo (round 3): measurements and observations, no conclusions. Diameters scale with the relative filling
+ * pressure (cube root for the LV, square root for the IVC), EF and TAPSE with contractility. The key reads the same
+ * measurements against the references shown with them (echoReferences), so what the learner sees decides.
+ */
+export function echoReport(s: Snapshot, patient: PatientState, mp: MonitorParams): { values: Record<string, number>; text: string[]; key: InterpretationKey } {
+  const i = mp.interp;
+  const e = mp.echo;
+  const f = fills(s, patient);
+  const values: Record<string, number> = {
+    lvedd: e.lveddRef * Math.cbrt(clamp(f.lv, FILL_MIN, FILL_MAX)),
+    lvef: 100 * clamp(e.lvefRef * s.contractilityLV, EF_MIN, EF_MAX),
+    tapse: e.tapseRef * clamp(s.contractilityRV, CONTRACTILITY_MIN, CONTRACTILITY_MAX),
+    vci: e.vciRef * Math.sqrt(clamp(f.ivc, FILL_MIN, FILL_MAX)),
+    vciVar: clamp(e.vciVarRef / Math.max(f.ivc, FILL_MIN), VCI_VAR_MIN, VCI_VAR_MAX),
+    effusion: clamp((e.effusionMmPerMlKg * s.vPeri) / patient.weightKg, 0, EFFUSION_MAX_MM),
+  };
+  const obs = {
+    arrest: s.arrest,
+    septumFlat: Number.isFinite(s.pap) && s.pap / Math.max(1, patient.p.hemo.mpap0) > i.papHighRel,
+    rightCollapse: s.vPeri > i.periFluidMlKg * patient.weightKg && s.pPeri > i.tamponadePPeri,
+  };
+  // Only what is seen and not in the measurements; the size of the effusion is a measurement.
+  const text: string[] = [];
+  if (obs.arrest) text.push('Geen gecoördineerde contracties zichtbaar.');
+  if (obs.septumFlat) text.push('Septum afgeplat; rechter ventrikel groter dan de linker.');
+  if (obs.rightCollapse) text.push('Collaps van het rechter atrium en de vrije wand van de rechter ventrikel in diastole.');
+  text.push('Kleppen en regionale wandbeweging worden in deze versie niet gemodelleerd.');
+  return { values, text, key: echoKey(values, obs, mp) };
+}
+
+/** Chest X-ray scene (round 3): what is in the image, for the schematic drawing and the key. */
+export function cxrScene(s: Snapshot, patient: PatientState, mp: MonitorParams, hints: FindingsHints): { scene: CxrScene; key: InterpretationKey } {
+  const i = mp.interp;
+  const sp = patient.support;
+  const atelectasis = s.shunt > 0 && patient.pert.shunt_atel.to > i.atelShunt;
+  const congestion = Number.isFinite(s.lap) && s.lap > i.congLap;
+  const widened = s.vPeri > i.periFluidMlKg * patient.weightKg;
+  const side = /rechts/i.test(hints.atelectasisSide ?? '') ? 'rechts' : 'links';
+  const scene: CxrScene = {
+    child: patient.population !== 'volwassene' && patient.population !== 'adolescent',
+    tube: s.vent.mode === 'mechanical', cvc: !!hints.lines?.cvc, pac: !!hints.lines?.pac, la: !!hints.lines?.la, drains: !!hints.lines?.drains,
+    wires: sp.wires, sternotomy: sp.sternotomy, chestOpen: sp.chestOpen, ecmo: sp.ecmoFlow > 0, iabp: sp.iabp,
+    atelectasis, side, congestion, effusion: atelectasis, widened,
+  };
+  const truth: string[] = [];
+  if (scene.tube) truth.push('tube_in_situ');
+  if (atelectasis) truth.push('atelectase');
+  if (congestion) truth.push('longstuwing');
+  if (widened) truth.push('verbreed_mediastinum');
+  if (!atelectasis && !congestion && !widened) truth.push('geen_afwijkingen');
+  const seen = [
+    scene.tube ? 'tube met de tip boven de carina' : 'geen tube',
+    atelectasis ? `verdichting ${side} basaal met een kleine hoeveelheid pleuravocht` : '',
+    congestion ? 'wazige, gestuwde vaattekening beiderzijds' : '',
+    widened ? 'verbrede hartschaduw en mediastinum' : '',
+    'geen pneumothorax',
+  ].filter(Boolean).join('; ');
+  return { scene, key: { truth, either: [], neutral: atelectasis ? ['pleuravocht'] : [], basis: `Op de foto: ${seen}.` } };
+}
+
+/** Physical examination as one text (the old single-button examination; scenarios use the parts of round 2). */
+export function findings(s: Snapshot, patient: PatientState, mp: MonitorParams, hints: FindingsHints): string[] {
+  const i = mp.interp;
+  const k = patient.k;
   const atel = s.shunt > 0 && patient.pert.shunt_atel.to > i.atelShunt;
   const congestion = Number.isFinite(s.lap) && s.lap > i.congLap;
   const out: string[] = [];
-  if (test === 'echo') {
-    const lvF = s.contractilityLV < i.functionSevere ? 'ernstig verminderde' : s.contractilityLV < i.functionReduced ? 'matig verminderde' : 'goede';
-    const lvSize = lvFill < i.fillingLowRel ? 'kleine eind-diastolische afmeting, hyperdynamisch' : lvFill > i.fillingHighRel ? 'gedilateerd' : 'normale afmeting';
-    out.push(`Linker ventrikel: ${lvSize}, ${lvF} systolische functie.`);
-    const papHigh = Number.isFinite(s.pap) && s.pap / Math.max(1, h.mpap0) > i.papHighRel;
-    const rvF = s.contractilityRV < i.functionSevere ? 'ernstig verminderde' : s.contractilityRV < i.functionReduced || papHigh ? 'verminderde' : 'goede';
-    out.push(`Rechter ventrikel: ${papHigh ? 'gedilateerd, afgeplat septum, tekenen van drukbelasting' : rvFill > i.fillingHighRel ? 'ruim gevuld' : 'normale afmeting'}, ${rvF} functie.`);
-    if (s.arrest) out.push('Geen effectieve contracties zichtbaar.');
-    if (rvFill < i.fillingLowRel) out.push('Vena cava inferior smal met sterke ademvariatie.');
-    else if (rvFill > i.fillingHighRel) out.push('Vena cava inferior breed, weinig ademvariatie.');
-    if (s.vPeri > i.periFluidMlKg * patient.weightKg) out.push(`Pericardvocht en stolsel (ca. ${Math.round(s.vPeri / ROUND_ML) * ROUND_ML} mL)${s.pPeri > i.tamponadePPeri ? ' met diastolische compressie van rechter atrium en ventrikel: beeld van tamponade' : ''}.`);
-    else out.push('Geen pericardvocht van betekenis.');
-  } else if (test === 'cxr') {
-    // Only what is actually in this patient: tube, lines, drains, wires and devices follow the current state.
-    const sp = patient.support;
-    const child = patient.population !== 'volwassene';
-    const present: string[] = [];
-    if (s.vent.mode === 'mechanical') present.push('endotracheale tube met de tip boven de carina');
-    if (hints.lines?.cvc) present.push('centraal veneuze lijn met de tip in de vena cava superior');
-    if (hints.lines?.pac) present.push(child ? 'transthoracale lijn naar de longslagader' : 'pulmonaliskatheter met de tip in de rechter longslagader');
-    if (hints.lines?.la) present.push('transthoracale lijn naar het linker atrium');
-    if (hints.lines?.drains) present.push('mediastinale drains');
-    if (sp.wires) present.push('epicardiale pacedraden');
-    if (sp.ecmoFlow > 0) present.push('ECMO-canules');
-    if (sp.iabp) present.push('IABP met de tip net onder de aortaboog');
-    out.push(present.length ? `In situ: ${present.join(', ')}.` : 'Geen tube, lijnen of drains in beeld.');
-    if (s.vent.mode !== 'mechanical') out.push('Geen endotracheale tube.');
-    if (sp.chestOpen) out.push('Sternum open, wond gedekt met verbandmateriaal.');
-    else if (sp.sternotomy) out.push('Sternumcerclages, intact.');
-    if (s.vPeri > i.periFluidMlKg * patient.weightKg) out.push('Verbrede hartschaduw en mediastinum.');
-    if (atel) out.push(`Atelectase ${hints.atelectasisSide ?? 'basaal'}, mogelijk met een kleine hoeveelheid pleuravocht.`);
-    if (congestion) out.push('Tekenen van longstuwing (gestuwde vaten, interstitieel oedeem).');
-    out.push('Geen pneumothorax.');
-    if (!atel && !congestion) out.push('Geen nieuwe parenchymafwijkingen.');
-  } else {
     const svrRel = s.svr / k.svr0Obs;
     if (svrRel < i.svrLowRel) out.push('Warme, goed doorbloede extremiteiten; capillaire refill snel.');
     else if (s.perfusionIndex < i.perfusionLow) out.push('Koude, gemarmerde extremiteiten; capillaire refill vertraagd.');
@@ -445,6 +517,5 @@ export function findings(test: 'echo' | 'cxr' | 'exam', s: Snapshot, patient: Pa
     out.push(`Drains: ${Math.round(s.drainRate)} mL/u, ${clotted ? 'stolsels zichtbaar in de drainslangen, drains lijken verstopt' : 'geen stolsels'}; wondgebied ${s.bleedRate > i.woundBleedingMlH ? 'bloederig' : 'rustig'}.`);
     if (!s.pulse) out.push('Geen palpabele pulsaties; patiënt niet aanspreekbaar.');
     if (s.vent.mode === 'spontaneous') out.push(`Ademhaling: frequentie ${Math.round(s.rr)}/min${s.rr > mp.alarm.rrHigh ? ', gebruik van hulpademhalingsspieren' : ''}.`);
-  }
   return out;
 }

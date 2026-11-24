@@ -11,7 +11,7 @@ import { download } from '../storage';
 import { useApp } from '../store';
 import { AppHeader, CopyButton, Disclaimer, P, Panel } from '../ui';
 
-const KIND: Record<string, string> = { verwacht: 'verwacht', schadelijk: 'schadelijk', gebeurtenis: 'gebeurtenis' };
+const KIND: Record<string, string> = { verwacht: 'verwacht', schadelijk: 'schadelijk', gebeurtenis: 'gebeurtenis', interpretatie: 'interpretatie' };
 
 export function Debrief() {
   const run = lastRun();
@@ -93,7 +93,26 @@ function DebriefView({ run }: { run: FinishedRun }) {
               </ol>
             </Panel>
             <Panel title="Jouw beloop: wat ging goed, wat niet" className="dpanel">
-              <ul className="bullets personal">{d.personalPoints.map((x) => <li key={x} className={x.startsWith('Schadelijk') ? 'pp-harm' : x.startsWith('Goed') || x.startsWith('Op tijd') ? 'pp-good' : 'pp-miss'}>{x}</li>)}</ul>
+              <ul className="bullets personal">{d.personalPoints.map((x) => <li key={x} className={x.startsWith('Schadelijk') ? 'pp-harm' : x.startsWith('Goed') || x.startsWith('Op tijd') ? 'pp-good' : x.startsWith('Interpretaties') || x.startsWith('Niet geïnterpreteerd') ? 'pp-info' : 'pp-miss'}>{x}</li>)}</ul>
+            </Panel>
+            <Panel title="Jouw interpretaties" className="dpanel">
+              <p className="muted small">Jouw lezing van elke uitslag naast de toestand van de patiënt op het moment van afname (niet op het moment dat je de uitslag zag).</p>
+              {d.interpretations.length ? (
+                <ol className="interps">
+                  {d.interpretations.map((i) => (
+                    <li key={`${i.t}-${i.result}`}>
+                      <div><span className="tab muted">{mmss(i.t)}</span> · <strong>{i.result}</strong> · <span className={`verdict v-${i.verdict.replace(' ', '-')}`}>{i.verdict === 'juist' ? '✓' : i.verdict === 'onjuist' ? '✗' : '±'} {i.verdict}</span></div>
+                      <div className="small">Jij: {i.yours}{i.note ? ` — „${i.note}”` : ''}</div>
+                      <div className="small">Op dat moment: {i.truth}</div>
+                      {i.feedback && <div className="small">{i.feedback}</div>}
+                      <div className="muted small">{i.basis}</div>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="small">Je hebt in deze run geen uitslag geïnterpreteerd. Bij elke uitslag staat de knop <em>Interpretatie vastleggen</em>.</p>
+              )}
+              {d.uninterpreted.length > 0 && <p className="muted small">Niet geïnterpreteerd: {d.uninterpreted.join('; ')}.</p>}
             </Panel>
             {d.decisionMoments.length > 0 && (
               <Panel title="Beslismomenten in jouw beloop" className="dpanel">

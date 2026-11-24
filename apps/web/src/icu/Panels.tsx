@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import type { UnitProfile } from '@dsim/parameters';
-import { WOOD_TO_DYN, type DrugId, type LabResult } from '@dsim/physio-engine';
+import { echoReferences, optionLabel, WOOD_TO_DYN, type DrugId, type InterpretableTest, type LabResult } from '@dsim/physio-engine';
 import type { LogEntry, ScenarioRunner } from '@dsim/scenario';
 import { Sweep } from '../monitor/Sweep';
 import type { MonitorRuntime } from '../monitor/signals';
 import { Prov } from '../prov';
 import { P } from '../ui';
 import { COLORS } from './Monitor';
+import { atrialRateFor, CxrImage, EcgStrip } from './Results';
 import { concText, DEVICE_LABEL, doseText, drugLabel, drugUnit, flag, fmt, FLUID_LABEL, gas, hb, pumpText, TEST_LABEL } from './format';
 
 function Section({ title, children, right, className }: { title: string; children: ReactNode; right?: ReactNode; className?: string }) {
@@ -191,7 +192,18 @@ function labRows(l: LabResult, runner: ScenarioRunner, units: UnitProfile): LabR
     rows.push({ label: 'CI L/min/m²', value: fmt(v.ci, 1), ref: `> ${fmt(r.ciLow, 1)}`, flag: flag(v.ci as number, r.ciLow, null), ids: ['lab.ref_ci_low', 'hemo.ci0'] });
     rows.push({ label: 'SV mL', value: fmt(v.sv, 0), ref: '', flag: '' });
     rows.push({ label: 'SVR dyn·s·cm⁻⁵', value: fmt((v.svr as number) * WOOD_TO_DYN, 0), ref: '', flag: '' });
+    if (v.svri !== undefined) rows.push({ label: 'SVRI dyn·s·cm⁻⁵·m²', value: fmt(v.svri, 0), ref: `${fmt(r.svri[0])} – ${fmt(r.svri[1])}`, flag: flag(v.svri, r.svri[0], r.svri[1]), ids: ['lab.ref_svri_low', 'lab.ref_svri_high', 'lab.noise_co_rel'] });
     if (v.pvr !== undefined) rows.push({ label: 'PVR WU', value: fmt(v.pvr, 1), ref: '', flag: '' });
+  } else if (l.test === 'echo') {
+    // Measurements with their reference values, no flags: comparing them is part of reading the echo.
+    const e = echoReferences(runner.mp);
+    const ids = ['echo.lvedd_ref_mm', 'interp.filling_low_rel', 'interp.filling_high_rel'];
+    rows.push({ label: 'LV eind-diastolisch mm', value: fmt(v.lvedd, 0), ref: `${fmt(e.lvedd[0])} – ${fmt(e.lvedd[1])}`, flag: '', ids });
+    rows.push({ label: 'LV-ejectiefractie %', value: fmt(v.lvef, 0), ref: `≥ ${fmt(e.lvefLow)}`, flag: '', ids: ['echo.lvef_ref', 'interp.function_reduced', 'interp.function_severe'] });
+    rows.push({ label: 'TAPSE mm', value: fmt(v.tapse, 0), ref: `≥ ${fmt(e.tapseLow)}`, flag: '', ids: ['echo.tapse_ref_mm', 'interp.function_reduced'] });
+    rows.push({ label: 'Vena cava inferior mm', value: fmt(v.vci, 0), ref: `${fmt(e.vci[0])} – ${fmt(e.vci[1])}`, flag: '', ids: ['echo.vci_ref_mm', 'interp.filling_low_rel', 'interp.filling_high_rel'] });
+    rows.push({ label: 'VCI-ademvariatie %', value: fmt(v.vciVar, 0), ref: '', flag: '', ids: ['echo.vci_var_ref'] });
+    rows.push({ label: 'Pericardvocht mm', value: fmt(v.effusion, 0), ref: `< ${fmt(e.effusion)}`, flag: '', ids: ['echo.effusion_mm_per_ml_kg', 'interp.peri_fluid_ml_kg'] });
   } else if (l.test === 'coag') {
     rows.push({ label: 'Fibrinogeen g/L', value: fmt(v.fib, 1), ref: `> ${fmt(r.fibLow, 1)}`, flag: flag(v.fib as number, r.fibLow, null), ids: ['lab.ref_fib_low', 'coag.fib_crit', 'coag.fib_adequate'] });
     rows.push({ label: 'Trombocyten ×10⁹/L', value: fmt(v.plt, 0), ref: `> ${fmt(r.pltLow)}`, flag: flag(v.plt as number, r.pltLow, null), ids: ['lab.ref_plt_low', 'coag.plt_crit'] });
@@ -202,14 +214,33 @@ function labRows(l: LabResult, runner: ScenarioRunner, units: UnitProfile): LabR
   return rows;
 }
 
-export function LabResultCard({ l, runner, units, compact }: { l: LabResult; runner: ScenarioRunner; units: UnitProfile; compact?: boolean }) {
+const NOTE: Partial<Record<LabResult['test'], string>> = {
+  ecg: 'Ritmestrook getekend uit de modeltoestand, geen echte registratie; QRS-morfologie en de overige afleidingen worden niet gemodelleerd.',
+  cxr: 'Schematisch beeld uit de modeltoestand, geen echte röntgenfoto.',
+  echo: 'Synthetische metingen uit de modeltoestand, geen echt beeld.',
+};
+
+/** The learner's latest interpretation of this result, in words (also one still waiting for the next step). */
+export function ownInterpretation(runner: ScenarioRunner, l: LabResult): { t: number; text: string } | null {
+  if (l.test === 'exam') return null;
+  const all = [...runner.runlog.actions, ...runner.queued().map((action) => ({ t: runner.t, action }))];
+  const last = all.reverse().find((x) => x.action.type === 'interpret' && x.action.labId === l.id);
+  if (!last || last.action.type !== 'interpret') return null;
+  const test = l.test as InterpretableTest;
+  return { t: last.t, text: [last.action.answers.map((id) => optionLabel(test, id)).join(', '), last.action.note].filter(Boolean).join(' — ') };
+}
+
+export function LabResultCard({ l, runner, units, compact, large, onInterpret }: { l: LabResult; runner: ScenarioRunner; units: UnitProfile; compact?: boolean; large?: boolean; onInterpret?: (l: LabResult) => void }) {
   const rows = labRows(l, runner, units);
+  const own = ownInterpretation(runner, l);
   return (
-    <div className="labcard">
+    <div className="labcard" data-lab-id={l.id}>
       <div className="labcard-head">
         <strong>{TEST_LABEL[l.test]}</strong>
         <span className="muted small">afgenomen {runner.clock(l.sampledAt)}{l.availableAt > l.sampledAt ? ` · uitslag ${runner.clock(l.availableAt)}` : ''}{l.method ? ` · ${l.method}` : ''}</span>
       </div>
+      {l.ecg && <EcgStrip ecg={l.ecg} atrialRate={atrialRateFor(l.ecg.rhythm, l.ecg.hr, runner.patient.p.hemo.hr0)} seed={l.id} large={large} />}
+      {l.cxr && <CxrImage scene={l.cxr} uid={`cxr-${l.id}${large ? '-l' : ''}`} large={large} />}
       {rows.length > 0 && (
         <table className="labtable">
           <tbody>
@@ -226,16 +257,24 @@ export function LabResultCard({ l, runner, units, compact }: { l: LabResult; run
       {l.text.length > 0 && (
         <div className="findings">
           {l.text.map((x, i) => <p key={i}>{x}</p>)}
-          <p className="muted small">Synthetische tekstuele bevinding uit de modeltoestand, geen echt beeld.</p>
+        </div>
+      )}
+      {NOTE[l.test] && <p className="muted small">{NOTE[l.test]}</p>}
+      {(own || onInterpret) && (
+        <div className="interp-row">
+          {own && <span className="own-interp small">Jouw interpretatie ({runner.clock(own.t)}): {own.text}</span>}
+          {onInterpret && <button className="btn small" onClick={() => onInterpret(l)}>{own ? 'Opnieuw interpreteren' : 'Interpretatie vastleggen'}</button>}
         </div>
       )}
     </div>
   );
 }
 
-export function LabPanel({ runner, units }: { runner: ScenarioRunner; units: UnitProfile }) {
-  const labs = [...runner.labs].reverse();
-  const pending = runner.labsPending;
+export function LabPanel({ runner, units, onInterpret }: { runner: ScenarioRunner; units: UnitProfile; onInterpret?: (l: LabResult) => void }) {
+  // Physical examination findings live at the bed (Bedside), not between the results.
+  const labs = runner.labs.filter((l) => l.test !== 'exam').reverse();
+  const pending = runner.labsPending.filter((l) => l.test !== 'exam');
+  const open = runner.status === 'running' ? onInterpret : undefined;
   return (
     <div className="labs">
       {pending.map((l) => (
@@ -244,26 +283,34 @@ export function LabPanel({ runner, units }: { runner: ScenarioRunner; units: Uni
           <span className="muted">uitslag over {fmt(Math.max(0, (l.availableAt - runner.t) / 60), 0)} min</span>
         </div>
       ))}
-      {labs.length === 0 && pending.length === 0 && <p className="muted">Nog geen uitslagen. Vraag onderzoek aan via “Onderzoek aanvragen”.</p>}
-      {labs.map((l) => <LabResultCard key={l.id} l={l} runner={runner} units={units} />)}
+      {labs.length === 0 && pending.length === 0 && <p className="muted">Nog geen uitslagen. Vraag onderzoek aan via “Onderzoek”.</p>}
+      {labs.map((l) => <LabResultCard key={l.id} l={l} runner={runner} units={units} onInterpret={open} />)}
     </div>
   );
 }
 
 const KIND_LABEL: Record<LogEntry['kind'], string> = {
-  gebeurtenis: 'gebeurtenis', actie: 'actie', alarm: 'alarm', uitslag: 'uitslag', bevinding: 'bevinding', oproep: 'telefoon', besluit: 'besluit', waarschuwing: 'model', systeem: 'systeem', scenario: 'scenario',
+  gebeurtenis: 'gebeurtenis', actie: 'actie', alarm: 'alarm', uitslag: 'uitslag', bevinding: 'bevinding', interpretatie: 'interpretatie', oproep: 'telefoon', besluit: 'besluit', waarschuwing: 'model', systeem: 'systeem', scenario: 'scenario',
 };
 
-export function Logbook({ runner, limit }: { runner: ScenarioRunner; limit?: number }) {
+/** Alarm log lines that name a rhythm (alarm ids), shown as "Ritmealarm" when the monitor does not name rhythms. */
+const RHYTHM_ALARM_IDS = new Set(['asystole', 'vf_vt']);
+
+export function Logbook({ runner, limit, namesRhythms = true }: { runner: ScenarioRunner; limit?: number; namesRhythms?: boolean }) {
   // Scripted changes without a message stay hidden during play (they show in the debrief).
   const items = [...runner.log].filter((e) => e.kind !== 'scenario' || runner.status !== 'running').reverse().slice(0, limit ?? 200);
+  const text = (e: LogEntry) => {
+    if (runner.status !== 'running') return e.detail ?? e.text;
+    if (!namesRhythms && e.kind === 'alarm' && e.ref && RHYTHM_ALARM_IDS.has(e.ref)) return e.text.replace(/: .*$/, ': Ritmealarm');
+    return e.text;
+  };
   return (
     <ol className="logbook" aria-label="Logboek">
       {items.map((e, i) => (
         <li key={`${e.t}-${i}`} className={`log-${e.kind}`}>
           <span className="tab muted">{runner.clock(e.t)}</span>
           <span className={`logkind k-${e.kind}`}>{KIND_LABEL[e.kind]}</span>
-          <span>{runner.status !== 'running' ? (e.detail ?? e.text) : e.text}</span>
+          <span>{text(e)}</span>
         </li>
       ))}
     </ol>

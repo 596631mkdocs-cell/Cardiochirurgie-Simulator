@@ -42,23 +42,22 @@ Doel: de cursist begint bij de patiënt en ontdekt zelf wat er speelt. Verslag: 
 Wat bleef liggen en waar het naartoe gaat: uitslagteksten met interpretatie (ronde 3); onnodige procedures nog niet
 als schadelijk benoemd (rondes 4 en 5); ademprikkel bij hypoxemie te zwak (ronde 6).
 
-## Ronde 3 — Zelf interpreteren
+## Ronde 3 — Zelf interpreteren (klaar)
 
-Doel: uitslagen tonen gegevens, de cursist interpreteert.
+Doel: uitslagen tonen gegevens, de cursist interpreteert. Verslag: `docs/verslag-ronde-3.md`.
 
-- ECG als strook uit het ritmemodel, bloedgas als ruwe waarden, thoraxfoto en echo als beschrijvende bevindingen of
-  schematische beelden zonder conclusie.
-- De interpretatie is een handeling (keuze plus vrije tekst) met een tijdstip; de debrief vergelijkt haar met de
-  toestand op het afnamemoment.
-- Te overwegen: een leervorm waarin de monitor geen ritmelabels toont ("VF/VT"), zodat de cursist het ritme zelf van
-  de curve leest.
+| | Acceptatiecriterium | Test |
+| --- | --- | --- |
+| C1 | Geen conclusie of blinde term in uitslagteksten; het ECG is een ritmestrook, de thoraxfoto een schematisch beeld, de echo metingen met referentiewaarden; de keuzelijst is per uitslagtype in elke casus dezelfde | `content/test/ronde3.test.ts` en e2e |
+| C2 | Bij elke uitslag kun je een interpretatie vastleggen (keuzes plus toelichting); ze staat bij de uitslag, in het logboek, het runlog en de tijdlijn, en speelt identiek opnieuw af; een interpretatie van een uitslag die er nog niet is, telt niet | idem en e2e |
+| C3 | De debrief beoordeelt elke interpretatie tegen de toestand op het afnamemoment (juist, deels juist, onjuist; wat gemist werd en wat niet past); randwaarden en gemengde beelden laten elke passende lezing toe; herkenning als verwachte handeling in V2, V5, K6 en K7 | idem |
+| C4 | Strook, beeld en metingen volgen de toestand: ritme, frequentie, pacing en ST-segment; tube, lijnen en longbeeld; kleinere ventrikels, meer vocht en collaps bij tamponade | `content/test/ronde3.test.ts` en `apps/web/src/icu/results.test.ts` |
 
-Concept-acceptatiecriteria: C1 geen interpretatieve conclusies in uitslagteksten ("beeld van tamponade", "past bij
-JET"); C2 interpretatie vastleggen kan bij elke uitslag en komt in de tijdlijn; C3 de debrief benoemt juiste en
-onjuiste interpretaties met de gegevens van dat moment.
+De leervorm zonder ritmelabels op de monitor is een instelling geworden ("Monitor benoemt ritmes", standaard aan).
 
-Vooraf door experts vast te leggen: de interpretatiesleutel per uitslag en per toestand, en welke alternatieven
-verdedigbaar zijn.
+Wat bleef liggen en waar het naartoe gaat: de interpretatiesleutel is een placeholder van de bouwer (experts, V41–V43);
+geen 12 afleidingen, QRS-morfologie of klepafwijkingen; V6 zonder herkenningsstap (de thoraxfoto komt na het einde van
+een goed beloop); de beelden zijn niet toegankelijk voor schermlezers (V46).
 
 ## Ronde 4 — Opdrachten en één voorschrijfpaneel
 

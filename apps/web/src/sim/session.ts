@@ -1,4 +1,4 @@
-import { EXAM_LABEL, type ExamPart } from '@dsim/physio-engine';
+import { EXAM_LABEL, type ExamPart, optionLabel, type InterpretableTest } from '@dsim/physio-engine';
 import { RUN_SCRIPTS, scenarioById, SCENARIOS } from '@dsim/content';
 import { playScript, replay, ScenarioRunner, type Level, type RunLog, type Scenario } from '@dsim/scenario';
 import { buildDebrief, scoreRun, type Debrief, type ScoreReport } from '@dsim/scoring';
@@ -127,5 +127,6 @@ if (typeof window !== 'undefined') {
     scripts: () => RUN_SCRIPTS,
     blindTerms: () => Object.fromEntries(SCENARIOS.map((s) => [s.id, s.blind_terms])),
     examLabel: (part: ExamPart) => EXAM_LABEL[part],
+    optionLabel: (test: InterpretableTest, id: string) => optionLabel(test, id),
   };
 }

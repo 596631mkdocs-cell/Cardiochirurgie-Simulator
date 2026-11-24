@@ -29,6 +29,17 @@
     }
    },
    {
+    "t": 540,
+    "action": {
+     "type": "interpret",
+     "labId": 1,
+     "answers": [
+      "anemie",
+      "metabole_acidose"
+     ]
+    }
+   },
+   {
     "t": 800,
     "action": {
      "type": "fluid_bolus",
@@ -88,6 +99,17 @@
     "action": {
      "type": "lab_request",
      "test": "co"
+    }
+   },
+   {
+    "t": 290,
+    "action": {
+     "type": "interpret",
+     "labId": 2,
+     "answers": [
+      "normale_output",
+      "lage_svr"
+     ]
     }
    },
    {
@@ -181,6 +203,28 @@
       "r": "Advies over inotropie en ondersteuning"
      }
     }
+   },
+   {
+    "t": 250,
+    "action": {
+     "type": "interpret",
+     "labId": 2,
+     "answers": [
+      "lage_output",
+      "normale_svr"
+     ]
+    }
+   },
+   {
+    "t": 460,
+    "action": {
+     "type": "interpret",
+     "labId": 3,
+     "answers": [
+      "lage_scvo2",
+      "verhoogd_lactaat"
+     ]
+    }
    }
   ]
  },
@@ -243,6 +287,17 @@
     "t": 450,
     "action": {
      "type": "physio"
+    }
+   },
+   {
+    "t": 490,
+    "action": {
+     "type": "interpret",
+     "labId": 1,
+     "answers": [
+      "normaal_zuurbase",
+      "anemie"
+     ]
     }
    }
   ]
@@ -458,6 +513,28 @@
      "volumeMl": 600,
      "durationS": 900
     }
+   },
+   {
+    "t": 710,
+    "action": {
+     "type": "interpret",
+     "labId": 2,
+     "answers": [
+      "lv_goed",
+      "normale_vulling",
+      "pericardvocht"
+     ]
+    }
+   },
+   {
+    "t": 850,
+    "action": {
+     "type": "interpret",
+     "labId": 3,
+     "answers": [
+      "normale_stolling"
+     ]
+    }
    }
   ]
  },
@@ -524,6 +601,16 @@
      "type": "defibrillate",
      "joules": 150,
      "sync": true
+    }
+   },
+   {
+    "t": 190,
+    "action": {
+     "type": "interpret",
+     "labId": 2,
+     "answers": [
+      "boezemfibrilleren"
+     ]
     }
    },
    {
@@ -655,6 +742,31 @@
      "type": "drug_bolus",
      "drug": "pcc",
      "dose": 20
+    }
+   },
+   {
+    "t": 390,
+    "action": {
+     "type": "interpret",
+     "labId": 3,
+     "answers": [
+      "verhoogd_lactaat",
+      "anemie",
+      "metabole_acidose"
+     ]
+    }
+   },
+   {
+    "t": 670,
+    "action": {
+     "type": "interpret",
+     "labId": 2,
+     "answers": [
+      "heparine_effect",
+      "factortekort",
+      "laag_fibrinogeen",
+      "trombocytopenie"
+     ]
     }
    }
   ]
@@ -795,6 +907,13 @@
   "kind": "goed",
   "actions": [
    {
+    "t": 50,
+    "action": {
+     "type": "lab_request",
+     "test": "ecg"
+    }
+   },
+   {
     "t": 55,
     "action": {
      "type": "exam",
@@ -823,10 +942,13 @@
     }
    },
    {
-    "t": 120,
+    "t": 150,
     "action": {
-     "type": "lab_request",
-     "test": "ecg"
+     "type": "interpret",
+     "labId": 1,
+     "answers": [
+      "totaal_av_blok"
+     ]
     }
    }
   ]
@@ -917,6 +1039,16 @@
      "type": "drug_bolus",
      "drug": "amiodaron",
      "dose": 5
+    }
+   },
+   {
+    "t": 230,
+    "action": {
+     "type": "interpret",
+     "labId": 2,
+     "answers": [
+      "jet"
+     ]
     }
    },
    {

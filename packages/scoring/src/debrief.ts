@@ -1,9 +1,11 @@
 import type { Scenario, ScenarioRunner, TrendPoint } from '@dsim/scenario';
+import { optionLabel } from '@dsim/physio-engine';
+import { TEST_NAME } from '@dsim/scenario';
 import { anchorLabel, type ExpectedResult, type ScoreReport } from './score';
 
 export interface DebriefEvent {
   t: number;
-  kind: 'verwacht' | 'schadelijk' | 'gebeurtenis';
+  kind: 'verwacht' | 'schadelijk' | 'gebeurtenis' | 'interpretatie';
   title: string;
   text: string;
 }
@@ -27,10 +29,27 @@ export interface Debrief {
   /** The scenario's general learning points (the same for every run). */
   learningPoints: string[];
   decisionMoments: DecisionMoment[];
+  /** Round 3: the learner's interpretations next to the state at the sampling time. */
+  interpretations: InterpretationPoint[];
+  /** Results that were available but not interpreted ("ECG (afgenomen 1:30)"). */
+  uninterpreted: string[];
   events: DebriefEvent[];
   limitations: string[];
   references: Scenario['references'];
   review: Scenario['clinical_review'];
+}
+
+export interface InterpretationPoint {
+  t: number;
+  /** "ECG, afgenomen 1:30" */
+  result: string;
+  verdict: 'juist' | 'deels juist' | 'onjuist';
+  yours: string;
+  truth: string;
+  basis: string;
+  /** "Gemist: …; niet passend bij de uitslag: …" (empty when juist). */
+  feedback: string;
+  note?: string;
 }
 
 const OUTCOME_TEXT: Record<string, string> = {
@@ -121,8 +140,32 @@ function personalPoints(score: ScoreReport): string[] {
   if (otherOnTime.length) out.push(`Op tijd: ${otherOnTime.join('; ')}.`);
   const na = score.expected.filter((e) => e.status === 'n.v.t.');
   if (na.length) out.push(`Niet beoordeeld, omdat het moment in jouw beloop niet voorkwam: ${na.map((e) => `${lc(e.label)} (na ${e.anchorLabel})`).join('; ')}.`);
+  const interp = interpretationSummary(score);
+  if (interp) out.push(interp);
   if (!out.length) out.push('Er zijn in dit beloop geen verwachte handelingen beoordeeld.');
   return out;
+}
+
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+
+function interpretationPoints(score: ScoreReport): InterpretationPoint[] {
+  return score.interpretations.map((i) => {
+    const names = (ids: string[]) => ids.map((id) => optionLabel(i.test, id)).join(', ');
+    const feedback = [i.missed.length ? `gemist: ${names(i.missed)}` : '', i.wrong.length ? `niet passend bij de uitslag: ${names(i.wrong)}` : ''].filter(Boolean).join('; ');
+    return {
+      t: i.t, result: `${cap(i.testName)}, afgenomen ${fmtClock(i.sampledAt)}`, verdict: i.verdict, yours: i.answerLabels.join(', ') || 'geen keuze',
+      truth: i.truthLabels.join(', ') || 'geen afwijkingen', basis: i.basis, feedback: feedback ? cap(feedback) + '.' : '', note: i.note,
+    };
+  });
+}
+
+/** One personal point about interpreting: a count, plus the results that were not interpreted. */
+function interpretationSummary(score: ScoreReport): string | null {
+  const n = (v: string) => score.interpretations.filter((i) => i.verdict === v).length;
+  const parts: string[] = [];
+  if (score.interpretations.length) parts.push(`Interpretaties: ${n('juist')} juist, ${n('deels juist')} deels juist, ${n('onjuist')} onjuist (zie 'Jouw interpretaties').`);
+  if (score.uninterpreted.length) parts.push(`Niet geïnterpreteerd: ${score.uninterpreted.map((u) => `${TEST_NAME[u.test]} (afgenomen ${fmtClock(u.sampledAt)})`).join('; ')}.`);
+  return parts.length ? parts.join(' ') : null;
 }
 
 /** Anchor time in this run (same rules as the scoring windows, plus 'na:<id>' = the learner's own expected action). */
@@ -175,6 +218,10 @@ export function buildDebrief(scenario: Scenario, runner: ScenarioRunner, score: 
   for (const h of score.harmful) {
     events.push({ t: h.at, kind: 'schadelijk', title: h.label, text: [h.consequence, explain(h.id)].filter(Boolean).join(' ') });
   }
+  const interpretations = interpretationPoints(score);
+  for (const i of interpretations) {
+    events.push({ t: i.t, kind: 'interpretatie', title: `Interpretatie ${lc(i.result)} — ${i.verdict}`, text: `Jij: ${i.yours}. Op dat moment: ${i.truth}.` });
+  }
   events.sort((a, b) => a.t - b.t);
   return {
     title: `${scenario.id} · ${scenario.title}`,
@@ -183,6 +230,8 @@ export function buildDebrief(scenario: Scenario, runner: ScenarioRunner, score: 
     personalPoints: personalPoints(score),
     learningPoints: scenario.debrief.learning_points,
     decisionMoments: decisionMoments(scenario, runner, score),
+    interpretations,
+    uninterpreted: score.uninterpreted.map((u) => `${cap(TEST_NAME[u.test])}, afgenomen ${fmtClock(u.sampledAt)}`),
     events,
     limitations: scenario.known_limitations,
     references: scenario.references,
