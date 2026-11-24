@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -432,6 +432,29 @@
       },
       "weight": 1,
       "rationale": "Kijk naar de patiënt, niet alleen naar de monitor: pols, huid, halsvenen, harttonen en drains vertellen wat de getallen niet laten zien."
+    },
+    {
+      "id": "herkenning",
+      "label": "Het ritme op het ECG zelf benoemen",
+      "match": [
+        {
+          "type": "interpret",
+          "test": [
+            "ecg"
+          ],
+          "expect": [
+            "jet"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 560,
+        "late_end_s": 860,
+        "anchor": "jet"
+      },
+      "weight": 1,
+      "rationale": "Een snelle smalle-complexentachycardie met P-toppen die trager zijn dan en los staan van de QRS-complexen: JET. Cardioversie helpt daar niet; minder catecholamines, koelen, sedatie, amiodaron en atriaal pacen wel."
     }
   ],
   "harmful_actions": [
@@ -502,7 +525,7 @@
   },
   "known_limitations": [
     "De JET-frequentie volgt in het model alleen catecholamines, temperatuur en amiodaron; magnesium en elektrolyten zijn niet gemodelleerd.",
-    "Het atriale ECG via de pacedraden is niet beschikbaar; de diagnose rust op het 12-afleidingen-ECG en de context.",
+    "Het atriale ECG via de pacedraden is niet beschikbaar; de diagnose rust op de ECG-ritmestrook en de context.",
     "Koelen werkt via een vaste helling van de temperatuur; rillen en de bijwerkingen van koelen zijn niet gemodelleerd.",
     "Na een Fallotcorrectie is de rechter kamer vaak stijf (restrictief): in dit scenario zijn de vullingstijdconstante en het aandeel van de boezemkick daarom hoger dan standaard.",
     "Er is geen richtlijn van een Europese vereniging voor JET; de verwachte handelingen volgen de gangbare praktijk en moeten door experts worden vastgesteld."

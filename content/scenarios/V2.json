@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -349,6 +349,29 @@
       },
       "weight": 2,
       "rationale": "Een echo toont vocht of stolsel rond het hart en compressie van de rechterboezem en -kamer."
+    },
+    {
+      "id": "herkenning",
+      "label": "De echo zelf beoordelen",
+      "match": [
+        {
+          "type": "interpret",
+          "test": [
+            "echo"
+          ],
+          "expect": [
+            "pericardvocht"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 1080,
+        "late_end_s": 1320,
+        "anchor": "stolsels"
+      },
+      "weight": 1,
+      "rationale": "Pericardvocht na hartchirurgie met verstopte drains en een dalende output: denk aan tamponade, ook als de diastolische collaps (nog) ontbreekt. Het besluit tot re-exploratie blijft klinisch."
     },
     {
       "id": "chirurg",

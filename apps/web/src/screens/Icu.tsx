@@ -5,10 +5,12 @@ import { handoverText, publicCard, type RunnerAction, type ScenarioRunner } from
 import { audio } from '../audio/audio';
 import { BedsideMonitor, monitorScales } from '../icu/Monitor';
 import { DrainsPanel, LabPanel, Logbook, PatientPanel, PumpsPanel, SupportPanel, VentPanel } from '../icu/Panels';
+import { InterpretDialog } from '../icu/Interpret';
+import { atrialRateFor } from '../icu/Results';
 import { CallDialog, FluidDialog, MedDialog, Modal, PacingDialog, ProcDialog, RhythmDialog, TestDialog, VentDialog, type DialogId } from '../icu/Dialogs';
 import { BedsideView } from '../icu/Bedside';
 import { fmt, gas, hms, PRIORITY_NL } from '../icu/format';
-import { MonitorRuntime, type SignalInputs } from '../monitor/signals';
+import { MonitorRuntime, ST_ISCHEMIA_MV, type SignalInputs } from '../monitor/signals';
 import { ParamsContext } from '../prov';
 import { navigate } from '../router';
 import { currentRunner, finalize, levelFor, referenceRun, SCENARIOS, setLast, startScenario } from '../sim/session';
@@ -92,14 +94,22 @@ function inputsFrom(r: ScenarioRunner): SignalInputs {
     peep: s.peep, ppeak: s.ppeak, pplat: s.pplat, tiFraction: r.patient.p.vent.tiFraction,
     rhythm: d.rhythm, paced: d.paced, pacing: s.support.pacing.mode, cpr: d.cpr, map: d.map,
     // Dissociated atrial activity: the sinus node keeps firing at about its baseline rate.
-    atrialRate: d.rhythm === 'jet' ? 0.7 * d.hr : r.patient.p.hemo.hr0 * 1.1,
+    atrialRate: atrialRateFor(d.rhythm, d.hr, r.patient.p.hemo.hr0),
+    // Ischaemia shows as ST depression, the same as on a printed strip.
+    st: r.patient.ischemia > r.patient.p.adv.isch.onset ? ST_ISCHEMIA_MV : 0,
   };
 }
 
 const UNIT: Record<string, string> = { map: 'mmHg', hr: '/min', spo2: '%', cvp: 'mmHg', pap: 'mmHg', rr: '/min', temp: '°C', urine: 'mL/kg/u' };
 
-export function alarmText(a: AlarmStatus, units: UnitProfile): string {
-  if (a.value === undefined) return a.label;
+/** Alarms that name a rhythm; with "Monitor benoemt ritmes" off they read "Ritmealarm" (the learner reads the ECG). */
+const RHYTHM_ALARMS = new Set(['asystole', 'vf_vt']);
+export function alarmLabel(a: { id: string; label: string }, namesRhythms: boolean): string {
+  return !namesRhythms && RHYTHM_ALARMS.has(a.id) ? 'Ritmealarm' : a.label;
+}
+
+export function alarmText(a: AlarmStatus, units: UnitProfile, namesRhythms = true): string {
+  if (a.value === undefined) return alarmLabel(a, namesRhythms);
   const key = a.id.split('_')[0] as string;
   if (key === 'etco2') {
     const v = gas(a.value, units);
@@ -129,6 +139,8 @@ export function IcuRun({ id }: { id: string }) {
   const [speed, setSpeed] = useState(demo.active ? 4 : 1);
   const [, setTick] = useState(0);
   const [dialog, setDialog] = useState<DialogId | null>(null);
+  // Round 3: interpreting one result (by lab id).
+  const [interpretLab, setInterpretLab] = useState<number | null>(null);
   // Round 2: the shift starts with the nurse's call; the clock runs once the learner goes to the bed.
   const [handover, setHandover] = useState(() => runner.t === 0 && runner.status === 'running');
   const [monitorLarge, setMonitorLarge] = useState(false);
@@ -144,7 +156,8 @@ export function IcuRun({ id }: { id: string }) {
   // Typing an SBAR takes longer than saying it: the clock stands still while the call dialog is open (the call itself
   // costs the register time until the colleague answers).
   const holdRef = useRef(false);
-  holdRef.current = dialog === 'call' || handover;
+  // The same holds for studying a result and writing down an interpretation.
+  holdRef.current = dialog === 'call' || handover || interpretLab !== null;
   // Highest speed used in this run: time scores at accelerated speed are less comparable (shown in the debrief).
   const maxSpeedRef = useRef(speed);
   maxSpeedRef.current = Math.max(maxSpeedRef.current, speed);
@@ -275,6 +288,9 @@ export function IcuRun({ id }: { id: string }) {
   const urineThisHour = runner.snap.urineCum - hourRef.current.cum;
   const dlgProps = { runner, onAct: act, onClose: () => setDialog(null) };
   const ended = runner.status !== 'running';
+  // Results tab: physical examination findings are at the bed, not counted here.
+  const nLabs = runner.labs.filter((l) => l.test !== 'exam').length;
+  const nPending = runner.labsPending.filter((l) => l.test !== 'exam').length;
   const arrest = runner.snap.arrestInfo;
   // The resuscitation bar is a tool, not an announcement: it appears once the learner acts on the arrest.
   const RESUS = new Set(['rea_alarm', 'cpr', 'defibrillate', 'rhythm_check']);
@@ -295,8 +311,8 @@ export function IcuRun({ id }: { id: string }) {
             {top ? (
               <>
                 <span className="pr-chip">{PRIORITY_NL[top.priority]}</span>
-                <span className="alarm-main">{alarmText(top, settings.units)}</span>
-                {alarms.length > 1 && <span className="alarm-more" title={`Ook actief: ${alarms.slice(1).map((x) => x.label).join(' · ')}`}>+{alarms.length - 1}<span className="alarm-more-list"> · {alarms.slice(1, 3).map((x) => x.label).join(' · ')}</span></span>}
+                <span className="alarm-main">{alarmText(top, settings.units, settings.rhythmLabels)}</span>
+                {alarms.length > 1 && <span className="alarm-more" title={`Ook actief: ${alarms.slice(1).map((x) => alarmLabel(x, settings.rhythmLabels)).join(' · ')}`}>+{alarms.length - 1}<span className="alarm-more-list"> · {alarms.slice(1, 3).map((x) => alarmLabel(x, settings.rhythmLabels)).join(' · ')}</span></span>}
                 <button className="mute" onClick={() => act({ type: 'mute' })} disabled={muted || ended} aria-label={muted ? `Alarmgeluid gepauzeerd, nog ${Math.ceil(muteLeft)} seconden` : 'Alarmgeluid pauzeren'}>
                   {muted ? `Gepauzeerd ${Math.floor(muteLeft / 60)}:${String(Math.floor(muteLeft % 60)).padStart(2, '0')}` : 'Geluid pauzeren'}
                 </button>
@@ -337,7 +353,7 @@ export function IcuRun({ id }: { id: string }) {
               <div className="ipanel-head tabs" role="tablist">
                 {([
                   ['overview', 'Overzicht'],
-                  ['lab', `Uitslagen${runner.labs.length ? ` (${runner.labs.length})` : ''}${runner.labsPending.length ? ` · ${runner.labsPending.length} onderweg` : ''}`],
+                  ['lab', `Uitslagen${nLabs ? ` (${nLabs})` : ''}${nPending ? ` · ${nPending} onderweg` : ''}`],
                   ['log', 'Logboek'],
                   ['patient', 'Patiënt'],
                 ] as const).map(([k, l]) => (
@@ -353,8 +369,8 @@ export function IcuRun({ id }: { id: string }) {
                     <SupportPanel runner={runner} />
                   </>
                 )}
-                {sideTab === 'lab' && <LabPanel runner={runner} units={settings.units} />}
-                {sideTab === 'log' && <Logbook runner={runner} />}
+                {sideTab === 'lab' && <LabPanel runner={runner} units={settings.units} onInterpret={(l) => setInterpretLab(l.id)} />}
+                {sideTab === 'log' && <Logbook runner={runner} namesRhythms={settings.rhythmLabels} />}
                 {sideTab === 'patient' && <PatientPanel runner={runner} />}
               </div>
             </section>
@@ -391,6 +407,10 @@ export function IcuRun({ id }: { id: string }) {
         {dialog === 'rhythm' && <RhythmDialog {...dlgProps} />}
         {dialog === 'pacing' && <PacingDialog {...dlgProps} />}
         {dialog === 'proc' && <ProcDialog {...dlgProps} />}
+        {interpretLab !== null && (() => {
+          const lab = runner.labs.find((l) => l.id === interpretLab);
+          return lab ? <InterpretDialog runner={runner} lab={lab} units={settings.units} onAct={act} onClose={() => setInterpretLab(null)} /> : null;
+        })()}
         {handover && !ended && (
           <Modal title="Overdracht" onClose={() => setHandover(false)} footer={<button className="btn primary big" onClick={() => setHandover(false)}>Naar bed</button>}>
             <p className="muted small">{s.patient.shift}, {s.patient.clock_start} · niveau {LEVEL_NL[runner.level]}</p>

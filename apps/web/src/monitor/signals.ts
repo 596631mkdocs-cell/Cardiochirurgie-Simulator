@@ -43,9 +43,14 @@ export interface SignalInputs {
   cpr?: boolean;
   /** Mean arterial pressure (flat line without pulsations). */
   map?: number;
+  /** ST-segment shift in mV-like units (negative = depression); drawn on supraventricular complexes. */
+  st?: number;
 }
 
 export type Rhythm = 'sinus' | 'af' | 'jet' | 'avb3' | 'vt' | 'vf' | 'asystole' | 'pea';
+
+/** ST depression drawn with myocardial ischaemia (display convention: 1.5 mm at 10 mm/mV). */
+export const ST_ISCHEMIA_MV = -0.15;
 
 export const DEFAULT_INPUTS: SignalInputs = {
   hr: 80, sbp: 120, dbp: 60, cvp: 6, spap: 25, dpap: 10, spo2: 98, perfusion: 1, etco2: 38, rr: 14,
@@ -122,10 +127,23 @@ function complexAt(tau: number, rr: number, kind: Beat['kind']): number {
   return 0.9 * Math.sin((2 * Math.PI * tau) / Math.max(0.2, rr)) * gauss(tau, rr / 2, rr / 2.2);
 }
 
+/** Time of the R peak within a sinus beat (same timing as ecgAt). */
+const ecgQrsAt = (rr: number) => clamp(0.12 + 0.04 * Math.sqrt(rr), 0.11, 0.2) + 0.02;
+const NOP_QRS = 0.04;
+/** ST segment from the J point to the T wave: 1 on the segment, tapering into the T wave (relative to the R peak). */
+function stShape(dt: number, rr: number): number {
+  const j = 0.05;
+  const end = 0.27 * Math.sqrt(rr);
+  if (dt < j || dt > end) return 0;
+  return Math.min(1, (dt - j) / 0.02) * Math.min(1, (end - dt) / (0.4 * (end - j)));
+}
+
 /** P wave alone (dissociated atrial activity). */
 const pWave = (tau: number) => 0.15 * gauss(tau, 0.05, 0.025);
-/** Pacing spike: narrow, tall. */
-const spike = (tau: number) => (tau >= 0 && tau < 0.004 ? 1.2 : 0);
+/** Pacing spike: narrow, tall. 6 ms wide so that 250 Hz sampling (monitor and printed strip) always catches it. */
+const spike = (tau: number) => (tau >= 0 && tau < 0.006 ? 1.2 : 0);
+/** AV delay between the atrial and the ventricular spike in sequential (DDD) pacing (drawing convention). */
+const PACE_AV = 0.14;
 
 /** Arterial pulse contour 0..1 with dicrotic notch; reaches ~0 at the next beat. */
 function arterialShape(tau: number, rr: number): number {
@@ -216,7 +234,10 @@ export class SignalGenerator {
   onBreath?: (b: Breath) => void;
 
   /** Display-only pseudo-random stream (AF irregularity, VF chaos); not part of the simulation. */
-  private seed = 0x2f6b;
+  private seed: number;
+  constructor(seed = 0x2f6b) {
+    this.seed = seed & 0x7fffffff;
+  }
   private rand(): number {
     this.seed = (this.seed * 1103515245 + 12345) & 0x7fffffff;
     return this.seed / 0x7fffffff;
@@ -264,7 +285,12 @@ export class SignalGenerator {
       this.nextP = t;
       return;
     }
-    if (i.paced && (i.pacing === 'AAI' || i.pacing === 'DDD') && rhythm === 'jet') return;
+    // Atrial pacing captures the atria: no dissociated P waves of their own.
+    if (i.paced && (i.pacing === 'AAI' || i.pacing === 'DDD')) {
+      this.pTimes = [];
+      this.nextP = t;
+      return;
+    }
     const rr = 60 / Math.max(MIN_HR, i.atrialRate ?? 80);
     while (t >= this.nextP) {
       this.pTimes.push(this.nextP);
@@ -333,10 +359,16 @@ export class SignalGenerator {
           for (const b of this.beats) {
             if (t < b.t0 || t - b.t0 >= 2.5) continue;
             const tau = t - b.t0;
+            // Sequential pacing: the atrial spike opens the beat, the ventricular spike and the paced complex follow
+            // after the AV delay (spikes before the beat start would never be drawn).
+            const av = b.spikeA && b.spikeV ? PACE_AV : 0;
             if (b.kind === 'normal') v += ecgAt(tau, b.rr);
-            else v += complexAt(tau, b.rr, b.kind);
-            if (b.spikeA) v += spike(b.kind === 'normal' ? tau - 0.005 : tau + 0.15);
-            if (b.spikeV) v += spike(tau + 0.01);
+            else v += complexAt(tau - av, b.rr, b.kind);
+            if (this.inputs.st && (b.kind === 'normal' || b.kind === 'nop')) v += this.inputs.st * stShape(tau - (b.kind === 'normal' ? ecgQrsAt(b.rr) : NOP_QRS), b.rr);
+            if (b.spikeA) v += spike(b.kind === 'normal' ? tau - 0.005 : tau);
+            // A paced atrial beat before a paced ventricle: the spike, then its P wave.
+            if (b.spikeA && b.kind === 'wide') v += pWave(tau - 0.01);
+            if (b.spikeV) v += spike(tau - av);
           }
           for (const p of this.pTimes) if (t >= p && t - p < 0.2) v += pWave(t - p);
         }

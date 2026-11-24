@@ -1,4 +1,5 @@
-import { sbarQuality, type ActionMatch, type LoggedAction, type RunnerAction, type Scenario, type ScenarioRunner, type TrendPoint, type EndReason, type LogEntry, type AlarmEpisode } from '@dsim/scenario';
+import { isRight, judge, optionLabel, requiredAnswers, type InterpretableTest, type Judgement, type LabResult } from '@dsim/physio-engine';
+import { sbarQuality, TEST_NAME, type ActionMatch, type LoggedAction, type RunnerAction, type Scenario, type ScenarioRunner, type TrendPoint, type EndReason, type LogEntry, type AlarmEpisode } from '@dsim/scenario';
 
 /**
  * Status of an expected action. Windows start at an anchor: a recognisable event (the onset of the problem, a
@@ -71,9 +72,30 @@ export interface ScoreReport {
   firstExpectedT: number | null;
   /** Placeholder weighting, shown with every total (§10.6: never a total without subscores). */
   weightsNote: string;
+  /** Round 3: each interpretation, judged against the state at the sampling time of the result. */
+  interpretations: InterpretationResult[];
+  /** Results (not physical examination) that were available but never interpreted. */
+  uninterpreted: { labId: number; test: InterpretableTest; sampledAt: number }[];
+}
+
+export interface InterpretationResult extends Judgement {
+  t: number;
+  labId: number;
+  test: InterpretableTest;
+  testName: string;
+  sampledAt: number;
+  answers: string[];
+  answerLabels: string[];
+  truthLabels: string[];
+  note?: string;
+  basis: string;
 }
 
 interface MatchContext {
+  /** Time of the action. */
+  t: number;
+  /** Results available in the run (for interpretations: only those already available at t count). */
+  labs: LabResult[];
   weightKg: number;
   baseRr: number;
   baseVt: number;
@@ -146,6 +168,14 @@ export function matches(m: ActionMatch, a: RunnerAction, ctx: MatchContext, prio
         return a.type === m.type;
       case 'exam':
         return a.type === 'exam' && (!m.part || m.part.includes(a.part));
+      case 'interpret': {
+        if (a.type !== 'interpret') return false;
+        const lab = ctx.labs.find((l) => l.id === a.labId && l.availableAt <= ctx.t);
+        if (!lab?.key || (m.test && !m.test.includes(lab.test))) return false;
+        const key = lab.key;
+        // Recognition counts only when the named answer is right for that result (a defensible extra does not count).
+        return (m.expect ?? []).every((e) => a.answers.includes(e) && isRight(key, e));
+      }
     }
   })();
   if (!ok) return false;
@@ -158,7 +188,7 @@ export function matches(m: ActionMatch, a: RunnerAction, ctx: MatchContext, prio
 }
 
 /** Walk the runlog once, building the cumulative context per action. */
-function contexts(actions: LoggedAction[], weightKg: number, baseRr: number, baseVt: number) {
+function contexts(actions: LoggedAction[], weightKg: number, baseRr: number, baseVt: number, labs: LabResult[]) {
   const out: MatchContext[] = [];
   let fluid = 0;
   const lastDose: Record<string, number> = {};
@@ -166,7 +196,7 @@ function contexts(actions: LoggedAction[], weightKg: number, baseRr: number, bas
     const a = la.action;
     if (a.type === 'fluid_bolus') fluid += a.volumeMl;
     // `lastDose` must reflect the dose BEFORE this action (for ino_stop).
-    out.push({ weightKg, baseRr, baseVt, fluidTotalMl: fluid, lastDose: { ...lastDose } });
+    out.push({ t: la.t, labs, weightKg, baseRr, baseVt, fluidTotalMl: fluid, lastDose: { ...lastDose } });
     if (a.type === 'infusion_set') lastDose[a.drug] = a.dose;
   }
   return out;
@@ -193,6 +223,7 @@ export function scoreRun(scenario: Scenario, runner: ScenarioRunner): ScoreRepor
     weightKg: runner.weightKg,
     baseRr: initialRr(scenario, runner),
     baseVt: scenario.patient.initial.ventilation.mode === 'mechanical' ? scenario.patient.initial.ventilation.vtMl : 0,
+    labs: runner.labs,
   });
 }
 
@@ -211,10 +242,12 @@ export interface ScoreInput {
   weightKg: number;
   baseRr: number;
   baseVt: number;
+  /** Results that became available (interpretations refer to them). */
+  labs: LabResult[];
 }
 
 export function scoreFrom(scenario: Scenario, x: ScoreInput): ScoreReport {
-  const ctxs = contexts(x.actions, x.weightKg, x.baseRr, x.baseVt);
+  const ctxs = contexts(x.actions, x.weightKg, x.baseRr, x.baseVt, x.labs);
   const matchTimes = (ms: ActionMatch[]) => {
     const out: number[] = [];
     for (let i = 0; i < x.actions.length; i++) {
@@ -284,6 +317,20 @@ export function scoreFrom(scenario: Scenario, x: ScoreInput): ScoreReport {
   const total = 0.5 * handelingen + 0.25 * veiligheid + 0.25 * beloop;
   const firstAlarm = x.alarms.filter((a) => a.priority !== 'low').reduce<number | null>((m, a) => (m === null || a.start < m ? a.start : m), null);
   const firstExpected = expected.reduce<number | null>((m, e) => (e.at !== null && (m === null || e.at < m) ? e.at : m), null);
+  const interpretations: InterpretationResult[] = [];
+  for (const la of x.actions) {
+    const a = la.action;
+    if (a.type !== 'interpret') continue;
+    const lab = x.labs.find((l) => l.id === a.labId && l.availableAt <= la.t);
+    if (!lab?.key || lab.test === 'exam') continue;
+    const test = lab.test as InterpretableTest;
+    interpretations.push({
+      ...judge(lab.key, a.answers), t: la.t, labId: lab.id, test, testName: TEST_NAME[test], sampledAt: lab.sampledAt, answers: a.answers,
+      answerLabels: a.answers.map((id) => optionLabel(test, id)), truthLabels: requiredAnswers(lab.key).map((id) => optionLabel(test, id)), note: a.note, basis: lab.key.basis,
+    });
+  }
+  const interpreted = new Set(interpretations.map((i) => i.labId));
+  const uninterpreted = x.labs.filter((l) => l.test !== 'exam' && l.key && !interpreted.has(l.id)).map((l) => ({ labId: l.id, test: l.test as InterpretableTest, sampledAt: l.sampledAt }));
   return {
     scenarioId: scenario.id,
     scenarioVersion: scenario.version,
@@ -298,5 +345,7 @@ export function scoreFrom(scenario: Scenario, x: ScoreInput): ScoreReport {
     firstAlarmT: firstAlarm,
     firstExpectedT: firstExpected,
     weightsNote: 'Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal. Placeholder-weging, nog niet door experts vastgesteld.',
+    interpretations,
+    uninterpreted,
   };
 }

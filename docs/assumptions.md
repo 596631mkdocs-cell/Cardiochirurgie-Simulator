@@ -207,3 +207,41 @@ Alle getallen hieronder staan in het register (`packages/parameters/data/advance
   ondersteuning voorleggen".
 - **A71** De tekening van de patiënt is schematisch en voegt geen informatie toe: kleur, ademhaling, onrust, zweet,
   tube of zuurstof, pompen, drainvocht en urine volgen dezelfde regels als het onderzoek.
+
+## Ronde 3 (zelf interpreteren)
+
+- **A72** Het ECG is een ritmestrook van afleiding II (10 s, 25 mm/s, 10 mm/mV), getekend met de golfvormgenerator van
+  de monitor uit wat bij afname is opgeslagen: ritme, frequentie, pacing, borstcompressies en ischemie (ST-depressie van
+  0,15 mV, een tekenconventie). Overige afleidingen en QRS-morfologie worden niet gemodelleerd; de automatische meting
+  geeft alleen de frequentie.
+- **A73** De thoraxfoto is een schematische voor-achterwaartse opname van wat in de patiënt zit en van het longbeeld uit
+  de modeltoestand: verdichting met een kleine hoeveelheid pleuravocht bij atelectase, stuwing boven de LAP-drempel en
+  een verbrede hartschaduw bij pericardvocht. Een pneumothorax komt in het model niet voor; de keuze staat in de lijst.
+- **A74** Echo als metingen: de LV-diameter schaalt met de derdemachtswortel van de relatieve transmurale vullingsdruk
+  (pericarddruk van buiten meegerekend), de vena cava inferior met de wortel van de veneuze druk ten opzichte van de
+  thorax, EF en TAPSE met de contractiliteit, en het pericardvocht in mm met het volume per kg (register `echo.*`). De
+  referenties volgen uit dezelfde drempels als de sleutel.
+- **A75** De sleutel van een uitslag wordt bij afname berekend uit de uitslag zelf: juist, één van (randwaarde of
+  gemengd beeld) en verdedigbaar (compensatie, het ritme onder pacing, een grensbevinding). Oordeel: juist als alles
+  benoemd is en niets niet past; onjuist als niets juist is en ook niets verdedigbaar (of er iets niet past zonder iets
+  juists); anders deels juist.
+- **A76** Grenszone: een labwaarde binnen 1 SD van de meetfout rond een referentiegrens (`interp.borderline_sd`) en een
+  afgeleide meting (echo, ECG-frequentie) binnen 5 % van de grens (`interp.borderline_rel`) laat beide lezingen toe.
+  Sinustachycardie en -bradycardie volgen de alarmgrenzen van de leeftijdsgroep.
+- **A77** Bloedgas: bij een duidelijke acidemie of alkalemie zijn de processen in die richting primair (beide: gemengd)
+  en is de tegengestelde verandering compensatie (verdedigbaar). Een normale pH met duidelijk afwijkende pCO2 en BE is
+  gecompenseerd of gemengd: minstens één benoemen, "normaal" past niet. Stolling: een lange ACT wijst op rest-heparine;
+  een lange APTT alleen past bij heparine of een factortekort (één van beide). ScvO2 kent laag, normaal en hoog.
+- **A78** Herkenning is een verwachte handeling waar die de casus bepaalt: het ritme in V5, K6 en K7, het pericardvocht
+  in V2. Ze telt alleen als de benoemde lezing juist is voor die uitslag, niet als ze alleen verdedigbaar is. V6 krijgt
+  er geen: de thoraxfoto komt na 15 minuten, in een goed beloop na het einde van de run.
+- **A79** Interpreteren kost geen speltijd: de klok staat stil zolang het venster open is (zoals bij een SBAR, A62). Een
+  uitslag die binnenkwam maar niet is geïnterpreteerd, noemt de debrief zonder aftrek.
+- **A80** "Monitor benoemt ritmes" staat standaard aan (A69). Uit: de alarmen voor VF/VT en asystolie heten
+  "Ritmealarm", ook in het logboek, en de cursist leest het ritme van de curve.
+- **A81** De goede voorbeeldruns interpreteren elke uitslag die binnen de run beschikbaar komt, 10 s daarna, met de
+  lezing die de engine als juist berekent. K6-goed maakt het ECG vóór het pacen.
+- **A82** Pacing op monitor en strook: bij AV-sequentieel pacen opent de atriumspike de slag, gevolgd door de P-top en na
+  0,14 s door de ventrikelspike en het brede complex. Spikes zijn 6 ms breed, zodat ze bij 250 Hz altijd zichtbaar zijn;
+  onder atriale pacing zijn er geen losse P-toppen. Beide zijn tekenconventies.
+

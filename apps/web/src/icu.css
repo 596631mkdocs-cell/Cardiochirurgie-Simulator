@@ -126,6 +126,7 @@
 .logkind.k-alarm, .logkind.k-schadelijk { color: #ffb4a8; border-color: #6b2b2b; }
 .logkind.k-actie, .logkind.k-verwacht { color: var(--text); border-color: var(--border); }
 .logkind.k-uitslag, .logkind.k-oproep, .logkind.k-besluit { color: #9fc4ff; border-color: #2e4a66; }
+.logkind.k-interpretatie { color: #d7c4ff; border-color: #4b3a6e; }
 .logkind.k-waarschuwing { color: var(--alarm-mid); border-color: #6b5a1f; }
 
 .actionbar { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; background: var(--panel); border-radius: 8px; }
@@ -276,6 +277,13 @@ textarea { resize: vertical; min-height: 48px; }
 .bullets.personal li.pp-harm { color: #ffb4a8; }
 .bullets.personal li.pp-miss { color: #f5d98a; }
 .bullets.personal li.pp-good { color: #8fe3b0; }
+.bullets.personal li.pp-info { color: var(--text); }
+.interps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.interps li > div + div { margin-top: 2px; }
+.verdict { font-weight: 600; white-space: nowrap; }
+.verdict.v-juist { color: #8fe3b0; }
+.verdict.v-deels-juist { color: #f5d98a; }
+.verdict.v-onjuist { color: #ffb4a8; }
 .moments { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
 .moments li > div + div { margin-top: 2px; }
 .moment-q { margin-top: 4px; padding: 6px 8px; border-left: 3px solid var(--accent, #6aa9ff); background: rgba(106, 169, 255, 0.08); color: var(--text-1, #e8ecf1); }
@@ -314,3 +322,31 @@ blockquote.handover { margin: 6px 0; padding: 8px 12px; border-left: 3px solid #
   .icu-main.at-bed .icu-side { grid-column: 2; grid-row: 1 / span 2; }
   .icu-main.at-bed .pt-figure { max-height: 150px; }
 }
+
+/* Round 3: results as data. A printed rhythm strip (paper), a schematic X-ray, and the interpretation dialog. */
+.ecg-strip { display: block; width: 100%; height: auto; margin: 4px 0; border-radius: 3px; }
+.ecg-strip .paper { fill: #fbf4f2; }
+.ecg-strip .grid-minor { stroke: #f1cfca; stroke-width: 0.06; fill: none; }
+.ecg-strip .grid-major { stroke: #dd9a92; stroke-width: 0.16; fill: none; }
+.ecg-strip .trace { fill: none; stroke: #161616; stroke-width: 0.28; stroke-linejoin: round; stroke-linecap: round; }
+.ecg-strip.large .trace { stroke-width: 0.22; }
+.ecg-strip .lead, .ecg-strip .scale { font-size: 2.8px; fill: #6b5450; font-family: ui-sans-serif, system-ui, sans-serif; }
+.cxr { display: block; width: 100%; max-width: 300px; height: auto; margin: 4px auto; border-radius: 4px; background: #070707; }
+.cxr.large { max-width: 460px; }
+.cxr .cxr-mark { font-size: 15px; font-weight: 700; fill: #e6e6e6; font-family: ui-sans-serif, system-ui, sans-serif; }
+.cxr .cxr-note { font-size: 10px; fill: #bdbdbd; font-family: ui-sans-serif, system-ui, sans-serif; }
+.interp-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; }
+.own-interp { color: #d7c4ff; }
+.interp-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+.interp-result .labcard { border-top: 0; padding-top: 0; }
+.interp-options { display: flex; flex-direction: column; gap: 10px; }
+.interp-layout.stack { grid-template-columns: minmax(0, 1fr); }
+.interp-layout.stack .interp-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
+.interp-layout.stack .interp-options > p { grid-column: 1 / -1; }
+.interp-group { border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px 8px; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.interp-group legend { font-size: 13px; font-weight: 600; padding: 0 4px; }
+.interp-group .check { min-height: 28px; font-size: 14px; }
+.interp-note { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.interp-note textarea { color: var(--text); }
+.modal-foot .muted.small { margin-right: auto; align-self: center; }
+@media (max-width: 760px) { .interp-layout { grid-template-columns: minmax(0, 1fr); } }

@@ -45,7 +45,7 @@ export const ActionMatchSchema = z.object({
   type: z.enum([
     'fluid_bolus', 'fluid_total', 'infusion_set', 'drug_bolus', 'vent_set', 'o2_device', 'intubate', 'suction', 'physio', 'lab_request', 'call', 'decision', 'ino_stop',
     'defibrillate', 'cpr', 'pacing_set', 'resternotomy', 'reexploration', 'drain_strip', 'ecmo', 'iabp', 'cooling', 'stop_resus', 'rhythm_check',
-    'rea_alarm', 'exam',
+    'rea_alarm', 'exam', 'interpret',
   ]),
   sync: z.boolean().optional(),
   min_joules_per_kg: z.number().optional(),
@@ -74,6 +74,8 @@ export const ActionMatchSchema = z.object({
   come: z.boolean().optional(),
   /** Physical examination: which parts count. */
   part: z.array(ExamPartId).optional(),
+  /** Interpretation: these answers must be given and be right (or defensible) for the result at its sampling time. */
+  expect: z.array(z.string()).optional(),
   from_min_ppm: z.number().optional(),
   /** The match only counts if no earlier learner action matched this. */
   without_prior: z.lazy((): z.ZodTypeAny => z.array(ActionMatchSchema)).optional(),

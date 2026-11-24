@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -348,6 +348,29 @@
       },
       "weight": 1,
       "rationale": "Een ECG legt het AV-blok vast voor het verdere beleid."
+    },
+    {
+      "id": "herkenning",
+      "label": "Het ritme op het ECG zelf benoemen",
+      "match": [
+        {
+          "type": "interpret",
+          "test": [
+            "ecg"
+          ],
+          "expect": [
+            "totaal_av_blok"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 795,
+        "late_end_s": 1095,
+        "anchor": "avblok"
+      },
+      "weight": 1,
+      "rationale": "P-toppen in een eigen ritme zonder geleiding naar de kamers, met een traag breed ontsnappingsritme: totaal AV-blok. Een strook van vóór het pacen legt het onderliggende ritme vast; onder pacing zie je alleen het gepacete ritme."
     },
     {
       "id": "hulp",

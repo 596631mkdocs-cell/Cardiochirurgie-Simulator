@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -291,7 +291,7 @@
   "hints": [
     {
       "t_s": 80,
-      "text": "Kijk naar het ritme: regelmatig of onregelmatig? Zie je P-toppen? Een 12-afleidingen-ECG helpt."
+      "text": "Kijk naar het ritme: regelmatig of onregelmatig? Zie je P-toppen? Een ECG-ritmestrook helpt."
     },
     {
       "t_s": 200,
@@ -323,7 +323,7 @@
     },
     {
       "id": "ecg",
-      "label": "Ritme vastleggen (12-afleidingen-ECG)",
+      "label": "Ritme vastleggen (ECG)",
       "match": [
         {
           "type": "lab_request",
@@ -339,7 +339,30 @@
         "anchor": "af"
       },
       "weight": 1,
-      "rationale": "Vastleggen en het ritme benoemen: atriumfibrilleren, geen flutter of VT."
+      "rationale": "Een ECG legt het ritme vast voordat je behandelt; het ritme benoemen is een eigen stap."
+    },
+    {
+      "id": "herkenning",
+      "label": "Het ritme op het ECG zelf benoemen",
+      "match": [
+        {
+          "type": "interpret",
+          "test": [
+            "ecg"
+          ],
+          "expect": [
+            "boezemfibrilleren"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 500,
+        "late_end_s": 800,
+        "anchor": "af"
+      },
+      "weight": 1,
+      "rationale": "Onregelmatig onregelmatig, geen P-toppen en een golvende basislijn: boezemfibrilleren. Dat bepaalt de keuze voor cardioversie en amiodaron; een regelmatige smalle-complexentachycardie of VT vraagt iets anders."
     },
     {
       "id": "cardioversie",

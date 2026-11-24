@@ -1,0 +1,300 @@
+{
+ "group": "res",
+ "title": "Uitslagen als gegevens: echometingen, referenties en grenszones (ronde 3)",
+ "row_format": [
+  "population",
+  "value",
+  "range_low",
+  "range_high"
+ ],
+ "parameters": [
+  {
+   "id": "echo.lvedd_ref_mm",
+   "description": "Eind-diastolische LV-diameter bij een normale vulling (de gemeten diameter schaalt met de derdemachtswortel van de relatieve vullingsdruk)",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 3 (uitslagen als gegevens; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     18,
+     15,
+     21
+    ],
+    [
+     "zuigeling",
+     24,
+     20,
+     28
+    ],
+    [
+     "kind",
+     38,
+     32,
+     44
+    ],
+    [
+     "volwassene",
+     48,
+     42,
+     55
+    ]
+   ]
+  },
+  {
+   "id": "echo.lvef_ref",
+   "description": "LV-ejectiefractie bij de uitgangscontractiliteit (schaalt met de contractiliteit van de LV)",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 3 (uitslagen als gegevens; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.6,
+     0.55,
+     0.7
+    ]
+   ]
+  },
+  {
+   "id": "echo.tapse_ref_mm",
+   "description": "TAPSE bij de uitgangscontractiliteit van de RV",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 3 (uitslagen als gegevens; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     8,
+     6,
+     10
+    ],
+    [
+     "zuigeling",
+     10,
+     8,
+     13
+    ],
+    [
+     "kind",
+     17,
+     14,
+     20
+    ],
+    [
+     "volwassene",
+     22,
+     18,
+     26
+    ]
+   ]
+  },
+  {
+   "id": "echo.vci_ref_mm",
+   "description": "Diameter van de vena cava inferior bij een normale vulling (schaalt met de wortel van de relatieve vullingsdruk)",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 3 (uitslagen als gegevens; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     5,
+     3,
+     7
+    ],
+    [
+     "zuigeling",
+     7,
+     5,
+     9
+    ],
+    [
+     "kind",
+     11,
+     8,
+     14
+    ],
+    [
+     "volwassene",
+     18,
+     14,
+     21
+    ]
+   ]
+  },
+  {
+   "id": "echo.vci_var_ref",
+   "description": "Ademvariatie van de vena cava inferior bij een normale vulling (omgekeerd evenredig met de relatieve vullingsdruk)",
+   "unit": "%",
+   "source": "Aanname bouwer ronde 3 (uitslagen als gegevens; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     25,
+     15,
+     35
+    ]
+   ]
+  },
+  {
+   "id": "echo.effusion_mm_per_ml_kg",
+   "description": "Dikte van het pericardvocht per mL/kg pericardvolume",
+   "unit": "mm per mL/kg",
+   "source": "Aanname bouwer ronde 3 (uitslagen als gegevens; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     2.5,
+     1.5,
+     4
+    ],
+    [
+     "zuigeling",
+     2.5,
+     1.5,
+     4
+    ],
+    [
+     "kind",
+     4,
+     2,
+     6
+    ],
+    [
+     "volwassene",
+     6,
+     3,
+     9
+    ]
+   ]
+  },
+  {
+   "id": "lab.ref_svri_low",
+   "description": "Ondergrens van de geïndexeerde systemische vaatweerstand (SVRI)",
+   "unit": "dyn·s·cm⁻⁵·m²",
+   "source": "Aanname bouwer ronde 3 (uitslagen als gegevens; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     800,
+     700,
+     1000
+    ],
+    [
+     "zuigeling",
+     800,
+     700,
+     1000
+    ],
+    [
+     "kind",
+     800,
+     700,
+     1000
+    ],
+    [
+     "volwassene",
+     1700,
+     1500,
+     1900
+    ]
+   ]
+  },
+  {
+   "id": "lab.ref_svri_high",
+   "description": "Bovengrens van de geïndexeerde systemische vaatweerstand (SVRI)",
+   "unit": "dyn·s·cm⁻⁵·m²",
+   "source": "Aanname bouwer ronde 3 (uitslagen als gegevens; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     1600,
+     1400,
+     2000
+    ],
+    [
+     "zuigeling",
+     1600,
+     1400,
+     2000
+    ],
+    [
+     "kind",
+     1600,
+     1400,
+     2000
+    ],
+    [
+     "volwassene",
+     2400,
+     2200,
+     2600
+    ]
+   ]
+  },
+  {
+   "id": "interp.borderline_sd",
+   "description": "Grenszone rond een referentiegrens voor labwaarden, in standaarddeviaties van de meetfout: binnen deze zone tellen beide lezingen (bijv. 'laag' en 'normaal') als juist",
+   "unit": "SD",
+   "source": "Aanname bouwer ronde 3 (beoordeling van interpretaties; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     0.5,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "interp.borderline_rel",
+   "description": "Grenszone rond een referentiegrens voor afgeleide metingen zonder meetfoutmodel (echo, ECG-frequentie), als fractie van de grens",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 3 (beoordeling van interpretaties; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.05,
+     0.02,
+     0.1
+    ]
+   ]
+  }
+ ]
+}

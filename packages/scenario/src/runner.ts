@@ -11,6 +11,8 @@ import {
   readMonitorParams,
   Rng,
   EXAM_LABEL,
+  optionLabel,
+  type InterpretableTest,
   sampleExam,
   sampleLab,
   snapshot,
@@ -48,7 +50,8 @@ export type RunnerAction =
   | { type: 'mute' }
   | { type: 'zero_transducer'; channel: 'abp' | 'cvp' | 'pap' }
   | { type: 'rea_alarm' }
-  | { type: 'exam'; part: ExamPart };
+  | { type: 'exam'; part: ExamPart }
+  | { type: 'interpret'; labId: number; answers: string[]; note?: string };
 
 export interface LoggedAction {
   step: number;
@@ -75,7 +78,7 @@ export interface RunLog {
 
 export type EndReason = 'gestabiliseerd' | 'verslechterd' | 'overleden' | 'tijd verstreken' | 'beëindigd';
 /** 'scenario' = a scripted change without a visible message: hidden during play, shown in the debrief. */
-export type LogKind = 'gebeurtenis' | 'actie' | 'alarm' | 'uitslag' | 'bevinding' | 'oproep' | 'besluit' | 'waarschuwing' | 'systeem' | 'scenario';
+export type LogKind = 'gebeurtenis' | 'actie' | 'alarm' | 'uitslag' | 'bevinding' | 'interpretatie' | 'oproep' | 'besluit' | 'waarschuwing' | 'systeem' | 'scenario';
 export interface LogEntry {
   t: number;
   kind: LogKind;
@@ -146,6 +149,8 @@ function describeAction(a: RunnerAction, s: Scenario, weightKg: number): string 
       return 'Reanimatiesein gegeven';
     case 'exam':
       return `Onderzoek: ${EXAM_LABEL[a.part].charAt(0).toLowerCase()}${EXAM_LABEL[a.part].slice(1)}`;
+    case 'interpret':
+      return `Interpretatie vastgelegd (uitslag ${a.labId})`;
     case 'decision':
       return `Besluit: ${s.available_actions.decisions.find((c) => c.id === a.what)?.label ?? a.what}`;
     case 'reintubate':
@@ -238,6 +243,9 @@ const PLAY_TEXT: Record<string, string> = {
   geen_schok: 'Geen schok afgegeven: de synchronisatie vindt geen R-top.',
   rosc: 'De arteriële curve komt terug.',
 };
+
+/** Short names of the result types in log lines. */
+export const TEST_NAME: Record<InterpretableTest, string> = { ecg: 'ECG', abg: 'arterieel bloedgas', vbg: 'veneus bloedgas', co: 'output-meting', echo: 'echo', cxr: 'thoraxfoto', coag: 'stollingsonderzoek' };
 
 /** Engine events that a device or the team would report directly (shown as a pop-up). */
 const DEVICE_FEEDBACK = new Set(['pacing_geen_draden', 'cpr_zonder_arrest', 'geen_schok', 'schok_niet_geindiceerd', 'cardioversie_jet', 'cardioversie_sinus', 'geen_sternotomie', 'heroperatie', 'ok_open', 'borstkas_open', 'bloeding_gestopt', 'ecmo_loopt', 'stop_resus']);
@@ -391,11 +399,24 @@ export class ScenarioRunner {
     this.queue.push(a);
   }
 
+  /** Actions given but not yet carried out (they take effect at the next step; while paused they wait). */
+  queued(): readonly RunnerAction[] {
+    return this.queue;
+  }
+
   activeAlarms(): AlarmStatus[] {
     return activeAlarms(this.alarms);
   }
   muted(): boolean {
     return this.t < this.alarms.mutedUntil;
+  }
+
+  /** "Interpretatie ECG (afgenomen 03:14): Boezemfibrilleren." */
+  private describeInterpretation(a: { labId: number; answers: string[]; note?: string }): string {
+    const lab = this.labs.find((l) => l.id === a.labId);
+    if (!lab || lab.test === 'exam') return `Interpretatie (uitslag ${a.labId})`;
+    const labels = a.answers.map((x) => optionLabel(lab.test as InterpretableTest, x)).join(', ') || 'geen keuze';
+    return `Interpretatie ${TEST_NAME[lab.test as InterpretableTest]} (afgenomen ${this.clock(lab.sampledAt)}): ${labels}${a.note ? ` — ${a.note}` : ''}`;
   }
 
   /** What the findings may refer to: scenario hints plus the lines and drains this patient has. */
@@ -478,7 +499,12 @@ export class ScenarioRunner {
     this.queue = [];
     for (const a of queued) {
       this.runlog.actions.push({ step: this.stepIndex, t, action: a });
-      this.log.push({ t, kind: 'actie', text: describeAction(a, this.scenario, this.weightKg) });
+      // An interpretation is the learner's own reading: its own log kind, with the answers in words. It can only refer
+      // to a result that is there (the app offers no other); otherwise it is noted and not judged.
+      if (a.type === 'interpret') {
+        const ok = this.labs.some((l) => l.id === a.labId && l.test !== 'exam');
+        this.log.push(ok ? { t, kind: 'interpretatie', text: this.describeInterpretation(a) } : { t, kind: 'waarschuwing', text: `Interpretatie niet vastgelegd: uitslag ${a.labId} is (nog) niet beschikbaar.` });
+      } else this.log.push({ t, kind: 'actie', text: describeAction(a, this.scenario, this.weightKg) });
       engineActions.push(...this.handle(a));
     }
     this.patient = engineStep(this.patient, dt, engineActions);
@@ -501,7 +527,7 @@ export class ScenarioRunner {
       for (const l of due) {
         this.labs.push(l);
         if (l.test === 'exam' && l.part) this.log.push({ t: this.t, kind: 'bevinding', text: `${EXAM_LABEL[l.part]}: ${l.text.join(' ')}`, ref: String(l.id) });
-        else this.log.push({ t: this.t, kind: 'uitslag', text: `Uitslag beschikbaar: ${l.test} (afgenomen ${this.clock(l.sampledAt)})`, ref: String(l.id) });
+        else this.log.push({ t: this.t, kind: 'uitslag', text: `Uitslag beschikbaar: ${TEST_NAME[l.test as InterpretableTest] ?? l.test} (afgenomen ${this.clock(l.sampledAt)})`, ref: String(l.id) });
       }
     }
     for (const c of this.calls) {
@@ -612,6 +638,9 @@ export class ScenarioRunner {
         return [];
       case 'zero_transducer':
         this.monitor = { ...this.monitor, offsets: { ...this.monitor.offsets, [a.channel]: 0 } };
+        return [];
+      case 'interpret':
+        // The learner's reading changes nothing in the patient; it is logged and judged in the debrief.
         return [];
       default:
         return [a];

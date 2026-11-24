@@ -101,6 +101,9 @@ importers:
         specifier: workspace:*
         version: link:../packages/scenario
     devDependencies:
+      '@dsim/physio-engine':
+        specifier: workspace:*
+        version: link:../packages/physio-engine
       '@dsim/scoring':
         specifier: workspace:*
         version: link:../packages/scoring
