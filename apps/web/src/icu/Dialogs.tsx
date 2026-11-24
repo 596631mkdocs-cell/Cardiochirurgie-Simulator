@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { pumpRateMlH, type BolusDrugId, type FluidId, type InfusionDrugId, type LabTest, type O2Device } from '@dsim/physio-engine';
+import { type LabTest, type O2Device } from '@dsim/physio-engine';
 import { sbarQuality, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
 import { Prov } from '../prov';
-import { concText, DEVICE_LABEL, doseText, drugLabel, drugUnit, fmt, FLUID_LABEL, NOT_MODELLED_TESTS, TEST_LABEL } from './format';
+import { DEVICE_LABEL, doseText, fmt, NOT_MODELLED_TESTS, TEST_LABEL } from './format';
 
-export type DialogId = 'fluid' | 'med' | 'vent' | 'test' | 'call' | 'rhythm' | 'pacing' | 'proc';
+export type DialogId = 'rx' | 'vent' | 'test' | 'call' | 'rhythm' | 'pacing' | 'proc';
 
 export function Modal({ title, onClose, children, footer, wide }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -55,113 +55,6 @@ interface DlgProps {
   runner: ScenarioRunner;
   onAct: (a: RunnerAction) => void;
   onClose: () => void;
-}
-
-export function FluidDialog({ runner, onAct, onClose }: DlgProps) {
-  const s = runner.scenario;
-  const w = runner.weightKg;
-  const fp = runner.patient.p.fluid;
-  const adult = w >= 40;
-  const presets = adult ? [250, 500, 1000] : [fp.presetMlKg / 2, fp.presetMlKg, fp.presetMlKg * 2].map((x) => Math.round(x * w));
-  const [fluid, setFluid] = useState<FluidId>(s.available_actions.fluids[0] ?? 'kristalloid');
-  const [ml, setMl] = useState<number>(presets[1] as number);
-  const [min, setMin] = useState(10);
-  const perKg = ml / w;
-  const tooMuch = perKg > fp.maxWarnMlKg;
-  const [confirm, setConfirm] = useState(false);
-  const give = () => {
-    if (tooMuch && !confirm) { setConfirm(true); return; }
-    onAct({ type: 'fluid_bolus', fluid, volumeMl: ml, durationS: min * 60 });
-    onClose();
-  };
-  return (
-    <Modal title="Vocht en bloed" onClose={onClose} footer={<button className="btn primary big" onClick={give} disabled={!(ml > 0)}>{confirm ? 'Toch toedienen' : 'Toedienen'}</button>}>
-      <fieldset className="field">
-        <legend>Product</legend>
-        <Chips value={fluid} options={s.available_actions.fluids} onChange={setFluid} label="Product" format={(f) => FLUID_LABEL[f]} />
-      </fieldset>
-      <fieldset className="field">
-        <legend>Volume</legend>
-        <Chips value={ml} options={presets} onChange={(v) => { setMl(v); setConfirm(false); }} label="Volume" format={(v) => (adult ? `${v} mL` : `${fmt(v / w, 0)} mL/kg (${v} mL)`)} />
-        <label className="inline-input">
-          Ander volume
-          <input type="number" min={1} step={adult ? 50 : 5} value={ml} onChange={(e) => { setMl(Number(e.target.value)); setConfirm(false); }} aria-label="Volume in mL" />
-          mL = <strong className="tab">{fmt(perKg, 1)} mL/kg</strong>
-        </label>
-      </fieldset>
-      <fieldset className="field">
-        <legend>Inloopduur</legend>
-        <Chips value={min} options={[5, 10, 15, 30]} onChange={setMin} label="Inloopduur" format={(m) => `${m} min`} />
-      </fieldset>
-      <p className="muted small">Een bolus verhoogt het stressed volume; een deel verdwijnt naar het interstitium <Prov ids={[`fluid.${fluid}.f_loss`, `fluid.${fluid}.tau`]} label="verdeling vochtbolus"><span /></Prov>. Gewicht {fmt(w)} kg.</p>
-      {tooMuch && <p className="warn" role="alert">Meer dan {fmt(fp.maxWarnMlKg)} mL/kg in één bolus <Prov ids={['fluid.max_warn_ml_per_kg']} label="waarschuwingsgrens bolus"><span /></Prov>. Controleer volume en gewicht.</p>}
-    </Modal>
-  );
-}
-
-function DoseRow({ runner, drug, kind, onAct }: { runner: ScenarioRunner; drug: InfusionDrugId | BolusDrugId; kind: 'infusion' | 'bolus'; onAct: (a: RunnerAction) => void }) {
-  const p = runner.patient.p.drugs[drug];
-  const current = kind === 'infusion' ? runner.snap.infusions[drug] ?? 0 : 0;
-  const [dose, setDose] = useState<string>(kind === 'infusion' ? doseText(current) : doseText(p.doseLow));
-  const [armed, setArmed] = useState(false);
-  const [done, setDone] = useState<string | null>(null);
-  const val = Number(String(dose).replace(',', '.'));
-  const valid = Number.isFinite(val) && val >= 0 && (kind === 'infusion' || val > 0);
-  const warn = valid && val > p.doseWarn;
-  const tenfold = valid && val >= 10 * p.doseHigh;
-  const rate = kind === 'infusion' && valid ? pumpRateMlH(drug, val, runner.weightKg, p.conc) : null;
-  const apply = () => {
-    if (!valid) return;
-    if (warn && !armed) { setArmed(true); return; }
-    onAct(kind === 'infusion' ? { type: 'infusion_set', drug: drug as InfusionDrugId, dose: val } : { type: 'drug_bolus', drug: drug as BolusDrugId, dose: val });
-    setArmed(false);
-    setDone(kind === 'infusion' ? (val > 0 ? `ingesteld op ${doseText(val)}` : 'gestopt') : 'gegeven');
-  };
-  return (
-    <tr className={warn ? 'warnrow' : undefined}>
-      <th scope="row">
-        {drugLabel(drug)}
-        <div className="muted small">{kind === 'infusion' ? `${concText(drug, p.conc)} · ` : ''}gebruikelijk <Prov ids={[`drug.${drug}.dose_low`, `drug.${drug}.dose_high`, `drug.${drug}.dose_warn`]} label={`doseringsbereik ${drugLabel(drug)}`}>{doseText(p.doseLow)} – {doseText(p.doseHigh)}</Prov> {drugUnit(drug)}</div>
-      </th>
-      <td className="tab">{kind === 'infusion' ? (current > 0 ? `${doseText(current)}` : 'uit') : ''}</td>
-      <td>
-        <label className="dose-input">
-          <input type="text" inputMode="decimal" value={dose} onChange={(e) => { setDose(e.target.value); setArmed(false); setDone(null); }} aria-label={`Nieuwe dosis ${drugLabel(drug)} in ${drugUnit(drug)}`} />
-          <span className="unit">{drugUnit(drug)}</span>
-          {rate !== null && <span className="muted small tab">= {fmt(rate, rate < 10 ? 1 : 0)} mL/u</span>}
-          {kind === 'bolus' && valid && <span className="muted small tab">= {doseText(val * runner.weightKg)} {drugUnit(drug).replace('/kg', '')} totaal</span>}
-        </label>
-        {tenfold && <div className="warn small" role="alert">≥ 10× de gebruikelijke maximale dosis: mogelijk een tienvoudige fout.</div>}
-        {warn && !tenfold && <div className="warn small" role="alert">Boven de waarschuwingsgrens ({doseText(p.doseWarn)}).</div>}
-        {done && <div className="ok small" aria-live="polite">{done}</div>}
-      </td>
-      <td>
-        <button className={`btn${armed ? ' danger' : ''}`} onClick={apply} disabled={!valid}>{armed ? 'Toch geven' : kind === 'infusion' ? 'Instellen' : 'Geven'}</button>
-        {kind === 'infusion' && current > 0 && <button className="btn ghost" onClick={() => { onAct({ type: 'infusion_set', drug: drug as InfusionDrugId, dose: 0 }); setDone('gestopt'); }}>Stop</button>}
-      </td>
-    </tr>
-  );
-}
-
-export function MedDialog({ runner, onAct, onClose }: DlgProps) {
-  const a = runner.scenario.available_actions;
-  const inf = a.infusions.filter((d) => d !== 'ino');
-  return (
-    <Modal title="Medicatie" onClose={onClose} wide footer={<button className="btn big" onClick={onClose}>Klaar</button>}>
-      <p className="muted small">Doseringen per kg lichaamsgewicht ({fmt(runner.weightKg)} kg). Pompsnelheid volgt uit de concentratie. Alle bereiken zijn placeholders.</p>
-      <table className="dose-table">
-        <thead><tr><th scope="col">Continu</th><th scope="col">Nu</th><th scope="col">Nieuwe dosis</th><th scope="col"><span className="sr-only">Actie</span></th></tr></thead>
-        <tbody>{inf.map((d) => <DoseRow key={d} runner={runner} drug={d} kind="infusion" onAct={onAct} />)}</tbody>
-      </table>
-      {a.boluses.length > 0 && (
-        <table className="dose-table">
-          <thead><tr><th scope="col">Bolus</th><th scope="col" /><th scope="col">Dosis</th><th scope="col"><span className="sr-only">Actie</span></th></tr></thead>
-          <tbody>{a.boluses.map((d) => <DoseRow key={d} runner={runner} drug={d} kind="bolus" onAct={onAct} />)}</tbody>
-        </table>
-      )}
-      <p className="muted small">Defibrillatie, cardioversie en pacing vind je onder “Ritme en reanimatie”. Kalium en magnesium zijn niet gemodelleerd.</p>
-    </Modal>
-  );
 }
 
 const FIO2 = [0.21, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0];
@@ -227,6 +120,7 @@ export function VentDialog({ runner, onAct, onClose }: DlgProps) {
           <fieldset className="field"><legend>CPAP-druk (cmH2O)</legend><Chips value={peep} options={[5, 6, 8, 10, 12]} onChange={setPeep} label="CPAP-druk" /></fieldset>
         )}
         {device === 'masker' && <p className="muted small">Masker met vaste FiO2 <Prov ids={['o2dev.mask_fio2']} label="FiO2 masker"><span /></Prov>.</p>}
+        <p className="muted small">De verpleegkundige brengt het aan: ca. <Prov ids={['order.delay_oxygen_s']} label="tijd tot zuurstofsysteem">{fmt(runner.mp.order.oxygen / 60, 0)} min</Prov> na de opdracht.</p>
         {proc}
       </Modal>
     );
@@ -411,7 +305,11 @@ export function PacingDialog({ runner, onAct, onClose }: DlgProps) {
       <fieldset className="field">
         <legend>Modus</legend>
         <Chips value={mode} options={['uit', 'AAI', 'VVI', 'DDD'] as const as unknown as ('uit' | 'AAI' | 'VVI' | 'DDD')[]} onChange={setMode} label="Pacingmodus" format={(m) => (m === 'uit' ? 'Uit' : m)} />
-        <p className="muted small">AAI: alleen boezem · VVI: alleen kamer · DDD: boezem en kamer, AV-synchroon.</p>
+        <p className="muted small">
+          AAI: alleen boezem, helpt niet bij een AV-blok · VVI: alleen kamer; een sneller eigen ritme remt hem · DDD: boezem en
+          kamer, AV-synchroon; volgt een snellere sinus tot{' '}
+          <Prov ids={['rhythm.ddd_upper_rate']} label="bovengrens DDD">{fmt(runner.patient.p.adv.rhythm.dddUpper)}/min</Prov>.
+        </p>
       </fieldset>
       <fieldset className="field">
         <legend>Frequentie</legend>
@@ -419,7 +317,7 @@ export function PacingDialog({ runner, onAct, onClose }: DlgProps) {
         <label className="inline-input">Andere frequentie <input type="number" min={30} max={250} value={rate} onChange={(e) => setRate(Number(e.target.value))} aria-label="Pacingfrequentie" /> /min</label>
       </fieldset>
       <label className="check"><input type="checkbox" checked={maxOut} onChange={(e) => setMaxOut(e.target.checked)} /> Maximale output (bij asystolie of extreme bradycardie)</label>
-      <p className="muted small">Drempels, sensing en verlies van capture zijn niet gemodelleerd: de pacemaker vangt altijd.</p>
+      <p className="muted small">Drempels en verlies van capture zijn niet gemodelleerd: de pacemaker vangt altijd. Sensing is vereenvoudigd: DDD volgt de boezems, een sneller eigen ritme remt VVI.</p>
     </Modal>
   );
 }

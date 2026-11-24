@@ -1,7 +1,7 @@
 import type { Scenario, ScenarioRunner, TrendPoint } from '@dsim/scenario';
 import { optionLabel } from '@dsim/physio-engine';
 import { TEST_NAME } from '@dsim/scenario';
-import { anchorLabel, type ExpectedResult, type ScoreReport } from './score';
+import { anchorLabel, type ExpectedResult, type OrderResult, type ScoreReport } from './score';
 
 export interface DebriefEvent {
   t: number;
@@ -33,10 +33,23 @@ export interface Debrief {
   interpretations: InterpretationPoint[];
   /** Results that were available but not interpreted ("ECG (afgenomen 1:30)"). */
   uninterpreted: string[];
+  /** Round 4: each order with the moment of ordering and of starting, and the reassessment after it. */
+  orders: OrderPoint[];
   events: DebriefEvent[];
   limitations: string[];
   references: Scenario['references'];
   review: Scenario['clinical_review'];
+}
+
+export interface OrderPoint {
+  label: string;
+  ordered: number;
+  started: number | null;
+  /** "3:00 later", "ligt klaar: 0:20 later", "niet gestart vóór het einde". */
+  wait: string;
+  /** "opnieuw beoordeeld na 2:10", "niet opnieuw beoordeeld binnen 10:00", or '' (window not over). */
+  reassessed: string;
+  outOfModel: string | null;
 }
 
 export interface InterpretationPoint {
@@ -142,6 +155,7 @@ function personalPoints(score: ScoreReport): string[] {
   if (na.length) out.push(`Niet beoordeeld, omdat het moment in jouw beloop niet voorkwam: ${na.map((e) => `${lc(e.label)} (na ${e.anchorLabel})`).join('; ')}.`);
   const interp = interpretationSummary(score);
   if (interp) out.push(interp);
+  out.push(...orderSummary(score));
   if (!out.length) out.push('Er zijn in dit beloop geen verwachte handelingen beoordeeld.');
   return out;
 }
@@ -157,6 +171,28 @@ function interpretationPoints(score: ScoreReport): InterpretationPoint[] {
       truth: i.truthLabels.join(', ') || 'geen afwijkingen', basis: i.basis, feedback: feedback ? cap(feedback) + '.' : '', note: i.note,
     };
   });
+}
+
+function orderPoints(score: ScoreReport): OrderPoint[] {
+  return score.orders.map((o: OrderResult) => ({
+    label: o.label,
+    ordered: o.t,
+    started: o.startedAt,
+    wait: o.startedAt === null ? 'niet gestart vóór het einde' : `${o.prefilled ? 'lag klaar: ' : ''}${fmtSpan(o.startedAt - o.t)} later`,
+    reassessed: o.startedAt === null ? '' : o.reassessedAt !== null ? `opnieuw beoordeeld ${fmtSpan(o.reassessedAt - o.startedAt)} na de start` : o.reassessUntil !== null && o.reassessUntil <= score.endT ? `niet opnieuw beoordeeld binnen ${fmtSpan(o.reassessUntil - o.startedAt)}` : '',
+    outOfModel: o.outOfModel,
+  }));
+}
+
+/** Personal points about the orders: what went outside the model, and reassessment after treatments. */
+function orderSummary(score: ScoreReport): string[] {
+  const out: string[] = [];
+  if (score.outOfModel.length) {
+    out.push(`Buiten het model vanaf ${fmtClock(score.outOfModel[0]!.t)}: ${score.outOfModel.map((x) => x.reason).join('; ')}. Het gevolg is onbekend; het beloop vanaf dat moment telt niet mee.`);
+  }
+  const h = score.werkwijze.herbeoordelen;
+  if (h.totaal) out.push(`Herbeoordeling: na ${h.ja} van ${h.totaal} gestarte opdrachten heb je binnen het venster opnieuw onderzocht, een uitslag aangevraagd of geïnterpreteerd.`);
+  return out;
 }
 
 /** One personal point about interpreting: a count, plus the results that were not interpreted. */
@@ -190,7 +226,8 @@ function decisionMoments(scenario: Scenario, runner: ScenarioRunner, score: Scor
   return moments.map(({ m, t }, i) => {
     const next = moments[i + 1]?.t;
     const until = Math.min(t + DECISION_SPAN_S, next !== undefined && next > t ? next : Number.POSITIVE_INFINITY);
-    const actions = runner.log.filter((l) => l.kind === 'actie' && l.t >= t && l.t < until).slice(0, DECISION_MAX_ACTIONS).map((l) => ({ t: l.t, text: l.text }));
+    // What the learner did: direct actions and orders (at the moment of ordering).
+    const actions = runner.log.filter((l) => (l.kind === 'actie' || (l.kind === 'opdracht' && l.ref?.startsWith('opdracht:'))) && l.t >= t && l.t < until).slice(0, DECISION_MAX_ACTIONS).map((l) => ({ t: l.t, text: l.text }));
     return { t, anchor: m.anchor, anchorLabel: momentLabel(scenario, score, m.anchor), state: stateText(after(runner.trend, t)), actions, question: m.question };
   });
 }
@@ -225,13 +262,14 @@ export function buildDebrief(scenario: Scenario, runner: ScenarioRunner, score: 
   events.sort((a, b) => a.t - b.t);
   return {
     title: `${scenario.id} · ${scenario.title}`,
-    outcomeText: OUTCOME_TEXT[score.outcome] ?? '',
+    outcomeText: `${OUTCOME_TEXT[score.outcome] ?? ''}${score.outOfModel.length ? ` Let op: vanaf ${fmtClock(score.outOfModel[0]!.t)} ging het beloop buiten het model (${score.outOfModel[0]!.reason}); wat daarna gebeurde, is niet betrouwbaar.` : ''}`,
     summary: scenario.debrief.summary,
     personalPoints: personalPoints(score),
     learningPoints: scenario.debrief.learning_points,
     decisionMoments: decisionMoments(scenario, runner, score),
     interpretations,
     uninterpreted: score.uninterpreted.map((u) => `${cap(TEST_NAME[u.test])}, afgenomen ${fmtClock(u.sampledAt)}`),
+    orders: orderPoints(score),
     events,
     limitations: scenario.known_limitations,
     references: scenario.references,

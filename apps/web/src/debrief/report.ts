@@ -12,8 +12,10 @@ export function debriefMarkdown(run: FinishedRun): string {
   L.push('> Trainingssimulatie, niet voor klinisch gebruik. Alle klinische waarden zijn placeholders die nog niet door een expert zijn beoordeeld.', '');
   L.push(`- Run: ${run.label} (${run.source})`);
   L.push(`- Uitkomst: ${score.outcome} na ${mmss(score.endT)} simulatietijd`);
-  L.push(`- Score (indicatief): ${fmt(score.total)} · handelingen ${pct(score.subscores.handelingen)} · veiligheid ${pct(score.subscores.veiligheid)} · beloop ${pct(score.subscores.beloop)}`);
+  L.push(`- Score (indicatief): ${fmt(score.total)} · handelingen ${pct(score.subscores.handelingen)} · veiligheid ${pct(score.subscores.veiligheid)} · beloop ${score.subscores.beloop === null ? 'telt niet mee (buiten het model)' : pct(score.subscores.beloop)}`);
   L.push(`- ${score.weightsNote}`);
+  const w = score.werkwijze;
+  L.push(`- Werkwijze: herkennen ${w.herkennen.juist}/${w.herkennen.totaal} juist · opdragen ${w.opdragen.opTijd}/${w.opdragen.totaal} op tijd · uitvoeren ${w.uitvoeren.gestart}/${w.uitvoeren.totaal} gestart · herbeoordelen ${w.herbeoordelen.ja}/${w.herbeoordelen.totaal}`);
   L.push(`- Engine ${ENGINE_VERSION} · scenario ${s.id} versie ${s.version} · seed ${r.runlog.seed} · uitkomsthash ${r.runlog.outcome_hash ?? '–'}`, '');
   L.push('## Samenvatting', '', d.outcomeText, '', d.summary, '');
   L.push('## Verwachte handelingen', '');
@@ -27,6 +29,10 @@ export function debriefMarkdown(run: FinishedRun): string {
   L.push('', '## Tijdlijn', '');
   for (const e of d.events) L.push(`- ${mmss(e.t)} [${e.kind}] ${e.title}${e.text ? `: ${e.text}` : ''}`);
   L.push('', '## Jouw beloop', '', ...d.personalPoints.map((x) => `- ${x}`), '');
+  L.push('## Opdrachten: opgedragen en gestart', '');
+  if (!d.orders.length) L.push('- Geen opdrachten.');
+  for (const o of d.orders) L.push(`- ${o.label}: opgedragen ${mmss(o.ordered)}, ${o.started !== null ? `gestart ${mmss(o.started)}` : 'niet gestart'} (${o.wait})${o.reassessed ? `; ${o.reassessed}` : ''}${o.outOfModel ? `; gevolg onbekend (${o.outOfModel})` : ''}.`);
+  L.push('');
   L.push('## Jouw interpretaties', '');
   if (!d.interpretations.length) L.push('- Geen uitslagen geïnterpreteerd.');
   for (const i of d.interpretations) {

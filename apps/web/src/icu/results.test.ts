@@ -4,7 +4,7 @@ import type { LabResult } from '@dsim/physio-engine';
 import { stripSamples } from './Results';
 
 type Ecg = NonNullable<LabResult['ecg']>;
-const ecg = (rhythm: Ecg['rhythm'], hr: number, extra: Partial<Ecg> = {}): Ecg => ({ rhythm, hr, paced: false, pacing: 'uit', cpr: false, ischemia: false, ...extra });
+const ecg = (rhythm: Ecg['rhythm'], hr: number, extra: Partial<Ecg> = {}): Ecg => ({ rhythm, hr, paced: false, pacing: 'uit', cpr: false, ischemia: false, pacedAtria: false, atrialRate: 80, ...extra });
 
 /** Peaks above `lo` (and below `hi`), at least 0.2 s apart: the QRS complexes (pacing spikes are above `hi`). */
 function peaks(v: number[], dt: number, lo = 0.6, hi = 1.1): number[] {
@@ -50,11 +50,21 @@ describe('C4: de ritmestrook', () => {
     expect(Math.min(...ww)).toBeGreaterThan(0.05);
   });
   it('AV-sequentieel pacen toont twee spikes per slag', () => {
-    const { v } = stripSamples(ecg('avb3', 120, { paced: true, pacing: 'DDD' }), 150, 4);
+    const { v } = stripSamples(ecg('avb3', 120, { paced: true, pacing: 'DDD', pacedAtria: true }), 150, 4);
     let spikes = 0;
     for (let i = 1; i < v.length; i++) if ((v[i] as number) > 1.1 && (v[i - 1] as number) <= 1.1) spikes++;
     expect(spikes).toBeGreaterThanOrEqual(38);
     expect(spikes).toBeLessThanOrEqual(42);
+  });
+  it('ronde 4, eigen controle: DDD die de boezems volgt toont per slag een eigen P-top en daarna één kamerspike', () => {
+    const { v, dt } = stripSamples(ecg('avb3', 150, { paced: true, pacing: 'DDD', pacedAtria: false, atrialRate: 150 }), 150, 4);
+    const at: number[] = [];
+    for (let i = 1; i < v.length; i++) if ((v[i] as number) > 1.1 && (v[i - 1] as number) <= 1.1) at.push(i);
+    expect(at.length).toBeGreaterThanOrEqual(23);
+    expect(at.length).toBeLessThanOrEqual(26);
+    // Before each ventricular spike, within the AV delay: the P wave.
+    const withP = at.filter((i) => i > 0.2 / dt).filter((i) => Math.max(...v.slice(i - Math.round(0.12 / dt), i - Math.round(0.05 / dt))) > 0.1);
+    expect(withP.length).toBe(at.filter((i) => i > 0.2 / dt).length);
   });
   it('asystolie is vrijwel vlak, ventrikelfibrilleren niet', () => {
     const a = stripSamples(ecg('asystole', 0), 90, 5).v;

@@ -59,25 +59,34 @@ Wat bleef liggen en waar het naartoe gaat: de interpretatiesleutel is een placeh
 geen 12 afleidingen, QRS-morfologie of klepafwijkingen; V6 zonder herkenningsstap (de thoraxfoto komt na het einde van
 een goed beloop); de beelden zijn niet toegankelijk voor schermlezers (V46).
 
-## Ronde 4 — Opdrachten en één voorschrijfpaneel
+## Ronde 4 — Opdrachten en één voorschrijfpaneel (klaar)
 
 Doel: handelen zoals op de IC: voorschrijven, laten klaarmaken en toedienen, met vertraging.
 
-- Medicatie, vocht en bloed in één paneel; hetzelfde doorzoekbare formularium in elke casus (de keuzelijsten zijn sinds
-  ronde 2 al gelijk; deze ronde breidt het formularium uit); elke dosis mogelijk met waarschuwingen.
-- Per middel zichtbaar wat gemodelleerd is (routes, bereik, effecten). Opdrachten buiten die dekking worden
-  geregistreerd met de melding dat het gevolg onbekend is: een onberekende overdosis krijgt geen schijnbaar veilige
-  uitkomst.
-- Een opdracht gaat naar de verpleegkundige: klaarmaken, controleren, toedienen. Sommige middelen zijn voorgevuld
-  (per casus). Beademing, zuurstof en flow idem; alleen aan de tube stel je zelf direct in.
-- In de score: herkenning, opdracht, uitvoering en herbeoordeling apart.
+Eerst zelf gekeken (stand R2.3): elke opdracht werkte meteen, ook bloed; medicatie en vocht stonden in twee vensters
+met alleen de gemodelleerde middelen; en een overdosis buiten het model kon er veilig uitzien. Voorbeelden: V4 met
+dobutamine 50 µg/kg/min of V3 met noradrenaline 3 µg/kg/min eindigt als "gestabiliseerd", met 100 % voor het beloop.
 
-Concept-acceptatiecriteria: D1 elk middel uit het formularium is in elke casus te kiezen; D2 een opdracht werkt pas na
-de registertijd voor klaarmaken en toedienen, voorgevuld sneller; D3 een niet-gemodelleerd middel geeft een zichtbare
-"gevolg onbekend"; D4 de debrief toont opdracht en uitvoering als twee momenten.
+| | Acceptatiecriterium | Test |
+| --- | --- | --- |
+| D1 | Eén voorschrijfpaneel voor medicatie, vocht en bloed, doorzoekbaar en in elke casus hetzelfde, met ook middelen die niet gemodelleerd zijn (gemarkeerd); per gemodelleerd middel zichtbaar: toediening, gebruikelijk bereik, gemodelleerd bereik en wat het model ermee doet | `content/test/ronde4.test.ts` en e2e |
+| D2 | Een opdracht werkt pas na de registertijd: nieuwe spuit, pompstand wijzigen, stoppen, bolus, vocht, bloed per product, zuurstofsysteem; klaarliggend sneller. De opdrachtenlijst toont status en verwachte start. Beademingsinstellingen en iNO stel je zelf direct in | idem |
+| D3 | Een niet-gemodelleerd middel of een dosis boven het gemodelleerde bereik wordt uitgevoerd met een zichtbaar "gevolg onbekend"; vanaf dat moment zeggen scherm, eindmelding en debrief dat het beloop niet betrouwbaar is en telt het beloop niet mee. Een dosis boven het gemodelleerde bereik is in elke casus een schadelijke handeling | idem |
+| D4 | De debrief toont per opdracht het moment van opdragen en van starten; verwachte handelingen tellen op het moment van opdragen; per gestarte behandeling of er binnen de registertijd opnieuw is beoordeeld; herkennen, opdragen, uitvoeren en herbeoordelen staan apart | idem en e2e |
 
 Vooraf door experts vast te leggen: het formularium en de doseerbereiken per leeftijd, bereidingstijden, wat lokaal
 voorgevuld klaarligt.
+
+Eigen controle aan het eind (`docs/verslag-ronde-4.md`): elk gemodelleerd middel is via de opdrachtroute nagelopen op
+richting en start van het effect, nu een vaste test. Gevonden en opgelost:
+- DDD bij AV-blok volgde de boezems niet;
+- het ritmealarm bleef aan onder goede pacing;
+- een grote bolus vocht of bloed leek onschuldig (D3 geldt nu ook voor vocht en bloed);
+- monitortegels vielen weg op 1366×768;
+- een opdracht in pauze verscheen niet direct;
+- twee voorbeeldruns misten een verwachte handeling.
+
+Twee afwijkende effecten (amiodaron op de sinusfrequentie, de adrenalinebolus bij de zuigeling) gaan naar ronde 6.
 
 ## Ronde 5 — Team, overleg en MDO als beslismoment
 
@@ -89,6 +98,8 @@ Doel: overleg en teamwerk die meebewegen met wat de cursist zegt en doet.
   rollen.
 - Het MDO-niveau verdwijnt; daarvoor in de plaats complexe casussen als moeilijkheidsgraad, en MDO-momenten binnen de
   casussen als beslismoment.
+- Uit ronde 4: meer dan één paar handen (een wachtrij bij de verpleegkundige, een tweede verpleegkundige) en een
+  opdracht intrekken.
 
 Vooraf door experts vast te leggen: wat een collega in welke situatie zou zeggen en doen; welke beslismomenten in een
 MDO thuishoren.
@@ -101,6 +112,8 @@ Doel: het patiëntgedrag dichter bij de hedendaagse literatuur, met variatie tus
 - Eerst tamponade en nabloeding kalibreren: clinici leggen onafhankelijk het verwachte beloop vast (richting, grootte,
   vertraging na een interventie); vergelijken, kalibreren op een deel, toetsen op de rest.
 - Per parameter zichtbaar: gemeten, geschat of onbekend.
+- Uit ronde 4: amiodaron op de sinusfrequentie (V51), de baroreflex tegenover het directe effect van een
+  adrenalinebolus bij zuigelingen (V52), en gedrag van DDD bij de bovengrens (V53).
 
 ## Ronde 7 — OK-basis: naald en weefsel
 

@@ -39,6 +39,8 @@ export interface SignalInputs {
   /** Active pacing mode (spikes on the ECG). */
   pacing?: 'uit' | 'AAI' | 'VVI' | 'DDD';
   paced?: boolean;
+  /** The pacemaker paces the atria; in DDD above the set rate it senses them instead (P wave, then the ventricular spike). */
+  pacedAtria?: boolean;
   /** Chest compressions in progress (artefact on ECG, pulsations on ABP). */
   cpr?: boolean;
   /** Mean arterial pressure (flat line without pulsations). */
@@ -73,6 +75,8 @@ interface Beat {
   ejects: boolean;
   spikeA: boolean;
   spikeV: boolean;
+  /** A sensed P wave opens the beat; the ventricular spike follows after the AV delay (DDD tracking the atria). */
+  pSensed: boolean;
 }
 
 interface Breath {
@@ -263,13 +267,15 @@ export class SignalGenerator {
     const fillScale = rhythm === 'af' ? clamp(rr / mean, 0.35, 1.35) : 1;
     const pp = Math.max(1, i.sbp - i.dbp) * (1 + (i.ppv / 200) * resp) * fillScale;
     const pace = i.paced ? i.pacing ?? 'uit' : 'uit';
+    const atriaPaced = (pace === 'AAI' || pace === 'DDD') && (i.pacedAtria ?? true);
     const kind: Beat['kind'] =
       rhythm === 'vt' ? 'vt' : rhythm === 'avb3' || pace === 'VVI' || (pace === 'DDD' && rhythm !== 'sinus' && rhythm !== 'jet') ? 'wide' : rhythm === 'af' || (rhythm === 'jet' && pace !== 'AAI' && pace !== 'DDD') ? 'nop' : 'normal';
     this.beats.push({
       t0, rr, sbp: i.dbp + pp, dbp: i.dbp, cvp: i.cvp, spap: i.spap, dpap: i.dpap,
       pleth: clamp(i.perfusion, 0.08, 1.6) * (1 + (i.ppv / 200) * resp) * fillScale,
       kind, ejects: rhythm !== 'pea',
-      spikeA: pace === 'AAI' || pace === 'DDD', spikeV: pace === 'VVI' || (pace === 'DDD' && kind === 'wide'),
+      spikeA: atriaPaced, spikeV: pace === 'VVI' || (pace === 'DDD' && kind === 'wide'),
+      pSensed: pace === 'DDD' && kind === 'wide' && !atriaPaced,
     });
     if (this.beats.length > 6) this.beats.shift();
     this.nextBeat = t0 + rr;
@@ -361,13 +367,15 @@ export class SignalGenerator {
             const tau = t - b.t0;
             // Sequential pacing: the atrial spike opens the beat, the ventricular spike and the paced complex follow
             // after the AV delay (spikes before the beat start would never be drawn).
-            const av = b.spikeA && b.spikeV ? PACE_AV : 0;
+            const av = (b.spikeA || b.pSensed) && b.spikeV ? PACE_AV : 0;
             if (b.kind === 'normal') v += ecgAt(tau, b.rr);
             else v += complexAt(tau - av, b.rr, b.kind);
             if (this.inputs.st && (b.kind === 'normal' || b.kind === 'nop')) v += this.inputs.st * stShape(tau - (b.kind === 'normal' ? ecgQrsAt(b.rr) : NOP_QRS), b.rr);
             if (b.spikeA) v += spike(b.kind === 'normal' ? tau - 0.005 : tau);
             // A paced atrial beat before a paced ventricle: the spike, then its P wave.
             if (b.spikeA && b.kind === 'wide') v += pWave(tau - 0.01);
+            // DDD following the atria: the own P wave, then the ventricular spike after the AV delay.
+            if (b.pSensed) v += pWave(tau);
             if (b.spikeV) v += spike(tau - av);
           }
           for (const p of this.pTimes) if (t >= p && t - p < 0.2) v += pWave(t - p);

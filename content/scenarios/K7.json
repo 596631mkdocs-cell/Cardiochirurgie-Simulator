@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -577,5 +577,10 @@
     "JET",
     "junctionele ectope tachycardie",
     "junctionele tachycardie"
+  ],
+  "prefilled": [
+    "adrenaline_bolus",
+    "calcium",
+    "kristalloid"
   ]
 }

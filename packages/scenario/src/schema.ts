@@ -168,6 +168,8 @@ export const ScenarioSchema = z
      * learner sees during play before a result or a colleague could tell them (checked in tests).
      */
     blind_terms: z.array(z.string()).default([]),
+  /** Round 4: drugs and products that lie ready at the bed (prefilled syringe, connected bag): faster to give. */
+  prefilled: z.array(z.string()).default([]),
     references: z.array(z.object({ title: z.string(), authors: z.string(), source: z.string(), link: z.string().url() })).default([]),
     clinical_review: z.object({ author: z.string(), reviewer: z.string().nullable(), date: z.string(), sources: z.array(z.string()), validation_status: ValidationStatus }),
   })

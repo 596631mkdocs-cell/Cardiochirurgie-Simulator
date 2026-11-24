@@ -239,7 +239,7 @@ export function LabResultCard({ l, runner, units, compact, large, onInterpret }:
         <strong>{TEST_LABEL[l.test]}</strong>
         <span className="muted small">afgenomen {runner.clock(l.sampledAt)}{l.availableAt > l.sampledAt ? ` · uitslag ${runner.clock(l.availableAt)}` : ''}{l.method ? ` · ${l.method}` : ''}</span>
       </div>
-      {l.ecg && <EcgStrip ecg={l.ecg} atrialRate={atrialRateFor(l.ecg.rhythm, l.ecg.hr, runner.patient.p.hemo.hr0)} seed={l.id} large={large} />}
+      {l.ecg && <EcgStrip ecg={l.ecg} atrialRate={atrialRateFor(l.ecg.rhythm, l.ecg.hr, l.ecg.atrialRate)} seed={l.id} large={large} />}
       {l.cxr && <CxrImage scene={l.cxr} uid={`cxr-${l.id}${large ? '-l' : ''}`} large={large} />}
       {rows.length > 0 && (
         <table className="labtable">
@@ -290,7 +290,7 @@ export function LabPanel({ runner, units, onInterpret }: { runner: ScenarioRunne
 }
 
 const KIND_LABEL: Record<LogEntry['kind'], string> = {
-  gebeurtenis: 'gebeurtenis', actie: 'actie', alarm: 'alarm', uitslag: 'uitslag', bevinding: 'bevinding', interpretatie: 'interpretatie', oproep: 'telefoon', besluit: 'besluit', waarschuwing: 'model', systeem: 'systeem', scenario: 'scenario',
+  gebeurtenis: 'gebeurtenis', actie: 'actie', opdracht: 'opdracht', alarm: 'alarm', uitslag: 'uitslag', bevinding: 'bevinding', interpretatie: 'interpretatie', oproep: 'telefoon', besluit: 'besluit', waarschuwing: 'model', systeem: 'systeem', scenario: 'scenario',
 };
 
 /** Alarm log lines that name a rhythm (alarm ids), shown as "Ritmealarm" when the monitor does not name rhythms. */

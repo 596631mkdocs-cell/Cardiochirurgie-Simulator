@@ -6,8 +6,9 @@ import { audio } from '../audio/audio';
 import { BedsideMonitor, monitorScales } from '../icu/Monitor';
 import { DrainsPanel, LabPanel, Logbook, PatientPanel, PumpsPanel, SupportPanel, VentPanel } from '../icu/Panels';
 import { InterpretDialog } from '../icu/Interpret';
+import { OrderList, PrescribeDialog } from '../icu/Prescribe';
 import { atrialRateFor } from '../icu/Results';
-import { CallDialog, FluidDialog, MedDialog, Modal, PacingDialog, ProcDialog, RhythmDialog, TestDialog, VentDialog, type DialogId } from '../icu/Dialogs';
+import { CallDialog, Modal, PacingDialog, ProcDialog, RhythmDialog, TestDialog, VentDialog, type DialogId } from '../icu/Dialogs';
 import { BedsideView } from '../icu/Bedside';
 import { fmt, gas, hms, PRIORITY_NL } from '../icu/format';
 import { MonitorRuntime, ST_ISCHEMIA_MV, type SignalInputs } from '../monitor/signals';
@@ -92,9 +93,9 @@ function inputsFrom(r: ScenarioRunner): SignalInputs {
     hr: d.hr, sbp: d.sbp, dbp: d.dbp, cvp: d.cvp, spap: d.spap, dpap: d.dpap, spo2: d.spo2, perfusion: d.perfusionIndex,
     etco2: d.etco2, rr: d.rr, mechanical: s.vent.mode === 'mechanical', ppv: d.ppv, vtMl: s.vent.mode === 'mechanical' ? s.vent.vtMl : 0,
     peep: s.peep, ppeak: s.ppeak, pplat: s.pplat, tiFraction: r.patient.p.vent.tiFraction,
-    rhythm: d.rhythm, paced: d.paced, pacing: s.support.pacing.mode, cpr: d.cpr, map: d.map,
-    // Dissociated atrial activity: the sinus node keeps firing at about its baseline rate.
-    atrialRate: atrialRateFor(d.rhythm, d.hr, r.patient.p.hemo.hr0),
+    rhythm: d.rhythm, paced: d.paced, pacing: s.support.pacing.mode, pacedAtria: s.pacedAtria, cpr: d.cpr, map: d.map,
+    // Dissociated atrial activity in AV block: the sinus node rate from the engine.
+    atrialRate: atrialRateFor(d.rhythm, d.hr, s.atrialRate),
     // Ischaemia shows as ST depression, the same as on a printed strip.
     st: r.patient.ischemia > r.patient.p.adv.isch.onset ? ST_ISCHEMIA_MV : 0,
   };
@@ -338,6 +339,11 @@ export function IcuRun({ id }: { id: string }) {
           </div>
         </header>
         <Disclaimer />
+        {runner.outOfModel.length > 0 && (
+          <div className="out-of-model" role="alert">
+            <strong>Buiten het model sinds {runner.clock(runner.outOfModel[0]!.t)}.</strong> {runner.outOfModel[0]!.reason}. Het gevolg is onbekend: wat je nu ziet, is niet betrouwbaar.
+          </div>
+        )}
         <DemoBar />
         <main className={`icu-main${monitorLarge ? ' monitor-large' : ' at-bed'}`}>
           {!monitorLarge && <BedsideView runner={runner} onAct={act} ended={ended} />}
@@ -363,6 +369,10 @@ export function IcuRun({ id }: { id: string }) {
               <div className="side-body">
                 {sideTab === 'overview' && (
                   <>
+                    <section className="ipanel" aria-label="Opdrachten">
+                      <div className="ipanel-head"><h2>Opdrachten</h2></div>
+                      <OrderList runner={runner} limit={3} />
+                    </section>
                     <PumpsPanel runner={runner} />
                     <VentPanel runner={runner} runtime={runtime} />
                     <DrainsPanel runner={runner} urineThisHour={urineThisHour} />
@@ -387,8 +397,7 @@ export function IcuRun({ id }: { id: string }) {
           </div>
         )}
         <nav className="actionbar" aria-label="Acties">
-          <button className="abtn" onClick={() => setDialog('fluid')} disabled={ended}>Vocht en bloed</button>
-          <button className="abtn" onClick={() => setDialog('med')} disabled={ended}>Medicatie</button>
+          <button className="abtn" onClick={() => setDialog('rx')} disabled={ended}>Voorschrijven</button>
           <button className="abtn" onClick={() => setDialog('vent')} disabled={ended}>Beademing en zuurstof</button>
           <button className="abtn" onClick={() => setDialog('test')} disabled={ended}>Onderzoek</button>
           <button className="abtn" onClick={() => setDialog('rhythm')} disabled={ended}>Ritme en reanimatie</button>
@@ -399,8 +408,7 @@ export function IcuRun({ id }: { id: string }) {
         <div className="toasts" aria-live="polite">
           {toasts.map((x) => <div key={x.id} className={`toast t-${x.kind}`}>{x.text}</div>)}
         </div>
-        {dialog === 'fluid' && <FluidDialog {...dlgProps} />}
-        {dialog === 'med' && <MedDialog {...dlgProps} />}
+        {dialog === 'rx' && <PrescribeDialog {...dlgProps} />}
         {dialog === 'vent' && <VentDialog {...dlgProps} />}
         {dialog === 'test' && <TestDialog {...dlgProps} />}
         {dialog === 'call' && <CallDialog {...dlgProps} />}
@@ -428,6 +436,7 @@ export function IcuRun({ id }: { id: string }) {
         {ended && (
           <Modal title={runner.status === 'overleden' ? 'De patiënt is overleden' : `Scenario afgelopen: ${runner.status}`} onClose={goDebrief} footer={<><button className="btn big" onClick={restart}>Opnieuw spelen</button><button className="btn primary big" onClick={goDebrief}>Naar debrief</button></>}>
             <p>{runner.status === 'gestabiliseerd' ? 'De doelwaarden zijn gedurende de ingestelde tijd gehaald.' : runner.status === 'overleden' ? `De patiënt is overleden om ${runner.clock()}${arrest.deathReason ? ` (${arrest.deathReason})` : ''}. In de debrief zie je wat er gebeurde en wat het beloop had kunnen veranderen.` : runner.status === 'verslechterd' ? 'De patiënt verslechterde tot voorbij de drempels.' : runner.status === 'tijd verstreken' ? 'De tijd is verstreken zonder dat de doelwaarden stabiel werden gehaald.' : 'Het scenario is beëindigd.'}</p>
+            {runner.outOfModel.length > 0 && <p className="warn">Let op: vanaf {runner.clock(runner.outOfModel[0]!.t)} ging het beloop buiten het model. Deze uitkomst is niet betrouwbaar.</p>}
             <p className="muted">Simulatietijd {hms(runner.t)} · {runner.runlog.actions.length} acties vastgelegd.</p>
           </Modal>
         )}

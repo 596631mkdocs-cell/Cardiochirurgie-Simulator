@@ -81,6 +81,21 @@
 @media (prefers-reduced-motion: reduce) {
   .ntile.alarm-high .nval, .ntile.alarm-medium .nval, .alarmbar.pr-high { animation: none; }
 }
+/*
+ * Round 4 (own check): on a short screen a value that wrapped pushed the tile head (label, alarm limits) out of view.
+ * The values now also scale with the height of their tile (container units), the head stays in view when space runs
+ * out, and the MAP has its own fixed line with the PPV beside it, so the layout no longer jumps at a systolic of 100.
+ */
+.mrow .ntile { container-type: size; justify-content: safe center; }
+.mrow .nval.xl { font-size: min(clamp(40px, 8.4vh, 78px), 52cqh); }
+.mrow .nval.lg { font-size: min(clamp(30px, 6vh, 56px), 54cqh); }
+.mrow .nval.lg.sd { font-size: min(clamp(30px, 6vh, 56px), 44cqh); }
+.mrow .nval.md2 { font-size: min(clamp(26px, 4.6vh, 44px), 40cqh); }
+.mrow .nval.md { font-size: min(clamp(22px, 3.8vh, 34px), 27cqh); }
+.mrow .nval.sm { font-size: min(clamp(18px, 2.8vh, 26px), 24cqh); }
+.mrow .nval.inline { font-size: min(22px, 19cqh); }
+.nline { flex-basis: 100%; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.nsub.inl { flex-basis: auto; white-space: nowrap; }
 .mbottom { flex: none; display: flex; gap: 6px; padding-top: 5px; border-top: 1px solid var(--line); }
 .mbottom .ntile { flex: 1 1 0; width: auto; padding: 2px 6px; }
 .mbottom .nsub { color: var(--muted); }
@@ -124,7 +139,7 @@
 .logbook li { display: grid; grid-template-columns: 42px 82px minmax(0, 1fr); gap: 6px; align-items: baseline; }
 .logkind { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; text-align: center; white-space: nowrap; }
 .logkind.k-alarm, .logkind.k-schadelijk { color: #ffb4a8; border-color: #6b2b2b; }
-.logkind.k-actie, .logkind.k-verwacht { color: var(--text); border-color: var(--border); }
+.logkind.k-actie, .logkind.k-opdracht, .logkind.k-verwacht { color: var(--text); border-color: var(--border); }
 .logkind.k-uitslag, .logkind.k-oproep, .logkind.k-besluit { color: #9fc4ff; border-color: #2e4a66; }
 .logkind.k-interpretatie { color: #d7c4ff; border-color: #4b3a6e; }
 .logkind.k-waarschuwing { color: var(--alarm-mid); border-color: #6b5a1f; }
@@ -350,3 +365,24 @@ blockquote.handover { margin: 6px 0; padding: 8px 12px; border-left: 3px solid #
 .interp-note textarea { color: var(--text); }
 .modal-foot .muted.small { margin-right: auto; align-self: center; }
 @media (max-width: 760px) { .interp-layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* Round 4: one prescribing panel, orders, and the out-of-model notice. */
+.rx-filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rx-filter input[type='search'] { flex: 1 1 220px; min-height: 36px; background: #0b0e12; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; color: var(--text); }
+.rx-table th[scope='row'] { min-width: 240px; }
+.rx-name { font-weight: 600; margin-right: 6px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 3px; padding: 0 5px; margin-right: 4px; border: 1px solid var(--border); white-space: nowrap; }
+.badge.ok-badge { color: #8fe3b0; border-color: #2f6b47; }
+.badge.warn-badge { color: #f5d98a; border-color: #6b5a1f; }
+.rx-model summary { cursor: pointer; color: var(--muted); }
+.rx-dur { display: inline-flex; gap: 6px; align-items: center; margin-top: 4px; margin-left: 10px; }
+.rx-dur select { min-height: 30px; }
+.rx-h { font-size: 14px; margin: 8px 0 4px; }
+.orders { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.orders li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; padding: 3px 6px; border-radius: 4px; background: var(--panel-2); }
+.orders li.pending-order { border-left: 3px solid #9fc4ff; }
+.out-of-model { flex: none; padding: 6px 12px; border: 1px solid #6b5a1f; border-radius: 6px; background: rgba(245, 217, 138, 0.08); color: #f5d98a; font-size: 13px; }
+.werkwijze { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0; }
+.werkwijze dt { font-weight: 600; }
+.werkwijze dd { margin: 0; }
+

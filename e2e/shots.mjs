@@ -16,12 +16,28 @@ const routes = [
   ['ic-V1', '#/ic/V1', async (p) => { await bed(p); await p.evaluate(() => window.dsim.fastForward(420)); await p.waitForTimeout(6500); }],
   ['ic-K1', '#/ic/K1', async (p) => { await bed(p); await p.evaluate(() => window.dsim.fastForward(170)); await p.waitForTimeout(6500); }],
   ['ic-V6', '#/ic/V6', async (p) => { await bed(p); await p.evaluate(() => window.dsim.fastForward(200)); await p.waitForTimeout(6500); }],
-  ['dlg-med', '#/ic/V3', async (p) => { await bed(p); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Medicatie' }).click(); await p.waitForTimeout(400); }],
-  ['dlg-fluid', '#/ic/V1', async (p) => { await bed(p); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Vocht en bloed' }).click(); await p.waitForTimeout(400); }],
+  // Round 4: one prescribing panel, orders on their way, and a course outside the model.
+  ['dlg-voorschrijven', '#/ic/V3', async (p) => { await bed(p); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Voorschrijven' }).click(); await p.waitForTimeout(400); }],
+  ['dlg-voorschrijven-bloed', '#/ic/V7', async (p) => { await bed(p); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Voorschrijven' }).click(); await p.getByRole('radio', { name: 'Stolling en bloed' }).click(); await p.waitForTimeout(400); }],
+  ['ic-opdrachten', '#/ic/V7', async (p) => {
+    await bed(p);
+    await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+    await p.evaluate(() => { const r = window.dsim.runner(); r.runFor(60); r.act({ type: 'fluid_bolus', fluid: 'ery', volumeMl: 600, durationS: 900 }); r.act({ type: 'drug_bolus', drug: 'protamine', dose: 0.4 }); r.act({ type: 'drug_bolus', drug: 'fibrinogeen', dose: 50 }); r.runFor(120); });
+    await p.waitForTimeout(1500);
+  }],
+  ['ic-buiten-model', '#/ic/V4', async (p) => {
+    await bed(p);
+    await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+    await p.evaluate(() => { const r = window.dsim.runner(); r.runFor(60); r.act({ type: 'infusion_set', drug: 'dobutamine', dose: 50 }); r.runFor(240); });
+    await p.waitForTimeout(1500);
+  }],
   ['dlg-vent', '#/ic/K1', async (p) => { await bed(p); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Beademing en zuurstof' }).click(); await p.waitForTimeout(400); }],
   ['dlg-call', '#/ic/V4', async (p) => { await bed(p); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Collega bellen' }).click(); await p.waitForTimeout(400); }],
   ['ic-V8-arrest', '#/ic/V8', async (p) => { await bed(p); await p.evaluate(() => window.dsim.fastForward(70)); await p.waitForTimeout(5000); }],
   ['ic-K6-avblok', '#/ic/K6', async (p) => { await bed(p); await p.evaluate(() => window.dsim.fastForward(80)); await p.waitForTimeout(5000); }],
+  // Round 4 own check: DDD below the sinus rate follows the atria (own P wave, then the ventricular spike).
+  ['ic-K6-ddd-volgt', '#/ic/K6', async (p) => { await bed(p); await p.evaluate(() => { window.dsim.runner().act({ type: 'pacing_set', mode: 'DDD', rate: 100 }); window.dsim.fastForward(120); }); await p.waitForTimeout(5000); }],
+  ['dlg-pacing', '#/ic/K6', async (p) => { await bed(p); await p.waitForTimeout(800); await p.getByRole('button', { name: 'Pacing', exact: true }).click(); await p.waitForTimeout(400); }],
   ['ic-V2-tamponade', '#/ic/V2', async (p) => {
     await bed(p);
     await p.evaluate(() => window.dsim.fastForward(600));
@@ -95,6 +111,10 @@ for (const [w, h] of [[1366, 768], [1920, 1080]]) {
           while (q) { const s = getComputedStyle(q); if (/(auto|scroll|hidden)/.test(s.overflow + s.overflowY + s.overflowX) && q !== document.body && q !== doc) { const qr = q.getBoundingClientRect(); if (qr.bottom <= window.innerHeight + 1 && qr.right <= window.innerWidth + 1) { clipped = true; break; } } q = q.parentElement; }
           if (!clipped) bad.push(`${el.tagName}.${el.className} ${Math.round(r.right)}x${Math.round(r.bottom)}`);
         }
+      }
+      // Monitor tiles: the content (head with label and limits, value, sub line) must fit in the tile.
+      for (const t of document.querySelectorAll('.mrow .ntile')) {
+        if (t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1) bad.push(`tegel ${t.querySelector('.ntile-head')?.textContent} ${t.scrollWidth}x${t.scrollHeight} in ${t.clientWidth}x${t.clientHeight}`);
       }
       return { scrollW: doc.scrollWidth, scrollH: doc.scrollHeight, bad: bad.slice(0, 8) };
     });

@@ -42,10 +42,14 @@ PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node e2e/run.mjs   # end-to-end op de 
 
 Hulpscripts voor het afstellen staan in `scripts/dev/` (bijvoorbeeld `check-scen.ts`: uitkomst per scenario zonder
 behandeling, met goed en met schadelijk spel; `course.ts`: het onbehandelde beloop per scenario; `probes.ts`: de
-proeven uit de externe review; `ronde1_content.py`, `ronde2_content.py` en `ronde3_content.py`: de scenarioaanpassingen per ronde, reproduceerbaar
-(ronde 3 laat de engine de juiste lezingen voor de voorbeeldruns berekenen via `ronde3_keys.ts`); `probes3.ts`: welke
+proeven uit de externe review; `ronde1_content.py` tot en met `ronde4_content.py`: de scenarioaanpassingen per ronde, reproduceerbaar
+(ronde 3 laat de engine de juiste lezingen voor de voorbeeldruns berekenen via `ronde3_keys.ts`; ronde 4 vult de goede
+voorbeeldruns aan en rekent die lezingen opnieuw uit); `probes3.ts`: welke
 uitslagen de goede runs opleveren, met hun sleutel en beoordeling; `probe_keys.ts`: de sleutel van elke uitslag per
-scenario in het onbehandelde beloop (argument: tijdstip in s); `shot3.mjs`: schermafdrukken van de uitslagweergaven; `blindcheck.ts`: welke logregels een blinde term noemen). Draai ze
+scenario in het onbehandelde beloop (argument: tijdstip in s); `shot3.mjs`: schermafdrukken van de uitslagweergaven; `blindcheck.ts`: welke logregels een blinde term noemen;
+ronde 4: `probe_r4_drugs.ts`: richting en start van het effect per middel via de opdrachtroute, tegen een run zonder
+het middel; `probe_fluid_extreme.ts`: grote bolussen; `k6_sinus.ts`: sinus en pacing bij AV-blok; `why_late.ts`:
+welke verwachte handeling in een run niet op tijd is; `shot4.mjs` en `shot_ddd.mjs`: schermafdrukken). Draai ze
 met `npx vite-node scripts/dev/<naam>.ts` vanuit de projectmap.
 
 ## Structuur

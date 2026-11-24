@@ -245,3 +245,31 @@ Alle getallen hieronder staan in het register (`packages/parameters/data/advance
   0,14 s door de ventrikelspike en het brede complex. Spikes zijn 6 ms breed, zodat ze bij 250 Hz altijd zichtbaar zijn;
   onder atriale pacing zijn er geen losse P-toppen. Beide zijn tekenconventies.
 
+## Ronde 4 (opdrachten en één voorschrijfpaneel)
+
+- **A83** Opdrachten gaan naar één verpleegkundige die alles tegelijk klaarmaakt: per soort opdracht één
+  bereidingstijd uit het register (`order.*`), zonder wachtrij. Wijzigingen van dezelfde pomp houden hun volgorde: een
+  wijziging start niet vóór de wijziging ervoor.
+- **A84** Klaar aan bed liggen in elke casus dezelfde middelen: adrenaline en calciumchloride op de reanimatiekar en een
+  aangesloten zak kristalloïd (`order.delay_prefilled_s`). Een lijst per casus zou de diagnose verklappen.
+- **A85** Beademingsinstellingen en iNO stelt de arts zelf direct in; een zuurstofsysteem bij spontane ademhaling
+  plaatst de verpleegkundige (`order.delay_oxygen_s`).
+- **A86** Buiten het model valt een niet-gemodelleerd middel (het model laat geen effect zien), een dosis boven
+  `drug.*.dose_warn` en, sinds de eigen controle, één bolus vocht of bloed boven `fluid.model_max_ml_per_kg`. Vanaf de
+  start telt het beloop niet mee en is het totaal (0,5 × handelingen + 0,25 × veiligheid) / 0,75. Een dosis of bolus
+  boven het bereik is in elke casus schadelijk (gewicht 2); noemt de casus dezelfde handeling al, dan telt die één keer.
+- **A87** Verwachte handelingen tellen op het moment van opdragen, niet van starten.
+- **A88** Herbeoordeling: onderzoek, een uitslag aanvragen of een uitslag interpreteren binnen `order.reassess_s` na de
+  start van een behandeling. Elke zulke handeling telt, ook als die niet over het gegeven middel gaat.
+- **A89** De werkwijze (herkennen, opdragen, uitvoeren, herbeoordelen) staat in de debrief maar telt niet mee in de
+  score.
+- **A90** DDD bij een compleet AV-blok volgt een snellere sinus tot `rhythm.ddd_upper_rate`; daarboven blijft de
+  kamerfrequentie op de grens (geen Wenckebach of 2:1). Is de sinus trager dan de ingestelde frequentie, dan pacet DDD
+  boezems en kamers. AV-synchronie in beide gevallen. VVI wordt geremd door een sneller escaperitme. AAI bij een
+  AV-blok verandert de kamerfrequentie niet; de boezemspikes worden dan niet getekend.
+- **A91** Het alarm "Ritmestoornis" zwijgt zolang de pacemaker het ritme bepaalt, zoals op een monitor met
+  pacemakerdetectie.
+- **A92** Losse P-toppen bij een AV-blok volgen de sinusfrequentie uit het model (met baroreflex en middelen); bij JET
+  blijft de tekenconventie van 0,7 × de kamerfrequentie.
+- **A93** Monitortegels: de waarden schalen mee met de hoogte van de tegel en de MAP staat met de PPV op een eigen
+  regel (tekenconventie).

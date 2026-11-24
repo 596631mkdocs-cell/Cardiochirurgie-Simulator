@@ -1,8 +1,27 @@
-# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.3 (ronde 3: zelf interpreteren)
+# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.4 (ronde 4: opdrachten en één voorschrijfpaneel)
 
 **Trainingssimulatie, niet voor klinisch gebruik.** Dit is een trainingsprototype, geen klinisch hulpmiddel. Alle
 klinische waarden zijn placeholders die nog door experts beoordeeld moeten worden; de app laat bij elke waarde zien
 waar die vandaan komt.
+
+## Nieuw in R2.4 (ronde 4)
+
+Je schrijft voor, de verpleegkundige maakt klaar en dient toe (`docs/verslag-ronde-4.md`):
+
+- **Eén voorschrijfpaneel:** "Voorschrijven" vervangt de vensters voor vocht en medicatie. Het paneel is doorzoekbaar,
+  heeft categorieën en is in elke casus hetzelfde. Het bevat ook middelen die het model niet berekent, gemarkeerd als
+  "niet gemodelleerd". Per middel zie je het gebruikelijke bereik, tot waar het model rekent en wat het model ermee
+  doet.
+- **Opdrachten met bereidingstijd:** een nieuwe spuit, een bolus of bloed uit de bloedbank start pas na de tijd uit
+  het register; wat klaarligt, gaat sneller. De opdrachtenlijst toont de verwachte en de werkelijke start.
+  Beademingsinstellingen en iNO stel je zelf direct in.
+- **Buiten het model:** een niet-gemodelleerd middel, een dosis boven het gemodelleerde bereik of een te grote bolus
+  wordt gegeven met een zichtbaar "gevolg onbekend". Het beloop telt daarna niet mee, en boven het bereik is in elke
+  casus schadelijk.
+- **Debrief:** per opdracht het moment van opdragen en van starten, of je daarna opnieuw hebt beoordeeld, en een
+  paneel "Werkwijze" (herkennen, opdragen, uitvoeren, herbeoordelen).
+- **Uit de eigen controle:** DDD-pacing volgt nu de boezems, het ritmealarm zwijgt onder goede pacing, en de
+  monitortegels blijven leesbaar op 1366×768.
 
 ## Nieuw in R2.3 (ronde 3)
 

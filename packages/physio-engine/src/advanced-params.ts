@@ -18,7 +18,7 @@ export function readAdvancedParams(r: (id: string) => number) {
     surgery: { reexplS: r('reexpl.duration_s'), reexplOpenS: r('reexpl.open_s'), resternotomyS: r('resternotomy.duration_s') },
     rhythm: {
       afIrregularity: r('rhythm.af_irregularity'), energyAdequateFraction: r('rhythm.energy_adequate_fraction'), lowEnergyFactor: r('rhythm.low_energy_factor'), shockSuccessMax: r('rhythm.shock_success_max'), shockMinJAdult: r('rhythm.shock_min_j_adult'), vtVfHazard: r('rhythm.vt_vf_hazard_per_min'),
-      atrialKick: r('rhythm.atrial_kick'), avbEscape: r('rhythm.avb_escape_rate'), vtSvFactor: r('rhythm.vt_sv_factor'),
+      atrialKick: r('rhythm.atrial_kick'), avbEscape: r('rhythm.avb_escape_rate'), dddUpper: r('rhythm.ddd_upper_rate'), vtSvFactor: r('rhythm.vt_sv_factor'),
       afCv: r('rhythm.af_cv_success'), vtCv: r('rhythm.vt_cv_success'), vfP0: r('rhythm.vf_shock_p0'), vfDecayMin: r('rhythm.vf_shock_decay_min'),
       amioShockBonus: r('rhythm.amio_shock_bonus'), unsyncVfRisk: r('rhythm.unsync_vf_risk'), amioRate: r('rhythm.amio_rate_reduction'),
       amioConvPerMin: r('rhythm.amio_conversion_per_min'), jetCoolPerC: r('rhythm.jet_cooling_per_c'), shockJPerKg: r('rhythm.shock_j_per_kg'),

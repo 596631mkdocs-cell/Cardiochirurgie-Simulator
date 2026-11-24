@@ -3,7 +3,7 @@ export type Lang = 'nl' | 'en';
 
 const nl = {
   'app.title': 'Dienstsimulator kinder-cardiothoracale chirurgie',
-  'app.release': 'Release R2.3 · ronde 3: zelf interpreteren',
+  'app.release': 'Release R2.4 · ronde 4: opdrachten en één voorschrijfpaneel',
   'disclaimer.main': 'Trainingssimulatie, niet voor klinisch gebruik',
   'disclaimer.waves': 'Golfvormen zijn synthetisch.',
   'disclaimer.placeholder': 'Waarden met {p} rusten op placeholders die nog niet door een expert zijn beoordeeld.',
@@ -104,7 +104,7 @@ export type Key = keyof typeof nl;
 
 const en: Record<Key, string> = {
   'app.title': 'Shift simulator paediatric cardiothoracic surgery',
-  'app.release': 'Release R2.3 · round 3: interpret it yourself',
+  'app.release': 'Release R2.4 · round 4: orders and one prescribing panel',
   'disclaimer.main': 'Training simulation, not for clinical use',
   'disclaimer.waves': 'Waveforms are synthetic.',
   'disclaimer.placeholder': 'Values marked {p} rest on placeholders not yet reviewed by an expert.',

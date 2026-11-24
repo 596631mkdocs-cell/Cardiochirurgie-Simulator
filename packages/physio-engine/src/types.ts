@@ -319,6 +319,10 @@ export interface Outputs {
   // L4/L5
   rhythm: RhythmKind;
   paced: boolean;
+  /** The pacemaker paces the atria (AAI or DDD below the set rate); in DDD above it the atria are sensed and followed. */
+  pacedAtria: boolean;
+  /** Rate of the sinus node (/min): the atrial rate in complete AV block, also when it is dissociated. */
+  atrialRate: number;
   pulse: boolean;
   arrest: boolean;
   cpr: boolean;

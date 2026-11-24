@@ -7,8 +7,6 @@ const file = 'file://' + new URL('../dist/dienstsimulator.html', import.meta.url
 const results = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`); };
 
-const FLUID = { kristalloid: 'Kristalloïd (gebalanceerd)', colloid: 'Colloïd', ery: 'Erytrocytenconcentraat', ffp: 'Plasma (FFP)', plt: 'Trombocytenconcentraat' };
-const DRUG = { noradrenaline: 'Noradrenaline', adrenaline: 'Adrenaline', vasopressine: 'Vasopressine', dobutamine: 'Dobutamine', milrinon: 'Milrinon', nitroglycerine: 'Nitroglycerine', propofol: 'Propofol', midazolam: 'Midazolam', morfine: 'Morfine', fentanyl: 'Fentanyl (bolus)', furosemide: 'Furosemide (bolus)', bicarbonaat: 'Natriumbicarbonaat', adrenaline_bolus: 'Adrenaline (bolus)', amiodaron: 'Amiodaron (bolus)', calcium: 'Calciumchloride (bolus)', metoprolol: 'Metoprolol (bolus)', rocuronium: 'Rocuronium (spierverslapper)', protamine: 'Protamine', tranexaminezuur: 'Tranexaminezuur', fibrinogeen: 'Fibrinogeenconcentraat', pcc: 'Protrombinecomplex (PCC)', ino: 'Stikstofmonoxide (iNO)' };
 const TEST = { abg: 'Bloedgas arterieel', vbg: 'Veneus bloedgas (ScvO2)', co: 'Cardiac output', echo: 'Echo hart (metingen)', cxr: 'Thoraxfoto (schematisch beeld)', exam: 'Lichamelijk onderzoek', coag: 'Stolling (PT/INR, APTT, ACT, fibrinogeen, trombocyten)', ecg: 'ECG-ritmestrook (afleiding II)' };
 const DEVICE = { geen: 'Geen zuurstof', neusbril: 'Neusbril', masker: 'Zuurstofmasker', highflow: 'High-flow neusbril', cpap: 'CPAP / NIV-masker' };
 const nl = (x) => String(x).replace('.', ',');
@@ -43,33 +41,31 @@ async function uiAct(p, a) {
   const bar = p.getByRole('navigation', { name: 'Acties' });
   const vent = async () => { await bar.getByRole('button', { name: 'Beademing en zuurstof' }).click(); return p.getByRole('dialog'); };
   switch (a.type) {
-    case 'fluid_bolus': {
-      await bar.getByRole('button', { name: 'Vocht en bloed' }).click();
-      const d = p.getByRole('dialog', { name: 'Vocht en bloed' });
-      await d.getByRole('radio', { name: FLUID[a.fluid], exact: true }).click();
-      await d.getByLabel('Volume in mL').fill(String(a.volumeMl));
-      await d.getByRole('radio', { name: `${a.durationS / 60} min`, exact: true }).click();
-      await clickUntilClosed(p, d, ['Toedienen', 'Toch toedienen']);
-      return;
-    }
     case 'infusion_set':
-    case 'drug_bolus': {
-      if (a.drug === 'ino') {
+    case 'drug_bolus':
+    case 'fluid_bolus':
+    case 'order_unmodelled': {
+      if (a.type === 'infusion_set' && a.drug === 'ino') {
         const d = await vent();
         await d.getByRole('radio', { name: `${a.dose} ppm`, exact: true }).click();
         await clickUntilClosed(p, d, ['Instellingen toepassen']);
         return;
       }
-      await bar.getByRole('button', { name: 'Medicatie' }).click();
-      const d = p.getByRole('dialog', { name: 'Medicatie' });
-      const re = new RegExp(`^Nieuwe dosis ${DRUG[a.drug].replace(/[()]/g, '\\$&')} in`);
-      await d.getByLabel(re).fill(nl(a.dose));
-      const row = d.locator('tr').filter({ has: p.getByLabel(re) });
+      // Round 4: one prescribing panel; the order goes to the nurse.
+      const id = a.drug ?? a.fluid ?? a.item;
+      const item = await p.evaluate((x) => window.dsim.formulary(x), id);
+      await bar.getByRole('button', { name: 'Voorschrijven' }).click();
+      const d = p.getByRole('dialog', { name: 'Voorschrijven' });
+      await d.getByLabel('Zoek middel of product').fill(item.label);
+      const row = d.locator(`tr[data-item="${id}"]`);
+      if (a.type === 'fluid_bolus') {
+        await row.getByLabel(`Volume ${item.label} in mL`).fill(String(a.volumeMl));
+        await row.getByLabel(`Inloopduur ${item.label}`).selectOption(String(a.durationS / 60));
+      } else await row.getByLabel(`Dosis ${item.label} in ${item.unit}`).fill(nl(a.dose));
       for (let i = 0; i < 2; i++) {
-        const btn = row.getByRole('button', { name: /^(Instellen|Geven|Toch geven)$/ });
-        await btn.click();
+        await row.getByRole('button', { name: /^(Opdragen|Toch opdragen)$/ }).click();
         await p.waitForTimeout(60);
-        if (await row.getByText(/gegeven|ingesteld|gestopt/).count()) break;
+        if (await row.getByText(/^Opgedragen/).count()) break;
       }
       await d.getByRole('button', { name: 'Klaar' }).click();
       return;
@@ -185,6 +181,17 @@ async function uiAct(p, a) {
       else if (a.type === 'cooling') { await d.getByRole('radio', { name: `${a.targetC} °C`, exact: true }).click(); await d.getByRole('button', { name: 'Instellen' }).click(); }
       else if (a.type === 'iabp') await d.getByRole('button', { name: a.on ? 'IABP starten' : 'IABP stoppen' }).click();
       else throw new Error('ecmo via UI niet in de scripts');
+      await d.getByRole('button', { name: 'Klaar' }).click();
+      return;
+    }
+    case 'decision': {
+      // Round 4: V4-goed puts mechanical support to the team. Two clicks: "Voorleggen", then "Bevestigen".
+      await bar.getByRole('button', { name: 'Procedures en besluiten' }).click();
+      const d = p.getByRole('dialog', { name: 'Procedures en besluiten' });
+      const label = await p.evaluate((w) => window.dsim.runner().scenario.available_actions.decisions.find((x) => x.id === w).label, a.what);
+      const row = d.locator('ul.decisions li').filter({ hasText: label });
+      await row.getByRole('button', { name: 'Voorleggen' }).click();
+      await row.getByRole('button', { name: 'Bevestigen' }).click();
       await d.getByRole('button', { name: 'Klaar' }).click();
       return;
     }
@@ -380,6 +387,53 @@ await p.waitForTimeout(400);
 const interps = await p.locator('.interps').innerText();
 const notInterp = await p.locator('main').innerText();
 check('debrief: lezing beoordeeld tegen het afnamemoment, niet-geïnterpreteerde uitslag genoemd', /✓ juist/.test(interps) && /Op dat moment: Atelectase/.test(interps) && /Niet geïnterpreteerd: ECG/i.test(notInterp));
+
+// Round 4: one prescribing panel; an order starts after the nurse has prepared it; outside the model is visible
+await p.goto(file + '#/ic');
+await p.goto(file + '#/ic/V4');
+await p.waitForTimeout(300);
+await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+await p.evaluate(() => { const r = window.dsim.runner(); r.runFor(100 - r.t); });
+await p.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Voorschrijven' }).click();
+const rx = p.getByRole('dialog', { name: 'Voorschrijven' });
+await rx.getByLabel('Zoek middel of product').fill('adenosine');
+const adeno = rx.locator('tr[data-item="adenosine"]');
+check('voorschrijven: één paneel, doorzoekbaar, met niet-gemodelleerde middelen gemarkeerd', (await rx.locator('tbody tr').count()) === 1 && (await adeno.getByText('niet gemodelleerd').count()) === 1);
+await rx.getByLabel('Zoek middel of product').fill('');
+const nAll = await rx.locator('tbody tr').count();
+await rx.getByRole('radio', { name: 'Stolling en bloed' }).click();
+const nBlood = await rx.locator('tbody tr').count();
+await rx.getByRole('radio', { name: 'Alle' }).click();
+check('voorschrijven: categorieën filteren en elk gemodelleerd middel toont wat het model doet', nBlood > 0 && nBlood < nAll && (await rx.locator('tr[data-item="dobutamine"] details.rx-model').count()) === 1, `${nBlood} van ${nAll}`);
+const dobu = rx.locator('tr[data-item="dobutamine"]');
+await dobu.getByLabel('Dosis Dobutamine in µg/kg/min').fill('50');
+await dobu.getByRole('button', { name: 'Opdragen' }).click();
+const armedOk = (await dobu.getByRole('button', { name: 'Toch opdragen' }).count()) === 1 && (await dobu.getByText(/gemodelleerde bereik/).count()) > 0;
+await dobu.getByRole('button', { name: 'Toch opdragen' }).click();
+check('voorschrijven: boven het gemodelleerde bereik eerst een waarschuwing en een bevestiging', armedOk);
+await rx.getByRole('button', { name: 'Klaar' }).click();
+const delayNew = await p.evaluate(() => window.dsim.runner().mp.order.infusionNew);
+const ordersBox = p.locator('section[aria-label="Opdrachten"]').first();
+await p.waitForTimeout(700);
+const pausedText = await ordersBox.innerText();
+check('opdracht: ook in pauze staat een opdracht meteen in de lijst, met de verwachte start', /Dobutamine/.test(pausedText) && /start \d{2}:\d{2}/.test(pausedText), pausedText.split('\n').slice(0, 3).join(' | '));
+await p.evaluate((n) => window.dsim.fastForward(n), delayNew - 10);
+await p.waitForTimeout(700);
+const pendingText = await ordersBox.innerText();
+const notYet = await p.evaluate(() => (window.dsim.runner().snap.infusions.dobutamine ?? 0) === 0);
+check('opdracht: vóór de start loopt de pomp nog niet, de opdrachtenlijst toont de verwachte start', notYet && /start \d{2}:\d{2}/.test(pendingText), pendingText.split('\n').slice(0, 3).join(' | '));
+await p.evaluate(() => window.dsim.fastForward(20));
+await p.waitForTimeout(700);
+const banner = await p.locator('.out-of-model').count();
+const tilesCut = await p.evaluate(() => [...document.querySelectorAll('.mrow .ntile')].filter((t) => t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1).map((t) => t.querySelector('.ntile-head')?.textContent));
+check('monitor: op 1366×768 met de melding erboven past elke tegel (label, grenzen, waarde, MAP en PPV)', tilesCut.length === 0, tilesCut.join(', '));
+check('buiten het model: na de start loopt de pomp en meldt het scherm dat het beloop niet betrouwbaar is', (await p.evaluate(() => window.dsim.runner().snap.infusions.dobutamine)) === 50 && banner === 1);
+await p.getByRole('button', { name: 'Beëindigen', exact: true }).click();
+await p.getByRole('button', { name: 'Beëindigen en naar debrief' }).click();
+await p.waitForTimeout(500);
+const deb4 = await p.locator('main').innerText();
+check('debrief: opgedragen en gestart als twee momenten, werkwijze apart, beloop telt niet mee buiten het model', /Opdrachten: opgedragen en gestart/i.test(deb4) && /opgedragen \d+:\d{2} · gestart \d+:\d{2}/.test(deb4) && /Werkwijze/i.test(deb4) && /n\.v\.t\./.test(deb4) && /niet betrouwbaar/.test(deb4));
 
 // Round 3: with "Monitor benoemt ritmes" off the monitor gives a rhythm alarm without naming the rhythm
 await p.goto(file + '#/');

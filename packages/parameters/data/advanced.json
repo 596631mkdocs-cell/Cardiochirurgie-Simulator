@@ -567,6 +567,42 @@
    ]
   },
   {
+   "id": "rhythm.ddd_upper_rate",
+   "description": "Bovengrens tot waar DDD-pacing een snellere boezemfrequentie volgt (upper tracking rate) bij compleet AV-blok; daarboven blijft de kamerfrequentie op deze grens",
+   "unit": "/min",
+   "source": "Aanname bouwer ronde 4",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     200,
+     180,
+     220
+    ],
+    [
+     "zuigeling",
+     190,
+     170,
+     210
+    ],
+    [
+     "kind",
+     170,
+     150,
+     190
+    ],
+    [
+     "volwassene",
+     130,
+     110,
+     150
+    ]
+   ]
+  },
+  {
    "id": "rhythm.vt_sv_factor",
    "description": "Slagvolume bij VT met output, relatief",
    "unit": "–",

@@ -6,3 +6,4 @@ release/
 *.tsbuildinfo
 .vite/
 dist/
+__pycache__/

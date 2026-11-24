@@ -1,6 +1,6 @@
 {
   "id": "V1",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "title": "Hypovolemie na CABG",
   "language": "nl",
   "module": "icu",
@@ -585,5 +585,10 @@
     "ondervulling",
     "ondervuld",
     "volumetekort"
+  ],
+  "prefilled": [
+    "adrenaline_bolus",
+    "calcium",
+    "kristalloid"
   ]
 }

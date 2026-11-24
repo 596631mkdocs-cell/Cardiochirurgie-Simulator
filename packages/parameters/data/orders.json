@@ -1,0 +1,228 @@
+{
+ "group": "order",
+ "title": "Opdrachten via de verpleegkundige: tijd tot de start en herbeoordeling (ronde 4)",
+ "row_format": [
+  "population",
+  "value",
+  "range_low",
+  "range_high"
+ ],
+ "parameters": [
+  {
+   "id": "order.delay_infusion_new_s",
+   "description": "Nieuwe spuit: klaarmaken, pomp programmeren, dubbele controle en aansluiten",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 4 (opdrachten via de verpleegkundige; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     180,
+     120,
+     300
+    ]
+   ]
+  },
+  {
+   "id": "order.delay_infusion_change_s",
+   "description": "Stand van een lopende pomp wijzigen, met controle",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 4 (opdrachten via de verpleegkundige; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     30,
+     15,
+     60
+    ]
+   ]
+  },
+  {
+   "id": "order.delay_infusion_stop_s",
+   "description": "Een lopende pomp stoppen",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 4 (opdrachten via de verpleegkundige; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     15,
+     5,
+     30
+    ]
+   ]
+  },
+  {
+   "id": "order.delay_bolus_s",
+   "description": "Bolus optrekken, controleren en geven",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 4 (opdrachten via de verpleegkundige; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     90,
+     45,
+     180
+    ]
+   ]
+  },
+  {
+   "id": "order.delay_fluid_s",
+   "description": "Vochtzak klaarmaken, aansluiten en starten",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 4 (opdrachten via de verpleegkundige; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     45,
+     20,
+     90
+    ]
+   ]
+  },
+  {
+   "id": "order.delay_prefilled_s",
+   "description": "Klaarliggend middel of product (voorgevuld of aangesloten) pakken, controleren en geven",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 4 (opdrachten via de verpleegkundige; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     20,
+     10,
+     40
+    ]
+   ]
+  },
+  {
+   "id": "order.delay_blood_ery_s",
+   "description": "Erytrocytenconcentraat: uitgifte door de bloedbank, transport en controle aan bed",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 4 (opdrachten via de verpleegkundige; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     600,
+     300,
+     1200
+    ]
+   ]
+  },
+  {
+   "id": "order.delay_blood_ffp_s",
+   "description": "Plasma: ontdooien, uitgifte, transport en controle aan bed",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 4 (opdrachten via de verpleegkundige; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1500,
+     900,
+     2400
+    ]
+   ]
+  },
+  {
+   "id": "order.delay_blood_plt_s",
+   "description": "Trombocytenconcentraat: uitgifte, transport en controle aan bed",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 4 (opdrachten via de verpleegkundige; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     900,
+     600,
+     1800
+    ]
+   ]
+  },
+  {
+   "id": "order.delay_oxygen_s",
+   "description": "Zuurstofsysteem aanbrengen of wisselen door de verpleegkundige",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 4 (opdrachten via de verpleegkundige; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     30,
+     120
+    ]
+   ]
+  },
+  {
+   "id": "order.delay_unmodelled_s",
+   "description": "Niet-gemodelleerd middel klaarmaken en geven (het model berekent geen effect)",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 4 (opdrachten via de verpleegkundige; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     90,
+     45,
+     180
+    ]
+   ]
+  },
+  {
+   "id": "order.reassess_s",
+   "description": "Venster na de start van een behandeling waarin onderzoek, een uitslagaanvraag of een interpretatie als herbeoordeling telt",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 4 (opdrachten via de verpleegkundige; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     600,
+     300,
+     900
+    ]
+   ]
+  }
+ ]
+}
