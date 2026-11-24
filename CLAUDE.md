@@ -23,7 +23,9 @@ bestand aan het begin van elke ronde.
 1. Eén ronde heeft één doel. Het rondeplan staat in `docs/rondeplan.md`.
 2. Schrijf de acceptatiecriteria eerst als tests (Vitest of end-to-end), daarna de code.
 3. Een ronde is af als `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build` en `node e2e/run.mjs` slagen.
-4. Werk op een branch per ronde (`ronde-N-korte-naam`), voeg samen in `main` als alles groen is.
+4. Werk op een branch per ronde (`ronde-N-korte-naam`), voeg samen in `main` als alles groen is. Push daarna `main`
+   en de rondebranch naar GitHub (remote `github`: `596631mkdocs-cell/Cardiochirurgie-Simulator`, privé). Nooit
+   geheimen committen.
 5. Leg aan het eind vast: wat er veranderde, wat nog niet klopt (`docs/verslag-*.md`), nieuwe aannames
    (`docs/assumptions.md`) en vragen voor experts (`docs/open-questions.md`).
 
