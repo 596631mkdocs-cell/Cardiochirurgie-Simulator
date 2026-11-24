@@ -64,8 +64,8 @@ verdedigbaar zijn.
 
 Doel: handelen zoals op de IC: voorschrijven, laten klaarmaken en toedienen, met vertraging.
 
-- Medicatie, vocht en bloed in één paneel; hetzelfde doorzoekbare formularium in elke casus; elke dosis mogelijk met
-  waarschuwingen.
+- Medicatie, vocht en bloed in één paneel; hetzelfde doorzoekbare formularium in elke casus (de keuzelijsten zijn sinds
+  ronde 2 al gelijk; deze ronde breidt het formularium uit); elke dosis mogelijk met waarschuwingen.
 - Per middel zichtbaar wat gemodelleerd is (routes, bereik, effecten). Opdrachten buiten die dekking worden
   geregistreerd met de melding dat het gevolg onbekend is: een onberekende overdosis krijgt geen schijnbaar veilige
   uitkomst.
