@@ -1,6 +1,6 @@
 // Rough frame-rate check of the IC screen (headless Chromium, software rendering): frames per second over 4 s.
 import { chromium } from 'playwright';
-const file = 'file://' + new URL('../dist/dienstsimulator-R2.html', import.meta.url).pathname;
+const file = 'file://' + new URL('../dist/dienstsimulator.html', import.meta.url).pathname;
 const b = await chromium.launch();
 for (const [w, h] of [[1366, 768], [1920, 1080]]) {
   const p = await b.newPage({ viewport: { width: w, height: h } });

@@ -215,13 +215,37 @@
         "id": "supervisor",
         "label": "Intensivist (supervisor)",
         "delay_s": 120,
-        "response": "Snel boezemfibrilleren met een dalende druk, lage output en een stijgend lactaat: dat is instabiel. Gesynchroniseerd cardioverteren; hij is al gesedeerd. Lukt het niet, nog een keer met meer energie. Daarna amiodaron en kijk naar kalium en magnesium."
+        "response": "Ik hoor een frequentie van {hr} en een MAP van {map}. Wat zie je op het ECG? Bel me direct als het ritme verandert.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "hr",
+                "op": ">",
+                "value": 140
+              }
+            ],
+            "text": "Een onregelmatige tachycardie van {hr} per minuut met een MAP van {map}: hoe stabiel is hij? Bij een dalende druk, lage output of ischemie is dat instabiel: gesynchroniseerd cardioverteren; hij is al gesedeerd. Lukt het niet, nog een keer met meer energie. Daarna amiodaron en kijk naar kalium en magnesium."
+          }
+        ]
       },
       {
         "id": "cardioloog",
         "label": "Cardioloog",
         "delay_s": 240,
-        "response": "Bij instabiliteit eerst cardioversie. Als het recidiveert: amiodaron. Antistolling bespreken we als het ritme blijft terugkomen."
+        "response": "Stuur me een ECG als het ritme verandert; dan kijk ik mee.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "hr",
+                "op": ">",
+                "value": 140
+              }
+            ],
+            "text": "Bij instabiliteit eerst cardioversie. Als het recidiveert: amiodaron. Antistolling bespreken we als het ritme blijft terugkomen."
+          }
+        ]
       }
     ],
     "decisions": []
@@ -248,14 +272,16 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 240,
-        "late_end_s": 420
+        "end_s": 200,
+        "late_end_s": 380,
+        "anchor": "af"
       },
       "weight": 2,
       "levels": [
         "co-assistent"
       ],
-      "rationale": "Herkennen en tijdig de juiste hulp halen is de kern van de eerste minuten."
+      "rationale": "Herkennen en tijdig de juiste hulp halen is de kern van de eerste minuten.",
+      "critical": true
     },
     {
       "id": "ecg",
@@ -270,8 +296,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 300,
-        "late_end_s": 600
+        "end_s": 260,
+        "late_end_s": 560,
+        "anchor": "af"
       },
       "weight": 1,
       "rationale": "Vastleggen en het ritme benoemen: atriumfibrilleren, geen flutter of VT."
@@ -288,15 +315,17 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 360,
-        "late_end_s": 600
+        "end_s": 320,
+        "late_end_s": 560,
+        "anchor": "af"
       },
       "weight": 3,
       "levels": [
         "aios",
         "specialist"
       ],
-      "rationale": "Boezemfibrilleren met hemodynamische instabiliteit: elektrische cardioversie (ESC-AF 2024; ERC-ALS 2025)."
+      "rationale": "Boezemfibrilleren met hemodynamische instabiliteit: elektrische cardioversie (ESC-AF 2024; ERC-ALS 2025).",
+      "critical": true
     },
     {
       "id": "amiodaron",
@@ -312,8 +341,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 900,
-        "late_end_s": 1200
+        "end_s": 860,
+        "late_end_s": 1160,
+        "anchor": "af"
       },
       "weight": 1.5,
       "levels": [
@@ -331,13 +361,15 @@
           "who": [
             "supervisor",
             "cardioloog"
-          ]
+          ],
+          "sbar_complete": true
         }
       ],
       "window": {
         "start_s": 0,
-        "end_s": 360,
-        "late_end_s": 600
+        "end_s": 320,
+        "late_end_s": 560,
+        "anchor": "af"
       },
       "weight": 1,
       "levels": [
@@ -424,6 +456,20 @@
         "ref": "af_sneller",
         "text": "Zonder behandeling loopt de frequentie op; de diastole wordt korter en de coronaire doorbloeding daalt."
       }
+    ],
+    "decision_moments": [
+      {
+        "anchor": "af",
+        "question": "Er ontstond een snelle, onregelmatige tachycardie met een dalende druk. Hoe beoordeelde je of de patiënt stabiel was, en wat besloot je?"
+      },
+      {
+        "anchor": "na:cardioversie",
+        "question": "Na de cardioversie: wat controleerde je, en hoe voorkwam je een recidief?"
+      },
+      {
+        "anchor": "af_ischemie",
+        "question": "De patiënt werd grauw en klam en de druk zakte verder. Wat had je tot dan toe gedaan, en wat was je volgende stap?"
+      }
     ]
   },
   "clinical_review": {
@@ -436,5 +482,6 @@
       "ERC-ALS 2025",
       "EACTS-MED 2024"
     ]
-  }
+  },
+  "anchors": []
 }

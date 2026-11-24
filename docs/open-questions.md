@@ -71,3 +71,19 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
   (geanonimiseerd en fictief gemaakt) zouden beter passen?
 - **V29** OK-simulator: welke naaldmaten, weefseldikte en scheurdrempel passen bij de eerste oefentaak? Wie kan de
   headsettest (WebXR via HTTPS op een Meta Quest) uitvoeren?
+
+## Ronde 1: vragen aan de experts
+
+- **V30** Welke stappen zijn per scenario echt kritiek (een gemiste stap is onveilig)? Voorstel: K1 FiO2 omhoog; K6
+  pacen; K7 adrenaline verlagen; V1 vullen; V2 chirurg inschakelen en heroperatie; V3 vasopressor; V4 inotropie; V5
+  cardioversie; V6 zuurstof; V7 erytrocyten en de chirurg informeren; V8 reanimatiesein en eerste schok; voor
+  co-assistenten overal de SBAR.
+- **V31** Zijn de ankers goed gekozen? Bijvoorbeeld: begint het venster in V2 bij de melding over stille drains met
+  stolsels, of al bij de overdracht?
+- **V32** Kloppen de antwoorden van collega's per situatie, en wanneer zou een collega uit zichzelf komen?
+- **V33** High flow: is 0,05 cmH2O per L/min bruikbaar voor volwassenen na hartchirurgie, en welke waarde past bij
+  kinderen? Hoe groot is de uitspoeling van dode ruimte?
+- **V34** OK: welke minimale hapgrootte, diepte en gatafstand horen bij de eerste oefentaak, en wanneer is
+  schachtcontact een fout?
+- **V35** Mag de klok stilstaan tijdens het typen van een SBAR, of liever een vaste tijd per gesprek in een
+  gestandaardiseerde oefenconditie op 1×?

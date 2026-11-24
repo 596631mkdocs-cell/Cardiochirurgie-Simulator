@@ -2335,6 +2335,42 @@
      200
     ]
    ]
+  },
+  {
+   "id": "team.rea_delay_s",
+   "description": "Tijd van het reanimatiesein tot het reanimatieteam aan bed is (IC)",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 1 (lokaal te bepalen)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     20,
+     180
+    ]
+   ]
+  },
+  {
+   "id": "team.phone_answer_s",
+   "description": "Tijd tot een gebelde collega de telefoon opneemt en antwoordt",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 1 (lokaal te bepalen)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     20,
+     5,
+     120
+    ]
+   ]
   }
  ]
 }

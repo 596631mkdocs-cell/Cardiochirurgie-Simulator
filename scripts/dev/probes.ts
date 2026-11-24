@@ -41,18 +41,18 @@ for (const [label, script] of [['ritmecontrole 0 s', [{ t: 0, action: { type: 'r
 }
 // P5 V8: oproep op 0 s, met SBAR en met 'x'
 for (const sbar of [{ s: 'Patiënt dag 0 CABG', b: 'drievatslijden', a: 'stabiel', r: 'graag beoordelen' }, { s: 'x', b: 'x', a: 'x', r: 'x' }]) {
-  const r = at('V8', [{ t: 0, action: { type: 'call', who: 'reanimatieteam', sbar } }], 60);
+  const r = at('V8', [{ t: 0, action: { type: 'call', who: 'supervisor', sbar } }], 60);
   const resp = r.log.find((l) => l.kind === 'oproep');
   console.log(`P5 V8 oproep (${sbar.s === 'x' ? 'x' : 'SBAR'}) op ${resp?.t}s: ${resp?.text.slice(0, 90)} | ritme toen: ${r.patient.out.rhythm}`);
 }
 // Eigen: debriefleerpunten bij goed / schadelijk / niets
 {
-  const lp = (script: never[]) => { const r = playScript(sc('V2'), script); const s = scoreRun(sc('V2'), r); return buildDebrief(sc('V2'), r, s).learningPoints?.join(' | ') ?? JSON.stringify(Object.keys(buildDebrief(sc('V2'), r, s))); };
-  console.log('Eigen V2 leerpunten niets   :', lp([]).slice(0, 120));
+  const lp = (script: never[]) => { const r = playScript(sc('V2'), script); const s = scoreRun(sc('V2'), r); return buildDebrief(sc('V2'), r, s).personalPoints.join(' | '); };
+  console.log('Eigen V2 persoonlijke punten bij niets doen:', lp([]).slice(0, 160));
 }
 // P7 OK T1: drie keer 0,18 mm zakken en via hetzelfde gat terug, aan één kant
 {
-  const P: OrParams = { needleRadius: 4, needleArc: 135, thickness: 4, biteTarget: 3.5, spacingTarget: 4, tolerance: 1.5, entryAngleIdeal: 80, strainPerMm: 0.08, tearStrain: 0.35, blanchStrain: 0.15, noiseFloorS: 0.2, submoveSpeed: 8, t0Targets: 3, t1Stitches: 3 };
+  const P: OrParams = { needleRadius: 4, needleArc: 135, thickness: 4, biteTarget: 3.5, spacingTarget: 4, tolerance: 1.5, entryAngleIdeal: 80, strainPerMm: 0.08, tearStrain: 0.35, blanchStrain: 0.15, noiseFloorS: 0.2, submoveSpeed: 8, t0Targets: 3, t1Stitches: 3, minBite: 1.5, minDepth: 1.5, sameHole: 1, shaftContact: 0.3 };
   const s = new OrSim(P, 'T1');
   for (let i = 0; i < 20; i++) s.update(1 / 60, [0, 5, 6], 270);
   for (let k = 0; k < 3; k++) {

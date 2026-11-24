@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { UnitProfile } from '@dsim/parameters';
 import type { Scenario, ScenarioRunner, TrendPoint } from '@dsim/scenario';
-import type { ScoreReport } from '@dsim/scoring';
+import type { ExpectedResult, ScoreReport } from '@dsim/scoring';
 import { LineChart, mmss, type Marker, type Series } from '../charts/LineChart';
 import { COLORS } from '../icu/Monitor';
 import { displayUnit } from '@dsim/parameters';
@@ -79,6 +79,11 @@ const PAD_L = 40;
 const PAD_R = 58;
 
 /** Expected-action lane aligned with the charts above: window (on time, then late) and when it was done. */
+const STATUS_COLOR: Record<ExpectedResult['status'], string> = {
+  'op tijd': '#8fe3b0', 'te laat': '#f2c744', 'later uitgevoerd': '#f2c744', 'te vroeg': '#ffb4a8', 'niet gedaan': '#ffb4a8', 'n.v.t.': '#a8b0ba',
+};
+const STATUS_MARK: Record<ExpectedResult['status'], string> = { 'op tijd': '✓', 'te laat': '!', 'later uitgevoerd': '!', 'te vroeg': '✗', 'niet gedaan': '✗', 'n.v.t.': '–' };
+
 export function ExpectedLane({ runner, score }: { runner: ScenarioRunner; score: ScoreReport }) {
   const ref = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(600);
@@ -98,19 +103,22 @@ export function ExpectedLane({ runner, score }: { runner: ScenarioRunner; score:
   return (
     <div ref={ref} className="lane">
       <svg width={w} height={h} role="img" aria-label="Verwachte handelingen met tijdvenster en uitvoering">
-        <text x={PAD_L} y={13} fill="#e8ecf1" fontSize={12} fontWeight={600}>Verwachte handelingen<tspan fill="#a8b0ba" fontWeight={400}>  donker: op tijd · licht: te laat · stip: uitgevoerd</tspan></text>
+        <text x={PAD_L} y={13} fill="#e8ecf1" fontSize={12} fontWeight={600}>Verwachte handelingen<tspan fill="#a8b0ba" fontWeight={400}>  venster vanaf het signaal · donker: op tijd · licht: te laat · stip: uitgevoerd · open stip: te vroeg</tspan></text>
         {rows.map((e, i) => {
           const y = 22 + i * rowH;
           const late = e.window.late_end_s ?? e.window.end_s;
           const done = e.at !== null;
+          const na = e.status === 'n.v.t.';
+          const col = STATUS_COLOR[e.status];
           return (
-            <g key={e.id}>
-              <title>{`${e.label}: ${e.status}${e.at !== null ? ` op ${mmss(e.at)}` : ''}. Venster ${mmss(e.window.start_s)}–${mmss(e.window.end_s)}, te laat tot ${mmss(late)}.`}</title>
-              <text x={PAD_L} y={y + 10} fontSize={11} fill="#d5dbe3">{e.label}<tspan fill={e.status === 'op tijd' ? '#8fe3b0' : e.status === 'te laat' ? '#f2c744' : '#ffb4a8'}>{`  ${e.status}${e.at !== null ? ` (${mmss(e.at)})` : ''}`}</tspan></text>
-              <rect x={sx(e.window.start_s)} y={y + 15} width={Math.max(2, sx(e.window.end_s) - sx(e.window.start_s))} height={8} rx={3} fill="#4a5462" />
-              <rect x={sx(e.window.end_s)} y={y + 15} width={Math.max(0, sx(late) - sx(e.window.end_s))} height={8} rx={3} fill="#2a313b" />
+            <g key={e.id} opacity={na ? 0.55 : 1}>
+              <title>{na ? `${e.label}: niet beoordeeld, ${e.anchorLabel} kwam in dit beloop niet voor.` : `${e.label}: ${e.status}${e.at !== null ? ` op ${mmss(e.at)}` : e.earlyAt !== null ? `, alleen om ${mmss(e.earlyAt)} (vóór ${e.anchorLabel})` : ''}. Venster vanaf ${e.anchorLabel}: ${mmss(e.window.start_s)}–${mmss(e.window.end_s)}, te laat tot ${mmss(late)}.`}</title>
+              <text x={PAD_L} y={y + 10} fontSize={11} fill="#d5dbe3">{e.label}{e.critical ? ' (kritiek)' : ''}<tspan fill={col}>{`  ${e.status}${e.at !== null ? ` (${mmss(e.at)})` : ''}`}</tspan></text>
+              {!na && <rect x={sx(e.window.start_s)} y={y + 15} width={Math.max(2, sx(e.window.end_s) - sx(e.window.start_s))} height={8} rx={3} fill="#4a5462" />}
+              {!na && <rect x={sx(e.window.end_s)} y={y + 15} width={Math.max(0, sx(late) - sx(e.window.end_s))} height={8} rx={3} fill="#2a313b" />}
               {done && <circle cx={sx(e.at as number)} cy={y + 19} r={5} fill={e.status === 'op tijd' ? '#e8ecf1' : '#f2c744'} stroke="#11151b" strokeWidth={2} />}
-              <text x={PAD_L - 8} y={y + 23} fontSize={12} fill={e.status === 'op tijd' ? '#8fe3b0' : e.status === 'te laat' ? '#f2c744' : '#ffb4a8'} textAnchor="end">{e.status === 'op tijd' ? '✓' : e.status === 'te laat' ? '!' : '✗'}</text>
+              {e.earlyAt !== null && !done && <circle cx={sx(e.earlyAt)} cy={y + 19} r={4.5} fill="none" stroke="#ffb4a8" strokeWidth={1.5} />}
+              <text x={PAD_L - 8} y={y + 23} fontSize={12} fill={col} textAnchor="end">{STATUS_MARK[e.status]}</text>
             </g>
           );
         })}

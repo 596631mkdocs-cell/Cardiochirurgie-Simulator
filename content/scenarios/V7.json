@@ -191,13 +191,37 @@
         "id": "supervisor",
         "label": "Intensivist (supervisor)",
         "delay_s": 120,
-        "response": "Diffuus bloeden na een lange pomptijd: denk aan rest-heparine, laag fibrinogeen en trombocyten. Stuur op het stollingsonderzoek, geef protamine als de ACT verlengd is, en houd hem warm."
+        "response": "Ik hoor het. Hoeveel lopen de drains, en wat laat het stollingsonderzoek zien? Bel me als de productie toeneemt.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "drainRate",
+                "op": ">",
+                "value": 200
+              }
+            ],
+            "text": "Drains {drain} mL/u na een lange pomptijd: denk aan rest-heparine, laag fibrinogeen en trombocyten. Stuur op het stollingsonderzoek, geef protamine als de ACT verlengd is, en houd hem warm."
+          }
+        ]
       },
       {
         "id": "chirurg",
         "label": "Cardiothoracaal chirurg",
         "delay_s": 180,
-        "response": "Corrigeer eerst de stolling. Blijft het boven de 200 mL/u of komen er stolsels en zakt de druk: dan gaan we terug naar de OK."
+        "response": "Dank je. Bel me als de drains harder gaan lopen of de druk zakt.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "drainRate",
+                "op": ">",
+                "value": 200
+              }
+            ],
+            "text": "Corrigeer eerst de stolling. Blijft het boven de 200 mL/u of komen er stolsels en zakt de druk: dan gaan we terug naar de OK."
+          }
+        ]
       }
     ],
     "decisions": []
@@ -217,8 +241,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 300,
-        "late_end_s": 600
+        "end_s": 270,
+        "late_end_s": 570,
+        "anchor": "drains"
       },
       "weight": 2,
       "rationale": "Gerichte correctie vraagt stollingsonderzoek (viscoelastisch of standaard; EACTS-PBM 2024)."
@@ -237,8 +262,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 1200,
-        "late_end_s": 1500
+        "end_s": 1170,
+        "late_end_s": 1470,
+        "anchor": "drains"
       },
       "weight": 1.5,
       "rationale": "Een verlengde ACT/APTT na de bypass wijst op rest-heparine; een kleine extra dosis protamine (EACTS-PBM 2024)."
@@ -264,8 +290,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 1500,
-        "late_end_s": 1800
+        "end_s": 1470,
+        "late_end_s": 1770,
+        "anchor": "drains"
       },
       "weight": 2,
       "rationale": "Fibrinogeen onder 1,5 g/L met een microvasculaire bloeding: suppleren (EACTS-PBM 2024)."
@@ -283,8 +310,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 1500,
-        "late_end_s": 1800
+        "end_s": 1470,
+        "late_end_s": 1770,
+        "anchor": "drains"
       },
       "weight": 1.5,
       "rationale": "Trombocytopenie met een actieve bloeding na de bypass (EACTS-PBM 2024)."
@@ -302,11 +330,13 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 1200,
-        "late_end_s": 1500
+        "end_s": 1170,
+        "late_end_s": 1470,
+        "anchor": "drains"
       },
       "weight": 1,
-      "rationale": "Het verlies vervangen met bloed, niet alleen met kristalloïd; transfusiedrempel individueel (EACTS-PBM 2024)."
+      "rationale": "Het verlies vervangen met bloed, niet alleen met kristalloïd; transfusiedrempel individueel (EACTS-PBM 2024).",
+      "critical": true
     },
     {
       "id": "chirurg",
@@ -316,16 +346,19 @@
           "type": "call",
           "who": [
             "chirurg"
-          ]
+          ],
+          "sbar_complete": true
         }
       ],
       "window": {
         "start_s": 0,
-        "end_s": 900,
-        "late_end_s": 1200
+        "end_s": 870,
+        "late_end_s": 1170,
+        "anchor": "drains"
       },
       "weight": 1,
-      "rationale": "Bij aanhoudend bloedverlies beslist de chirurg over re-exploratie."
+      "rationale": "Bij aanhoudend bloedverlies beslist de chirurg over re-exploratie.",
+      "critical": true
     },
     {
       "id": "factoren",
@@ -348,8 +381,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 1500,
-        "late_end_s": 1800
+        "end_s": 1470,
+        "late_end_s": 1770,
+        "anchor": "drains"
       },
       "weight": 1,
       "rationale": "Bij een tekort aan stollingsfactoren en een ernstige bloeding: PCC (of plasma) overwegen (EACTS-PBM 2024)."
@@ -365,8 +399,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 900,
-        "late_end_s": 1200
+        "end_s": 870,
+        "late_end_s": 1170,
+        "anchor": "drains"
       },
       "weight": 0.5,
       "levels": [
@@ -468,6 +503,20 @@
         "ref": "naadlijn",
         "text": "Zonder correctie van het fibrinogeen houden de stolsels op de naadlijnen geen stand: het verlies neemt sterk toe."
       }
+    ],
+    "decision_moments": [
+      {
+        "anchor": "drains",
+        "question": "De drains liepen flink, helderrood en zonder stolsels. Welke oorzaken van de bloeding overwoog je, en waarop baseerde je je eerste behandeling?"
+      },
+      {
+        "anchor": "na:stollingslab",
+        "question": "Na je aanvraag van het stollingsonderzoek: wat deed je in de tijd tot de uitslag er was, en welke waarden stuurden daarna je keuzes?"
+      },
+      {
+        "anchor": "naadlijn",
+        "question": "De drains liepen ineens harder, met stolsels. Wat betekende dat, en wat besprak je met de chirurg?"
+      }
     ]
   },
   "clinical_review": {
@@ -478,5 +527,6 @@
     "sources": [
       "EACTS-PBM 2024"
     ]
-  }
+  },
+  "anchors": []
 }

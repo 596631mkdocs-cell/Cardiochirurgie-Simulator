@@ -44,6 +44,7 @@ export const ActionMatchSchema = z.object({
   type: z.enum([
     'fluid_bolus', 'fluid_total', 'infusion_set', 'drug_bolus', 'vent_set', 'o2_device', 'intubate', 'suction', 'physio', 'lab_request', 'call', 'decision', 'ino_stop',
     'defibrillate', 'cpr', 'pacing_set', 'resternotomy', 'reexploration', 'drain_strip', 'ecmo', 'iabp', 'cooling', 'stop_resus', 'rhythm_check',
+    'rea_alarm',
   ]),
   sync: z.boolean().optional(),
   min_joules_per_kg: z.number().optional(),
@@ -68,13 +69,19 @@ export const ActionMatchSchema = z.object({
   who: z.array(z.string()).optional(),
   what: z.array(z.string()).optional(),
   sbar_complete: z.boolean().optional(),
+  /** Call: the colleague was asked to come to the bedside. */
+  come: z.boolean().optional(),
   from_min_ppm: z.number().optional(),
   /** The match only counts if no earlier learner action matched this. */
   without_prior: z.lazy((): z.ZodTypeAny => z.array(ActionMatchSchema)).optional(),
 });
 export type ActionMatch = z.infer<typeof ActionMatchSchema>;
 
-const Window = z.object({ start_s: z.number().nonnegative(), end_s: z.number().positive(), late_end_s: z.number().positive().optional() });
+/**
+ * Time window relative to an anchor: 'start' (default), a timeline event id, a declared anchor id, or an engine or
+ * learner event ('arrest', 'rosc', 'schok' = first defibrillation).
+ */
+const Window = z.object({ start_s: z.number().nonnegative(), end_s: z.number().positive(), late_end_s: z.number().positive().optional(), anchor: z.string().optional() });
 
 export const ScenarioSchema = z
   .object({
@@ -125,13 +132,19 @@ export const ScenarioSchema = z
       ventilation: z.boolean(),
       o2_devices: z.array(O2DeviceId).default([]),
       procedures: z.array(z.enum(['suction', 'physio', 'intubate', 'drain_strip', 'reexploration', 'resternotomy', 'pacing', 'ecmo', 'iabp', 'cooling'])).default([]),
-      calls: z.array(z.object({ id: z.string(), label: z.string(), response: z.string(), delay_s: z.number().nonnegative() })),
+      calls: z.array(z.object({
+        id: z.string(), label: z.string(), response: z.string(), delay_s: z.number().nonnegative(),
+        /** State-dependent answers: the first whose conditions hold when the colleague answers; else `response`. */
+        responses: z.array(z.object({ when: z.array(ConditionSchema).min(1), text: z.string(), comes: z.boolean().optional() })).default([]),
+      })),
       decisions: z.array(z.object({ id: z.string(), label: z.string(), response: z.string() })),
     }),
     levels: z.array(Level).min(1).default(['aios']),
     layer: z.enum(['L3', 'L4', 'L5']).default('L5'),
     hints: z.array(z.object({ t_s: z.number().nonnegative(), text: z.string() })).default([]),
-    expected_actions: z.array(z.object({ id: z.string(), label: z.string(), match: z.array(ActionMatchSchema).min(1), window: Window, weight: z.number().positive(), rationale: z.string(), levels: z.array(Level).optional() })),
+    expected_actions: z.array(z.object({ id: z.string(), label: z.string(), match: z.array(ActionMatchSchema).min(1), window: Window, weight: z.number().positive(), rationale: z.string(), levels: z.array(Level).optional(), critical: z.boolean().optional() })),
+    /** Recognisable signals (first time the conditions hold on the monitor or in the patient) used as window anchors. */
+    anchors: z.array(z.object({ id: z.string(), label: z.string(), when: z.array(ConditionSchema).min(1) })).default([]),
     harmful_actions: z.array(z.object({ id: z.string(), label: z.string(), match: z.array(ActionMatchSchema).min(1), weight: z.number().positive(), rationale: z.string(), consequence: z.string() })),
     end_conditions: z.object({
       stabilized: z.object({ all: z.array(ConditionSchema).min(1), hold_s: z.number().positive(), not_before_s: z.number().nonnegative().default(0) }),
@@ -139,14 +152,18 @@ export const ScenarioSchema = z
       time_limit_s: z.number().positive(),
     }),
     known_limitations: z.array(z.string()).min(1),
-    debrief: z.object({ summary: z.string(), learning_points: z.array(z.string()).min(1), events: z.array(z.object({ ref: z.string(), text: z.string() })).default([]) }),
+    debrief: z.object({
+      summary: z.string(), learning_points: z.array(z.string()).min(1), events: z.array(z.object({ ref: z.string(), text: z.string() })).default([]),
+      /** Questions for the learner at moments in their own run (anchor = timeline event, declared anchor, arrest…). */
+      decision_moments: z.array(z.object({ anchor: z.string(), question: z.string() })).default([]),
+    }),
     findings_hints: z.object({ atelectasisSide: z.string().optional() }).default({}),
     references: z.array(z.object({ title: z.string(), authors: z.string(), source: z.string(), link: z.string().url() })).default([]),
     clinical_review: z.object({ author: z.string(), reviewer: z.string().nullable(), date: z.string(), sources: z.array(z.string()), validation_status: ValidationStatus }),
   })
   .superRefine((s, ctx) => {
     const ids = new Set<string>();
-    for (const list of [s.expected_actions, s.harmful_actions, s.timeline]) {
+    for (const list of [s.expected_actions, s.harmful_actions, s.timeline, s.anchors]) {
       for (const x of list) {
         if (ids.has(x.id)) ctx.addIssue({ code: 'custom', message: `dubbele id ${x.id}` });
         ids.add(x.id);

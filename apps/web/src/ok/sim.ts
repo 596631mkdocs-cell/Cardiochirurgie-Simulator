@@ -32,6 +32,14 @@ export interface OrParams {
   submoveSpeed: number;
   t0Targets: number;
   t1Stitches: number;
+  /** A stitch counts only if entry and exit are at least this far from the wound edge, on opposite sides. */
+  minBite: number;
+  /** ...and the needle went at least this deep. */
+  minDepth: number;
+  /** Exit closer than this to the entry: the needle came back through the same hole. */
+  sameHole: number;
+  /** The needle body (not the tip) pressing deeper than this into the tissue counts as shaft contact. */
+  shaftContact: number;
 }
 
 export type TaskId = 'T0' | 'T1';
@@ -50,7 +58,7 @@ export interface Stitch {
 
 export interface OrEvent {
   t: number;
-  kind: 'doel' | 'mis' | 'insteek' | 'uitsteek' | 'steek_klaar' | 'scheur' | 'prik' | 'klaar' | 'ruisvloer';
+  kind: 'doel' | 'mis' | 'insteek' | 'uitsteek' | 'steek_klaar' | 'scheur' | 'prik' | 'klaar' | 'ruisvloer' | 'fout' | 'schacht';
   text: string;
 }
 
@@ -60,6 +68,11 @@ export interface Pose {
   theta: number;
   tip: Vec3;
 }
+
+/** Degrees at the tip that may touch the tissue without counting as shaft contact (the point itself). */
+const TIP_ZONE_DEG = 12;
+/** Points sampled along the needle body for shaft contact. */
+const SHAFT_SAMPLES = 24;
 
 /** Needle orientation at the start of each stitch: tip pointing down, towards the wound. */
 export const START_THETA = 200;
@@ -177,6 +190,9 @@ export class OrSim {
   peakStrain = 0;
   tears = 0;
   pricks = 0;
+  /** T1 technique errors that do not give a stitch, and shaft contact episodes. */
+  errors = { zijde: 0, oppervlakkig: 0, zelfde_gat: 0, schacht: 0 };
+  private shaftDown = false;
   done = false;
   events: OrEvent[] = [];
   poses: Pose[] = [];
@@ -251,6 +267,7 @@ export class OrSim {
     this.lastTip = tip;
     if (this.task === 'T0') this.updateT0(tip);
     else this.updateT1(tip);
+    this.checkShaft();
     this.lastY = tip[1];
   }
 
@@ -316,16 +333,54 @@ export class OrSim {
         if (this.current.exit) this.current.exit = nearestOnCircle(this.current.exit, this.c, this.p.needleRadius);
         this.strain = 0;
       }
-      // Exit: the tip comes up through the surface on the far side of the wound.
-      if (!this.exited && tip[1] >= 0 && this.lastY < 0 && tip[2] > 0) {
-        this.current.exit = [tip[0], 0, tip[2]];
-        this.exited = true;
-        this.log('uitsteek', `Uitsteek op ${nl(tip[2], 1)} mm van de wondrand.`);
-      } else if (!this.exited && tip[1] >= 0 && this.lastY < 0) {
-        // Back out on the same side: the pass is abandoned.
-        this.inTissue = false;
+      // The tip comes up through the surface. It is a stitch only if it took both wound edges: entry on the near
+      // side and exit on the far side, each at least the minimum bite from the edge, deep enough, and through two
+      // different holes. Anything else is recorded as an error and does not count.
+      if (!this.exited && tip[1] >= 0 && this.lastY < 0) {
+        const exit: Vec3 = [tip[0], 0, tip[2]];
+        const p = this.p;
+        const fault =
+          dist(exit, this.current.entry) < p.sameHole ? 'zelfde_gat'
+          : this.current.entry[2] > -p.minBite || exit[2] < p.minBite ? 'zijde'
+          : this.current.depth < p.minDepth ? 'oppervlakkig'
+          : null;
+        if (fault === null) {
+          this.current.exit = exit;
+          this.exited = true;
+          this.log('uitsteek', `Uitsteek op ${nl(tip[2], 1)} mm van de wondrand.`);
+        } else {
+          this.errors[fault]++;
+          this.inTissue = false;
+          this.log('fout', fault === 'zelfde_gat'
+            ? 'Naald via hetzelfde gat teruggehaald: geen steek, wel weefselschade.'
+            : fault === 'zijde'
+              ? `Geen steek: in- en uitsteek moeten aan weerszijden van de wond liggen, elk minstens ${nl(p.minBite, 1)} mm van de rand (insteek ${nl(this.current.entry[2], 1)} mm, uitsteek ${nl(exit[2], 1)} mm).`
+              : `Geen steek: te oppervlakkig (${nl(this.current.depth, 1)} mm, minstens ${nl(p.minDepth, 1)} mm).`);
+        }
       }
     } else this.strain = 0;
+  }
+
+  /**
+   * Shaft contact: a part of the needle body (not the point) below the tissue surface while that part is not in a
+   * stitch tract. Without a pass in progress every buried body point counts; during a pass the body may only be in
+   * the tissue between the holes, which pure rotation guarantees (translation is caught by the strain rule).
+   */
+  private checkShaft() {
+    if (this.task !== 'T1') return;
+    const p = this.p;
+    let down = false;
+    if (!this.inTissue) {
+      for (let i = 0; i <= SHAFT_SAMPLES; i++) {
+        const phi = this.theta - TIP_ZONE_DEG - ((p.needleArc - TIP_ZONE_DEG) * i) / SHAFT_SAMPLES;
+        if (needlePoint(this.c, p.needleRadius, phi)[1] < -p.shaftContact) { down = true; break; }
+      }
+    }
+    if (down && !this.shaftDown) {
+      this.errors.schacht++;
+      this.log('schacht', 'De naaldschacht drukt op het weefsel (strijken met de schacht): weefselschade zonder steek.');
+    }
+    this.shaftDown = down;
   }
 
   /** Pull the needle through and let the simulation tie the knot (knots come in a later task, §10.2). */
@@ -386,7 +441,12 @@ export class OrSim {
       out.push({ id: 'randafstand', label: 'Afstand in- en uitsteek tot de wondrand', value: mean(bites), unit: 'mm', target: `≈ ${p.biteTarget} mm` });
       out.push({ id: 'regelmaat', label: 'Regelmaat (variatiecoëfficiënt randafstand)', value: bites.length > 1 ? cv(bites) : null, unit: '%', target: 'laag' });
       out.push({ id: 'piekrek', label: 'Piekrek van het weefsel', value: this.peakStrain * 100, unit: '%', target: `< ${nl((p.tearStrain * 100), 0)} %` });
-      out.push({ id: 'fouten', label: 'Fouten (scheuren)', value: this.tears, unit: 'n', target: '0' });
+      const e = this.errors;
+      out.push({
+        id: 'fouten', label: 'Fouten (scheuren, via hetzelfde gat, geen wondrand gevat, te oppervlakkig, schachtcontact)',
+        value: this.tears + e.zelfde_gat + e.zijde + e.oppervlakkig + e.schacht, unit: 'n', target: '0',
+        note: `scheuren ${this.tears} · zelfde gat ${e.zelfde_gat} · wondrand niet gevat ${e.zijde} · te oppervlakkig ${e.oppervlakkig} · schacht ${e.schacht}`,
+      });
     }
     out.push({
       id: 'ruisvloer', label: 'Ruisvloer van de invoer', value: noise, unit: 'mm', target: 'informatief',

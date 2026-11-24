@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { pumpRateMlH, type BolusDrugId, type FluidId, type InfusionDrugId, type LabTest, type O2Device } from '@dsim/physio-engine';
-import type { RunnerAction, ScenarioRunner } from '@dsim/scenario';
+import { sbarQuality, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
 import { Prov } from '../prov';
 import { concText, DEVICE_LABEL, doseText, drugLabel, drugUnit, fmt, FLUID_LABEL, NOT_MODELLED_TESTS, TEST_LABEL } from './format';
 
@@ -281,7 +281,8 @@ export function CallDialog({ runner, onAct, onClose }: DlgProps) {
   const calls = runner.scenario.available_actions.calls;
   const [who, setWho] = useState(calls[0]?.id ?? '');
   const [sbar, setSbar] = useState({ s: '', b: '', a: '', r: '' });
-  const complete = Object.values(sbar).every((x) => x.trim().length > 0);
+  const [come, setCome] = useState(false);
+  const q = sbarQuality(sbar);
   const F: [keyof typeof sbar, string, string][] = [
     ['s', 'Situatie', 'Wat is er nu aan de hand?'],
     ['b', 'Achtergrond', 'Patiënt, ingreep, beloop'],
@@ -289,7 +290,7 @@ export function CallDialog({ runner, onAct, onClose }: DlgProps) {
     ['r', 'Verzoek', 'Wat vraag je van de ander?'],
   ];
   return (
-    <Modal title="Collega bellen (SBAR)" onClose={onClose} wide footer={<button className="btn primary big" disabled={!who} onClick={() => { onAct({ type: 'call', who, sbar }); onClose(); }}>Bellen{complete ? '' : ' (SBAR onvolledig)'}</button>}>
+    <Modal title="Collega bellen (SBAR)" onClose={onClose} wide footer={<button className="btn primary big" disabled={!who} onClick={() => { onAct({ type: 'call', who, sbar, come }); onClose(); }}>Bellen{q.complete ? '' : ' (SBAR onvolledig)'}</button>}>
       <fieldset className="field"><legend>Wie bel je?</legend>
         <Chips value={who} options={calls.map((c) => c.id)} onChange={setWho} label="Collega" format={(id) => calls.find((c) => c.id === id)?.label ?? id} />
       </fieldset>
@@ -301,7 +302,12 @@ export function CallDialog({ runner, onAct, onClose }: DlgProps) {
           </label>
         ))}
       </div>
-      <p className="muted small">De reactie komt na enige tijd binnen in het logboek. Een volledige SBAR telt mee in de debrief.</p>
+      <label className="check"><input type="checkbox" checked={come} onChange={(e) => setCome(e.target.checked)} /><span>Vraag om aan bed te komen</span></label>
+      <p className="muted small">
+        Je collega neemt na <Prov ids={['team.phone_answer_s']} label="tijd tot antwoord">{fmt(runner.params.values['team.phone_answer_s'] ?? 0)} s</Prov> op en antwoordt op wat jij vertelt en wat er nu te zien is.
+        Bij een onvolledige SBAR ({q.complete ? 'nu volledig' : `nog leeg of te summier: ${q.missing.join(', ')}`}) volgt een wedervraag in plaats van advies.
+        Bij een circulatiestilstand: gebruik het reanimatiesein bovenin. De klok staat stil zolang dit venster open is: typen duurt langer dan spreken.
+      </p>
     </Modal>
   );
 }

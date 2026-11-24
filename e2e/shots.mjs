@@ -1,7 +1,7 @@
 // Screenshots of each screen at laptop (1366×768) and large (1920×1080) size (§17.6 checklist).
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
-const file = 'file://' + new URL('../dist/dienstsimulator-R2.html', import.meta.url).pathname;
+const file = 'file://' + new URL('../dist/dienstsimulator.html', import.meta.url).pathname;
 const out = new URL('../docs/screenshots/', import.meta.url).pathname;
 mkdirSync(out, { recursive: true });
 const only = process.argv.slice(2);

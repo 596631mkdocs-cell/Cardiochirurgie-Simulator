@@ -4,7 +4,7 @@ const p = await b.newPage({ viewport: { width: 1366, height: 768 } });
 const errs = [];
 p.on('pageerror', e => errs.push(e.message));
 p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-await p.goto('file:///home/claude/dienstsimulator/dist/dienstsimulator-R2.html');
+await p.goto('file:///home/claude/dienstsimulator/dist/dienstsimulator.html');
 await p.waitForTimeout(500);
 console.log(await p.textContent('body'));
 const fonts = await p.evaluate(() => [...document.fonts].filter(f => f.status === 'loaded' || true).map(f => f.family + ':' + f.weight + ':' + f.status));

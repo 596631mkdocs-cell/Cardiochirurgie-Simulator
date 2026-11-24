@@ -47,8 +47,22 @@ export function rampValue(r: Ramp, t: number): number {
 
 const constRamp = (v: number): Ramp => ({ from: v, to: v, t0: 0, t1: 0 });
 
-export function effectiveFio2(v: VentSettings, p: ModelParams): number {
+/** Peak inspiratory flow (L/min) for a minute ventilation in L/min. */
+function peakInspFlow(veLpm: number, p: ModelParams): number {
+  return Math.max(1, p.o2dev.pifPerVe * veLpm);
+}
+
+/**
+ * FiO2 the alveoli receive. With high flow, room air is entrained when the set flow is below the patient's peak
+ * inspiratory flow (veLpm = current minute ventilation; without it the set FiO2 is used).
+ */
+export function effectiveFio2(v: VentSettings, p: ModelParams, veLpm?: number): number {
   if (v.mode === 'mechanical') return v.fio2;
+  if (v.device === 'highflow' && veLpm !== undefined && Number.isFinite(veLpm)) {
+    const pif = peakInspFlow(veLpm, p);
+    const delivered = Math.min(v.flowLpm, pif);
+    return (delivered * v.fio2 + (pif - delivered) * ROOM_AIR_FIO2) / pif;
+  }
   switch (v.device) {
     case 'geen':
       return ROOM_AIR_FIO2;
@@ -65,7 +79,8 @@ export function effectiveFio2(v: VentSettings, p: ModelParams): number {
 export function effectivePeep(v: VentSettings, p: ModelParams): number {
   if (v.mode === 'mechanical') return v.peep;
   if (v.device === 'cpap') return v.peep;
-  if (v.device === 'highflow') return p.o2dev.hfncPeep;
+  // High flow: airway pressure rises roughly linearly with the flow (Parke et al., Respir Care 2011).
+  if (v.device === 'highflow') return p.o2dev.hfncPeepPerLpm * v.flowLpm;
   return 0;
 }
 
@@ -848,7 +863,8 @@ function evaluate(s: PatientState, dt: number): void {
   o.newtonIterations = 0;
   const flowTotal = co + ecmo;
   if (layerAtLeast(s.layer, 'L3')) {
-    const fio2 = effectiveFio2(vent, p);
+    const veNow = Number.isFinite(prevOut.ve) ? prevOut.ve / 1000 : undefined;
+    const fio2 = effectiveFio2(vent, p, veNow);
     const peep = effectivePeep(vent, p);
     if (dt > 0) {
       const target = recruitment(peep, p);
@@ -886,7 +902,10 @@ function evaluate(s: PatientState, dt: number): void {
       rr = k.spontRr0 * Math.pow(ve / k.ve0, p.spont.rrExponent);
       vt = ve / rr;
     }
-    const vdAnat = p.co2.vdAnatPerKg * W;
+    // High flow washes CO2 out of the upper airway: less anatomical dead space, more so at a flow near the peak
+    // inspiratory flow.
+    const washout = vent.mode === 'spontaneous' && vent.device === 'highflow' ? p.o2dev.hfncVdWashoutMax * Math.min(1, vent.flowLpm / peakInspFlow(ve / 1000, p)) : 0;
+    const vdAnat = p.co2.vdAnatPerKg * W * (1 - washout);
     const vdAlv = vt * vdAlvFrac;
     const va = Math.max(0, rr * (vt - vdAnat - vdAlv)) / 1000;
     const vco2 = p.o2.rq * (Number.isFinite(prevOut.vo2) ? prevOut.vo2 : vo2Demand);

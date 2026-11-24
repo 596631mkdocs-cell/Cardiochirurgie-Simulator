@@ -168,13 +168,37 @@
         "id": "supervisor",
         "label": "Kinderintensivist (supervisor)",
         "delay_s": 120,
-        "response": "Totaal AV-blok na een VSD-sluiting: pacen, DDD, frequentie rond de 140. Laat de drempels testen en bel de kindercardioloog."
+        "response": "Ik hoor een frequentie van {hr} en een MAP van {map}. Wat zie je op het ECG? Bel me direct als het ritme of de frequentie verandert.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "hr",
+                "op": "<",
+                "value": 100
+              }
+            ],
+            "text": "Een frequentie van {hr} bij een MAP van {map}, kort na een VSD-sluiting: kijk naar de P-toppen. Is het een totaal AV-blok, pace dan via de draden, DDD, frequentie rond de 140. Laat de drempels testen en bel de kindercardioloog."
+          }
+        ]
       },
       {
         "id": "kindercardioloog",
         "label": "Kindercardioloog",
         "delay_s": 240,
-        "response": "Ik beoordeel het ECG. Blijft het AV-blok langer dan 7 tot 10 dagen bestaan, dan bespreken we een definitieve pacemaker."
+        "response": "Stuur me een ECG als het ritme verandert; dan kijk ik mee.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "hr",
+                "op": "<",
+                "value": 100
+              }
+            ],
+            "text": "Ik beoordeel het ECG. Blijft het AV-blok langer dan 7 tot 10 dagen bestaan, dan bespreken we een definitieve pacemaker."
+          }
+        ]
       }
     ],
     "decisions": []
@@ -200,15 +224,17 @@
         }
       ],
       "window": {
-        "start_s": 30,
-        "end_s": 240,
-        "late_end_s": 420
+        "start_s": 0,
+        "end_s": 195,
+        "late_end_s": 375,
+        "anchor": "avblok"
       },
       "weight": 2,
       "levels": [
         "co-assistent"
       ],
-      "rationale": "Snel herkennen en melden; pacen gebeurt door wie daarvoor bevoegd is."
+      "rationale": "Snel herkennen en melden; pacen gebeurt door wie daarvoor bevoegd is.",
+      "critical": true
     },
     {
       "id": "pacen",
@@ -224,16 +250,18 @@
         }
       ],
       "window": {
-        "start_s": 30,
-        "end_s": 165,
-        "late_end_s": 300
+        "start_s": 0,
+        "end_s": 120,
+        "late_end_s": 255,
+        "anchor": "avblok"
       },
       "weight": 3,
       "levels": [
         "aios",
         "specialist"
       ],
-      "rationale": "Een postoperatief AV-blok behandel je met epicardiale pacing; bij een zuigeling hangt de output van de frequentie af."
+      "rationale": "Een postoperatief AV-blok behandel je met epicardiale pacing; bij een zuigeling hangt de output van de frequentie af.",
+      "critical": true
     },
     {
       "id": "ddd",
@@ -248,9 +276,10 @@
         }
       ],
       "window": {
-        "start_s": 30,
-        "end_s": 600,
-        "late_end_s": 900
+        "start_s": 0,
+        "end_s": 555,
+        "late_end_s": 855,
+        "anchor": "avblok"
       },
       "weight": 1,
       "levels": [
@@ -270,9 +299,10 @@
         }
       ],
       "window": {
-        "start_s": 30,
-        "end_s": 600,
-        "late_end_s": 900
+        "start_s": 0,
+        "end_s": 555,
+        "late_end_s": 855,
+        "anchor": "avblok"
       },
       "weight": 1,
       "rationale": "Een ECG legt het AV-blok vast voor het verdere beleid."
@@ -286,13 +316,15 @@
           "who": [
             "supervisor",
             "kindercardioloog"
-          ]
+          ],
+          "sbar_complete": true
         }
       ],
       "window": {
-        "start_s": 30,
-        "end_s": 600,
-        "late_end_s": 900
+        "start_s": 0,
+        "end_s": 555,
+        "late_end_s": 855,
+        "anchor": "avblok"
       },
       "weight": 1,
       "levels": [
@@ -385,6 +417,20 @@
         "ref": "avblok",
         "text": "Vanaf hier volgen de kamers een ontsnappingsritme: frequentie en AV-synchronie vallen weg."
       }
+    ],
+    "decision_moments": [
+      {
+        "anchor": "start",
+        "question": "Bij de overdracht: welke ritmeproblemen verwachtte je na deze operatie, en wat controleerde je aan de pacedraden en de pacemaker?"
+      },
+      {
+        "anchor": "avblok",
+        "question": "De frequentie zakte plots. Hoe stelde je de diagnose, en hoe snel kwam je tot een behandeling?"
+      },
+      {
+        "anchor": "ontsnapping_trager",
+        "question": "De frequentie zakte verder en de complexen werden breder. Wat deed je op dat moment, en waarom?"
+      }
     ]
   },
   "clinical_review": {
@@ -396,5 +442,6 @@
       "ERC-PLS 2025",
       "ERC-SC 2025"
     ]
-  }
+  },
+  "anchors": []
 }

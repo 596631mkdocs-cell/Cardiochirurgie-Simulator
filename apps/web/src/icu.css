@@ -269,3 +269,13 @@ textarea { resize: vertical; min-height: 48px; }
 .patient-file h3 { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; }
 .patient-file ul { margin: 0; padding-left: 18px; color: var(--text-2); }
 .toast.t-tip { border-color: #2e4a66; background: #0d1a26; }
+
+/* Ronde 1: reanimatiesein, persoonlijke debrief en beslismomenten. */
+.rea-btn { background: #3a0d10; border-color: var(--alarm-high); color: #ffe3e3; font-weight: 600; }
+.rea-btn:disabled { opacity: 0.75; }
+.bullets.personal li.pp-harm { color: #ffb4a8; }
+.bullets.personal li.pp-miss { color: #f5d98a; }
+.bullets.personal li.pp-good { color: #8fe3b0; }
+.moments { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.moments li > div + div { margin-top: 2px; }
+.moment-q { margin-top: 4px; padding: 6px 8px; border-left: 3px solid var(--accent, #6aa9ff); background: rgba(106, 169, 255, 0.08); color: var(--text-1, #e8ecf1); }

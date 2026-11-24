@@ -11,6 +11,8 @@ export interface FinishedRun {
   debrief: Debrief;
   source: 'eigen run' | 'voorbeeldrun' | 'geïmporteerd';
   label: string;
+  /** Highest simulation speed used during an own run (time scores are less comparable above 1×). */
+  maxSpeed?: number;
 }
 
 let current: ScenarioRunner | null = null;
@@ -49,7 +51,7 @@ export function currentRunner(id?: string): ScenarioRunner | null {
   return null;
 }
 
-export function finalize(runner: ScenarioRunner, source: FinishedRun['source'] = 'eigen run', label?: string): FinishedRun {
+export function finalize(runner: ScenarioRunner, source: FinishedRun['source'] = 'eigen run', label?: string, opts: { maxSpeed?: number } = {}): FinishedRun {
   const score = scoreRun(runner.scenario, runner);
   const run: FinishedRun = {
     scenario: runner.scenario,
@@ -58,6 +60,7 @@ export function finalize(runner: ScenarioRunner, source: FinishedRun['source'] =
     debrief: buildDebrief(runner.scenario, runner, score),
     source,
     label: label ?? `${runner.scenario.id} · ${source} · ${new Date().toLocaleString('nl-NL')}`,
+    maxSpeed: opts.maxSpeed,
   };
   last = run;
   if (source === 'eigen run') storeRunlog(runner.runlog, run.label);

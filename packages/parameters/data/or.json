@@ -259,6 +259,78 @@
      6
     ]
    ]
+  },
+  {
+   "id": "or.min_bite_mm",
+   "description": "Kleinste afstand van in- en uitsteek tot de wondrand waarbij een steek de wondrand vat",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 1 (acceptatieproeven OK uit de externe review van R2)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.5,
+     1,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "or.min_depth_mm",
+   "description": "Kleinste steekdiepte waarbij een steek als volwaardige hap telt (anders alleen door de bovenlaag)",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 1 (acceptatieproeven OK uit de externe review van R2)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.5,
+     0.5,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "or.same_hole_mm",
+   "description": "Afstand tussen in- en uitsteek waaronder de naald via hetzelfde gat is teruggehaald",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 1 (acceptatieproeven OK uit de externe review van R2)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     0.5,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "or.shaft_contact_mm",
+   "description": "Diepte waarover de naaldschacht (niet de punt) het weefsel mag indrukken voordat het als schachtcontact telt",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 1 (acceptatieproeven OK uit de externe review van R2)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.1,
+     1
+    ]
+   ]
   }
  ]
 }

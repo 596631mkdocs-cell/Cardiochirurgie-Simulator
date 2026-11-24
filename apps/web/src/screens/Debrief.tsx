@@ -59,10 +59,12 @@ function DebriefView({ run }: { run: FinishedRun }) {
             <div className="score-total"><span className="outcome-lab">Indicatieve score <P title="Placeholder-weging, nog niet door experts vastgesteld" /></span><strong className="num">{fmt(score.total)}</strong></div>
             <div className="subscores">
               <div><span>Handelingen</span><strong className="tab">{fmt(sub.handelingen)} %</strong></div>
-              <div><span>Veiligheid</span><strong className="tab">{fmt(sub.veiligheid)} %</strong></div>
+              <div title="Schadelijke handelingen en gemiste of te late kritieke stappen"><span>Veiligheid</span><strong className="tab">{fmt(sub.veiligheid)} %</strong></div>
               <div><span>Beloop</span><strong className="tab">{fmt(sub.beloop)} %</strong></div>
             </div>
             <div className="muted small">{score.weightsNote}</div>
+            {(run.maxSpeed ?? 1) > 1 && <div className="muted small">Deze run liep (deels) op {run.maxSpeed}× snelheid. Tijdsscores zijn dan minder goed vergelijkbaar; oefen tijdkritische stappen op 1×.</div>}
+            {score.criticalMissed.length > 0 && <div className="warn small">Kritieke stap gemist of te laat: {score.criticalMissed.map((e) => `${e.label} (${e.status})`).join('; ')}.</div>}
           </div>
         </div>
         <div className="debrief-grid">
@@ -90,7 +92,25 @@ function DebriefView({ run }: { run: FinishedRun }) {
                 ))}
               </ol>
             </Panel>
-            <Panel title="Leerpunten" className="dpanel">
+            <Panel title="Jouw beloop: wat ging goed, wat niet" className="dpanel">
+              <ul className="bullets personal">{d.personalPoints.map((x) => <li key={x} className={x.startsWith('Schadelijk') ? 'pp-harm' : x.startsWith('Goed') || x.startsWith('Op tijd') ? 'pp-good' : 'pp-miss'}>{x}</li>)}</ul>
+            </Panel>
+            {d.decisionMoments.length > 0 && (
+              <Panel title="Beslismomenten in jouw beloop" className="dpanel">
+                <p className="muted small">Vragen om op terug te kijken (alleen voor momenten die in jouw beloop voorkwamen), met de toestand op dat moment en wat jij in de minuten erna deed.</p>
+                <ol className="moments">
+                  {d.decisionMoments.map((m) => (
+                    <li key={`${m.anchor}-${m.t}`}>
+                      <div><span className="tab muted">{mmss(m.t)}</span> · <strong>{m.anchorLabel.charAt(0).toUpperCase() + m.anchorLabel.slice(1)}</strong></div>
+                      <div className="muted small tab">{m.state}</div>
+                      <div className="small">{m.actions.length ? <>Jij deed: {m.actions.map((a) => `${mmss(a.t)} ${a.text}`).join(' · ')}</> : 'Jij deed in de minuten erna niets.'}</div>
+                      <div className="moment-q">{m.question}</div>
+                    </li>
+                  ))}
+                </ol>
+              </Panel>
+            )}
+            <Panel title="Algemene leerpunten van dit scenario" className="dpanel">
               <ul className="bullets">{d.learningPoints.map((x) => <li key={x}>{x}</li>)}</ul>
             </Panel>
             <Panel title="Beperkingen van het model" className="dpanel limits">

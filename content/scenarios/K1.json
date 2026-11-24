@@ -218,13 +218,38 @@
         "id": "supervisor",
         "label": "Kinderintensivist (supervisor)",
         "delay_s": 90,
-        "response": "Dit is een pulmonale hypertensieve crisis. FiO2 naar 1,0, handmatig of met de beademing hyperventileren, fentanyl 1–2 µg/kg, iNO 20 ppm starten. Steun zo nodig de systemische druk. Ik kom eraan."
+        "response": "Ik hoor een MAP van {map}, een PAP van {pap} en een saturatie van {spo2} %. Hoe verhoudt de PAP zich tot de systemische druk, en wat doet het kind als je het prikkelt? Bel me direct als het verandert.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "pap_map_ratio",
+                "op": ">",
+                "value": 0.7
+              }
+            ],
+            "text": "Een PAP van {pap} bij een MAP van {map} en een saturatie van {spo2} %: dat past bij een pulmonale hypertensieve crisis. FiO2 naar 1,0, handmatig of met de beademing hyperventileren, fentanyl 1–2 µg/kg, iNO 20 ppm starten. Steun zo nodig de systemische druk. Ik kom eraan.",
+            "comes": true
+          }
+        ]
       },
       {
         "id": "chirurg",
         "label": "Kindercardiothoracaal chirurg",
         "delay_s": 180,
-        "response": "Bekend risico na een groot VSD. Echo om een restdefect uit te sluiten zodra het kind stabieler is."
+        "response": "Dank je voor de melding. Bel me als de drukken of de saturatie veranderen.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "pap_map_ratio",
+                "op": ">",
+                "value": 0.7
+              }
+            ],
+            "text": "Bekend risico na een groot VSD. Echo om een restdefect uit te sluiten zodra het kind stabieler is."
+          }
+        ]
       }
     ],
     "decisions": [
@@ -246,12 +271,14 @@
         }
       ],
       "window": {
-        "start_s": 45,
-        "end_s": 225,
-        "late_end_s": 405
+        "start_s": 0,
+        "end_s": 180,
+        "late_end_s": 360,
+        "anchor": "uitzuigen"
       },
       "weight": 2,
-      "rationale": "Zuurstof is een pulmonale vaatverwijder en heft alveolaire hypoxie op."
+      "rationale": "Zuurstof is een pulmonale vaatverwijder en heft alveolaire hypoxie op.",
+      "critical": true
     },
     {
       "id": "hyperventilatie",
@@ -267,9 +294,10 @@
         }
       ],
       "window": {
-        "start_s": 45,
-        "end_s": 285,
-        "late_end_s": 465
+        "start_s": 0,
+        "end_s": 240,
+        "late_end_s": 420,
+        "anchor": "uitzuigen"
       },
       "weight": 2,
       "rationale": "Een lagere PaCO2 en hogere pH verlagen de PVR."
@@ -287,9 +315,10 @@
         }
       ],
       "window": {
-        "start_s": 45,
-        "end_s": 345,
-        "late_end_s": 525
+        "start_s": 0,
+        "end_s": 300,
+        "late_end_s": 480,
+        "anchor": "uitzuigen"
       },
       "weight": 2,
       "rationale": "Pijn en onrust zijn de trigger; diepere analgesie dempt de stressrespons van de pulmonale vaten."
@@ -307,9 +336,10 @@
         }
       ],
       "window": {
-        "start_s": 45,
-        "end_s": 645,
-        "late_end_s": 945
+        "start_s": 0,
+        "end_s": 600,
+        "late_end_s": 900,
+        "anchor": "uitzuigen"
       },
       "weight": 2,
       "rationale": "iNO verlaagt selectief de PVR zonder systemische vaatverwijding."
@@ -326,9 +356,10 @@
         }
       ],
       "window": {
-        "start_s": 45,
-        "end_s": 645,
-        "late_end_s": 945
+        "start_s": 0,
+        "end_s": 600,
+        "late_end_s": 900,
+        "anchor": "uitzuigen"
       },
       "weight": 1,
       "rationale": "Acidose en hypercapnie houden de crisis in stand; het bloedgas stuurt de beademing."
@@ -338,13 +369,15 @@
       "label": "Supervisor inschakelen",
       "match": [
         {
-          "type": "call"
+          "type": "call",
+          "sbar_complete": true
         }
       ],
       "window": {
-        "start_s": 45,
-        "end_s": 645,
-        "late_end_s": 945
+        "start_s": 0,
+        "end_s": 600,
+        "late_end_s": 900,
+        "anchor": "uitzuigen"
       },
       "weight": 1,
       "rationale": "Een PH-crisis bij een zuigeling is levensbedreigend: vroeg hulp vragen."
@@ -470,6 +503,20 @@
         "ref": "onrust",
         "text": "Zonder diepere sedatie en analgesie blijft de stressprikkel de PVR opdrijven."
       }
+    ],
+    "decision_moments": [
+      {
+        "anchor": "uitzuigen",
+        "question": "Direct na het uitzuigen werd het kind onrustig en verkleurde het. Wat zag je op de monitor, welke verklaringen overwoog je en wat deed je als eerste?"
+      },
+      {
+        "anchor": "onrust",
+        "question": "Het kind bleef onrustig en ademde tegen de beademing in. Wat had je toen al ingezet, en hoe beoordeelde je of het werkte?"
+      },
+      {
+        "anchor": "tweede_crisis",
+        "question": "De PAP steeg opnieuw tot boven de systemische druk. Wat voegde je toe, en wat liet je bewust achterwege?"
+      }
     ]
   },
   "findings_hints": {},
@@ -489,5 +536,6 @@
     "specialist"
   ],
   "hints": [],
-  "layer": "L5"
+  "layer": "L5",
+  "anchors": []
 }

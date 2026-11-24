@@ -1,6 +1,31 @@
-import type { ActionMatch, LoggedAction, RunnerAction, Scenario, ScenarioRunner, TrendPoint, EndReason, LogEntry, AlarmEpisode } from '@dsim/scenario';
+import { sbarQuality, type ActionMatch, type LoggedAction, type RunnerAction, type Scenario, type ScenarioRunner, type TrendPoint, type EndReason, type LogEntry, type AlarmEpisode } from '@dsim/scenario';
 
-export type ExpectedStatus = 'op tijd' | 'te laat' | 'niet gedaan';
+/**
+ * Status of an expected action. Windows start at an anchor: a recognisable event (the onset of the problem, a
+ * cardiac arrest, the first shock, return of circulation) or the start of the scenario. An action before the anchor
+ * does not count ('te vroeg'); an action after the late window is 'later uitgevoerd', not 'niet gedaan'. If the
+ * anchor never happened, the action is 'n.v.t.' and does not count at all.
+ */
+export type ExpectedStatus = 'op tijd' | 'te laat' | 'later uitgevoerd' | 'te vroeg' | 'niet gedaan' | 'n.v.t.';
+
+/** Credit per status (placeholder weighting, method choice of the builder, not a clinical value). */
+export const STATUS_CREDIT: Record<ExpectedStatus, number> = { 'op tijd': 1, 'te laat': 0.5, 'later uitgevoerd': 0.25, 'te vroeg': 0, 'niet gedaan': 0, 'n.v.t.': 0 };
+/** Safety penalty per weight point for a missed critical step (placeholder). */
+const CRITICAL_MISS: Record<ExpectedStatus, number> = { 'op tijd': 0, 'te laat': 0.25, 'later uitgevoerd': 0.5, 'te vroeg': 1, 'niet gedaan': 1, 'n.v.t.': 0 };
+const SAFETY_POINTS_PER_WEIGHT = 25;
+
+/** Anchors that come from the engine or from learner actions rather than from the scenario timeline. */
+export const ANCHOR_LABEL: Record<string, string> = { start: 'de start van het scenario', arrest: 'de circulatiestilstand', schok: 'de eerste schok', rosc: 'het herstel van de circulatie' };
+
+/** Readable name of an anchor: built-in, a declared signal, or a timeline event ('het signaal: …'). */
+export function anchorLabel(scenario: Scenario, anchor: string): string {
+  const builtIn = ANCHOR_LABEL[anchor];
+  if (builtIn) return builtIn;
+  const declared = scenario.anchors.find((a) => a.id === anchor);
+  if (declared) return declared.label.charAt(0).toLowerCase() + declared.label.slice(1);
+  const ev = scenario.timeline.find((t) => t.id === anchor);
+  return ev ? `het signaal (${ev.label.charAt(0).toLowerCase() + ev.label.slice(1)})` : anchor;
+}
 
 export interface ExpectedResult {
   id: string;
@@ -8,9 +33,17 @@ export interface ExpectedResult {
   weight: number;
   status: ExpectedStatus;
   at: number | null;
+  /** Window in scenario time (already shifted by the anchor). */
   window: { start_s: number; end_s: number; late_end_s?: number };
   rationale: string;
   credit: number;
+  anchor: string;
+  anchorLabel: string;
+  /** Time of the anchor, or null when it never happened ('n.v.t.'). */
+  anchorT: number | null;
+  /** First matching action before the anchor window, if any. */
+  earlyAt: number | null;
+  critical: boolean;
 }
 
 export interface HarmfulResult {
@@ -30,6 +63,8 @@ export interface ScoreReport {
   expected: ExpectedResult[];
   harmful: HarmfulResult[];
   subscores: { handelingen: number; veiligheid: number; beloop: number };
+  /** Critical steps that were missed or late (they lower the safety subscore). */
+  criticalMissed: ExpectedResult[];
   total: number;
   timeInTargetPct: number;
   firstAlarmT: number | null;
@@ -84,7 +119,7 @@ export function matches(m: ActionMatch, a: RunnerAction, ctx: MatchContext, prio
       case 'call':
         return (
           a.type === 'call' && (!m.who || m.who.includes(a.who)) &&
-          (!m.sbar_complete || [a.sbar.s, a.sbar.b, a.sbar.a, a.sbar.r].every((x) => x.trim().length > 0))
+          (!m.sbar_complete || sbarQuality(a.sbar).complete) && (m.come === undefined || !!a.come === m.come)
         );
       case 'decision':
         return a.type === 'decision' && (!m.what || m.what.includes(a.what));
@@ -107,6 +142,7 @@ export function matches(m: ActionMatch, a: RunnerAction, ctx: MatchContext, prio
       case 'drain_strip':
       case 'stop_resus':
       case 'rhythm_check':
+      case 'rea_alarm':
         return a.type === m.type;
     }
   })();
@@ -177,30 +213,62 @@ export interface ScoreInput {
 
 export function scoreFrom(scenario: Scenario, x: ScoreInput): ScoreReport {
   const ctxs = contexts(x.actions, x.weightKg, x.baseRr, x.baseVt);
-  const firstMatch = (ms: ActionMatch[]) => {
+  const matchTimes = (ms: ActionMatch[]) => {
+    const out: number[] = [];
     for (let i = 0; i < x.actions.length; i++) {
       const la = x.actions[i] as LoggedAction;
-      if (ms.some((m) => matches(m, la.action, ctxs[i] as MatchContext, x.actions.slice(0, i).map((p) => p.action), ctxs.slice(0, i)))) return la.t;
+      if (ms.some((m) => matches(m, la.action, ctxs[i] as MatchContext, x.actions.slice(0, i).map((p) => p.action), ctxs.slice(0, i)))) out.push(la.t);
     }
-    return null;
+    return out;
   };
+  const firstMatch = (ms: ActionMatch[]) => matchTimes(ms)[0] ?? null;
+  const anchorT = (anchor: string): number | null => {
+    if (anchor === 'start') return 0;
+    if (anchor === 'schok') return x.actions.find((a) => a.action.type === 'defibrillate')?.t ?? null;
+    return x.log.find((l) => l.ref === anchor)?.t ?? null;
+  };
+  // An infusion the learner started earlier and that still runs in range at time t (counts from the anchor).
+  const runningAt = (ms: ActionMatch[], t: number) =>
+    ms.some((m) => m.type === 'infusion_set' && (m.drug ?? []).some((drug) => {
+      let last: RunnerAction | null = null;
+      for (const la of x.actions) if (la.t < t && la.action.type === 'infusion_set' && la.action.drug === drug) last = la.action;
+      return !!last && last.type === 'infusion_set' && last.dose >= (m.min_dose ?? Number.MIN_VALUE) && last.dose <= (m.max_dose ?? Number.POSITIVE_INFINITY);
+    }));
   const expected: ExpectedResult[] = scenario.expected_actions.map((e) => {
-    const at = firstMatch(e.match);
-    const late = e.window.late_end_s ?? e.window.end_s;
-    let status: ExpectedStatus = 'niet gedaan';
-    let credit = 0;
-    if (at !== null && at <= e.window.end_s) { status = 'op tijd'; credit = 1; }
-    else if (at !== null && at <= late) { status = 'te laat'; credit = 0.5; }
-    return { id: e.id, label: e.label, weight: e.weight, status, at, window: e.window, rationale: e.rationale, credit };
+    const anchor = e.window.anchor ?? 'start';
+    const aT = anchorT(anchor);
+    const shifted = { start_s: (aT ?? 0) + e.window.start_s, end_s: (aT ?? 0) + e.window.end_s, late_end_s: (aT ?? 0) + (e.window.late_end_s ?? e.window.end_s) };
+    const times = matchTimes(e.match);
+    const running = aT !== null && anchor !== 'start' && runningAt(e.match, shifted.start_s);
+    const inside = aT === null ? [] : times.filter((t) => t >= shifted.start_s);
+    const before = running ? [] : times.filter((t) => aT === null || t < shifted.start_s);
+    const at = running ? shifted.start_s : inside[0] ?? null;
+    let status: ExpectedStatus;
+    if (aT === null) status = 'n.v.t.';
+    else if (at !== null && at <= shifted.end_s) status = 'op tijd';
+    else if (at !== null && at <= shifted.late_end_s) status = 'te laat';
+    else if (at !== null) status = 'later uitgevoerd';
+    else if (before.length) status = 'te vroeg';
+    else status = 'niet gedaan';
+    return {
+      id: e.id, label: e.label, weight: e.weight, status, at, window: shifted, rationale: e.rationale, credit: STATUS_CREDIT[status],
+      anchor, anchorLabel: anchorLabel(scenario, anchor), anchorT: aT, earlyAt: before[0] ?? null, critical: !!e.critical,
+    };
   });
   const harmful: HarmfulResult[] = [];
   for (const h of scenario.harmful_actions) {
     const at = firstMatch(h.match);
     if (at !== null) harmful.push({ id: h.id, label: h.label, weight: h.weight, at, rationale: h.rationale, consequence: h.consequence });
   }
-  const wSum = expected.reduce((s, e) => s + e.weight, 0);
-  const handelingen = wSum > 0 ? (100 * expected.reduce((s, e) => s + e.weight * e.credit, 0)) / wSum : 100;
-  const veiligheid = Math.max(0, 100 - 25 * harmful.reduce((s, h) => s + h.weight, 0));
+  const applicable = expected.filter((e) => e.status !== 'n.v.t.');
+  const wSum = applicable.reduce((s, e) => s + e.weight, 0);
+  const handelingen = wSum > 0 ? (100 * applicable.reduce((s, e) => s + e.weight * e.credit, 0)) / wSum : 100;
+  // Safety: harmful actions AND missed critical steps (an untreated cardiac arrest is not 'safe').
+  const criticalMissed = applicable.filter((e) => e.critical && CRITICAL_MISS[e.status] > 0);
+  const veiligheid = Math.max(
+    0,
+    100 - SAFETY_POINTS_PER_WEIGHT * (harmful.reduce((s, h) => s + h.weight, 0) + criticalMissed.reduce((s, e) => s + e.weight * CRITICAL_MISS[e.status], 0)),
+  );
   // Time in target: share of trend points in the second half of the run that satisfy the stabilisation targets.
   const ec = scenario.end_conditions.stabilized;
   const half = x.trend.filter((p) => p.t >= x.endT / 2);
@@ -222,10 +290,11 @@ export function scoreFrom(scenario: Scenario, x: ScoreInput): ScoreReport {
     expected,
     harmful,
     subscores: { handelingen, veiligheid, beloop },
+    criticalMissed,
     total,
     timeInTargetPct,
     firstAlarmT: firstAlarm,
     firstExpectedT: firstExpected,
-    weightsNote: 'Indicatief: handelingen 50 %, veiligheid 25 %, beloop 25 % (placeholder-weging; gewichten per handeling uit het scenario, nog niet door experts vastgesteld).',
+    weightsNote: 'Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal. Placeholder-weging, nog niet door experts vastgesteld.',
   };
 }

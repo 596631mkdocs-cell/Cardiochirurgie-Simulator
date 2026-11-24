@@ -39,11 +39,12 @@ export interface Sbar {
 export type RunnerAction =
   | EngineAction
   | { type: 'lab_request'; test: LabTest }
-  | { type: 'call'; who: string; sbar: Sbar }
+  | { type: 'call'; who: string; sbar: Sbar; come?: boolean }
   | { type: 'decision'; what: string }
   | { type: 'reintubate' }
   | { type: 'mute' }
-  | { type: 'zero_transducer'; channel: 'abp' | 'cvp' | 'pap' };
+  | { type: 'zero_transducer'; channel: 'abp' | 'cvp' | 'pap' }
+  | { type: 'rea_alarm' };
 
 export interface LoggedAction {
   step: number;
@@ -102,6 +103,8 @@ export interface TrendPoint {
   fio2: number;
   svr: number;
   pvr: number;
+  rhythm: string;
+  arrest: boolean;
 }
 
 export interface AlarmEpisode {
@@ -131,7 +134,9 @@ function describeAction(a: RunnerAction, s: Scenario, weightKg: number): string 
     case 'lab_request':
       return `Aangevraagd: ${a.test}`;
     case 'call':
-      return `Gebeld: ${s.available_actions.calls.find((c) => c.id === a.who)?.label ?? a.who}`;
+      return `Gebeld: ${s.available_actions.calls.find((c) => c.id === a.who)?.label ?? a.who}${a.come ? ', gevraagd te komen' : ''}${sbarQuality(a.sbar).complete ? '' : ' (SBAR onvolledig)'}`;
+    case 'rea_alarm':
+      return 'Reanimatiesein gegeven';
     case 'decision':
       return `Besluit: ${s.available_actions.decisions.find((c) => c.id === a.what)?.label ?? a.what}`;
     case 'reintubate':
@@ -187,6 +192,12 @@ export function getVariable(s: Snapshot, d: Displayed | null, name: string): num
     case 'heparin':
     case 'factor':
       return s.coag ? s.coag[name] : Number.NaN;
+    case 'arrest':
+      return s.arrest ? 1 : 0;
+    case 'pulse':
+      return s.pulse ? 1 : 0;
+    case 'intubated':
+      return s.vent.mode === 'mechanical' ? 1 : 0;
     default: {
       const v = (s as unknown as Record<string, unknown>)[name];
       return typeof v === 'number' ? v : Number.NaN;
@@ -207,6 +218,34 @@ function holds(c: Condition, s: Snapshot, d: Displayed | null): boolean {
 
 /** Engine events that a device or the team would report directly (shown as a pop-up). */
 const DEVICE_FEEDBACK = new Set(['pacing_geen_draden', 'cpr_zonder_arrest', 'geen_schok', 'schok_niet_geindiceerd', 'cardioversie_jet', 'cardioversie_sinus', 'geen_sternotomie', 'heroperatie', 'ok_open', 'borstkas_open', 'bloeding_gestopt', 'ecmo_loopt', 'stop_resus']);
+
+const SBAR_NAMES: Record<keyof Sbar, string> = { s: 'situatie', b: 'achtergrond', a: 'beoordeling', r: 'vraag' };
+/**
+ * Is an SBAR field filled with content? A number, or a word of at least two different letters ('VF' counts, 'x' or 'xx'
+ * does not). Deliberately simple: it checks presence, not clinical quality.
+ */
+export function sbarQuality(sbar: Sbar): { complete: boolean; missing: string[] } {
+  const filled = (x: string) => {
+    const t = x.trim();
+    if (/\d/.test(t)) return true;
+    const letters = t.toLowerCase().replace(/[^\p{L}]/gu, '');
+    return /\p{L}{2,}/u.test(t) && new Set(letters).size >= 2;
+  };
+  const missing = (Object.keys(SBAR_NAMES) as (keyof Sbar)[]).filter((k) => !filled(sbar[k] ?? '')).map((k) => SBAR_NAMES[k]);
+  return { complete: missing.length === 0, missing };
+}
+
+const RHYTHM_SPOKEN: Record<string, string> = { sinus: 'een georganiseerd ritme', af: 'een onregelmatig ritme', jet: 'een snelle regelmatige tachycardie', avb3: 'een trage frequentie', vt: 'een brede-complexentachycardie', vf: 'geen output', asystole: 'geen output', pea: 'geen output' };
+
+/** Fill {map}, {hr}, {cvp}, {pap}, {spo2}, {etco2}, {rr}, {drain} and {rhythm} with what the monitor shows now. */
+export function fillPlaceholders(text: string, d: Displayed): string {
+  const n = (v: number | null | undefined) => (v === null || v === undefined || !Number.isFinite(v) ? 'onbekend' : String(Math.round(v)));
+  const map: Record<string, string> = {
+    map: n(d.map), hr: n(d.hr), cvp: n(d.cvp), pap: n(d.pap), spo2: n(d.spo2), etco2: n(d.etco2), rr: n(d.rr), drain: n(d.drainMlH),
+    rhythm: RHYTHM_SPOKEN[d.rhythm] ?? 'onbekend',
+  };
+  return text.replace(/\{(\w+)\}/g, (all, k: string) => map[k] ?? all);
+}
 
 /** Simple, fast, deterministic 53-bit string hash (cyrb53) for replay comparison. */
 export function hashString(str: string): string {
@@ -249,7 +288,13 @@ export class ScenarioRunner {
   labs: LabResult[] = [];
   log: LogEntry[] = [];
   trend: TrendPoint[] = [];
-  calls: { at: number; who: string; label: string; response: string; delivered: boolean }[] = [];
+  /**
+   * Pending messages from colleagues. A consult is a phone call: the answer follows what the caller could see at the
+   * moment of calling and the quality of the handover. A colleague who comes, and the resuscitation team, report on
+   * arrival what they find then.
+   */
+  calls: { at: number; who: string; label: string; phase: 'telefoon' | 'aankomst'; text: string; delivered: boolean }[] = [];
+  private anchorsSeen = new Set<string>();
   status: 'running' | EndReason = 'running';
   newAlarms: AlarmStatus[] = [];
   private queue: RunnerAction[] = [];
@@ -330,6 +375,56 @@ export class ScenarioRunner {
     return this.t < this.alarms.mutedUntil;
   }
 
+  /** Conditions in scenario content: engine variables plus a few run variables. */
+  private cond(c: Condition): boolean {
+    if (c.variable === 'rosc_count' || c.variable === 'shock_count') {
+      const v = c.variable === 'rosc_count' ? this.log.filter((l) => l.ref === 'rosc').length : this.runlog.actions.filter((x) => x.action.type === 'defibrillate').length;
+      return holds({ ...c, variable: '__v' }, { __v: v } as unknown as Snapshot, null);
+    }
+    return holds(c, this.snap, this.display);
+  }
+
+  /**
+   * The phone answer of a colleague, decided at the moment of calling: it can only use what the caller can see now.
+   * During a circulatory arrest a short call is enough: no SBAR check, and the colleague comes. Otherwise an
+   * incomplete SBAR gets a question back (no advice, nobody comes); a complete one gets the first scenario answer whose
+   * conditions hold, or the default answer.
+   */
+  answer(who: string, sbar: Sbar, come: boolean): { text: string; comes: boolean } {
+    const c = this.scenario.available_actions.calls.find((x) => x.id === who);
+    if (!c) return { text: '', comes: false };
+    const d = this.display;
+    const holdsAll = (r: (typeof c.responses)[number]) => r.when.every((x) => this.cond(x));
+    if (this.patient.arrest.active) {
+      const hit = c.responses.find((r) => r.when.some((x) => x.variable === 'arrest') && holdsAll(r));
+      return { text: hit ? fillPlaceholders(hit.text, d) : 'Ik hoor dat de patiënt geen output heeft. Ik kom direct; geef het reanimatiesein als dat nog niet is gebeurd.', comes: true };
+    }
+    const q = sbarQuality(sbar);
+    if (!q.complete) {
+      return {
+        text: `Ik mis nog de ${q.missing.join(', ')}. Wat is er aan de hand, wat zie je bij de patiënt, wat heb je al gedaan en wat vraag je van mij? Bel me terug als je dat op een rij hebt.`,
+        comes: false,
+      };
+    }
+    const hit = c.responses.find(holdsAll);
+    const text = fillPlaceholders(hit ? hit.text : c.response, d);
+    if (hit?.comes) return { text, comes: true };
+    return { text: come ? `${text} Ik kom naar je toe.` : text, comes: come };
+  }
+
+  /** What a colleague or the resuscitation team reports on arrival: what they find at that moment. */
+  arrival(who: string): string {
+    const d = this.display;
+    const arrest = this.patient.arrest.active;
+    if (who === 'reanimatieteam') {
+      return arrest
+        ? 'Het reanimatieteam is aan bed. Wie leidt? Wat is het ritme, hoe lang al, en wat is de laatste handeling geweest?'
+        : `Het reanimatieteam is aan bed, maar de patiënt heeft output (MAP ${fillPlaceholders('{map}', d)}). Wat is de reden van het sein? We blijven nog even.`;
+    }
+    if (arrest) return 'is aan bed, ziet de circulatiestilstand en sluit aan bij de reanimatie. Wie leidt, wat is het ritme en hoe lang al?';
+    return fillPlaceholders('is aan bed en beoordeelt de patiënt: MAP {map}, frequentie {hr}, CVD {cvp}, saturatie {spo2} %. Vertel wat je sinds het telefoontje hebt gedaan.', d);
+  }
+
   step(): void {
     if (this.status !== 'running') return;
     const dt = this.runlog.dt;
@@ -382,7 +477,15 @@ export class ScenarioRunner {
     for (const c of this.calls) {
       if (!c.delivered && c.at <= this.t) {
         c.delivered = true;
-        this.log.push({ t: this.t, kind: 'oproep', text: `${c.label}: ${c.response}` });
+        const text = c.phase === 'aankomst' ? this.arrival(c.who) : c.text;
+        this.log.push({ t: this.t, kind: 'oproep', text: `${c.label}: ${text}`, ref: `${c.phase}:${c.who}` });
+      }
+    }
+    // Declared signals (window anchors): the first time their conditions hold.
+    for (const a of this.scenario.anchors) {
+      if (!this.anchorsSeen.has(a.id) && a.when.every((c) => this.cond(c))) {
+        this.anchorsSeen.add(a.id);
+        this.log.push({ t: this.t, kind: 'scenario', text: `Signaal: ${a.label}`, ref: a.id });
       }
     }
     for (let i = this.warningsSeen; i < this.patient.warnings.length; i++) {
@@ -428,7 +531,9 @@ export class ScenarioRunner {
     const p = this.patient.p;
     switch (a.type) {
       case 'lab_request': {
-        const { result, rng } = sampleLab(a.test, this.snap, this.patient, this.mp, this.labRng, ++this.labCounter, this.scenario.findings_hints);
+        const ch = this.scenario.monitor.channels;
+        const hints = { ...this.scenario.findings_hints, lines: { cvc: ch.includes('cvp'), pac: ch.includes('pap'), la: ch.includes('lap'), drains: this.scenario.patient.initial.drainMlH !== undefined } };
+        const { result, rng } = sampleLab(a.test, this.snap, this.patient, this.mp, this.labRng, ++this.labCounter, hints);
         this.labRng = rng;
         if (result.availableAt <= this.t) {
           this.labs.push(result);
@@ -438,7 +543,19 @@ export class ScenarioRunner {
       }
       case 'call': {
         const c = this.scenario.available_actions.calls.find((x) => x.id === a.who);
-        if (c) this.calls.push({ at: this.t + c.delay_s * CALL_DELAY_FACTOR[this.level], who: c.id, label: c.label, response: c.response, delivered: false });
+        if (!c) return [];
+        const phoneS = this.params.values['team.phone_answer_s'] ?? 0;
+        const { text, comes } = this.answer(c.id, a.sbar, !!a.come);
+        this.calls.push({ at: this.t + phoneS, who: c.id, label: c.label, phase: 'telefoon', text, delivered: false });
+        if (comes && !this.calls.some((x) => x.who === c.id && x.phase === 'aankomst' && !x.delivered)) {
+          this.calls.push({ at: this.t + c.delay_s * CALL_DELAY_FACTOR[this.level], who: c.id, label: c.label, phase: 'aankomst', text: '', delivered: false });
+        }
+        return [];
+      }
+      case 'rea_alarm': {
+        if (this.calls.some((x) => x.who === 'reanimatieteam' && !x.delivered)) return [];
+        const delay = (this.params.values['team.rea_delay_s'] ?? 0) * CALL_DELAY_FACTOR[this.level];
+        this.calls.push({ at: this.t + delay, who: 'reanimatieteam', label: 'Reanimatieteam', phase: 'aankomst', text: '', delivered: false });
         return [];
       }
       case 'decision': {
@@ -473,7 +590,7 @@ export class ScenarioRunner {
     this.trend.push({
       t: s.t, hr: s.hr, map: s.map, sbp: s.sbp, dbp: s.dbp, cvp: s.cvp, pap: s.pap, lap: s.lap, sao2: s.sao2 * 100, svo2: s.svo2 * 100,
       co: s.co, ci: s.ci, lactate: s.lactate, ph: s.ph, paco2: s.paco2, pao2: s.pao2, etco2: s.etco2, urine: s.urine, temp: s.temp,
-      rr: s.rr, fio2: s.fio2, svr: s.svr, pvr: s.pvr,
+      rr: s.rr, fio2: s.fio2, svr: s.svr, pvr: s.pvr, rhythm: s.rhythm, arrest: s.arrest,
     });
   }
 

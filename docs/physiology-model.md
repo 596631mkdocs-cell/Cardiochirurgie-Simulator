@@ -80,6 +80,14 @@ Er staan geen klinische getallen in de code; de lintregel `no-magic-numbers` bew
   alveolaire dode ruimte stijgt bij een lage CO (daardoor daalt de etCO2 bij een lage output).
 - Spontane ademhaling: gekalibreerd op PaCO2 = `co2.paco2_0`; ademprikkel stijgt met PaCO2 en bij PaO2 onder een drempel,
   daalt met sedatie/opioïden.
+- Zuurstofsystemen bij spontane ademhaling (ronde 1). Neusbril: FiO2 stijgt per L/min tot een maximum; masker: vaste
+  FiO2. High flow: de gemiddelde luchtwegdruk stijgt lineair met de flow (`o2dev.hfnc_peep_per_lpm`, Parke e.a.,
+  Respir Care 2011, doi:10.4187/respcare.01106) en werkt als PEEP. Ligt de flow onder de piekinspiratoire flow
+  (`o2dev.pif_per_ve` × ademminuutvolume), dan wordt kamerlucht meegezogen:
+  `FiO2,alv = (min(flow, PIF)·FiO2,ingesteld + max(0, PIF − flow)·0,21) / PIF`. High flow spoelt een deel van de
+  anatomische dode ruimte uit (`o2dev.hfnc_vd_washout_max` × min(1, flow/PIF)). *Aanname A58.* Gevolg in V6: bij FiO2
+  0,5 geeft 50 L/min meer positieve druk en een hogere PaO2 dan 20 L/min; de PaCO2 verschilt licht (minder dode ruimte,
+  maar ook minder hypoxische ademprikkel).
 - Lactaat (§8.4): `dL/dt = P(DO2/VO2) − k·L`, met een logistische toename van de productie onder de kritieke verhouding,
   plus aerobe productie door adrenaline.
 - Zuur-base: zie ADR-0002. Toestand = standard base excess; lactaat verlaagt het BE één op één; pH en HCO3 volgen samen

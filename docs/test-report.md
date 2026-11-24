@@ -1,15 +1,28 @@
-# Testverslag release R2
+# Testverslag release R2.1 (ronde 1)
 
-Stand bij oplevering van run 2 (23 november 2026). Alle tests draaien op de statische build
-`dist/dienstsimulator-R2.html` of op de broncode; niets is klinisch gevalideerd.
+Stand bij oplevering van ronde 1 (24 november 2026). Alle tests draaien op de statische build
+`dist/dienstsimulator.html` of op de broncode; niets is klinisch gevalideerd.
 
 ## Samenvatting
 
 | Onderdeel | Resultaat |
 | --- | --- |
-| Unit-, schema-, scenario- en replaytests (Vitest) | 163 van 163 geslaagd, 8 testbestanden |
+| Unit-, schema-, scenario-, replay- en acceptatietests (Vitest) | 200 van 200 geslaagd, 9 testbestanden |
 | ESLint (engine met `no-magic-numbers`: geen klinische getallen in code) | 0 meldingen |
 | TypeScript strict | 0 fouten |
+| End-to-end in Chromium op de build | 142 van 142 geslaagd |
+| Schermafbeeldingen | in ronde 1 alleen de gewijzigde schermen nagekeken (IC met reanimatiesein, belvenster, debrief); de set in `docs/screenshots/` is van R2 |
+| Beeldsnelheid | niet opnieuw gemeten; zie R2 hieronder |
+
+Nieuw in ronde 1: `content/test/ronde1.test.ts` (31 tests, criteria A1–A8) en zes OK-tests in
+`apps/web/src/ok/sim.test.ts` (criterium A9). De end-to-end-run speelt het reanimatiesein en het overleg via de echte
+knoppen en controleert per run de persoonlijke debrief en de beslismomenten.
+
+## Stand bij R2 (23 november 2026)
+
+| Onderdeel | Resultaat |
+| --- | --- |
+| Unit-, schema-, scenario- en replaytests (Vitest) | 163 van 163 geslaagd, 8 testbestanden |
 | End-to-end in Chromium op de build | 120 van 120 geslaagd |
 | App in een sandbox-frame (zoals in de gedeelde weergave) | werkt: IC-scherm en debrief, geen fouten |
 | Schermafbeeldingen | 22 schermen op 1366×768 en 1920×1080, zonder consolefouten en zonder horizontale overloop (`docs/screenshots/`) |
@@ -27,7 +40,8 @@ Stand bij oplevering van run 2 (23 november 2026). Alle tests draaien op de stat
 | `packages/physio-engine/test/l4l5.test.ts` | 14 | Hemodilutie, stolling, bloeding, tamponade en resternotomie, AF en cardioversie, AV-blok en DDD, JET, VF zonder behandeling (overlijden), schokken en compressies (ROSC), onbehandelde bloeding (stilstand en overlijden), apneu door spierverslapping, determinisme |
 | `content/test/scenarios.test.ts` | 50 | Elf scenario's tegen het schema; per scenario goed spel (stabiliseert, kernacties op tijd, geen schade) en schadelijk spel (herkend, lagere score, slechter beloop); zonder ingrijpen geen stabilisatie en op V5 na overlijden; niveaus en hints; replay identiek voor alle 22 voorbeeldruns |
 | `apps/web/src/monitor/signals.test.ts` | 7 | Golfvormen, ook VF zonder slagen, onregelmatige AF en compressie-artefacten |
-| `apps/web/src/ok/sim.test.ts` | 4 | OK-geometrie, weglengte en deelbewegingen, T1: draaien om het naaldcentrum geeft geen rek en schuiven scheurt, ruisvloermeting |
+| `apps/web/src/ok/sim.test.ts` | 10 | OK-geometrie, weglengte en deelbewegingen, T1: draaien om het naaldcentrum geeft geen rek en schuiven scheurt, ruisvloermeting; ronde 1: reviewproef (nul steken), steek aan één kant, te oppervlakkig, strijken met de schacht, zijwaarts trekken, correcte steek |
+| `content/test/ronde1.test.ts` | 31 | Ronde 1, A1–A8: ritmecontrole na de schok, vensters vanaf het signaal en n.v.t., veiligheid bij niets doen, thoraxfoto volgens de patiënt, high flow volgens de flow, antwoorden naar toestand en SBAR, reanimatiesein, persoonlijke debrief en beslismomenten |
 
 ## Beloop per scenario (gescripte runs)
 

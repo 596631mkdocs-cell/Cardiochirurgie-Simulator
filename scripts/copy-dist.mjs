@@ -7,6 +7,6 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const src = resolve(root, 'apps/web/dist/index.html');
 const outDir = resolve(root, 'dist');
 mkdirSync(outDir, { recursive: true });
-const out = resolve(outDir, 'dienstsimulator-R2.html');
+const out = resolve(outDir, 'dienstsimulator.html');
 copyFileSync(src, out);
 console.log(`Statische build: ${out} (${(statSync(out).size / 1024).toFixed(0)} kB)`);

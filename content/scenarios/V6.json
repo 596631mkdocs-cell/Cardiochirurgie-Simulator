@@ -61,7 +61,9 @@
       "sbe": 0,
       "temperature": 37.2,
       "drainMlH": 30,
-      "maintenanceMlH": 60
+      "maintenanceMlH": 60,
+      "pacingWires": true,
+      "sternotomy": true
     }
   },
   "monitor": {
@@ -202,7 +204,19 @@
         "id": "supervisor",
         "label": "Intensivist (supervisor)",
         "delay_s": 120,
-        "response": "Laag PaO2 met een lage PaCO2 past bij shunt, waarschijnlijk atelectase. Start CPAP of NIV, zet de fysiotherapeut in en geef geen extra opioïden. Bel als de saturatie ondanks CPAP laag blijft."
+        "response": "Saturatie {spo2} % en ademfrequentie {rr}: houd het in de gaten en bel me als de saturatie zakt.",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "spo2_display",
+                "op": "<",
+                "value": 93
+              }
+            ],
+            "text": "Een saturatie van {spo2} % met een ademfrequentie van {rr} kort na extubatie: denk aan atelectase of sputumretentie. Verhoog de zuurstof en start CPAP of NIV als dat onvoldoende helpt. Laat een bloedgas en een thoraxfoto maken, zet de fysiotherapeut in en geef geen extra opioïden. Bel als de saturatie laag blijft."
+          }
+        ]
       },
       {
         "id": "fysiotherapeut",
@@ -241,11 +255,13 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 240,
-        "late_end_s": 480
+        "end_s": 210,
+        "late_end_s": 450,
+        "anchor": "atelectase"
       },
       "weight": 2,
-      "rationale": "Bij een dalende saturatie eerst het zuurstofaanbod verhogen."
+      "rationale": "Bij een dalende saturatie eerst het zuurstofaanbod verhogen.",
+      "critical": true
     },
     {
       "id": "bloedgas",
@@ -260,8 +276,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 600,
-        "late_end_s": 900
+        "end_s": 570,
+        "late_end_s": 870,
+        "anchor": "atelectase"
       },
       "weight": 1,
       "rationale": "Het bloedgas onderscheidt shunt (lage PaO2, lage PaCO2) van hypoventilatie (hoge PaCO2)."
@@ -281,8 +298,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 900,
-        "late_end_s": 1200
+        "end_s": 870,
+        "late_end_s": 1170,
+        "anchor": "atelectase"
       },
       "weight": 1,
       "rationale": "Atelectase, pneumothorax en longoedeem vragen elk een andere behandeling."
@@ -301,8 +319,9 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 900,
-        "late_end_s": 1200
+        "end_s": 870,
+        "late_end_s": 1170,
+        "anchor": "atelectase"
       },
       "weight": 2,
       "rationale": "Atelectase geeft shunt; extra zuurstof helpt beperkt. Positieve druk rekruteert de long."
@@ -318,13 +337,15 @@
           "type": "call",
           "who": [
             "fysiotherapeut"
-          ]
+          ],
+          "sbar_complete": true
         }
       ],
       "window": {
         "start_s": 0,
-        "end_s": 1200,
-        "late_end_s": 1500
+        "end_s": 1170,
+        "late_end_s": 1470,
+        "anchor": "atelectase"
       },
       "weight": 0.5,
       "rationale": "Doorzuchten, hoesten en mobiliseren helpen de atelectase te herstellen."
@@ -340,14 +361,16 @@
       ],
       "window": {
         "start_s": 0,
-        "end_s": 300,
-        "late_end_s": 480
+        "end_s": 270,
+        "late_end_s": 450,
+        "anchor": "atelectase"
       },
       "weight": 2,
       "levels": [
         "co-assistent"
       ],
-      "rationale": "Herkennen, kort en volledig overdragen (SBAR) en tijdig de juiste hulp halen is de kern voor een co-assistent."
+      "rationale": "Herkennen, kort en volledig overdragen (SBAR) en tijdig de juiste hulp halen is de kern voor een co-assistent.",
+      "critical": true
     }
   ],
   "harmful_actions": [
@@ -440,6 +463,20 @@
         "ref": "atelectase",
         "text": "De extra shuntfractie loopt in zeven minuten op tot 0,27."
       }
+    ],
+    "decision_moments": [
+      {
+        "anchor": "atelectase",
+        "question": "De patiënt was kortademig en kon moeilijk doorzuchten. Wat onderzocht je, en welke oorzaken hield je open?"
+      },
+      {
+        "anchor": "na:zuurstof",
+        "question": "Na het ophogen van de zuurstof: hoe beoordeelde je of het genoeg was, en wanneer koos je voor positieve druk?"
+      },
+      {
+        "anchor": "uitputting",
+        "question": "De patiënt werd blauw en reageerde slecht. Wat had je tot dan toe gedaan, en wat besloot je toen?"
+      }
     ]
   },
   "findings_hints": {
@@ -469,5 +506,6 @@
       "text": "Een bloedgas laat zien of het probleem vooral zuurstof (PaO2) of ventilatie (PaCO2) is. Vraag hulp met SBAR."
     }
   ],
-  "layer": "L5"
+  "layer": "L5",
+  "anchors": []
 }

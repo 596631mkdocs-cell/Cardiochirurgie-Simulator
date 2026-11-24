@@ -34,12 +34,14 @@ pnpm install
 pnpm test        # Vitest: register, engine, scenario's, scoring, web-logica
 pnpm lint        # ESLint
 pnpm typecheck   # TypeScript strict
-pnpm build       # dist/dienstsimulator-R2.html (één bestand)
+pnpm build       # dist/dienstsimulator.html (één bestand)
 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node e2e/run.mjs   # end-to-end op de build
 ```
 
 Hulpscripts voor het afstellen staan in `scripts/dev/` (bijvoorbeeld `check-scen.ts`: uitkomst per scenario zonder
-behandeling, met goed en met schadelijk spel; `probes.ts`: de proeven uit de externe review).
+behandeling, met goed en met schadelijk spel; `course.ts`: het onbehandelde beloop per scenario; `probes.ts`: de
+proeven uit de externe review; `ronde1_content.py`: de scenarioaanpassingen van ronde 1, reproduceerbaar). Draai ze
+met `npx vite-node scripts/dev/<naam>.ts` vanuit de projectmap.
 
 ## Structuur
 
