@@ -75,7 +75,8 @@ voorbeeldruns berekent de engine (`scripts/dev/ronde3_keys.ts`), niet de bouwer.
 | --- | --- |
 | Vitest | 266 van 266, 12 bestanden (was 237); nieuw `content/test/ronde3.test.ts` (23 tests) en `apps/web/src/icu/results.test.ts` (6) |
 | ESLint en TypeScript strict | 0 meldingen |
-| End-to-end op de build | zie `docs/test-report.md`; nieuw: interpretaties via het venster in elke goede run, beoordeling in de debrief, ritmestrook en thoraxfoto in beeld, klok stil tijdens interpreteren, monitor zonder ritmenamen |
+| End-to-end op de build | 185 van 185 (was 170); nieuw: interpretaties via het venster in elke goede run, beoordeling in de debrief, ritmestrook en thoraxfoto in beeld, klok stil tijdens interpreteren, monitor zonder ritmenamen |
+| Schermafbeeldingen | 26 schermen op 1366×768 en 1920×1080, zonder consolefouten en zonder overloop; 60 beelden/s op het IC-scherm |
 
 ## Eerlijk over de grenzen
 
