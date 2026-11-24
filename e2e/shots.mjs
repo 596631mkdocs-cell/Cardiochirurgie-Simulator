@@ -5,31 +5,41 @@ const file = 'file://' + new URL('../dist/dienstsimulator.html', import.meta.url
 const out = new URL('../docs/screenshots/', import.meta.url).pathname;
 mkdirSync(out, { recursive: true });
 const only = process.argv.slice(2);
+// Round 2: an IC run starts with the handover; go to the bed first.
+const bed = async (p) => { const h = p.getByRole('dialog', { name: 'Overdracht' }); if (await h.isVisible().catch(() => false)) await h.getByRole('button', { name: 'Naar bed' }).click(); };
 const routes = [
   ['home', '#/'],
   ['lab-L1', '#/lab', async (p) => { await p.waitForTimeout(800); await p.locator('#sl-svr').fill('1.5'); await p.waitForTimeout(2500); }],
   ['lab-L3', '#/lab', async (p) => { await p.getByRole('radio', { name: /L3/ }).click(); await p.waitForTimeout(500); await p.locator('#sl-shunt').fill('0.25'); await p.waitForTimeout(2500); }],
   ['ic-list', '#/ic'],
-  ['ic-V1', '#/ic/V1', async (p) => { await p.evaluate(() => window.dsim.fastForward(420)); await p.waitForTimeout(6500); }],
-  ['ic-K1', '#/ic/K1', async (p) => { await p.evaluate(() => window.dsim.fastForward(170)); await p.waitForTimeout(6500); }],
-  ['ic-V6', '#/ic/V6', async (p) => { await p.evaluate(() => window.dsim.fastForward(200)); await p.waitForTimeout(6500); }],
-  ['dlg-med', '#/ic/V3', async (p) => { await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Medicatie' }).click(); await p.waitForTimeout(400); }],
-  ['dlg-fluid', '#/ic/V1', async (p) => { await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Vocht en bloed' }).click(); await p.waitForTimeout(400); }],
-  ['dlg-vent', '#/ic/K1', async (p) => { await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Beademing' }).click(); await p.waitForTimeout(400); }],
-  ['dlg-call', '#/ic/V4', async (p) => { await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Team bellen' }).click(); await p.waitForTimeout(400); }],
-  ['ic-V8-arrest', '#/ic/V8', async (p) => { await p.evaluate(() => window.dsim.fastForward(70)); await p.waitForTimeout(5000); }],
-  ['ic-K6-avblok', '#/ic/K6', async (p) => { await p.evaluate(() => window.dsim.fastForward(80)); await p.waitForTimeout(5000); }],
-  ['ic-V2-tamponade', '#/ic/V2', async (p) => { await p.evaluate(() => window.dsim.fastForward(900)); await p.waitForTimeout(5000); }],
-  ['dlg-ritme', '#/ic/V5', async (p) => { await p.evaluate(() => window.dsim.fastForward(60)); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Ritme en reanimatie' }).click(); await p.waitForTimeout(400); }],
-  ['dlg-procedures', '#/ic/V2', async (p) => { await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Procedures' }).click(); await p.waitForTimeout(400); }],
+  ['ic-handover', '#/ic/V2', async (p) => { await p.waitForTimeout(800); }],
+  ['ic-V1', '#/ic/V1', async (p) => { await bed(p); await p.evaluate(() => window.dsim.fastForward(420)); await p.waitForTimeout(6500); }],
+  ['ic-K1', '#/ic/K1', async (p) => { await bed(p); await p.evaluate(() => window.dsim.fastForward(170)); await p.waitForTimeout(6500); }],
+  ['ic-V6', '#/ic/V6', async (p) => { await bed(p); await p.evaluate(() => window.dsim.fastForward(200)); await p.waitForTimeout(6500); }],
+  ['dlg-med', '#/ic/V3', async (p) => { await bed(p); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Medicatie' }).click(); await p.waitForTimeout(400); }],
+  ['dlg-fluid', '#/ic/V1', async (p) => { await bed(p); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Vocht en bloed' }).click(); await p.waitForTimeout(400); }],
+  ['dlg-vent', '#/ic/K1', async (p) => { await bed(p); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Beademing en zuurstof' }).click(); await p.waitForTimeout(400); }],
+  ['dlg-call', '#/ic/V4', async (p) => { await bed(p); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Collega bellen' }).click(); await p.waitForTimeout(400); }],
+  ['ic-V8-arrest', '#/ic/V8', async (p) => { await bed(p); await p.evaluate(() => window.dsim.fastForward(70)); await p.waitForTimeout(5000); }],
+  ['ic-K6-avblok', '#/ic/K6', async (p) => { await bed(p); await p.evaluate(() => window.dsim.fastForward(80)); await p.waitForTimeout(5000); }],
+  ['ic-V2-tamponade', '#/ic/V2', async (p) => {
+    await bed(p);
+    await p.evaluate(() => window.dsim.fastForward(600));
+    for (const part of [/^Halsvenen/, /^Auscultatie hart/, /^Drains en wond/]) await p.getByRole('group', { name: 'Lichamelijk onderzoek' }).getByRole('button', { name: part }).click();
+    await p.evaluate(() => window.dsim.fastForward(40));
+    await p.waitForTimeout(5000);
+  }],
+  ['dlg-ritme', '#/ic/V5', async (p) => { await bed(p); await p.evaluate(() => window.dsim.fastForward(60)); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Ritme en reanimatie' }).click(); await p.waitForTimeout(400); }],
+  ['dlg-procedures', '#/ic/V2', async (p) => { await bed(p); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Procedures en besluiten' }).click(); await p.waitForTimeout(400); }],
   ['mdo', '#/mdo/M4', async (p) => { await p.waitForTimeout(400); }],
   ['ok-T1', '#/ok', async (p) => { await p.getByRole('radio', { name: /T1/ }).click(); await p.waitForTimeout(12000); }],
-  ['debrief', '#/ic', async (p) => { await p.getByRole('button', { name: 'Voorbeeldrun goed' }).first().click(); await p.waitForTimeout(1500); }],
+  ['debrief', '#/ic', async (p) => { await p.locator('details.ref-runs summary').first().click(); await p.getByRole('button', { name: 'Voorbeeldrun goed' }).first().click(); await p.waitForTimeout(1500); }],
   ['review', '#/review/K1-schadelijk', async (p) => { await p.waitForTimeout(1500); }],
   ['register', '#/register', async (p) => { await p.waitForTimeout(800); }],
   ['ic-V1-herkomst', '#/ic/V1', async (p) => {
     await p.evaluate(() => localStorage.setItem('dsim.r1a.settings', JSON.stringify({ provenance: true })));
     await p.reload();
+    await bed(p);
     await p.waitForTimeout(2500);
     await p.getByRole('button', { name: 'Herkomst van arteriële druk' }).click();
     await p.waitForTimeout(300);

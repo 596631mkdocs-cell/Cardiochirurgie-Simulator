@@ -144,6 +144,8 @@ export function matches(m: ActionMatch, a: RunnerAction, ctx: MatchContext, prio
       case 'rhythm_check':
       case 'rea_alarm':
         return a.type === m.type;
+      case 'exam':
+        return a.type === 'exam' && (!m.part || m.part.includes(a.part));
     }
   })();
   if (!ok) return false;

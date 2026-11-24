@@ -34,7 +34,11 @@ export function trendDefs(s: Scenario, units: UnitProfile): TrendDef[] {
 
 export function markersFor(runner: ScenarioRunner, score: ScoreReport | null, opts: { harmful: boolean }): Marker[] {
   const m: Marker[] = [];
-  for (const ev of runner.scenario.timeline) if (ev.t_s <= runner.t) m.push({ t: ev.t_s, label: ev.label, kind: 'event' });
+  // Scenario events at the time they actually happened (conditional escalations may never fire).
+  for (const ev of runner.scenario.timeline) {
+    const fired = runner.log.find((l) => l.ref === ev.id);
+    if (fired) m.push({ t: fired.t, label: ev.label, kind: 'event' });
+  }
   for (const a of runner.runlog.actions) {
     if (a.action.type === 'mute') continue;
     const e = runner.log.find((l) => l.t === a.t && l.kind === 'actie');

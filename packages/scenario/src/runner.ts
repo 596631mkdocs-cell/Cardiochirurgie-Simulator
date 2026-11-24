@@ -10,6 +10,8 @@ import {
   measure,
   readMonitorParams,
   Rng,
+  EXAM_LABEL,
+  sampleExam,
   sampleLab,
   snapshot,
   step as engineStep,
@@ -18,6 +20,7 @@ import {
   type Channel,
   type Displayed,
   type EngineAction,
+  type ExamPart,
   type LabResult,
   type LabTest,
   type Layer,
@@ -44,7 +47,8 @@ export type RunnerAction =
   | { type: 'reintubate' }
   | { type: 'mute' }
   | { type: 'zero_transducer'; channel: 'abp' | 'cvp' | 'pap' }
-  | { type: 'rea_alarm' };
+  | { type: 'rea_alarm' }
+  | { type: 'exam'; part: ExamPart };
 
 export interface LoggedAction {
   step: number;
@@ -71,12 +75,15 @@ export interface RunLog {
 
 export type EndReason = 'gestabiliseerd' | 'verslechterd' | 'overleden' | 'tijd verstreken' | 'beëindigd';
 /** 'scenario' = a scripted change without a visible message: hidden during play, shown in the debrief. */
-export type LogKind = 'gebeurtenis' | 'actie' | 'alarm' | 'uitslag' | 'oproep' | 'besluit' | 'waarschuwing' | 'systeem' | 'scenario';
+export type LogKind = 'gebeurtenis' | 'actie' | 'alarm' | 'uitslag' | 'bevinding' | 'oproep' | 'besluit' | 'waarschuwing' | 'systeem' | 'scenario';
 export interface LogEntry {
   t: number;
   kind: LogKind;
+  /** What the learner sees during play. */
   text: string;
   ref?: string;
+  /** Fuller text for after the run (debrief, logbook after the end): it may name what the learner had to recognise. */
+  detail?: string;
 }
 
 export interface TrendPoint {
@@ -137,6 +144,8 @@ function describeAction(a: RunnerAction, s: Scenario, weightKg: number): string 
       return `Gebeld: ${s.available_actions.calls.find((c) => c.id === a.who)?.label ?? a.who}${a.come ? ', gevraagd te komen' : ''}${sbarQuality(a.sbar).complete ? '' : ' (SBAR onvolledig)'}`;
     case 'rea_alarm':
       return 'Reanimatiesein gegeven';
+    case 'exam':
+      return `Onderzoek: ${EXAM_LABEL[a.part].charAt(0).toLowerCase()}${EXAM_LABEL[a.part].slice(1)}`;
     case 'decision':
       return `Besluit: ${s.available_actions.decisions.find((c) => c.id === a.what)?.label ?? a.what}`;
     case 'reintubate':
@@ -215,6 +224,20 @@ function holds(c: Condition, s: Snapshot, d: Displayed | null): boolean {
     case '>=': return v >= c.value;
   }
 }
+
+/**
+ * Engine events whose message would do the learner's recognition for them (a rhythm name, "PEA", "circulatory
+ * arrest"). During play they stay hidden: the monitor, the alarms and the patient show what happened. After the run
+ * they appear in the logbook and the debrief.
+ */
+const HIDDEN_DURING_PLAY = new Set(['ritme', 'conversie', 'pea', 'arrest']);
+/** What a device reports after a shock: that it was given, not what the rhythm is now. */
+const PLAY_TEXT: Record<string, string> = {
+  schok_succes: 'Schok afgegeven.', schok_zonder_succes: 'Schok afgegeven.', schok_niet_geindiceerd: 'Schok afgegeven.', schok_vf: 'Schok afgegeven.', schok_ongesync: 'Schok afgegeven.',
+  cardioversie_succes: 'Gesynchroniseerde schok afgegeven.', cardioversie_zonder_succes: 'Gesynchroniseerde schok afgegeven.', cardioversie_jet: 'Gesynchroniseerde schok afgegeven.', cardioversie_sinus: 'Gesynchroniseerde schok afgegeven.',
+  geen_schok: 'Geen schok afgegeven: de synchronisatie vindt geen R-top.',
+  rosc: 'De arteriële curve komt terug.',
+};
 
 /** Engine events that a device or the team would report directly (shown as a pop-up). */
 const DEVICE_FEEDBACK = new Set(['pacing_geen_draden', 'cpr_zonder_arrest', 'geen_schok', 'schok_niet_geindiceerd', 'cardioversie_jet', 'cardioversie_sinus', 'geen_sternotomie', 'heroperatie', 'ok_open', 'borstkas_open', 'bloeding_gestopt', 'ecmo_loopt', 'stop_resus']);
@@ -342,7 +365,7 @@ export class ScenarioRunner {
       format: 'dsim-runlog/1', engine_version: ENGINE_VERSION, scenario_id: scenario.id, scenario_version: scenario.version,
       seed, layer, level: this.level, dt, created: new Date().toISOString(), actions: [], end_step: null, end_reason: null, outcome_hash: null,
     };
-    this.log.push({ t: 0, kind: 'systeem', text: `Start scenario ${scenario.id}: ${scenario.title}` });
+    this.log.push({ t: 0, kind: 'systeem', text: `Start dienst: ${scenario.patient.bed}, ${scenario.patient.procedure}`, detail: `Start scenario ${scenario.id}: ${scenario.title}` });
     this.recordTrend();
   }
 
@@ -373,6 +396,12 @@ export class ScenarioRunner {
   }
   muted(): boolean {
     return this.t < this.alarms.mutedUntil;
+  }
+
+  /** What the findings may refer to: scenario hints plus the lines and drains this patient has. */
+  private findingsHints() {
+    const ch = this.scenario.monitor.channels;
+    return { ...this.scenario.findings_hints, lines: { cvc: ch.includes('cvp'), pac: ch.includes('pap'), la: ch.includes('lap'), drains: this.scenario.patient.initial.drainMlH !== undefined } };
   }
 
   /** Conditions in scenario content: engine variables plus a few run variables. */
@@ -471,7 +500,8 @@ export class ScenarioRunner {
       this.labsPending = this.labsPending.filter((l) => l.availableAt > this.t);
       for (const l of due) {
         this.labs.push(l);
-        this.log.push({ t: this.t, kind: 'uitslag', text: `Uitslag beschikbaar: ${l.test} (afgenomen ${this.clock(l.sampledAt)})`, ref: String(l.id) });
+        if (l.test === 'exam' && l.part) this.log.push({ t: this.t, kind: 'bevinding', text: `${EXAM_LABEL[l.part]}: ${l.text.join(' ')}`, ref: String(l.id) });
+        else this.log.push({ t: this.t, kind: 'uitslag', text: `Uitslag beschikbaar: ${l.test} (afgenomen ${this.clock(l.sampledAt)})`, ref: String(l.id) });
       }
     }
     for (const c of this.calls) {
@@ -497,7 +527,11 @@ export class ScenarioRunner {
       const e = this.patient.events[i];
       // Engine events go to the logbook. Events that would name a diagnosis the learner has to make
       // (rhythm, return of circulation) are 'systeem' entries: visible in the log and debrief, not as a pop-up.
-      if (e) this.log.push({ t: e.t, kind: e.code === 'overleden' || e.code === 'arrest' ? 'alarm' : DEVICE_FEEDBACK.has(e.code) ? 'gebeurtenis' : 'systeem', text: e.message, ref: e.code });
+      if (e) {
+        const play = PLAY_TEXT[e.code];
+        const kind: LogKind = HIDDEN_DURING_PLAY.has(e.code) ? 'scenario' : e.code === 'overleden' ? 'alarm' : DEVICE_FEEDBACK.has(e.code) ? 'gebeurtenis' : 'systeem';
+        this.log.push({ t: e.t, kind, text: play ?? e.message, ref: e.code, ...(play ? { detail: e.message } : {}) });
+      }
     }
     this.eventsSeen = this.patient.events.length;
     if (Math.round(this.t) % TREND_EVERY_S === 0) this.recordTrend();
@@ -530,10 +564,12 @@ export class ScenarioRunner {
   private handle(a: RunnerAction): EngineAction[] {
     const p = this.patient.p;
     switch (a.type) {
+      case 'exam': {
+        this.labsPending.push(sampleExam(a.part, this.snap, this.patient, this.mp, ++this.labCounter, this.findingsHints()));
+        return [];
+      }
       case 'lab_request': {
-        const ch = this.scenario.monitor.channels;
-        const hints = { ...this.scenario.findings_hints, lines: { cvc: ch.includes('cvp'), pac: ch.includes('pap'), la: ch.includes('lap'), drains: this.scenario.patient.initial.drainMlH !== undefined } };
-        const { result, rng } = sampleLab(a.test, this.snap, this.patient, this.mp, this.labRng, ++this.labCounter, hints);
+        const { result, rng } = sampleLab(a.test, this.snap, this.patient, this.mp, this.labRng, ++this.labCounter, this.findingsHints());
         this.labRng = rng;
         if (result.availableAt <= this.t) {
           this.labs.push(result);

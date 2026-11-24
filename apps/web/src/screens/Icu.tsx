@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { UnitProfile } from '@dsim/parameters';
 import type { AlarmStatus } from '@dsim/physio-engine';
-import type { RunnerAction, ScenarioRunner } from '@dsim/scenario';
+import { handoverText, publicCard, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
 import { audio } from '../audio/audio';
 import { BedsideMonitor, monitorScales } from '../icu/Monitor';
 import { DrainsPanel, LabPanel, Logbook, PatientPanel, PumpsPanel, SupportPanel, VentPanel } from '../icu/Panels';
-import { CallDialog, DecisionDialog, FluidDialog, MedDialog, Modal, PacingDialog, ProcDialog, RhythmDialog, TestDialog, VentDialog, type DialogId } from '../icu/Dialogs';
+import { CallDialog, FluidDialog, MedDialog, Modal, PacingDialog, ProcDialog, RhythmDialog, TestDialog, VentDialog, type DialogId } from '../icu/Dialogs';
+import { BedsideView } from '../icu/Bedside';
 import { fmt, gas, hms, PRIORITY_NL } from '../icu/format';
 import { MonitorRuntime, type SignalInputs } from '../monitor/signals';
 import { ParamsContext } from '../prov';
@@ -18,6 +19,9 @@ import { DemoBar } from '../demo/DemoBar';
 const POP_NL: Record<string, string> = { neonaat: 'neonaat', zuigeling: 'zuigeling', kind: 'kind', adolescent: 'adolescent', volwassene: 'volwassen' };
 
 const LEVEL_NL: Record<string, string> = { 'co-assistent': 'co-assistent', aios: 'AIOS/ANIOS', specialist: 'specialist' };
+
+/** Menu cards show the patient, not the problem: the title and learning objectives would give the case away. */
+const card = publicCard;
 
 export function IcuList() {
   const { t, settings } = useApp();
@@ -52,19 +56,22 @@ export function IcuList() {
               {list.map((s) => {
                 const lv = levelFor(s, level);
                 return (
-                  <Panel key={s.id} title={`${s.id} · ${s.population_profile.population}`} className="scen-card">
-                    <h3 className="scen-title">{s.title}</h3>
-                    <p className="muted">{s.patient.age_text} · {fmt(s.patient.weight_kg)} kg · {s.patient.procedure}</p>
-                    <ul className="objectives">{s.learning_objectives.slice(0, 3).map((o) => <li key={o}>{o}</li>)}</ul>
+                  <Panel key={s.id} title={card(s).heading} className="scen-card">
+                    <h3 className="scen-title">{card(s).title}</h3>
+                    {card(s).lines.map((l) => <p key={l} className="muted">{l}</p>)}
                     <p className="muted small">
-                      Niveaus: {s.levels.map((l) => LEVEL_NL[l]).join(', ')} · max. {fmt(s.end_conditions.time_limit_s / 60)} min · moeilijkheid {s.difficulty.level}
-                      {s.clinical_review.sources.length > 0 && <> · richtlijnbasis: {s.clinical_review.sources.join(', ')}</>} · review: {s.clinical_review.validation_status} <P />
+                      Niveaus: {s.levels.map((l) => LEVEL_NL[l]).join(', ')} · max. {fmt(s.end_conditions.time_limit_s / 60)} min · moeilijkheid {s.difficulty.level} · review: {s.clinical_review.validation_status} <P />
                     </p>
                     <div className="scen-actions">
                       <button className="btn primary big" onClick={() => { startScenario(s.id, lv); navigate('ic', s.id); }}>{t('icu.start')} als {LEVEL_NL[lv]}</button>
-                      <button className="btn" onClick={() => openRef(`${s.id}-goed`)}>Voorbeeldrun goed</button>
-                      <button className="btn" onClick={() => openRef(`${s.id}-schadelijk`)}>Voorbeeldrun schadelijk</button>
                     </div>
+                    <details className="ref-runs">
+                      <summary className="small">Voor opleiders: voorbeeldruns (verklappen de casus)</summary>
+                      <div className="scen-actions">
+                        <button className="btn" onClick={() => openRef(`${s.id}-goed`)}>Voorbeeldrun goed</button>
+                        <button className="btn" onClick={() => openRef(`${s.id}-schadelijk`)}>Voorbeeldrun schadelijk</button>
+                      </div>
+                    </details>
                   </Panel>
                 );
               })}
@@ -122,6 +129,9 @@ export function IcuRun({ id }: { id: string }) {
   const [speed, setSpeed] = useState(demo.active ? 4 : 1);
   const [, setTick] = useState(0);
   const [dialog, setDialog] = useState<DialogId | null>(null);
+  // Round 2: the shift starts with the nurse's call; the clock runs once the learner goes to the bed.
+  const [handover, setHandover] = useState(() => runner.t === 0 && runner.status === 'running');
+  const [monitorLarge, setMonitorLarge] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [soundOn, setSoundOn] = useState(audio.enabled);
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -134,7 +144,7 @@ export function IcuRun({ id }: { id: string }) {
   // Typing an SBAR takes longer than saying it: the clock stands still while the call dialog is open (the call itself
   // costs the register time until the colleague answers).
   const holdRef = useRef(false);
-  holdRef.current = dialog === 'call';
+  holdRef.current = dialog === 'call' || handover;
   // Highest speed used in this run: time scores at accelerated speed are less comparable (shown in the debrief).
   const maxSpeedRef = useRef(speed);
   maxSpeedRef.current = Math.max(maxSpeedRef.current, speed);
@@ -238,6 +248,7 @@ export function IcuRun({ id }: { id: string }) {
   const restart = () => {
     shownHints.current = new Set();
     maxSpeedRef.current = speed;
+    setHandover(true);
     const r = startScenario(id, runner.level);
     setRunner(r);
     setPaused(false);
@@ -265,6 +276,9 @@ export function IcuRun({ id }: { id: string }) {
   const dlgProps = { runner, onAct: act, onClose: () => setDialog(null) };
   const ended = runner.status !== 'running';
   const arrest = runner.snap.arrestInfo;
+  // The resuscitation bar is a tool, not an announcement: it appears once the learner acts on the arrest.
+  const RESUS = new Set(['rea_alarm', 'cpr', 'defibrillate', 'rhythm_check']);
+  const recognised = arrest.active && runner.runlog.actions.some((x) => x.t >= arrest.since && RESUS.has(x.action.type));
   // Resuscitation call: one action, separate from consulting a colleague.
   const rea = runner.calls.filter((c) => c.who === 'reanimatieteam');
   const reaState = rea.some((c) => !c.delivered) ? 'onderweg' : rea.length ? 'aan bed' : null;
@@ -309,8 +323,15 @@ export function IcuRun({ id }: { id: string }) {
         </header>
         <Disclaimer />
         <DemoBar />
-        <main className="icu-main">
-          <BedsideMonitor runner={runner} runtime={runtime} units={settings.units} alarms={alarms} scales={scales} paused={paused} />
+        <main className={`icu-main${monitorLarge ? ' monitor-large' : ' at-bed'}`}>
+          {!monitorLarge && <BedsideView runner={runner} onAct={act} ended={ended} />}
+          <div className="monitor-wrap">
+            <div className="monitor-bar">
+              <span className="muted small">Monitor naast het bed</span>
+              <button className="btn small" onClick={() => setMonitorLarge((x) => !x)} aria-pressed={monitorLarge}>{monitorLarge ? 'Terug naar bed' : 'Monitor vergroten'}</button>
+            </div>
+            <BedsideMonitor runner={runner} runtime={runtime} units={settings.units} alarms={alarms} scales={scales} paused={paused} />
+          </div>
           <aside className="icu-side">
             <section className="ipanel grow" aria-label="Zijpaneel">
               <div className="ipanel-head tabs" role="tablist">
@@ -339,7 +360,7 @@ export function IcuRun({ id }: { id: string }) {
             </section>
           </aside>
         </main>
-        {arrest.active && !ended && (
+        {arrest.active && recognised && !ended && (
           <div className="resus-bar" role="alert">
             <strong>Circulatiestilstand</strong>
             <span className="tab">{hms(runner.t - arrest.since)}</span>
@@ -352,13 +373,12 @@ export function IcuRun({ id }: { id: string }) {
         <nav className="actionbar" aria-label="Acties">
           <button className="abtn" onClick={() => setDialog('fluid')} disabled={ended}>Vocht en bloed</button>
           <button className="abtn" onClick={() => setDialog('med')} disabled={ended}>Medicatie</button>
-          <button className="abtn" onClick={() => setDialog('vent')} disabled={ended}>{runner.snap.vent.mode === 'mechanical' ? 'Beademing' : 'Ademhaling en zuurstof'}</button>
+          <button className="abtn" onClick={() => setDialog('vent')} disabled={ended}>Beademing en zuurstof</button>
           <button className="abtn" onClick={() => setDialog('test')} disabled={ended}>Onderzoek</button>
-          <button className={`abtn${arrest.active ? ' urgent' : ''}`} onClick={() => setDialog('rhythm')} disabled={ended}>Ritme en reanimatie</button>
-          {runner.snap.support.wires && <button className="abtn" onClick={() => setDialog('pacing')} disabled={ended}>Pacing</button>}
-          {s.available_actions.procedures.some((x) => x !== 'suction' && x !== 'physio' && x !== 'intubate' && x !== 'pacing') && <button className="abtn" onClick={() => setDialog('proc')} disabled={ended}>Procedures</button>}
+          <button className="abtn" onClick={() => setDialog('rhythm')} disabled={ended}>Ritme en reanimatie</button>
+          <button className="abtn" onClick={() => setDialog('pacing')} disabled={ended}>Pacing</button>
+          <button className="abtn" onClick={() => setDialog('proc')} disabled={ended}>Procedures en besluiten</button>
           <button className="abtn" onClick={() => setDialog('call')} disabled={ended}>Collega bellen</button>
-          {s.available_actions.decisions.length > 0 && <button className="abtn primary" onClick={() => setDialog('decision')} disabled={ended}>{s.available_actions.decisions.some((x) => x.id === 'ecmo') ? 'Ondersteuning overwegen' : s.available_actions.decisions.some((x) => x.id === 'reintubatie') ? 'Reïntubatie overwegen' : 'Heroperatie overwegen'}</button>}
         </nav>
         <div className="toasts" aria-live="polite">
           {toasts.map((x) => <div key={x.id} className={`toast t-${x.kind}`}>{x.text}</div>)}
@@ -368,10 +388,18 @@ export function IcuRun({ id }: { id: string }) {
         {dialog === 'vent' && <VentDialog {...dlgProps} />}
         {dialog === 'test' && <TestDialog {...dlgProps} />}
         {dialog === 'call' && <CallDialog {...dlgProps} />}
-        {dialog === 'decision' && <DecisionDialog {...dlgProps} />}
         {dialog === 'rhythm' && <RhythmDialog {...dlgProps} />}
         {dialog === 'pacing' && <PacingDialog {...dlgProps} />}
         {dialog === 'proc' && <ProcDialog {...dlgProps} />}
+        {handover && !ended && (
+          <Modal title="Overdracht" onClose={() => setHandover(false)} footer={<button className="btn primary big" onClick={() => setHandover(false)}>Naar bed</button>}>
+            <p className="muted small">{s.patient.shift}, {s.patient.clock_start} · niveau {LEVEL_NL[runner.level]}</p>
+            <p>De verpleegkundige van {s.patient.bed} belt je over de patiënt ({publicCard(s).title}):</p>
+            <blockquote className="handover">{handoverText(s)}</blockquote>
+            <p className="muted small">{s.patient.age_text} · {fmt(s.patient.weight_kg)} kg · voorgeschiedenis: {s.patient.diagnosis}</p>
+            <p className="muted small">De klok loopt zodra je naar bed gaat. Kijk eerst naar de patiënt; de monitor staat naast het bed.</p>
+          </Modal>
+        )}
         {confirmEnd && !ended && (
           <Modal title="Scenario beëindigen?" onClose={() => setConfirmEnd(false)} footer={<><button className="btn big" onClick={() => setConfirmEnd(false)}>Doorgaan met spelen</button><button className="btn primary big" onClick={goDebrief}>Beëindigen en naar debrief</button></>}>
             <p>Het scenario stopt nu en je gaat naar de debrief. De run wordt lokaal bewaard en kan exact worden herhaald (replay).</p>

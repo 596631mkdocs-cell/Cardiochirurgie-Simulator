@@ -5,6 +5,7 @@ const b = await chromium.launch();
 for (const [w, h] of [[1366, 768], [1920, 1080]]) {
   const p = await b.newPage({ viewport: { width: w, height: h } });
   await p.goto(file + '#/ic/K1');
+  await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
   await p.waitForTimeout(1500);
   await p.getByRole('button', { name: /Snelheid/ }).click(); // 2×
   await p.getByRole('button', { name: /Snelheid/ }).click(); // 4×

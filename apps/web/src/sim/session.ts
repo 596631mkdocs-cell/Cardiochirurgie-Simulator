@@ -1,3 +1,4 @@
+import { EXAM_LABEL, type ExamPart } from '@dsim/physio-engine';
 import { RUN_SCRIPTS, scenarioById, SCENARIOS } from '@dsim/content';
 import { playScript, replay, ScenarioRunner, type Level, type RunLog, type Scenario } from '@dsim/scenario';
 import { buildDebrief, scoreRun, type Debrief, type ScoreReport } from '@dsim/scoring';
@@ -124,5 +125,7 @@ if (typeof window !== 'undefined') {
       return { status: r.status, hash: r.runlog.outcome_hash, actions: r.runlog.actions.length };
     },
     scripts: () => RUN_SCRIPTS,
+    blindTerms: () => Object.fromEntries(SCENARIOS.map((s) => [s.id, s.blind_terms])),
+    examLabel: (part: ExamPart) => EXAM_LABEL[part],
   };
 }

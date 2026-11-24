@@ -40,7 +40,7 @@ PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node e2e/run.mjs   # end-to-end op de 
 
 Hulpscripts voor het afstellen staan in `scripts/dev/` (bijvoorbeeld `check-scen.ts`: uitkomst per scenario zonder
 behandeling, met goed en met schadelijk spel; `course.ts`: het onbehandelde beloop per scenario; `probes.ts`: de
-proeven uit de externe review; `ronde1_content.py`: de scenarioaanpassingen van ronde 1, reproduceerbaar). Draai ze
+proeven uit de externe review; `ronde1_content.py` en `ronde2_content.py`: de scenarioaanpassingen per ronde, reproduceerbaar; `blindcheck.ts`: welke logregels een blinde term noemen). Draai ze
 met `npx vite-node scripts/dev/<naam>.ts` vanuit de projectmap.
 
 ## Structuur

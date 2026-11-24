@@ -1,6 +1,6 @@
 {
   "id": "V1",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "title": "Hypovolemie na CABG",
   "language": "nl",
   "module": "icu",
@@ -179,7 +179,9 @@
     "fluids": [
       "kristalloid",
       "colloid",
-      "ery"
+      "ery",
+      "ffp",
+      "plt"
     ],
     "infusions": [
       "noradrenaline",
@@ -188,7 +190,10 @@
       "dobutamine",
       "milrinon",
       "nitroglycerine",
-      "propofol"
+      "propofol",
+      "midazolam",
+      "morfine",
+      "ino"
     ],
     "boluses": [
       "fentanyl",
@@ -196,7 +201,13 @@
       "bicarbonaat",
       "amiodaron",
       "adrenaline_bolus",
-      "calcium"
+      "calcium",
+      "metoprolol",
+      "rocuronium",
+      "protamine",
+      "tranexaminezuur",
+      "fibrinogeen",
+      "pcc"
     ],
     "tests": [
       "abg",
@@ -204,17 +215,27 @@
       "co",
       "echo",
       "cxr",
-      "exam",
-      "ecg",
-      "coag"
+      "coag",
+      "ecg"
     ],
     "ventilation": true,
-    "o2_devices": [],
+    "o2_devices": [
+      "neusbril",
+      "masker",
+      "highflow",
+      "cpap"
+    ],
     "procedures": [
+      "suction",
+      "physio",
+      "intubate",
       "drain_strip",
       "reexploration",
       "resternotomy",
-      "pacing"
+      "pacing",
+      "ecmo",
+      "iabp",
+      "cooling"
     ],
     "calls": [
       {
@@ -257,13 +278,18 @@
     "decisions": [
       {
         "id": "heroperatie",
-        "label": "Heroperatie overwegen",
+        "label": "Heroperatie voorleggen",
         "response": "Besproken met de chirurg: nu geen aanwijzing voor een chirurgische bloeding. Eerst vullen en evalueren."
       },
       {
         "id": "mechanische_ondersteuning",
-        "label": "Mechanische ondersteuning bespreken",
+        "label": "Mechanische ondersteuning voorleggen (IABP of ECMO)",
         "response": "Niet geïndiceerd: er is geen pompfalen."
+      },
+      {
+        "id": "reintubatie",
+        "label": "Reïntubatie voorleggen",
+        "response": "Voorgelegd aan de intensivist. Die wil weten hoe de ademhaling, de saturatie en het bloedgas zijn en wat je al hebt geprobeerd. Overleg met SBAR."
       }
     ]
   },
@@ -338,9 +364,16 @@
       "label": "Oorzaak zoeken (onderzoek, echo of drains)",
       "match": [
         {
+          "type": "exam",
+          "part": [
+            "drains",
+            "halsvenen",
+            "huid"
+          ]
+        },
+        {
           "type": "lab_request",
           "test": [
-            "exam",
             "echo"
           ]
         }
@@ -546,5 +579,11 @@
     }
   ],
   "layer": "L5",
-  "anchors": []
+  "anchors": [],
+  "blind_terms": [
+    "hypovolemie",
+    "ondervulling",
+    "ondervuld",
+    "volumetekort"
+  ]
 }

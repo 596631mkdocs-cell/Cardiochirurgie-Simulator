@@ -10,6 +10,7 @@ export const BolusDrug = z.enum(tuple(BOLUS_DRUG_IDS));
 export const LabTestId = z.enum(tuple(LAB_TESTS));
 export const O2DeviceId = z.enum(['geen', 'neusbril', 'masker', 'highflow', 'cpap']);
 export const ChannelId = z.enum(['ecg', 'abp', 'cvp', 'pap', 'lap', 'pleth', 'co2', 'temp']);
+export const ExamPartId = z.enum(['indruk', 'huid', 'pols_centraal', 'pols_perifeer', 'halsvenen', 'hart', 'longen', 'drains', 'pupillen']);
 
 /** Engine actions a scenario timeline may issue (§7: scenarios steer the engine via parameter changes and events). */
 export const EngineActionSchema = z.discriminatedUnion('type', [
@@ -44,7 +45,7 @@ export const ActionMatchSchema = z.object({
   type: z.enum([
     'fluid_bolus', 'fluid_total', 'infusion_set', 'drug_bolus', 'vent_set', 'o2_device', 'intubate', 'suction', 'physio', 'lab_request', 'call', 'decision', 'ino_stop',
     'defibrillate', 'cpr', 'pacing_set', 'resternotomy', 'reexploration', 'drain_strip', 'ecmo', 'iabp', 'cooling', 'stop_resus', 'rhythm_check',
-    'rea_alarm',
+    'rea_alarm', 'exam',
   ]),
   sync: z.boolean().optional(),
   min_joules_per_kg: z.number().optional(),
@@ -71,6 +72,8 @@ export const ActionMatchSchema = z.object({
   sbar_complete: z.boolean().optional(),
   /** Call: the colleague was asked to come to the bedside. */
   come: z.boolean().optional(),
+  /** Physical examination: which parts count. */
+  part: z.array(ExamPartId).optional(),
   from_min_ppm: z.number().optional(),
   /** The match only counts if no earlier learner action matched this. */
   without_prior: z.lazy((): z.ZodTypeAny => z.array(ActionMatchSchema)).optional(),
@@ -158,6 +161,11 @@ export const ScenarioSchema = z
       decision_moments: z.array(z.object({ anchor: z.string(), question: z.string() })).default([]),
     }),
     findings_hints: z.object({ atelectasisSide: z.string().optional() }).default({}),
+    /**
+     * Words that name what the learner has to recognise (diagnosis, rhythm). They must not appear in anything the
+     * learner sees during play before a result or a colleague could tell them (checked in tests).
+     */
+    blind_terms: z.array(z.string()).default([]),
     references: z.array(z.object({ title: z.string(), authors: z.string(), source: z.string(), link: z.string().url() })).default([]),
     clinical_review: z.object({ author: z.string(), reviewer: z.string().nullable(), date: z.string(), sources: z.array(z.string()), validation_status: ValidationStatus }),
   })

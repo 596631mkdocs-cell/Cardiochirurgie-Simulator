@@ -1,6 +1,6 @@
 {
   "id": "K1",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "title": "Pulmonale hypertensieve crisis na VSD-sluiting",
   "language": "nl",
   "module": "icu",
@@ -172,7 +172,9 @@
     "fluids": [
       "kristalloid",
       "colloid",
-      "ery"
+      "ery",
+      "ffp",
+      "plt"
     ],
     "infusions": [
       "noradrenaline",
@@ -181,6 +183,7 @@
       "dobutamine",
       "milrinon",
       "nitroglycerine",
+      "propofol",
       "midazolam",
       "morfine",
       "ino"
@@ -191,7 +194,13 @@
       "bicarbonaat",
       "amiodaron",
       "adrenaline_bolus",
-      "calcium"
+      "calcium",
+      "metoprolol",
+      "rocuronium",
+      "protamine",
+      "tranexaminezuur",
+      "fibrinogeen",
+      "pcc"
     ],
     "tests": [
       "abg",
@@ -199,19 +208,27 @@
       "co",
       "echo",
       "cxr",
-      "exam",
-      "ecg",
-      "coag"
+      "coag",
+      "ecg"
     ],
     "ventilation": true,
-    "o2_devices": [],
+    "o2_devices": [
+      "neusbril",
+      "masker",
+      "highflow",
+      "cpap"
+    ],
     "procedures": [
       "suction",
+      "physio",
+      "intubate",
       "drain_strip",
       "reexploration",
       "resternotomy",
       "pacing",
-      "ecmo"
+      "ecmo",
+      "iabp",
+      "cooling"
     ],
     "calls": [
       {
@@ -254,9 +271,19 @@
     ],
     "decisions": [
       {
-        "id": "ecmo",
-        "label": "ECMO bespreken",
+        "id": "heroperatie",
+        "label": "Heroperatie voorleggen",
+        "response": "Voorgelegd aan de chirurg. Die wil eerst je onderbouwing horen: wat zie je bij de patiënt, wat doen de drains en wat laat het onderzoek zien? Bel de chirurg met SBAR."
+      },
+      {
+        "id": "mechanische_ondersteuning",
+        "label": "Mechanische ondersteuning voorleggen (IABP of ECMO)",
         "response": "Besproken: ECMO-team gewaarschuwd als de crisis niet doorbreekt. (Niet gesimuleerd in deze versie.)"
+      },
+      {
+        "id": "reintubatie",
+        "label": "Reïntubatie voorleggen",
+        "response": "Voorgelegd aan de intensivist. Die wil weten hoe de ademhaling, de saturatie en het bloedgas zijn en wat je al hebt geprobeerd. Overleg met SBAR."
       }
     ]
   },
@@ -381,6 +408,27 @@
       },
       "weight": 1,
       "rationale": "Een PH-crisis bij een zuigeling is levensbedreigend: vroeg hulp vragen."
+    },
+    {
+      "id": "onderzoek",
+      "label": "Naar het kind kijken: onrust, kleur en perifere circulatie",
+      "match": [
+        {
+          "type": "exam",
+          "part": [
+            "indruk",
+            "huid"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 300,
+        "late_end_s": 600,
+        "anchor": "uitzuigen"
+      },
+      "weight": 1,
+      "rationale": "Kijk naar de patiënt, niet alleen naar de monitor: pols, huid, halsvenen, harttonen en drains vertellen wat de getallen niet laten zien."
     }
   ],
   "harmful_actions": [
@@ -537,5 +585,10 @@
   ],
   "hints": [],
   "layer": "L5",
-  "anchors": []
+  "anchors": [],
+  "blind_terms": [
+    "pulmonale hypertensieve crisis",
+    "PH-crisis",
+    "pulmonale hypertensie"
+  ]
 }

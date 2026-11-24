@@ -1,6 +1,6 @@
 {
   "id": "V6",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "title": "Acute hypoxemie na extubatie",
   "language": "nl",
   "module": "icu",
@@ -165,30 +165,47 @@
   "available_actions": {
     "fluids": [
       "kristalloid",
-      "colloid"
+      "colloid",
+      "ery",
+      "ffp",
+      "plt"
     ],
     "infusions": [
       "noradrenaline",
+      "adrenaline",
+      "vasopressine",
       "dobutamine",
+      "milrinon",
       "nitroglycerine",
       "propofol",
-      "morfine"
+      "midazolam",
+      "morfine",
+      "ino"
     ],
     "boluses": [
       "fentanyl",
       "furosemide",
-      "adrenaline_bolus"
+      "bicarbonaat",
+      "amiodaron",
+      "adrenaline_bolus",
+      "calcium",
+      "metoprolol",
+      "rocuronium",
+      "protamine",
+      "tranexaminezuur",
+      "fibrinogeen",
+      "pcc"
     ],
     "tests": [
       "abg",
       "vbg",
+      "co",
       "echo",
       "cxr",
-      "exam",
-      "ecg",
-      "coag"
+      "coag",
+      "ecg"
     ],
-    "ventilation": false,
+    "ventilation": true,
     "o2_devices": [
       "neusbril",
       "masker",
@@ -196,8 +213,16 @@
       "cpap"
     ],
     "procedures": [
+      "suction",
       "physio",
-      "intubate"
+      "intubate",
+      "drain_strip",
+      "reexploration",
+      "resternotomy",
+      "pacing",
+      "ecmo",
+      "iabp",
+      "cooling"
     ],
     "calls": [
       {
@@ -227,8 +252,18 @@
     ],
     "decisions": [
       {
+        "id": "heroperatie",
+        "label": "Heroperatie voorleggen",
+        "response": "Voorgelegd aan de chirurg. Die wil eerst je onderbouwing horen: wat zie je bij de patiënt, wat doen de drains en wat laat het onderzoek zien? Bel de chirurg met SBAR."
+      },
+      {
+        "id": "mechanische_ondersteuning",
+        "label": "Mechanische ondersteuning voorleggen (IABP of ECMO)",
+        "response": "Voorgelegd aan de intensivist en de chirurg. Zij willen weten hoe de output en de perfusie zijn en wat je al hebt geprobeerd. Overleg met SBAR."
+      },
+      {
         "id": "reintubatie",
-        "label": "Reïntubatie bespreken",
+        "label": "Reïntubatie voorleggen",
         "response": "Besproken: reïntubatie als CPAP/NIV onvoldoende effect heeft. Het team staat klaar."
       }
     ]
@@ -288,9 +323,14 @@
       "label": "Oorzaak zoeken (onderzoek, thoraxfoto of echo)",
       "match": [
         {
+          "type": "exam",
+          "part": [
+            "longen"
+          ]
+        },
+        {
           "type": "lab_request",
           "test": [
-            "exam",
             "cxr",
             "echo"
           ]
@@ -507,5 +547,10 @@
     }
   ],
   "layer": "L5",
-  "anchors": []
+  "anchors": [],
+  "blind_terms": [
+    "atelectase",
+    "hypoxemie",
+    "sputumretentie"
+  ]
 }

@@ -181,3 +181,29 @@ Alle getallen hieronder staan in het register (`packages/parameters/data/advance
   punt) dat buiten een steek meer dan 0,3 mm in het weefsel drukt, telt als schachtcontact. Alle vier zijn placeholders.
 - **A62** Zolang het overlegvenster open is, staat de klok stil: typen duurt langer dan spreken. Bij runs op meer dan 1×
   snelheid meldt de debrief dat de tijdscores minder vergelijkbaar zijn.
+
+## Ronde 2 (de patiënt aan bed)
+
+- **A63** Kijken en voelen (indruk, huid, pols, halsvenen, drains, pupillen) kost 10 s, auscultatie van hart of longen
+  30 s (register `exam.duration_*`). De bevinding beschrijft de toestand bij het begin van het onderzoek.
+- **A64** Huidskleur: cyanotisch onder een SaO2 van 0,85; grauw en gemarmerd onder 40 % van de uitgangsperfusie; bleek
+  bij een Hb onder 8 g/dL of een perfusie onder de bestaande drempel voor koude extremiteiten. De capillaire refill is
+  2 s gedeeld door de relatieve perfusie, tussen 1 en 8 s.
+- **A65** Pols: centraal zwak onder een systolische druk van 70 mmHg (volwassene; 40–60 bij kinderen), perifeer zwak
+  onder 90 en weg onder 60 mmHg of bij sterke vasoconstrictie. Bij boezemfibrilleren boven 110/min telt de gevoelde pols
+  20 % lager dan de monitor (polsdeficit).
+- **A66** Halsvenen gestuwd boven een gemeten CVD van 12 mmHg en plat onder 4 mmHg (kinderen 3); bij kinderen wordt in
+  plaats daarvan de lever beoordeeld (vergroot boven 12 mmHg). Gemeten CVD, dus inclusief het effect van beademing.
+- **A67** Harttonen gedempt boven het pericardvolume waarbij de echo vocht beschrijft. Souffles en pericardwrijven
+  worden niet gemodelleerd en dat staat bij de bevinding.
+- **A68** Pupillen wijd en lichtstijf na 2 minuten stilstand; verder isocoor en reagerend. Onrust boven een effectieve
+  stress van 0,3; een beademde patiënt reageert niet op aanspreken boven een sedatieniveau van 0,4. Drainvocht
+  helderrood boven een bloeding van 1,5 mL/kg/u.
+- **A69** Wat tijdens het spelen niet als tekst verschijnt: ritmewisselingen, PEA, de circulatiestilstand en een
+  conversie (na de run wel). Na een schok meldt het apparaat alleen dat de schok is gegeven. De ritmelabels van de
+  monitoralarmen ("VF/VT", "Asystolie") blijven, omdat een echte monitor die ook toont.
+- **A70** Elke casus biedt dezelfde keuzes. Waar een scenario voor een besluit geen eigen antwoord had, geeft het team
+  een algemeen antwoord dat om onderbouwing vraagt. Het besluit "ECMO bespreken" van K1 valt onder "mechanische
+  ondersteuning voorleggen".
+- **A71** De tekening van de patiënt is schematisch en voegt geen informatie toe: kleur, ademhaling, onrust, zweet,
+  tube of zuurstof, pompen, drainvocht en urine volgen dezelfde regels als het onderzoek.

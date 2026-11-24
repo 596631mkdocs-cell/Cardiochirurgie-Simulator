@@ -28,24 +28,19 @@ Doel: de simulator meldt geen succes als de bedoelde handeling niet is gedaan, e
 | A8 | Leerpunten verschillen tussen goed, schadelijk en niets doen; 2–3 beslismomenten op eigen tijden met de toestand van dat moment | idem en e2e |
 | A9 | OK: een steek telt alleen over beide wondranden, diep genoeg, door twee gaten; via hetzelfde gat terughalen, strijken met de schacht en zijwaarts trekken worden herkend; de reviewproef geeft nul steken | `apps/web/src/ok/sim.test.ts` |
 
-## Ronde 2 — De patiënt aan bed
+## Ronde 2 — De patiënt aan bed (klaar)
 
-Doel: de cursist begint bij de patiënt en ontdekt zelf wat er speelt.
+Doel: de cursist begint bij de patiënt en ontdekt zelf wat er speelt. Verslag: `docs/verslag-ronde-2.md`.
 
-- Eén werkplek rond de patiënt: overdracht, aanblik van de patiënt, verpleegkundige, en de monitor als één paneel in
-  plaats van het hele scherm (tunnelvisie, feedback gebruiker).
-- Neutrale titels en meldingen: geen diagnose in menu, titel, startscherm of meldingen (bijvoorbeeld "Patiënt 2, dag 0
-  na AVR" in plaats van "Tamponade na hartchirurgie").
-- Gericht lichamelijk onderzoek: zelf kiezen (centrale en perifere pols, capillaire refill, huid, auscultatie van hart
-  en longen, drains, wond, bewustzijn). Elk onderdeel kost tijd en volgt de modeltoestand.
-- Geen knoppen die een behandeling voorstellen ("Reïntubatie overwegen", "Heroperatie overwegen").
+| | Acceptatiecriterium | Test |
+| --- | --- | --- |
+| B1 | Geen blinde term van het scenario (diagnose, ritme) in menu, overdracht, meldingen, hints of logboek tijdens het spelen; titel en leerdoelen pas in de debrief | `content/test/ronde2.test.ts` en e2e |
+| B2 | Lichamelijk onderzoek per onderdeel; elk onderdeel kost tijd en volgt de toestand (bijvoorbeeld geen pols zonder output, onregelmatige pols met polsdeficit bij snel AF, platte of gestuwde halsvenen) | idem |
+| B3 | De dienst begint met de overdracht en de klok wacht; de patiënt staat in beeld en de monitor is een paneel (maximaal de helft van de breedte) dat je kunt vergroten | e2e |
+| B4 | Geen knop die een behandeling voorstelt; elke casus biedt dezelfde middelen, onderzoeken, procedures en besluiten, en elke handeling kan overal zonder fouten | `content/test/ronde2.test.ts` en e2e |
 
-Concept-acceptatiecriteria: B1 geen diagnosewoord uit een lijst per scenario zichtbaar vóór de cursist het zelf noemt;
-B2 elk onderzoeksonderdeel afzonderlijk, met bevindingen die meebewegen met de toestand (bijvoorbeeld geen palpabele
-pols zonder output); B3 de monitor is standaard niet schermvullend; B4 geen knop die een specifieke behandeling noemt.
-
-Vooraf door experts vast te leggen: welke bevindingen bij welke toestand horen (pols, perifere circulatie, auscultatie)
-en hoe de overdracht per casus klinkt.
+Wat bleef liggen en waar het naartoe gaat: uitslagteksten met interpretatie (ronde 3); onnodige procedures nog niet
+als schadelijk benoemd (rondes 4 en 5); ademprikkel bij hypoxemie te zwak (ronde 6).
 
 ## Ronde 3 — Zelf interpreteren
 
@@ -55,6 +50,8 @@ Doel: uitslagen tonen gegevens, de cursist interpreteert.
   schematische beelden zonder conclusie.
 - De interpretatie is een handeling (keuze plus vrije tekst) met een tijdstip; de debrief vergelijkt haar met de
   toestand op het afnamemoment.
+- Te overwegen: een leervorm waarin de monitor geen ritmelabels toont ("VF/VT"), zodat de cursist het ritme zelf van
+  de curve leest.
 
 Concept-acceptatiecriteria: C1 geen interpretatieve conclusies in uitslagteksten ("beeld van tamponade", "past bij
 JET"); C2 interpretatie vastleggen kan bij elke uitslag en komt in de tijdlijn; C3 de debrief benoemt juiste en

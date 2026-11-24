@@ -14,6 +14,19 @@ const DEVICE = { geen: 'Geen zuurstof', neusbril: 'Neusbril', masker: 'Zuurstofm
 const nl = (x) => String(x).replace('.', ',');
 const fio2 = (x) => x.toFixed(2).replace('.', ',');
 
+/** Text the learner can see now, without monitor alarm labels, answers after a call and lab results (round 2, B1). */
+async function playText(p) {
+  return p.evaluate(() => {
+    const root = document.querySelector('.screen.icu')?.cloneNode(true);
+    if (!root) return '';
+    root.querySelectorAll('.alarmbar, .toast.t-oproep, .toast.t-uitslag, .log-oproep, .log-uitslag, .log-alarm, .log-scenario, .sr-only').forEach((n) => n.remove());
+    return root.textContent ?? '';
+  });
+}
+function blindHits(text, terms) {
+  return terms.filter((t) => new RegExp(`(?<![\\p{L}\\p{N}-])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}-])`, 'iu').test(text));
+}
+
 async function clickUntilClosed(p, dialog, names) {
   for (let i = 0; i < 3; i++) {
     if (!(await dialog.isVisible())) return;
@@ -27,7 +40,7 @@ async function clickUntilClosed(p, dialog, names) {
 
 async function uiAct(p, a) {
   const bar = p.getByRole('navigation', { name: 'Acties' });
-  const vent = async () => { await bar.getByRole('button', { name: /^(Beademing|Ademhaling en zuurstof)$/ }).click(); return p.getByRole('dialog'); };
+  const vent = async () => { await bar.getByRole('button', { name: 'Beademing en zuurstof' }).click(); return p.getByRole('dialog'); };
   switch (a.type) {
     case 'fluid_bolus': {
       await bar.getByRole('button', { name: 'Vocht en bloed' }).click();
@@ -136,14 +149,19 @@ async function uiAct(p, a) {
       await d.getByRole('button', { name: 'Instellen' }).click();
       return;
     }
+    case 'exam': {
+      const label = await p.evaluate((part) => window.dsim.examLabel(part), a.part);
+      await p.getByRole('group', { name: 'Lichamelijk onderzoek' }).getByRole('button', { name: new RegExp(`^${label}`) }).click();
+      return;
+    }
     case 'drain_strip':
     case 'reexploration':
     case 'resternotomy':
     case 'cooling':
     case 'ecmo':
     case 'iabp': {
-      await bar.getByRole('button', { name: 'Procedures' }).click();
-      const d = p.getByRole('dialog', { name: 'Procedures en ondersteuning' });
+      await bar.getByRole('button', { name: 'Procedures en besluiten' }).click();
+      const d = p.getByRole('dialog', { name: 'Procedures en besluiten' });
       if (a.type === 'drain_strip') await d.getByRole('button', { name: 'Drains controleren en vrijmaken' }).click();
       else if (a.type === 'reexploration') { await d.getByRole('button', { name: 'Re-exploratie op de OK' }).click(); await d.getByRole('button', { name: 'Bevestig re-exploratie op de OK' }).click(); }
       else if (a.type === 'resternotomy') { await d.getByRole('button', { name: 'Resternotomie op de IC' }).click(); await d.getByRole('button', { name: 'Bevestig resternotomie op de IC' }).click(); }
@@ -183,6 +201,15 @@ await p.locator('#sl-svr').fill('1.6');
 await p.waitForTimeout(2500);
 check('lab: SVR-schuif verandert de waarden', (await p.locator('.values').innerText()) !== before);
 
+// B1: the IC menu shows patients, not diagnoses
+const terms = await p.evaluate(() => window.dsim.blindTerms());
+await p.goto(file + '#/ic');
+await p.getByLabel('Alle scenario’s tonen').check();
+await p.waitForTimeout(200);
+const menuHits = blindHits(await p.locator('main').innerText(), Object.values(terms).flat());
+check('blind: het IC-menu noemt geen diagnose (titels en leerdoelen verborgen)', menuHits.length === 0 && (await p.locator('.scen-card').count()) === 11, menuHits.join(', '));
+const barLabels = new Set();
+
 // ICU: every scenario twice (good and harmful) through the real dialogs
 const only = process.argv.slice(2);
 const scripts = (await p.evaluate(() => window.dsim.scripts())).filter((x) => !only.length || only.includes(x.id));
@@ -191,7 +218,27 @@ for (const sc of scripts) {
   await p.goto(file + `#/ic/${sc.scenario}`);
   await p.waitForTimeout(300);
   await p.evaluate(() => { window.dsim.runner(); });
+  // Round 2 (B3): the shift starts with the handover; the clock waits until the learner goes to the bed.
+  const handover = p.getByRole('dialog', { name: 'Overdracht' });
+  if (sc === scripts[0]) {
+    await p.waitForTimeout(1200);
+    check('aan bed: de overdracht staat open en de klok wacht', (await handover.isVisible()) && (await p.evaluate(() => window.dsim.runner().t)) === 0);
+  }
+  await handover.getByRole('button', { name: 'Naar bed' }).click();
+  if (sc === scripts[0]) {
+    const w = await p.evaluate(() => {
+      const main = document.querySelector('.icu-main')?.getBoundingClientRect().width ?? 0;
+      const mon = document.querySelector('.monitor-wrap')?.getBoundingClientRect().width ?? 0;
+      return { main, mon, bed: !!document.querySelector('section.bedview svg.pt-figure') };
+    });
+    check('aan bed: patiënt zichtbaar, monitor als paneel (niet schermvullend)', w.bed && w.mon > 0 && w.mon <= 0.5 * w.main, `monitor ${Math.round(w.mon)} van ${Math.round(w.main)} px`);
+    await p.getByRole('button', { name: 'Monitor vergroten' }).click();
+    const big = await p.evaluate(() => (document.querySelector('.monitor-wrap')?.getBoundingClientRect().width ?? 0) / (document.querySelector('.icu-main')?.getBoundingClientRect().width ?? 1));
+    await p.getByRole('button', { name: 'Terug naar bed' }).click();
+    check('aan bed: monitor vergroten en terug naar bed', big > 0.6 && (await p.locator('section.bedview').isVisible()), `${Math.round(big * 100)} %`);
+  }
   await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+  barLabels.add(JSON.stringify(await p.getByRole('navigation', { name: 'Acties' }).getByRole('button').allInnerTexts()));
   if (sc === scripts[0]) {
     await p.getByRole('button', { name: 'Geluid uit' }).click();
     await p.waitForTimeout(1500);
@@ -200,9 +247,24 @@ for (const sc of scripts) {
   // restart cleanly at t = 0
   const t0 = await p.evaluate(() => window.dsim.runner().t);
   if (t0 !== 0) throw new Error('scenario niet op t=0');
+  if (sc.id === 'V8-goed') {
+    // The resuscitation bar appears once the learner acts on the arrest, not when the arrest starts.
+    await p.evaluate(() => { const r = window.dsim.runner(); r.runFor(42 - r.t); });
+    await p.waitForTimeout(300);
+    const st = await p.evaluate(() => ({ arrest: window.dsim.runner().snap.arrestInfo.active, bar: document.querySelectorAll('.resus-bar').length }));
+    check('V8: geen reanimatiebalk voordat de cursist de stilstand herkent', st.arrest && st.bar === 0);
+  }
   for (const step of sc.actions) {
     await p.evaluate((t) => { const r = window.dsim.runner(); r.runFor(t - r.t); }, step.t);
     await uiAct(p, step.action);
+  }
+  // B1: during play nothing names what the learner has to recognise (logbook included).
+  if (await p.evaluate(() => window.dsim.runner().status === 'running')) {
+    await p.getByRole('tab', { name: 'Logboek' }).click();
+    await p.waitForTimeout(150);
+    const hits = blindHits(await playText(p), terms[sc.scenario]);
+    await p.getByRole('tab', { name: 'Overzicht' }).click();
+    check(`blind ${sc.id}: tijdens het spelen geen diagnose in beeld`, hits.length === 0, hits.join(', '));
   }
   await p.evaluate(() => window.dsim.fastForward(window.dsim.runner().scenario.end_conditions.time_limit_s + 3600));
   await p.waitForTimeout(400);
@@ -221,6 +283,8 @@ for (const sc of scripts) {
   await p.waitForTimeout(300);
   check(`replay ${sc.id}: identiek in de app`, (await p.getByRole('status').filter({ hasText: 'Replay' }).innerText()).startsWith('Replay identiek'));
 }
+
+check('gelijke keuzes: de actiebalk is in elke casus dezelfde, zonder knop die een behandeling voorstelt', barLabels.size === 1 && ![...barLabels][0].match(/overwegen/i), [...barLabels].join(' | ').slice(0, 200));
 
 // Review mode on the last run
 await p.goto(file + '#/review/laatste');
@@ -262,6 +326,7 @@ check('demopad: stap 1 lab', p.url().endsWith('#/lab') && (await p.getByRole('re
 await p.getByRole('button', { name: 'Volgende stap' }).click();
 await p.waitForTimeout(300);
 check('demopad: stap 2 scenario V1 op 4×', p.url().endsWith('#/ic/V1') && (await p.getByRole('button', { name: /Snelheid 4 keer/ }).isVisible()));
+await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
 await p.evaluate(() => window.dsim.fastForward(240));
 await p.getByRole('button', { name: 'Volgende stap' }).click();
 await p.waitForTimeout(300);

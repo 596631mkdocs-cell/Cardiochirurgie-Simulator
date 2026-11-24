@@ -1,8 +1,22 @@
-# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.1 (ronde 1: eerlijke beoordeling en terugkoppeling)
+# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.2 (ronde 2: de patiënt aan bed)
 
 **Trainingssimulatie, niet voor klinisch gebruik.** Dit is een trainingsprototype, geen klinisch hulpmiddel. Alle
 klinische waarden zijn placeholders die nog door experts beoordeeld moeten worden; de app laat bij elke waarde zien
 waar die vandaan komt.
+
+## Nieuw in R2.2 (ronde 2)
+
+De cursist begint bij de patiënt en ontdekt zelf wat er speelt (`docs/verslag-ronde-2.md`):
+
+- **Overdracht en aan bed:** elke dienst begint met de overdracht; daarna staat de patiënt links in beeld (een
+  schematische tekening die kleur, ademhaling, onrust, tubes, drains en urine volgt) en is de monitor een paneel dat je
+  kunt vergroten.
+- **Lichamelijk onderzoek per onderdeel:** indruk, huid, centrale en perifere pols, halsvenen en lever, hart, longen,
+  drains en wond, pupillen. Elk onderdeel kost tijd, volgt de toestand en telt mee in de score.
+- **De casus verklapt zich niet:** het menu toont de patiënt, niet het probleem; meldingen beschrijven wat er te zien
+  is; na een schok meldt het apparaat alleen dat de schok is gegeven; de reanimatiebalk komt pas als je handelt.
+- **Dezelfde keuzes in elke casus:** alle middelen, onderzoeken, procedures en besluiten zijn overal beschikbaar; geen
+  knop meer die een behandeling voorstelt.
 
 ## Nieuw in R2.1 (ronde 1)
 
@@ -74,8 +88,8 @@ Klik in het startmenu op **Demopad van tien minuten**. Een balk bovenin leidt do
 | Scherm | Inhoud |
 | --- | --- |
 | Start | Rolkeuze (co-assistent, AIOS/ANIOS, specialist, MDO) en modules |
-| IC-dienst | Elf scenario's, gegroepeerd naar volwassenen en kinderen, gefilterd op het gekozen niveau; elk ook als gescripte voorbeeldrun *goed* en *schadelijk* |
-| IC-scherm | Bedside monitor met ECG per ritme (ook pacingspikes en compressie-artefacten), alarmen met geluid, tabbladen *Overzicht* (pompen, beademing, drains, ondersteuning), *Uitslagen*, *Logboek* en *Patiënt*; actiebalk voor vocht en bloed, medicatie, beademing, onderzoek, ritme en reanimatie, pacing, procedures en collega bellen (SBAR, desgewenst vragen te komen); reanimatiesein bovenin; reanimatiebalk tijdens een stilstand; hints voor co-assistenten |
+| IC-dienst | Elf patiënten (zonder diagnose in beeld), gegroepeerd naar volwassenen en kinderen, gefilterd op het gekozen niveau; voor opleiders ingeklapt ook als gescripte voorbeeldrun *goed* en *schadelijk* |
+| IC-scherm | Overdracht bij de start; links de patiënt aan bed met lichamelijk onderzoek per onderdeel; in het midden de monitor (ECG per ritme, ook pacingspikes en compressie-artefacten; alarmen met geluid; te vergroten); rechts tabbladen *Overzicht* (pompen, beademing, drains, ondersteuning), *Uitslagen*, *Logboek* en *Patiënt*; actiebalk voor vocht en bloed, medicatie, beademing en zuurstof, onderzoek, ritme en reanimatie, pacing, procedures en besluiten, en collega bellen (SBAR, desgewenst vragen te komen); reanimatiesein bovenin; reanimatiebalk zodra je op een stilstand reageert; hints voor co-assistenten |
 | MDO | Casus, eigen beleidskeuze met onderbouwing, daarna de overwegingen van een fictief panel per optie en een eenvoudige trefwoordcontrole |
 | OK-simulator | Weefselkussen, naald en instrumenten in 3D; T0 en T1 met kernmaten; ruisvloer en beeldsnelheid; export van poses en gebeurtenissen |
 | Fysiologie-lab | Eén concept tegelijk met schuiven per profiel en modellaag L0–L3; reflex aan/uit naast elkaar; Guyton-diagram |

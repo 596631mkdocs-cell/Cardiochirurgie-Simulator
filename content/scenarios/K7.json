@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -92,7 +92,7 @@
       "id": "jet",
       "t_s": 40,
       "label": "Junctionele ectope tachycardie",
-      "log": "Monitoralarm: smalle-complexentachycardie rond 205/min; de arteriële curve wordt kleiner.",
+      "log": "Monitoralarm: de hartfrequentie loopt plots op naar rond de 205/min; de arteriële curve wordt kleiner.",
       "actions": [
         {
           "type": "rhythm",
@@ -152,13 +152,18 @@
   "available_actions": {
     "fluids": [
       "kristalloid",
-      "ery"
+      "colloid",
+      "ery",
+      "ffp",
+      "plt"
     ],
     "infusions": [
       "noradrenaline",
       "adrenaline",
-      "milrinon",
+      "vasopressine",
       "dobutamine",
+      "milrinon",
+      "nitroglycerine",
       "propofol",
       "midazolam",
       "morfine",
@@ -166,11 +171,17 @@
     ],
     "boluses": [
       "fentanyl",
+      "furosemide",
+      "bicarbonaat",
       "amiodaron",
-      "rocuronium",
-      "calcium",
       "adrenaline_bolus",
-      "bicarbonaat"
+      "calcium",
+      "metoprolol",
+      "rocuronium",
+      "protamine",
+      "tranexaminezuur",
+      "fibrinogeen",
+      "pcc"
     ],
     "tests": [
       "abg",
@@ -178,16 +189,27 @@
       "co",
       "echo",
       "cxr",
-      "exam",
       "coag",
       "ecg"
     ],
     "ventilation": true,
-    "o2_devices": [],
+    "o2_devices": [
+      "neusbril",
+      "masker",
+      "highflow",
+      "cpap"
+    ],
     "procedures": [
+      "suction",
+      "physio",
+      "intubate",
+      "drain_strip",
+      "reexploration",
+      "resternotomy",
       "pacing",
-      "cooling",
-      "ecmo"
+      "ecmo",
+      "iabp",
+      "cooling"
     ],
     "calls": [
       {
@@ -227,7 +249,23 @@
         ]
       }
     ],
-    "decisions": []
+    "decisions": [
+      {
+        "id": "heroperatie",
+        "label": "Heroperatie voorleggen",
+        "response": "Voorgelegd aan de chirurg. Die wil eerst je onderbouwing horen: wat zie je bij de patiënt, wat doen de drains en wat laat het onderzoek zien? Bel de chirurg met SBAR."
+      },
+      {
+        "id": "mechanische_ondersteuning",
+        "label": "Mechanische ondersteuning voorleggen (IABP of ECMO)",
+        "response": "Voorgelegd aan de intensivist en de chirurg. Zij willen weten hoe de output en de perfusie zijn en wat je al hebt geprobeerd. Overleg met SBAR."
+      },
+      {
+        "id": "reintubatie",
+        "label": "Reïntubatie voorleggen",
+        "response": "Voorgelegd aan de intensivist. Die wil weten hoe de ademhaling, de saturatie en het bloedgas zijn en wat je al hebt geprobeerd. Overleg met SBAR."
+      }
+    ]
   },
   "hints": [],
   "expected_actions": [
@@ -372,6 +410,28 @@
         "aios"
       ],
       "rationale": "JET is een complexe ritmestoornis; overleg vroeg."
+    },
+    {
+      "id": "onderzoek",
+      "label": "Het kind onderzoeken: perifere circulatie of pols",
+      "match": [
+        {
+          "type": "exam",
+          "part": [
+            "huid",
+            "pols_perifeer",
+            "pols_centraal"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 300,
+        "late_end_s": 600,
+        "anchor": "jet"
+      },
+      "weight": 1,
+      "rationale": "Kijk naar de patiënt, niet alleen naar de monitor: pols, huid, halsvenen, harttonen en drains vertellen wat de getallen niet laten zien."
     }
   ],
   "harmful_actions": [
@@ -489,5 +549,10 @@
       "ERC-PLS 2025"
     ]
   },
-  "anchors": []
+  "anchors": [],
+  "blind_terms": [
+    "JET",
+    "junctionele ectope tachycardie",
+    "junctionele tachycardie"
+  ]
 }

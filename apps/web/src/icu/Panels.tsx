@@ -251,7 +251,7 @@ export function LabPanel({ runner, units }: { runner: ScenarioRunner; units: Uni
 }
 
 const KIND_LABEL: Record<LogEntry['kind'], string> = {
-  gebeurtenis: 'gebeurtenis', actie: 'actie', alarm: 'alarm', uitslag: 'uitslag', oproep: 'telefoon', besluit: 'besluit', waarschuwing: 'model', systeem: 'systeem', scenario: 'scenario',
+  gebeurtenis: 'gebeurtenis', actie: 'actie', alarm: 'alarm', uitslag: 'uitslag', bevinding: 'bevinding', oproep: 'telefoon', besluit: 'besluit', waarschuwing: 'model', systeem: 'systeem', scenario: 'scenario',
 };
 
 export function Logbook({ runner, limit }: { runner: ScenarioRunner; limit?: number }) {
@@ -263,7 +263,7 @@ export function Logbook({ runner, limit }: { runner: ScenarioRunner; limit?: num
         <li key={`${e.t}-${i}`} className={`log-${e.kind}`}>
           <span className="tab muted">{runner.clock(e.t)}</span>
           <span className={`logkind k-${e.kind}`}>{KIND_LABEL[e.kind]}</span>
-          <span>{e.text}</span>
+          <span>{runner.status !== 'running' ? (e.detail ?? e.text) : e.text}</span>
         </li>
       ))}
     </ol>
@@ -298,13 +298,14 @@ export function PatientPanel({ runner }: { runner: ScenarioRunner }) {
       <p>{p.procedure}</p>
       <p>{p.story}</p>
       <p className="muted small">{p.age_text} · {fmt(p.weight_kg)} kg · {fmt(p.height_cm)} cm · {p.shift}, start {p.clock_start}</p>
-      {runner.level === 'co-assistent' && (
+      {/* Learning objectives and guideline basis name the problem: only after the run (round 2). */}
+      {runner.status !== 'running' && (
         <>
           <h3>Leerdoelen</h3>
           <ul>{s.learning_objectives.map((o) => <li key={o}>{o}</li>)}</ul>
+          {s.clinical_review.sources.length > 0 && <p className="muted small">Richtlijnbasis: {s.clinical_review.sources.join(', ')} (zie docs/richtlijnen.md).</p>}
         </>
       )}
-      {s.clinical_review.sources.length > 0 && <p className="muted small">Richtlijnbasis: {s.clinical_review.sources.join(', ')} (zie docs/richtlijnen.md).</p>}
       <p className="muted small">Fictieve patiënt. Klinische inhoud: placeholder, nog niet door experts beoordeeld.</p>
     </div>
   );

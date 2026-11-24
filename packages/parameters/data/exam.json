@@ -1,0 +1,498 @@
+{
+ "group": "exam",
+ "title": "Lichamelijk onderzoek per onderdeel (ronde 2)",
+ "row_format": [
+  "population",
+  "value",
+  "range_low",
+  "range_high"
+ ],
+ "parameters": [
+  {
+   "id": "exam.duration_short_s",
+   "description": "Duur van een kort onderzoeksonderdeel (pols, huid, pupillen, drains, halsvenen, indruk)",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     10,
+     5,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "exam.duration_long_s",
+   "description": "Duur van auscultatie van hart of longen",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     30,
+     15,
+     60
+    ]
+   ]
+  },
+  {
+   "id": "exam.sedated_level",
+   "description": "Sedatieniveau (0–1) waarboven een beademde patiënt niet reageert op aanspreken",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.4,
+     0.2,
+     0.6
+    ]
+   ]
+  },
+  {
+   "id": "exam.agitation_stress",
+   "description": "Effectieve stress (0–1) waarboven de patiënt onrustig is of tegen de beademing in ademt",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.15,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "exam.drowsy_paco2",
+   "description": "PaCO2 waarboven een spontaan ademende patiënt suf wordt",
+   "unit": "mmHg",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     55,
+     70
+    ]
+   ]
+  },
+  {
+   "id": "exam.drowsy_sao2",
+   "description": "SaO2 waaronder een spontaan ademende patiënt suf wordt",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.8,
+     0.75,
+     0.85
+    ]
+   ]
+  },
+  {
+   "id": "exam.cyanosis_sao2",
+   "description": "SaO2 waaronder centrale cyanose zichtbaar is",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 2; cyanose wordt pas zichtbaar bij een flinke hoeveelheid gedesatureerd Hb (afhankelijk van het Hb)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.85,
+     0.8,
+     0.9
+    ]
+   ]
+  },
+  {
+   "id": "exam.pale_hb",
+   "description": "Hb waaronder de huid bleek is",
+   "unit": "g/dL",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     8,
+     7,
+     9
+    ]
+   ]
+  },
+  {
+   "id": "exam.mottled_perfusion_rel",
+   "description": "Relatieve perfusie-index waaronder de huid grauw en gemarmerd is",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.4,
+     0.3,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "exam.crt_normal_s",
+   "description": "Capillaire refilltijd bij een normale perfusie",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2,
+     1.5,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "exam.crt_max_s",
+   "description": "Bovengrens van de beschreven capillaire refilltijd",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     8,
+     5,
+     10
+    ]
+   ]
+  },
+  {
+   "id": "exam.sbp_central_weak",
+   "description": "Systolische druk waaronder de centrale pols zwak voelbaar is",
+   "unit": "mmHg",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     40,
+     30,
+     50
+    ],
+    [
+     "zuigeling",
+     50,
+     40,
+     60
+    ],
+    [
+     "kind",
+     60,
+     50,
+     70
+    ],
+    [
+     "volwassene",
+     70,
+     60,
+     80
+    ]
+   ]
+  },
+  {
+   "id": "exam.sbp_peripheral_weak",
+   "description": "Systolische druk waaronder de perifere pols zwak voelbaar is",
+   "unit": "mmHg",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     50,
+     40,
+     60
+    ],
+    [
+     "zuigeling",
+     60,
+     50,
+     70
+    ],
+    [
+     "kind",
+     75,
+     60,
+     85
+    ],
+    [
+     "volwassene",
+     90,
+     80,
+     100
+    ]
+   ]
+  },
+  {
+   "id": "exam.sbp_peripheral_absent",
+   "description": "Systolische druk waaronder de perifere pols niet meer voelbaar is",
+   "unit": "mmHg",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     35,
+     25,
+     45
+    ],
+    [
+     "zuigeling",
+     45,
+     35,
+     55
+    ],
+    [
+     "kind",
+     55,
+     45,
+     65
+    ],
+    [
+     "volwassene",
+     60,
+     50,
+     70
+    ]
+   ]
+  },
+  {
+   "id": "exam.perfusion_peripheral_absent_rel",
+   "description": "Relatieve perfusie-index waaronder de perifere pols wegvalt (sterke vasoconstrictie)",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.35,
+     0.2,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "exam.af_deficit_hr",
+   "description": "Ventrikelfrequentie bij boezemfibrilleren waarboven de gevoelde pols lager telt dan de monitor",
+   "unit": "/min",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     110,
+     100,
+     130
+    ]
+   ]
+  },
+  {
+   "id": "exam.af_deficit_frac",
+   "description": "Deel van de slagen bij snel boezemfibrilleren dat geen voelbare pols geeft",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.2,
+     0.1,
+     0.35
+    ]
+   ]
+  },
+  {
+   "id": "exam.ecmo_nonpulsatile_pp",
+   "description": "Polsdruk onder ECMO waaronder de pols nauwelijks pulsatiel voelt",
+   "unit": "mmHg",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     10,
+     5,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "exam.pupils_fixed_s",
+   "description": "Duur van een circulatiestilstand waarna de pupillen wijd en lichtstijf zijn",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     120,
+     60,
+     300
+    ]
+   ]
+  },
+  {
+   "id": "exam.drain_red_ml_kg_h",
+   "description": "Bloedingssnelheid waarboven de drainage helderrood is in plaats van serosanguinolent",
+   "unit": "mL/kg/u",
+   "source": "Aanname bouwer ronde 2 (lichamelijk onderzoek; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.5,
+     1,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "exam.cvp_distended",
+   "description": "Gemeten CVD waarboven de halsvenen gestuwd zijn (kinderen: de lever vergroot)",
+   "unit": "mmHg",
+   "source": "Aanname bouwer ronde 2 (gemeten CVD, inclusief het effect van beademing; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     12,
+     10,
+     15
+    ],
+    [
+     "zuigeling",
+     12,
+     10,
+     15
+    ],
+    [
+     "kind",
+     12,
+     10,
+     15
+    ],
+    [
+     "volwassene",
+     12,
+     10,
+     15
+    ]
+   ]
+  },
+  {
+   "id": "exam.cvp_flat",
+   "description": "Gemeten CVD waaronder de halsvenen plat zijn",
+   "unit": "mmHg",
+   "source": "Aanname bouwer ronde 2 (gemeten CVD, inclusief het effect van beademing; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     3,
+     1,
+     5
+    ],
+    [
+     "zuigeling",
+     3,
+     1,
+     5
+    ],
+    [
+     "kind",
+     3,
+     1,
+     5
+    ],
+    [
+     "volwassene",
+     4,
+     2,
+     6
+    ]
+   ]
+  }
+ ]
+}

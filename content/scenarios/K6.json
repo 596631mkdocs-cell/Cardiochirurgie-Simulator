@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -90,7 +90,7 @@
       "id": "avblok",
       "t_s": 45,
       "label": "Totaal AV-blok",
-      "log": "Monitoralarm: de hartfrequentie zakt plots naar rond de 65/min; brede complexen, de P-toppen lopen er los doorheen.",
+      "log": "Monitoralarm: de hartfrequentie zakt plots naar rond de 65/min.",
       "actions": [
         {
           "type": "rhythm",
@@ -105,7 +105,7 @@
       "until_s": 900,
       "once": true,
       "label": "Het ontsnappingsritme vertraagt",
-      "log": "De frequentie zakt verder naar rond de 50/min; de complexen worden breder.",
+      "log": "De frequentie zakt verder naar rond de 50/min.",
       "actions": [
         {
           "type": "rhythm",
@@ -130,13 +130,18 @@
   "available_actions": {
     "fluids": [
       "kristalloid",
-      "ery"
+      "colloid",
+      "ery",
+      "ffp",
+      "plt"
     ],
     "infusions": [
       "noradrenaline",
       "adrenaline",
-      "milrinon",
+      "vasopressine",
       "dobutamine",
+      "milrinon",
+      "nitroglycerine",
       "propofol",
       "midazolam",
       "morfine",
@@ -144,9 +149,17 @@
     ],
     "boluses": [
       "fentanyl",
+      "furosemide",
+      "bicarbonaat",
+      "amiodaron",
       "adrenaline_bolus",
       "calcium",
-      "bicarbonaat"
+      "metoprolol",
+      "rocuronium",
+      "protamine",
+      "tranexaminezuur",
+      "fibrinogeen",
+      "pcc"
     ],
     "tests": [
       "abg",
@@ -154,14 +167,27 @@
       "co",
       "echo",
       "cxr",
-      "exam",
       "coag",
       "ecg"
     ],
     "ventilation": true,
-    "o2_devices": [],
+    "o2_devices": [
+      "neusbril",
+      "masker",
+      "highflow",
+      "cpap"
+    ],
     "procedures": [
-      "pacing"
+      "suction",
+      "physio",
+      "intubate",
+      "drain_strip",
+      "reexploration",
+      "resternotomy",
+      "pacing",
+      "ecmo",
+      "iabp",
+      "cooling"
     ],
     "calls": [
       {
@@ -201,7 +227,23 @@
         ]
       }
     ],
-    "decisions": []
+    "decisions": [
+      {
+        "id": "heroperatie",
+        "label": "Heroperatie voorleggen",
+        "response": "Voorgelegd aan de chirurg. Die wil eerst je onderbouwing horen: wat zie je bij de patiënt, wat doen de drains en wat laat het onderzoek zien? Bel de chirurg met SBAR."
+      },
+      {
+        "id": "mechanische_ondersteuning",
+        "label": "Mechanische ondersteuning voorleggen (IABP of ECMO)",
+        "response": "Voorgelegd aan de intensivist en de chirurg. Zij willen weten hoe de output en de perfusie zijn en wat je al hebt geprobeerd. Overleg met SBAR."
+      },
+      {
+        "id": "reintubatie",
+        "label": "Reïntubatie voorleggen",
+        "response": "Voorgelegd aan de intensivist. Die wil weten hoe de ademhaling, de saturatie en het bloedgas zijn en wat je al hebt geprobeerd. Overleg met SBAR."
+      }
+    ]
   },
   "hints": [
     {
@@ -332,6 +374,28 @@
         "specialist"
       ],
       "rationale": "Een nieuw AV-blok meld je; het vervolg (drempels, definitieve pacemaker) is een teambesluit."
+    },
+    {
+      "id": "onderzoek",
+      "label": "Het kind onderzoeken: pols of perifere circulatie",
+      "match": [
+        {
+          "type": "exam",
+          "part": [
+            "pols_centraal",
+            "pols_perifeer",
+            "huid"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 300,
+        "late_end_s": 600,
+        "anchor": "avblok"
+      },
+      "weight": 1,
+      "rationale": "Kijk naar de patiënt, niet alleen naar de monitor: pols, huid, halsvenen, harttonen en drains vertellen wat de getallen niet laten zien."
     }
   ],
   "harmful_actions": [
@@ -443,5 +507,9 @@
       "ERC-SC 2025"
     ]
   },
-  "anchors": []
+  "anchors": [],
+  "blind_terms": [
+    "AV-blok",
+    "AV-dissociatie"
+  ]
 }
