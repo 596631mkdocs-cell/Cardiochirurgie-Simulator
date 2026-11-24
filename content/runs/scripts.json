@@ -24,8 +24,8 @@
    {
     "t": 260,
     "action": {
-     "type": "lab_request",
-     "test": "exam"
+     "type": "exam",
+     "part": "huid"
     }
    },
    {
@@ -68,6 +68,13 @@
   "kind": "goed",
   "label": "V3 voorbeeldrun: noradrenaline titreren, vasopressine, CO-meting",
   "actions": [
+   {
+    "t": 40,
+    "action": {
+     "type": "exam",
+     "part": "huid"
+    }
+   },
    {
     "t": 150,
     "action": {
@@ -133,6 +140,13 @@
   "kind": "goed",
   "label": "V4 voorbeeldrun: CO-meting, ScvO2, dobutamine, overleg",
   "actions": [
+   {
+    "t": 40,
+    "action": {
+     "type": "exam",
+     "part": "huid"
+    }
+   },
    {
     "t": 120,
     "action": {
@@ -212,8 +226,8 @@
    {
     "t": 210,
     "action": {
-     "type": "lab_request",
-     "test": "exam"
+     "type": "exam",
+     "part": "longen"
     }
    },
    {
@@ -272,6 +286,13 @@
   "kind": "goed",
   "label": "K1 voorbeeldrun: FiO2 1,0, hyperventilatie, fentanyl, iNO, overleg",
   "actions": [
+   {
+    "t": 55,
+    "action": {
+     "type": "exam",
+     "part": "indruk"
+    }
+   },
    {
     "t": 90,
     "action": {
@@ -375,6 +396,13 @@
   "kind": "goed",
   "actions": [
    {
+    "t": 40,
+    "action": {
+     "type": "exam",
+     "part": "halsvenen"
+    }
+   },
+   {
     "t": 100,
     "action": {
      "type": "lab_request",
@@ -464,6 +492,13 @@
   "kind": "goed",
   "actions": [
    {
+    "t": 50,
+    "action": {
+     "type": "exam",
+     "part": "pols_centraal"
+    }
+   },
+   {
     "t": 90,
     "action": {
      "type": "lab_request",
@@ -539,6 +574,13 @@
   "label": "V7 voorbeeldrun: stollingsonderzoek en gerichte correctie",
   "kind": "goed",
   "actions": [
+   {
+    "t": 40,
+    "action": {
+     "type": "exam",
+     "part": "drains"
+    }
+   },
    {
     "t": 60,
     "action": {
@@ -753,6 +795,13 @@
   "kind": "goed",
   "actions": [
    {
+    "t": 55,
+    "action": {
+     "type": "exam",
+     "part": "pols_centraal"
+    }
+   },
+   {
     "t": 70,
     "action": {
      "type": "pacing_set",
@@ -812,6 +861,13 @@
   "label": "K7 voorbeeldrun: catecholamines omlaag, koelen, sedatie, amiodaron, pacen",
   "kind": "goed",
   "actions": [
+   {
+    "t": 50,
+    "action": {
+     "type": "exam",
+     "part": "huid"
+    }
+   },
    {
     "t": 80,
     "action": {

@@ -1,6 +1,6 @@
 {
   "id": "V4",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "title": "Laag-outputsyndroom na klepvervanging",
   "language": "nl",
   "module": "icu",
@@ -163,7 +163,7 @@
       "id": "vt",
       "t_s": 1140,
       "label": "Ventrikeltachycardie bij ischemisch myocard",
-      "log": "Monitoralarm: brede-complexentachycardie.",
+      "log": "Monitoralarm: de hartfrequentie schiet omhoog, de arteriële curve wordt klein.",
       "actions": [
         {
           "type": "rhythm",
@@ -185,7 +185,9 @@
     "fluids": [
       "kristalloid",
       "colloid",
-      "ery"
+      "ery",
+      "ffp",
+      "plt"
     ],
     "infusions": [
       "noradrenaline",
@@ -194,7 +196,10 @@
       "dobutamine",
       "milrinon",
       "nitroglycerine",
-      "propofol"
+      "propofol",
+      "midazolam",
+      "morfine",
+      "ino"
     ],
     "boluses": [
       "fentanyl",
@@ -202,7 +207,13 @@
       "bicarbonaat",
       "amiodaron",
       "adrenaline_bolus",
-      "calcium"
+      "calcium",
+      "metoprolol",
+      "rocuronium",
+      "protamine",
+      "tranexaminezuur",
+      "fibrinogeen",
+      "pcc"
     ],
     "tests": [
       "abg",
@@ -210,19 +221,27 @@
       "co",
       "echo",
       "cxr",
-      "exam",
-      "ecg",
-      "coag"
+      "coag",
+      "ecg"
     ],
     "ventilation": true,
-    "o2_devices": [],
+    "o2_devices": [
+      "neusbril",
+      "masker",
+      "highflow",
+      "cpap"
+    ],
     "procedures": [
+      "suction",
+      "physio",
+      "intubate",
       "drain_strip",
       "reexploration",
       "resternotomy",
       "pacing",
+      "ecmo",
       "iabp",
-      "ecmo"
+      "cooling"
     ],
     "calls": [
       {
@@ -275,13 +294,18 @@
     "decisions": [
       {
         "id": "heroperatie",
-        "label": "Heroperatie overwegen",
+        "label": "Heroperatie voorleggen",
         "response": "Geen aanwijzing voor tamponade of bloeding op dit moment. Eerst medicamenteus optimaliseren."
       },
       {
         "id": "mechanische_ondersteuning",
-        "label": "Mechanische ondersteuning bespreken (IABP/ECMO)",
+        "label": "Mechanische ondersteuning voorleggen (IABP of ECMO)",
         "response": "Besproken met chirurg en intensivist: IABP staat klaar als de output ondanks inotropie laag blijft. (De ondersteuning zelf wordt in deze versie niet gesimuleerd.)"
+      },
+      {
+        "id": "reintubatie",
+        "label": "Reïntubatie voorleggen",
+        "response": "Voorgelegd aan de intensivist. Die wil weten hoe de ademhaling, de saturatie en het bloedgas zijn en wat je al hebt geprobeerd. Overleg met SBAR."
       }
     ]
   },
@@ -406,7 +430,10 @@
       "label": "Mechanische ondersteuning bespreken bij onvoldoende effect",
       "match": [
         {
-          "type": "decision"
+          "type": "decision",
+          "what": [
+            "mechanische_ondersteuning"
+          ]
         },
         {
           "type": "iabp"
@@ -426,6 +453,28 @@
         "specialist"
       ],
       "rationale": "Bij een laag-outputsyndroom dat onvoldoende reageert op inotropie hoort een tijdig besluit over mechanische ondersteuning (EACTS-CPB 2024)."
+    },
+    {
+      "id": "onderzoek",
+      "label": "De patiënt onderzoeken: perifere circulatie of halsvenen",
+      "match": [
+        {
+          "type": "exam",
+          "part": [
+            "huid",
+            "pols_perifeer",
+            "halsvenen"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 300,
+        "late_end_s": 600,
+        "anchor": "stunning"
+      },
+      "weight": 1,
+      "rationale": "Kijk naar de patiënt, niet alleen naar de monitor: pols, huid, halsvenen, harttonen en drains vertellen wat de getallen niet laten zien."
     }
   ],
   "harmful_actions": [
@@ -582,5 +631,12 @@
   ],
   "hints": [],
   "layer": "L5",
-  "anchors": []
+  "anchors": [],
+  "blind_terms": [
+    "laag-outputsyndroom",
+    "laag-output",
+    "low-output",
+    "pompfalen",
+    "stunning"
+  ]
 }

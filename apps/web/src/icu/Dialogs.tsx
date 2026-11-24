@@ -4,7 +4,7 @@ import { sbarQuality, type RunnerAction, type ScenarioRunner } from '@dsim/scena
 import { Prov } from '../prov';
 import { concText, DEVICE_LABEL, doseText, drugLabel, drugUnit, fmt, FLUID_LABEL, NOT_MODELLED_TESTS, TEST_LABEL } from './format';
 
-export type DialogId = 'fluid' | 'med' | 'vent' | 'test' | 'call' | 'decision' | 'rhythm' | 'pacing' | 'proc';
+export type DialogId = 'fluid' | 'med' | 'vent' | 'test' | 'call' | 'rhythm' | 'pacing' | 'proc';
 
 export function Modal({ title, onClose, children, footer, wide }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -202,7 +202,7 @@ export function VentDialog({ runner, onAct, onClose }: DlgProps) {
   };
   const proc = (
     <div className="proc">
-      {a.procedures.includes('suction') && <button className="btn" onClick={() => { onAct({ type: 'suction' }); setMsg('Tube uitgezogen.'); }}>Tube uitzuigen</button>}
+      {a.procedures.includes('suction') && v.mode === 'mechanical' && <button className="btn" onClick={() => { onAct({ type: 'suction' }); setMsg('Tube uitgezogen.'); }}>Tube uitzuigen</button>}
       {a.procedures.includes('physio') && <button className="btn" onClick={() => { onAct({ type: 'physio' }); setMsg('Fysiotherapie en mobilisatie gestart.'); }}>Fysiotherapie en mobilisatie</button>}
       {a.procedures.includes('intubate') && v.mode === 'spontaneous' && <button className="btn danger" onClick={() => { onAct({ type: 'reintubate' }); onClose(); }}>Reïntuberen</button>}
       {msg && <span className="ok small" aria-live="polite">{msg}</span>}
@@ -311,25 +311,6 @@ export function CallDialog({ runner, onAct, onClose }: DlgProps) {
     </Modal>
   );
 }
-
-export function DecisionDialog({ runner, onAct, onClose }: DlgProps) {
-  const ds = runner.scenario.available_actions.decisions;
-  const [armed, setArmed] = useState<string | null>(null);
-  return (
-    <Modal title="Heroperatie of mechanische ondersteuning" onClose={onClose} footer={<button className="btn big" onClick={onClose}>Annuleren</button>}>
-      <p className="muted small">Een besluit kost tijd: team, OK en perfusie moeten beschikbaar zijn. In R1a is dit een keuze met een gescripte reactie, geen gesimuleerde ingreep.</p>
-      <ul className="decisions">
-        {ds.map((d) => (
-          <li key={d.id}>
-            <span>{d.label}</span>
-            <button className={`btn${armed === d.id ? ' danger' : ''}`} onClick={() => { if (armed !== d.id) { setArmed(d.id); return; } onAct({ type: 'decision', what: d.id }); onClose(); }}>{armed === d.id ? 'Bevestigen' : 'Kiezen'}</button>
-          </li>
-        ))}
-      </ul>
-    </Modal>
-  );
-}
-
 
 // ---------------------------------------------------------------------------------------------
 // Run 2: rhythm and resuscitation, pacing, procedures and mechanical support.
@@ -446,6 +427,8 @@ export function PacingDialog({ runner, onAct, onClose }: DlgProps) {
 /** Surgical procedures and mechanical support. */
 export function ProcDialog({ runner, onAct, onClose }: DlgProps) {
   const a = runner.scenario.available_actions.procedures;
+  // Same decisions in every case; reintubation only makes sense for a patient who breathes without a tube.
+  const decisions = runner.scenario.available_actions.decisions.filter((d) => d.id !== 'reintubatie' || runner.snap.vent.mode === 'spontaneous');
   const sp = runner.snap.support;
   const adv = runner.patient.p.adv;
   const w = runner.weightKg;
@@ -462,7 +445,7 @@ export function ProcDialog({ runner, onAct, onClose }: DlgProps) {
     setMsg(text);
   };
   return (
-    <Modal title="Procedures en ondersteuning" onClose={onClose} wide footer={<button className="btn big" onClick={onClose}>Klaar</button>}>
+    <Modal title="Procedures en besluiten" onClose={onClose} wide footer={<button className="btn big" onClick={onClose}>Klaar</button>}>
       {(a.includes('drain_strip') || a.includes('reexploration') || a.includes('resternotomy')) && (
         <fieldset className="field">
           <legend>Drains en heropening</legend>
@@ -513,7 +496,20 @@ export function ProcDialog({ runner, onAct, onClose }: DlgProps) {
           <button className="btn" onClick={() => { onAct({ type: 'cooling', targetC: temp }); setMsg(`Doeltemperatuur ${temp} °C ingesteld.`); }}>Instellen</button>
         </fieldset>
       )}
-      {a.length === 0 && <p className="muted">In dit scenario zijn geen procedures beschikbaar.</p>}
+      {decisions.length > 0 && (
+        <fieldset className="field">
+          <legend>Besluit voorleggen aan het team</legend>
+          <ul className="decisions">
+            {decisions.map((d) => (
+              <li key={d.id}>
+                <span>{d.label}</span>
+                <button className={`btn${armed === `dec-${d.id}` ? ' danger' : ''}`} onClick={() => confirm(`dec-${d.id}`, () => onAct({ type: 'decision', what: d.id }), 'Voorgelegd; het antwoord staat in het logboek.')}>{armed === `dec-${d.id}` ? 'Bevestigen' : 'Voorleggen'}</button>
+              </li>
+            ))}
+          </ul>
+          <p className="muted small">Een besluit voorleggen is overleg, geen ingreep: het team reageert op wat het ziet en wat jij vertelt.</p>
+        </fieldset>
+      )}
       {msg && <p className="ok small" aria-live="polite">{msg}</p>}
     </Modal>
   );

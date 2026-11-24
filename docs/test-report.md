@@ -1,22 +1,30 @@
-# Testverslag release R2.1 (ronde 1)
+# Testverslag release R2.2 (ronde 2)
 
-Stand bij oplevering van ronde 1 (24 november 2026). Alle tests draaien op de statische build
+Stand bij oplevering van ronde 2 (24 november 2026). Alle tests draaien op de statische build
 `dist/dienstsimulator.html` of op de broncode; niets is klinisch gevalideerd.
 
 ## Samenvatting
 
 | Onderdeel | Resultaat |
 | --- | --- |
-| Unit-, schema-, scenario-, replay- en acceptatietests (Vitest) | 200 van 200 geslaagd, 9 testbestanden |
+| Unit-, schema-, scenario-, replay- en acceptatietests (Vitest) | 237 van 237 geslaagd, 10 testbestanden |
 | ESLint (engine met `no-magic-numbers`: geen klinische getallen in code) | 0 meldingen |
 | TypeScript strict | 0 fouten |
-| End-to-end in Chromium op de build | 142 van 142 geslaagd |
-| Schermafbeeldingen | in ronde 1 alleen de gewijzigde schermen nagekeken (IC met reanimatiesein, belvenster, debrief); de set in `docs/screenshots/` is van R2 |
-| Beeldsnelheid | niet opnieuw gemeten; zie R2 hieronder |
+| End-to-end in Chromium op de build | 170 van 170 geslaagd |
+| Schermafbeeldingen | 23 schermen op 1366×768 en 1920×1080 opnieuw gemaakt (`docs/screenshots/`), zonder consolefouten en zonder overloop |
+| Beeldsnelheid IC-scherm met patiënt en monitor (headless, softwarerendering, 8× simulatiesnelheid) | 60 beelden/s op 1366×768 en 1920×1080 |
 
-Nieuw in ronde 1: `content/test/ronde1.test.ts` (31 tests, criteria A1–A8) en zes OK-tests in
-`apps/web/src/ok/sim.test.ts` (criterium A9). De end-to-end-run speelt het reanimatiesein en het overleg via de echte
-knoppen en controleert per run de persoonlijke debrief en de beslismomenten.
+Nieuw in ronde 2: `content/test/ronde2.test.ts` (37 tests, criteria B1, B2 en B4) en in de end-to-end-run de
+overdracht met wachtende klok, patiënt en monitor als paneel, monitor vergroten, het IC-menu zonder diagnose, per run
+geen diagnose in beeld (logboek inbegrepen), geen reanimatiebalk vóór herkenning, een gelijke actiebalk in elke casus
+en het onderzoek via de echte knoppen.
+
+## Stand bij R2.1 (ronde 1)
+
+| Onderdeel | Resultaat |
+| --- | --- |
+| Vitest | 200 van 200, 9 testbestanden |
+| End-to-end op de build | 142 van 142 |
 
 ## Stand bij R2 (23 november 2026)
 
@@ -41,6 +49,7 @@ knoppen en controleert per run de persoonlijke debrief en de beslismomenten.
 | `content/test/scenarios.test.ts` | 50 | Elf scenario's tegen het schema; per scenario goed spel (stabiliseert, kernacties op tijd, geen schade) en schadelijk spel (herkend, lagere score, slechter beloop); zonder ingrijpen geen stabilisatie en op V5 na overlijden; niveaus en hints; replay identiek voor alle 22 voorbeeldruns |
 | `apps/web/src/monitor/signals.test.ts` | 7 | Golfvormen, ook VF zonder slagen, onregelmatige AF en compressie-artefacten |
 | `apps/web/src/ok/sim.test.ts` | 10 | OK-geometrie, weglengte en deelbewegingen, T1: draaien om het naaldcentrum geeft geen rek en schuiven scheurt, ruisvloermeting; ronde 1: reviewproef (nul steken), steek aan één kant, te oppervlakkig, strijken met de schacht, zijwaarts trekken, correcte steek |
+| `content/test/ronde2.test.ts` | 37 | Ronde 2: blinde termen (menu, overdracht, meldingen, hints, logboek), lichamelijk onderzoek per onderdeel (tijd en toestand), gelijke keuzes in elke casus en elke handeling overal zonder fouten |
 | `content/test/ronde1.test.ts` | 31 | Ronde 1, A1–A8: ritmecontrole na de schok, vensters vanaf het signaal en n.v.t., veiligheid bij niets doen, thoraxfoto volgens de patiënt, high flow volgens de flow, antwoorden naar toestand en SBAR, reanimatiesein, persoonlijke debrief en beslismomenten |
 
 ## Beloop per scenario (gescripte runs)

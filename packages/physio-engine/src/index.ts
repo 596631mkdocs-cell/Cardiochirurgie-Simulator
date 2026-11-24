@@ -11,3 +11,4 @@ export * from './version';
 export * from './guyton';
 export * from './numerics';
 export * from './measurement';
+export * from './exam';

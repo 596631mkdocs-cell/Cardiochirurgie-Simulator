@@ -3,6 +3,7 @@ import { MIN_PRESSURE_SPAN } from './numerics';
 import { req } from './params';
 import { Rng } from './rng';
 import type { PatientState, RhythmKind, Snapshot } from './types';
+import type { ExamPart } from './exam';
 
 /**
  * Monitor and lab model (§8.6): the learner sees measurements, not the true engine values —
@@ -51,6 +52,15 @@ export function readMonitorParams(v: Record<string, number>) {
       functionSevere: r('interp.function_severe'), papHighRel: r('interp.pap_high_rel'), svrLowRel: r('interp.svr_low_rel'),
       perfusionLow: r('interp.perfusion_low'), atelShunt: r('interp.atel_shunt'), congLap: r('o2.cong_lap_threshold'),
       periFluidMlKg: r('interp.peri_fluid_ml_kg'), tamponadePPeri: r('interp.tamponade_ppericard'), woundBleedingMlH: r('interp.wound_bleeding_ml_h'), drainStripVisible: r('interp.drain_strip_visible'),
+    },
+    exam: {
+      durationShort: r('exam.duration_short_s'), durationLong: r('exam.duration_long_s'), sedated: r('exam.sedated_level'), agitation: r('exam.agitation_stress'),
+      drowsyPaco2: r('exam.drowsy_paco2'), drowsySao2: r('exam.drowsy_sao2'), cyanosisSao2: r('exam.cyanosis_sao2'), paleHb: r('exam.pale_hb'),
+      mottledRel: r('exam.mottled_perfusion_rel'), crtNormal: r('exam.crt_normal_s'), crtMax: r('exam.crt_max_s'),
+      sbpCentralWeak: r('exam.sbp_central_weak'), sbpPeripheralWeak: r('exam.sbp_peripheral_weak'), sbpPeripheralAbsent: r('exam.sbp_peripheral_absent'),
+      perfPeripheralAbsent: r('exam.perfusion_peripheral_absent_rel'), afDeficitHr: r('exam.af_deficit_hr'), afDeficitFrac: r('exam.af_deficit_frac'),
+      ecmoNonPulsatilePp: r('exam.ecmo_nonpulsatile_pp'), pupilsFixedS: r('exam.pupils_fixed_s'), drainRedMlKgH: r('exam.drain_red_ml_kg_h'),
+      cvpDistended: r('exam.cvp_distended'), cvpFlat: r('exam.cvp_flat'),
     },
   };
 }
@@ -270,6 +280,8 @@ export interface LabResult {
   values: Record<string, number>;
   text: string[];
   method?: string;
+  /** Physical examination: which part was examined. */
+  part?: ExamPart;
 }
 
 export interface FindingsHints {

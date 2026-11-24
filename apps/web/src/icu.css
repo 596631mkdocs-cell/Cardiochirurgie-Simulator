@@ -279,3 +279,38 @@ textarea { resize: vertical; min-height: 48px; }
 .moments { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
 .moments li > div + div { margin-top: 2px; }
 .moment-q { margin-top: 4px; padding: 6px 8px; border-left: 3px solid var(--accent, #6aa9ff); background: rgba(106, 169, 255, 0.08); color: var(--text-1, #e8ecf1); }
+
+/* Ronde 2: de patiënt aan bed, de monitor als paneel. */
+.icu-main.at-bed { grid-template-columns: minmax(320px, 0.95fr) minmax(0, 1.3fr) minmax(300px, 0.9fr); }
+.icu-main.monitor-large { grid-template-columns: minmax(0, 2.05fr) minmax(330px, 1fr); }
+.monitor-wrap { display: flex; flex-direction: column; gap: 4px; min-height: 0; min-width: 0; }
+.monitor-wrap > .bedside { flex: 1 1 auto; }
+.monitor-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; }
+.monitor-bar .btn { min-height: 28px; padding: 0 10px; }
+.bedview { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; padding: 8px 10px; background: var(--panel); border-radius: 8px; overflow: hidden; }
+.bed-head { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.pt-figure { flex: 0 1 auto; width: 100%; min-height: 110px; max-height: 250px; background: #0d1116; border-radius: 6px; }
+.pt-figure .chest { transform-box: fill-box; transform-origin: center bottom; animation: breathe 4s ease-in-out infinite; }
+.pt-figure .restless { transform-box: fill-box; transform-origin: center; animation: restless 0.7s ease-in-out infinite; }
+.pt-figure .blink { animation: blink 1s steps(1) infinite; }
+@keyframes breathe { 0%, 100% { transform: scaleY(1); } 45% { transform: scaleY(1.9); } }
+@keyframes restless { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(1.5px, -1px); } 75% { transform: translate(-1.5px, 1px); } }
+@keyframes blink { 50% { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { .pt-figure .chest, .pt-figure .restless, .pt-figure .blink { animation: none; } }
+.bed-msg { flex: none; margin: 0; padding: 4px 8px; background: var(--panel-2); border-radius: 6px; color: var(--text-2); }
+.exam-grid { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.exam-btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; min-height: 40px; padding: 4px 8px; text-align: left; font-size: 12px; line-height: 1.2; }
+.exam-btn.busy { border-color: #2e4a66; }
+.findings { flex: 1 1 auto; min-height: 0; overflow: auto; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--text-2); }
+.findings li { padding: 3px 6px; border-left: 2px solid #2e4a66; }
+.toast.t-bevinding { border-color: #2e4a66; }
+blockquote.handover { margin: 6px 0; padding: 8px 12px; border-left: 3px solid #2e4a66; background: var(--panel-2); border-radius: 4px; }
+.ref-runs summary { cursor: pointer; color: var(--muted); }
+.ref-runs[open] summary { margin-bottom: 6px; }
+@media (max-width: 1279px) {
+  .icu-main.at-bed { grid-template-columns: minmax(0, 1fr) minmax(300px, 0.85fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .icu-main.at-bed .bedview { grid-column: 1; grid-row: 1; }
+  .icu-main.at-bed .monitor-wrap { grid-column: 1; grid-row: 2; }
+  .icu-main.at-bed .icu-side { grid-column: 2; grid-row: 1 / span 2; }
+  .icu-main.at-bed .pt-figure { max-height: 150px; }
+}

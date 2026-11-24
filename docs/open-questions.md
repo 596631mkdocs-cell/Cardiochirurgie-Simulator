@@ -87,3 +87,14 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
   schachtcontact een fout?
 - **V35** Mag de klok stilstaan tijdens het typen van een SBAR, of liever een vaste tijd per gesprek in een
   gestandaardiseerde oefenconditie op 1×?
+
+## Ronde 2: vragen aan de experts
+
+- **V36** Kloppen de drempels voor het lichamelijk onderzoek (A64–A68), en welke onderdelen missen voor de cardio-IC
+  (bijvoorbeeld abdomen, oedeem, pacemakerdrempels aan bed)?
+- **V37** Welke woorden verklappen per casus te veel (de lijst met blinde termen), en mag een collega na een
+  telefoontje de diagnose noemen of moet die eerst terugvragen?
+- **V38** Moet de monitor ritmes labelen ("VF/VT") of hoort het herkennen van het ritme bij de oefening?
+- **V39** Klopt de overdracht per casus zoals een verpleegkundige die zou geven?
+- **V40** Welke procedures en besluiten zijn in welke casus onnodig of schadelijk (nu kan alles overal, zonder
+  oordeel)?

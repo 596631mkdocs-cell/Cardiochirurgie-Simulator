@@ -9,6 +9,7 @@ await p.waitForTimeout(800);
 const f = p.frameLocator('#f');
 await f.getByRole('navigation', { name: 'Hoofdmenu' }).getByRole('button', { name: 'IC-dienst' }).click();
 await f.getByRole('button', { name: 'Start scenario' }).first().click();
+await f.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
 await p.waitForTimeout(1500);
 const ok1 = await f.getByRole('navigation', { name: 'Acties' }).isVisible();
 await f.getByRole('button', { name: 'Beëindigen' }).click();

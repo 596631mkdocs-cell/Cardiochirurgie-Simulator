@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -170,17 +170,22 @@
       "nitroglycerine",
       "propofol",
       "midazolam",
-      "morfine"
+      "morfine",
+      "ino"
     ],
     "boluses": [
       "fentanyl",
       "furosemide",
+      "bicarbonaat",
+      "amiodaron",
+      "adrenaline_bolus",
       "calcium",
+      "metoprolol",
+      "rocuronium",
       "protamine",
       "tranexaminezuur",
       "fibrinogeen",
-      "adrenaline_bolus",
-      "amiodaron"
+      "pcc"
     ],
     "tests": [
       "abg",
@@ -188,17 +193,27 @@
       "co",
       "echo",
       "cxr",
-      "exam",
       "coag",
       "ecg"
     ],
     "ventilation": true,
-    "o2_devices": [],
+    "o2_devices": [
+      "neusbril",
+      "masker",
+      "highflow",
+      "cpap"
+    ],
     "procedures": [
+      "suction",
+      "physio",
+      "intubate",
       "drain_strip",
       "reexploration",
       "resternotomy",
-      "pacing"
+      "pacing",
+      "ecmo",
+      "iabp",
+      "cooling"
     ],
     "calls": [
       {
@@ -260,7 +275,23 @@
         ]
       }
     ],
-    "decisions": []
+    "decisions": [
+      {
+        "id": "heroperatie",
+        "label": "Heroperatie voorleggen",
+        "response": "Voorgelegd aan de chirurg. Die wil eerst je onderbouwing horen: wat zie je bij de patiënt, wat doen de drains en wat laat het onderzoek zien? Bel de chirurg met SBAR."
+      },
+      {
+        "id": "mechanische_ondersteuning",
+        "label": "Mechanische ondersteuning voorleggen (IABP of ECMO)",
+        "response": "Voorgelegd aan de intensivist en de chirurg. Zij willen weten hoe de output en de perfusie zijn en wat je al hebt geprobeerd. Overleg met SBAR."
+      },
+      {
+        "id": "reintubatie",
+        "label": "Reïntubatie voorleggen",
+        "response": "Voorgelegd aan de intensivist. Die wil weten hoe de ademhaling, de saturatie en het bloedgas zijn en wat je al hebt geprobeerd. Overleg met SBAR."
+      }
+    ]
   },
   "hints": [
     {
@@ -269,11 +300,11 @@
     },
     {
       "t_s": 240,
-      "text": "Een echo laat zien of er vocht of stolsel rond het hart zit. Overleg met je supervisor met SBAR."
+      "text": "Welk onderzoek laat zien of het hart goed kan vullen? Overleg met je supervisor met SBAR."
     },
     {
       "t_s": 480,
-      "text": "Na hartchirurgie is een tamponade een chirurgisch probleem: de chirurg moet het weten."
+      "text": "Stille drains na een periode van bloeden na hartchirurgie: overleg met de chirurg."
     }
   ],
   "expected_actions": [
@@ -442,6 +473,28 @@
         "specialist"
       ],
       "rationale": "Het bloedverlies loopt door: Hb en stolling sturen de bloedproducten."
+    },
+    {
+      "id": "onderzoek",
+      "label": "De patiënt onderzoeken: halsvenen, harttonen of drains",
+      "match": [
+        {
+          "type": "exam",
+          "part": [
+            "halsvenen",
+            "hart",
+            "drains"
+          ]
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 300,
+        "late_end_s": 600,
+        "anchor": "stolsels"
+      },
+      "weight": 1,
+      "rationale": "Kijk naar de patiënt, niet alleen naar de monitor: pols, huid, halsvenen, harttonen en drains vertellen wat de getallen niet laten zien."
     }
   ],
   "harmful_actions": [
@@ -585,5 +638,8 @@
       "ERC-SC 2025"
     ]
   },
-  "anchors": []
+  "anchors": [],
+  "blind_terms": [
+    "tamponade"
+  ]
 }

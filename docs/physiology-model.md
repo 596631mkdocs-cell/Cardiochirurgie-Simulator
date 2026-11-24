@@ -172,3 +172,20 @@ oorzaak kan circulatie teruggeven (ROSC, met tijdelijke stunning). Te lang zonde
 reanimatie betekent overlijden.
 
 De parameters staan in `packages/parameters/data/advanced.json`; de aannames in `docs/assumptions.md` (A37 tot A49).
+
+## Lichamelijk onderzoek (ronde 2)
+
+Het onderzoek leidt bevindingen af uit de modeltoestand met drempels uit het register (`exam.*`, `interp.*`); het voegt
+geen fysiologie toe. Code: `packages/physio-engine/src/exam.ts`; aannames A63–A71.
+
+| Onderdeel | Volgt | Voorbeeld |
+| --- | --- | --- |
+| Algemene indruk | sedatie, stress, PaCO2, SaO2, ademfrequentie, perfusie | "Onrustig ondanks de sedatie, ademt tegen de beademing in." |
+| Huid en perifere circulatie | SaO2, Hb, relatieve perfusie, SVR | "Huid bleek, koude handen en voeten, klam; capillaire refill 4 s." |
+| Centrale en perifere pols | output (pols), systolische druk, perfusie, ritme, ECMO | "A. femoralis: goed voelbaar, onregelmatig en wisselend van sterkte, telt ca. 140/min." |
+| Halsvenen en lever | gemeten CVD | "Halsvenen gestuwd. Lever vergroot palpabel, stevig." |
+| Auscultatie hart | output, compressies, ritme, frequentie, pericardvolume | "Regelmatig, snel; gedempte harttonen." |
+| Ademhaling en longen | beademing, ademfrequentie, atelectaseshunt, LAP | "Ademfrequentie 17/min. Verminderd ademgeruis links basaal." |
+| Drains en wond | drainproductie, bloeding, doorgankelijkheid, open sternum | "Drains: ca. 24 mL/u, helderrood; stolsels in de slangen." |
+| Pupillen | duur van een stilstand | "Wijd en lichtstijf." |
+

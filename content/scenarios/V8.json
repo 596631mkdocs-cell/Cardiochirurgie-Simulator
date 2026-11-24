@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -91,7 +91,7 @@
       "id": "vf",
       "t_s": 40,
       "label": "Ventrikelfibrilleren",
-      "log": "Monitoralarm. Chaotische lijn op het ECG, de arteriële curve is vlak.",
+      "log": "Monitoralarm. De arteriële curve is vlak.",
       "actions": [
         {
           "type": "rhythm",
@@ -105,7 +105,9 @@
     "fluids": [
       "kristalloid",
       "colloid",
-      "ery"
+      "ery",
+      "ffp",
+      "plt"
     ],
     "infusions": [
       "noradrenaline",
@@ -116,14 +118,22 @@
       "nitroglycerine",
       "propofol",
       "midazolam",
-      "morfine"
+      "morfine",
+      "ino"
     ],
     "boluses": [
-      "adrenaline_bolus",
-      "amiodaron",
-      "calcium",
       "fentanyl",
-      "metoprolol"
+      "furosemide",
+      "bicarbonaat",
+      "amiodaron",
+      "adrenaline_bolus",
+      "calcium",
+      "metoprolol",
+      "rocuronium",
+      "protamine",
+      "tranexaminezuur",
+      "fibrinogeen",
+      "pcc"
     ],
     "tests": [
       "abg",
@@ -131,17 +141,27 @@
       "co",
       "echo",
       "cxr",
-      "exam",
       "coag",
       "ecg"
     ],
     "ventilation": true,
-    "o2_devices": [],
+    "o2_devices": [
+      "neusbril",
+      "masker",
+      "highflow",
+      "cpap"
+    ],
     "procedures": [
+      "suction",
+      "physio",
+      "intubate",
+      "drain_strip",
+      "reexploration",
       "resternotomy",
       "pacing",
       "ecmo",
-      "iabp"
+      "iabp",
+      "cooling"
     ],
     "calls": [
       {
@@ -205,7 +225,23 @@
         ]
       }
     ],
-    "decisions": []
+    "decisions": [
+      {
+        "id": "heroperatie",
+        "label": "Heroperatie voorleggen",
+        "response": "Voorgelegd aan de chirurg. Die wil eerst je onderbouwing horen: wat zie je bij de patiënt, wat doen de drains en wat laat het onderzoek zien? Bel de chirurg met SBAR."
+      },
+      {
+        "id": "mechanische_ondersteuning",
+        "label": "Mechanische ondersteuning voorleggen (IABP of ECMO)",
+        "response": "Voorgelegd aan de intensivist en de chirurg. Zij willen weten hoe de output en de perfusie zijn en wat je al hebt geprobeerd. Overleg met SBAR."
+      },
+      {
+        "id": "reintubatie",
+        "label": "Reïntubatie voorleggen",
+        "response": "Voorgelegd aan de intensivist. Die wil weten hoe de ademhaling, de saturatie en het bloedgas zijn en wat je al hebt geprobeerd. Overleg met SBAR."
+      }
+    ]
   },
   "hints": [
     {
@@ -214,7 +250,7 @@
     },
     {
       "t_s": 90,
-      "text": "Bij gemonitord VF na hartchirurgie: eerst tot drie schokken, snel achter elkaar."
+      "text": "Bij een schokbaar ritme na hartchirurgie: eerst tot drie schokken, snel achter elkaar."
     }
   ],
   "expected_actions": [
@@ -451,5 +487,9 @@
       "STS 2017 / EACTS 2009"
     ]
   },
-  "anchors": []
+  "anchors": [],
+  "blind_terms": [
+    "ventrikelfibrilleren",
+    "VF"
+  ]
 }
