@@ -1,5 +1,5 @@
-import { DRUG_IDS, isRight, judge, optionLabel, requiredAnswers, type DrugId, type InterpretableTest, type Judgement, type LabResult } from '@dsim/physio-engine';
-import { sbarQuality, TEST_NAME, type ActionMatch, type LoggedAction, type Order, type OrderKind, type RunnerAction, type Scenario, type ScenarioRunner, type TrendPoint, type EndReason, type LogEntry, type AlarmEpisode } from '@dsim/scenario';
+import { DRUG_IDS, judge, optionLabel, requiredAnswers, type DrugId, type InterpretableTest, type Judgement, type LabResult } from '@dsim/physio-engine';
+import { matchContexts, matches, TEST_NAME, type ActionMatch, type Consult, type MatchContext, type LoggedAction, type Order, type OrderKind, type RunnerAction, type Scenario, type ScenarioRunner, type TrendPoint, type EndReason, type LogEntry, type AlarmEpisode } from '@dsim/scenario';
 
 /**
  * Status of an expected action. Windows start at an anchor: a recognisable event (the onset of the problem, a
@@ -97,6 +97,8 @@ export interface OrderResult {
   reassessedAt: number | null;
   /** End of that window (null when the order did not start). */
   reassessUntil: number | null;
+  /** Round 5: withdrawn before the start. */
+  cancelledAt: number | null;
 }
 
 export interface Werkwijze {
@@ -121,117 +123,6 @@ export interface InterpretationResult extends Judgement {
   truthLabels: string[];
   note?: string;
   basis: string;
-}
-
-interface MatchContext {
-  /** Time of the action. */
-  t: number;
-  /** Results available in the run (for interpretations: only those already available at t count). */
-  labs: LabResult[];
-  weightKg: number;
-  baseRr: number;
-  baseVt: number;
-  fluidTotalMl: number;
-  lastDose: Record<string, number>;
-}
-
-/** Does one learner action satisfy one criterion? (cumulative criteria use the running context) */
-export function matches(m: ActionMatch, a: RunnerAction, ctx: MatchContext, prior: RunnerAction[], priorCtx: MatchContext[]): boolean {
-  const ok = (() => {
-    switch (m.type) {
-      case 'fluid_bolus':
-        return a.type === 'fluid_bolus' && (!m.fluid || m.fluid.includes(a.fluid)) && a.volumeMl / ctx.weightKg >= (m.min_volume_ml_kg ?? 0);
-      case 'fluid_total':
-        return a.type === 'fluid_bolus' && (!m.fluid || m.fluid.includes(a.fluid)) && ctx.fluidTotalMl / ctx.weightKg >= (m.min_total_ml_kg ?? 0);
-      case 'infusion_set':
-        return a.type === 'infusion_set' && (!m.drug || m.drug.includes(a.drug)) && a.dose >= (m.min_dose ?? Number.MIN_VALUE) && a.dose <= (m.max_dose ?? Number.POSITIVE_INFINITY);
-      case 'drug_bolus':
-        return a.type === 'drug_bolus' && (!m.drug || m.drug.includes(a.drug)) && a.dose >= (m.min_dose ?? 0) && a.dose <= (m.max_dose_per_kg ?? Number.POSITIVE_INFINITY);
-      case 'vent_set':
-        return (
-          a.type === 'vent_set' &&
-          (m.fio2_min === undefined || (a.fio2 !== undefined && a.fio2 >= m.fio2_min)) &&
-          (m.fio2_max === undefined || (a.fio2 !== undefined && a.fio2 <= m.fio2_max)) &&
-          (m.rr_rel_min === undefined || (a.rr !== undefined && a.rr >= ctx.baseRr * m.rr_rel_min)) &&
-          (m.vt_rel_min === undefined || (a.vtMl !== undefined && a.vtMl >= ctx.baseVt * m.vt_rel_min)) &&
-          (m.peep_min === undefined || (a.peep !== undefined && a.peep >= m.peep_min))
-        );
-      case 'o2_device':
-        return (
-          a.type === 'o2_device' && (!m.device || m.device.includes(a.device)) &&
-          (m.fio2_min === undefined || (a.device === 'masker') || (a.fio2 !== undefined && a.fio2 >= m.fio2_min)) &&
-          (m.peep_min === undefined || (a.peep !== undefined && a.peep >= m.peep_min))
-        );
-      case 'intubate':
-        return a.type === 'reintubate';
-      case 'suction':
-        return a.type === 'suction';
-      case 'physio':
-        return a.type === 'physio';
-      case 'lab_request':
-        return a.type === 'lab_request' && (!m.test || m.test.includes(a.test));
-      case 'call':
-        return (
-          a.type === 'call' && (!m.who || m.who.includes(a.who)) &&
-          (!m.sbar_complete || sbarQuality(a.sbar).complete) && (m.come === undefined || !!a.come === m.come)
-        );
-      case 'decision':
-        return a.type === 'decision' && (!m.what || m.what.includes(a.what));
-      case 'ino_stop':
-        return a.type === 'infusion_set' && a.drug === 'ino' && a.dose === 0 && (ctx.lastDose.ino ?? 0) >= (m.from_min_ppm ?? 0);
-      case 'defibrillate':
-        return a.type === 'defibrillate' && (m.sync === undefined || a.sync === m.sync) && a.joules / ctx.weightKg >= (m.min_joules_per_kg ?? 0);
-      case 'cpr':
-        return a.type === 'cpr' && a.on;
-      case 'pacing_set':
-        return a.type === 'pacing_set' && (!m.mode || m.mode.includes(a.mode)) && a.rate >= (m.min_rate ?? 0);
-      case 'cooling':
-        return a.type === 'cooling' && a.targetC <= (m.max_temp ?? 40) && a.targetC >= (m.min_temp ?? 0);
-      case 'ecmo':
-        return a.type === 'ecmo' && a.flowLpm > 0;
-      case 'iabp':
-        return a.type === 'iabp' && a.on;
-      case 'resternotomy':
-      case 'reexploration':
-      case 'drain_strip':
-      case 'stop_resus':
-      case 'rhythm_check':
-      case 'rea_alarm':
-        return a.type === m.type;
-      case 'exam':
-        return a.type === 'exam' && (!m.part || m.part.includes(a.part));
-      case 'interpret': {
-        if (a.type !== 'interpret') return false;
-        const lab = ctx.labs.find((l) => l.id === a.labId && l.availableAt <= ctx.t);
-        if (!lab?.key || (m.test && !m.test.includes(lab.test))) return false;
-        const key = lab.key;
-        // Recognition counts only when the named answer is right for that result (a defensible extra does not count).
-        return (m.expect ?? []).every((e) => a.answers.includes(e) && isRight(key, e));
-      }
-    }
-  })();
-  if (!ok) return false;
-  if (m.without_prior && m.without_prior.length) {
-    for (let i = 0; i < prior.length; i++) {
-      if ((m.without_prior as ActionMatch[]).some((pm) => matches(pm, prior[i] as RunnerAction, priorCtx[i] as MatchContext, [], []))) return false;
-    }
-  }
-  return true;
-}
-
-/** Walk the runlog once, building the cumulative context per action. */
-function contexts(actions: LoggedAction[], weightKg: number, baseRr: number, baseVt: number, labs: LabResult[]) {
-  const out: MatchContext[] = [];
-  let fluid = 0;
-  const lastDose: Record<string, number> = {};
-  for (const la of actions) {
-    const a = la.action;
-    if (a.type === 'fluid_bolus') fluid += a.volumeMl;
-    // `lastDose` must reflect the dose BEFORE this action (for ino_stop).
-    out.push({ t: la.t, labs, weightKg, baseRr, baseVt, fluidTotalMl: fluid, lastDose: { ...lastDose } });
-    if (a.type === 'infusion_set') lastDose[a.drug] = a.dose;
-  }
-  return out;
 }
 
 /** Trend points store saturations in %, conditions use the snapshot convention (fractions). */
@@ -261,6 +152,8 @@ export function scoreRun(scenario: Scenario, runner: ScenarioRunner): ScoreRepor
     doseWarn: Object.fromEntries(DRUG_IDS.map((d) => [d, runner.patient.p.drugs[d].doseWarn])),
     fluidModelMaxMlKg: runner.patient.p.fluid.modelMaxMlKg,
     reassessS: runner.mp.order.reassess,
+    consults: runner.consults,
+    cancelled: runner.orders.filter((o) => o.cancelledAt !== null).map((o) => o.action),
   });
 }
 
@@ -288,10 +181,24 @@ export interface ScoreInput {
   /** One bolus of fluid or blood above this volume (mL/kg) is outside the model. */
   fluidModelMaxMlKg: number;
   reassessS: number;
+  /** Round 5: the consults as the colleague heard them (a call counts as getting help only if it was informative). */
+  consults?: Consult[];
+  /** Round 5: the actions of withdrawn orders. */
+  cancelled?: RunnerAction[];
 }
 
-export function scoreFrom(scenario: Scenario, x: ScoreInput): ScoreReport {
-  const ctxs = contexts(x.actions, x.weightKg, x.baseRr, x.baseVt, x.labs);
+export function scoreFrom(scenario: Scenario, input: ScoreInput): ScoreReport {
+  // Round 5: a withdrawn order was never given: it counts neither as treatment nor as harm.
+  const withdrawn = new Set(input.cancelled ?? []);
+  const x: ScoreInput = { ...input, actions: input.actions.filter((la) => !withdrawn.has(la.action)) };
+  // Round 5: a call helps only when the colleague heard enough (all core values, or an arrest).
+  const informative = (la: LoggedAction) => {
+    if (!x.consults || la.action.type !== 'call') return undefined;
+    const who = la.action.who;
+    const c = x.consults.find((k) => k.t === la.t && k.who === who);
+    return c ? c.kind === 'advies' || c.kind === 'reanimatie' : undefined;
+  };
+  const ctxs = matchContexts(x.actions, x.weightKg, x.baseRr, x.baseVt, x.labs, informative);
   const matchTimes = (ms: ActionMatch[]) => {
     const out: number[] = [];
     for (let i = 0; i < x.actions.length; i++) {
@@ -398,7 +305,7 @@ export function scoreFrom(scenario: Scenario, x: ScoreInput): ScoreReport {
   const orders: OrderResult[] = x.orders.map((o) => {
     const until = o.startedAt === null ? null : o.startedAt + x.reassessS;
     const re = until === null ? undefined : x.actions.find((la) => REASSESS_ACTIONS.has(la.action.type) && la.t > (o.startedAt as number) && la.t <= until);
-    return { id: o.id, kind: o.kind, label: o.label, t: o.t, startedAt: o.startedAt, prefilled: o.prefilled, outOfModel: o.outOfModel, reassessedAt: re?.t ?? null, reassessUntil: until };
+    return { id: o.id, kind: o.kind, label: o.label, t: o.t, startedAt: o.startedAt, prefilled: o.prefilled, outOfModel: o.outOfModel, reassessedAt: re?.t ?? null, reassessUntil: until, cancelledAt: o.cancelledAt ?? null };
   });
   const started = orders.filter((o) => o.startedAt !== null);
   const waits = started.map((o) => (o.startedAt as number) - o.t).sort((a, b) => a - b);
@@ -427,7 +334,7 @@ export function scoreFrom(scenario: Scenario, x: ScoreInput): ScoreReport {
     werkwijze: {
       herkennen: { juist: interpretations.filter((i) => i.verdict === 'juist').length, totaal: interpretations.length, nietGeinterpreteerd: uninterpreted.length },
       opdragen: { opTijd: applicable.filter((e) => e.status === 'op tijd').length, totaal: applicable.length },
-      uitvoeren: { gestart: started.length, totaal: orders.length, mediaanWachtS: waits.length ? (waits[Math.floor((waits.length - 1) / 2)] as number) : null },
+      uitvoeren: { gestart: started.length, totaal: orders.filter((o) => o.cancelledAt === null).length, mediaanWachtS: waits.length ? (waits[Math.floor((waits.length - 1) / 2)] as number) : null },
       herbeoordelen: { ja: judged.filter((o) => o.reassessedAt !== null).length, totaal: judged.length },
     },
   };

@@ -1,8 +1,25 @@
-# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.4 (ronde 4: opdrachten en één voorschrijfpaneel)
+# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.5 (ronde 5: overleg en team)
 
 **Trainingssimulatie, niet voor klinisch gebruik.** Dit is een trainingsprototype, geen klinisch hulpmiddel. Alle
 klinische waarden zijn placeholders die nog door experts beoordeeld moeten worden; de app laat bij elke waarde zien
 waar die vandaan komt.
+
+## Nieuw in R2.5 (ronde 5)
+
+Overleg en teamwerk bewegen mee met wat je zegt en doet (`docs/verslag-ronde-5.md`):
+
+- **De collega weet alleen wat jij vertelt.** De waarden uit je SBAR sturen het antwoord, niet de monitor. Het
+  belvenster laat zien wat je collega hoort. Ontbreekt een kernwaarde of een vraag, dan volgt een wedervraag. Een
+  verkeerd genoemde waarde stuurt het advies mee en staat in de debrief naast de monitorwaarde.
+- **Voorstellen:** "Akkoord met …?" of "Mag ik …?" krijgt akkoord, bezwaar of een neutraal antwoord, volgens de
+  regels van de casus en wat je al gedaan hebt.
+- **Overal dezelfde zes gesprekspartners:** supervisor-intensivist, chirurg, cardioloog, anesthesioloog, perfusionist
+  en fysiotherapeut, bij kinderen de kinderspecialist.
+- **Wie komt, doet iets:** de OK wacht op de chirurg en ECMO op de perfusionist, de cardioloog aan bed maakt de echo
+  sneller, en het reanimatieteam neemt de medicatie en de tijdbewaking over terwijl jij leidt.
+- **Handen:** één verpleegkundige werkt de opdrachten na elkaar af. Je kunt een tweede verpleegkundige vragen en een
+  opdracht intrekken zolang die niet gestart is.
+- **Debrief:** een paneel "Overleg: wat je collega hoorde".
 
 ## Nieuw in R2.4 (ronde 4)
 
@@ -175,4 +192,5 @@ Zie `docs/test-report.md`, `docs/verslag-run2-R2.md` en de debrief van elk scena
 (golfvormen zijn synthetisch); geen nier, kalium of magnesium; ischemie is een vereenvoudigde index en het overlijden
 in sommige scenario's wordt versneld door gescripte verergering; V5 laat zonder behandeling binnen 45 minuten geen
 overlijden zien; de OK-simulator heeft geen haptiek, een vereenvoudigde weefselfysica en is niet in VR getest; de score
-heeft een placeholder-weging. Niets is klinisch gevalideerd.
+heeft een placeholder-weging; een collega aan de telefoon leest trefwoorden en getallen, geen vrije tekst, en wat
+collega's zeggen is door de bouwer geschreven en nog niet door experts beoordeeld. Niets is klinisch gevalideerd.

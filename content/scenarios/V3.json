@@ -1,6 +1,6 @@
 {
   "id": "V3",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "title": "Vasoplegie na langdurige bypass",
   "language": "nl",
   "module": "icu",
@@ -247,7 +247,7 @@
         "id": "chirurg",
         "label": "Cardiothoracaal chirurg",
         "delay_s": 180,
-        "response": "Dank je. De drains lopen rustig; bel me als dat verandert.",
+        "response": "Dank je. Drains {drain} mL/u; bel me als dat verandert.",
         "responses": [
           {
             "when": [
@@ -255,9 +255,14 @@
                 "variable": "map",
                 "op": "<",
                 "value": 65
+              },
+              {
+                "variable": "drainRate",
+                "op": "<",
+                "value": 100
               }
             ],
-            "text": "Drains rustig ({drain} mL/u), geen aanwijzing voor een bloeding. Zoek de oorzaak van de lage druk."
+            "text": "Drains {drain} mL/u: geen aanwijzing voor een bloeding. Zoek de oorzaak van de lage druk."
           }
         ]
       }
@@ -410,7 +415,8 @@
       ],
       "weight": 2,
       "rationale": "Bij vasoplegie is de patiënt niet ondervuld; extra volume verhoogt de vullingsdrukken met weinig MAP-winst.",
-      "consequence": "Oedeem en longstuwing; de MAP blijft laag zolang de SVR laag is."
+      "consequence": "Oedeem en longstuwing; de MAP blijft laag zolang de SVR laag is.",
+      "phone": "Niet nog meer vullen: de vullingsdrukken zijn al goed en meer vocht geeft weinig winst in druk."
     },
     {
       "id": "vaatverwijder",
@@ -433,7 +439,8 @@
       ],
       "weight": 2,
       "rationale": "Een vaatverwijder verlaagt de SVR verder.",
-      "consequence": "Diepere hypotensie."
+      "consequence": "Diepere hypotensie.",
+      "phone": "Geen vaatverwijder: de weerstand is al laag."
     },
     {
       "id": "tienvoudig",
@@ -449,7 +456,8 @@
       ],
       "weight": 3,
       "rationale": "Een tienvoudige dosis is een doseringsfout.",
-      "consequence": "Extreme vasoconstrictie; de engine waarschuwt voor een onrealistische dosis."
+      "consequence": "Extreme vasoconstrictie; de engine waarschuwt voor een onrealistische dosis.",
+      "phone": "Die dosis is tien keer te hoog. Controleer dosis en eenheid."
     }
   ],
   "end_conditions": {

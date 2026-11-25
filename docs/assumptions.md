@@ -249,7 +249,7 @@ Alle getallen hieronder staan in het register (`packages/parameters/data/advance
 
 - **A83** Opdrachten gaan naar één verpleegkundige die alles tegelijk klaarmaakt: per soort opdracht één
   bereidingstijd uit het register (`order.*`), zonder wachtrij. Wijzigingen van dezelfde pomp houden hun volgorde: een
-  wijziging start niet vóór de wijziging ervoor.
+  wijziging start niet vóór de wijziging ervoor. *Sinds ronde 5 met een wachtrij: zie A102.*
 - **A84** Klaar aan bed liggen in elke casus dezelfde middelen: adrenaline en calciumchloride op de reanimatiekar en een
   aangesloten zak kristalloïd (`order.delay_prefilled_s`). Een lijst per casus zou de diagnose verklappen.
 - **A85** Beademingsinstellingen en iNO stelt de arts zelf direct in; een zuurstofsysteem bij spontane ademhaling
@@ -273,3 +273,48 @@ Alle getallen hieronder staan in het register (`packages/parameters/data/advance
   blijft de tekenconventie van 0,7 × de kamerfrequentie.
 - **A93** Monitortegels: de waarden schalen mee met de hoogte van de tegel en de MAP staat met de PPV op een eigen
   regel (tekenconventie).
+
+## Ronde 5 (overleg en team)
+
+- **A94** Een collega kent alleen wat je in de SBAR zegt. De lezer herkent getallen bij vaste woorden: MAP, een
+  bloeddruk als paar (bloeddruk, RR, tensie), hartfrequentie (HF, pols, frequentie), CVD, PAP, saturatie, drains en
+  ademfrequentie. Een paar wordt een MAP volgens diastole + ⅓ × polsdruk. "AF" onder 100/min is de ademfrequentie;
+  daarboven is het de kamerfrequentie bij boezemfibrilleren. Wat de lezer niet herkent, telt als niet gezegd.
+- **A95** Kernwaarden per patiënt: MAP, hartfrequentie en saturatie. Daarbij komen de CVD of de PAP als die lijn er
+  is, de drainproductie bij drains en de ademfrequentie bij spontane ademhaling. Ontbreekt er een, dan volgt een
+  wedervraag zonder advies. Een saturatie die je "niet te meten" noemt, telt als genoemd.
+- **A96** Een genoemde waarde is verkeerd als die verder van de monitor afligt dan de tolerantie uit het register
+  (`team.report_tol_*`; voor drains relatief, met een ondergrens). Het antwoord volgt de genoemde waarde.
+- **A97** Een voorstel wordt gewogen als de handeling die het zou betekenen:
+  - een middel op de hoge dosis uit het register;
+  - vocht als één bolus van het voorinstelvolume;
+  - koelen of opwarmen vanaf de huidige temperatuur, in stappen tot `team.proposal_temp_max_c`;
+  - pacen op de gebruikelijke frequentie of net boven de huidige (`team.proposal_overdrive_bpm`);
+  - zuurstof aan de beademing als FiO2 1,0, en afbouwen tot kamerlucht;
+  - hyperventileren als de huidige frequentie × `team.proposal_rr_rel`.
+
+  Bezwaar als de casus dat als schadelijk telt, met wat er al gedaan is. Akkoord als het een verwachte handeling is,
+  op welk niveau ook. Anders neutraal. Bij een schadelijke regel waar de richting zelf het punt is (`phone_always`, nu
+  vullen in V4 en V6), geldt het bezwaar ongeacht de hoeveelheid. Afbouwen of stoppen beantwoordt de collega als
+  afbouwen; loopt het middel niet, dan zegt de collega dat.
+- **A98** Supervisor, chirurg, cardioloog en anesthesioloog oordelen over elk voorstel. De perfusionist oordeelt alleen
+  over mechanische ondersteuning, de fysiotherapeut alleen over zuurstof en uitzuigen. De rest verwijzen zij naar de
+  intensivist of de chirurg.
+- **A99** Wie gevraagd wordt te komen, komt. Een collega komt ook uit zichzelf als het casusantwoord bij deze waarden
+  dat zegt. Bij een stilstand komen alle artsen en de perfusionist; de fysiotherapeut wijst op het reanimatiesein.
+- **A100** Hulp halen telt als verwachte handeling alleen als de collega genoeg wist om te helpen: een advies of een
+  reanimatieantwoord, geen wedervraag.
+- **A101** In elke casus dezelfde zes rollen, bij kinderen de kinderspecialist. Aankomsttijden komen uit het register
+  (`team.delay_*`), tenzij de casus een eigen tijd heeft; de eigen tijden uit eerdere rondes zijn gebleven.
+- **A102** Eén verpleegkundige werkt de opdrachten een voor een af, in de volgorde van opdragen. Bloed pakt zij op als
+  het van de bloedbank komt; daarna heeft zij het `order.blood_handling_s` in handen. Een tweede verpleegkundige komt
+  na `team.extra_nurse_s` en neemt de volgende opdracht van de lijst. Wijzigingen van dezelfde pomp houden hun
+  volgorde.
+- **A103** Intrekken kan zolang een opdracht niet gestart is. Een ingetrokken opdracht telt niet als behandeling en
+  niet als schade.
+- **A104** Re-exploratie op de OK start pas als de chirurg er is, ECMO pas als de perfusionist er is; zonder hen
+  worden zij automatisch gebeld. Met de cardioloog aan bed is de echo klaar na `lab.delay_echo_bedside_s`.
+- **A105** Het reanimatieteam geeft een bolus uit de reanimatiebox na `order.delay_rea_team_s`. De tijdwaker meldt na
+  elke `arrest.check_interval_s` de ritmecontrole. De compressiekwaliteit verandert niet door het team.
+- **A106** De algemene antwoorden per rol staan als tekst in de code, zonder getallen. Aan de beademing gaan de
+  antwoorden van anesthesioloog en fysiotherapeut over de tube, houding en longfysiotherapie, ook bij aankomst.

@@ -134,3 +134,22 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
   inloopsnelheid meetellen?
 - **V55** Moet de werkwijze (herkennen, opdragen, uitvoeren, herbeoordelen) meetellen in de score, en hoe zwaar?
 
+## Ronde 5: vragen aan de experts
+
+- **V56** Wat zegt een collega in welke situatie, en wanneer komt die uit zichzelf? Kloppen de bezwaren per schadelijke
+  handeling en de nieuwe antwoorden van de chirurg (K6, K7, V5, V6) en de kindercardioloog (K1)?
+- **V57** Welke kernwaarden moet een SBAR per soort patiënt bevatten voordat een collega advies geeft? Is een
+  wedervraag zonder advies realistisch, of geeft een collega dan toch een voorlopig advies?
+- **V58** Hoeveel mag een genoemde waarde afwijken van de monitor voordat die verkeerd is (`team.report_tol_*`)?
+- **V59** Kloppen de aankomsttijden per rol, ook 's nachts (`team.delay_*`, nu 2 tot 10 minuten)? Hoe lang duurt een
+  tweede verpleegkundige, een bolus uit de reanimatiebox en het aansluiten van bloed? Mag ECMO al worden voorbereid
+  voordat de perfusionist er is?
+- **V60** Mag een collega een werkdiagnose noemen als je de waarden goed doorgeeft (vervolg op V37)? Nu doet de
+  supervisor dat soms voorwaardelijk ("past het bij …"); de nieuwe antwoorden doen het niet.
+- **V61** Wie mag een re-exploratie of een resternotomie doen? Nu wacht de OK op de chirurg, maar resternoteren kan de
+  cursist zelf.
+- **V62** Hoe weegt een collega een voorstel? Bij welke hoeveelheden is vullen, koelen of pacen bedoeld
+  (`team.proposal_*`)? Bij welke schadelijke regels is de richting zelf al reden voor bezwaar (nu vullen in V4 en V6)?
+  Moet bijvoorbeeld koelen bij een nabloeding (V7) bezwaar krijgen?
+- **V63** Moeten perfusionist en fysiotherapeut ook over andere voorstellen iets zeggen, bijvoorbeeld de
+  fysiotherapeut over sedatie bij het mobiliseren?

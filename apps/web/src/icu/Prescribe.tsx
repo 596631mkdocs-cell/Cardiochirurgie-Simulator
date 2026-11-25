@@ -48,7 +48,7 @@ export function PrescribeDialog({ runner, onAct, onClose }: { runner: ScenarioRu
       {items.length === 0 && <p className="muted">Niets gevonden in deze categorie. Zoek op een andere naam of kies "Alle".</p>}
       <section aria-label="Opdrachten">
         <h3 className="rx-h">Opdrachten</h3>
-        <OrderList runner={runner} />
+        <OrderList runner={runner} onAct={onAct} />
       </section>
     </Modal>
   );
@@ -84,7 +84,7 @@ function RxRow({ item, runner, onAct }: { item: FormularyItem; runner: ScenarioR
   const fluidWarn = fluid && valid && val / w > fp.maxWarnMlKg;
   const confirm = outside || tenfold || fluidWarn || !item.modelled;
   const ready = runner.scenario.prefilled.includes(item.id);
-  const pending = allOrders(runner).filter((o) => o.startedAt === null && orderItem(o) === item.id);
+  const pending = allOrders(runner).filter((o) => o.startedAt === null && o.cancelledAt === null && orderItem(o) === item.id);
   const conc = drug ? runner.patient.p.drugs[drug].conc : 0;
   const rate = drug && item.kind === 'infusion' && valid && val > 0 ? pumpRateMlH(drug, val, w, conc) : null;
   const give = () => {
@@ -192,21 +192,43 @@ function allOrders(runner: ScenarioRunner): Order[] {
   return [...runner.orders, ...waiting];
 }
 
-/** Orders with their state: being prepared until the start, then started (newest first). */
-export function OrderList({ runner, limit }: { runner: ScenarioRunner; limit?: number }) {
+/**
+ * Orders with their state: being prepared until the start, then started (newest first). Round 5: an open order can be
+ * withdrawn, and a second nurse can be asked; while paused, both show at once (they count when the clock runs).
+ */
+export function OrderList({ runner, limit, onAct }: { runner: ScenarioRunner; limit?: number; onAct?: (a: RunnerAction) => void }) {
+  const queued = runner.queued();
+  const cancelling = new Set(queued.flatMap((a) => (a.type === 'order_cancel' ? [a.orderId] : [])));
+  const open = (o: Order) => o.startedAt === null && o.cancelledAt === null && !cancelling.has(o.id);
   const all = allOrders(runner).reverse();
-  const shown = limit ? [...all.filter((o) => o.startedAt === null), ...all.filter((o) => o.startedAt !== null).slice(0, limit)] : all;
-  if (!shown.length) return <p className="muted small">Nog geen opdrachten.</p>;
+  const shown = limit ? [...all.filter(open), ...all.filter((o) => !open(o)).slice(0, limit)] : all;
+  const second = runner.nurses > 1 ? 'aan bed' : runner.calls.some((c) => c.who === 'verpleegkundige' && !c.delivered) || queued.some((a) => a.type === 'extra_nurse') ? 'onderweg' : null;
   return (
-    <ol className="orders">
-      {shown.map((o) => (
-        <li key={o.id} className={o.startedAt === null ? 'pending-order' : undefined}>
-          <span>{o.label}{o.outOfModel && <span className="badge warn-badge">gevolg onbekend</span>}</span>
-          <span className="muted small tab">
-            opgedragen {runner.clock(o.t)} · {o.startedAt === null ? `${o.kind === 'infuus_stop' ? 'stopt' : 'start'} ${runner.clock(o.readyAt)}` : `gestart ${runner.clock(o.startedAt)}`}
-          </span>
-        </li>
-      ))}
-    </ol>
+    <>
+      {shown.length ? (
+        <ol className="orders">
+          {shown.map((o) => (
+            <li key={o.id} className={o.cancelledAt !== null || cancelling.has(o.id) ? 'cancelled' : open(o) ? 'pending-order' : undefined}>
+              <span>{o.label}{o.outOfModel && <span className="badge warn-badge">gevolg onbekend</span>}{o.lane === 'rea' && <span className="badge">reanimatieteam</span>}</span>
+              <span className="muted small tab">
+                opgedragen {runner.clock(o.t)} ·{' '}
+                {o.cancelledAt !== null ? `ingetrokken ${runner.clock(o.cancelledAt)}` : cancelling.has(o.id) ? 'wordt ingetrokken' : o.startedAt === null ? `${o.kind === 'infuus_stop' ? 'stopt' : 'start'} ${runner.clock(o.readyAt)}` : `gestart ${runner.clock(o.startedAt)}`}
+              </span>
+              {onAct && open(o) && o.id > 0 && (
+                <button className="btn ghost small" onClick={() => onAct({ type: 'order_cancel', orderId: o.id })} aria-label={`Intrekken: ${o.label}`}>Intrekken</button>
+              )}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="muted small">Nog geen opdrachten.</p>
+      )}
+      {onAct && (all.some(open) || second) && (
+        <div className="order-actions small">
+          <span className="muted">{second === 'aan bed' ? 'Twee verpleegkundigen werken de opdrachten af.' : second === 'onderweg' ? 'Een tweede verpleegkundige is onderweg.' : 'Eén verpleegkundige werkt de opdrachten na elkaar af.'}</span>
+          {!second && <button className="btn ghost small" onClick={() => onAct({ type: 'extra_nurse' })}>Tweede verpleegkundige vragen</button>}
+        </div>
+      )}
+    </>
   );
 }

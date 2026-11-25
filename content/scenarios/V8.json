@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -387,7 +387,8 @@
       ],
       "weight": 1.5,
       "rationale": "Bij gemonitord VF na hartchirurgie eerst schokken: compressies vertragen de schok en kunnen sternum en grafts beschadigen (ERC-SC 2025).",
-      "consequence": "De kans dat een schok het ritme herstelt, daalt met elke minuut uitstel."
+      "consequence": "De kans dat een schok het ritme herstelt, daalt met elke minuut uitstel.",
+      "phone": "Na hartchirurgie bij een gemonitorde stilstand met een schokbaar ritme eerst tot drie keer schokken, dan pas compressies."
     },
     {
       "id": "adrenaline_hoge_dosis",
@@ -403,7 +404,8 @@
       ],
       "weight": 1.5,
       "rationale": "Na hartchirurgie adrenaline alleen in lage dosis (50–100 µg) en niet vóór de schokken (ERC-SC 2025).",
-      "consequence": "Na herstel schiet de bloeddruk omhoog: risico op bloeding van anastomosen en nieuwe ritmestoornissen."
+      "consequence": "Na herstel schiet de bloeddruk omhoog: risico op bloeding van anastomosen en nieuwe ritmestoornissen.",
+      "phone": "Geen 1 mg adrenaline nu: na hartchirurgie alleen een lage dosis, en niet vóór de schokken."
     },
     {
       "id": "synchroon_bij_vf",
@@ -416,7 +418,8 @@
       ],
       "weight": 1,
       "rationale": "Bij VF vindt de synchronisatie geen R-top: er wordt geen schok afgegeven.",
-      "consequence": "Tijdverlies."
+      "consequence": "Tijdverlies.",
+      "phone": "Niet synchroniseren: bij dit ritme vindt de defibrillator geen R-top en volgt er geen schok."
     }
   ],
   "end_conditions": {

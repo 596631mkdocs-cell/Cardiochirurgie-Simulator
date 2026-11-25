@@ -192,6 +192,13 @@ Het model rekent binnen een bereik: per middel tot `drug.*.dose_warn`, per bolus
 maar markeert het beloop vanaf de start als onbetrouwbaar (gevolg onbekend); een niet-gemodelleerd middel heeft geen
 effect in de engine. Aannames A83–A93.
 
+## Overleg en team (ronde 5)
+
+Ronde 5 voegt geen fysiologie toe. De runner bepaalt wanneer een opdracht start (één verpleegkundige met een
+wachtrij, een tweede op verzoek, de reanimatiebox) en wanneer re-exploratie, ECMO en een echo kunnen. Wat een collega
+zegt, volgt uit de genoemde waarden en de regels van de casus, niet uit de modeltoestand; alleen een stilstand en de
+beademingsstand worden direct uit het model gelezen. Aannames A94–A106.
+
 ## Lichamelijk onderzoek (ronde 2)
 
 Het onderzoek leidt bevindingen af uit de modeltoestand met drempels uit het register (`exam.*`, `interp.*`); het voegt

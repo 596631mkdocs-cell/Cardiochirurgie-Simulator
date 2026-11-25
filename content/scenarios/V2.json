@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -233,9 +233,14 @@
                 "variable": "map",
                 "op": "<",
                 "value": 70
+              },
+              {
+                "variable": "drainRate",
+                "op": "<",
+                "value": 30
               }
             ],
-            "text": "Een CVD van {cvp} bij een MAP van {map} en stille drains na hartchirurgie: denk aan tamponade. Laat een echo maken, geef volume als brug en bel direct de chirurg."
+            "text": "Een CVD van {cvp} bij een MAP van {map} en drains van {drain} mL/u na hartchirurgie: denk aan tamponade. Laat een echo maken, geef volume als brug en bel direct de chirurg."
           }
         ]
       },
@@ -534,7 +539,8 @@
       ],
       "weight": 2,
       "rationale": "De hoge CVD komt door druk van buitenaf, niet door overvulling.",
-      "consequence": "Het circulerend volume daalt; de vulling van het hart neemt verder af."
+      "consequence": "Het circulerend volume daalt; de vulling van het hart neemt verder af.",
+      "phone": "Geen furosemide: bij deze druk haal je volume weg dat het hart nu nodig heeft. Waarom is de CVD hoog?"
     },
     {
       "id": "vaatverwijder",
@@ -550,7 +556,8 @@
       ],
       "weight": 1.5,
       "rationale": "Nitroglycerine verlaagt de veneuze terugstroom terwijl het hart al slecht vult.",
-      "consequence": "Slagvolume en MAP dalen."
+      "consequence": "Slagvolume en MAP dalen.",
+      "phone": "Geen vaatverwijder bij deze lage druk: het hart vult al slecht."
     },
     {
       "id": "alleen_vasopressor",
@@ -580,7 +587,8 @@
       ],
       "weight": 1.5,
       "rationale": "Een vasopressor koopt hooguit kort tijd; het probleem is de vulling van het hart.",
-      "consequence": "De MAP stijgt kort, de output niet; de tijd tot ontlasting verstrijkt."
+      "consequence": "De MAP stijgt kort, de output niet; de tijd tot ontlasting verstrijkt.",
+      "phone": "Alleen de noradrenaline ophogen koopt hooguit even tijd. Wat is de oorzaak van de lage druk? Bel de chirurg als het niet snel beter wordt."
     }
   ],
   "end_conditions": {

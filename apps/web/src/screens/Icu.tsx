@@ -7,6 +7,7 @@ import { BedsideMonitor, monitorScales } from '../icu/Monitor';
 import { DrainsPanel, LabPanel, Logbook, PatientPanel, PumpsPanel, SupportPanel, VentPanel } from '../icu/Panels';
 import { InterpretDialog } from '../icu/Interpret';
 import { OrderList, PrescribeDialog } from '../icu/Prescribe';
+import { TeamPanel } from '../icu/Team';
 import { atrialRateFor } from '../icu/Results';
 import { CallDialog, Modal, PacingDialog, ProcDialog, RhythmDialog, TestDialog, VentDialog, type DialogId } from '../icu/Dialogs';
 import { BedsideView } from '../icu/Bedside';
@@ -371,8 +372,9 @@ export function IcuRun({ id }: { id: string }) {
                   <>
                     <section className="ipanel" aria-label="Opdrachten">
                       <div className="ipanel-head"><h2>Opdrachten</h2></div>
-                      <OrderList runner={runner} limit={3} />
+                      <OrderList runner={runner} limit={3} onAct={ended ? undefined : act} />
                     </section>
+                    <TeamPanel runner={runner} />
                     <PumpsPanel runner={runner} />
                     <VentPanel runner={runner} runtime={runtime} />
                     <DrainsPanel runner={runner} urineThisHour={urineThisHour} />

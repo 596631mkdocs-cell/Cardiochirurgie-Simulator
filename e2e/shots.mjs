@@ -32,7 +32,41 @@ const routes = [
     await p.waitForTimeout(1500);
   }],
   ['dlg-vent', '#/ic/K1', async (p) => { await bed(p); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Beademing en zuurstof' }).click(); await p.waitForTimeout(400); }],
-  ['dlg-call', '#/ic/V4', async (p) => { await bed(p); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Collega bellen' }).click(); await p.waitForTimeout(400); }],
+  // Round 5: the call dialog with what the colleague hears, the team panel with orders, and the resuscitation roles.
+  ['dlg-call', '#/ic/V4', async (p) => {
+    await bed(p);
+    await p.waitForTimeout(1500);
+    await p.getByRole('button', { name: 'Collega bellen' }).click();
+    const d = p.getByRole('dialog', { name: 'Collega bellen (SBAR)' });
+    await d.getByPlaceholder(/^Wat is er nu aan de hand/).fill('Lage druk sinds een uur: MAP 64, HF 96, saturatie 97 %, CVD 13, PAP 28, drains 40 mL/u');
+    await d.getByPlaceholder('Patiënt, ingreep, beloop').fill('Dag 0 na AVR en CABG, lange afklemtijd');
+    await d.getByPlaceholder('Wat denk je dat er speelt?').fill('Koude extremiteiten, weinig urine');
+    await d.getByPlaceholder(/^Wat vraag je van de ander/).fill('Akkoord met dobutamine? Kun je komen kijken?');
+    await p.waitForTimeout(300);
+  }],
+  ['ic-team', '#/ic/V2', async (p) => {
+    await bed(p);
+    await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+    await p.evaluate(() => {
+      const r = window.dsim.runner();
+      r.runFor(120);
+      const d = r.display;
+      r.act({ type: 'call', who: 'chirurg', sbar: { s: `MAP ${Math.round(d.map)}, HF ${Math.round(d.hr)}, saturatie ${Math.round(d.spo2)}, CVD ${Math.round(d.cvp)}, PAP ${Math.round(d.pap)}, drains ${Math.round(d.drainMlH)} mL/u`, b: 'Dag 0 na AVR en CABG', a: 'Ik maak me zorgen over de vulling', r: 'Kun je komen kijken?' } });
+      r.act({ type: 'infusion_set', drug: 'dobutamine', dose: 2.5 });
+      r.act({ type: 'infusion_set', drug: 'milrinon', dose: 0.25 });
+      r.act({ type: 'fluid_bolus', fluid: 'ery', volumeMl: 300, durationS: 900 });
+      r.act({ type: 'reexploration' });
+      r.runFor(60);
+    });
+    await p.waitForTimeout(1500);
+  }],
+  ['dlg-ritme-team', '#/ic/V8', async (p) => {
+    await bed(p);
+    await p.evaluate(() => { const r = window.dsim.runner(); r.act({ type: 'rea_alarm' }); r.runFor(45); r.act({ type: 'cpr', on: true }); r.runFor(90); });
+    await p.waitForTimeout(1000);
+    await p.getByRole('button', { name: 'Ritme en reanimatie' }).click();
+    await p.waitForTimeout(400);
+  }],
   ['ic-V8-arrest', '#/ic/V8', async (p) => { await bed(p); await p.evaluate(() => window.dsim.fastForward(70)); await p.waitForTimeout(5000); }],
   ['ic-K6-avblok', '#/ic/K6', async (p) => { await bed(p); await p.evaluate(() => window.dsim.fastForward(80)); await p.waitForTimeout(5000); }],
   // Round 4 own check: DDD below the sinus rate follows the atria (own P wave, then the ventricular spike).

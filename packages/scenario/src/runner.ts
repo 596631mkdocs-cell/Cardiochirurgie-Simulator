@@ -10,8 +10,10 @@ import {
   measure,
   readMonitorParams,
   Rng,
+  ROOM_AIR_FIO2,
   EXAM_LABEL,
   DRUGS,
+  DRUG_IDS,
   optionLabel,
   type InterpretableTest,
   sampleExam,
@@ -32,15 +34,12 @@ import {
   type PatientState,
   type Snapshot,
 } from '@dsim/physio-engine';
-import type { Condition, Level, Scenario } from './schema';
+import type { ActionMatch, Condition, Level, Scenario } from './schema';
 import { FLUID_NAME, formularyItem, nlNumber, O2_NAME } from './formulary';
+import { heardRequest, heardValues, REPORT_KEYS, REPORT_LABEL, sbarQuality, type ProposalDetail, type ReportKey, type Sbar, type SbarRequest } from './sbar';
+import { matchContexts, matches, type MatchContext } from './match';
+import { ARRIVAL_TEXT, ARRIVAL_TEXT_VENT, isChild, ROLE_FIELD, TEAM_ROLES, teamFor, teamLabel, type TeamMember, type TeamRole } from './team';
 
-export interface Sbar {
-  s: string;
-  b: string;
-  a: string;
-  r: string;
-}
 
 /** Everything a learner (or a test script) can do. Engine actions are passed through. */
 export type RunnerAction =
@@ -55,7 +54,11 @@ export type RunnerAction =
   | { type: 'exam'; part: ExamPart }
   | { type: 'interpret'; labId: number; answers: string[]; note?: string }
   /** Round 4: a formulary drug the model does not compute (given, with a visible "gevolg onbekend"). */
-  | { type: 'order_unmodelled'; item: string; dose: number };
+  | { type: 'order_unmodelled'; item: string; dose: number }
+  /** Round 5: ask a second nurse to help with the orders. */
+  | { type: 'extra_nurse' }
+  /** Round 5: withdraw an order that has not started yet. */
+  | { type: 'order_cancel'; orderId: number };
 
 /**
  * Round 4: medication, fluids, blood and oxygen are orders. The nurse prepares, checks and gives them; the effect
@@ -77,6 +80,41 @@ export interface Order {
   label: string;
   /** Why the consequence is unknown, if it is. */
   outOfModel: string | null;
+  /** Round 5: time the nurse is busy with it (preparing, checking, connecting). */
+  prep: number;
+  /** Round 5: waiting that is not the nurse's time (the blood bank). */
+  wait: number;
+  /** Round 5: who gives it: a ward nurse (one at a time each) or the resuscitation team's medication member. */
+  lane: 'vpk' | 'rea';
+  /** Round 5: which ward nurse (0 or 1), and when she began with it. */
+  nurse: number | null;
+  prepStart: number | null;
+  /** Round 5: withdrawn before the start. */
+  cancelledAt: number | null;
+}
+
+/**
+ * Round 5: a phone consult as the colleague heard it. The colleague knows only what the caller said: the values named
+ * (compared afterwards with what the monitor showed) and the request.
+ */
+export interface Consult {
+  t: number;
+  who: string;
+  label: string;
+  heard: Partial<Record<ReportKey, number>>;
+  shown: Partial<Record<ReportKey, number>>;
+  /** Named, but further from the monitor than the register tolerance. */
+  wrong: ReportKey[];
+  /** Core values of this patient the caller did not name. */
+  missing: ReportKey[];
+  request: SbarRequest;
+  verdicts: { proposal: ProposalDetail['id']; verdict: 'akkoord' | 'bezwaar' | 'neutraal' | 'buiten_rol' }[];
+  /** reanimatie: short call in an arrest; onvolledig: SBAR not filled in; wedervraag: values or question missing; advies: the colleague could help. */
+  kind: 'reanimatie' | 'onvolledig' | 'wedervraag' | 'advies';
+  /** A scenario answer fitted the values heard (the colleague's reasoning, which may name a working diagnosis). */
+  reasoned: boolean;
+  comes: boolean;
+  text: string;
 }
 
 export interface LoggedAction {
@@ -170,7 +208,11 @@ function describeAction(a: RunnerAction, s: Scenario, weightKg: number): string 
     case 'lab_request':
       return `Aangevraagd: ${a.test}`;
     case 'call':
-      return `Gebeld: ${s.available_actions.calls.find((c) => c.id === a.who)?.label ?? a.who}${a.come ? ', gevraagd te komen' : ''}${sbarQuality(a.sbar).complete ? '' : ' (SBAR onvolledig)'}`;
+      return `Gebeld: ${(TEAM_ROLES as readonly string[]).includes(a.who) ? teamLabel(a.who as TeamRole, isChild(s)) : a.who}${a.come ? ', gevraagd te komen' : ''}${sbarQuality(a.sbar).complete ? '' : ' (SBAR onvolledig)'}`;
+    case 'extra_nurse':
+      return 'Tweede verpleegkundige gevraagd';
+    case 'order_cancel':
+      return `Opdracht ${a.orderId} intrekken`;
     case 'rea_alarm':
       return 'Reanimatiesein gegeven';
     case 'exam':
@@ -214,6 +256,57 @@ function describeAction(a: RunnerAction, s: Scenario, weightKg: number): string 
     default:
       return a.type;
   }
+}
+
+
+/** "a", "a en b", "a, b en c". */
+/** Floating-point slack when stepping through temperatures. */
+const EPS_TEMP = 1e-9;
+
+function joinNl(xs: string[]): string {
+  return xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} en ${xs[xs.length - 1]}`;
+}
+
+const HEARD_UNIT: Partial<Record<ReportKey, string>> = { spo2: ' %', drain: ' mL/u' };
+/** "MAP 52, hartfrequentie 110, saturatie 97 %": what the colleague heard. */
+export function heardList(heard: Partial<Record<ReportKey, number>>): string {
+  const keys = REPORT_KEYS.filter((k) => heard[k] !== undefined);
+  return keys.length ? joinNl(keys.map((k) => (Number.isFinite(heard[k]) ? `${REPORT_LABEL[k]} ${nlNumber(Math.round(heard[k] as number))}${HEARD_UNIT[k] ?? ''}` : `${REPORT_LABEL[k]} niet te meten`))) : 'geen waarden';
+}
+
+const PLACEHOLDER_KEY: Record<string, ReportKey> = { map: 'map', hr: 'hr', cvp: 'cvp', pap: 'pap', spo2: 'spo2', drain: 'drain', rr: 'rr' };
+/** Fill {map}, {hr}, ... with what the colleague heard (not the monitor). */
+function fillHeard(text: string, heard: Partial<Record<ReportKey, number>>, d: Displayed): string {
+  return text.replace(/\{(\w+)\}/g, (all, k: string) => {
+    const key = PLACEHOLDER_KEY[k];
+    if (key) return Number.isFinite(heard[key]) ? nlNumber(Math.round(heard[key] as number)) : 'onbekend';
+    return k === 'rhythm' ? RHYTHM_SPOKEN[d.rhythm] ?? 'onbekend' : all;
+  });
+}
+/** Every value the text names was heard. */
+function placeholdersHeard(text: string, heard: Partial<Record<ReportKey, number>>): boolean {
+  return [...text.matchAll(/\{(\w+)\}/g)].every((m) => {
+    const key = PLACEHOLDER_KEY[m[1] ?? ''];
+    return !key || Number.isFinite(heard[key]);
+  });
+}
+
+const ACRONYM: Record<string, string> = { fio2: 'de FiO2', 'fi o2': 'de FiO2', o2: 'zuurstof', ddd: 'DDD', vvi: 'VVI', aai: 'AAI', ecmo: 'ECMO', iabp: 'IABP', ecls: 'ECLS', ino: 'iNO', ntg: 'NTG', ok: 'OK', cpap: 'CPAP', niv: 'NIV', ffp: 'FFP', pcc: 'PCC', txa: 'TXA', vad: 'VAD', tte: 'TTE', tee: 'TEE' };
+/** Round 5: the colleague's answer to one proposal, in the caller's own word. */
+function proposalReply(p: ProposalDetail, verdict: 'akkoord' | 'bezwaar' | 'neutraal', phone?: string, notRunning?: boolean): string {
+  const w = ACRONYM[p.word] ?? p.word;
+  // "iNO" keeps its own capitals at the start of a sentence.
+  const W = w === w.toLowerCase() ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+  if (p.stop) {
+    // Lowering or stopping: the colleague answers as tapering, which is never more than was asked.
+    if (notRunning) return `Er loopt nu geen ${w}.`;
+    if (verdict === 'akkoord') return `Akkoord: ${w} afbouwen, en kijk wat er gebeurt.`;
+    if (verdict === 'bezwaar') return phone ?? `${W} afbouwen zou ik nu niet doen.`;
+    return `${W} afbouwen kan; kijk wat er gebeurt.`;
+  }
+  if (verdict === 'akkoord') return `Akkoord met ${w}.`;
+  if (verdict === 'bezwaar') return phone ?? `Met ${w} zou ik nu wachten: dat past niet bij wat je me vertelt.`;
+  return `${W}: daar heb ik geen bezwaar tegen, maar wat verwacht je ervan? Beoordeel het effect.`;
 }
 
 function clockStartSeconds(hhmm: string): number {
@@ -276,22 +369,6 @@ export const TEST_NAME: Record<InterpretableTest, string> = { ecg: 'ECG', abg: '
 /** Engine events that a device or the team would report directly (shown as a pop-up). */
 const DEVICE_FEEDBACK = new Set(['pacing_geen_draden', 'cpr_zonder_arrest', 'geen_schok', 'schok_niet_geindiceerd', 'cardioversie_jet', 'cardioversie_sinus', 'geen_sternotomie', 'heroperatie', 'ok_open', 'borstkas_open', 'bloeding_gestopt', 'ecmo_loopt', 'stop_resus']);
 
-const SBAR_NAMES: Record<keyof Sbar, string> = { s: 'situatie', b: 'achtergrond', a: 'beoordeling', r: 'vraag' };
-/**
- * Is an SBAR field filled with content? A number, or a word of at least two different letters ('VF' counts, 'x' or 'xx'
- * does not). Deliberately simple: it checks presence, not clinical quality.
- */
-export function sbarQuality(sbar: Sbar): { complete: boolean; missing: string[] } {
-  const filled = (x: string) => {
-    const t = x.trim();
-    if (/\d/.test(t)) return true;
-    const letters = t.toLowerCase().replace(/[^\p{L}]/gu, '');
-    return /\p{L}{2,}/u.test(t) && new Set(letters).size >= 2;
-  };
-  const missing = (Object.keys(SBAR_NAMES) as (keyof Sbar)[]).filter((k) => !filled(sbar[k] ?? '')).map((k) => SBAR_NAMES[k]);
-  return { complete: missing.length === 0, missing };
-}
-
 const RHYTHM_SPOKEN: Record<string, string> = { sinus: 'een georganiseerd ritme', af: 'een onregelmatig ritme', jet: 'een snelle regelmatige tachycardie', avb3: 'een trage frequentie', vt: 'een brede-complexentachycardie', vf: 'geen output', asystole: 'geen output', pea: 'geen output' };
 
 /** Fill {map}, {hr}, {cvp}, {pap}, {spo2}, {etco2}, {rr}, {drain} and {rhythm} with what the monitor shows now. */
@@ -351,6 +428,14 @@ export class ScenarioRunner {
    * arrival what they find then.
    */
   calls: { at: number; who: string; label: string; phase: 'telefoon' | 'aankomst'; text: string; delivered: boolean }[] = [];
+  /** Round 5: the team (the same roles in every case) and the consults as the colleague heard them. */
+  readonly team: TeamMember[];
+  consults: Consult[] = [];
+  /** Round 5: ward nurses for the orders (a second one on request), actions waiting for a colleague, and the CPR clock. */
+  nurses = 1;
+  private waiting: { role: string; action: RunnerAction }[] = [];
+  private release: RunnerAction[] = [];
+  private reaCycleFrom: number | null = null;
   private anchorsSeen = new Set<string>();
   status: 'running' | EndReason = 'running';
   newAlarms: AlarmStatus[] = [];
@@ -387,6 +472,7 @@ export class ScenarioRunner {
     }
     this.params = r;
     this.mp = readMonitorParams(r.values);
+    this.team = teamFor(scenario, this.mp.team);
     this.channels = scenario.monitor.channels;
     this.patient = createPatient({
       layer, population, ageYears: pt.age_years, weightKg: pt.weight_kg, heightCm: pt.height_cm,
@@ -448,6 +534,18 @@ export class ScenarioRunner {
     return plan ? { id: ++this.orderCounter, ...plan } : null;
   }
 
+  /** Round 5: plan the ward nurses' work again (after a new order, a withdrawn one, or a second nurse). */
+  private reschedule(now = this.t) {
+    const plan = scheduleOrders(this.orders, now, this.nurses);
+    for (const o of this.orders) {
+      const x = plan.get(o.id);
+      if (!x) continue;
+      o.nurse = x.nurse;
+      o.prepStart = x.prepStart;
+      o.readyAt = x.readyAt;
+    }
+  }
+
   /** What an order would be (kind, ready-at-bed, start) without giving it: for the prescribing panel. */
   planOrder(a: RunnerAction, t: number = this.t): Omit<Order, 'id'> | null {
     const d = this.mp.order;
@@ -500,12 +598,23 @@ export class ScenarioRunner {
       default:
         return null;
     }
-    // Changes to the same pump keep their order: a change starts no earlier than the one before it.
-    let readyAt = t + delay;
-    if (a.type === 'infusion_set') {
-      for (const o of this.orders) if (o.startedAt === null && o.action.type === 'infusion_set' && o.action.drug === a.drug) readyAt = Math.max(readyAt, o.readyAt);
+    // Round 5: who gives it, how long a nurse is busy with it, and how long it waits elsewhere (the blood bank). During
+    // a resuscitation with the team at the bed, a bolus comes from the resuscitation box, given by the team.
+    const rea = a.type === 'drug_bolus' && this.patient.arrest.active && this.present('reanimatieteam');
+    const blood = !prefilled && (kind === 'bloed_ery' || kind === 'bloed_ffp' || kind === 'bloed_plt');
+    const prep = rea ? d.reaTeam : blood ? Math.min(delay, d.bloodHandling) : delay;
+    const wait = rea ? 0 : blood ? delay - prep : 0;
+    const order: Omit<Order, 'id'> = {
+      t, action: a, kind, prefilled, readyAt: t + wait + prep, startedAt: null, label, outOfModel: null,
+      prep, wait, lane: rea ? 'rea' : 'vpk', nurse: null, prepStart: rea ? t : null, cancelledAt: null,
+    };
+    if (order.lane === 'vpk') {
+      // Its start in the queue of the ward nurse(s), as if it were given now.
+      const probe = Number.MAX_SAFE_INTEGER;
+      const x = scheduleOrders([...this.orders, { ...order, id: probe }], t, this.nurses).get(probe);
+      if (x) order.readyAt = x.readyAt;
     }
-    return { t, action: a, kind, prefilled, readyAt, startedAt: null, label, outOfModel: null };
+    return order;
   }
 
   /** The nurse starts an order: log it, mark an unknown consequence, and hand the engine what it computes. */
@@ -559,45 +668,284 @@ export class ScenarioRunner {
     return holds(c, this.snap, this.display);
   }
 
+  /** Round 5: a colleague (or the resuscitation team, or the second nurse) who has arrived at the bed. */
+  present(who: string): boolean {
+    return this.calls.some((c) => c.who === who && c.phase === 'aankomst' && c.delivered);
+  }
+
+  private coming(who: string): boolean {
+    return this.calls.some((c) => c.who === who && c.phase === 'aankomst' && !c.delivered);
+  }
+
+  /** Round 5: call a colleague to the bed for a task (the OR calls the surgeon; ECMO needs the perfusionist). */
+  private summon(who: TeamRole): number {
+    const m = this.team.find((x) => x.id === who) as TeamMember;
+    const pending = this.calls.find((c) => c.who === who && c.phase === 'aankomst' && !c.delivered);
+    if (pending) return pending.at;
+    const at = this.t + m.delay_s * CALL_DELAY_FACTOR[this.level];
+    this.calls.push({ at, who, label: m.label, phase: 'aankomst', text: '', delivered: false });
+    return at;
+  }
+
   /**
-   * The phone answer of a colleague, decided at the moment of calling: it can only use what the caller can see now.
-   * During a circulatory arrest a short call is enough: no SBAR check, and the colleague comes. Otherwise an
-   * incomplete SBAR gets a question back (no advice, nobody comes); a complete one gets the first scenario answer whose
-   * conditions hold, or the default answer.
+   * Round 5: the values a colleague needs from every call about this patient: pressure, rate and saturation, and the
+   * lines and drains this patient has; the breathing rate when the patient breathes without a ventilator.
    */
-  answer(who: string, sbar: Sbar, come: boolean): { text: string; comes: boolean } {
-    const c = this.scenario.available_actions.calls.find((x) => x.id === who);
-    if (!c) return { text: '', comes: false };
+  kernwaarden(): ReportKey[] {
+    const ch = this.scenario.monitor.channels;
+    const k: ReportKey[] = ['map', 'hr', 'spo2'];
+    if (ch.includes('cvp')) k.push('cvp');
+    if (ch.includes('pap')) k.push('pap');
+    if (this.scenario.patient.initial.drainMlH !== undefined) k.push('drain');
+    if (this.snap.vent.mode === 'spontaneous') k.push('rr');
+    return k;
+  }
+
+  /** What the monitor shows now, for the values a caller can name. */
+  shownValues(): Partial<Record<ReportKey, number>> {
     const d = this.display;
-    const holdsAll = (r: (typeof c.responses)[number]) => r.when.every((x) => this.cond(x));
+    const v: Partial<Record<ReportKey, number>> = { map: d.map, hr: d.hr, cvp: d.cvp, pap: d.pap, drain: d.drainMlH, rr: d.rr };
+    if (d.spo2 !== null) v.spo2 = d.spo2;
+    for (const k of Object.keys(v) as ReportKey[]) if (!Number.isFinite(v[k])) delete v[k];
+    return v;
+  }
+
+  /** Named, but further from the monitor than the register tolerance. */
+  private misheard(heard: Partial<Record<ReportKey, number>>, shown: Partial<Record<ReportKey, number>>): ReportKey[] {
+    const tol = this.mp.team.tol;
+    return (Object.keys(heard) as ReportKey[]).filter((k) => {
+      const h = heard[k] as number;
+      const v = shown[k];
+      if (v === undefined || !Number.isFinite(h)) return false;
+      const limit = k === 'drain' ? Math.max(tol.drainMin, tol.drainRel * v) : tol[k];
+      return Math.abs(h - v) > limit;
+    });
+  }
+
+  /**
+   * Round 5: the phone answer of a colleague. A colleague on the phone knows only what the caller says. During a
+   * circulatory arrest a short call is enough. Otherwise:
+   * - an SBAR that is not filled in gets a question back;
+   * - without the core values of this patient, the colleague asks for them, without advice;
+   * - without a recognisable question, the colleague asks what is wanted;
+   * - else the colleague answers each proposal (agree, object, or neutral, after the case's own rules and what was
+   *   already done), and gives the first scenario answer whose conditions hold for the values heard (named wrongly:
+   *   answered wrongly), or the general answer of the role.
+   */
+  answer(who: string, sbar: Sbar, come: boolean): Consult {
+    const m = this.team.find((x) => x.id === who);
+    const request = heardRequest(sbar.r ?? '');
+    const heard = heardValues(sbar);
+    const shown = this.shownValues();
+    const base: Consult = { t: this.t, who, label: m?.label ?? who, heard, shown, wrong: this.misheard(heard, shown), missing: [], request, verdicts: [], kind: 'advies', reasoned: false, comes: false, text: '' };
+    if (!m) return { ...base, kind: 'onvolledig' };
+    const arrive = Math.max(1, Math.round((m.delay_s * CALL_DELAY_FACTOR[this.level]) / 60));
+    const coming = `Ik kom naar je toe (ca. ${arrive} min).`;
+    const d = this.display;
     if (this.patient.arrest.active) {
-      const hit = c.responses.find((r) => r.when.some((x) => x.variable === 'arrest') && holdsAll(r));
-      return { text: hit ? fillPlaceholders(hit.text, d) : 'Ik hoor dat de patiënt geen output heeft. Ik kom direct; geef het reanimatiesein als dat nog niet is gebeurd.', comes: true };
+      const holdsAll = (r: TeamMember['responses'][number]) => r.when.every((x) => this.cond(x));
+      const hit = m.responses.find((r) => r.when.some((x) => x.variable === 'arrest') && holdsAll(r));
+      if (!hit && m.id === 'fysiotherapeut') return { ...base, kind: 'reanimatie', text: 'Geen output? Geef direct het reanimatiesein; daar kan ik niet bij helpen.' };
+      const fallback = m.id === 'perfusionist'
+        ? 'Ik hoor dat de patiënt geen output heeft. Ik kom en zet het ECMO-circuit klaar, voor het geval jullie daaraan denken; geef het reanimatiesein als dat nog niet is gebeurd.'
+        : 'Ik hoor dat de patiënt geen output heeft. Ik kom direct; geef het reanimatiesein als dat nog niet is gebeurd.';
+      return { ...base, kind: 'reanimatie', reasoned: !!hit, comes: true, text: hit ? fillPlaceholders(hit.text, d) : fallback };
     }
     const q = sbarQuality(sbar);
     if (!q.complete) {
-      return {
-        text: `Ik mis nog de ${q.missing.join(', ')}. Wat is er aan de hand, wat zie je bij de patiënt, wat heb je al gedaan en wat vraag je van mij? Bel me terug als je dat op een rij hebt.`,
-        comes: false,
-      };
+      return { ...base, kind: 'onvolledig', text: `Ik mis nog de ${q.missing.join(', ')}. Wat is er aan de hand, wat zie je bij de patiënt, wat heb je al gedaan en wat vraag je van mij? Bel me terug als je dat op een rij hebt.` };
     }
-    const hit = c.responses.find(holdsAll);
-    const text = fillPlaceholders(hit ? hit.text : c.response, d);
-    if (hit?.comes) return { text, comes: true };
-    return { text: come ? `${text} Ik kom naar je toe.` : text, comes: come };
+    const wantsCome = come || request.come;
+    const missing = this.kernwaarden().filter((k) => heard[k] === undefined);
+    if (missing.length) {
+      const list = joinNl(missing.map((k) => `de ${REPORT_LABEL[k]}`));
+      return { ...base, missing, kind: 'wedervraag', comes: wantsCome, text: `Ik mis nog ${list}. ${wantsCome ? `${coming} Vertel het me als ik er ben.` : `${missing.length === 1 ? 'Wat is die' : 'Wat zijn die'}? Bel me terug als je ${missing.length === 1 ? 'hem' : 'ze'} hebt.`}` };
+    }
+    if (!wantsCome && !request.advice && !request.details.length) {
+      return { ...base, kind: 'wedervraag', text: `Ik hoor ${heardList(heard)}. Wat vraag je van mij: advies, akkoord voor een behandeling, of dat ik kom?` };
+    }
+    const parts: string[] = [];
+    const verdicts: Consult['verdicts'] = [];
+    let agreed = false;
+    for (const p of request.details) {
+      // A colleague judges what is in their own field; the rest goes back to the doctors.
+      const field = ROLE_FIELD[m.id];
+      if (field !== 'alles' && !field.includes(p.id)) {
+        verdicts.push({ proposal: p.id, verdict: 'buiten_rol' });
+        parts.push(`Over ${ACRONYM[p.word] ?? p.word} beslis ik niet; overleg dat met de intensivist of de chirurg.`);
+        continue;
+      }
+      const v = this.judgeProposal(p);
+      verdicts.push({ proposal: p.id, verdict: v.verdict });
+      if (v.verdict === 'akkoord') agreed = true;
+      parts.push(proposalReply(p, v.verdict, v.phone, v.notRunning));
+    }
+    const hit = m.responses.find((r) => r.when.every((c) => this.holdsHeard(c, heard)) && placeholdersHeard(r.text, heard));
+    if (hit) parts.push(fillHeard(hit.text, heard, d));
+    else if (request.advice || !request.details.length) parts.push(fillHeard(this.snap.vent.mode === 'mechanical' ? m.responseVent ?? m.response : m.response, heard, d));
+    if (agreed && !hit) parts.push('Beoordeel daarna opnieuw en bel me terug als het niet helpt.');
+    const comes = !!hit?.comes || wantsCome;
+    if (comes && !/\bik kom\b/i.test(parts.join(' '))) parts.push(coming);
+    return { ...base, verdicts, kind: 'advies', reasoned: !!hit, comes, text: parts.join(' ') };
   }
 
-  /** What a colleague or the resuscitation team reports on arrival: what they find at that moment. */
+  /** A scenario condition, judged on the values the colleague heard (events such as an arrest: as they are). */
+  private holdsHeard(c: Condition, heard: Partial<Record<ReportKey, number>>): boolean {
+    const map: Record<string, ReportKey> = { map: 'map', hr: 'hr', cvp: 'cvp', pap: 'pap', spo2_display: 'spo2', spo2: 'spo2', drainRate: 'drain', drain: 'drain', rr: 'rr' };
+    let v: number | undefined;
+    if (c.variable === 'pap_map_ratio') v = heard.pap !== undefined && heard.map !== undefined ? heard.pap / Math.max(1, heard.map) : undefined;
+    else if (map[c.variable]) v = heard[map[c.variable] as ReportKey];
+    else return this.cond(c);
+    if (v === undefined || !Number.isFinite(v)) return false;
+    return c.op === '<' ? v < c.value : c.op === '<=' ? v <= c.value : c.op === '>' ? v > c.value : v >= c.value;
+  }
+
+  /**
+   * Round 5: what a colleague says to a proposal on the phone, after the case's own rules: an action the case counts
+   * as harmful (given what was already done) gets an objection, an expected one agreement, the rest a neutral answer.
+   */
+  private judgeProposal(p: ProposalDetail): { verdict: 'akkoord' | 'bezwaar' | 'neutraal'; phone?: string; notRunning?: boolean } {
+    const live = this.runlog.actions.filter((la) => !this.orders.some((o) => o.cancelledAt !== null && o.action === la.action));
+    const v = this.scenario.patient.initial.ventilation;
+    const baseRr = v.mode === 'mechanical' ? v.rr : this.patient.k.spontRr0;
+    const baseVt = v.mode === 'mechanical' ? v.vtMl : 0;
+    const ctxs = matchContexts(live, this.weightKg, baseRr, baseVt, this.labs);
+    const prior = live.map((la) => la.action);
+    const fluidSoFar = prior.reduce((acc, a) => acc + (a.type === 'fluid_bolus' ? a.volumeMl : 0), 0);
+    const lastDose: Record<string, number> = {};
+    for (const id of DRUG_IDS) lastDose[id] = this.patient.drugs[id].rate;
+    const fits = (ms: ActionMatch[], acts: RunnerAction[]) =>
+      acts.some((a) => ms.some((mm) => {
+        const ctx: MatchContext = { t: this.t, labs: this.labs, weightKg: this.weightKg, baseRr, baseVt, fluidTotalMl: fluidSoFar + (a.type === 'fluid_bolus' ? a.volumeMl : 0), lastDose };
+        return matches(mm, a, ctx, prior, ctxs);
+      }));
+    // Every expected action counts here, whatever the level: a level says what is asked of this learner, not what is right.
+    const expected = this.scenario.expected_actions;
+    // For a harmful action marked phone_always, a proposal in that direction counts whatever the amount (the
+    // thresholds are for the score: one test bolus is not yet harm; on the phone the direction is the point).
+    const loose = (ms: ActionMatch[]) => ms.map((x) => ({ ...x, min_total_ml_kg: undefined, min_volume_ml_kg: undefined, min_dose: undefined }));
+    const harmRules = (x: Scenario['harmful_actions'][number]) => (x.phone_always ? loose(x.match) : x.match);
+    const h = this.hypotheses(p);
+    if (p.stop) {
+      const infusions = h.stop.filter((a): a is Extract<RunnerAction, { type: 'infusion_set' }> => a.type === 'infusion_set');
+      if (infusions.length && infusions.length === h.stop.length && infusions.every((a) => this.patient.drugs[a.drug].rate <= 0)) return { verdict: 'neutraal', notRunning: true };
+      const harm = this.scenario.harmful_actions.find((x) => fits(x.match, h.stop));
+      if (harm) return { verdict: 'bezwaar', phone: harm.phone };
+      return { verdict: this.scenario.harmful_actions.some((x) => fits(harmRules(x), h.start)) ? 'akkoord' : 'neutraal' };
+    }
+    const harm = this.scenario.harmful_actions.find((x) => fits(harmRules(x), h.start));
+    if (harm) return { verdict: 'bezwaar', phone: harm.phone };
+    return { verdict: expected.some((e) => fits(e.match, h.start)) ? 'akkoord' : 'neutraal' };
+  }
+
+  /**
+   * Round 5: the actions a proposal stands for, to weigh it against the case's rules. Doses at the top of the usual
+   * range (a treatment dose), volumes at the preset bolus; during an arrest adrenaline is a bolus, otherwise an
+   * infusion. These are only used to compare with the rules, never given.
+   */
+  private hypotheses(p: ProposalDetail): { start: RunnerAction[]; stop: RunnerAction[] } {
+    const P = this.patient.p;
+    const w = this.weightKg;
+    const vol = Math.max(1, Math.round(P.fluid.presetMlKg * w));
+    const arrest = this.patient.arrest.active;
+    const drug = (id: string): RunnerAction | null => {
+      if (!(DRUG_IDS as readonly string[]).includes(id)) return null;
+      const d = id as (typeof DRUG_IDS)[number];
+      if (d === 'adrenaline' && arrest) return null;
+      if (d === 'adrenaline_bolus' && !arrest) return null;
+      return DRUGS[d].mode === 'bolus' ? { type: 'drug_bolus', drug: d as never, dose: P.drugs[d].doseHigh } : { type: 'infusion_set', drug: d as never, dose: P.drugs[d].doseHigh };
+    };
+    const stopOf = (a: RunnerAction): RunnerAction | null => (a.type === 'infusion_set' ? { ...a, dose: 0 } : null);
+    // Round 5: what a proposal would mean, for weighing it only (never given); the sizes come from the register.
+    const hp = this.mp.team.proposal;
+    const fluid = (f: 'kristalloid' | 'colloid' | 'ery' | 'ffp' | 'plt'): RunnerAction => ({ type: 'fluid_bolus', fluid: f, volumeMl: vol, durationS: hp.bolusS });
+    const ventilated = this.snap.vent.mode === 'mechanical';
+    const temps = (sign: number): RunnerAction[] => {
+      const out: RunnerAction[] = [];
+      for (let dT = hp.tempStepC; dT <= hp.tempMaxC + EPS_TEMP; dT += hp.tempStepC) out.push({ type: 'cooling', targetC: this.snap.temp + sign * dT });
+      return out;
+    };
+    let start: RunnerAction[] = [];
+    let stop: RunnerAction[] | null = null;
+    switch (p.id) {
+      case 'vocht':
+        start = [fluid('kristalloid'), fluid('colloid')];
+        break;
+      case 'bloed':
+        start = (p.items.length ? p.items : ['ery']).map((x) => (x === 'ery' || x === 'ffp' || x === 'plt' ? fluid(x) : drug(x))).filter((x): x is RunnerAction => x !== null);
+        break;
+      case 'pacing': {
+        // At the usual rate for this patient, or just above the current rate (overdrive, as against a fast rhythm).
+        const modes = (p.modes.length ? p.modes : ['DDD']) as ('AAI' | 'VVI' | 'DDD')[];
+        const rates = [Math.round(P.hemo.hr0), Math.round(this.snap.hr + hp.overdriveBpm)];
+        start = modes.flatMap((mode) => rates.map((rate): RunnerAction => ({ type: 'pacing_set', mode, rate, maxOutput: false })));
+        break;
+      }
+      case 'cardioversie':
+      case 'defibrillatie': {
+        const adult = this.patient.population === 'volwassene' || this.patient.population === 'adolescent';
+        const joules = adult ? P.adv.devices.defibAdultJDefault : Math.max(1, Math.round(P.adv.rhythm.shockJPerKg * w));
+        start = [{ type: 'defibrillate', joules, sync: p.id === 'cardioversie' }];
+        break;
+      }
+      case 'heroperatie':
+        start = [{ type: 'reexploration' }, { type: 'decision', what: 'heroperatie' }];
+        break;
+      case 'resternotomie':
+        start = [{ type: 'resternotomy' }];
+        break;
+      case 'ondersteuning':
+        start = [{ type: 'ecmo', flowLpm: 1 }, { type: 'iabp', on: true }, { type: 'decision', what: 'mechanische_ondersteuning' }];
+        break;
+      case 'echo':
+        start = [{ type: 'lab_request', test: 'echo' }];
+        break;
+      case 'intubatie':
+        start = [{ type: 'reintubate' }, { type: 'decision', what: 'reintubatie' }];
+        break;
+      case 'zuurstof':
+        // On the ventilator "more oxygen" is the FiO2; "less" runs down to room air.
+        if (ventilated) {
+          start = [{ type: 'vent_set', fio2: 1 }];
+          stop = [{ type: 'vent_set', fio2: ROOM_AIR_FIO2 }];
+        } else start = [{ type: 'o2_device', device: 'highflow', fio2: 1 }, { type: 'o2_device', device: 'cpap', fio2: 1, peep: P.vent.peep0 }];
+        break;
+      case 'beademing':
+        if (this.snap.vent.mode === 'mechanical') start = [{ type: 'vent_set', rr: Math.round(this.snap.vent.rr * hp.rrRel) }];
+        break;
+      case 'uitzuigen':
+        start = [{ type: 'suction' }];
+        break;
+      case 'koelen':
+        start = temps(-1);
+        break;
+      case 'opwarmen':
+        start = temps(1);
+        break;
+      case 'drains':
+        start = [{ type: 'drain_strip' }];
+        break;
+      default:
+        start = p.items.map(drug).filter((x): x is RunnerAction => x !== null);
+    }
+    return { start, stop: stop ?? start.map(stopOf).filter((x): x is RunnerAction => x !== null) };
+  }
+
+  /** What a colleague or the resuscitation team reports on arrival: what they find at that moment, and what they will do. */
   arrival(who: string): string {
     const d = this.display;
     const arrest = this.patient.arrest.active;
     if (who === 'reanimatieteam') {
+      const min = nlNumber(Math.round(this.patient.p.adv.arrest.checkS / 60));
       return arrest
-        ? 'Het reanimatieteam is aan bed. Wie leidt? Wat is het ritme, hoe lang al, en wat is de laatste handeling geweest?'
+        ? `Het reanimatieteam is aan bed. Jij leidt. Compressies: twee teamleden, ze wisselen elke ${min} minuten. Defibrillator: een teamlid. Luchtweg en beademing: de anesthesioloog. Medicatie: een verpleegkundige met de reanimatiebox; geef je opdrachten hardop, dan wordt het direct opgezogen en gegeven. Tijd: een teamlid meldt elke ${min} minuten de ritmecontrole. Wat is het ritme, hoe lang al, en wat is de laatste handeling geweest?`
         : `Het reanimatieteam is aan bed, maar de patiënt heeft output (MAP ${fillPlaceholders('{map}', d)}). Wat is de reden van het sein? We blijven nog even.`;
     }
+    if (who === 'verpleegkundige') return 'is er en helpt met de opdrachten: zij neemt de volgende van de lijst.';
     if (arrest) return 'is aan bed, ziet de circulatiestilstand en sluit aan bij de reanimatie. Wie leidt, wat is het ritme en hoe lang al?';
-    return fillPlaceholders('is aan bed en beoordeelt de patiënt: MAP {map}, frequentie {hr}, CVD {cvp}, saturatie {spo2} %. Vertel wat je sinds het telefoontje hebt gedaan.', d);
+    const vent = this.snap.vent.mode === 'mechanical' ? (ARRIVAL_TEXT_VENT as Record<string, string | undefined>)[who] : undefined;
+    const role = vent ?? (ARRIVAL_TEXT as Record<string, string>)[who];
+    return `${fillPlaceholders('is aan bed en beoordeelt de patiënt: MAP {map}, frequentie {hr}, CVD {cvp}, saturatie {spo2} %. Vertel wat je sinds het telefoontje hebt gedaan.', d)}${role ? ` ${role}` : ''}`;
   }
 
   step(): void {
@@ -619,6 +967,10 @@ export class ScenarioRunner {
       if (!this.firedOnce.has(ev.id)) this.log.push({ t, kind: ev.log ? 'gebeurtenis' : 'scenario', text: ev.log || ev.label, ref: ev.id });
       this.firedOnce.add(ev.id);
     }
+    // Round 5: what waited for a colleague who has now arrived (re-exploration, ECMO).
+    const released = this.release;
+    this.release = [];
+    for (const a of released) engineActions.push(...this.handle(a));
     // Learner actions queued since the previous step.
     const queued = this.queue;
     this.queue = [];
@@ -627,6 +979,7 @@ export class ScenarioRunner {
       const order = this.makeOrder(a, t);
       if (order) {
         this.orders.push(order);
+        this.reschedule(t);
         const min = Math.max(1, Math.round((order.readyAt - t) / 60));
         this.log.push({ t, kind: 'opdracht', text: `Opdracht: ${order.label} — start om ${this.clock(order.readyAt)} (${order.prefilled ? 'ligt klaar, ' : ''}over ca. ${min} min)`, ref: `opdracht:${order.id}` });
         continue;
@@ -649,7 +1002,7 @@ export class ScenarioRunner {
     }
     // Orders whose time has come: the nurse starts them now.
     for (const o of this.orders) {
-      if (o.startedAt !== null || o.readyAt > t) continue;
+      if (o.startedAt !== null || o.cancelledAt !== null || o.readyAt > t) continue;
       o.startedAt = t;
       engineActions.push(...this.startOrder(o, t));
     }
@@ -681,8 +1034,32 @@ export class ScenarioRunner {
         c.delivered = true;
         const text = c.phase === 'aankomst' ? this.arrival(c.who) : c.text;
         this.log.push({ t: this.t, kind: 'oproep', text: `${c.label}: ${text}`, ref: `${c.phase}:${c.who}` });
+        if (c.phase !== 'aankomst') continue;
+        // Round 5: who arrives, does something. The second nurse takes orders from the list; a colleague starts
+        // what waited for them (the next step).
+        if (c.who === 'verpleegkundige') {
+          this.nurses = 2;
+          this.reschedule();
+        }
+        const ready = this.waiting.filter((w) => w.role === c.who);
+        if (ready.length) {
+          this.waiting = this.waiting.filter((w) => w.role !== c.who);
+          for (const w of ready) {
+            this.release.push(w.action);
+            this.log.push({ t: this.t, kind: 'oproep', text: w.action.type === 'reexploration' ? `${c.label}: is er; de patiënt gaat naar de OK voor re-exploratie.` : `${c.label}: is er; het ECMO-circuit wordt klaargezet en gevuld, daarna canuleren.`, ref: `start:${w.action.type}` });
+          }
+        }
       }
     }
+    // Round 5: with the resuscitation team at the bed, its timekeeper calls the rhythm check after each cycle of compressions.
+    const ar = this.patient.arrest;
+    if (ar.active && ar.cpr && this.present('reanimatieteam')) {
+      if (this.reaCycleFrom === null) this.reaCycleFrom = this.t;
+      else if (this.t - this.reaCycleFrom >= this.patient.p.adv.arrest.checkS) {
+        this.log.push({ t: this.t, kind: 'oproep', text: `Reanimatieteam (tijd): ${nlNumber(Math.round(this.patient.p.adv.arrest.checkS / 60))} minuten compressies. Tijd voor een ritme- en pulscontrole; wissel van compressor.`, ref: 'rea_cyclus' });
+        this.reaCycleFrom = this.t;
+      }
+    } else this.reaCycleFrom = null;
     // Declared signals (window anchors): the first time their conditions hold.
     for (const a of this.scenario.anchors) {
       if (!this.anchorsSeen.has(a.id) && a.when.every((c) => this.cond(c))) {
@@ -743,6 +1120,8 @@ export class ScenarioRunner {
       case 'lab_request': {
         const { result, rng } = sampleLab(a.test, this.snap, this.patient, this.mp, this.labRng, ++this.labCounter, this.findingsHints());
         this.labRng = rng;
+        // Round 5: a cardiologist at the bed makes the echo there and then.
+        if (a.test === 'echo' && this.present('cardioloog')) result.availableAt = Math.min(result.availableAt, this.t + this.mp.lab.echoBedside);
         if (result.availableAt <= this.t) {
           this.labs.push(result);
           this.log.push({ t: this.t, kind: 'uitslag', text: `Bevinding: ${a.test}`, ref: String(result.id) });
@@ -750,14 +1129,50 @@ export class ScenarioRunner {
         return [];
       }
       case 'call': {
-        const c = this.scenario.available_actions.calls.find((x) => x.id === a.who);
-        if (!c) return [];
+        const m = this.team.find((x) => x.id === a.who);
+        if (!m) return [];
         const phoneS = this.params.values['team.phone_answer_s'] ?? 0;
-        const { text, comes } = this.answer(c.id, a.sbar, !!a.come);
-        this.calls.push({ at: this.t + phoneS, who: c.id, label: c.label, phase: 'telefoon', text, delivered: false });
-        if (comes && !this.calls.some((x) => x.who === c.id && x.phase === 'aankomst' && !x.delivered)) {
-          this.calls.push({ at: this.t + c.delay_s * CALL_DELAY_FACTOR[this.level], who: c.id, label: c.label, phase: 'aankomst', text: '', delivered: false });
+        const c = this.answer(m.id, a.sbar, !!a.come);
+        this.consults.push(c);
+        this.calls.push({ at: this.t + phoneS, who: m.id, label: m.label, phase: 'telefoon', text: c.text, delivered: false });
+        if (c.comes && !this.coming(m.id) && !this.present(m.id)) {
+          this.calls.push({ at: this.t + m.delay_s * CALL_DELAY_FACTOR[this.level], who: m.id, label: m.label, phase: 'aankomst', text: '', delivered: false });
         }
+        return [];
+      }
+      case 'reexploration':
+        // Round 5: to the OR only with the surgeon; without one, the OR calls the surgeon first.
+        if (!this.present('chirurg')) {
+          const at = this.summon('chirurg');
+          if (!this.waiting.some((w) => w.action.type === 'reexploration')) this.waiting.push({ role: 'chirurg', action: a });
+          this.log.push({ t: this.t, kind: 'oproep', text: `Re-exploratie aangevraagd: de OK wacht op de chirurg (aankomst ca. ${this.clock(at)}).`, ref: 'wacht:chirurg' });
+          return [];
+        }
+        return [a];
+      case 'ecmo':
+        // Round 5: ECMO only with the perfusionist; without one, the perfusionist is called and building up starts on arrival.
+        if (a.flowLpm > 0 && !this.present('perfusionist')) {
+          const at = this.summon('perfusionist');
+          this.waiting = this.waiting.filter((w) => w.action.type !== 'ecmo');
+          this.waiting.push({ role: 'perfusionist', action: a });
+          this.log.push({ t: this.t, kind: 'oproep', text: `ECMO aangevraagd: de perfusionist wordt opgeroepen (aankomst ca. ${this.clock(at)}); het opbouwen begint bij aankomst.`, ref: 'wacht:perfusionist' });
+          return [];
+        }
+        if (a.flowLpm <= 0) this.waiting = this.waiting.filter((w) => w.action.type !== 'ecmo');
+        return [a];
+      case 'rhythm_check':
+        if (this.reaCycleFrom !== null) this.reaCycleFrom = this.t;
+        return [a];
+      case 'extra_nurse':
+        if (this.nurses > 1 || this.coming('verpleegkundige')) return [];
+        this.calls.push({ at: this.t + this.mp.team.extraNurse, who: 'verpleegkundige', label: 'Tweede verpleegkundige', phase: 'aankomst', text: '', delivered: false });
+        return [];
+      case 'order_cancel': {
+        const o = this.orders.find((x) => x.id === a.orderId);
+        if (!o || o.startedAt !== null || o.cancelledAt !== null) return [];
+        o.cancelledAt = this.t;
+        this.log.push({ t: this.t, kind: 'opdracht', text: `Ingetrokken: ${o.label} (opgedragen ${this.clock(o.t)})`, ref: `ingetrokken:${o.id}` });
+        this.reschedule();
         return [];
       }
       case 'rea_alarm': {
@@ -847,6 +1262,40 @@ export function replay(scenario: Scenario, log: RunLog): ReplayResult {
   if (r.status === 'running') r.finish((log.end_reason as EndReason) ?? 'beëindigd');
   const hash = r.outcomeHash();
   return { runner: r, hash, identical: log.outcome_hash ? hash === log.outcome_hash : null };
+}
+
+/**
+ * Round 5: the ward nurses work through the orders one at a time each, in the order in which they can be started
+ * (waiting for the blood bank is not their time). An order a nurse has begun stays with her; the rest is planned again
+ * whenever something changes: a new order, a withdrawn one, a second nurse. Changes to the same pump keep their order.
+ */
+export function scheduleOrders(orders: Order[], now: number, nurses: number): Map<number, { nurse: number; prepStart: number; readyAt: number }> {
+  const out = new Map<number, { nurse: number; prepStart: number; readyAt: number }>();
+  const free: number[] = Array.from({ length: Math.max(1, nurses) }, () => now);
+  const open = orders.filter((o) => o.lane === 'vpk' && o.startedAt === null && o.cancelledAt === null);
+  const pumpReady = new Map<string, number>();
+  const busy = open.filter((o) => o.prepStart !== null && o.prepStart <= now && o.nurse !== null);
+  for (const o of busy) {
+    const n = o.nurse as number;
+    free[n] = Math.max(free[n] ?? now, o.readyAt);
+    out.set(o.id, { nurse: n, prepStart: o.prepStart as number, readyAt: o.readyAt });
+    if (o.action.type === 'infusion_set') pumpReady.set(o.action.drug, Math.max(pumpReady.get(o.action.drug) ?? 0, o.readyAt));
+  }
+  const todo = open.filter((o) => !busy.includes(o)).sort((a, b) => a.t + a.wait - (b.t + b.wait) || a.t - b.t || a.id - b.id);
+  for (const o of todo) {
+    const avail = Math.max(now, o.t + o.wait);
+    let nurse = 0;
+    for (let i = 1; i < free.length; i++) if (Math.max(free[i] ?? now, avail) < Math.max(free[nurse] ?? now, avail)) nurse = i;
+    const prepStart = Math.max(free[nurse] ?? now, avail);
+    let readyAt = prepStart + o.prep;
+    if (o.action.type === 'infusion_set') {
+      readyAt = Math.max(readyAt, pumpReady.get(o.action.drug) ?? 0);
+      pumpReady.set(o.action.drug, readyAt);
+    }
+    free[nurse] = readyAt;
+    out.set(o.id, { nurse, prepStart, readyAt });
+  }
+  return out;
 }
 
 /** Scripted play (tests, review reference runs): actions at given simulation times (s). */

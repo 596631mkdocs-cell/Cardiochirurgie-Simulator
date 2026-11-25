@@ -12,6 +12,7 @@
     "@dsim/scenario": "workspace:*"
   },
   "devDependencies": {
+    "@dsim/parameters": "workspace:*",
     "@dsim/physio-engine": "workspace:*",
     "@dsim/scoring": "workspace:*"
   }

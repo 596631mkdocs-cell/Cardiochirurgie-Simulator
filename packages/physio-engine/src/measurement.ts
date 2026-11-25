@@ -24,9 +24,25 @@ export function readMonitorParams(v: Record<string, number>) {
       bolus: r('order.delay_bolus_s'), fluid: r('order.delay_fluid_s'), prefilled: r('order.delay_prefilled_s'), bloodEry: r('order.delay_blood_ery_s'),
       bloodFfp: r('order.delay_blood_ffp_s'), bloodPlt: r('order.delay_blood_plt_s'), oxygen: r('order.delay_oxygen_s'), unmodelled: r('order.delay_unmodelled_s'),
       reassess: r('order.reassess_s'),
+      // Round 5: drugs from the resuscitation box when the team is there; the nurse's own time for a blood product.
+      reaTeam: r('order.delay_rea_team_s'), bloodHandling: r('order.blood_handling_s'),
+    },
+    // Round 5: who comes how fast, the second nurse, and how far a value the caller names may be off.
+    team: {
+      delay: {
+        supervisor: r('team.delay_supervisor_s'), chirurg: r('team.delay_chirurg_s'), cardioloog: r('team.delay_cardioloog_s'),
+        anesthesioloog: r('team.delay_anesthesioloog_s'), perfusionist: r('team.delay_perfusionist_s'), fysiotherapeut: r('team.delay_fysiotherapeut_s'),
+      },
+      extraNurse: r('team.extra_nurse_s'),
+      tol: {
+        map: r('team.report_tol_map_mmhg'), hr: r('team.report_tol_hr'), cvp: r('team.report_tol_cvp_mmhg'), pap: r('team.report_tol_pap_mmhg'),
+        spo2: r('team.report_tol_spo2_pct'), drainRel: r('team.report_tol_drain_rel'), drainMin: r('team.report_tol_drain_mlh'), rr: r('team.report_tol_rr'),
+      },
+      proposal: { bolusS: r('team.proposal_bolus_s'), tempStepC: r('team.proposal_temp_step_c'), tempMaxC: r('team.proposal_temp_max_c'), rrRel: r('team.proposal_rr_rel'), overdriveBpm: r('team.proposal_overdrive_bpm') },
     },
     lab: {
       delay: { abg: r('lab.delay_abg'), vbg: r('lab.delay_vbg'), co: r('lab.delay_co'), echo: r('lab.delay_echo'), cxr: r('lab.delay_cxr'), exam: 0, coag: r('lab.delay_coag'), ecg: r('lab.delay_ecg') },
+      echoBedside: r('lab.delay_echo_bedside_s'),
       coag: { inrPerDeficit: r('lab.inr_per_deficit'), apttBase: r('lab.aptt_base'), apttPerHeparin: r('lab.aptt_per_heparin'), apttPerDeficit: r('lab.aptt_per_deficit'), actBase: r('lab.act_base'), actPerHeparin: r('lab.act_per_heparin') },
       noise: { ph: r('lab.noise_ph'), pco2: r('lab.noise_pco2'), po2: r('lab.noise_po2'), hco3: r('lab.noise_hco3'), lactate: r('lab.noise_lactate'), hb: r('lab.noise_hb'), sat: r('lab.noise_sat'), coRel: r('lab.noise_co_rel') },
       ref: {

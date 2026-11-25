@@ -1,6 +1,6 @@
 {
   "id": "V6",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "title": "Acute hypoxemie na extubatie",
   "language": "nl",
   "module": "icu",
@@ -247,7 +247,36 @@
         "id": "fysiotherapeut",
         "label": "Fysiotherapeut",
         "delay_s": 300,
-        "response": "Ik kom: ademhalingsoefeningen en mobilisatie, eventueel met PEP."
+        "response": "Ademhalingsoefeningen, ophoesten en mobiliseren kunnen helpen, eventueel met PEP. Zal ik langskomen?",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "spo2_display",
+                "op": "<",
+                "value": 93
+              }
+            ],
+            "comes": true,
+            "text": "Een saturatie van {spo2} % kort na extubatie: ik kom ademhalingsoefeningen doen, laten ophoesten en mobiliseren, eventueel met PEP."
+          }
+        ]
+      },
+      {
+        "id": "chirurg",
+        "label": "Cardiothoracaal chirurg",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "spo2_display",
+                "op": "<",
+                "value": 93
+              }
+            ],
+            "text": "Een saturatie van {spo2} % na extubatie: dat is eerst voor de intensivist. Laat een thoraxfoto maken om een pneumothorax of vocht in de pleuraholte uit te sluiten, en bel me als de drains veranderen."
+          }
+        ]
       }
     ],
     "decisions": [
@@ -435,7 +464,8 @@
       ],
       "weight": 1.5,
       "rationale": "Ademdepressie verlaagt de ventilatie bij een patiënt die al hypoxemisch is.",
-      "consequence": "De ademprikkel daalt: de PaCO2 stijgt en de ademfrequentie daalt. In dit model daalt de saturatie daardoor niet direct, omdat sedatie ook het zuurstofverbruik verlaagt; bij hogere doses of uitputting dreigt hypercapnisch falen. Het effect op hoesten en doorzuchten (en daarmee op de atelectase) zit niet in het model."
+      "consequence": "De ademprikkel daalt: de PaCO2 stijgt en de ademfrequentie daalt. In dit model daalt de saturatie daardoor niet direct, omdat sedatie ook het zuurstofverbruik verlaagt; bij hogere doses of uitputting dreigt hypercapnisch falen. Het effect op hoesten en doorzuchten (en daarmee op de atelectase) zit niet in het model.",
+      "phone": "Geen opiaat of sedativum nu: de patiënt ademt zelf en de saturatie is al laag; dat remt de ademhaling verder."
     },
     {
       "id": "vocht",
@@ -452,7 +482,9 @@
       ],
       "weight": 1,
       "rationale": "De circulatie is stabiel; vocht verhoogt de kans op longoedeem.",
-      "consequence": "Hogere vullingsdrukken met risico op longstuwing."
+      "consequence": "Hogere vullingsdrukken met risico op longstuwing.",
+      "phone": "Geen vocht: de circulatie is stabiel en vocht kan de longen natter maken.",
+      "phone_always": true
     }
   ],
   "end_conditions": {
