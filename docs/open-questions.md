@@ -188,3 +188,23 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
 - **V75** Volume van een eenheid erytrocyten en trombocyten in de eigen bloedbank (nu 275 en 300 mL).
 - **V76** V7: de patiënt warmt in het model niet vanzelf op (de temperatuur blijft 35,6 °C tot je koelt of opwarmt),
   terwijl de casus zegt dat hij opwarmt. Moet er passief opwarmen in, en hoe snel?
+
+## Ronde 7: vragen aan de experts
+
+- **V77** Welke naald hoort bij de eerste techniek (straal, boog, draaddikte, type punt)? Nu 3/8 cirkel met een straal
+  van 4 mm.
+- **V78** De eigenschappen van het kussen: stijfheid, prikkracht, wrijving, scheur- en doorsnijgrens. Wie voert het
+  protocol `docs/kalibratie/R7-oefenkussen.md` uit, en met welk kussen en welke naald?
+- **V79** Klopt het dat een schuine insteek zwaarder gaat (nu F / sin hoek), en bij welke hoek glijdt een scherpe naald
+  op jullie kussen weg? Moet tegentractie met het pincet (nu alleen beeld) het wegglijden kunnen voorkomen?
+- **V80** Welke fouten maakt een beginner bij één steek, en welke moet de simulator dus kunnen laten zien? Nu:
+  wegglijden met een vlakke punt, schuiven in plaats van draaien (scheuren), terugtrekken, een hap aan één kant, te
+  oppervlakkig, door het kussen, strijken met de schacht, en schuin of snel doortrekken (doorsnijden). Ontbreken er,
+  zoals de naald verkeerd in de naaldvoerder of de naald verbuigen?
+- **V81** Terugtrekken door het insteekgat: fout of geaccepteerde correctie? Nu telt het als fout (een gat zonder
+  steek), zonder extra weefselschade.
+- **V82** Doortrekken: hoe zwaar weegt de richting tegenover de snelheid? Snijdt een draad bij langdurig schuin
+  doortrekken ook onder de doorscheurkracht door (zagen)?
+- **V83** Een hap aan één kant of te oppervlakkig: moet de simulator de draad weghalen (nu), of moet de cursist de
+  naald zelf terug- of uitdraaien en een nieuwe steek zetten?
+- **V84** Is een loep van ×2,5 de juiste standaard voor een oefenkussen, en moet de camera de naald volgen?

@@ -1,9 +1,50 @@
-# Testverslag release R2.6 (ronde 6)
+# Testverslag release R2.7 (ronde 7)
 
-Stand bij oplevering van ronde 6 (25 november 2026). Alle tests draaien op de statische build
+Stand bij oplevering van ronde 7 (25 november 2026). Alle tests draaien op de statische build
 `dist/dienstsimulator.html` of op de broncode; niets is klinisch gevalideerd.
 
 ## Samenvatting
+
+| Onderdeel | Resultaat |
+| --- | --- |
+| Unit-, schema-, scenario-, replay- en acceptatietests (Vitest) | 455 van 455 geslaagd, 19 testbestanden (ongeveer vier minuten) |
+| ESLint (engine met `no-magic-numbers`: geen klinische getallen in code) | 0 meldingen |
+| TypeScript strict | 0 fouten |
+| End-to-end in Chromium op de build | 223 van 223 geslaagd |
+| Schermafbeeldingen | 39 schermen op 1366×768 en 1920×1080 opnieuw gemaakt (`docs/screenshots/`), plus zes momenten van één steek in overzicht en onder de loep (`ok-r7-*`) |
+| Beeldsnelheid OK-scherm (headless, softwarerendering) | ongeveer 9 beelden/s; de fysica is onafhankelijk van de beeldsnelheid (A132) |
+
+Nieuw in ronde 7:
+- `apps/web/src/ok/ronde7.test.ts` met 22 tests:
+  - H1: de veer van het kussen en de prikgrens; loodrecht indrukken tot de prikkracht en de val daarna; schuiner meer
+    kracht en dieper indrukken, onder de griphoek wegglijden; de reviewproef met een loodrechte punt prikt niet; een
+    ondiepe, schuine hap glijdt op het zachte kussen weg;
+  - H2: draaien om het naaldcentrum zonder zijwaartse belasting, met twee pieken en eerst optillen bij het uitsteken;
+    schuiven geeft stijfheid × afwijking en scheurt boven de grens naar de naald toe; eigen controle: een spleet scheurt
+    niet opnieuw, een grote stap legt het gat toch op de boog, door het kussen is een fout;
+  - H3: terug door het insteekgat zonder prik, belasting of scheur; opnieuw insteken in hetzelfde gat zonder prik;
+  - H4: de belasting van de wondrand per hoek en snelheid (kaapstaan); eruit draaien en langs het kanaal doortrekken;
+    rustig schuin (verbleekt, houdt), snel over de wond (doorgesneden, steek verloren), snel van de wond af (gat scheurt
+    uit, steek blijft); spatie zonder belasting;
+  - H7: de voorspelling voor het oefenkussen komt uit dezelfde formules en klopt met wat de simulatie doet; de tabel in
+    het protocol hoort bij het register;
+  - met de registerwaarden zelf: de leerboeksteek van insteek tot doortrekken, en de reviewproef zonder gat.
+- `apps/web/src/ok/sim.test.ts`, nu 12 tests: de vier reviewproeven fysisch (H6), de correcte steek met twee prikken,
+  en T0 met indeuken en prikken.
+
+In de end-to-end-run, door de echte beeldlus:
+- vóór het prikken: fase, prikgrens bij deze hoek en belasting in N;
+- na het prikken: de indrukking en de kracht in het logboek;
+- zijwaarts trekken boven de verbleekgrens, in waarde en balk;
+- eerst optillen, dan uitsteken;
+- de naald langs de boog eruit, de draad door het kanaal;
+- spatie: steek 1 klaar en een nieuwe naald;
+- de vergelijkingstabel voor het oefenkussen.
+
+Nieuwe schermafbeeldingen: `ok-r7-steek`, en via `scripts/dev/shot7.mjs` `ok-r7-indrukken`, `-in-weefsel`,
+`-zijwaarts`, `-uittenten`, `-draad` en `-doorhalen-schuin`, elk ook onder de loep.
+
+## Stand bij R2.6 (ronde 6)
 
 | Onderdeel | Resultaat |
 | --- | --- |
@@ -147,7 +188,8 @@ beeld.
 | `packages/physio-engine/test/l4l5.test.ts` | 14 | Hemodilutie, stolling, bloeding, tamponade en resternotomie, AF en cardioversie, AV-blok en DDD, JET, VF zonder behandeling (overlijden), schokken en compressies (ROSC), onbehandelde bloeding (stilstand en overlijden), apneu door spierverslapping, determinisme |
 | `content/test/scenarios.test.ts` | 50 | Elf scenario's tegen het schema; per scenario goed spel (stabiliseert, kernacties op tijd, geen schade) en schadelijk spel (herkend, lagere score, slechter beloop); zonder ingrijpen geen stabilisatie en op V5 na overlijden; niveaus en hints; replay identiek voor alle 22 voorbeeldruns |
 | `apps/web/src/monitor/signals.test.ts` | 7 | Golfvormen, ook VF zonder slagen, onregelmatige AF en compressie-artefacten |
-| `apps/web/src/ok/sim.test.ts` | 10 | OK-geometrie, weglengte en deelbewegingen, T1: draaien om het naaldcentrum geeft geen rek en schuiven scheurt, ruisvloermeting; ronde 1: reviewproef (nul steken), steek aan één kant, te oppervlakkig, strijken met de schacht, zijwaarts trekken, correcte steek |
+| `apps/web/src/ok/sim.test.ts` | 12 | OK-geometrie, weglengte en deelbewegingen, ruisvloermeting; T1: draaien om het naaldcentrum geeft geen zijwaartse belasting en schuiven scheurt; T0: indeuken en prikken; ronde 7 (H6): de vier reviewproeven fysisch, de correcte steek met twee prikken |
+| `apps/web/src/ok/ronde7.test.ts` | 22 | Ronde 7, H1–H4 en H7: indrukken en prikken per hoek, wegglijden, de boog volgen, spleten, door het kussen, terugtrekken, draadspanning en doorsnijden, de voorspelling voor het oefenkussen; de leerboeksteek met de registerwaarden |
 | `content/test/ronde2.test.ts` | 37 | Ronde 2: blinde termen (menu, overdracht, meldingen, hints, logboek), lichamelijk onderzoek per onderdeel (tijd en toestand), gelijke keuzes in elke casus en elke handeling overal zonder fouten |
 | `content/test/ronde3.test.ts` | 23 | Ronde 3: geen conclusie of blinde term in uitslagteksten, sleutels uit de vaste keuzelijst, interpretatie in logboek, runlog en tijdlijn met identieke replay, beoordeling tegen het afnamemoment, grenswaarden en gemengde beelden, strook, foto en echo volgen de toestand |
 | `apps/web/src/icu/results.test.ts` | 7 | Ronde 3: de getekende ritmestrook (regelmaat, breedte van het complex, pacingspikes, asystolie en VF, ST-depressie); ronde 4: DDD die de boezems volgt (eigen P-top, één kamerspike) |
@@ -185,7 +227,8 @@ bloedbank). Alle goede runs halen 100.
   een identieke replay in de app.
 - Reviewmodus, register en demopad zoals in R1a.
 - MDO: keuze, onderbouwing, paneloverwegingen en trefwoordcontrole.
-- OK-simulator: 3D-scène tekent, ruisvloermeting loopt eerst, daarna start de taak en wordt de beeldsnelheid gemeten.
+- OK-simulator: 3D-scène tekent, ruisvloermeting loopt eerst, daarna start de taak en wordt de beeldsnelheid gemeten;
+  één steek door de echte beeldlus met fase, krachten, logboek, doortrekken en de vergelijkingstabel (ronde 7).
 - Geen fouten in de console.
 
 ## Niet getest
@@ -193,4 +236,6 @@ bloedbank). Alle goede runs halen 100.
 - Firefox en Safari (alleen Chromium).
 - De OK-simulator op een echte GPU, op een VR-headset en via HTTPS op een Meta Quest (§10.7 technische proef).
 - Volledige toegankelijkheid met een schermlezer.
+- De krachten van de OK-simulator tegen een fysiek oefenkussen: het protocol ligt klaar
+  (`docs/kalibratie/R7-oefenkussen.md`), de meting is nog niet gedaan.
 - Klinische geloofwaardigheid: daarvoor is de expertreview nodig.

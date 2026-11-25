@@ -107,6 +107,17 @@ const routes = [
   ['dlg-procedures', '#/ic/V2', async (p) => { await bed(p); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Procedures en besluiten' }).click(); await p.waitForTimeout(400); }],
   ['mdo', '#/mdo/M4', async (p) => { await p.waitForTimeout(400); }],
   ['ok-T1', '#/ok', async (p) => { await p.getByRole('radio', { name: /T1/ }).click(); await p.waitForTimeout(12000); }],
+  // Round 7: one stitch under the loupe, needle dragged sideways in the tissue (load above the blanching threshold).
+  ['ok-r7-steek', '#/ok', async (p) => {
+    await p.getByRole('radio', { name: /T1/ }).click();
+    await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 });
+    await p.getByRole('radio', { name: /Loep/ }).click();
+    const pose = (c, t) => p.evaluate(([c, t]) => window.dsimOk.pose(c, t), [c, t]);
+    await pose([-4, 6, -2], 190); await p.waitForTimeout(300);
+    for (let th = 190; th <= 265; th += 2) { await pose([-4, 1, 0], th); await p.waitForTimeout(120); }
+    for (let i = 1; i <= 8; i++) { await pose([-4 + (1.6 * i) / 8, 1, 0], 265); await p.waitForTimeout(120); }
+    await p.waitForTimeout(600);
+  }],
   // Round 5b: difficulty from the case, the MDO at the bed and its decision, and the MDO in the debrief.
   ['ic-list-complex', '#/ic', async (p) => { await p.getByRole('radiogroup', { name: 'Moeilijkheid van de casus' }).getByRole('radio', { name: /^Complex/ }).click(); await p.waitForTimeout(300); }],
   ['dlg-mdo', '#/ic/V4', async (p) => {

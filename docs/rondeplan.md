@@ -219,7 +219,7 @@ zijn gebruikt.
 - Uit ronde 6: passief opwarmen in V7 (V76), en de modelcoëfficiënten die nog als getal in de engine staan.
 - Uit ronde 2: de ademprikkel bij hypoxemie is te zwak.
 
-## Ronde 7 — OK-basis: naald en weefsel
+## Ronde 7 — OK-basis: naald en weefsel (klaar)
 
 Doel: één steek die fysisch klopt.
 
@@ -228,7 +228,47 @@ Doel: één steek die fysisch klopt.
 - Vergelijking met dezelfde naald op een fysiek oefenkussen; de vier acceptatieproeven uit de review fysisch correct
   (niet alleen in de taaklogica, zoals na ronde 1).
 
-Vooraf door experts vast te leggen: naaldmaat, weefseleigenschappen en de foutpatronen die een beginner maakt.
+Eerst zelf gekeken (stand R2.6):
+- De insteek was ogenblikkelijk: zodra de punt onder het oppervlak kwam, zat hij erin. Geen indrukken, geen
+  prikgrens, geen invloed van de hoek: een punt die plat over het oppervlak kwam, prikte even goed als een loodrechte.
+- De punt had geen vorm (een buis van gelijke dikte) en het weefsel vervormde niet: de naald ging er zichtbaar
+  doorheen.
+- De belasting was een rekgetal uit de afstand tot de naaldcirkel, zonder kracht en nergens in newton. Er was geen
+  tweede piek bij het uitsteken.
+- Terugdraaien langs de boog telde als "zelfde gat" met weefselschade, terwijl het gat er al is en de naald langs zijn
+  eigen spoor teruggaat.
+- De draad was decoratie: hij hing los aan de naald, liep niet door het steekkanaal, en de spatie zette de naald
+  direct bij de volgende markering. Draadspanning en de richting van doortrekken bestonden niet.
+- Zichtbare weerstand was alleen verbleken; geen indeuken, optillen of meeslepen.
+- Er was niets om het model naast een fysiek oefenkussen te leggen: geen voorspelde krachten per hoek.
+- De vier reviewproeven (beide wondranden, zelfde gat, strijken met de schacht, zijwaarts trekken) werden in ronde 1
+  in de taaklogica herkend, maar de fysica eronder klopte niet: een prik van 0,18 mm maakte een gat.
+- Het wiel draaide de naald 12° per stap: de punt sprong bijna een millimeter per klik.
+
+| | Acceptatiecriterium | Test |
+| --- | --- | --- |
+| H1 | Scherpe punt, indrukken vóór prikken: de punt deukt het kussen in, de kracht loopt op met de indrukking (k1·δ + k2·δ²) tot de prikkracht bij die hoek (F_prik / sin hoek) en valt na het prikken terug naar snijden plus wrijving. Schuiner vraagt meer kracht en meer indrukking; onder de griphoek glijdt de punt weg en prikt niet. De reviewproef (drie keer 0,18 mm) prikt niet: geen gat, geen steek | `apps/web/src/ok/ronde7.test.ts` |
+| H2 | De boog volgen: draaien om het naaldcentrum houdt de gaten op de naaldcirkel (geen zijwaartse belasting, geen scheur); schuiven of zijwaarts trekken in het weefsel geeft een kracht die meegroeit met de afwijking, en boven de scheurgrens scheurt het gat naar de naald toe. Aan de overkant tilt de punt het oppervlak eerst op (tweede piek) | idem |
+| H3 | Terugtrekken door het insteekgat kost geen prikkracht en geeft geen zijwaartse belasting of scheur; het gat blijft en telt als gat zonder steek. Opnieuw insteken in een bestaand gat vraagt geen prik | idem |
+| H4 | Draad en draadspanning: na de uitsteek draai je de naald langs de boog eruit en volgt de draad het steekkanaal. Doortrekken langs het kanaal belast de wondrand nauwelijks; schuin of snel trekken wel (kaapstaanwrijving om de rand van het gat). Boven de doorsnijgrens snijdt de draad door: naar de wond toe gaat de steek verloren, van de wond af scheurt het gat uit. Spatie blijft de snelkoppeling voor ideaal doortrekken | idem |
+| H5 | Zichtbare weerstand: het kussen deukt in en tilt op rond de punt, gaten worden met de naald meegesleept, het weefsel verbleekt boven de verbleekgrens, scheuren en gaten blijven zichtbaar en de draad loopt door het kanaal. Het paneel toont de fase en de krachten in N, met een balk tot de scheurgrens en de vermelding dat het modelwaarden zijn | e2e |
+| H6 | De vier reviewproeven fysisch: een steek vraagt twee prikken aan weerszijden (een hap aan één kant is fysiek een echte hap, maar geen steek); zelfde gat volgt H3; strijken met de schacht deukt het oppervlak in zonder gat, één fout per keer; zijwaarts trekken volgt H2 | `apps/web/src/ok/sim.test.ts` |
+| H7 | Vergelijken met een fysiek oefenkussen: een protocol met dezelfde naald op een kussen op een keukenweegschaal, en de voorspelling van het model uit dezelfde code (in het protocol en in de app): prikkracht en indrukking per hoek, de kracht bij het uitsteken, de afwijking waarbij een gat scheurt, de belasting van de wondrand per doortrekhoek | `ronde7.test.ts`, `docs/kalibratie/R7-oefenkussen.md` |
+
+Vooraf door experts vast te leggen: naaldmaat (straal, boog, draaddikte), de eigenschappen van het kussen (stijfheid,
+prikkracht, wrijving, scheur- en doorsnijgrens) en de foutpatronen die een beginner maakt. Tot die er zijn: waarden
+uit de literatuur waar die bestaan, anders aannames, allemaal placeholder.
+
+Eigen controle aan het eind (`docs/verslag-ronde-7.md`, `scripts/dev/ok_r7_probe.ts`): de steek gespeeld bij
+verschillende hoogtes van het naaldcentrum, met de desktopgreep, met een trillende hand, schuivend in plaats van
+draaiend, en doortrekkend in zes richtingen bij drie snelheden. Gevonden en opgelost:
+- een zuivere draaiing gaf zijwaartse belasting als het contactpunt tussen twee beelden viel; contactpunten en gaten
+  liggen nu op de eigen boog van de naald;
+- een trillende hand scheurde hetzelfde gat steeds opnieuw; een gescheurd gat is nu een spleet;
+- een punt kon zonder gevolg door de onderkant van het kussen; dat is nu een fout;
+- de gemelde prikkracht kwam een beeld te laat;
+- de bovenkant van de zijkant van het kussen werd zichtbaar waar het oppervlak indeukte;
+- een zwervende muis kon de naald zijwaarts door het weefsel duwen; bewegen gaat nu door te slepen.
 
 ## Ronde 8 — Eén techniek en vrij oefenen
 

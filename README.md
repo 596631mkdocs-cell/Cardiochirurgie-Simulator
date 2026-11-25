@@ -1,8 +1,28 @@
-# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.6 (ronde 6: een andere patiënt per start)
+# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.7 (ronde 7: één steek die fysisch klopt)
 
 **Trainingssimulatie, niet voor klinisch gebruik.** Dit is een trainingsprototype, geen klinisch hulpmiddel. Alle
 klinische waarden zijn placeholders die nog door experts beoordeeld moeten worden; de app laat bij elke waarde zien
 waar die vandaan komt.
+
+## Nieuw in R2.7 (ronde 7)
+
+De OK-basis: één steek op een oefenkussen waarin naald en weefsel zich fysisch gedragen (`docs/verslag-ronde-7.md`):
+
+- **Scherpe punt:** de punt deukt het kussen eerst in en prikt pas bij de prikkracht voor die hoek; schuiner vraagt
+  meer kracht, te vlak glijdt de punt weg. Na het prikken valt de kracht terug. Aan de overkant tilt de punt het
+  oppervlak eerst op.
+- **De boog volgen:** draaien om het naaldcentrum belast het weefsel niet; schuiven of zijwaarts trekken wel, en boven
+  de scheurgrens scheurt het gat. Terugtrekken door het insteekgat kost geen nieuwe kracht.
+- **Draad:** de naald gaat langs de boog eruit en de draad loopt door het steekkanaal. Schuin of snel doortrekken
+  belast de wondrand en kan hem doorsnijden.
+- **Zichtbare weerstand:** indeuken, opbollen, meeslepen en verbleken, gaten en spleten die blijven, de krachten in N
+  in het paneel (modelwaarden), en een loep.
+- **De vier reviewproeven** kloppen nu fysisch: de proef van 0,18 mm prikt niet eens.
+- **Vergelijken met een oefenkussen:** een meetprotocol voor de expertreview (`docs/kalibratie/R7-oefenkussen.md`),
+  met de voorspelling van het model uit dezelfde code.
+
+Alle krachten zijn placeholders uit het register (`packages/parameters/data/or.json`), met de gebruikte literatuur in
+`docs/richtlijnen.md`.
 
 ## Nieuw in R2.6 (ronde 6)
 
