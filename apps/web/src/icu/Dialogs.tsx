@@ -4,7 +4,7 @@ import { heardList, heardRequest, heardValues, sbarQuality, type RunnerAction, t
 import { Prov } from '../prov';
 import { DEVICE_LABEL, doseText, fmt, NOT_MODELLED_TESTS, TEST_LABEL } from './format';
 
-export type DialogId = 'rx' | 'vent' | 'test' | 'call' | 'rhythm' | 'pacing' | 'proc';
+export type DialogId = 'rx' | 'vent' | 'test' | 'call' | 'rhythm' | 'pacing' | 'proc' | 'mdo';
 
 export function Modal({ title, onClose, children, footer, wide }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -347,8 +347,6 @@ export function PacingDialog({ runner, onAct, onClose }: DlgProps) {
 /** Surgical procedures and mechanical support. */
 export function ProcDialog({ runner, onAct, onClose }: DlgProps) {
   const a = runner.scenario.available_actions.procedures;
-  // Same decisions in every case; reintubation only makes sense for a patient who breathes without a tube.
-  const decisions = runner.scenario.available_actions.decisions.filter((d) => d.id !== 'reintubatie' || runner.snap.vent.mode === 'spontaneous');
   const sp = runner.snap.support;
   const adv = runner.patient.p.adv;
   const w = runner.weightKg;
@@ -416,20 +414,17 @@ export function ProcDialog({ runner, onAct, onClose }: DlgProps) {
           <button className="btn" onClick={() => { onAct({ type: 'cooling', targetC: temp }); setMsg(`Doeltemperatuur ${temp} °C ingesteld.`); }}>Instellen</button>
         </fieldset>
       )}
-      {decisions.length > 0 && (
-        <fieldset className="field">
-          <legend>Besluit voorleggen aan het team</legend>
-          <ul className="decisions">
-            {decisions.map((d) => (
-              <li key={d.id}>
-                <span>{d.label}</span>
-                <button className={`btn${armed === `dec-${d.id}` ? ' danger' : ''}`} onClick={() => confirm(`dec-${d.id}`, () => onAct({ type: 'decision', what: d.id }), 'Voorgelegd; het antwoord staat in het logboek.')}>{armed === `dec-${d.id}` ? 'Bevestigen' : 'Voorleggen'}</button>
-              </li>
-            ))}
-          </ul>
-          <p className="muted small">Een besluit voorleggen is overleg, geen ingreep: het team reageert op wat het ziet en wat jij vertelt.</p>
-        </fieldset>
-      )}
+      <fieldset className="field">
+        <legend>Besluit met het team (MDO)</legend>
+        <p className="muted small">
+          Voor een besluit als re-exploratie, mechanische ondersteuning, reïntubatie of een definitieve pacemaker roep je het team bijeen. Het overleg
+          begint aan bed als de supervisor en de chirurg er zijn (ca. {runner.clock(runner.mdoGatherAt())}). Je kiest een besluit en onderbouwt het;
+          het team beslist mee op wat het bij de patiënt ziet.
+        </p>
+        <button className="btn" disabled={runner.mdoOpen !== null || runner.mdoGathering} onClick={() => { onAct({ type: 'mdo_request' }); setMsg(`Team bijeengeroepen; het overleg begint om ca. ${runner.clock(runner.mdoGatherAt())}.`); }}>
+          {runner.mdoGathering ? 'Het team is onderweg' : 'Team bijeenroepen voor een besluit'}
+        </button>
+      </fieldset>
       {msg && <p className="ok small" aria-live="polite">{msg}</p>}
     </Modal>
   );

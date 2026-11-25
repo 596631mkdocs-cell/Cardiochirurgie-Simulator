@@ -1,8 +1,22 @@
-# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.5 (ronde 5: overleg en team)
+# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.5b (ronde 5b: MDO als beslismoment)
 
 **Trainingssimulatie, niet voor klinisch gebruik.** Dit is een trainingsprototype, geen klinisch hulpmiddel. Alle
 klinische waarden zijn placeholders die nog door experts beoordeeld moeten worden; de app laat bij elke waarde zien
 waar die vandaan komt.
+
+## Nieuw in R2.5b (ronde 5b)
+
+Het MDO is een beslismoment in de casus, met gevolgen (`docs/verslag-ronde-5b.md`):
+
+- **Geen MDO-niveau meer:** drie niveaus. De moeilijkheid komt van de casus: basis of complex, te filteren in de lijst.
+  Complex is een casus met een gepland MDO-moment (V4, V7, K6).
+- **Het MDO in de casus:** het team komt op een vast moment aan bed bij elkaar, of jij roept het bijeen. De klok staat
+  stil terwijl je kiest en onderbouwt; de opties zijn in elke casus dezelfde.
+- **Het team beslist mee** op de toestand van dat moment. Een verdedigbaar voorstel wordt uitgevoerd (re-exploratie,
+  IABP, VA-ECMO, reïntubatie); anders zegt het team waarom en kiest het zelf als ingrijpen nodig is. De vaste
+  besluitteksten die soms de diagnose verklapten, zijn weg.
+- **Debrief:** per MDO de toestand toen, je voorstel en onderbouwing, het besluit en de afwegingen per optie.
+- **MDO-module:** de voorbesprekingen M1–M3; M4 is opgegaan in een IC-casus.
 
 ## Nieuw in R2.5 (ronde 5)
 
@@ -193,4 +207,5 @@ Zie `docs/test-report.md`, `docs/verslag-run2-R2.md` en de debrief van elk scena
 in sommige scenario's wordt versneld door gescripte verergering; V5 laat zonder behandeling binnen 45 minuten geen
 overlijden zien; de OK-simulator heeft geen haptiek, een vereenvoudigde weefselfysica en is niet in VR getest; de score
 heeft een placeholder-weging; een collega aan de telefoon leest trefwoorden en getallen, geen vrije tekst, en wat
-collega's zeggen is door de bouwer geschreven en nog niet door experts beoordeeld. Niets is klinisch gevalideerd.
+collega's zeggen en wanneer het team in een MDO een voorstel overneemt, is door de bouwer geschreven en nog niet door
+experts beoordeeld. Niets is klinisch gevalideerd.

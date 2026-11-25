@@ -133,14 +133,39 @@ woorden voorgesteld (nu een vaste test). Gevonden en opgelost:
 Twee restanten uit ronde 4 (een verwijzing naar "Medicatie" en "gegeven" bij een opdracht in het ritmevenster) zijn
 ook opgelost.
 
-## Ronde 5b — MDO als beslismoment
+## Ronde 5b — MDO als beslismoment (klaar)
 
-Doel: het MDO als beslismoment binnen de casussen.
+Doel: het MDO als beslismoment binnen de casussen, met gevolgen; geen MDO-niveau meer.
 
-- Het MDO-niveau verdwijnt; daarvoor in de plaats complexe casussen als moeilijkheidsgraad, en MDO-momenten binnen de
-  casussen als beslismoment.
+Eerst zelf gekeken (stand R2.5):
+- Het MDO is een niveau naast co-assistent, AIOS en specialist. Wie het kiest, krijgt alle casussen op specialistniveau
+  en de MDO-module als startpunt. Een MDO is geen niveau van kunnen.
+- De MDO-module staat los van de casussen. M4 is de patiënt van V4, maar een besluit in M4 verandert niets in V4.
+- In de IC zijn "besluiten voorleggen" drie knoppen met een vaste tekst per casus, los van de toestand en van wat je
+  zegt. Sommige teksten verklappen de diagnose ("er is geen pompfalen", "de pompfunctie is goed", "geen bloeding of
+  tamponade"). In K1 heet ECMO nog "niet gesimuleerd". Een besluit heeft geen gevolg: "IABP staat klaar", maar er
+  gebeurt niets.
+- Het panel in de MDO-module kiest altijd hetzelfde, los van de toestand van de patiënt.
 
-Vooraf door experts vast te leggen: welke beslismomenten in een MDO thuishoren.
+| | Acceptatiecriterium | Test |
+| --- | --- | --- |
+| F1 | Geen MDO-niveau meer: drie niveaus. De moeilijkheid komt van de casus: elke IC-casus is basis of complex, zichtbaar en te filteren in de lijst; complex is een casus met een gepland MDO-moment. Een bewaard MDO-niveau wordt specialist | `content/test/ronde5b.test.ts` en e2e |
+| F2 | Een MDO is een beslismoment in de casus. In een complexe casus komt het team op een vast moment bij elkaar, of eerder als de casus anders zou eindigen, maar niet tijdens een stilstand. In elke casus kun je zelf het team bijeenroepen; het overleg begint als supervisor en chirurg er zijn. Wie meedoet, staat aan bed. De klok staat stil tot je je voorstel doet. De opties zijn in elke casus dezelfde; vraag en opties noemen geen blinde term | idem en e2e |
+| F3 | Het team beslist mee op de toestand van dat moment: een verdedigbaar voorstel wordt overgenomen; anders zegt het team waarom en kiest het zelf als ingrijpen nodig is. Het besluit heeft gevolgen: re-exploratie, IABP, ECMO of reïntubatie start; een definitieve pacemaker valt buiten de casus en blijft een plan. De vaste besluitteksten zijn weg | idem |
+| F4 | De debrief toont elk MDO: de toestand toen, je voorstel en onderbouwing, wat het team besloot en waarom, de afwegingen per optie en welke overwegingen je noemde. De MDO-module houdt de voorbesprekingen M1–M3; M4 zit nu in V4 | idem en e2e |
+
+Vooraf door experts vast te leggen: welke beslismomenten in een MDO thuishoren, wanneer een voorstel verdedigbaar is,
+en welke casussen als complex gelden.
+
+Eigen controle aan het eind (`docs/verslag-ronde-5b.md`): in elke casus elk voorstel gedaan, in de goede run en zonder
+behandeling, vroeg en later. Gevonden en opgelost:
+- een zelf bijeengeroepen overleg werd direct gevolgd door het geplande;
+- reïntubatie bij een lage saturatie zonder dat zuurstof of CPAP was geprobeerd;
+- een re-exploratie die al op de chirurg wachtte, telde niet;
+- dubbele antwoorden van het team;
+- een pacemakertekst in casussen zonder geleidingsprobleem;
+- een fout uit een eerdere ronde: succesmeldingen stonden in een kolom van 330 pixels;
+- het eindvenster bedekte het besluit van het team.
 
 ## Ronde 6 — Fysiologie en register per patiënt
 

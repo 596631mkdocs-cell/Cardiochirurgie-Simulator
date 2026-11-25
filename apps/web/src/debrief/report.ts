@@ -33,6 +33,18 @@ export function debriefMarkdown(run: FinishedRun): string {
   if (!d.consults.length) L.push('- Niemand gebeld.');
   for (const c of d.consults) L.push(`- ${mmss(c.t)} ${c.who}: ${c.outcome}. Gehoord: ${c.heard}. Vraag: ${c.request}.${c.wrong.length ? ` Verkeerd genoemd: ${c.wrong.join('; ')}.` : ''}`);
   L.push('');
+  L.push('## MDO: besluit met het team', '');
+  if (!d.mdos.length) L.push('- Geen MDO.');
+  for (const m of d.mdos) {
+    L.push(`- ${mmss(m.t ?? m.openedAt)} ${m.kind === 'gepland' ? 'gepland MDO' : 'MDO op jouw verzoek'} (${m.roles}). Vraag: ${m.question}`);
+    L.push(`  - Toestand toen: ${m.state}.`);
+    L.push(`  - Jouw voorstel: ${m.choice ? `${m.choice}${m.why ? ` („${m.why}”)` : ''}` : m.t === null ? 'het overleg werd niet afgerond' : 'geen'}.`);
+    if (m.t !== null) L.push(`  - Het team: ${m.text}${m.executed ? ` ${m.executed}` : ''}`);
+    if (m.checks.length) L.push(`  - Overwegingen genoemd: ${m.checks.map((c) => `${c.found ? '✓' : '○'} ${c.label}`).join(', ')}.`);
+    for (const o of m.options) L.push(`  - ${o.label}${o.chosen ? ' (jouw voorstel)' : ''}${o.decided ? ' (besluit)' : ''}: voor: ${o.pro.join(' ')} Tegen: ${o.contra.join(' ')}`);
+    if (m.panel.length) L.push(`  - Wat het team weegt: ${m.panel.join(' ')}`);
+  }
+  L.push('');
   L.push('## Opdrachten: opgedragen en gestart', '');
   if (!d.orders.length) L.push('- Geen opdrachten.');
   for (const o of d.orders) L.push(`- ${o.label}: opgedragen ${mmss(o.ordered)}, ${o.started !== null ? `gestart ${mmss(o.started)}` : 'niet gestart'} (${o.wait})${o.reassessed ? `; ${o.reassessed}` : ''}${o.outOfModel ? `; gevolg onbekend (${o.outOfModel})` : ''}.`);

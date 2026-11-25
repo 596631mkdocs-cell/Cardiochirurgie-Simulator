@@ -106,7 +106,7 @@ function DebriefView({ run }: { run: FinishedRun }) {
               </ol>
             </Panel>
             <Panel title="Jouw beloop: wat ging goed, wat niet" className="dpanel">
-              <ul className="bullets personal">{d.personalPoints.map((x) => <li key={x} className={x.startsWith('Schadelijk') ? 'pp-harm' : x.startsWith('Goed') || x.startsWith('Op tijd') ? 'pp-good' : x.startsWith('Buiten het model') ? 'pp-harm' : x.startsWith('Interpretaties') || x.startsWith('Niet geïnterpreteerd') || x.startsWith('Herbeoordeling') ? 'pp-info' : x.startsWith('Overleg') ? 'pp-miss' : 'pp-miss'}>{x}</li>)}</ul>
+              <ul className="bullets personal">{d.personalPoints.map((x) => <li key={x} className={x.startsWith('Schadelijk') ? 'pp-harm' : x.startsWith('Goed') || x.startsWith('Op tijd') ? 'pp-good' : x.startsWith('Buiten het model') ? 'pp-harm' : x.startsWith('Interpretaties') || x.startsWith('Niet geïnterpreteerd') || x.startsWith('Herbeoordeling') ? 'pp-info' : x.startsWith('Overleg') ? 'pp-miss' : x.startsWith('MDO') ? (/ niet over|geen voorstel|niet afgerond/.test(x) ? 'pp-miss' : 'pp-good') : 'pp-miss'}>{x}</li>)}</ul>
             </Panel>
             <Panel title="Opdrachten: opgedragen en gestart" className="dpanel">
               <p className="muted small">Een opdracht telt op het moment van opdragen; het effect begint bij de start. Herbeoordeling: onderzoek, een uitslagaanvraag of een interpretatie binnen {mmss(r.mp.order.reassess)} na de start.</p>
@@ -137,6 +137,43 @@ function DebriefView({ run }: { run: FinishedRun }) {
                 </ol>
               ) : (
                 <p className="small">Niemand gebeld in deze run.</p>
+              )}
+            </Panel>
+            <Panel title="MDO: besluit met het team" className="dpanel">
+              <p className="muted small">Elk overleg aan bed: de toestand toen, jouw voorstel en onderbouwing, wat het team besloot en waarom, en de afwegingen per optie. Er is niet altijd één juist antwoord; de regels van het team zijn een eerste opzet van de bouwer <P title="Regels en afwegingen van de bouwer; nog niet door experts beoordeeld" />.</p>
+              {d.mdos.length ? (
+                <ol className="mdos">
+                  {d.mdos.map((m) => (
+                    <li key={`${m.openedAt}-${m.kind}`}>
+                      <div><span className="tab muted">{mmss(m.t ?? m.openedAt)}</span> · <strong>{m.kind === 'gepland' ? 'Gepland MDO' : 'MDO op jouw verzoek'}</strong> · {m.roles}</div>
+                      <div className="small">Vraag: {m.question}</div>
+                      <div className="small">Toestand toen: {m.state}.</div>
+                      {m.choice ? <div className="small">Jouw voorstel: <strong>{m.choice}</strong>{m.why ? ` — „${m.why}”` : ''}</div> : <div className="small">{m.t === null ? 'Het overleg werd niet afgerond.' : 'Geen voorstel.'}</div>}
+                      {m.t !== null && <div className={`small ${m.adopted ? 'ok' : 'warn'}`}>{m.text}{m.executed ? ` ${m.executed}` : ''}</div>}
+                      {m.checks.length > 0 && (
+                        <div className="small">Overwegingen in je onderbouwing (trefwoorden, geen oordeel over de inhoud): {m.checks.map((c) => `${c.found ? '✓' : '○'} ${c.label}`).join(' · ')}</div>
+                      )}
+                      {m.options.length > 0 && (
+                        <table className="mdo-table small">
+                          <thead><tr><th scope="col">Optie</th><th scope="col">Voor</th><th scope="col">Tegen</th></tr></thead>
+                          <tbody>
+                            {m.options.map((o) => (
+                              <tr key={o.label} className={o.chosen ? 'chosen' : undefined}>
+                                <th scope="row">{o.label}{o.chosen ? ' (jouw voorstel)' : ''}{o.decided ? ' (besluit)' : ''}</th>
+                                <td><ul>{o.pro.map((x) => <li key={x}>{x}</li>)}</ul></td>
+                                <td><ul>{o.contra.map((x) => <li key={x}>{x}</li>)}</ul></td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
+                      {m.panel.length > 0 && <div className="small">Wat het team weegt: <ul>{m.panel.map((x) => <li key={x}>{x}</li>)}</ul></div>}
+                      {m.sources.length > 0 && <div className="muted small">Richtlijnbasis: {m.sources.join('; ')}</div>}
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="small">Geen MDO in deze run.</p>
               )}
             </Panel>
             <Panel title="Jouw interpretaties" className="dpanel">

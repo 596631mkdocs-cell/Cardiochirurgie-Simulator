@@ -225,13 +225,6 @@
    {
     "t": 250,
     "action": {
-     "type": "decision",
-     "what": "mechanische_ondersteuning"
-    }
-   },
-   {
-    "t": 250,
-    "action": {
      "type": "interpret",
      "labId": 2,
      "answers": [
@@ -249,6 +242,14 @@
       "lage_scvo2",
       "verhoogd_lactaat"
      ]
+    }
+   },
+   {
+    "t": 610,
+    "action": {
+     "type": "mdo",
+     "choice": "geen_ingreep",
+     "why": "Sinds de dobutamine stijgen CI en ScvO2, en het lactaat loopt niet verder op. Geen ondersteuning nu; CI, ScvO2 en lactaat blijven volgen, en een IABP als de output weer daalt."
     }
    }
   ]
@@ -794,6 +795,14 @@
       "trombocytopenie"
      ]
     }
+   },
+   {
+    "t": 1510,
+    "action": {
+     "type": "mdo",
+     "choice": "geen_ingreep",
+     "why": "Na protamine, fibrinogeen, trombocyten en PCC is de productie gedaald tot rond 160 mL/u en is de stolling gecorrigeerd. Geen re-exploratie nu; drains, Hb en stolling volgen, en terug naar de OK als het boven 200 mL/u blijft."
+    }
    }
   ]
  },
@@ -975,6 +984,14 @@
      "answers": [
       "totaal_av_blok"
      ]
+    }
+   },
+   {
+    "t": 430,
+    "action": {
+     "type": "mdo",
+     "choice": "geen_ingreep",
+     "why": "De DDD-pacing via de draden werkt: frequentie 140 en een goede druk. Tijdelijk pacen, de drempels dagelijks testen en afwachten of de geleiding herstelt; zonder herstel na 7 tot 10 dagen een definitieve pacemaker."
     }
    }
   ]

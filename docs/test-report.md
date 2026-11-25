@@ -1,34 +1,52 @@
-# Testverslag release R2.5 (ronde 5)
+# Testverslag release R2.5b (ronde 5b)
 
-Stand bij oplevering van ronde 5 (25 november 2026). Alle tests draaien op de statische build
+Stand bij oplevering van ronde 5b (25 november 2026). Alle tests draaien op de statische build
 `dist/dienstsimulator.html` of op de broncode; niets is klinisch gevalideerd.
 
 ## Samenvatting
 
 | Onderdeel | Resultaat |
 | --- | --- |
-| Unit-, schema-, scenario-, replay- en acceptatietests (Vitest) | 369 van 369 geslaagd, 14 testbestanden |
+| Unit-, schema-, scenario-, replay- en acceptatietests (Vitest) | 399 van 399 geslaagd, 16 testbestanden |
 | ESLint (engine met `no-magic-numbers`: geen klinische getallen in code) | 0 meldingen |
 | TypeScript strict | 0 fouten |
-| End-to-end in Chromium op de build | 201 van 201 geslaagd |
-| Schermafbeeldingen | 32 schermen op 1366×768 en 1920×1080 opnieuw gemaakt (`docs/screenshots/`), zonder consolefouten en zonder overloop |
-| Beeldsnelheid IC-scherm met patiënt, monitor en teampaneel (headless, softwarerendering, 8× simulatiesnelheid; `scripts/dev/fps_icu.mjs`) | 60 beelden/s op 1366×768 en 1920×1080 |
+| End-to-end in Chromium op de build | 209 van 209 geslaagd |
+| Schermafbeeldingen | 36 schermen op 1366×768 en 1920×1080 opnieuw gemaakt (`docs/screenshots/`), zonder consolefouten en zonder overloop |
+| Beeldsnelheid IC-scherm (headless, softwarerendering, 8× simulatiesnelheid; `scripts/dev/fps_icu.mjs`) | 60 beelden/s op 1366×768 en 1920×1080 (V2 en V4) |
 
-Nieuw in ronde 5:
-- `content/test/ronde5.test.ts` met 76 tests:
-  - criteria E1–E4: de SBAR-lezer, kernwaarden en wedervragen, verkeerd genoemde waarden, oordelen over voorstellen,
-    zes rollen in elke casus, wie komt en wat die doet, het reanimatieteam, de wachtrij, de tweede verpleegkundige en
-    intrekken;
-  - de eigen controle: 36 voorstellen in gewone woorden tegen de regels van de casus, rollen die alleen over hun eigen
-    vak oordelen, antwoorden aan de beademing, en geen blinde term in wedervragen, bezwaren en standaardantwoorden.
+Nieuw in ronde 5b:
+- `content/test/ronde5b.test.ts` met 28 tests:
+  - F1: drie niveaus; basis of complex, en complex precies bij een gepland MDO-moment;
+  - F2: dezelfde opties in elke casus zonder blinde term; het geplande MDO met zijn rollen aan bed, op tijd of vóór
+    een gestabiliseerd einde; niet tijdens een stilstand; zelf bijeenroepen in elke casus;
+  - F3: het oordeel van het team in V4, V7, K6 op de toestand van het moment, en de gevolgen (IABP, re-exploratie);
+    geen blinde term in afwijzingen; de vaste besluitteksten zijn weg;
+  - F4: de debrief per MDO, de goede runs halen 100, replay identiek, de trefwoordcontrole;
+  - de eigen controle: een eerder overleg vervangt het geplande, een wachtende re-exploratie telt, reïntubatie pas na
+    opschalen, geen dubbele antwoorden, de pacemakertekst.
+- `apps/web/src/level.test.ts` met 2 tests: de niveaus en de MDO-module.
 
 In de end-to-end-run:
-- het belvenster met zes rollen, "wat je collega hoort" en de wedervraag;
-- opdrachten na elkaar met hun start, intrekken en de tweede verpleegkundige;
-- het teampaneel en het reanimatieteam in het ritmevenster;
-- het debriefpaneel "Overleg".
+- drie niveaus en het filter op complex;
+- het geplande MDO in V4 dat zelf opent, met de klok stil, een voorstel dat het team niet overneemt, en de klok die
+  daarna weer loopt;
+- zelf het team bijeenroepen in V1;
+- de debrief met het MDO en de MDO-module met M1–M3;
+- alle voorbeeldruns, ook die met een MDO, via de vensters gespeeld.
 
-Nieuwe schermafbeeldingen: `dlg-call` (met een ingevulde SBAR), `ic-team` en `dlg-ritme-team`.
+Nieuwe schermafbeeldingen: `ic-list-complex`, `dlg-mdo`, `dlg-mdo-besluit` en `debrief-mdo`.
+
+## Stand bij R2.5 (ronde 5)
+
+| Onderdeel | Resultaat |
+| --- | --- |
+| Vitest | 369 van 369, 14 testbestanden |
+| End-to-end op de build | 201 van 201 |
+| Schermafbeeldingen | 32 schermen op beide formaten, zonder consolefouten of overloop; 60 beelden/s op het IC-scherm |
+
+Nieuw in ronde 5 waren `content/test/ronde5.test.ts` (76 tests: E1–E4, 36 voorstellen in gewone woorden en de eigen
+controle) en in de end-to-end-run het belvenster met zes rollen, de wachtrij, intrekken, de tweede verpleegkundige, het
+reanimatieteam en het debriefpaneel "Overleg".
 
 ## Stand bij R2.4 (ronde 4)
 

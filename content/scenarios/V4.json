@@ -1,6 +1,6 @@
 {
   "id": "V4",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "title": "Laag-outputsyndroom na klepvervanging",
   "language": "nl",
   "module": "icu",
@@ -291,23 +291,7 @@
         ]
       }
     ],
-    "decisions": [
-      {
-        "id": "heroperatie",
-        "label": "Heroperatie voorleggen",
-        "response": "Geen aanwijzing voor tamponade of bloeding op dit moment. Eerst medicamenteus optimaliseren."
-      },
-      {
-        "id": "mechanische_ondersteuning",
-        "label": "Mechanische ondersteuning voorleggen (IABP of ECMO)",
-        "response": "Besproken met chirurg en intensivist: IABP staat klaar als de output ondanks inotropie laag blijft. (De ondersteuning zelf wordt in deze versie niet gesimuleerd.)"
-      },
-      {
-        "id": "reintubatie",
-        "label": "Reïntubatie voorleggen",
-        "response": "Voorgelegd aan de intensivist. Die wil weten hoe de ademhaling, de saturatie en het bloedgas zijn en wat je al hebt geprobeerd. Overleg met SBAR."
-      }
-    ]
+    "decisions": []
   },
   "expected_actions": [
     {
@@ -414,6 +398,9 @@
           "what": [
             "mechanische_ondersteuning"
           ]
+        },
+        {
+          "type": "mdo"
         }
       ],
       "window": {
@@ -440,6 +427,10 @@
         },
         {
           "type": "ecmo"
+        },
+        {
+          "type": "mdo",
+          "defensible": true
         }
       ],
       "window": {
@@ -647,5 +638,262 @@
     "adrenaline_bolus",
     "calcium",
     "kristalloid"
-  ]
+  ],
+  "mdo": {
+    "moment": {
+      "at_s": 600,
+      "roles": [
+        "supervisor",
+        "chirurg",
+        "perfusionist"
+      ],
+      "question": "De chirurg, de intensivist en de perfusionist komen aan bed voor het overleg over de circulatie. Wat stel je voor, en waarom?"
+    },
+    "rules": [
+      {
+        "option": "ecmo",
+        "when": [
+          {
+            "variable": "inotrope",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "variable": "ci",
+            "op": "<",
+            "value": 1.5
+          },
+          {
+            "variable": "svo2",
+            "op": "<",
+            "value": 0.45
+          }
+        ],
+        "adopt": true,
+        "text": "Ondanks inotropie is de output zeer laag en krijgen de weefsels te weinig zuurstof. VA-ECMO als brug naar herstel is te verdedigen; let op ontlasting van de linker kamer en op bloedingen. Het ECMO-team start."
+      },
+      {
+        "option": "ecmo",
+        "when": [
+          {
+            "variable": "inotrope",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "variable": "ci",
+            "op": "<",
+            "value": 1.8
+          }
+        ],
+        "adopt": false,
+        "text": "Eerst een IABP: die is minder invasief. Herstelt de output daarna niet, dan gaan we naar VA-ECMO."
+      },
+      {
+        "option": "ecmo",
+        "when": [
+          {
+            "variable": "inotrope",
+            "op": "<",
+            "value": 1
+          }
+        ],
+        "adopt": false,
+        "text": "Nog niet: mechanische ondersteuning komt pas als medicatie onvoldoende helpt."
+      },
+      {
+        "option": "ecmo",
+        "when": [],
+        "adopt": false,
+        "text": "VA-ECMO is nu niet nodig: met de huidige behandeling is de circulatie voldoende, en ECMO brengt bloedingen, trombose en een zwaardere linker kamer mee."
+      },
+      {
+        "option": "iabp",
+        "when": [
+          {
+            "variable": "inotrope",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "variable": "ci",
+            "op": "<",
+            "value": 1.8
+          }
+        ],
+        "adopt": true,
+        "text": "Ondanks inotropie blijft de output te laag. Een IABP verlaagt de nabelasting en steunt de doorbloeding van de kransslagaders, en is snel geplaatst. Herstelt de output niet, dan bespreken we VA-ECMO."
+      },
+      {
+        "option": "iabp",
+        "when": [
+          {
+            "variable": "inotrope",
+            "op": "<",
+            "value": 1
+          }
+        ],
+        "adopt": false,
+        "text": "Nog niet: mechanische ondersteuning komt pas als medicatie onvoldoende helpt."
+      },
+      {
+        "option": "iabp",
+        "when": [],
+        "adopt": false,
+        "text": "Niet nu: met de huidige behandeling is de circulatie voldoende."
+      },
+      {
+        "option": "heroperatie",
+        "when": [],
+        "adopt": false,
+        "text": "Niet nu: de drains en het beeld wijzen niet op een chirurgisch probleem. Laat met een echo herstelbare oorzaken uitsluiten: de klep, de wandbeweging en vocht rond het hart."
+      },
+      {
+        "option": "geen_ingreep",
+        "when": [
+          {
+            "variable": "inotrope",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "variable": "ci",
+            "op": "<",
+            "value": 1.8
+          }
+        ],
+        "adopt": false,
+        "text": "Afwachten is hier niet genoeg: ondanks inotropie blijft de output te laag."
+      },
+      {
+        "option": "geen_ingreep",
+        "when": [
+          {
+            "variable": "inotrope",
+            "op": "<",
+            "value": 1
+          }
+        ],
+        "adopt": true,
+        "text": "Wel bijsturen: begin met inotropie en beoordeel het effect op CI, ScvO2 en lactaat. Mechanische ondersteuning staat klaar als dat onvoldoende helpt."
+      },
+      {
+        "option": "geen_ingreep",
+        "when": [],
+        "adopt": true,
+        "text": "Het beleid voortzetten: volg CI, ScvO2 en lactaat, en roep het team opnieuw bij elkaar als de output daalt."
+      }
+    ],
+    "preference": [
+      "ecmo",
+      "iabp",
+      "heroperatie"
+    ],
+    "options": [
+      {
+        "option": "geen_ingreep",
+        "pro": [
+          "Geen invasieve ingreep.",
+          "Past als de output met inotropie herstelt."
+        ],
+        "contra": [
+          "Steeds hogere doses inotropie verhogen het zuurstofverbruik en de kans op ritmestoornissen; te lang wachten met ondersteuning verslechtert de uitkomst."
+        ]
+      },
+      {
+        "option": "iabp",
+        "pro": [
+          "Snel te plaatsen; verlaagt de nabelasting en steunt de doorbloeding van de kransslagaders."
+        ],
+        "contra": [
+          "Beperkte extra output; onvoldoende bij ernstig falen."
+        ]
+      },
+      {
+        "option": "ecmo",
+        "pro": [
+          "Volledige ondersteuning van de circulatie; tijd voor herstel van het hart."
+        ],
+        "contra": [
+          "Bloedingen, trombose, ischemie van het been, en een zwaardere belasting van de linker kamer (ontlasting nodig)."
+        ]
+      },
+      {
+        "option": "heroperatie",
+        "pro": [
+          "Een herstelbare oorzaak (graft, klep, tamponade) gaat voor ondersteuning."
+        ],
+        "contra": [
+          "Kost tijd als er geen chirurgisch probleem is."
+        ]
+      }
+    ],
+    "panel": [
+      "Sluit eerst herstelbare oorzaken uit: tamponade, een probleem met een graft, een slecht werkende klep.",
+      "Bij aanhoudende shock ondanks adequate behandeling: tijdig mechanische ondersteuning, niet pas bij een stilstand (EACTS/ELSO 2020).",
+      "Bespreek vooraf het doel: overbrugging naar herstel, naar een volgende stap, of naar een besluit.",
+      "Complicaties, en ontlasting van de linker kamer bij VA-ECMO."
+    ],
+    "keys": [
+      {
+        "label": "Effect van de inotropie",
+        "words": [
+          "inotrop",
+          "dobutamine",
+          "milrinon",
+          "effect",
+          "ci ",
+          "scvo2",
+          "lactaat"
+        ]
+      },
+      {
+        "label": "Herstelbare oorzaak uitsluiten",
+        "words": [
+          "tamponade",
+          "graft",
+          "klep",
+          "oorzaak",
+          "echo",
+          "angiografie"
+        ]
+      },
+      {
+        "label": "Tijdigheid van ondersteuning",
+        "words": [
+          "tijdig",
+          "vroeg",
+          "voordat",
+          "niet wachten",
+          "uitstel",
+          "als het niet"
+        ]
+      },
+      {
+        "label": "Doel van ondersteuning",
+        "words": [
+          "herstel",
+          "overbrugging",
+          "bridge",
+          "doel"
+        ]
+      },
+      {
+        "label": "Complicaties en ontlasting",
+        "words": [
+          "bloeding",
+          "complicatie",
+          "ontlasting",
+          "venting",
+          "nabelasting",
+          "ischemie"
+        ]
+      }
+    ],
+    "sources": [
+      "EACTS/ELSO-PC-ECLS 2020",
+      "EACTS-CPB 2024"
+    ]
+  },
+  "complexity": "complex"
 }

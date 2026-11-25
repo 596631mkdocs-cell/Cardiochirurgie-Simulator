@@ -38,6 +38,7 @@ export function readMonitorParams(v: Record<string, number>) {
         map: r('team.report_tol_map_mmhg'), hr: r('team.report_tol_hr'), cvp: r('team.report_tol_cvp_mmhg'), pap: r('team.report_tol_pap_mmhg'),
         spo2: r('team.report_tol_spo2_pct'), drainRel: r('team.report_tol_drain_rel'), drainMin: r('team.report_tol_drain_mlh'), rr: r('team.report_tol_rr'),
       },
+      mdo: { reintubateSpo2: r('team.mdo_reintubate_spo2_pct'), reintubateSpo2Severe: r('team.mdo_reintubate_spo2_severe_pct'), reintubateFio2: r('team.mdo_reintubate_fio2'), tamponadeMmHg: r('team.mdo_tamponade_mmhg'), bleedMlKgH: r('team.mdo_bleed_ml_kg_h') },
       proposal: { bolusS: r('team.proposal_bolus_s'), tempStepC: r('team.proposal_temp_step_c'), tempMaxC: r('team.proposal_temp_max_c'), rrRel: r('team.proposal_rr_rel'), overdriveBpm: r('team.proposal_overdrive_bpm') },
     },
     lab: {

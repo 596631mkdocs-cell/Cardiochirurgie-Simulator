@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { UnitProfile } from '@dsim/parameters';
 import type { AlarmStatus } from '@dsim/physio-engine';
-import { handoverText, publicCard, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
+import { handoverText, publicCard, type MdoOption, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
 import { audio } from '../audio/audio';
 import { BedsideMonitor, monitorScales } from '../icu/Monitor';
 import { DrainsPanel, LabPanel, Logbook, PatientPanel, PumpsPanel, SupportPanel, VentPanel } from '../icu/Panels';
@@ -10,6 +10,7 @@ import { OrderList, PrescribeDialog } from '../icu/Prescribe';
 import { TeamPanel } from '../icu/Team';
 import { atrialRateFor } from '../icu/Results';
 import { CallDialog, Modal, PacingDialog, ProcDialog, RhythmDialog, TestDialog, VentDialog, type DialogId } from '../icu/Dialogs';
+import { MdoDialog } from '../icu/MdoMeeting';
 import { BedsideView } from '../icu/Bedside';
 import { fmt, gas, hms, PRIORITY_NL } from '../icu/format';
 import { MonitorRuntime, ST_ISCHEMIA_MV, type SignalInputs } from '../monitor/signals';
@@ -30,12 +31,14 @@ const card = publicCard;
 export function IcuList() {
   const { t, settings } = useApp();
   const [all, setAll] = useState(false);
+  // Round 5b: the difficulty comes from the case: basis, or complex (with an MDO moment).
+  const [cx, setCx] = useState<'alle' | 'basis' | 'complex'>('alle');
   const openRef = (id: string) => {
     setLast(referenceRun(id));
     navigate('debrief');
   };
   const level = settings.level;
-  const shown = SCENARIOS.filter((s) => all || level === 'mdo' || (s.levels as string[]).includes(level));
+  const shown = SCENARIOS.filter((s) => (all || (s.levels as string[]).includes(level)) && (cx === 'alle' || s.complexity === cx));
   const groups: [string, typeof shown][] = [
     ['Volwassenen', shown.filter((s) => s.population_profile.population === 'volwassene' || s.population_profile.population === 'adolescent')],
     ['Kinderen', shown.filter((s) => s.population_profile.population !== 'volwassene' && s.population_profile.population !== 'adolescent')],
@@ -51,7 +54,14 @@ export function IcuList() {
             IC-dienst op niveau <strong>{t(`level.${level}`)}</strong>: {t(`level.${level}.body`)} Een onbehandelde patiënt verslechtert en kan overlijden.
             De klinische inhoud is een eerste opzet (status placeholder) en wordt door experts herzien.
           </p>
-          <label className="check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Alle scenario’s tonen</label>
+          <div className="list-filters">
+            <div className="seg" role="radiogroup" aria-label="Moeilijkheid van de casus">
+              {(['alle', 'basis', 'complex'] as const).map((k) => (
+                <button key={k} role="radio" aria-checked={cx === k} className={`chip${cx === k ? ' on' : ''}`} onClick={() => setCx(k)}>{k === 'alle' ? 'Alle casussen' : k === 'basis' ? 'Basis' : 'Complex (met MDO-moment)'}</button>
+              ))}
+            </div>
+            <label className="check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Alle niveaus tonen</label>
+          </div>
         </div>
         {groups.map(([title, list]) => list.length > 0 && (
           <section key={title} className="scen-group" aria-label={title}>
@@ -61,10 +71,11 @@ export function IcuList() {
                 const lv = levelFor(s, level);
                 return (
                   <Panel key={s.id} title={card(s).heading} className="scen-card">
+                    <span className={`cx-badge ${s.complexity}`}>{s.complexity === 'complex' ? 'Complex · MDO-moment' : 'Basis'}</span>
                     <h3 className="scen-title">{card(s).title}</h3>
                     {card(s).lines.map((l) => <p key={l} className="muted">{l}</p>)}
                     <p className="muted small">
-                      Niveaus: {s.levels.map((l) => LEVEL_NL[l]).join(', ')} · max. {fmt(s.end_conditions.time_limit_s / 60)} min · moeilijkheid {s.difficulty.level} · review: {s.clinical_review.validation_status} <P />
+                      Niveaus: {s.levels.map((l) => LEVEL_NL[l]).join(', ')} · max. {fmt(s.end_conditions.time_limit_s / 60)} min · review: {s.clinical_review.validation_status} <P />
                     </p>
                     <div className="scen-actions">
                       <button className="btn primary big" onClick={() => { startScenario(s.id, lv); navigate('ic', s.id); }}>{t('icu.start')} als {LEVEL_NL[lv]}</button>
@@ -159,7 +170,8 @@ export function IcuRun({ id }: { id: string }) {
   // costs the register time until the colleague answers).
   const holdRef = useRef(false);
   // The same holds for studying a result and writing down an interpretation.
-  holdRef.current = dialog === 'call' || handover || interpretLab !== null;
+  // Round 5b: an MDO lasts as long as it takes to decide; the clock stands still while it runs.
+  holdRef.current = dialog === 'call' || dialog === 'mdo' || runner.mdoOpen !== null || handover || interpretLab !== null;
   // Highest speed used in this run: time scores at accelerated speed are less comparable (shown in the debrief).
   const maxSpeedRef = useRef(speed);
   maxSpeedRef.current = Math.max(maxSpeedRef.current, speed);
@@ -246,6 +258,21 @@ export function IcuRun({ id }: { id: string }) {
     if (a.type === 'call') audio.phone();
     runner.act(a);
     // Apply the queued action at once when paused, so the screen reflects it.
+    setTick((x) => x + 1);
+  }, [runner]);
+  // Round 5b: when the team meets (planned, or called together), the meeting opens; closed, it waits for you.
+  const mdoSeen = useRef<number | null>(null);
+  const mdoOpenId = runner.mdoOpen?.id ?? null;
+  useEffect(() => {
+    if (mdoOpenId !== null && mdoSeen.current !== mdoOpenId && !handover) {
+      mdoSeen.current = mdoOpenId;
+      setDialog('mdo');
+    }
+  }, [mdoOpenId, handover]);
+  const decideMdo = useCallback((choice: MdoOption, why: string) => {
+    runner.act({ type: 'mdo', choice, why });
+    // The decision takes one step of the clock; what the team decided starts when the clock runs again.
+    if (runner.status === 'running') runner.step();
     setTick((x) => x + 1);
   }, [runner]);
 
@@ -398,6 +425,13 @@ export function IcuRun({ id }: { id: string }) {
             <button className="btn danger" onClick={() => setDialog('rhythm')}>Defibrillator en medicatie</button>
           </div>
         )}
+        {runner.mdoOpen && dialog !== 'mdo' && !ended && (
+          <div className="mdo-bar" role="status">
+            <strong>Overleg (MDO)</strong>
+            <span>Het team staat aan bed en wacht op je voorstel; de klok staat stil.</span>
+            <button className="btn primary" onClick={() => setDialog('mdo')}>Naar het overleg</button>
+          </div>
+        )}
         <nav className="actionbar" aria-label="Acties">
           <button className="abtn" onClick={() => setDialog('rx')} disabled={ended}>Voorschrijven</button>
           <button className="abtn" onClick={() => setDialog('vent')} disabled={ended}>Beademing en zuurstof</button>
@@ -417,6 +451,7 @@ export function IcuRun({ id }: { id: string }) {
         {dialog === 'rhythm' && <RhythmDialog {...dlgProps} />}
         {dialog === 'pacing' && <PacingDialog {...dlgProps} />}
         {dialog === 'proc' && <ProcDialog {...dlgProps} />}
+        {dialog === 'mdo' && <MdoDialog runner={runner} onDecide={decideMdo} onClose={() => setDialog(null)} />}
         {interpretLab !== null && (() => {
           const lab = runner.labs.find((l) => l.id === interpretLab);
           return lab ? <InterpretDialog runner={runner} lab={lab} units={settings.units} onAct={act} onClose={() => setInterpretLab(null)} /> : null;
@@ -435,7 +470,8 @@ export function IcuRun({ id }: { id: string }) {
             <p>Het scenario stopt nu en je gaat naar de debrief. De run wordt lokaal bewaard en kan exact worden herhaald (replay).</p>
           </Modal>
         )}
-        {ended && (
+        {/* Round 5b: the end of the case waits until the learner has read the team's decision. */}
+        {ended && dialog !== 'mdo' && (
           <Modal title={runner.status === 'overleden' ? 'De patiënt is overleden' : `Scenario afgelopen: ${runner.status}`} onClose={goDebrief} footer={<><button className="btn big" onClick={restart}>Opnieuw spelen</button><button className="btn primary big" onClick={goDebrief}>Naar debrief</button></>}>
             <p>{runner.status === 'gestabiliseerd' ? 'De doelwaarden zijn gedurende de ingestelde tijd gehaald.' : runner.status === 'overleden' ? `De patiënt is overleden om ${runner.clock()}${arrest.deathReason ? ` (${arrest.deathReason})` : ''}. In de debrief zie je wat er gebeurde en wat het beloop had kunnen veranderen.` : runner.status === 'verslechterd' ? 'De patiënt verslechterde tot voorbij de drempels.' : runner.status === 'tijd verstreken' ? 'De tijd is verstreken zonder dat de doelwaarden stabiel werden gehaald.' : 'Het scenario is beëindigd.'}</p>
             {runner.outOfModel.length > 0 && <p className="warn">Let op: vanaf {runner.clock(runner.outOfModel[0]!.t)} ging het beloop buiten het model. Deze uitkomst is niet betrouwbaar.</p>}

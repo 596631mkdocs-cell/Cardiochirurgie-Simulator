@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -265,23 +265,7 @@
         ]
       }
     ],
-    "decisions": [
-      {
-        "id": "heroperatie",
-        "label": "Heroperatie voorleggen",
-        "response": "Voorgelegd aan de chirurg. Die wil eerst je onderbouwing horen: wat zie je bij de patiënt, wat doen de drains en wat laat het onderzoek zien? Bel de chirurg met SBAR."
-      },
-      {
-        "id": "mechanische_ondersteuning",
-        "label": "Mechanische ondersteuning voorleggen (IABP of ECMO)",
-        "response": "Voorgelegd aan de intensivist en de chirurg. Zij willen weten hoe de output en de perfusie zijn en wat je al hebt geprobeerd. Overleg met SBAR."
-      },
-      {
-        "id": "reintubatie",
-        "label": "Reïntubatie voorleggen",
-        "response": "Voorgelegd aan de intensivist. Die wil weten hoe de ademhaling, de saturatie en het bloedgas zijn en wat je al hebt geprobeerd. Overleg met SBAR."
-      }
-    ]
+    "decisions": []
   },
   "hints": [],
   "expected_actions": [
@@ -601,5 +585,6 @@
     "adrenaline_bolus",
     "calcium",
     "kristalloid"
-  ]
+  ],
+  "complexity": "basis"
 }

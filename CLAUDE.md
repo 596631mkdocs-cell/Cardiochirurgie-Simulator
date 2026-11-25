@@ -42,7 +42,7 @@ PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node e2e/run.mjs   # end-to-end op de 
 
 Hulpscripts voor het afstellen staan in `scripts/dev/` (bijvoorbeeld `check-scen.ts`: uitkomst per scenario zonder
 behandeling, met goed en met schadelijk spel; `course.ts`: het onbehandelde beloop per scenario; `probes.ts`: de
-proeven uit de externe review; `ronde1_content.py` tot en met `ronde5_content.py`: de scenarioaanpassingen per ronde, reproduceerbaar
+proeven uit de externe review; `ronde1_content.py` tot en met `ronde5b_content.py`: de scenarioaanpassingen per ronde, reproduceerbaar
 (ronde 3 laat de engine de juiste lezingen voor de voorbeeldruns berekenen via `ronde3_keys.ts`; ronde 4 vult de goede
 voorbeeldruns aan en rekent die lezingen opnieuw uit); `probes3.ts`: welke
 uitslagen de goede runs opleveren, met hun sleutel en beoordeling; `probe_keys.ts`: de sleutel van elke uitslag per
@@ -52,7 +52,9 @@ het middel; `probe_fluid_extreme.ts`: grote bolussen; `k6_sinus.ts`: sinus en pa
 welke verwachte handeling in een run niet op tijd is; `shot4.mjs` en `shot_ddd.mjs`: schermafdrukken; ronde 5:
 `ronde5_content.py` met `ronde5_sbar.ts` (de monitorwaarden voor de SBAR's van de voorbeeldruns); `probe_r5_calls.ts`:
 wat elke collega in elke casus zegt; `probe_r5_proposals.ts`: voorstellen in gewone woorden tegen de regels van de
-casus; `v2_course.ts`: het beloop van V2; `fps_icu.mjs`: beeldsnelheid van het IC-scherm). Draai ze met
+casus; `v2_course.ts`: het beloop van V2; `fps_icu.mjs`: beeldsnelheid van het IC-scherm; ronde 5b:
+`ronde5b_content.py`: het MDO per casus; `mdo_course.ts`: de toestand in de voorbeeldruns voor de MDO-regels;
+`probe_r5b_mdo.ts`: wat het team in elke casus op elk voorstel zegt). Draai ze met
 `npx vite-node scripts/dev/<naam>.ts` vanuit de projectmap.
 
 ## Structuur

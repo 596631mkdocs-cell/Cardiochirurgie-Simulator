@@ -1,6 +1,6 @@
 {
   "id": "V3",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "title": "Vasoplegie na langdurige bypass",
   "language": "nl",
   "module": "icu",
@@ -267,23 +267,7 @@
         ]
       }
     ],
-    "decisions": [
-      {
-        "id": "heroperatie",
-        "label": "Heroperatie voorleggen",
-        "response": "Niet geïndiceerd: geen bloeding of tamponade."
-      },
-      {
-        "id": "mechanische_ondersteuning",
-        "label": "Mechanische ondersteuning voorleggen (IABP of ECMO)",
-        "response": "Niet geïndiceerd: de pompfunctie is goed."
-      },
-      {
-        "id": "reintubatie",
-        "label": "Reïntubatie voorleggen",
-        "response": "Voorgelegd aan de intensivist. Die wil weten hoe de ademhaling, de saturatie en het bloedgas zijn en wat je al hebt geprobeerd. Overleg met SBAR."
-      }
-    ]
+    "decisions": []
   },
   "expected_actions": [
     {
@@ -540,5 +524,6 @@
     "adrenaline_bolus",
     "calcium",
     "kristalloid"
-  ]
+  ],
+  "complexity": "basis"
 }

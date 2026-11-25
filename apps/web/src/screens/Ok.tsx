@@ -138,7 +138,7 @@ export function OkSim() {
     <div className="screen">
       <AppHeader />
       <Disclaimer />
-      <main className="ok">
+      <main className="ok-screen">
         <aside className="ok-side">
           <Panel title="OK-simulator · eerste versie">
             <p className="warn small">Geen haptiek, vereenvoudigde weefselfysica, niet gevalideerd. Desktopbediening is voor ontwikkeling en meekijken; de taken zijn bedoeld voor VR <P />.</p>

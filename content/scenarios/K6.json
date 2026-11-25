@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -243,23 +243,7 @@
         ]
       }
     ],
-    "decisions": [
-      {
-        "id": "heroperatie",
-        "label": "Heroperatie voorleggen",
-        "response": "Voorgelegd aan de chirurg. Die wil eerst je onderbouwing horen: wat zie je bij de patiënt, wat doen de drains en wat laat het onderzoek zien? Bel de chirurg met SBAR."
-      },
-      {
-        "id": "mechanische_ondersteuning",
-        "label": "Mechanische ondersteuning voorleggen (IABP of ECMO)",
-        "response": "Voorgelegd aan de intensivist en de chirurg. Zij willen weten hoe de output en de perfusie zijn en wat je al hebt geprobeerd. Overleg met SBAR."
-      },
-      {
-        "id": "reintubatie",
-        "label": "Reïntubatie voorleggen",
-        "response": "Voorgelegd aan de intensivist. Die wil weten hoe de ademhaling, de saturatie en het bloedgas zijn en wat je al hebt geprobeerd. Overleg met SBAR."
-      }
-    ]
+    "decisions": []
   },
   "hints": [
     {
@@ -435,6 +419,24 @@
       },
       "weight": 1,
       "rationale": "Kijk naar de patiënt, niet alleen naar de monitor: pols, huid, halsvenen, harttonen en drains vertellen wat de getallen niet laten zien."
+    },
+    {
+      "id": "mdo_voorstel",
+      "label": "MDO: een verdedigbaar voorstel",
+      "match": [
+        {
+          "type": "mdo",
+          "defensible": true
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 300,
+        "late_end_s": 600,
+        "anchor": "mdo:gepland"
+      },
+      "weight": 1,
+      "rationale": "Bij een AV-blok na de operatie hoort een plan: tijdelijk pacen en afwachten of de geleiding herstelt; een definitieve pacemaker pas als die na 7 tot 10 dagen niet herstelt."
     }
   ],
   "harmful_actions": [
@@ -557,5 +559,119 @@
     "adrenaline_bolus",
     "calcium",
     "kristalloid"
-  ]
+  ],
+  "mdo": {
+    "moment": {
+      "at_s": 600,
+      "roles": [
+        "supervisor",
+        "cardioloog",
+        "chirurg"
+      ],
+      "question": "De kindercardioloog en de chirurg komen aan bed voor het overleg over het ritme en het plan voor de komende dagen. Wat stel je voor, en waarom?"
+    },
+    "rules": [
+      {
+        "option": "pacemaker",
+        "when": [
+          {
+            "variable": "paced",
+            "op": "<",
+            "value": 1
+          }
+        ],
+        "adopt": false,
+        "text": "Eerst de frequentie: pace nu via de epicardiale draden. Over een definitieve pacemaker beslissen we pas als de geleiding na 7 tot 10 dagen niet herstelt."
+      },
+      {
+        "option": "pacemaker",
+        "when": [],
+        "adopt": false,
+        "text": "Te vroeg: na een VSD-sluiting kan de geleiding zich in de eerste 7 tot 10 dagen nog herstellen."
+      },
+      {
+        "option": "heroperatie",
+        "when": [],
+        "adopt": false,
+        "text": "Een heroperatie is hiervoor niet nodig: de pacedraden liggen er."
+      },
+      {
+        "option": "geen_ingreep",
+        "when": [
+          {
+            "variable": "paced",
+            "op": "<",
+            "value": 1
+          }
+        ],
+        "adopt": false,
+        "text": "Zo kan het niet blijven: de frequentie is te laag. Pace via de draden; daarna maken we het plan."
+      },
+      {
+        "option": "geen_ingreep",
+        "when": [],
+        "adopt": true,
+        "text": "Tijdelijk pacen via de draden, de drempels dagelijks testen en de geleiding opnieuw beoordelen. Herstelt die na 7 tot 10 dagen niet, dan bespreken we een definitieve pacemaker."
+      }
+    ],
+    "preference": [],
+    "options": [
+      {
+        "option": "geen_ingreep",
+        "pro": [
+          "De geleiding herstelt na een VSD-sluiting vaak binnen enkele dagen.",
+          "Geen extra ingreep bij een klein kind."
+        ],
+        "contra": [
+          "Afhankelijk van tijdelijke draden: de drempels kunnen stijgen en draden kunnen falen."
+        ]
+      },
+      {
+        "option": "pacemaker",
+        "pro": [
+          "Betrouwbare pacing als de geleiding niet herstelt."
+        ],
+        "contra": [
+          "Een ingreep met een levenslang systeem bij een klein kind; vaak onnodig als de geleiding nog herstelt."
+        ]
+      }
+    ],
+    "panel": [
+      "Een AV-blok na de operatie herstelt vaak in de eerste dagen; de gangbare wachttijd is 7 tot 10 dagen.",
+      "Tot dan: AV-synchroon pacen via de epicardiale draden, met een dagelijkse drempeltest en een plan voor als de draden falen.",
+      "Herstelt de geleiding in die periode niet, dan is een definitieve pacemaker aangewezen.",
+      "Gewicht en grootte bepalen de techniek (epicardiaal of transveneus)."
+    ],
+    "keys": [
+      {
+        "label": "Herstel van de geleiding afwachten",
+        "words": [
+          "herstel",
+          "afwachten",
+          "dagen",
+          "7",
+          "10"
+        ]
+      },
+      {
+        "label": "Tijdelijk pacen en drempels",
+        "words": [
+          "draden",
+          "pacen",
+          "drempel",
+          "ddd"
+        ]
+      },
+      {
+        "label": "Definitieve pacemaker als het blijft",
+        "words": [
+          "definitieve",
+          "pacemaker",
+          "blijft"
+        ]
+      }
+    ],
+    "sources": []
+  },
+  "complexity": "complex"
 }

@@ -1,3 +1,5 @@
+import { MDO_SOURCE_TEXT, rationaleCheck as checkKeys } from '@dsim/scenario';
+
 /**
  * MDO cases (multidisciplinary meeting). Fictional patients; the panel considerations are the builder's
  * summary of common practice and of the guidelines listed per case (see docs/richtlijnen.md). They are
@@ -119,49 +121,12 @@ export const MDO_CASES: MdoCase[] = [
     ],
     sources: ['ESC/EACTS-VHD 2025'],
   },
-  {
-    id: 'M4',
-    title: 'Laag-outputsyndroom na klepvervanging: mechanische ondersteuning?',
-    population: 'volwassene',
-    summary: 'De patiënt uit scenario V4, zes uur na AVR met CABG ×1: ondanks dobutamine en noradrenaline een lage output.',
-    sections: [
-      { title: 'Nu', lines: ['Dobutamine en noradrenaline in hoge dosis; CI laag, lactaat stijgend, oligurie.', 'Echo: ernstig verminderde LV-functie, geen pericardvocht van betekenis, kunstklep functioneert goed.', 'ECG: geen nieuwe ST-elevatie.'] },
-      { title: 'Achtergrond', lines: ['65 jaar, preoperatieve LVEF 35 %, lange afklemtijd.', 'Geen contra-indicaties voor ondersteuning bekend.'] },
-    ],
-    question: 'Wat is de volgende stap?',
-    options: [
-      { id: 'meer_inotropie', label: 'Inotropie verder ophogen en afwachten', pro: ['Geen invasieve ingreep.'], contra: ['Hoge doses verhogen het zuurstofverbruik en ritmestoornissen; uitstel van ondersteuning verslechtert de uitkomst.'] },
-      { id: 'iabp', label: 'Intra-aortale ballonpomp', pro: ['Snel te plaatsen; verlaagt de nabelasting en ondersteunt de coronaire perfusie.'], contra: ['Beperkte extra output; onvoldoende bij ernstig falen.'] },
-      { id: 'ecmo', label: 'VA-ECMO (postcardiotomie)', pro: ['Volledige circulatoire ondersteuning; tijd voor herstel van gestund myocard.'], contra: ['Bloedingen, trombose, ischemie van het been, toename van de nabelasting van de linker ventrikel (ontlasting nodig).'] },
-      { id: 'heroperatie', label: 'Eerst een correctief probleem uitsluiten (graft, klep, tamponade) en zo nodig heropereren', pro: ['Een herstelbare oorzaak gaat voor ondersteuning.'], contra: ['Kost tijd als er geen correctief probleem is.'] },
-    ],
-    panel: [
-      'Sluit eerst herstelbare oorzaken uit: tamponade, graftprobleem, klepdisfunctie.',
-      'Bij persisterend shock ondanks adequate behandeling: tijdig mechanische ondersteuning, niet pas bij een stilstand (EACTS/ELSO 2020).',
-      'Bespreek vooraf het doel: overbrugging naar herstel, naar een volgende stap, of naar een besluit.',
-      'Complicaties en ontlasting van de linker ventrikel bij VA-ECMO.',
-    ],
-    tendency: { options: ['heroperatie', 'ecmo'], text: 'Het fictieve panel wil eerst een correctief probleem uitsluiten en, als dat er niet is, tijdig VA-ECMO starten in plaats van de inotropie verder op te hogen.' },
-    keys: [
-      { label: 'Herstelbare oorzaak uitsluiten', words: ['tamponade', 'graft', 'klep', 'oorzaak', 'echo', 'angiografie'] },
-      { label: 'Tijdigheid van ondersteuning', words: ['tijdig', 'vroeg', 'voordat', 'niet wachten', 'uitstel'] },
-      { label: 'Doel van ondersteuning', words: ['herstel', 'overbrugging', 'bridge', 'doel'] },
-      { label: 'Complicaties en LV-ontlasting', words: ['bloeding', 'complicatie', 'ontlasting', 'venting', 'nabelasting', 'ischemie'] },
-    ],
-    sources: ['EACTS/ELSO-PC-ECLS 2020', 'EACTS-CPB 2024'],
-    scenario: 'V4',
-  },
 ];
 
-/** Full citations for the abbreviations above (checked by the builder; see docs/richtlijnen.md). */
-export const MDO_SOURCES: Record<string, string> = {
-  'ESC/EACTS-VHD 2025': 'Praz F, Borger MA, et al. 2025 ESC/EACTS Guidelines for the management of valvular heart disease. Eur Heart J 2025. doi:10.1093/eurheartj/ehaf194',
-  'EACTS/ELSO-PC-ECLS 2020': 'Lorusso R, Whitman G, et al. 2020 EACTS/ELSO/STS/AATS expert consensus on post-cardiotomy extracorporeal life support in adult patients. Eur J Cardiothorac Surg 2021;59:12–53. doi:10.1093/ejcts/ezaa283',
-  'EACTS-CPB 2024': '2024 EACTS/EACTAIC/EBCP Guidelines on cardiopulmonary bypass in adult cardiac surgery',
-};
+/** Full citations for the abbreviations above: one list for the MDO cases and the MDO moments in the ICU cases. */
+export const MDO_SOURCES = MDO_SOURCE_TEXT;
 
 /** Simple, transparent keyword check of the learner's rationale (not a judgement of content). */
 export function rationaleCheck(c: MdoCase, text: string): { label: string; found: boolean }[] {
-  const t = text.toLowerCase();
-  return c.keys.map((k) => ({ label: k.label, found: k.words.some((w) => t.includes(w)) }));
+  return checkKeys(c.keys, text);
 }

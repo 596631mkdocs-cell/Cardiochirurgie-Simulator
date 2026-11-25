@@ -185,15 +185,20 @@ async function uiAct(p, a) {
       await d.getByRole('button', { name: 'Klaar' }).click();
       return;
     }
-    case 'decision': {
-      // Round 4: V4-goed puts mechanical support to the team. Two clicks: "Voorleggen", then "Bevestigen".
-      await bar.getByRole('button', { name: 'Procedures en besluiten' }).click();
-      const d = p.getByRole('dialog', { name: 'Procedures en besluiten' });
-      const label = await p.evaluate((w) => window.dsim.runner().scenario.available_actions.decisions.find((x) => x.id === w).label, a.what);
-      const row = d.locator('ul.decisions li').filter({ hasText: label });
-      await row.getByRole('button', { name: 'Voorleggen' }).click();
-      await row.getByRole('button', { name: 'Bevestigen' }).click();
-      await d.getByRole('button', { name: 'Klaar' }).click();
+    case 'mdo': {
+      // Round 5b: the planned MDO opens by itself; propose and justify in the meeting window.
+      const d = p.getByRole('dialog', { name: 'Overleg met het team (MDO)' });
+      // The meeting window opens by itself within a render cycle; otherwise the bar brings you back to it.
+      const opened = await d.waitFor({ timeout: 3000 }).then(() => true).catch(() => false);
+      if (!opened) {
+        await p.getByRole('button', { name: 'Naar het overleg' }).click({ timeout: 3000 });
+        await d.waitFor({ timeout: 3000 });
+      }
+      const label = await p.evaluate((o) => window.dsim.mdoLabel(o), a.choice);
+      await d.getByRole('radio', { name: label }).click();
+      await d.getByRole('textbox').fill(a.why);
+      await d.getByRole('button', { name: 'Voorleggen aan het team' }).click();
+      await d.getByRole('button', { name: 'Terug naar de patiënt' }).click();
       return;
     }
     default:
@@ -211,7 +216,7 @@ p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 // Home and lab
 await p.goto(file + '#/');
 check('start: melding “niet voor klinisch gebruik” zichtbaar', await p.getByText('Trainingssimulatie, niet voor klinisch gebruik').first().isVisible());
-check('startmenu: vier niveaus', (await p.getByRole('radiogroup', { name: 'Niveau' }).getByRole('radio').count()) === 4);
+check('startmenu: drie niveaus, geen MDO-niveau (ronde 5b)', (await p.getByRole('radiogroup', { name: 'Niveau' }).getByRole('radio').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'Co-assistent|AIOS / ANIOS|Specialist');
 await p.getByRole('radio', { name: /^Co-assistent/ }).click();
 await p.locator('.module-card').filter({ hasText: /^IC-dienst/ }).click();
 await p.waitForTimeout(300);
@@ -229,7 +234,7 @@ check('lab: SVR-schuif verandert de waarden', (await p.locator('.values').innerT
 // B1: the IC menu shows patients, not diagnoses
 const terms = await p.evaluate(() => window.dsim.blindTerms());
 await p.goto(file + '#/ic');
-await p.getByLabel('Alle scenario’s tonen').check();
+await p.getByLabel('Alle niveaus tonen').check();
 await p.waitForTimeout(200);
 const menuHits = blindHits(await p.locator('main').innerText(), Object.values(terms).flat());
 check('blind: het IC-menu noemt geen diagnose (titels en leerdoelen verborgen)', menuHits.length === 0 && (await p.locator('.scen-card').count()) === 11, menuHits.join(', '));
@@ -485,6 +490,71 @@ await p.getByRole('button', { name: 'Beëindigen en naar debrief' }).click();
 await p.waitForTimeout(500);
 const deb5 = await p.locator('main').innerText();
 check('debrief: per gesprek wat de collega hoorde, de vraag, de uitkomst en een verkeerd genoemde waarde naast de monitor', /Overleg: wat je collega hoorde/i.test(deb5) && /Gehoord: MAP 61/.test(deb5) && /Verkeerd genoemd: CVD: jij 5, monitor \d+/.test(deb5) && /ingetrokken/.test(deb5), (deb5.match(/Overleg: wat je collega hoorde[\s\S]{0,300}/i) ?? [''])[0].replace(/\n/g, ' | '));
+
+// Round 5b: difficulty from the case, and the MDO as a decision moment in the case.
+await p.goto(file + '#/ic');
+await p.waitForTimeout(300);
+await p.getByLabel('Alle niveaus tonen').check();
+await p.getByRole('radiogroup', { name: 'Moeilijkheid van de casus' }).getByRole('radio', { name: /^Complex/ }).click();
+await p.waitForTimeout(200);
+const cxCards = await p.locator('.scen-card').count();
+const cxBadges = await p.locator('.cx-badge.complex').count();
+check('IC-lijst: filter op complex toont de drie casussen met een MDO-moment, met hun label', cxCards === 3 && cxBadges === 3, `${cxCards} kaarten, ${cxBadges} labels`);
+await p.getByRole('radiogroup', { name: 'Moeilijkheid van de casus' }).getByRole('radio', { name: 'Alle casussen' }).click();
+await p.getByLabel('Alle niveaus tonen').uncheck();
+await p.goto(file + '#/ic/V4');
+await p.waitForTimeout(300);
+await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+await p.evaluate(() => window.dsim.fastForward(600));
+const md = p.getByRole('dialog', { name: 'Overleg met het team (MDO)' });
+await md.waitFor({ timeout: 5000 }).catch(() => {});
+const mdQ = await md.innerText().catch(() => '');
+check('MDO: het geplande overleg opent zelf, met de vraag en wie er aan bed staan, zonder blinde term', /overleg over de circulatie/.test(mdQ) && /Aan bed:/.test(mdQ) && blindHits(mdQ, terms.V4).length === 0, mdQ.split('\n').slice(0, 3).join(' | '));
+const tA = await p.evaluate(() => window.dsim.runner().t);
+await p.waitForTimeout(1500);
+const tB = await p.evaluate(() => window.dsim.runner().t);
+check('MDO: de klok staat stil zolang het overleg loopt', tA === tB, `${tA} → ${tB}`);
+await md.getByRole('radio', { name: 'Mechanische ondersteuning: VA-ECMO' }).click();
+await md.getByRole('textbox').fill('De output is laag en het lactaat loopt op; ik wil tijdig ondersteunen voordat het misgaat.');
+await md.getByRole('button', { name: 'Voorleggen aan het team' }).click();
+await p.waitForTimeout(200);
+const mdR = await md.innerText();
+check('MDO: het team neemt een voorstel dat nu niet past niet over, zegt waarom en wat het kiest', /niet over/.test(mdR) && /inotropie/.test(mdR) && /Besluit van het team: geen ingreep nu/.test(mdR), mdR.split('\n').slice(0, 5).join(' | '));
+await md.getByRole('button', { name: 'Terug naar de patiënt' }).click();
+await p.waitForTimeout(1500);
+const tC = await p.evaluate(() => window.dsim.runner().t);
+check('MDO: na het overleg loopt de klok weer, zonder ECMO', tC > tB && (await p.evaluate(() => window.dsim.runner().snap.support.ecmoTarget)) === 0, `${tB} → ${tC}`);
+await p.getByRole('button', { name: 'Beëindigen', exact: true }).click();
+await p.getByRole('button', { name: 'Beëindigen en naar debrief' }).click();
+await p.waitForTimeout(500);
+const deb5b = await p.locator('main').innerText();
+check('debrief: het MDO met de toestand toen, je voorstel, het besluit en de afwegingen per optie', /MDO: besluit met het team/i.test(deb5b) && /Gepland MDO/.test(deb5b) && /Toestand toen: MAP \d+/.test(deb5b) && /Jouw voorstel: Mechanische ondersteuning: VA-ECMO/.test(deb5b) && /Mechanische ondersteuning: IABP/.test(deb5b), (deb5b.match(/MDO: besluit met het team[\s\S]{0,300}/i) ?? [''])[0].replace(/\n/g, ' | '));
+// In a basis case you call the team together yourself; the meeting starts when the supervisor and the surgeon are there.
+await p.goto(file + '#/ic/V1');
+await p.waitForTimeout(300);
+await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+await p.evaluate(() => window.dsim.fastForward(60));
+await p.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Procedures en besluiten' }).click();
+const pd = p.getByRole('dialog', { name: 'Procedures en besluiten' });
+await pd.getByRole('button', { name: 'Team bijeenroepen voor een besluit' }).click();
+await pd.getByRole('button', { name: 'Klaar' }).click();
+await p.waitForTimeout(700);
+const team5b = await p.locator('section[aria-label="Team"]').innerText().catch(() => '');
+check('MDO op verzoek: het team komt bij elkaar, met de verwachte tijd', /komt bij elkaar voor een besluit \(MDO\), ca\. \d{2}:\d{2}/.test(team5b), team5b.replace(/\n/g, ' | '));
+await p.evaluate(() => window.dsim.fastForward(240));
+await md.waitFor({ timeout: 5000 }).catch(() => {});
+const mdQ2 = await md.innerText().catch(() => '');
+await md.getByRole('radio', { name: 'Mechanische ondersteuning: IABP' }).click();
+await md.getByRole('textbox').fill('De druk is laag; ik wil de circulatie ondersteunen met een ballonpomp.');
+await md.getByRole('button', { name: 'Voorleggen aan het team' }).click();
+await p.waitForTimeout(200);
+const mdR2 = await md.innerText();
+check('MDO op verzoek: opent als het team er is; een ondersteuning zonder reden neemt het team niet over, zonder iets te verklappen', /Je hebt het team bijeengeroepen/.test(mdQ2) && /niet over/.test(mdR2) && /geen reden/.test(mdR2) && blindHits(mdR2, terms.V1).length === 0, mdR2.split('\n').slice(0, 4).join(' | '));
+await md.getByRole('button', { name: 'Terug naar de patiënt' }).click();
+await p.goto(file + '#/mdo');
+await p.waitForTimeout(300);
+const mdoList = await p.locator('main').innerText();
+check('MDO-module: de voorbesprekingen M1–M3; M4 is opgegaan in een IC-casus', /M1 ·/.test(mdoList) && /M3 ·/.test(mdoList) && !/M4 ·/.test(mdoList), '');
 
 // Round 3: with "Monitor benoemt ritmes" off the monitor gives a rhythm alarm without naming the rhythm
 await p.goto(file + '#/');

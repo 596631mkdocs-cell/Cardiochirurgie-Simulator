@@ -48,7 +48,8 @@ describe('A2: vensters starten bij een waarneembaar signaal', () => {
   });
   it('elk venster in de scenario\'s heeft een anker dat bestaat', () => {
     for (const s of SCENARIOS) {
-      const known = new Set(['start', 'arrest', 'rosc', 'schok', ...s.timeline.map((t) => t.id), ...s.anchors.map((a) => a.id)]);
+      // Round 5b: the start of the planned MDO is an anchor in the cases that have one.
+      const known = new Set(['start', 'arrest', 'rosc', 'schok', ...s.timeline.map((t) => t.id), ...s.anchors.map((a) => a.id), ...(s.mdo?.moment ? ['mdo:gepland'] : [])]);
       for (const e of s.expected_actions) expect(known.has(e.window.anchor ?? 'start'), `${s.id}.${e.id}`).toBe(true);
     }
   });

@@ -1,6 +1,6 @@
 {
   "id": "V1",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "title": "Hypovolemie na CABG",
   "language": "nl",
   "module": "icu",
@@ -275,23 +275,7 @@
         ]
       }
     ],
-    "decisions": [
-      {
-        "id": "heroperatie",
-        "label": "Heroperatie voorleggen",
-        "response": "Besproken met de chirurg: nu geen aanwijzing voor een chirurgische bloeding. Eerst vullen en evalueren."
-      },
-      {
-        "id": "mechanische_ondersteuning",
-        "label": "Mechanische ondersteuning voorleggen (IABP of ECMO)",
-        "response": "Niet geïndiceerd: er is geen pompfalen."
-      },
-      {
-        "id": "reintubatie",
-        "label": "Reïntubatie voorleggen",
-        "response": "Voorgelegd aan de intensivist. Die wil weten hoe de ademhaling, de saturatie en het bloedgas zijn en wat je al hebt geprobeerd. Overleg met SBAR."
-      }
-    ]
+    "decisions": []
   },
   "expected_actions": [
     {
@@ -594,5 +578,6 @@
     "adrenaline_bolus",
     "calcium",
     "kristalloid"
-  ]
+  ],
+  "complexity": "basis"
 }

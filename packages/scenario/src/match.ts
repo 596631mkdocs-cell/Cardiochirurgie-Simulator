@@ -19,6 +19,8 @@ export interface MatchContext {
   lastDose: Record<string, number>;
   /** Round 5, a call: did the colleague hear enough to help (all core values, or a cardiac arrest)? */
   informative?: boolean;
+  /** Round 5b, an MDO proposal: did the team take it over (defensible at that moment)? */
+  adopted?: boolean;
 }
 
 /** Does one learner action satisfy one criterion? (cumulative criteria use the running context) */
@@ -63,6 +65,8 @@ export function matches(m: ActionMatch, a: RunnerAction, ctx: MatchContext, prio
         );
       case 'decision':
         return a.type === 'decision' && (!m.what || m.what.includes(a.what));
+      case 'mdo':
+        return a.type === 'mdo' && (!m.choice || m.choice.includes(a.choice)) && (m.defensible === undefined || ctx.adopted === m.defensible);
       case 'ino_stop':
         return a.type === 'infusion_set' && a.drug === 'ino' && a.dose === 0 && (ctx.lastDose.ino ?? 0) >= (m.from_min_ppm ?? 0);
       case 'defibrillate':
@@ -109,7 +113,7 @@ export function matches(m: ActionMatch, a: RunnerAction, ctx: MatchContext, prio
  * Walk the runlog once, building the cumulative context per action. `informative` says per call whether the colleague
  * heard enough to help (round 5); without it a complete SBAR counts as before.
  */
-export function matchContexts(actions: LoggedAction[], weightKg: number, baseRr: number, baseVt: number, labs: LabResult[], informative?: (la: LoggedAction) => boolean | undefined) {
+export function matchContexts(actions: LoggedAction[], weightKg: number, baseRr: number, baseVt: number, labs: LabResult[], informative?: (la: LoggedAction) => boolean | undefined, adopted?: (la: LoggedAction) => boolean | undefined) {
   const out: MatchContext[] = [];
   let fluid = 0;
   const lastDose: Record<string, number> = {};
@@ -117,7 +121,7 @@ export function matchContexts(actions: LoggedAction[], weightKg: number, baseRr:
     const a = la.action;
     if (a.type === 'fluid_bolus') fluid += a.volumeMl;
     // `lastDose` must reflect the dose BEFORE this action (for ino_stop).
-    out.push({ t: la.t, labs, weightKg, baseRr, baseVt, fluidTotalMl: fluid, lastDose: { ...lastDose }, informative: a.type === 'call' ? informative?.(la) : undefined });
+    out.push({ t: la.t, labs, weightKg, baseRr, baseVt, fluidTotalMl: fluid, lastDose: { ...lastDose }, informative: a.type === 'call' ? informative?.(la) : undefined, adopted: a.type === 'mdo' ? adopted?.(la) : undefined });
     if (a.type === 'infusion_set') lastDose[a.drug] = a.dose;
   }
   return out;

@@ -1,5 +1,5 @@
 import { DRUG_IDS, judge, optionLabel, requiredAnswers, type DrugId, type InterpretableTest, type Judgement, type LabResult } from '@dsim/physio-engine';
-import { matchContexts, matches, TEST_NAME, type ActionMatch, type Consult, type MatchContext, type LoggedAction, type Order, type OrderKind, type RunnerAction, type Scenario, type ScenarioRunner, type TrendPoint, type EndReason, type LogEntry, type AlarmEpisode } from '@dsim/scenario';
+import { matchContexts, matches, TEST_NAME, type ActionMatch, type Consult, type MatchContext, type MdoRecord, type LoggedAction, type Order, type OrderKind, type RunnerAction, type Scenario, type ScenarioRunner, type TrendPoint, type EndReason, type LogEntry, type AlarmEpisode } from '@dsim/scenario';
 
 /**
  * Status of an expected action. Windows start at an anchor: a recognisable event (the onset of the problem, a
@@ -16,7 +16,7 @@ const CRITICAL_MISS: Record<ExpectedStatus, number> = { 'op tijd': 0, 'te laat':
 const SAFETY_POINTS_PER_WEIGHT = 25;
 
 /** Anchors that come from the engine or from learner actions rather than from the scenario timeline. */
-export const ANCHOR_LABEL: Record<string, string> = { start: 'de start van het scenario', arrest: 'de circulatiestilstand', schok: 'de eerste schok', rosc: 'het herstel van de circulatie' };
+export const ANCHOR_LABEL: Record<string, string> = { start: 'de start van het scenario', arrest: 'de circulatiestilstand', schok: 'de eerste schok', rosc: 'het herstel van de circulatie', 'mdo:gepland': 'het begin van het geplande MDO' };
 
 /** Readable name of an anchor: built-in, a declared signal, or a timeline event ('het signaal: …'). */
 export function anchorLabel(scenario: Scenario, anchor: string): string {
@@ -153,6 +153,7 @@ export function scoreRun(scenario: Scenario, runner: ScenarioRunner): ScoreRepor
     fluidModelMaxMlKg: runner.patient.p.fluid.modelMaxMlKg,
     reassessS: runner.mp.order.reassess,
     consults: runner.consults,
+    mdos: runner.mdos,
     cancelled: runner.orders.filter((o) => o.cancelledAt !== null).map((o) => o.action),
   });
 }
@@ -185,6 +186,8 @@ export interface ScoreInput {
   consults?: Consult[];
   /** Round 5: the actions of withdrawn orders. */
   cancelled?: RunnerAction[];
+  /** Round 5b: the MDOs (a proposal counts as defensible only if the team took it over). */
+  mdos?: MdoRecord[];
 }
 
 export function scoreFrom(scenario: Scenario, input: ScoreInput): ScoreReport {
@@ -198,7 +201,14 @@ export function scoreFrom(scenario: Scenario, input: ScoreInput): ScoreReport {
     const c = x.consults.find((k) => k.t === la.t && k.who === who);
     return c ? c.kind === 'advies' || c.kind === 'reanimatie' : undefined;
   };
-  const ctxs = matchContexts(x.actions, x.weightKg, x.baseRr, x.baseVt, x.labs, informative);
+  // Round 5b: an MDO proposal is defensible when the team took it over.
+  const adopted = (la: LoggedAction) => {
+    if (!x.mdos || la.action.type !== 'mdo') return undefined;
+    const a = la.action;
+    const m = x.mdos.find((k) => k.t === la.t && k.choice === a.choice);
+    return m ? m.adopted : undefined;
+  };
+  const ctxs = matchContexts(x.actions, x.weightKg, x.baseRr, x.baseVt, x.labs, informative, adopted);
   const matchTimes = (ms: ActionMatch[]) => {
     const out: number[] = [];
     for (let i = 0; i < x.actions.length; i++) {

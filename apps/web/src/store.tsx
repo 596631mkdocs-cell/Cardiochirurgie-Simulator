@@ -5,7 +5,14 @@ import { load, save } from './storage';
 import { setAppLevel } from './sim/session';
 
 /** Training level chosen in the start menu: decides which scenarios, how much help and which hints. */
-export type AppLevel = 'co-assistent' | 'aios' | 'specialist' | 'mdo';
+export type AppLevel = 'co-assistent' | 'aios' | 'specialist';
+export const APP_LEVELS: AppLevel[] = ['co-assistent', 'aios', 'specialist'];
+
+/** Round 5b: the MDO is no longer a level; a stored MDO level becomes specialist, anything unknown the default. */
+export function normaliseLevel(l: unknown): AppLevel {
+  if (l === 'mdo') return 'specialist';
+  return (APP_LEVELS as unknown[]).includes(l) ? (l as AppLevel) : 'aios';
+}
 
 export interface Settings {
   level: AppLevel;
@@ -41,7 +48,10 @@ interface Ctx {
 const AppContext = createContext<Ctx | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [settings, setS] = useState<Settings>(() => ({ ...DEFAULT_SETTINGS, ...load<Partial<Settings>>('settings', {}), sound: false }));
+  const [settings, setS] = useState<Settings>(() => {
+    const stored = load<Partial<Settings>>('settings', {});
+    return { ...DEFAULT_SETTINGS, ...stored, level: normaliseLevel(stored.level ?? DEFAULT_SETTINGS.level), sound: false };
+  });
   const [demo, setDemo] = useState<DemoState>({ active: false, step: 'lab', startedAt: 0, stepStartedAt: 0 });
   setAppLevel(settings.level);
   const setSettings = useCallback((patch: Partial<Settings>) => {
