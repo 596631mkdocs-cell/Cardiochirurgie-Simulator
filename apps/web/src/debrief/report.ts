@@ -29,6 +29,10 @@ export function debriefMarkdown(run: FinishedRun): string {
   L.push('', '## Tijdlijn', '');
   for (const e of d.events) L.push(`- ${mmss(e.t)} [${e.kind}] ${e.title}${e.text ? `: ${e.text}` : ''}`);
   L.push('', '## Jouw beloop', '', ...d.personalPoints.map((x) => `- ${x}`), '');
+  L.push('## Overleg: wat je collega hoorde', '');
+  if (!d.consults.length) L.push('- Niemand gebeld.');
+  for (const c of d.consults) L.push(`- ${mmss(c.t)} ${c.who}: ${c.outcome}. Gehoord: ${c.heard}. Vraag: ${c.request}.${c.wrong.length ? ` Verkeerd genoemd: ${c.wrong.join('; ')}.` : ''}`);
+  L.push('');
   L.push('## Opdrachten: opgedragen en gestart', '');
   if (!d.orders.length) L.push('- Geen opdrachten.');
   for (const o of d.orders) L.push(`- ${o.label}: opgedragen ${mmss(o.ordered)}, ${o.started !== null ? `gestart ${mmss(o.started)}` : 'niet gestart'} (${o.wait})${o.reassessed ? `; ${o.reassessed}` : ''}${o.outOfModel ? `; gevolg onbekend (${o.outOfModel})` : ''}.`);

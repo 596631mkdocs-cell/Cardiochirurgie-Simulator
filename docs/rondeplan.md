@@ -88,21 +88,59 @@ richting en start van het effect, nu een vaste test. Gevonden en opgelost:
 
 Twee afwijkende effecten (amiodaron op de sinusfrequentie, de adrenalinebolus bij de zuigeling) gaan naar ronde 6.
 
-## Ronde 5 — Team, overleg en MDO als beslismoment
+## Ronde 5 — Overleg en team die meebewegen (klaar)
 
-Doel: overleg en teamwerk die meebewegen met wat de cursist zegt en doet.
+Doel: overleg en teamwerk die meebewegen met wat de cursist zegt en doet. Het MDO als beslismoment is een eigen doel
+en staat in ronde 5b; zo blijft elke ronde klein genoeg om grondig te doen.
 
-- Overleg met wie je kiest (ook IC-verpleegkundige, perfusionist, anesthesioloog, kindercardioloog); het antwoord volgt
-  de inhoud van de SBAR (welke waarden, welke vraag), niet alleen de volledigheid.
-- Een collega die komt, kan iets doen (bijvoorbeeld de chirurg die de re-exploratie uitvoert); het reanimatieteam met
-  rollen.
+Eerst zelf gekeken (stand R2.4):
+- Een collega kent de monitor. Het antwoord vult de echte waarden in, ook als je ze niet of verkeerd noemt. Een
+  volledige SBAR zonder getallen ("CVD stijgt, MAP daalt") levert hetzelfde advies, soms met de diagnose.
+- Wie je kunt bellen, verschilt per casus: een cardioloog alleen in V5, een kindercardioloog in K6 en K7, een
+  fysiotherapeut alleen in V6. De lijst verklapt zo waar het om gaat.
+- Sommige antwoorden noemen bevindingen die er niet zijn. In K7 zegt de kindercardioloog dat "het atriale ECG"
+  AV-dissociatie laat zien, terwijl dat ECG niet gemaakt is.
+- Wie komt, doet niets: de collega meldt de toestand en wacht. Het reanimatieteam vraagt wie leidt, maar neemt niets
+  over. Re-exploratie op de OK en ECMO starten zonder chirurg of perfusionist.
+- Eén verpleegkundige maakt alles tegelijk klaar, en een opdracht intrekken kan niet.
+- De SBAR's in de voorbeeldruns noemen nauwelijks getallen.
+
+| | Acceptatiecriterium | Test |
+| --- | --- | --- |
+| E1 | De collega weet alleen wat jij vertelt. Herkende waarden uit de SBAR (MAP of bloeddruk, hartfrequentie, CVD, PAP, saturatie, drainproductie, ademfrequentie) sturen het antwoord, niet de monitor. Ontbreken kernwaarden van deze patiënt, dan volgt een wedervraag zonder advies. Een verkeerd genoemde waarde stuurt het advies mee en staat in de debrief naast de monitorwaarde. Het verzoek telt: komen, advies, of akkoord voor een behandeling (akkoord, bezwaar of neutraal, volgens de casus); zonder herkenbare vraag volgt een wedervraag. Hulp halen telt alleen als de collega genoeg wist om te helpen. Wedervragen, bezwaren en standaardantwoorden noemen geen blinde term | `content/test/ronde5.test.ts` |
+| E2 | In elke casus dezelfde gesprekspartners: supervisor-intensivist, chirurg, cardioloog, anesthesioloog, perfusionist en fysiotherapeut (bij kinderen de kinderspecialist), elk met een antwoord dat bij de rol past | idem en e2e |
+| E3 | Wie komt, doet iets. Re-exploratie op de OK start pas als de chirurg er is; zonder chirurg wordt die eerst gebeld. ECMO start pas als de perfusionist er is. De cardioloog aan bed maakt de echo sneller. Het reanimatieteam neemt bij een stilstand de medicatie over (sneller dan via de verpleegkundige), meldt na elke twee minuten compressies dat het tijd is voor een ritmecontrole en benoemt de rollen; de cursist leidt | idem |
+| E4 | Handen: één verpleegkundige werkt opdrachten na elkaar af; wachten op de bloedbank telt niet als haar tijd. Je kunt een tweede verpleegkundige erbij halen en een opdracht intrekken zolang die niet gestart is. De debrief toont ingetrokken opdrachten | idem en e2e |
+
+Vooraf door experts vast te leggen: wat een collega in welke situatie zou zeggen en doen (antwoorden en bezwaren),
+welke kernwaarden een SBAR moet bevatten, en de tijden voor overleg, aankomst, de reanimatiebox en de tweede
+verpleegkundige.
+
+Eigen controle aan het eind (`docs/verslag-ronde-5.md`): elke collega in elke casus gebeld met een goede SBAR, een
+voorstel en een ontbrekende waarde, en per casus elke schadelijke en de belangrijkste verwachte handeling in gewone
+woorden voorgesteld (nu een vaste test). Gevonden en opgelost:
+- een saturatie die niet te meten is, telde als ontbrekend;
+- perfusionist en fysiotherapeut oordeelden over medicatie en vocht;
+- "mag ik vullen?" bij hoge vullingsdrukken kreeg geen bezwaar, omdat één bolus onder de scoredrempel bleef;
+- bij een stilstand kwam ook de fysiotherapeut;
+- uitzuigen, de FiO2 verlagen aan de beademing en hyperventileren werden niet herkend;
+- koelen, opwarmen en pacen werden gewogen vanaf normaalwaarden in plaats van de toestand van de patiënt;
+- het oordeel keek alleen naar het eigen niveau;
+- "afbouwen" kreeg "stop met" als antwoord;
+- algemene antwoorden van chirurg, anesthesioloog en fysiotherapeut gingen langs het probleem heen;
+- de grootte van een gewogen voorstel stond als getal in de code.
+
+Twee restanten uit ronde 4 (een verwijzing naar "Medicatie" en "gegeven" bij een opdracht in het ritmevenster) zijn
+ook opgelost.
+
+## Ronde 5b — MDO als beslismoment
+
+Doel: het MDO als beslismoment binnen de casussen.
+
 - Het MDO-niveau verdwijnt; daarvoor in de plaats complexe casussen als moeilijkheidsgraad, en MDO-momenten binnen de
   casussen als beslismoment.
-- Uit ronde 4: meer dan één paar handen (een wachtrij bij de verpleegkundige, een tweede verpleegkundige) en een
-  opdracht intrekken.
 
-Vooraf door experts vast te leggen: wat een collega in welke situatie zou zeggen en doen; welke beslismomenten in een
-MDO thuishoren.
+Vooraf door experts vast te leggen: welke beslismomenten in een MDO thuishoren.
 
 ## Ronde 6 — Fysiologie en register per patiënt
 

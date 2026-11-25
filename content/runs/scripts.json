@@ -215,7 +215,7 @@
      "type": "call",
      "who": "supervisor",
      "sbar": {
-      "s": "Lage output na AVR",
+      "s": "Lage output na AVR. MAP 68, HF 95, saturatie 97 %, CVD 12, PAP 27, drains 40 mL/u",
       "b": "LVEF 35 %, lange afklemtijd",
       "a": "Laag-outputsyndroom",
       "r": "Advies over inotropie en ondersteuning"
@@ -402,7 +402,7 @@
      "type": "call",
      "who": "supervisor",
      "sbar": {
-      "s": "PH-crisis",
+      "s": "PH-crisis. MAP 48, HF 176, saturatie 98 %, CVD 11, PAP 46, drains 10 mL/u",
       "b": "Dag 0 na VSD-sluiting",
       "a": "Suprasystemische PAP, desaturatie",
       "r": "Kom direct"
@@ -502,7 +502,7 @@
      "type": "call",
      "who": "chirurg",
      "sbar": {
-      "s": "Verdenking tamponade",
+      "s": "Verdenking tamponade. MAP 68, HF 99, saturatie 95 %, CVD 11, PAP 21, drains 914 mL/u",
       "b": "Dag 0 AVR+CABG, drains gestopt",
       "a": "CVD stijgt, MAP daalt, echo volgt",
       "r": "Graag direct beoordelen, re-exploratie?"
@@ -614,7 +614,7 @@
      "type": "call",
      "who": "supervisor",
      "sbar": {
-      "s": "Snel AF met hypotensie",
+      "s": "Snel AF met hypotensie. MAP 62, HF 176, saturatie 95 %, CVD 12, drains 20 mL/u",
       "b": "Dag 1 MVR, beademd",
       "a": "MAP 63, CI 1,8, lactaat stijgt bij AF 175/min",
       "r": "Cardioversie?"
@@ -714,10 +714,10 @@
      "type": "call",
      "who": "chirurg",
      "sbar": {
-      "s": "Nabloeding 350 mL/u",
+      "s": "Nabloeding 350 mL/u. MAP 69, HF 98, saturatie 96 %, CVD 6, PAP 19, drains 356 mL/u",
       "b": "Redo-AVR + ascendens, pomptijd 240 min",
       "a": "Diffuus, waarschijnlijk stolling",
-      "r": "Afspraak re-exploratiedrempel"
+      "r": "Graag je advies: wat is je drempel voor re-exploratie?"
      }
     }
    },
@@ -878,7 +878,7 @@
      "type": "call",
      "who": "chirurg",
      "sbar": {
-      "s": "VF na CABG",
+      "s": "VF na CABG. MAP 69, HF 96, saturatie 95 %, CVD 11, drains 40 mL/u",
       "b": "Dag 0",
       "a": "Drie schokken gegeven",
       "r": "Kom direct, resternotomie?"
@@ -960,9 +960,9 @@
      "type": "call",
      "who": "supervisor",
      "sbar": {
-      "s": "Totaal AV-blok",
+      "s": "Totaal AV-blok. MAP 60, HF 140, saturatie 99 %, CVD 9, drains 2 mL/u",
       "b": "5 mnd, dag 0 VSD-sluiting",
-      "a": "HF 65, hypotensie",
+      "a": "HF was 65 vóór het pacen, hypotensie",
       "r": "Akkoord met DDD 140?"
      }
     }
@@ -1052,7 +1052,7 @@
      "type": "call",
      "who": "supervisor",
      "sbar": {
-      "s": "JET",
+      "s": "JET. MAP 57, HF 202, saturatie 99 %, CVD 11, drains 3 mL/u",
       "b": "Dag 0 Fallotcorrectie",
       "a": "HF 205, AV-dissociatie, MAP daalt",
       "r": "Advies"

@@ -1,6 +1,6 @@
 {
   "id": "K1",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "title": "Pulmonale hypertensieve crisis na VSD-sluiting",
   "language": "nl",
   "module": "icu",
@@ -267,6 +267,22 @@
             "text": "Bekend risico na een groot VSD. Echo om een restdefect uit te sluiten zodra het kind stabieler is."
           }
         ]
+      },
+      {
+        "id": "cardioloog",
+        "label": "Kindercardioloog",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "pap_map_ratio",
+                "op": ">",
+                "value": 0.7
+              }
+            ],
+            "text": "Een PAP van {pap} bij een MAP van {map}: dan heeft de rechterkamer het zwaar. Eerst stabiliseren: zuurstof, goed sederen en iNO. Zodra het kind stabieler is, kom ik een echo maken: de functie van de rechterkamer en een restdefect."
+          }
+        ]
       }
     ],
     "decisions": [
@@ -442,7 +458,8 @@
       ],
       "weight": 1,
       "rationale": "Uitzuigen is een bekende trigger.",
-      "consequence": "Nieuwe stressprikkel: de PVR stijgt opnieuw."
+      "consequence": "Nieuwe stressprikkel: de PVR stijgt opnieuw.",
+      "phone": "Niet opnieuw uitzuigen nu: prikkels jagen de longvaatweerstand verder op. Eerst stabiliseren, goed sederen en zuurstof."
     },
     {
       "id": "ino_abrupt",
@@ -455,7 +472,8 @@
       ],
       "weight": 2,
       "rationale": "Na gewenning geeft abrupt stoppen een rebound van de PVR.",
-      "consequence": "De PVR stijgt boven de uitgangswaarde; de crisis kan terugkomen."
+      "consequence": "De PVR stijgt boven de uitgangswaarde; de crisis kan terugkomen.",
+      "phone": "Stop de iNO niet abrupt: dan schiet de longvaatweerstand terug omhoog. Bouw rustig af als het eraf moet."
     },
     {
       "id": "veel_vocht",
@@ -468,7 +486,8 @@
       ],
       "weight": 1,
       "rationale": "Een overbelaste RV wordt verder gedilateerd.",
-      "consequence": "CVD stijgt zonder winst in output."
+      "consequence": "CVD stijgt zonder winst in output.",
+      "phone": "Niet nog meer vocht: een overbelaste rechterkamer wordt er alleen maar groter van."
     },
     {
       "id": "systemische_vaatverwijder",
@@ -484,7 +503,8 @@
       ],
       "weight": 1,
       "rationale": "Systemische hypotensie verlaagt de coronaire perfusie van de overbelaste RV.",
-      "consequence": "MAP daalt; het RV-falen kan verergeren."
+      "consequence": "MAP daalt; het RV-falen kan verergeren.",
+      "phone": "Geen nitroglycerine: die verlaagt vooral de systeemdruk, en die heeft de rechterkamer nu juist nodig."
     },
     {
       "id": "fio2_omlaag",
@@ -497,7 +517,8 @@
       ],
       "weight": 1,
       "rationale": "Alveolaire hypoxie verhoogt de PVR.",
-      "consequence": "Meer hypoxische vasoconstrictie en desaturatie."
+      "consequence": "Meer hypoxische vasoconstrictie en desaturatie.",
+      "phone": "Houd de FiO2 hoog: zuurstof verlaagt de longvaatweerstand; nu terugschroeven maakt het erger."
     }
   ],
   "end_conditions": {

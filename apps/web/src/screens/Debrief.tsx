@@ -106,7 +106,7 @@ function DebriefView({ run }: { run: FinishedRun }) {
               </ol>
             </Panel>
             <Panel title="Jouw beloop: wat ging goed, wat niet" className="dpanel">
-              <ul className="bullets personal">{d.personalPoints.map((x) => <li key={x} className={x.startsWith('Schadelijk') ? 'pp-harm' : x.startsWith('Goed') || x.startsWith('Op tijd') ? 'pp-good' : x.startsWith('Buiten het model') ? 'pp-harm' : x.startsWith('Interpretaties') || x.startsWith('Niet geïnterpreteerd') || x.startsWith('Herbeoordeling') ? 'pp-info' : 'pp-miss'}>{x}</li>)}</ul>
+              <ul className="bullets personal">{d.personalPoints.map((x) => <li key={x} className={x.startsWith('Schadelijk') ? 'pp-harm' : x.startsWith('Goed') || x.startsWith('Op tijd') ? 'pp-good' : x.startsWith('Buiten het model') ? 'pp-harm' : x.startsWith('Interpretaties') || x.startsWith('Niet geïnterpreteerd') || x.startsWith('Herbeoordeling') ? 'pp-info' : x.startsWith('Overleg') ? 'pp-miss' : 'pp-miss'}>{x}</li>)}</ul>
             </Panel>
             <Panel title="Opdrachten: opgedragen en gestart" className="dpanel">
               <p className="muted small">Een opdracht telt op het moment van opdragen; het effect begint bij de start. Herbeoordeling: onderzoek, een uitslagaanvraag of een interpretatie binnen {mmss(r.mp.order.reassess)} na de start.</p>
@@ -121,6 +121,22 @@ function DebriefView({ run }: { run: FinishedRun }) {
                 </ol>
               ) : (
                 <p className="small">Geen opdrachten in deze run.</p>
+              )}
+            </Panel>
+            <Panel title="Overleg: wat je collega hoorde" className="dpanel">
+              <p className="muted small">Een collega aan de telefoon kent alleen wat jij vertelt. Per gesprek: de waarden die je noemde (een verkeerde naast wat de monitor toen gaf), je vraag en wat het opleverde.</p>
+              {d.consults.length ? (
+                <ol className="consults">
+                  {d.consults.map((c) => (
+                    <li key={`${c.t}-${c.who}`}>
+                      <div><span className="tab muted">{mmss(c.t)}</span> · <strong>{c.who}</strong> · {c.outcome}</div>
+                      <div className="small">Gehoord: {c.heard}. Vraag: {c.request}.</div>
+                      {c.wrong.length > 0 && <div className="small wrong">Verkeerd genoemd: {c.wrong.join('; ')}.</div>}
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="small">Niemand gebeld in deze run.</p>
               )}
             </Panel>
             <Panel title="Jouw interpretaties" className="dpanel">

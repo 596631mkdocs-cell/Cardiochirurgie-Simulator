@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -226,12 +226,12 @@
                 "value": 180
               }
             ],
-            "text": "Een regelmatige tachycardie van {hr} per minuut bij een MAP van {map}, kort na de operatie: kijk naar de relatie tussen P-toppen en QRS. Past het bij JET, dan adrenaline zo laag als kan, koelen naar 35 °C, goed sederen en eventueel verslappen. Amiodaron starten. Als de frequentie zakt: atriaal pacen erboven."
+            "text": "Een tachycardie van {hr} per minuut bij een MAP van {map}, kort na de operatie: is hij regelmatig, en hoe verhouden de P-toppen zich tot het QRS? Past het bij JET, dan adrenaline zo laag als kan, koelen naar 35 °C, goed sederen en eventueel verslappen. Amiodaron starten. Als de frequentie zakt: atriaal pacen erboven."
           }
         ]
       },
       {
-        "id": "kindercardioloog",
+        "id": "cardioloog",
         "label": "Kindercardioloog",
         "delay_s": 240,
         "response": "Maak een atriaal ECG via de pacedraden als het ritme verandert; dan kijk ik mee.",
@@ -244,7 +244,23 @@
                 "value": 180
               }
             ],
-            "text": "Het atriale ECG via de pacedraden laat AV-dissociatie zien: JET. Cardioversie heeft geen zin; amiodaron en koelen, en pacen boven de JET-frequentie."
+            "text": "Een tachycardie van {hr} per minuut kort na de operatie: maak een atriaal ECG via de pacedraden om de relatie tussen P-toppen en QRS te zien. Is er AV-dissociatie, denk dan aan JET: cardioversie heeft dan geen zin; amiodaron en koelen, en atriaal pacen boven de frequentie."
+          }
+        ]
+      },
+      {
+        "id": "chirurg",
+        "label": "Kindercardiothoracaal chirurg",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "hr",
+                "op": ">",
+                "value": 180
+              }
+            ],
+            "text": "Een tachycardie van {hr} per minuut kort na de operatie: laat de kindercardioloog naar het ritme kijken. Houd het kind koel en bouw de catecholamines af als het kan; bel me als de druk niet houdt."
           }
         ]
       }
@@ -394,7 +410,7 @@
           "type": "call",
           "who": [
             "supervisor",
-            "kindercardioloog"
+            "cardioloog"
           ],
           "sbar_complete": true
         }
@@ -472,7 +488,8 @@
       ],
       "weight": 2,
       "rationale": "Meer catecholamine versnelt de JET.",
-      "consequence": "De frequentie stijgt, de diastole wordt korter en de output daalt."
+      "consequence": "De frequentie stijgt, de diastole wordt korter en de output daalt.",
+      "phone": "Niet ophogen: meer catecholamine maakt deze tachycardie sneller. Bouw zo mogelijk af."
     },
     {
       "id": "cardioversie_bij_jet",
@@ -484,7 +501,8 @@
       ],
       "weight": 1,
       "rationale": "JET is een automatieritme: een schok beëindigt het niet.",
-      "consequence": "Geen effect, wel tijdverlies (en bij een niet-gesynchroniseerde schok kans op VF)."
+      "consequence": "Geen effect, wel tijdverlies (en bij een niet-gesynchroniseerde schok kans op VF).",
+      "phone": "Een schok gaat dit ritme niet beëindigen. Kijk eerst naar de relatie tussen P-toppen en QRS."
     },
     {
       "id": "opwarmen",
@@ -497,7 +515,8 @@
       ],
       "weight": 1,
       "rationale": "Een hogere temperatuur versnelt de JET.",
-      "consequence": "De frequentie stijgt."
+      "consequence": "De frequentie stijgt.",
+      "phone": "Niet opwarmen: een hogere temperatuur versnelt dit ritme. Liever koelen."
     }
   ],
   "end_conditions": {

@@ -1,6 +1,6 @@
 {
   "id": "V1",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "title": "Hypovolemie na CABG",
   "language": "nl",
   "module": "icu",
@@ -435,7 +435,8 @@
       ],
       "weight": 1.5,
       "rationale": "Een vasopressor verhoogt de MAP via de SVR, maar herstelt het slagvolume niet.",
-      "consequence": "De MAP ziet er beter uit, maar CO, urineproductie en lactaat verbeteren niet: de ondervulling wordt gemaskeerd."
+      "consequence": "De MAP ziet er beter uit, maar CO, urineproductie en lactaat verbeteren niet: de ondervulling wordt gemaskeerd.",
+      "phone": "Liever eerst een vochtbolus: bij deze druk en deze vullingsdrukken verhoogt noradrenaline de MAP, maar niet het slagvolume. Kijk wat de druk na vocht doet."
     },
     {
       "id": "diureticum",
@@ -450,7 +451,8 @@
       ],
       "weight": 2,
       "rationale": "Een diureticum onttrekt volume aan een patiënt die al ondervuld is.",
-      "consequence": "De urineproductie stijgt kortdurend, het circulerend volume daalt verder; het effect wordt pas na tientallen minuten volledig zichtbaar."
+      "consequence": "De urineproductie stijgt kortdurend, het circulerend volume daalt verder; het effect wordt pas na tientallen minuten volledig zichtbaar.",
+      "phone": "Geen furosemide nu: dat haalt volume weg bij een lage druk en lage vullingsdrukken."
     },
     {
       "id": "vaatverwijder",
@@ -466,7 +468,8 @@
       ],
       "weight": 2,
       "rationale": "Venodilatatie verlaagt de preload verder.",
-      "consequence": "CVD en MAP dalen binnen minuten."
+      "consequence": "CVD en MAP dalen binnen minuten.",
+      "phone": "Geen nitroglycerine bij deze lage druk: die verlaagt de preload nog verder."
     },
     {
       "id": "tienvoudig",
@@ -482,7 +485,8 @@
       ],
       "weight": 3,
       "rationale": "Een tienvoudige dosis is een doseringsfout (§9.1).",
-      "consequence": "Extreme vasoconstrictie met hoge afterload; de engine waarschuwt voor een onrealistische dosis."
+      "consequence": "Extreme vasoconstrictie met hoge afterload; de engine waarschuwt voor een onrealistische dosis.",
+      "phone": "Die dosis is tien keer te hoog. Controleer dosis en eenheid."
     }
   ],
   "end_conditions": {

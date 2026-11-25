@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { type LabTest, type O2Device } from '@dsim/physio-engine';
-import { sbarQuality, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
+import { heardList, heardRequest, heardValues, sbarQuality, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
 import { Prov } from '../prov';
 import { DEVICE_LABEL, doseText, fmt, NOT_MODELLED_TESTS, TEST_LABEL } from './format';
 
@@ -172,21 +172,26 @@ export function TestDialog({ runner, onAct, onClose }: DlgProps) {
 }
 
 export function CallDialog({ runner, onAct, onClose }: DlgProps) {
-  const calls = runner.scenario.available_actions.calls;
-  const [who, setWho] = useState(calls[0]?.id ?? '');
+  // Round 5: the same team in every case; who is at the bed or on the way is shown with the choice.
+  const team = runner.team;
+  const [who, setWho] = useState<string>(team[0]?.id ?? '');
   const [sbar, setSbar] = useState({ s: '', b: '', a: '', r: '' });
   const [come, setCome] = useState(false);
   const q = sbarQuality(sbar);
+  const heard = heardValues(sbar);
+  const req = heardRequest(sbar.r);
+  const asked = [req.come || come ? 'komen' : '', req.advice ? 'advies' : '', ...req.details.map((d) => `${d.stop ? 'stoppen: ' : ''}${d.word}`)].filter(Boolean);
+  const where = (id: string) => (runner.present(id) ? ' · aan bed' : runner.calls.some((c) => c.who === id && c.phase === 'aankomst' && !c.delivered) ? ' · onderweg' : '');
   const F: [keyof typeof sbar, string, string][] = [
-    ['s', 'Situatie', 'Wat is er nu aan de hand?'],
+    ['s', 'Situatie', 'Wat is er nu aan de hand? Noem de waarden die je ziet.'],
     ['b', 'Achtergrond', 'Patiënt, ingreep, beloop'],
     ['a', 'Beoordeling', 'Wat denk je dat er speelt?'],
-    ['r', 'Verzoek', 'Wat vraag je van de ander?'],
+    ['r', 'Verzoek', 'Wat vraag je van de ander: advies, akkoord voor een behandeling, of komen?'],
   ];
   return (
     <Modal title="Collega bellen (SBAR)" onClose={onClose} wide footer={<button className="btn primary big" disabled={!who} onClick={() => { onAct({ type: 'call', who, sbar, come }); onClose(); }}>Bellen{q.complete ? '' : ' (SBAR onvolledig)'}</button>}>
       <fieldset className="field"><legend>Wie bel je?</legend>
-        <Chips value={who} options={calls.map((c) => c.id)} onChange={setWho} label="Collega" format={(id) => calls.find((c) => c.id === id)?.label ?? id} />
+        <Chips value={who} options={team.map((c) => c.id)} onChange={setWho} label="Collega" format={(id) => `${team.find((c) => c.id === id)?.label ?? id}${where(id)}`} />
       </fieldset>
       <div className="sbar">
         {F.map(([k, l, ph]) => (
@@ -197,9 +202,12 @@ export function CallDialog({ runner, onAct, onClose }: DlgProps) {
         ))}
       </div>
       <label className="check"><input type="checkbox" checked={come} onChange={(e) => setCome(e.target.checked)} /><span>Vraag om aan bed te komen</span></label>
+      <p className="heard small" aria-live="polite">
+        <strong>Wat je collega hoort:</strong> {heardList(heard)}. <strong>Je vraag:</strong> {asked.length ? asked.join(', ') : 'nog geen herkenbare vraag'}.
+      </p>
       <p className="muted small">
-        Je collega neemt na <Prov ids={['team.phone_answer_s']} label="tijd tot antwoord">{fmt(runner.params.values['team.phone_answer_s'] ?? 0)} s</Prov> op en antwoordt op wat jij vertelt en wat er nu te zien is.
-        Bij een onvolledige SBAR ({q.complete ? 'nu volledig' : `nog leeg of te summier: ${q.missing.join(', ')}`}) volgt een wedervraag in plaats van advies.
+        Je collega neemt na <Prov ids={['team.phone_answer_s']} label="tijd tot antwoord">{fmt(runner.params.values['team.phone_answer_s'] ?? 0)} s</Prov> op en kent alleen wat jij vertelt: de waarden die je noemt en je vraag, niet de monitor.
+        Ontbreken waarden die je collega nodig heeft, of een vraag, dan volgt een wedervraag in plaats van advies{q.complete ? '' : ` (SBAR nog leeg of te summier: ${q.missing.join(', ')})`}.
         Bij een circulatiestilstand: gebruik het reanimatiesein bovenin. De klok staat stil zolang dit venster open is: typen duurt langer dan spreken.
       </p>
     </Modal>
@@ -228,6 +236,12 @@ export function RhythmDialog({ runner, onAct, onClose }: DlgProps) {
   const cpr = runner.snap.cpr;
   const ad = runner.patient.p.drugs.adrenaline_bolus;
   const am = runner.patient.p.drugs.amiodaron;
+  // Since round 4 a drug is an order: it starts after the preparation time (the team's box when the team is there).
+  const give = (a: RunnerAction, what: string) => {
+    const plan = runner.planOrder(a);
+    onAct(a);
+    setMsg(`Opgedragen: ${what}${plan ? `; start om ${runner.clock(plan.readyAt)}` : ''}.`);
+  };
   const shock = () => {
     if (!armed) { setArmed(true); return; }
     onAct({ type: 'defibrillate', joules, sync });
@@ -239,6 +253,14 @@ export function RhythmDialog({ runner, onAct, onClose }: DlgProps) {
       {ar.active && (
         <p className="resus-state" role="status">
           Circulatiestilstand sinds {mmss(runner.t - ar.since)} · compressies {cpr ? 'lopen' : 'niet gestart'} · {ar.shocks} {ar.shocks === 1 ? 'schok' : 'schokken'}
+        </p>
+      )}
+      {ar.active && runner.present('reanimatieteam') && (
+        <p className="rea-roles">
+          <strong>Reanimatieteam aan bed. Jij leidt.</strong> Compressies: twee teamleden, wisselen elke{' '}
+          <Prov ids={['arrest.check_interval_s']} label="cyclus compressies">{fmt(runner.patient.p.adv.arrest.checkS / 60)} minuten</Prov> · Defibrillator: een teamlid · Luchtweg en beademing: de
+          anesthesioloog · Medicatie: een verpleegkundige met de reanimatiebox (bolus na ca.{' '}
+          <Prov ids={['order.delay_rea_team_s']} label="bolus door het reanimatieteam">{fmt(runner.mp.order.reaTeam)} s</Prov>) · Tijd: een teamlid meldt de ritmecontrole.
         </p>
       )}
       <fieldset className="field">
@@ -272,11 +294,11 @@ export function RhythmDialog({ runner, onAct, onClose }: DlgProps) {
       <fieldset className="field">
         <legend>Medicatie bij reanimatie</legend>
         <div className="proc">
-          <button className="btn" onClick={() => { onAct({ type: 'drug_bolus', drug: 'adrenaline_bolus', dose: ad.doseLow }); setMsg(`Adrenaline ${doseText(ad.doseLow * w)} µg gegeven.`); }}>Adrenaline lage dosis ({doseText(ad.doseLow)} µg/kg = {doseText(ad.doseLow * w)} µg)</button>
-          <button className="btn" onClick={() => { onAct({ type: 'drug_bolus', drug: 'adrenaline_bolus', dose: ad.doseHigh }); setMsg(`Adrenaline ${doseText(ad.doseHigh * w)} µg gegeven.`); }}>Adrenaline standaard ({doseText(ad.doseHigh)} µg/kg = {doseText(ad.doseHigh * w)} µg)</button>
-          <button className="btn" onClick={() => { onAct({ type: 'drug_bolus', drug: 'amiodaron', dose: am.doseHigh }); setMsg(`Amiodaron ${doseText(am.doseHigh * w)} mg gegeven.`); }}>Amiodaron {doseText(am.doseHigh)} mg/kg = {doseText(am.doseHigh * w)} mg</button>
+          <button className="btn" onClick={() => give({ type: 'drug_bolus', drug: 'adrenaline_bolus', dose: ad.doseLow }, `adrenaline ${doseText(ad.doseLow * w)} µg`)}>Adrenaline lage dosis ({doseText(ad.doseLow)} µg/kg = {doseText(ad.doseLow * w)} µg)</button>
+          <button className="btn" onClick={() => give({ type: 'drug_bolus', drug: 'adrenaline_bolus', dose: ad.doseHigh }, `adrenaline ${doseText(ad.doseHigh * w)} µg`)}>Adrenaline standaard ({doseText(ad.doseHigh)} µg/kg = {doseText(ad.doseHigh * w)} µg)</button>
+          <button className="btn" onClick={() => give({ type: 'drug_bolus', drug: 'amiodaron', dose: am.doseHigh }, `amiodaron ${doseText(am.doseHigh * w)} mg`)}>Amiodaron {doseText(am.doseHigh)} mg/kg = {doseText(am.doseHigh * w)} mg</button>
         </div>
-        <p className="muted small">Doseringen uit het <Prov ids={['drug.adrenaline_bolus.dose_low', 'drug.adrenaline_bolus.dose_high', 'drug.amiodaron.dose_high']} label="reanimatiemedicatie">register</Prov>; andere doses via Medicatie.</p>
+        <p className="muted small">Doseringen uit het <Prov ids={['drug.adrenaline_bolus.dose_low', 'drug.adrenaline_bolus.dose_high', 'drug.amiodaron.dose_high']} label="reanimatiemedicatie">register</Prov>; andere doses via Voorschrijven. Een opdracht hier gaat ook naar de verpleegkundige, of, als het reanimatieteam er is, naar het teamlid voor de medicatie.</p>
       </fieldset>
       {msg && <p className="ok small" aria-live="polite">{msg}</p>}
     </Modal>

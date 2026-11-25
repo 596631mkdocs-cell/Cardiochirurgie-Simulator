@@ -98,12 +98,13 @@ async function uiAct(p, a) {
     case 'call': {
       await bar.getByRole('button', { name: 'Collega bellen' }).click();
       const d = p.getByRole('dialog', { name: 'Collega bellen (SBAR)' });
-      const label = await p.evaluate((who) => window.dsim.runner().scenario.available_actions.calls.find((c) => c.id === who).label, a.who);
-      await d.getByRole('radio', { name: label }).click();
-      await d.getByPlaceholder('Wat is er nu aan de hand?').fill(a.sbar.s);
+      // Round 5: the same team in every case; the chip may say who is at the bed or on the way.
+      const label = await p.evaluate((who) => window.dsim.runner().team.find((c) => c.id === who).label, a.who);
+      await d.getByRole('radio', { name: new RegExp(`^${label.replace(/[()]/g, '\\$&')}`) }).click();
+      await d.getByPlaceholder(/^Wat is er nu aan de hand/).fill(a.sbar.s);
       await d.getByPlaceholder('Patiënt, ingreep, beloop').fill(a.sbar.b);
       await d.getByPlaceholder('Wat denk je dat er speelt?').fill(a.sbar.a);
-      await d.getByPlaceholder('Wat vraag je van de ander?').fill(a.sbar.r);
+      await d.getByPlaceholder(/^Wat vraag je van de ander/).fill(a.sbar.r);
       if (a.come) await d.getByRole('checkbox', { name: 'Vraag om aan bed te komen' }).check();
       await d.getByRole('button', { name: /^Bellen/ }).click();
       return;
@@ -434,6 +435,56 @@ await p.getByRole('button', { name: 'Beëindigen en naar debrief' }).click();
 await p.waitForTimeout(500);
 const deb4 = await p.locator('main').innerText();
 check('debrief: opgedragen en gestart als twee momenten, werkwijze apart, beloop telt niet mee buiten het model', /Opdrachten: opgedragen en gestart/i.test(deb4) && /opgedragen \d+:\d{2} · gestart \d+:\d{2}/.test(deb4) && /Werkwijze/i.test(deb4) && /n\.v\.t\./.test(deb4) && /niet betrouwbaar/.test(deb4));
+
+// Round 5: the colleague hears what you say; the same team everywhere; withdrawing orders and a second nurse
+await p.goto(file + '#/ic');
+await p.goto(file + '#/ic/V2');
+await p.waitForTimeout(300);
+await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+await p.evaluate(() => { const r = window.dsim.runner(); r.runFor(120 - r.t); });
+const bar5 = p.getByRole('navigation', { name: 'Acties' });
+await bar5.getByRole('button', { name: 'Collega bellen' }).click();
+const cd = p.getByRole('dialog', { name: 'Collega bellen (SBAR)' });
+const chips = await cd.getByRole('radio').allInnerTexts();
+check('overleg: zes vaste gesprekspartners, ook in een casus zonder ritmeprobleem', chips.length === 6 && chips.some((x) => /^Cardioloog/.test(x)) && chips.some((x) => /^Perfusionist/.test(x)), chips.join(' | '));
+await cd.getByRole('radio', { name: /^Intensivist/ }).click();
+await cd.getByPlaceholder(/^Wat is er nu aan de hand/).fill('De bloeddruk zakt, MAP 61 en HF 105');
+await cd.getByPlaceholder('Patiënt, ingreep, beloop').fill('Dag 0 na AVR en CABG');
+await cd.getByPlaceholder('Wat denk je dat er speelt?').fill('Ik twijfel');
+await cd.getByPlaceholder(/^Wat vraag je van de ander/).fill('Akkoord met furosemide?');
+const heardLine = await cd.locator('.heard').innerText();
+check('belvenster: toont vóór het bellen wat de collega hoort (waarden en vraag)', /MAP 61/.test(heardLine) && /hartfrequentie 105/.test(heardLine) && /furosemide/.test(heardLine), heardLine);
+await cd.getByRole('button', { name: /^Bellen/ }).click();
+await p.evaluate(() => window.dsim.fastForward(40));
+await p.waitForTimeout(700);
+const ask = await p.evaluate(() => window.dsim.runner().log.filter((l) => l.ref === 'telefoon:supervisor').map((l) => l.text).join(' '));
+check('overleg: zonder de kernwaarden vraagt de collega ernaar, zonder advies', /Ik mis nog/.test(ask) && /CVD/.test(ask) && !/tamponade/i.test(ask), ask);
+// Two new syringes: one nurse works them one after the other; withdraw the first, ask a second nurse.
+await p.evaluate(() => { const r = window.dsim.runner(); r.act({ type: 'infusion_set', drug: 'dobutamine', dose: 2.5 }); r.act({ type: 'infusion_set', drug: 'milrinon', dose: 0.25 }); r.runFor(1); });
+await p.waitForTimeout(700);
+const box5 = p.locator('section[aria-label="Opdrachten"]').first();
+const starts = await p.evaluate(() => window.dsim.runner().orders.slice(-2).map((o) => o.readyAt - o.t));
+check('opdrachten: één verpleegkundige werkt ze na elkaar af', starts.length === 2 && starts[1] > starts[0], starts.join(' en '));
+await box5.getByRole('button', { name: /^Intrekken: Dobutamine/ }).click();
+await box5.getByRole('button', { name: 'Tweede verpleegkundige vragen' }).click();
+await p.waitForTimeout(700);
+const boxText = await box5.innerText();
+check('opdrachten: intrekken en een tweede verpleegkundige vragen, ook in pauze direct zichtbaar', /wordt ingetrokken|ingetrokken/.test(boxText) && /tweede verpleegkundige is onderweg/i.test(boxText), boxText.split('\n').slice(0, 6).join(' | '));
+await p.evaluate(() => window.dsim.fastForward(200));
+await p.waitForTimeout(700);
+const dobu5 = await p.evaluate(() => { const r = window.dsim.runner(); const o = r.orders.find((x) => x.action.drug === 'dobutamine'); return { cancelled: o?.cancelledAt !== null, rate: r.patient.drugs.dobutamine.rate, nurses: r.nurses }; });
+check('opdrachten: de ingetrokken spuit start nooit; de tweede verpleegkundige is er', dobu5.cancelled && dobu5.rate === 0 && dobu5.nurses === 2, JSON.stringify(dobu5));
+// The surgeon asked to come shows in the team panel; a re-exploration waits for him.
+await p.evaluate(() => { const r = window.dsim.runner(); const d = r.display; r.act({ type: 'call', who: 'chirurg', sbar: { s: `MAP ${Math.round(d.map)}, HF ${Math.round(d.hr)}, saturatie ${Math.round(d.spo2)}, CVD 5, PAP ${Math.round(d.pap)}, drains ${Math.round(d.drainMlH)} mL/u`, b: 'Dag 0 na AVR en CABG', a: 'Ik maak me zorgen', r: 'Kun je komen?' } }); r.runFor(1); });
+await p.waitForTimeout(700);
+const teamText = await p.locator('section[aria-label="Team"]').innerText().catch(() => '');
+check('team: wie onderweg is, staat in het overzicht met de verwachte aankomst', /chirurg/i.test(teamText) && /onderweg, ca\. \d{2}:\d{2}/.test(teamText), teamText.replace(/\n/g, ' | '));
+await p.getByRole('button', { name: 'Beëindigen', exact: true }).click();
+await p.getByRole('button', { name: 'Beëindigen en naar debrief' }).click();
+await p.waitForTimeout(500);
+const deb5 = await p.locator('main').innerText();
+check('debrief: per gesprek wat de collega hoorde, de vraag, de uitkomst en een verkeerd genoemde waarde naast de monitor', /Overleg: wat je collega hoorde/i.test(deb5) && /Gehoord: MAP 61/.test(deb5) && /Verkeerd genoemd: CVD: jij 5, monitor \d+/.test(deb5) && /ingetrokken/.test(deb5), (deb5.match(/Overleg: wat je collega hoorde[\s\S]{0,300}/i) ?? [''])[0].replace(/\n/g, ' | '));
 
 // Round 3: with "Monitor benoemt ritmes" off the monitor gives a rhythm alarm without naming the rhythm
 await p.goto(file + '#/');

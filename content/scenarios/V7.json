@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -206,7 +206,7 @@
         "id": "supervisor",
         "label": "Intensivist (supervisor)",
         "delay_s": 120,
-        "response": "Ik hoor het. Hoeveel lopen de drains, en wat laat het stollingsonderzoek zien? Bel me als de productie toeneemt.",
+        "response": "Drains {drain} mL/u. Wat laat het stollingsonderzoek zien? Bel me als de productie toeneemt.",
         "responses": [
           {
             "when": [
@@ -478,7 +478,8 @@
       ],
       "weight": 1.5,
       "rationale": "Grote volumes kristalloïd of colloïd verdunnen Hb en stollingsfactoren.",
-      "consequence": "Fibrinogeen, trombocyten en Hb dalen; het bloeden neemt toe."
+      "consequence": "Fibrinogeen, trombocyten en Hb dalen; het bloeden neemt toe.",
+      "phone": "Niet nog meer kristalloïd: dat verdunt Hb en stollingsfactoren. Vervang bloedverlies met bloedproducten, op geleide van de stolling."
     },
     {
       "id": "vasopressor_zonder_volume",
@@ -505,7 +506,8 @@
       ],
       "weight": 1,
       "rationale": "Bij een bloeding is het volumeverlies het probleem.",
-      "consequence": "De MAP ziet er beter uit terwijl het verlies doorgaat."
+      "consequence": "De MAP ziet er beter uit terwijl het verlies doorgaat.",
+      "phone": "Eerst volume vervangen: het probleem is wat er de drains uit loopt, niet de vaattonus."
     }
   ],
   "end_conditions": {

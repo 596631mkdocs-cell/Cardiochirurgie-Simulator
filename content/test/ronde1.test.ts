@@ -144,11 +144,20 @@ describe('A6: een collega antwoordt op wat er op dat moment te zien is, en op de
     // ...en zo'n oproep telt niet als 'de chirurg inschakelen'.
     expect(scoreRun(sc('V2'), r).expected.find((e) => e.id === 'chirurg')?.status).not.toBe('op tijd');
   });
-  it('het antwoord volgt de waarden op de monitor (geen vaste tekst)', () => {
-    const early = runUntil('V1', [{ t: 10, action: { type: 'call', who: 'supervisor', sbar: SBAR } }], 60);
-    const late = runUntil('V1', [{ t: 400, action: { type: 'call', who: 'supervisor', sbar: SBAR } }], 450);
-    expect(phone(early, 'supervisor')!.text).not.toBe(phone(late, 'supervisor')!.text);
-    expect(phone(late, 'supervisor')!.text).toMatch(/MAP (van )?\d+/);
+  // Ronde 5 (E1) verving "volgt de monitor" door "volgt wat de beller noemt": de collega kent de monitor niet.
+  it('het antwoord volgt de waarden die de beller op dat moment noemt (geen vaste tekst)', () => {
+    const call = (t: number) => {
+      const r = runUntil('V1', [], t);
+      const d = r.display;
+      const said = `MAP ${Math.round(d.map)}, HF ${Math.round(d.hr)}, saturatie ${Math.round(d.spo2 ?? 0)}, CVD ${Math.round(d.cvp)}, drains ${Math.round(d.drainMlH)} mL/u`;
+      r.act({ type: 'call', who: 'supervisor', sbar: { ...SBAR, s: `Patiënt van bed 1: ${said}` } });
+      r.runFor(50);
+      return phone(r, 'supervisor')!.text;
+    };
+    const early = call(10);
+    const late = call(400);
+    expect(early).not.toBe(late);
+    expect(late).toMatch(/MAP (van )?\d+/);
   });
 });
 

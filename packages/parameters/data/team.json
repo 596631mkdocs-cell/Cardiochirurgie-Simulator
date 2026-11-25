@@ -1,0 +1,426 @@
+{
+ "group": "team",
+ "title": "Overleg en team: aankomsttijden, de tweede verpleegkundige, genoemde waarden en de reanimatiebox (ronde 5)",
+ "row_format": [
+  "population",
+  "value",
+  "range_low",
+  "range_high"
+ ],
+ "parameters": [
+  {
+   "id": "team.delay_supervisor_s",
+   "description": "Supervisor-intensivist: tijd tot aankomst aan bed na de vraag om te komen",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     120,
+     60,
+     300
+    ]
+   ]
+  },
+  {
+   "id": "team.delay_chirurg_s",
+   "description": "Supervisor-chirurg: tijd tot aankomst aan bed",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     180,
+     90,
+     900
+    ]
+   ]
+  },
+  {
+   "id": "team.delay_cardioloog_s",
+   "description": "Cardioloog: tijd tot aankomst aan bed",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     300,
+     120,
+     1200
+    ]
+   ]
+  },
+  {
+   "id": "team.delay_anesthesioloog_s",
+   "description": "Anesthesioloog: tijd tot aankomst aan bed",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     180,
+     60,
+     600
+    ]
+   ]
+  },
+  {
+   "id": "team.delay_perfusionist_s",
+   "description": "Perfusionist: tijd tot aankomst aan bed (in huis of uit huis gebeld)",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     600,
+     300,
+     1800
+    ]
+   ]
+  },
+  {
+   "id": "team.delay_fysiotherapeut_s",
+   "description": "Fysiotherapeut: tijd tot aankomst aan bed",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     600,
+     300,
+     1800
+    ]
+   ]
+  },
+  {
+   "id": "team.extra_nurse_s",
+   "description": "Tweede verpleegkundige: tijd tot ze er is en meehelpt met de opdrachten",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     120,
+     60,
+     300
+    ]
+   ]
+  },
+  {
+   "id": "team.report_tol_map_mmhg",
+   "description": "Verschil tussen genoemde en getoonde MAP waarboven de genoemde waarde als verkeerd geldt",
+   "unit": "mmHg",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     5,
+     3,
+     10
+    ]
+   ]
+  },
+  {
+   "id": "team.report_tol_hr",
+   "description": "Idem voor de hartfrequentie",
+   "unit": "/min",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     10,
+     5,
+     15
+    ]
+   ]
+  },
+  {
+   "id": "team.report_tol_cvp_mmhg",
+   "description": "Idem voor de CVD",
+   "unit": "mmHg",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     3,
+     2,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "team.report_tol_pap_mmhg",
+   "description": "Idem voor de gemiddelde PAP",
+   "unit": "mmHg",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     5,
+     3,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "team.report_tol_spo2_pct",
+   "description": "Idem voor de saturatie",
+   "unit": "%",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     3,
+     2,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "team.report_tol_drain_rel",
+   "description": "Idem voor de drainproductie (relatief verschil; minimaal 20 mL/u)",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.25,
+     0.15,
+     0.4
+    ]
+   ]
+  },
+  {
+   "id": "team.report_tol_drain_mlh",
+   "description": "Minimaal verschil in drainproductie dat als verkeerd geldt",
+   "unit": "mL/u",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     20,
+     10,
+     50
+    ]
+   ]
+  },
+  {
+   "id": "team.report_tol_rr",
+   "description": "Idem voor de ademfrequentie",
+   "unit": "/min",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     4,
+     2,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "order.delay_rea_team_s",
+   "description": "Bolus tijdens een reanimatie als het reanimatieteam er is: medicatie uit de reanimatiebox, opgezogen door het teamlid voor medicatie",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     30,
+     15,
+     60
+    ]
+   ]
+  },
+  {
+   "id": "order.blood_handling_s",
+   "description": "Bloedproduct: tijd die de verpleegkundige kwijt is aan controleren en aansluiten nadat het product er is (de rest is wachten op de bloedbank)",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     120,
+     60,
+     300
+    ]
+   ]
+  },
+  {
+   "id": "lab.delay_echo_bedside_s",
+   "description": "Echo als de cardioloog al aan bed is: maken en beoordelen",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 5 (overleg en team; lokaal te bepalen, expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     240,
+     120,
+     600
+    ]
+   ]
+  },
+  {
+   "id": "team.proposal_bolus_s",
+   "description": "Voorstel 'vullen' aan de telefoon: gewogen als een bolus van het voorinstelvolume over deze tijd (nooit gegeven)",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 5 (alleen om een voorstel aan de telefoon te wegen; nooit gegeven; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     600,
+     300,
+     1800
+    ]
+   ]
+  },
+  {
+   "id": "team.proposal_temp_step_c",
+   "description": "Voorstel 'koelen' of 'opwarmen': gewogen in stappen van deze grootte vanaf de huidige temperatuur",
+   "unit": "°C",
+   "source": "Aanname bouwer ronde 5 (alleen om een voorstel aan de telefoon te wegen; nooit gegeven; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     0.5,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "team.proposal_temp_max_c",
+   "description": "Voorstel 'koelen' of 'opwarmen': grootste verandering die als bedoeld wordt meegewogen",
+   "unit": "°C",
+   "source": "Aanname bouwer ronde 5 (alleen om een voorstel aan de telefoon te wegen; nooit gegeven; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     3,
+     2,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "team.proposal_rr_rel",
+   "description": "Voorstel 'hyperventileren' bij beademing: gewogen als de huidige frequentie maal deze factor",
+   "unit": "factor",
+   "source": "Aanname bouwer ronde 5 (alleen om een voorstel aan de telefoon te wegen; nooit gegeven; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.3,
+     1.2,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "team.proposal_overdrive_bpm",
+   "description": "Voorstel 'pacen' aan de telefoon: ook gewogen als pacen boven de huidige frequentie, met dit aantal slagen per minuut erbij (overdrive)",
+   "unit": "/min",
+   "source": "Aanname bouwer ronde 5 (alleen om een voorstel aan de telefoon te wegen; nooit gegeven; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     10,
+     5,
+     20
+    ]
+   ]
+  }
+ ]
+}

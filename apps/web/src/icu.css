@@ -386,3 +386,14 @@ blockquote.handover { margin: 6px 0; padding: 8px 12px; border-left: 3px solid #
 .werkwijze dt { font-weight: 600; }
 .werkwijze dd { margin: 0; }
 
+/* Round 5: what the colleague hears, the team at the bed, withdrawing orders, the resuscitation roles, the consults. */
+.heard { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid #2e4a66; background: var(--panel-2); border-radius: 4px; }
+.team-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.team-list li { display: flex; justify-content: space-between; gap: 8px; }
+.order-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.orders .btn.small { min-height: 26px; padding: 0 8px; font-size: 12px; }
+.orders li.cancelled { opacity: 0.6; }
+.rea-roles { margin: 0 0 8px; padding: 6px 10px; border-left: 3px solid var(--alarm-high, #c0392b); background: var(--panel-2); border-radius: 4px; font-size: 13px; }
+.consults { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.consults .wrong { color: #ffb4a8; }
+

@@ -1,6 +1,6 @@
 import type { Scenario, ScenarioRunner, TrendPoint } from '@dsim/scenario';
 import { optionLabel } from '@dsim/physio-engine';
-import { TEST_NAME } from '@dsim/scenario';
+import { heardList, nlNumber, REPORT_LABEL, TEST_NAME, type Consult } from '@dsim/scenario';
 import { anchorLabel, type ExpectedResult, type OrderResult, type ScoreReport } from './score';
 
 export interface DebriefEvent {
@@ -35,10 +35,26 @@ export interface Debrief {
   uninterpreted: string[];
   /** Round 4: each order with the moment of ordering and of starting, and the reassessment after it. */
   orders: OrderPoint[];
+  /** Round 5: each consult as the colleague heard it: the values (wrong ones next to the monitor), the request and the outcome. */
+  consults: ConsultPoint[];
   events: DebriefEvent[];
   limitations: string[];
   references: Scenario['references'];
   review: Scenario['clinical_review'];
+}
+
+export interface ConsultPoint {
+  t: number;
+  who: string;
+  /** "MAP 52, hartfrequentie 110 en saturatie 97 %". */
+  heard: string;
+  /** "CVD: jij 5, monitor 15". */
+  wrong: string[];
+  /** Core values that were not named. */
+  missing: string[];
+  /** "komen; advies; diureticum: bezwaar". */
+  request: string;
+  outcome: string;
 }
 
 export interface OrderPoint {
@@ -178,10 +194,41 @@ function orderPoints(score: ScoreReport): OrderPoint[] {
     label: o.label,
     ordered: o.t,
     started: o.startedAt,
-    wait: o.startedAt === null ? 'niet gestart vóór het einde' : `${o.prefilled ? 'lag klaar: ' : ''}${fmtSpan(o.startedAt - o.t)} later`,
+    wait: o.cancelledAt !== null ? `ingetrokken na ${fmtSpan(o.cancelledAt - o.t)}` : o.startedAt === null ? 'niet gestart vóór het einde' : `${o.prefilled ? 'lag klaar: ' : ''}${fmtSpan(o.startedAt - o.t)} later`,
     reassessed: o.startedAt === null ? '' : o.reassessedAt !== null ? `opnieuw beoordeeld ${fmtSpan(o.reassessedAt - o.startedAt)} na de start` : o.reassessUntil !== null && o.reassessUntil <= score.endT ? `niet opnieuw beoordeeld binnen ${fmtSpan(o.reassessUntil - o.startedAt)}` : '',
     outOfModel: o.outOfModel,
   }));
+}
+
+const CONSULT_OUTCOME: Record<Consult['kind'], string> = {
+  reanimatie: 'korte melding tijdens een stilstand',
+  onvolledig: 'SBAR niet ingevuld: wedervraag zonder advies',
+  wedervraag: 'wedervraag zonder advies',
+  advies: 'je collega kon helpen',
+};
+const nl0 = (x: number | undefined) => (x === undefined ? '–' : nlNumber(Math.round(x)));
+
+/** Round 5: what the colleague heard in each consult. */
+function consultPoints(runner: ScenarioRunner): ConsultPoint[] {
+  return runner.consults.map((c) => ({
+    t: c.t,
+    who: c.label,
+    heard: heardList(c.heard),
+    wrong: c.wrong.map((k) => `${REPORT_LABEL[k]}: jij ${nl0(c.heard[k])}, monitor ${nl0(c.shown[k])}`),
+    missing: c.missing.map((k) => REPORT_LABEL[k]),
+    request: [c.request.come ? 'komen' : '', c.request.advice ? 'advies' : '', ...c.verdicts.map((v) => `${v.proposal}: ${v.verdict.replace('_', ' ')}`)].filter(Boolean).join('; ') || 'geen herkenbare vraag',
+    outcome: `${c.kind === 'wedervraag' && c.missing.length ? `wedervraag: ${c.missing.map((k) => REPORT_LABEL[k]).join(', ')} ${c.missing.length === 1 ? 'ontbrak' : 'ontbraken'}` : CONSULT_OUTCOME[c.kind]}${c.comes ? '; komt naar je toe' : ''}`,
+  }));
+}
+
+/** Round 5: personal points about consulting: wrongly named values and calls the colleague could not help with. */
+function consultSummary(runner: ScenarioRunner): string[] {
+  const out: string[] = [];
+  for (const c of runner.consults) {
+    if (c.wrong.length) out.push(`Overleg ${fmtClock(c.t)} met ${lc(c.label)}: je noemde ${c.wrong.map((k) => `${REPORT_LABEL[k]} ${nl0(c.heard[k])} (monitor ${nl0(c.shown[k])})`).join(', ')}. Je collega ging uit van jouw getallen.`);
+    else if (c.kind === 'wedervraag' && c.missing.length) out.push(`Overleg ${fmtClock(c.t)} met ${lc(c.label)}: ${c.missing.map((k) => REPORT_LABEL[k]).join(', ')} ${c.missing.length === 1 ? 'ontbrak' : 'ontbraken'}, dus je collega kon nog niet helpen.`);
+  }
+  return out;
 }
 
 /** Personal points about the orders: what went outside the model, and reassessment after treatments. */
@@ -264,12 +311,13 @@ export function buildDebrief(scenario: Scenario, runner: ScenarioRunner, score: 
     title: `${scenario.id} · ${scenario.title}`,
     outcomeText: `${OUTCOME_TEXT[score.outcome] ?? ''}${score.outOfModel.length ? ` Let op: vanaf ${fmtClock(score.outOfModel[0]!.t)} ging het beloop buiten het model (${score.outOfModel[0]!.reason}); wat daarna gebeurde, is niet betrouwbaar.` : ''}`,
     summary: scenario.debrief.summary,
-    personalPoints: personalPoints(score),
+    personalPoints: [...personalPoints(score), ...consultSummary(runner)],
     learningPoints: scenario.debrief.learning_points,
     decisionMoments: decisionMoments(scenario, runner, score),
     interpretations,
     uninterpreted: score.uninterpreted.map((u) => `${cap(TEST_NAME[u.test])}, afgenomen ${fmtClock(u.sampledAt)}`),
     orders: orderPoints(score),
+    consults: consultPoints(runner),
     events,
     limitations: scenario.known_limitations,
     references: scenario.references,

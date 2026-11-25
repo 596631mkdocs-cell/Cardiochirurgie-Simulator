@@ -1,38 +1,46 @@
-# Testverslag release R2.4 (ronde 4)
+# Testverslag release R2.5 (ronde 5)
 
-Stand bij oplevering van ronde 4 (24 november 2026). Alle tests draaien op de statische build
+Stand bij oplevering van ronde 5 (25 november 2026). Alle tests draaien op de statische build
 `dist/dienstsimulator.html` of op de broncode; niets is klinisch gevalideerd.
 
 ## Samenvatting
 
 | Onderdeel | Resultaat |
 | --- | --- |
-| Unit-, schema-, scenario-, replay- en acceptatietests (Vitest) | 293 van 293 geslaagd, 13 testbestanden |
+| Unit-, schema-, scenario-, replay- en acceptatietests (Vitest) | 369 van 369 geslaagd, 14 testbestanden |
 | ESLint (engine met `no-magic-numbers`: geen klinische getallen in code) | 0 meldingen |
 | TypeScript strict | 0 fouten |
-| End-to-end in Chromium op de build | 193 van 193 geslaagd |
-| Schermafbeeldingen | 30 schermen op 1366×768 en 1920×1080 opnieuw gemaakt (`docs/screenshots/`), zonder consolefouten, zonder overloop en zonder afgesneden monitortegels |
-| Beeldsnelheid IC-scherm met patiënt en monitor (headless, softwarerendering, 8× simulatiesnelheid) | 60 beelden/s op 1366×768 en 1920×1080 |
+| End-to-end in Chromium op de build | 201 van 201 geslaagd |
+| Schermafbeeldingen | 32 schermen op 1366×768 en 1920×1080 opnieuw gemaakt (`docs/screenshots/`), zonder consolefouten en zonder overloop |
+| Beeldsnelheid IC-scherm met patiënt, monitor en teampaneel (headless, softwarerendering, 8× simulatiesnelheid; `scripts/dev/fps_icu.mjs`) | 60 beelden/s op 1366×768 en 1920×1080 |
 
-Nieuw in ronde 4:
-- `content/test/ronde4.test.ts` met 26 tests:
-  - criteria D1–D4;
-  - de eigen controle: pacing bij AV-blok, en per gemodelleerd middel de richting van het effect na de opdracht in
-    vier situaties.
-- Een strooktest voor DDD die de boezems volgt.
+Nieuw in ronde 5:
+- `content/test/ronde5.test.ts` met 76 tests:
+  - criteria E1–E4: de SBAR-lezer, kernwaarden en wedervragen, verkeerd genoemde waarden, oordelen over voorstellen,
+    zes rollen in elke casus, wie komt en wat die doet, het reanimatieteam, de wachtrij, de tweede verpleegkundige en
+    intrekken;
+  - de eigen controle: 36 voorstellen in gewone woorden tegen de regels van de casus, rollen die alleen over hun eigen
+    vak oordelen, antwoorden aan de beademing, en geen blinde term in wedervragen, bezwaren en standaardantwoorden.
 
 In de end-to-end-run:
-- alle 22 voorbeeldruns gespeeld via het nieuwe voorschrijfpaneel;
-- één paneel met zoeken en categorieën;
-- een waarschuwing en bevestiging boven het gemodelleerde bereik;
-- een opdracht in pauze direct in de lijst;
-- start na de bereidingstijd;
-- de balk "buiten het model";
-- elke monitortegel past op 1366×768;
-- de debrief met opdragen en starten, werkwijze en "n.v.t." voor het beloop.
+- het belvenster met zes rollen, "wat je collega hoort" en de wedervraag;
+- opdrachten na elkaar met hun start, intrekken en de tweede verpleegkundige;
+- het teampaneel en het reanimatieteam in het ritmevenster;
+- het debriefpaneel "Overleg".
 
-Nieuwe schermafbeeldingen: `dlg-voorschrijven`, `dlg-voorschrijven-bloed`, `ic-opdrachten`, `ic-buiten-model`,
-`ic-K6-ddd-volgt` en `dlg-pacing`. De vensters `dlg-med` en `dlg-fluid` bestaan niet meer.
+Nieuwe schermafbeeldingen: `dlg-call` (met een ingevulde SBAR), `ic-team` en `dlg-ritme-team`.
+
+## Stand bij R2.4 (ronde 4)
+
+| Onderdeel | Resultaat |
+| --- | --- |
+| Vitest | 293 van 293, 13 testbestanden |
+| End-to-end op de build | 193 van 193 |
+| Schermafbeeldingen | 30 schermen op beide formaten, zonder consolefouten, overloop of afgesneden monitortegels; 60 beelden/s op het IC-scherm |
+
+Nieuw in ronde 4 waren `content/test/ronde4.test.ts` (26 tests: D1–D4, pacing bij AV-blok en per middel de richting
+van het effect na de opdracht) en een strooktest voor DDD, en in de end-to-end-run alle voorbeeldruns via het
+voorschrijfpaneel, de bereidingstijden, de balk "buiten het model" en de debrief met opdragen en starten.
 
 ## Stand bij R2.3 (ronde 3)
 

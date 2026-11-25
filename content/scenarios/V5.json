@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -247,7 +247,7 @@
                 "value": 140
               }
             ],
-            "text": "Een onregelmatige tachycardie van {hr} per minuut met een MAP van {map}: hoe stabiel is hij? Bij een dalende druk, lage output of ischemie is dat instabiel: gesynchroniseerd cardioverteren; hij is al gesedeerd. Lukt het niet, nog een keer met meer energie. Daarna amiodaron en kijk naar kalium en magnesium."
+            "text": "Een tachycardie van {hr} per minuut met een MAP van {map}: welk ritme zie je, en hoe stabiel is hij? Is het een snel onregelmatig ritme met een dalende druk, lage output of ischemie, dan is dat instabiel: gesynchroniseerd cardioverteren; hij is al gesedeerd. Lukt het niet, nog een keer met meer energie. Daarna amiodaron en kijk naar kalium en magnesium."
           }
         ]
       },
@@ -266,6 +266,22 @@
               }
             ],
             "text": "Bij instabiliteit eerst cardioversie. Als het recidiveert: amiodaron. Antistolling bespreken we als het ritme blijft terugkomen."
+          }
+        ]
+      },
+      {
+        "id": "chirurg",
+        "label": "Cardiothoracaal chirurg",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "hr",
+                "op": ">",
+                "value": 140
+              }
+            ],
+            "text": "Een tachycardie van {hr} per minuut na hartchirurgie: bij instabiliteit cardioverteren, en controleer kalium en magnesium. Overleg het ritme met de cardioloog; bel me als de drains of de druk veranderen."
           }
         ]
       }
@@ -473,7 +489,8 @@
       ],
       "weight": 3,
       "rationale": "Een schok die in de kwetsbare fase van de T-top valt, kan ventrikelfibrilleren uitlokken.",
-      "consequence": "Kans op ventrikelfibrilleren en een circulatiestilstand."
+      "consequence": "Kans op ventrikelfibrilleren en een circulatiestilstand.",
+      "phone": "Niet ongesynchroniseerd schokken op een ritme met QRS-complexen: synchroniseer, anders kun je VF uitlokken."
     },
     {
       "id": "betablokker_bij_hypotensie",
@@ -488,7 +505,8 @@
       ],
       "weight": 2,
       "rationale": "Een bètablokker verlaagt naast de frequentie ook de contractiliteit; bij een MAP onder de 60 is dat onveilig.",
-      "consequence": "MAP en output dalen verder."
+      "consequence": "MAP en output dalen verder.",
+      "phone": "Geen bètablokker bij deze lage druk: die remt ook de contractiliteit."
     }
   ],
   "end_conditions": {

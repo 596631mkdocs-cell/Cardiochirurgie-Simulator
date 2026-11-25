@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -209,10 +209,10 @@
         ]
       },
       {
-        "id": "kindercardioloog",
+        "id": "cardioloog",
         "label": "Kindercardioloog",
         "delay_s": 240,
-        "response": "Stuur me een ECG als het ritme verandert; dan kijk ik mee.",
+        "response": "Stuur me een ritmestrook als het ritme verandert; dan kijk ik mee.",
         "responses": [
           {
             "when": [
@@ -222,7 +222,23 @@
                 "value": 100
               }
             ],
-            "text": "Ik beoordeel het ECG. Blijft het AV-blok langer dan 7 tot 10 dagen bestaan, dan bespreken we een definitieve pacemaker."
+            "text": "Een frequentie van {hr} kort na een VSD-sluiting: stuur me de ritmestrook. Is het een totaal AV-blok, pace dan en laat de drempels dagelijks testen; blijft het langer dan 7 tot 10 dagen bestaan, dan bespreken we een definitieve pacemaker."
+          }
+        ]
+      },
+      {
+        "id": "chirurg",
+        "label": "Kindercardiothoracaal chirurg",
+        "responses": [
+          {
+            "when": [
+              {
+                "variable": "hr",
+                "op": "<",
+                "value": 100
+              }
+            ],
+            "text": "Een frequentie van {hr} kort na een VSD-sluiting: pace via de epicardiale draden; er liggen atriale en ventriculaire draden. Laat de drempels testen en bel de kindercardioloog over het ritme. Bel me als de draden niet goed vangen."
           }
         ]
       }
@@ -380,7 +396,7 @@
           "type": "call",
           "who": [
             "supervisor",
-            "kindercardioloog"
+            "cardioloog"
           ],
           "sbar_complete": true
         }
@@ -435,7 +451,8 @@
       ],
       "weight": 2,
       "rationale": "Bij een totaal AV-blok worden atriale prikkels niet naar de kamers geleid.",
-      "consequence": "De kamerfrequentie blijft laag: geen effect op de output."
+      "consequence": "De kamerfrequentie blijft laag: geen effect op de output.",
+      "phone": "AAI helpt niet als de prikkel niet naar de kamers komt. Pace de kamers mee: DDD, of VVI."
     },
     {
       "id": "adrenaline_in_plaats_van_pacen",
@@ -460,7 +477,8 @@
       ],
       "weight": 1,
       "rationale": "Een ventriculair ontsnappingsritme reageert nauwelijks op catecholamines; het zuurstofverbruik stijgt wel.",
-      "consequence": "De frequentie stijgt nauwelijks; tijdverlies."
+      "consequence": "De frequentie stijgt nauwelijks; tijdverlies.",
+      "phone": "Adrenaline ophogen versnelt een trage kamerfrequentie nauwelijks en kost wel zuurstof. Ga eerst pacen; de draden liggen er."
     }
   ],
   "end_conditions": {

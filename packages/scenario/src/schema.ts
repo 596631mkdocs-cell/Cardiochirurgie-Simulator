@@ -138,7 +138,8 @@ export const ScenarioSchema = z
       o2_devices: z.array(O2DeviceId).default([]),
       procedures: z.array(z.enum(['suction', 'physio', 'intubate', 'drain_strip', 'reexploration', 'resternotomy', 'pacing', 'ecmo', 'iabp', 'cooling'])).default([]),
       calls: z.array(z.object({
-        id: z.string(), label: z.string(), response: z.string(), delay_s: z.number().nonnegative(),
+        /** Round 5: without `response` or `delay_s` the role's general answer and the register's arrival time apply. */
+        id: z.string(), label: z.string(), response: z.string().optional(), delay_s: z.number().nonnegative().optional(),
         /** State-dependent answers: the first whose conditions hold when the colleague answers; else `response`. */
         responses: z.array(z.object({ when: z.array(ConditionSchema).min(1), text: z.string(), comes: z.boolean().optional() })).default([]),
       })),
@@ -150,7 +151,13 @@ export const ScenarioSchema = z
     expected_actions: z.array(z.object({ id: z.string(), label: z.string(), match: z.array(ActionMatchSchema).min(1), window: Window, weight: z.number().positive(), rationale: z.string(), levels: z.array(Level).optional(), critical: z.boolean().optional() })),
     /** Recognisable signals (first time the conditions hold on the monitor or in the patient) used as window anchors. */
     anchors: z.array(z.object({ id: z.string(), label: z.string(), when: z.array(ConditionSchema).min(1) })).default([]),
-    harmful_actions: z.array(z.object({ id: z.string(), label: z.string(), match: z.array(ActionMatchSchema).min(1), weight: z.number().positive(), rationale: z.string(), consequence: z.string() })),
+    harmful_actions: z.array(z.object({
+      id: z.string(), label: z.string(), match: z.array(ActionMatchSchema).min(1), weight: z.number().positive(), rationale: z.string(), consequence: z.string(),
+      /** Round 5: what a colleague says on the phone when the caller proposes this (no blind term). */
+      phone: z.string().optional(),
+      /** Round 5: a proposal in this direction meets the objection whatever the amount (thresholds are for the score). */
+      phone_always: z.boolean().optional(),
+    })),
     end_conditions: z.object({
       stabilized: z.object({ all: z.array(ConditionSchema).min(1), hold_s: z.number().positive(), not_before_s: z.number().nonnegative().default(0) }),
       deteriorated: z.object({ any: z.array(ConditionSchema), hold_s: z.number().positive() }).default({ any: [], hold_s: 60 }),
