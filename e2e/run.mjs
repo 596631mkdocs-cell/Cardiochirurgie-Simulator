@@ -675,6 +675,46 @@ const okText = await p.locator('aside.ok-side').innerText();
 const fpsM = okText.match(/(\d+) fps/);
 check('OK: na de ruisvloer start de taak; beeldsnelheid gemeten', /0,00 mm/.test(okText) && !!fpsM, fpsM ? `${fpsM[1]} fps (headless, software-WebGL)` : okText.slice(0, 80));
 
+// Round 7 (H5): one stitch through the real frame loop, with the phase, the loads in N and the events on screen.
+await p.getByRole('radio', { name: /T1/ }).click();
+await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});
+await p.getByRole('radio', { name: /Loep/ }).click();
+const okPose = (c, theta) => p.evaluate(([c, t]) => window.dsimOk.pose(c, t), [c, theta]);
+const okDrive = async (from, to, c, step = 2) => { const n = Math.ceil(Math.abs(to - from) / step); for (let i = 1; i <= n; i++) { await okPose(c, from + ((to - from) * i) / n); await p.waitForTimeout(140); } };
+const okSide = () => p.locator('aside.ok-side').innerText();
+const okC = [-4, 1, 0];
+await okPose([-4, 6, -2], 190); await p.waitForTimeout(300);
+await okPose(okC, 190); await p.waitForTimeout(300);
+await okDrive(190, 201, okC, 1);
+await p.waitForTimeout(400);
+let okNow = await okSide();
+check('OK ronde 7: vóór het prikken deukt de punt in; fase, prikgrens bij deze hoek en belasting in N in beeld', /drukt in, nog niet geprikt/.test(okNow) && /Prikgrens bij deze hoek/.test(okNow) && /\d,\d\d N/.test(okNow) && /modelwaarde/.test(okNow), okNow.slice(0, 0));
+await okDrive(201, 265, okC);
+await p.waitForTimeout(400);
+okNow = await okSide();
+check('OK ronde 7: na het prikken in het weefsel, met de indrukking en de kracht in het logboek', /in het weefsel/.test(okNow) && /geprikt na \d,\d mm indrukken bij \d,\d\d N/.test(okNow), okNow.match(/Insteek[^\n]*/)?.[0] ?? okNow.slice(0, 120));
+for (let i = 1; i <= 8; i++) { await okPose([-4 + (1.6 * i) / 8, 1, 0], 265); await p.waitForTimeout(140); }
+await p.waitForTimeout(400);
+const okBar = await p.locator('[data-testid="ok-load"] .ok-bar').getAttribute('class');
+const okLoad = await p.locator('[data-testid="ok-load"]').innerText();
+check('OK ronde 7: zijwaarts trekken belast het weefsel boven de verbleekgrens (balk en waarde)', /ok-bar-blanch|ok-bar-over/.test(okBar ?? '') && parseFloat(okLoad.replace(',', '.')) > 1, `${okLoad} · ${okBar}`);
+for (let i = 7; i >= 0; i--) { await okPose([-4 + (1.6 * i) / 8, 1, 0], 265); await p.waitForTimeout(140); }
+await okDrive(265, 360, okC);
+await p.waitForTimeout(400);
+okNow = await okSide();
+check('OK ronde 7: aan de overkant eerst optillen, dan uitsteken (tweede piek in het logboek)', /na \d,\d mm optillen bij \d,\d\d N/.test(okNow) && /uitgestoken, naald nog in het weefsel/.test(okNow), okNow.match(/Uitsteek[^\n]*/)?.[0] ?? okNow.slice(0, 120));
+await okDrive(360, 490, okC, 3);
+await p.waitForTimeout(400);
+okNow = await okSide();
+check('OK ronde 7: naald langs de boog eruit gedraaid; de draad loopt door het steekkanaal', /naald eruit, draad doorhalen/.test(okNow) && /draad loopt door het steekkanaal/.test(okNow));
+await p.keyboard.press(' ');
+await p.waitForTimeout(600);
+okNow = await okSide();
+check('OK ronde 7: spatie trekt ideaal door; steek 1 klaar en een nieuwe naald boven de volgende markering', /Steek 1 klaar/.test(okNow) && /2 van 3/.test(okNow) && /boven het weefsel/.test(okNow));
+await p.getByText('Vergelijken met een oefenkussen').click();
+const okPad = await p.locator('details.ok-pad').innerText();
+check('OK ronde 7: vergelijken met een oefenkussen toont de voorspelling van het model per hoek en per doortrekhoek', /glijdt weg/.test(okPad) && /0,60 N/.test(okPad) && /Doortrekhoek/.test(okPad), okPad.slice(0, 80));
+
 check('geen fouten in de console', errors.length === 0, errors.slice(0, 3).join(' | '));
 await b.close();
 const failed = results.filter((r) => !r.ok);

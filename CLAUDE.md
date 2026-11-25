@@ -57,7 +57,10 @@ casus; `v2_course.ts`: het beloop van V2; `fps_icu.mjs`: beeldsnelheid van het I
 `probe_r5b_mdo.ts`: wat het team in elke casus op elk voorstel zegt; ronde 6: `ronde6_content.py`: de variatielijst en
 de ernst van het beloop per casus; `varianten.ts`: elke casus bij een reeks patiëntnummers, zonder behandeling, goed
 en schadelijk; `kalibratie_voorspel.ts`: de modelvoorspelling per vraag van de vragenlijst (`--schrijf` legt haar vast);
-`shot6.mjs`: schermafdrukken van patiëntkeuze, tabblad Patiënt en debrief). Draai ze met
+`shot6.mjs`: schermafdrukken van patiëntkeuze, tabblad Patiënt en debrief; ronde 7: `ok_r7_probe.ts`: één steek bij
+verschillende houdingen en bewegingen van de naald, met de krachten; `ok_kussen.ts`: de modelvoorspelling voor het
+protocol `docs/kalibratie/R7-oefenkussen.md`; `shot7.mjs`: schermafdrukken van één steek, met `--loep` onder de
+loep). Draai ze met
 `npx vite-node scripts/dev/<naam>.ts` vanuit de projectmap.
 
 ## Structuur

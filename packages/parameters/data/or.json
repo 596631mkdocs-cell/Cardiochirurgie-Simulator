@@ -1,6 +1,6 @@
 {
  "group": "or",
- "title": "OK-simulator: naald, weefsel en metrics (eerste versie)",
+ "title": "OK-simulator: naald, weefsel, krachten en metrics",
  "row_format": [
   "population",
   "value",
@@ -131,60 +131,6 @@
      80,
      70,
      90
-    ]
-   ]
-  },
-  {
-   "id": "or.strain_per_mm",
-   "description": "Rek van het weefsel per millimeter dwarsverplaatsing van de naald in het weefsel (los van de boog)",
-   "unit": "/mm",
-   "source": "Aanname bouwer run 2 (OK-simulator, eerste versie)",
-   "confidence": "low",
-   "reviewed_by": null,
-   "reviewed_on": null,
-   "validation_status": "placeholder",
-   "rows": [
-    [
-     "alle",
-     0.08,
-     0.03,
-     0.15
-    ]
-   ]
-  },
-  {
-   "id": "or.tear_strain",
-   "description": "Rek waarboven het weefsel scheurt (scheurdrempel)",
-   "unit": "–",
-   "source": "Aanname bouwer run 2 (OK-simulator, eerste versie)",
-   "confidence": "low",
-   "reviewed_by": null,
-   "reviewed_on": null,
-   "validation_status": "placeholder",
-   "rows": [
-    [
-     "alle",
-     0.35,
-     0.2,
-     0.6
-    ]
-   ]
-  },
-  {
-   "id": "or.blanch_strain",
-   "description": "Rek waarboven het weefsel zichtbaar verbleekt (visuele krachtfeedback)",
-   "unit": "–",
-   "source": "Aanname bouwer run 2 (OK-simulator, eerste versie)",
-   "confidence": "low",
-   "reviewed_by": null,
-   "reviewed_on": null,
-   "validation_status": "placeholder",
-   "rows": [
-    [
-     "alle",
-     0.15,
-     0.08,
-     0.3
     ]
    ]
   },
@@ -329,6 +275,312 @@
      0.3,
      0.1,
      1
+    ]
+   ]
+  },
+  {
+   "id": "or.indent_k1_n_mm",
+   "description": "Weefselkussen: lineaire stijfheid onder de naaldpunt vóór het prikken (F = k1·δ + k2·δ²)",
+   "unit": "N/mm",
+   "source": "Aanname bouwer ronde 7; modelvorm (veer van de tweede orde vóór het prikken) volgens Okamura AM, Simone C, O'Leary MD. Force modeling for needle insertion into soft tissue. IEEE Trans Biomed Eng 2004;51(10):1707-1716. doi:10.1109/TBME.2004.831542",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.8,
+     0.3,
+     3.0
+    ]
+   ]
+  },
+  {
+   "id": "or.indent_k2_n_mm2",
+   "description": "Weefselkussen: kwadratische term van de stijfheid onder de naaldpunt vóór het prikken",
+   "unit": "N/mm²",
+   "source": "Aanname bouwer ronde 7; modelvorm volgens Okamura AM, Simone C, O'Leary MD. Force modeling for needle insertion into soft tissue. IEEE Trans Biomed Eng 2004;51(10):1707-1716. doi:10.1109/TBME.2004.831542",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.0,
+     2.0
+    ]
+   ]
+  },
+  {
+   "id": "or.puncture_force_n",
+   "description": "Kracht waarbij de naaldpunt het kussen doorprikt bij een loodrechte insteek (hoek 90°); bij een schuinere punt is F/sin(hoek) nodig",
+   "unit": "N",
+   "source": "Aanname bouwer ronde 7. Piek bij het prikken en daarna een daling: Okamura AM, Simone C, O'Leary MD. Force modeling for needle insertion into soft tissue. IEEE Trans Biomed Eng 2004;51(10):1707-1716. doi:10.1109/TBME.2004.831542; Frick TB, et al. Resistance forces acting on suture needles. J Biomech 2001;34(10):1335-1340. doi:10.1016/S0021-9290(01)00099-9. De hoekafhankelijkheid (F/sin hoek) is een aanname van de bouwer, niet uit deze bronnen",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.6,
+     0.3,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "or.exit_puncture_factor",
+   "description": "Kracht om aan de overkant naar buiten te prikken (tweede piek), als deel van de insteekkracht bij dezelfde hoek",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 7; twee pieken (insteek en uittreden): Frick TB, et al. Resistance forces acting on suture needles. J Biomech 2001;34(10):1335-1340. doi:10.1016/S0021-9290(01)00099-9",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.8,
+     0.5,
+     1.2
+    ]
+   ]
+  },
+  {
+   "id": "or.skid_angle_deg",
+   "description": "Kleinste hoek tussen naaldpunt en oppervlak waarbij de punt grijpt; vlakker glijdt de punt weg",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 7",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     25,
+     15,
+     40
+    ]
+   ]
+  },
+  {
+   "id": "or.cutting_force_n",
+   "description": "Snijkracht aan de punt tijdens het opvoeren van de naald door het weefsel",
+   "unit": "N",
+   "source": "Aanname bouwer ronde 7; snijkracht constant per weefsel: Okamura AM, Simone C, O'Leary MD. Force modeling for needle insertion into soft tissue. IEEE Trans Biomed Eng 2004;51(10):1707-1716. doi:10.1109/TBME.2004.831542",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.1,
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "or.friction_n_per_mm",
+   "description": "Wrijving per mm naald in het weefsel",
+   "unit": "N/mm",
+   "source": "Aanname bouwer ronde 7; wrijving langs de schacht: Okamura AM, Simone C, O'Leary MD. Force modeling for needle insertion into soft tissue. IEEE Trans Biomed Eng 2004;51(10):1707-1716. doi:10.1109/TBME.2004.831542; Jackson RC, Cavusoglu MC. Modeling of needle-tissue interaction forces during surgical suturing. IEEE ICRA 2012:4675-4680. doi:10.1109/ICRA.2012.6224756",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.03,
+     0.01,
+     0.1
+    ]
+   ]
+  },
+  {
+   "id": "or.lateral_k_n_mm",
+   "description": "Stijfheid van het weefsel tegen een naald die zijn eigen boog niet volgt (kracht per mm afwijking van het steekkanaal)",
+   "unit": "N/mm",
+   "source": "Aanname bouwer ronde 7; compressie door het weggevaagde oppervlak bij afwijken van de boog: Jackson RC, Cavusoglu MC. Modeling of needle-tissue interaction forces during surgical suturing. IEEE ICRA 2012:4675-4680. doi:10.1109/ICRA.2012.6224756",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.5,
+     0.5,
+     4.0
+    ]
+   ]
+  },
+  {
+   "id": "or.tear_force_n",
+   "description": "Zijwaartse kracht waarboven het steekkanaal openscheurt",
+   "unit": "N",
+   "source": "Orde van grootte van de doorscheurkracht in kunsthuid (3,3–4,1 N): Potter CT, Maloney ME, Riopelle AM, Fudem GM, Schanbacher CF. Impact of Needle Design and Suture Gauge on Tissue Tearing During Skin Suturing: A Comparative Analysis. Dermatol Surg 2025;51(2):148. doi:10.1097/DSS.0000000000004389",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     3.5,
+     2.0,
+     6.0
+    ]
+   ]
+  },
+  {
+   "id": "or.blanch_force_n",
+   "description": "Kracht op het weefsel waarboven het zichtbaar verbleekt (visuele krachtfeedback)",
+   "unit": "N",
+   "source": "Aanname bouwer ronde 7 (vervangt or.blanch_strain)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.0,
+     0.5,
+     2.0
+    ]
+   ]
+  },
+  {
+   "id": "or.thread_drag_n",
+   "description": "Kracht om de draad door het steekkanaal te trekken",
+   "unit": "N",
+   "source": "Aanname bouwer ronde 7",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.1,
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "or.thread_rate_n_per_mm_s",
+   "description": "Extra sleepkracht van de draad per mm/s doortreksnelheid (hoe sneller of harder je trekt, hoe groter de spanning)",
+   "unit": "N/(mm/s)",
+   "source": "Aanname bouwer ronde 7: met muis of controller is de snelheid de enige maat voor hoe hard er getrokken wordt",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.01,
+     0.0,
+     0.03
+    ]
+   ]
+  },
+  {
+   "id": "or.thread_hole_friction",
+   "description": "Wrijvingscoëfficiënt van de draad om de rand van het uitsteekgat: de spanning buiten het gat is de spanning binnen × e^(µ·hoek) (kaapstaanformule)",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 7",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.1,
+     0.6
+    ]
+   ]
+  },
+  {
+   "id": "or.cut_through_force_n",
+   "description": "Belasting van de weefselbrug waarboven de draad erdoorheen snijdt",
+   "unit": "N",
+   "source": "Gemiddelde doorscheurkracht in kunsthuid 3,3–4,1 N: Potter CT, Maloney ME, Riopelle AM, Fudem GM, Schanbacher CF. Impact of Needle Design and Suture Gauge on Tissue Tearing During Skin Suturing: A Comparative Analysis. Dermatol Surg 2025;51(2):148. doi:10.1097/DSS.0000000000004389",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     3.5,
+     3.0,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "or.cut_through_step_mm",
+   "description": "Hoe ver het uitsteekgat uitscheurt als de draad van de wond af door de rand snijdt",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 7",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.0,
+     0.5,
+     2.0
+    ]
+   ]
+  },
+  {
+   "id": "or.pull_length_mm",
+   "description": "Lengte draad die je doortrekt voordat de simulatie de knoop legt",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 7",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     20,
+     10,
+     40
+    ]
+   ]
+  },
+  {
+   "id": "or.tent_sigma_mm",
+   "description": "Breedte van het ingedrukte of opgetilde gebied rond de naaldpunt (visueel en voor het steekkanaal)",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 7",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.5,
+     0.8,
+     3.0
     ]
    ]
   }

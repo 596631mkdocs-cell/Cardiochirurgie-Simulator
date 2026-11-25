@@ -398,3 +398,46 @@ Alle getallen hieronder staan in het register (`packages/parameters/data/advance
 - **A127** Actief koelen of opwarmen bereikt een nieuw doel in `temp.target_ramp_s` (1500 s). Die tijd leende eerder
   de duur van een re-exploratie. De afname van de schokkans door ischemie (0,5) stond in de code en staat nu in het
   register (`rhythm.shock_ischemia_loss`). Beide zonder gedragsverandering.
+
+## Ronde 7 (OK-basis: naald en weefsel)
+
+- **A128** Het krachtmodel van één steek volgt in zijn opbouw Okamura et al. 2004 (een veer van de tweede orde vóór het
+  prikken, daarna snijden aan de punt plus wrijving langs de naald) en Jackson & Çavuşoğlu 2012 (wrijving, compressie
+  door wat de naald buiten zijn eigen boog wegveegt, snijden). De getallen zijn placeholders van de bouwer voor een
+  siliconen oefenkussen van 4 mm: k1 0,8 N/mm, k2 0,5 N/mm², prikkracht 0,6 N, snijden 0,3 N, wrijving 0,03 N/mm.
+  Niets daarvan is gemeten; het protocol `docs/kalibratie/R7-oefenkussen.md` is bedoeld om ze te meten.
+- **A129** Een schuinere punt heeft meer kracht nodig om te prikken: F_prik / sin(hoek). Dat is een aanname van de
+  bouwer, niet uit een bron (een schuine punt drukt met de flank van de punt). Onder de griphoek (25°) grijpt de punt
+  niet en glijdt hij weg. Gevolg op het zachte standaardkussen: met het naaldcentrum hoger dan ongeveer 2,8 mm boven
+  het oppervlak (insteek vlakker dan ongeveer 45°) glijdt een hap weg in plaats van te prikken, omdat de boog
+  vlakker wordt terwijl het kussen indeukt. Op een stevig kussen prikt dezelfde hap wel.
+- **A130** De naald wordt op positie gestuurd, niet op kracht. De kracht vóór het prikken hangt af van hoe diep de punt
+  onder het onvervormde oppervlak zit. Het kussen geeft mee zodra de kracht de drempel bereikt; de gemelde prikkracht
+  en indrukking zijn die van de drempel, niet van een beeld later. Uitsteken vraagt 0,8 × de insteekdrempel bij
+  dezelfde hoek: twee pieken zoals bij Frick et al. 2001, de verhouding is een aanname.
+- **A131** Zijwaartse belasting = 1,5 N/mm × de afstand van een gat tot de naaldcirkel, alleen voor gaten waar de naald
+  op dat moment doorheen gaat. Jackson & Çavuşoğlu rekenen met het weggeveegde oppervlak over de hele naald in het
+  weefsel; hier telt het gat aan het oppervlak, omdat het weefsel daar scheurt. Scheurgrens 3,5 N, de orde van
+  grootte van de doorscheurkracht in kunsthuid (Potter et al. 2025): een gat scheurt bij 2,3 mm afwijking. Een
+  gescheurd gat is een spleet; binnen de spleet is er geen weerstand.
+- **A132** Contactpunten en gaten liggen waar de eigen boog van de naald het oppervlak snijdt, vlak achter de punt. Dat
+  maakt ze onafhankelijk van de beeldsnelheid en van de stapgrootte van wiel of controller.
+- **A133** Terugtrekken door het insteekgat kost geen prikkracht en geeft geen zijwaartse belasting, alleen wrijving. Het
+  telt, zoals sinds ronde 1, als fout "teruggetrokken": een gat zonder steek. Opnieuw insteken in een bestaand gat
+  vraagt geen prik.
+- **A134** Een hap aan één kant of een te oppervlakkige hap is fysiek een echte hap (twee gaten, draad erdoor), maar
+  geen steek. De simulator haalt de draad weg als de naald eruit is (of met spatie) en geeft een nieuwe naald. Een punt
+  die dieper gaat dan het kussen dik is, telt als fout "door het kussen" (in een vaatwand een steek door de
+  achterwand); de onderlaag remt de naald in het model niet af.
+- **A135** Draad: sleepkracht 0,3 N plus 0,01 N per mm/s doortreksnelheid. De snelheid is de enige maat voor hoe hard
+  er getrokken wordt: muis en controller meten geen kracht. Om de rand van het uitsteekgat geldt de kaapstaanformule
+  (µ = 0,3); de weefselbrug draagt |T_uit·u − T_in·t|. Boven 3,5 N snijdt de draad door: wijst de belasting binnen 60°
+  naar de wond, dan is de steek verloren, anders scheurt het uitsteekgat 1 mm uit (één keer per episode). Langzaam
+  "zagen" onder de doorsnijgrens zit niet in het model.
+- **A136** Verbleken is zichtbaar vanaf de helft van de verbleekgrens (1,0 N) en vol bij anderhalf keer die grens.
+  Zichtbaar meeslepen is begrensd op 3 mm, de wondrand onder de draad op 1,5 mm. Dat is alleen beeld.
+- **A137** Desktopbediening: de naald beweegt alleen met ingedrukte muisknop (slepen), zodat een stilstaande of
+  zwervende muis de naald niet zijwaarts door het weefsel duwt. Het wiel draait 6° per klik; de naald volgt met ten
+  hoogste 120°/s. De loep vergroot 2,5 keer (een keuze van de bouwer).
+- **A138** De punten van de vergelijkingstabel (insteekhoeken 90°, 60°, 45°, 30° en 20°; doortrekhoeken 0–180°;
+  20 en 100 mm/s) zijn ontwerppunten van het meetprotocol, geen klinische waarden.

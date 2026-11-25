@@ -21,6 +21,19 @@ getallen en regels in eigen woorden.
 | EACTS/ELSO-PC-ECLS 2020 | Lorusso R, Whitman G, et al. 2020 EACTS/ELSO/STS/AATS expert consensus on post-cardiotomy extracorporeal life support in adult patients. *Eur J Cardiothorac Surg* 2021;59:12–53. doi:10.1093/ejcts/ezaa283 | MDO-casus M4 (laag-outputsyndroom): tijdig mechanische ondersteuning overwegen, eerst herstelbare oorzaken uitsluiten |
 | EPPVDN 2016 | European Paediatric Pulmonary Vascular Disease Network. Pulmonary hypertension in the intensive care unit. Expert consensus statement on the diagnosis and treatment of paediatric pulmonary hypertension. *Heart* 2016;102 Suppl 2:ii57–ii66 | PH-crisis na hartchirurgie bij kinderen: triggers vermijden, sedatie en analgesie, zuurstof, iNO, ondersteuning van de RV, ECMO als redding |
 
+## OK-simulator: literatuur voor het naald-weefselmodel (ronde 7)
+
+Geen richtlijnen, maar experimentele en modelstudies die de bouwer zelf heeft opgezocht en gecontroleerd. Gebruikt voor
+de opbouw van het model en voor de orde van grootte; de getallen in `packages/parameters/data/or.json` blijven
+placeholders (zie A128–A138).
+
+| Afkorting | Publicatie | Gebruikt voor |
+| --- | --- | --- |
+| Okamura 2004 | Okamura AM, Simone C, O'Leary MD. Force modeling for needle insertion into soft tissue. *IEEE Trans Biomed Eng* 2004;51(10):1707–1716. doi:10.1109/TBME.2004.831542 | Opbouw van de kracht bij het insteken: een veer van de tweede orde vóór het prikken, daarna snijden aan de punt en wrijving langs de naald |
+| Jackson 2012 | Jackson RC, Çavuşoğlu MC. Modeling of needle-tissue interaction forces during surgical suturing. *IEEE International Conference on Robotics and Automation (ICRA)* 2012:4675–4680. doi:10.1109/ICRA.2012.6224756 | Gebogen hechtnaald: wrijving, compressie door het oppervlak dat de naald buiten zijn boog wegveegt, en snijden; de naald loodrecht inbrengen en langs zijn eigen boog voeren |
+| Frick 2001 | Frick TB, et al. Resistance forces acting on suture needles. *J Biomech* 2001;34(10):1335–1340. doi:10.1016/S0021-9290(01)00099-9 | Twee krachtpieken bij een gebogen naald: bij het insteken en bij het uitsteken |
+| Potter 2025 | Potter CT, Maloney ME, Riopelle AM, Fudem GM, Schanbacher CF. Impact of Needle Design and Suture Gauge on Tissue Tearing During Skin Suturing: A Comparative Analysis. *Dermatol Surg* 2025;51(2):148. doi:10.1097/DSS.0000000000004389 | Orde van grootte van de doorscheurkracht in kunsthuid (gemiddeld 3,3–4,1 N per naaldtype); gebruikt voor de scheur- en doorsnijgrens |
+
 ## Wat niet uit een richtlijn komt
 
 Modelconstanten (tijdconstanten, Emax, EC50, de kans dat een schok een ritme beëindigt, de snelheid waarmee

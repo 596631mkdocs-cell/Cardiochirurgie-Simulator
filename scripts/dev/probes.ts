@@ -2,7 +2,8 @@
 import { ScenarioRunner, playScript } from '../../packages/scenario/src';
 import { scoreRun, buildDebrief } from '../../packages/scoring/src';
 import { scenarioById } from '../../content/index';
-import { OrSim, type OrParams } from '../../apps/web/src/ok/sim';
+import { indentForce, OrSim, type OrParams } from '../../apps/web/src/ok/sim';
+import { orParams } from '../../apps/web/src/ok/params';
 
 const sc = (id: string) => scenarioById(id)!;
 const run = (id: string, script: { t: number; action: unknown }[], until?: number) => {
@@ -50,9 +51,9 @@ for (const sbar of [{ s: 'Patiënt dag 0 CABG', b: 'drievatslijden', a: 'stabiel
   const lp = (script: never[]) => { const r = playScript(sc('V2'), script); const s = scoreRun(sc('V2'), r); return buildDebrief(sc('V2'), r, s).personalPoints.join(' | '); };
   console.log('Eigen V2 persoonlijke punten bij niets doen:', lp([]).slice(0, 160));
 }
-// P7 OK T1: drie keer 0,18 mm zakken en via hetzelfde gat terug, aan één kant
+// P7 OK T1: drie keer 0,18 mm zakken en via hetzelfde gat terug, aan één kant (ronde 7: met de krachten uit het register)
 {
-  const P: OrParams = { needleRadius: 4, needleArc: 135, thickness: 4, biteTarget: 3.5, spacingTarget: 4, tolerance: 1.5, entryAngleIdeal: 80, strainPerMm: 0.08, tearStrain: 0.35, blanchStrain: 0.15, noiseFloorS: 0.2, submoveSpeed: 8, t0Targets: 3, t1Stitches: 3, minBite: 1.5, minDepth: 1.5, sameHole: 1, shaftContact: 0.3 };
+  const P: OrParams = { ...orParams(), noiseFloorS: 0.2, t1Stitches: 3 };
   const s = new OrSim(P, 'T1');
   for (let i = 0; i < 20; i++) s.update(1 / 60, [0, 5, 6], 270);
   for (let k = 0; k < 3; k++) {
@@ -61,5 +62,5 @@ for (const sbar of [{ s: 'Patiënt dag 0 CABG', b: 'drievatslijden', a: 'stabiel
     for (const y of [4.1, 3.82, 4.1]) s.update(1 / 60, [x, y, 6], 270);
     s.pullThrough();
   }
-  console.log(`P7 OK: ${s.stitches.length} steken, scheuren ${s.tears}, klaar ${s.done}, zijde insteek/uitsteek z=${s.stitches.map((x) => `${x.entry[2].toFixed(1)}/${x.exit?.[2].toFixed(1)}`).join(', ')}`);
+  console.log(`P7 OK: ${s.stitches.length} steken, ${s.holes.length} gaten, scheuren ${s.tears}, weggegleden ${s.skids}, klaar ${s.done}; 0,18 mm indrukken = ${indentForce(P, 0.18).toFixed(2)} N, prikgrens loodrecht ${P.punctureForce.toFixed(2)} N`);
 }
