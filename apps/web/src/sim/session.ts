@@ -1,6 +1,6 @@
 import { EXAM_LABEL, type ExamPart, optionLabel, type InterpretableTest } from '@dsim/physio-engine';
 import { RUN_SCRIPTS, scenarioById, SCENARIOS } from '@dsim/content';
-import { playScript, replay, ScenarioRunner, type Level, type RunLog, type Scenario, formularyItem } from '@dsim/scenario';
+import { playScript, replay, ScenarioRunner, type Level, type RunLog, type Scenario, formularyItem, MDO_LABEL, type MdoOption } from '@dsim/scenario';
 import { buildDebrief, scoreRun, type Debrief, type ScoreReport } from '@dsim/scoring';
 import { load, save } from '../storage';
 
@@ -29,7 +29,6 @@ export function subscribe(l: () => void) {
 /** The scenario level that best fits the level chosen in the start menu. */
 export function levelFor(s: Scenario, app: string): Level {
   if ((s.levels as string[]).includes(app)) return app as Level;
-  if (app === 'mdo' && s.levels.includes('specialist')) return 'specialist';
   return s.levels.includes('aios') ? 'aios' : (s.levels[0] as Level);
 }
 
@@ -129,5 +128,6 @@ if (typeof window !== 'undefined') {
     examLabel: (part: ExamPart) => EXAM_LABEL[part],
     optionLabel: (test: InterpretableTest, id: string) => optionLabel(test, id),
     formulary: (id: string) => formularyItem(id),
+    mdoLabel: (o: MdoOption) => MDO_LABEL[o],
   };
 }

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { Population, ValidationStatus } from '@dsim/parameters';
 import { BOLUS_DRUG_IDS, INFUSION_DRUG_IDS, LAB_TESTS, PERTURB_TARGETS, RHYTHM_KINDS } from '@dsim/physio-engine';
+import { MDO_OPTIONS } from './mdo';
 
 const tuple = <T extends string>(arr: readonly T[]) => arr as unknown as [T, ...T[]];
 
@@ -38,6 +39,23 @@ export const ConditionSchema = z.object({
   op: z.enum(['<', '<=', '>', '>=']),
   value: z.number(),
 });
+
+/**
+ * Round 5b: the MDO of a case. Rules say, per option, when the team (at the bed, seeing the patient) takes it over
+ * (`adopt`) or not, with the reason; the first rule whose conditions hold counts. `preference` is the order in which
+ * the team chooses itself when the learner's proposal is not taken over.
+ */
+export const MdoSchema = z.object({
+  moment: z.object({ at_s: z.number().positive(), question: z.string(), roles: z.array(z.string()).min(1) }).optional(),
+  rules: z.array(z.object({ option: z.enum(MDO_OPTIONS), when: z.array(ConditionSchema).default([]), adopt: z.boolean(), text: z.string() })).default([]),
+  preference: z.array(z.enum(MDO_OPTIONS)).optional(),
+  options: z.array(z.object({ option: z.enum(MDO_OPTIONS), pro: z.array(z.string()), contra: z.array(z.string()) })).default([]),
+  panel: z.array(z.string()).default([]),
+  keys: z.array(z.object({ label: z.string(), words: z.array(z.string()).min(1) })).default([]),
+  sources: z.array(z.string()).default([]),
+});
+export type Mdo = z.infer<typeof MdoSchema>;
+
 export type Condition = z.infer<typeof ConditionSchema>;
 
 /** Criteria that recognise a learner action (used for expected and harmful actions). */
@@ -45,7 +63,7 @@ export const ActionMatchSchema = z.object({
   type: z.enum([
     'fluid_bolus', 'fluid_total', 'infusion_set', 'drug_bolus', 'vent_set', 'o2_device', 'intubate', 'suction', 'physio', 'lab_request', 'call', 'decision', 'ino_stop',
     'defibrillate', 'cpr', 'pacing_set', 'resternotomy', 'reexploration', 'drain_strip', 'ecmo', 'iabp', 'cooling', 'stop_resus', 'rhythm_check',
-    'rea_alarm', 'exam', 'interpret',
+    'rea_alarm', 'exam', 'interpret', 'mdo',
   ]),
   sync: z.boolean().optional(),
   min_joules_per_kg: z.number().optional(),
@@ -77,6 +95,10 @@ export const ActionMatchSchema = z.object({
   /** Interpretation: these answers must be given and be right (or defensible) for the result at its sampling time. */
   expect: z.array(z.string()).optional(),
   from_min_ppm: z.number().optional(),
+  /** Round 5b, MDO: the learner proposed one of these options. */
+  choice: z.array(z.enum(MDO_OPTIONS)).optional(),
+  /** Round 5b, MDO: the team took the learner's proposal over (it was defensible at that moment). */
+  defensible: z.boolean().optional(),
   /** The match only counts if no earlier learner action matched this. */
   without_prior: z.lazy((): z.ZodTypeAny => z.array(ActionMatchSchema)).optional(),
 });
@@ -143,9 +165,14 @@ export const ScenarioSchema = z
         /** State-dependent answers: the first whose conditions hold when the colleague answers; else `response`. */
         responses: z.array(z.object({ when: z.array(ConditionSchema).min(1), text: z.string(), comes: z.boolean().optional() })).default([]),
       })),
-      decisions: z.array(z.object({ id: z.string(), label: z.string(), response: z.string() })),
+      /** Before round 5b: fixed decision texts. Kept for old run logs; the MDO replaces them. */
+      decisions: z.array(z.object({ id: z.string(), label: z.string(), response: z.string() })).default([]),
     }),
     levels: z.array(Level).min(1).default(['aios']),
+    /** Round 5b: difficulty comes from the case; complex = a case with a planned MDO moment. */
+    complexity: z.enum(['basis', 'complex']).default('basis'),
+    /** Round 5b: the MDO as a decision moment (rules for every case; a planned moment in complex cases). */
+    mdo: MdoSchema.optional(),
     layer: z.enum(['L3', 'L4', 'L5']).default('L5'),
     hints: z.array(z.object({ t_s: z.number().nonnegative(), text: z.string() })).default([]),
     expected_actions: z.array(z.object({ id: z.string(), label: z.string(), match: z.array(ActionMatchSchema).min(1), window: Window, weight: z.number().positive(), rationale: z.string(), levels: z.array(Level).optional(), critical: z.boolean().optional() })),

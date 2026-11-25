@@ -153,3 +153,20 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
   Moet bijvoorbeeld koelen bij een nabloeding (V7) bezwaar krijgen?
 - **V63** Moeten perfusionist en fysiotherapeut ook over andere voorstellen iets zeggen, bijvoorbeeld de
   fysiotherapeut over sedatie bij het mobiliseren?
+
+## Ronde 5b: vragen aan de experts
+
+- **V64** Welke beslismomenten horen in een MDO thuis, en welke casussen gelden daarom als complex? Moet complex ook
+  andere dingen betekenen, zoals meer problemen tegelijk of meer tijdsdruk?
+- **V65** V4: wanneer is een IABP te verdedigen, en wanneer VA-ECMO (nu: met inotropie een CI onder 1,8, en onder 1,5
+  met een ScvO2 onder 45 %)? Hoort er een stap "inotropie ophogen of combineren" tussen?
+- **V66** V7: welke drempels voor re-exploratie bij bloedverlies (nu 400 mL/u, of 200 mL/u na correctie van de
+  stolling)? Moet de duur meetellen (bijvoorbeeld een uur boven de drempel)?
+- **V67** K6: is "tijdelijk pacen en 7 tot 10 dagen afwachten" het juiste plan voor het eigen centrum, en wanneer zou
+  een eerdere definitieve pacemaker te verdedigen zijn?
+- **V68** De algemene regels: kloppen de drempels voor re-exploratie (pericarddruk 6 mmHg, drainproductie 10 mL/kg/u)
+  en voor reïntubatie (saturatie onder 85 % met high flow of CPAP vanaf FiO2 0,6, of onder 70 %)? Hoort VA-ECMO een
+  algemene regel te krijgen, bijvoorbeeld in K7?
+- **V69** Moet het team een besluit tegen je voorstel in zelf uitvoeren, zoals nu, of alleen adviseren? En hoort de
+  onderbouwing mee te tellen in het oordeel of in de score?
+

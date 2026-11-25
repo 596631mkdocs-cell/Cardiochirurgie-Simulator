@@ -1,6 +1,6 @@
 import type { Scenario, ScenarioRunner, TrendPoint } from '@dsim/scenario';
 import { optionLabel } from '@dsim/physio-engine';
-import { heardList, nlNumber, REPORT_LABEL, TEST_NAME, type Consult } from '@dsim/scenario';
+import { heardList, MDO_LABEL, MDO_SOURCE_TEXT, nlNumber, rationaleCheck, REPORT_LABEL, TEST_NAME, type Consult } from '@dsim/scenario';
 import { anchorLabel, type ExpectedResult, type OrderResult, type ScoreReport } from './score';
 
 export interface DebriefEvent {
@@ -37,6 +37,8 @@ export interface Debrief {
   orders: OrderPoint[];
   /** Round 5: each consult as the colleague heard it: the values (wrong ones next to the monitor), the request and the outcome. */
   consults: ConsultPoint[];
+  /** Round 5b: each MDO: the state then, the proposal and rationale, the team's decision and reason, the considerations. */
+  mdos: MdoPoint[];
   events: DebriefEvent[];
   limitations: string[];
   references: Scenario['references'];
@@ -55,6 +57,30 @@ export interface ConsultPoint {
   /** "komen; advies; diureticum: bezwaar". */
   request: string;
   outcome: string;
+}
+
+export interface MdoPoint {
+  kind: 'gepland' | 'op_verzoek';
+  openedAt: number;
+  /** When the decision fell (null: the case ended first). */
+  t: number | null;
+  question: string;
+  /** "kinderintensivist (supervisor), kindercardioloog en ...". */
+  roles: string;
+  /** The patient at the decision: "MAP 67, HF 103, CVD 12, saturatie 97 %, CI 2,2, lactaat 2,6, drains 40 mL/u". */
+  state: string;
+  choice: string | null;
+  why: string;
+  adopted: boolean;
+  decision: string | null;
+  text: string;
+  executed: string;
+  /** The case's considerations per option (the learner's choice and the decision marked). */
+  options: { label: string; pro: string[]; contra: string[]; chosen: boolean; decided: boolean }[];
+  panel: string[];
+  /** Which considerations the rationale named (a keyword check, not a judgement of content). */
+  checks: { label: string; found: boolean }[];
+  sources: string[];
 }
 
 export interface OrderPoint {
@@ -221,6 +247,37 @@ function consultPoints(runner: ScenarioRunner): ConsultPoint[] {
   }));
 }
 
+const fmtDec = (x: number, d = 1) => nlNumber(Math.round(x * 10 ** d) / 10 ** d);
+
+/** Round 5b: each MDO with the case's considerations. */
+function mdoPoints(s: Scenario, runner: ScenarioRunner): MdoPoint[] {
+  const m = s.mdo;
+  return runner.mdos.map((r) => {
+    const st = r.state;
+    const state = [`MAP ${nl0(st.map)}`, `HF ${nl0(st.hr)}`, `CVD ${nl0(st.cvp)}`, st.spo2 === null ? 'saturatie niet te meten' : `saturatie ${nl0(st.spo2)} %`, `CI ${fmtDec(st.ci)}`, `lactaat ${fmtDec(st.lactate)}`, `drains ${nl0(st.drain)} mL/u`].join(', ');
+    return {
+      kind: r.kind, openedAt: r.openedAt, t: r.t, question: r.question,
+      roles: r.roles.map((x) => lc(runner.team.find((tm) => tm.id === x)?.label ?? x)).join(', '),
+      state, choice: r.choice ? MDO_LABEL[r.choice] : null, why: r.why, adopted: r.adopted,
+      decision: r.decision ? MDO_LABEL[r.decision] : null, text: r.text, executed: r.executed,
+      options: (m?.options ?? []).map((o) => ({ label: MDO_LABEL[o.option], pro: o.pro, contra: o.contra, chosen: o.option === r.choice, decided: o.option === r.decision })),
+      panel: m?.panel ?? [], checks: r.choice ? rationaleCheck(m?.keys ?? [], r.why) : [], sources: (m?.sources ?? []).map((x) => MDO_SOURCE_TEXT[x] ?? x),
+    };
+  });
+}
+
+/** Round 5b: personal points about each MDO: taken over, not taken over (and why), or not finished. */
+function mdoSummary(runner: ScenarioRunner): string[] {
+  return runner.mdos.map((r) => {
+    const at = fmtClock(r.t ?? r.openedAt);
+    if (r.t === null) return `MDO ${at}: het overleg werd niet afgerond.`;
+    if (!r.choice) return `MDO ${at}: je deed geen voorstel.`;
+    return r.adopted
+      ? `MDO ${at}: het team nam je voorstel (${MDO_LABEL[r.choice].toLowerCase()}) over.`
+      : `MDO ${at}: het team nam je voorstel (${MDO_LABEL[r.choice].toLowerCase()}) niet over${r.decision ? `, en koos: ${MDO_LABEL[r.decision].toLowerCase()}` : ''}.`;
+  });
+}
+
 /** Round 5: personal points about consulting: wrongly named values and calls the colleague could not help with. */
 function consultSummary(runner: ScenarioRunner): string[] {
   const out: string[] = [];
@@ -311,13 +368,14 @@ export function buildDebrief(scenario: Scenario, runner: ScenarioRunner, score: 
     title: `${scenario.id} · ${scenario.title}`,
     outcomeText: `${OUTCOME_TEXT[score.outcome] ?? ''}${score.outOfModel.length ? ` Let op: vanaf ${fmtClock(score.outOfModel[0]!.t)} ging het beloop buiten het model (${score.outOfModel[0]!.reason}); wat daarna gebeurde, is niet betrouwbaar.` : ''}`,
     summary: scenario.debrief.summary,
-    personalPoints: [...personalPoints(score), ...consultSummary(runner)],
+    personalPoints: [...personalPoints(score), ...consultSummary(runner), ...mdoSummary(runner)],
     learningPoints: scenario.debrief.learning_points,
     decisionMoments: decisionMoments(scenario, runner, score),
     interpretations,
     uninterpreted: score.uninterpreted.map((u) => `${cap(TEST_NAME[u.test])}, afgenomen ${fmtClock(u.sampledAt)}`),
     orders: orderPoints(score),
     consults: consultPoints(runner),
+    mdos: mdoPoints(scenario, runner),
     events,
     limitations: scenario.known_limitations,
     references: scenario.references,

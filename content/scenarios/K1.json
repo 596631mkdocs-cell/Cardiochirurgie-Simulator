@@ -1,6 +1,6 @@
 {
   "id": "K1",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "title": "Pulmonale hypertensieve crisis na VSD-sluiting",
   "language": "nl",
   "module": "icu",
@@ -285,23 +285,7 @@
         ]
       }
     ],
-    "decisions": [
-      {
-        "id": "heroperatie",
-        "label": "Heroperatie voorleggen",
-        "response": "Voorgelegd aan de chirurg. Die wil eerst je onderbouwing horen: wat zie je bij de patiënt, wat doen de drains en wat laat het onderzoek zien? Bel de chirurg met SBAR."
-      },
-      {
-        "id": "mechanische_ondersteuning",
-        "label": "Mechanische ondersteuning voorleggen (IABP of ECMO)",
-        "response": "Besproken: ECMO-team gewaarschuwd als de crisis niet doorbreekt. (Niet gesimuleerd in deze versie.)"
-      },
-      {
-        "id": "reintubatie",
-        "label": "Reïntubatie voorleggen",
-        "response": "Voorgelegd aan de intensivist. Die wil weten hoe de ademhaling, de saturatie en het bloedgas zijn en wat je al hebt geprobeerd. Overleg met SBAR."
-      }
-    ]
+    "decisions": []
   },
   "expected_actions": [
     {
@@ -616,5 +600,27 @@
     "adrenaline_bolus",
     "calcium",
     "kristalloid"
-  ]
+  ],
+  "mdo": {
+    "rules": [
+      {
+        "option": "ecmo",
+        "when": [
+          {
+            "variable": "svo2",
+            "op": "<",
+            "value": 0.35
+          },
+          {
+            "variable": "ci",
+            "op": "<",
+            "value": 1.5
+          }
+        ],
+        "adopt": true,
+        "text": "De output blijft te laag om het lichaam van zuurstof te voorzien: VA-ECMO als brug is te verdedigen. Het ECMO-team komt."
+      }
+    ]
+  },
+  "complexity": "basis"
 }

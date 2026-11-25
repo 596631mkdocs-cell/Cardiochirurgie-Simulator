@@ -397,3 +397,16 @@ blockquote.handover { margin: 6px 0; padding: 8px 12px; border-left: 3px solid #
 .consults { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
 .consults .wrong { color: #ffb4a8; }
 
+/* Round 5b: difficulty from the case (basis or complex, with an MDO moment) and the MDO window. */
+.list-filters { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.list-filters .seg { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.cx-badge { align-self: flex-start; display: inline-block; font-size: 11px; font-weight: 600; border-radius: 3px; padding: 1px 6px; border: 1px solid var(--border); color: var(--text-2); }
+.cx-badge.complex { color: #f5d98a; border-color: #6b5a1f; }
+.mdo-bar { display: flex; gap: 12px; align-items: center; padding: 8px 14px; margin: 0 10px 6px; border-radius: 6px; background: #2a2410; border: 1px solid #6b5a1f; color: var(--text); }
+.mdo-bar span { flex: 1; color: var(--text-2); }
+.mdo-meet-who { margin: 0 0 6px; }
+.mdo-result p { margin: 6px 0; }
+.mdos { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; }
+.mdos .mdo-table { margin-top: 6px; }
+.mdos ul { margin: 2px 0; padding-left: 18px; }
+.mdo-note { margin: 0 0 6px; color: #f5d98a; }

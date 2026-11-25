@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
@@ -239,23 +239,7 @@
         ]
       }
     ],
-    "decisions": [
-      {
-        "id": "heroperatie",
-        "label": "Heroperatie voorleggen",
-        "response": "Voorgelegd aan de chirurg. Die wil eerst je onderbouwing horen: wat zie je bij de patiënt, wat doen de drains en wat laat het onderzoek zien? Bel de chirurg met SBAR."
-      },
-      {
-        "id": "mechanische_ondersteuning",
-        "label": "Mechanische ondersteuning voorleggen (IABP of ECMO)",
-        "response": "Voorgelegd aan de intensivist en de chirurg. Zij willen weten hoe de output en de perfusie zijn en wat je al hebt geprobeerd. Overleg met SBAR."
-      },
-      {
-        "id": "reintubatie",
-        "label": "Reïntubatie voorleggen",
-        "response": "Voorgelegd aan de intensivist. Die wil weten hoe de ademhaling, de saturatie en het bloedgas zijn en wat je al hebt geprobeerd. Overleg met SBAR."
-      }
-    ]
+    "decisions": []
   },
   "hints": [],
   "expected_actions": [
@@ -460,6 +444,24 @@
       },
       "weight": 1,
       "rationale": "Kijk naar de patiënt, niet alleen naar de monitor: pols, huid, halsvenen, harttonen en drains vertellen wat de getallen niet laten zien."
+    },
+    {
+      "id": "mdo_voorstel",
+      "label": "MDO: een verdedigbaar voorstel",
+      "match": [
+        {
+          "type": "mdo",
+          "defensible": true
+        }
+      ],
+      "window": {
+        "start_s": 0,
+        "end_s": 300,
+        "late_end_s": 600,
+        "anchor": "mdo:gepland"
+      },
+      "weight": 1,
+      "rationale": "Bij bloedverlies na hartchirurgie hoort een tijdig gezamenlijk besluit: eerst de stolling corrigeren, en terug naar de OK als het daarna blijft bloeden of als de productie zeer hoog is."
     }
   ],
   "harmful_actions": [
@@ -592,5 +594,196 @@
     "adrenaline_bolus",
     "calcium",
     "kristalloid"
-  ]
+  ],
+  "mdo": {
+    "moment": {
+      "at_s": 1500,
+      "roles": [
+        "supervisor",
+        "chirurg"
+      ],
+      "question": "De chirurg komt aan bed voor het overleg over de drainproductie. Wat stel je voor, en waarom?"
+    },
+    "rules": [
+      {
+        "option": "heroperatie",
+        "when": [
+          {
+            "variable": "drainRate",
+            "op": ">=",
+            "value": 400
+          }
+        ],
+        "adopt": true,
+        "text": "Bij deze productie gaan we terug naar de OK: dit is meer dan de stolling alleen verklaart. De OK wordt klaargezet."
+      },
+      {
+        "option": "heroperatie",
+        "when": [
+          {
+            "variable": "drainRate",
+            "op": ">=",
+            "value": 200
+          },
+          {
+            "variable": "fib",
+            "op": ">=",
+            "value": 1.5
+          },
+          {
+            "variable": "heparin",
+            "op": "<=",
+            "value": 0.1
+          }
+        ],
+        "adopt": true,
+        "text": "De stolling is gecorrigeerd en het blijft bloeden: dat wijst op een chirurgische bron. Terug naar de OK."
+      },
+      {
+        "option": "heroperatie",
+        "when": [
+          {
+            "variable": "drainRate",
+            "op": ">=",
+            "value": 200
+          }
+        ],
+        "adopt": false,
+        "text": "Nog niet: dit kan nog de stolling zijn."
+      },
+      {
+        "option": "heroperatie",
+        "when": [],
+        "adopt": false,
+        "text": "Niet nu: de productie is beperkt."
+      },
+      {
+        "option": "geen_ingreep",
+        "when": [
+          {
+            "variable": "drainRate",
+            "op": ">=",
+            "value": 400
+          }
+        ],
+        "adopt": false,
+        "text": "Afwachten kan hier niet: de productie is te hoog."
+      },
+      {
+        "option": "geen_ingreep",
+        "when": [
+          {
+            "variable": "drainRate",
+            "op": ">=",
+            "value": 200
+          },
+          {
+            "variable": "fib",
+            "op": ">=",
+            "value": 1.5
+          },
+          {
+            "variable": "heparin",
+            "op": "<=",
+            "value": 0.1
+          }
+        ],
+        "adopt": false,
+        "text": "Afwachten kan hier niet: ondanks een gecorrigeerde stolling blijft het bloeden."
+      },
+      {
+        "option": "geen_ingreep",
+        "when": [
+          {
+            "variable": "drainRate",
+            "op": ">=",
+            "value": 200
+          }
+        ],
+        "adopt": true,
+        "text": "Eerst de stolling corrigeren (heparine-effect, fibrinogeen, trombocyten) en daarna opnieuw beoordelen. Blijft het daarna boven 200 mL/u, of loopt het boven 400 mL/u, dan gaan we terug naar de OK."
+      },
+      {
+        "option": "geen_ingreep",
+        "when": [],
+        "adopt": true,
+        "text": "De productie is beperkt: blijf de drains, het Hb en de stolling volgen."
+      }
+    ],
+    "preference": [
+      "heroperatie"
+    ],
+    "options": [
+      {
+        "option": "geen_ingreep",
+        "pro": [
+          "Bij een stollingsprobleem helpt corrigeren meer dan opereren.",
+          "Geen nieuwe sternotomie met haar risico’s."
+        ],
+        "contra": [
+          "Bij een chirurgische bron kost elke minuut wachten bloed, stollingsfactoren en circulatie."
+        ]
+      },
+      {
+        "option": "heroperatie",
+        "pro": [
+          "Een chirurgische bron wordt gestopt; stolsels en vocht rond het hart worden verwijderd."
+        ],
+        "contra": [
+          "Een nieuwe operatie met risico op infectie en ritmestoornissen; zinloos als alleen de stolling het probleem is."
+        ]
+      }
+    ],
+    "panel": [
+      "Hoeveel loopt er en hoe lang al: een hoge productie per uur, of een productie die aanhoudt na correctie van de stolling, wijst op een chirurgische bron.",
+      "Is de stolling gecorrigeerd: heparine-effect, fibrinogeen, trombocyten, temperatuur?",
+      "Tekenen van tamponade: dalende druk, stijgende CVD, drains die plots stoppen.",
+      "De drempels voor re-exploratie verschillen per centrum; de drempels in deze casus zijn placeholders."
+    ],
+    "keys": [
+      {
+        "label": "Productie en beloop",
+        "words": [
+          "ml/u",
+          "ml per uur",
+          "productie",
+          "drain",
+          "per uur"
+        ]
+      },
+      {
+        "label": "Stolling",
+        "words": [
+          "stolling",
+          "fibrinogeen",
+          "trombocyt",
+          "heparine",
+          "protamine",
+          "act"
+        ]
+      },
+      {
+        "label": "Chirurgische bron",
+        "words": [
+          "chirurgisch",
+          "bron",
+          "naad",
+          "ok",
+          "re-exploratie",
+          "heroperatie"
+        ]
+      },
+      {
+        "label": "Tamponade",
+        "words": [
+          "tamponade",
+          "cvd",
+          "stolsel",
+          "vocht rond"
+        ]
+      }
+    ],
+    "sources": []
+  },
+  "complexity": "complex"
 }

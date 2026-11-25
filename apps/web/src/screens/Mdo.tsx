@@ -19,7 +19,8 @@ function MdoList() {
       <AppHeader />
       <Disclaimer />
       <main className="home">
-        <p className="home-intro">Multidisciplinair overleg. Je krijgt een casus, kiest een beleid en onderbouwt het; daarna zie je wat een (fictief) panel zou afwegen. Er is niet altijd één juist antwoord. De paneloverwegingen zijn een eerste opzet van de bouwer en nog niet door experts beoordeeld <P />.</p>
+        <p className="home-intro">Voorbespreking in het hartteam. Je krijgt een casus, kiest een beleid en onderbouwt het; daarna zie je wat een (fictief) panel zou afwegen. Er is niet altijd één juist antwoord. De paneloverwegingen zijn een eerste opzet van de bouwer en nog niet door experts beoordeeld <P />.</p>
+        <p className="muted">Het MDO als beslismoment tijdens een dienst zit in de complexe IC-casussen (V4, V7 en K6): daar komt het team aan bed bij elkaar en heeft je besluit gevolgen. De vroegere casus M4 is opgegaan in een van die IC-casussen.</p>
         <div className="scen-grid">
           {MDO_CASES.map((c) => (
             <Panel key={c.id} title={`${c.id} · ${POP[c.population]}`} className="scen-card">

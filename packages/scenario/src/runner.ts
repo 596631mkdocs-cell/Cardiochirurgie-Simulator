@@ -39,6 +39,7 @@ import { FLUID_NAME, formularyItem, nlNumber, O2_NAME } from './formulary';
 import { heardRequest, heardValues, REPORT_KEYS, REPORT_LABEL, sbarQuality, type ProposalDetail, type ReportKey, type Sbar, type SbarRequest } from './sbar';
 import { matchContexts, matches, type MatchContext } from './match';
 import { ARRIVAL_TEXT, ARRIVAL_TEXT_VENT, isChild, ROLE_FIELD, TEAM_ROLES, teamFor, teamLabel, type TeamMember, type TeamRole } from './team';
+import { MDO_OPTIONS, MDO_REQUEST_QUESTION, MDO_REQUEST_ROLES, MDO_SHORT, type MdoOption } from './mdo';
 
 
 /** Everything a learner (or a test script) can do. Engine actions are passed through. */
@@ -58,7 +59,11 @@ export type RunnerAction =
   /** Round 5: ask a second nurse to help with the orders. */
   | { type: 'extra_nurse' }
   /** Round 5: withdraw an order that has not started yet. */
-  | { type: 'order_cancel'; orderId: number };
+  | { type: 'order_cancel'; orderId: number }
+  /** Round 5b: call the team together for a decision (an MDO at the bed). */
+  | { type: 'mdo_request' }
+  /** Round 5b: the learner's proposal at an open MDO, with the rationale. */
+  | { type: 'mdo'; choice: MdoOption; why: string };
 
 /**
  * Round 4: medication, fluids, blood and oxygen are orders. The nurse prepares, checks and gives them; the effect
@@ -97,6 +102,27 @@ export interface Order {
  * Round 5: a phone consult as the colleague heard it. The colleague knows only what the caller said: the values named
  * (compared afterwards with what the monitor showed) and the request.
  */
+/** Round 5b: one MDO: what was asked, what the learner proposed, and what the team decided (and why). */
+export interface MdoRecord {
+  id: number;
+  kind: 'gepland' | 'op_verzoek';
+  openedAt: number;
+  question: string;
+  roles: string[];
+  /** When the decision fell (null while open, or when the case ended first). */
+  t: number | null;
+  choice: MdoOption | null;
+  why: string;
+  /** The team took the learner's proposal over: it was defensible at that moment. */
+  adopted: boolean;
+  /** What the team decided (null: no decision, for example "first pace"). */
+  decision: MdoOption | null;
+  text: string;
+  executed: string;
+  /** The patient at the decision (what the team saw at the bed). */
+  state: { map: number; hr: number; cvp: number; spo2: number | null; ci: number; lactate: number; drain: number };
+}
+
 export interface Consult {
   t: number;
   who: string;
@@ -211,6 +237,10 @@ function describeAction(a: RunnerAction, s: Scenario, weightKg: number): string 
       return `Gebeld: ${(TEAM_ROLES as readonly string[]).includes(a.who) ? teamLabel(a.who as TeamRole, isChild(s)) : a.who}${a.come ? ', gevraagd te komen' : ''}${sbarQuality(a.sbar).complete ? '' : ' (SBAR onvolledig)'}`;
     case 'extra_nurse':
       return 'Tweede verpleegkundige gevraagd';
+    case 'mdo_request':
+      return 'Team bijeengeroepen voor een besluit (MDO)';
+    case 'mdo':
+      return `MDO, jouw voorstel: ${MDO_SHORT[a.choice]}`;
     case 'order_cancel':
       return `Opdracht ${a.orderId} intrekken`;
     case 'rea_alarm':
@@ -260,8 +290,18 @@ function describeAction(a: RunnerAction, s: Scenario, weightKg: number): string 
 
 
 /** "a", "a en b", "a, b en c". */
+/** A fraction as a percentage (saturation). */
+const PERCENT = 100;
+/** mL per L, and one decimal for a flow in L/min. */
+const ML_PER_L = 1000;
+const FLOW_DECIMALS = 10;
 /** Floating-point slack when stepping through temperatures. */
 const EPS_TEMP = 1e-9;
+
+/** "Kinderintensivist (supervisor)" → "kinderintensivist (supervisor)", inside a sentence. */
+function lowerFirst(x: string): string {
+  return x.charAt(0).toLowerCase() + x.slice(1);
+}
 
 function joinNl(xs: string[]): string {
   return xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} en ${xs[xs.length - 1]}`;
@@ -331,6 +371,11 @@ export function getVariable(s: Snapshot, d: Displayed | null, name: string): num
       return s.pulse ? 1 : 0;
     case 'intubated':
       return s.vent.mode === 'mechanical' ? 1 : 0;
+    // Round 5b: an inotrope runs (dobutamine, milrinone or adrenaline), and the ventricles are paced.
+    case 'inotrope':
+      return (s.infusions.dobutamine ?? 0) > 0 || (s.infusions.milrinon ?? 0) > 0 || (s.infusions.adrenaline ?? 0) > 0 ? 1 : 0;
+    case 'paced':
+      return s.paced ? 1 : 0;
     default: {
       const v = (s as unknown as Record<string, unknown>)[name];
       return typeof v === 'number' ? v : Number.NaN;
@@ -431,6 +476,13 @@ export class ScenarioRunner {
   /** Round 5: the team (the same roles in every case) and the consults as the colleague heard them. */
   readonly team: TeamMember[];
   consults: Consult[] = [];
+  /** Round 5b: every MDO in this run; the open one, if any. */
+  mdos: MdoRecord[] = [];
+  mdoOpen: MdoRecord | null = null;
+  private mdoGather: number | null = null;
+  private mdoPlannedHeld = false;
+  /** Round 5b: a re-exploration was asked for (waiting for the surgeon, on its way, or done). */
+  private reexplorationAsked = false;
   /** Round 5: ward nurses for the orders (a second one on request), actions waiting for a colleague, and the CPR clock. */
   nurses = 1;
   private waiting: { role: string; action: RunnerAction }[] = [];
@@ -685,6 +737,182 @@ export class ScenarioRunner {
     const at = this.t + m.delay_s * CALL_DELAY_FACTOR[this.level];
     this.calls.push({ at, who, label: m.label, phase: 'aankomst', text: '', delivered: false });
     return at;
+  }
+
+  /** Round 5b: when the team for a requested MDO would be at the bed (now, if everyone is there already). */
+  mdoGatherAt(): number {
+    return Math.max(this.t, ...MDO_REQUEST_ROLES.map((r) => {
+      if (this.present(r)) return this.t;
+      const pending = this.calls.find((c) => c.who === r && c.phase === 'aankomst' && !c.delivered);
+      if (pending) return pending.at;
+      const m = this.team.find((x) => x.id === r) as TeamMember;
+      return this.t + m.delay_s * CALL_DELAY_FACTOR[this.level];
+    }));
+  }
+
+  /** Round 5b: the team has been called together and is on its way. */
+  get mdoGathering(): boolean {
+    return this.mdoGather !== null;
+  }
+
+  /** Round 5b: a role takes part in an MDO at the bed: present from now on (an arrival on the way counts as now). */
+  private markPresent(who: string): void {
+    if (this.present(who)) return;
+    const pending = this.calls.find((c) => c.who === who && c.phase === 'aankomst' && !c.delivered);
+    if (pending) {
+      pending.at = this.t;
+      pending.delivered = true;
+    } else {
+      const m = this.team.find((x) => x.id === who);
+      this.calls.push({ at: this.t, who, label: m?.label ?? who, phase: 'aankomst', text: '', delivered: true });
+    }
+    // What waited for this colleague (the OR, ECMO) can start now.
+    const ready = this.waiting.filter((w) => w.role === who);
+    if (ready.length) {
+      this.waiting = this.waiting.filter((w) => w.role !== who);
+      this.release.push(...ready.map((w) => w.action));
+    }
+  }
+
+  /** Round 5b: open an MDO: the planned one of a complex case, or the one the learner called together. */
+  private openMdo(kind: MdoRecord['kind']): void {
+    const m = this.scenario.mdo?.moment;
+    // A meeting the learner calls in a complex case, before the planned one, takes its place (with its roles).
+    const instead = kind === 'op_verzoek' && m !== undefined && !this.mdoPlannedHeld;
+    const roles: string[] = kind === 'gepland' && m ? m.roles : instead && m ? [...new Set([...MDO_REQUEST_ROLES, ...m.roles])] : [...MDO_REQUEST_ROLES];
+    for (const r of roles) this.markPresent(r);
+    const question = kind === 'gepland' && m ? m.question : MDO_REQUEST_QUESTION;
+    const rec: MdoRecord = {
+      id: this.mdos.length + 1, kind, openedAt: this.t, question, roles, t: null, choice: null, why: '', adopted: false, decision: null, text: '', executed: '',
+      state: { map: this.snap.map, hr: this.snap.hr, cvp: this.snap.cvp, spo2: this.display.spo2, ci: this.snap.ci, lactate: this.snap.lactate, drain: this.snap.drainRate },
+    };
+    this.mdos.push(rec);
+    this.mdoOpen = rec;
+    if (kind === 'gepland' || instead) this.mdoPlannedHeld = true;
+    const who = joinNl(roles.map((r) => lowerFirst(this.team.find((x) => x.id === r)?.label ?? r)));
+    this.log.push({ t: this.t, kind: 'besluit', text: `Overleg (MDO) aan bed met ${who}: ${question}`, ref: kind === 'gepland' || instead ? 'mdo:gepland' : `mdo:${rec.id}` });
+  }
+
+  /**
+   * Round 5b: is an option defensible now? The case's own rules first (the first that holds), then general rules
+   * with thresholds from the register. The team stands at the bed: it judges on the patient, not only on what it heard.
+   */
+  private judgeMdo(option: MdoOption): { adopt: boolean; text: string; rule: boolean } {
+    const own = this.scenario.mdo?.rules.find((r) => r.option === option && r.when.every((c) => this.cond(c)));
+    if (own) return { adopt: own.adopt, text: own.text, rule: true };
+    const q = this.mp.team.mdo;
+    const s = this.snap;
+    // The team at the bed sees the patient, also when the saturation probe has no signal.
+    const sat = s.sao2 * PERCENT;
+    switch (option) {
+      case 'heroperatie': {
+        if (s.support.controlAt !== null || this.reexplorationAsked) return { adopt: false, rule: false, text: 'De re-exploratie is al aangevraagd.' };
+        if (s.pPeri >= q.tamponadeMmHg || s.drainRate / this.weightKg >= q.bleedMlKgH) {
+          return { adopt: true, rule: true, text: 'Het beeld vraagt om een chirurgische oplossing: de OK wordt klaargezet.' };
+        }
+        break;
+      }
+      case 'reintubatie': {
+        if (s.vent.mode === 'mechanical') return { adopt: false, rule: false, text: 'De patiënt is al geïntubeerd.' };
+        const supported = (s.vent.device === 'highflow' || s.vent.device === 'cpap') && s.vent.fio2 >= q.reintubateFio2;
+        if (sat < q.reintubateSpo2Severe || (supported && sat < q.reintubateSpo2)) return { adopt: true, rule: true, text: 'De oxygenatie schiet tekort: we reïntuberen.' };
+        if (sat < q.reintubateSpo2) return { adopt: false, rule: false, text: 'Nog niet: schaal eerst de zuurstof en de ademondersteuning op (high flow of CPAP) en beoordeel het effect.' };
+        break;
+      }
+      case 'pacemaker':
+        if (s.paced) return { adopt: false, rule: false, text: 'Over een definitieve pacemaker beslissen we niet nu: eerst afwachten of de geleiding herstelt, met tijdelijke pacing.' };
+        break;
+      case 'geen_ingreep': {
+        const need = MDO_OPTIONS.some((o) => o !== 'geen_ingreep' && this.judgeMdo(o).adopt);
+        if (need) return { adopt: false, rule: false, text: 'Het team vindt dat er nu iets moet gebeuren.' };
+        if (s.vent.mode === 'spontaneous' && sat < q.reintubateSpo2) return { adopt: true, rule: false, text: 'Geen reïntubatie nu, wel de zuurstof en de ademondersteuning opschalen (high flow of CPAP) en het effect beoordelen.' };
+        return { adopt: true, rule: false, text: 'Blijf evalueren, en roep het team opnieuw bij elkaar als het verandert.' };
+      }
+      default:
+        break;
+    }
+    return { adopt: false, rule: false, text: `Het team ziet nu geen reden voor ${MDO_SHORT[option]}. Wat is je onderbouwing: wat zie je bij de patiënt, en wat heb je al geprobeerd?` };
+  }
+
+  /** Round 5b: what the team chooses itself when the proposal is not taken over (only if acting is defensible). */
+  private mdoTeamChoice(not: MdoOption | null): { option: MdoOption; text: string } | null {
+    const order = [...(this.scenario.mdo?.preference ?? []), 'heroperatie', 'reintubatie', 'iabp', 'ecmo'] as MdoOption[];
+    for (const o of order) {
+      if (o === not) continue;
+      const j = this.judgeMdo(o);
+      if (j.adopt) return { option: o, text: j.text };
+    }
+    if (not !== 'geen_ingreep') {
+      const j = this.judgeMdo('geen_ingreep');
+      if (j.adopt) return { option: 'geen_ingreep', text: j.text };
+    }
+    return null;
+  }
+
+  /** Round 5b: the decision at an open MDO, on the learner's proposal. */
+  private mdoDecide(choice: MdoOption | null, why: string): void {
+    const rec = this.mdoOpen;
+    if (!rec) return;
+    this.mdoOpen = null;
+    rec.t = this.t;
+    rec.choice = choice;
+    rec.why = why;
+    rec.state = { map: this.snap.map, hr: this.snap.hr, cvp: this.snap.cvp, spo2: this.display.spo2, ci: this.snap.ci, lactate: this.snap.lactate, drain: this.snap.drainRate };
+    const j = choice ? this.judgeMdo(choice) : null;
+    if (choice && j?.adopt) {
+      rec.adopted = true;
+      rec.decision = choice;
+      rec.text = `Het team neemt je voorstel over (${MDO_SHORT[choice]}). ${j.text}`;
+    } else {
+      const alt = this.mdoTeamChoice(choice);
+      const lead = choice ? `Het team neemt je voorstel (${MDO_SHORT[choice]}) niet over. ${j?.text ?? ''}` : 'Je deed geen voorstel; het team beslist zelf.';
+      rec.decision = alt?.option ?? null;
+      rec.text = alt ? `${lead} Besluit van het team: ${MDO_SHORT[alt.option]}. ${alt.text}` : `${lead} Er valt nu geen besluit.`;
+    }
+    rec.executed = this.mdoExecute(rec.decision);
+    this.log.push({ t: this.t, kind: 'besluit', text: `MDO-besluit: ${rec.text}${rec.executed ? ` ${rec.executed}` : ''}`, ref: `mdo:${rec.id}` });
+  }
+
+  /** Round 5b: carry out what the team decided (next step); a permanent pacemaker is a plan beyond this case. */
+  private mdoExecute(decision: MdoOption | null): string {
+    const P = this.patient.p;
+    switch (decision) {
+      case 'heroperatie':
+        if (this.snap.support.controlAt !== null) return '';
+        this.release.push({ type: 'reexploration' });
+        return 'Uitgevoerd: de patiënt gaat naar de OK voor re-exploratie.';
+      case 'iabp':
+        if (this.snap.support.iabp) return '';
+        this.release.push({ type: 'iabp', on: true });
+        return 'Uitgevoerd: de IABP wordt geplaatst.';
+      case 'ecmo':
+        if (this.snap.support.ecmoTarget > 0) return '';
+        this.release.push({ type: 'ecmo', flowLpm: Math.round(((P.adv.devices.ecmoFlowMlKgMin * this.weightKg) / ML_PER_L) * FLOW_DECIMALS) / FLOW_DECIMALS });
+        return 'Uitgevoerd: het ECMO-team start de canulatie.';
+      case 'reintubatie':
+        if (this.snap.vent.mode === 'mechanical') return '';
+        this.release.push({ type: 'reintubate' });
+        return 'Uitgevoerd: de patiënt wordt gereïntubeerd.';
+      case 'pacemaker':
+        return 'Vastgelegd als plan; de plaatsing valt buiten deze casus en wordt niet gesimuleerd.';
+      default:
+        return '';
+    }
+  }
+
+  /**
+   * Round 5b: open the planned MDO, and the one the learner asked for once the team is there. An open MDO waits for
+   * the learner's proposal: in the app the clock stands still meanwhile, as in the call window.
+   */
+  private mdoTick(): void {
+    if (this.patient.arrest.active || this.mdoOpen) return;
+    if (this.mdoGather !== null && MDO_REQUEST_ROLES.every((r) => this.present(r))) {
+      this.mdoGather = null;
+      this.openMdo('op_verzoek');
+      return;
+    }
+    const m = this.scenario.mdo?.moment;
+    if (m && !this.mdoPlannedHeld && this.t >= m.at_s) this.openMdo('gepland');
   }
 
   /**
@@ -1060,6 +1288,8 @@ export class ScenarioRunner {
         this.reaCycleFrom = this.t;
       }
     } else this.reaCycleFrom = null;
+    // Round 5b: the MDO (planned, asked for, or the team deciding when nobody proposes).
+    this.mdoTick();
     // Declared signals (window anchors): the first time their conditions hold.
     for (const a of this.scenario.anchors) {
       if (!this.anchorsSeen.has(a.id) && a.when.every((c) => this.cond(c))) {
@@ -1096,6 +1326,10 @@ export class ScenarioRunner {
   /** End by the learner (button "Scenario beëindigen"). */
   finish(reason: EndReason = 'beëindigd'): void {
     if (this.status !== 'running') return;
+    if (this.mdoOpen) {
+      this.mdoOpen.text = 'Het overleg werd niet afgerond: de casus eindigde eerst.';
+      this.mdoOpen = null;
+    }
     this.status = reason;
     this.runlog.end_step = this.stepIndex;
     this.runlog.end_reason = reason;
@@ -1141,6 +1375,7 @@ export class ScenarioRunner {
         return [];
       }
       case 'reexploration':
+        this.reexplorationAsked = true;
         // Round 5: to the OR only with the surgeon; without one, the OR calls the surgeon first.
         if (!this.present('chirurg')) {
           const at = this.summon('chirurg');
@@ -1163,6 +1398,25 @@ export class ScenarioRunner {
       case 'rhythm_check':
         if (this.reaCycleFrom !== null) this.reaCycleFrom = this.t;
         return [a];
+      case 'mdo_request': {
+        if (this.mdoOpen || this.mdoGather !== null) {
+          this.log.push({ t: this.t, kind: 'besluit', text: 'Het team is al bijeengeroepen.' });
+          return [];
+        }
+        for (const r of MDO_REQUEST_ROLES) if (!this.present(r)) this.summon(r);
+        this.mdoGather = this.t;
+        const at = Math.max(this.t, ...this.calls.filter((c) => c.phase === 'aankomst' && !c.delivered && (MDO_REQUEST_ROLES as readonly string[]).includes(c.who)).map((c) => c.at));
+        this.log.push({ t: this.t, kind: 'besluit', text: `Je roept het team bijeen voor een besluit. Het overleg begint als de supervisor en de chirurg er zijn (ca. ${this.clock(at)}).`, ref: 'mdo:verzoek' });
+        return [];
+      }
+      case 'mdo': {
+        if (!this.mdoOpen) {
+          this.log.push({ t: this.t, kind: 'besluit', text: 'Er is nu geen overleg; roep het team bijeen als je een besluit wilt voorleggen.' });
+          return [];
+        }
+        this.mdoDecide(a.choice, a.why);
+        return [];
+      }
       case 'extra_nurse':
         if (this.nurses > 1 || this.coming('verpleegkundige')) return [];
         this.calls.push({ at: this.t + this.mp.team.extraNurse, who: 'verpleegkundige', label: 'Tweede verpleegkundige', phase: 'aankomst', text: '', delivered: false });
@@ -1235,8 +1489,12 @@ export class ScenarioRunner {
     this.stableFor = stable ? this.stableFor + dt : 0;
     const bad = ec.deteriorated.any.length > 0 && ec.deteriorated.any.some((c) => holds(c, this.snap, this.display));
     this.badFor = bad ? this.badFor + dt : 0;
+    // Round 5b: a complex case holds its MDO before it ends stabilised, and an open MDO is finished first.
+    const mdoFirst = this.mdoOpen !== null || this.mdoGather !== null || (this.scenario.mdo?.moment !== undefined && !this.mdoPlannedHeld);
     if (this.badFor >= ec.deteriorated.hold_s) this.finish('verslechterd');
-    else if (this.stableFor >= ec.stabilized.hold_s) this.finish('gestabiliseerd');
+    else if (this.stableFor >= ec.stabilized.hold_s && mdoFirst) {
+      if (!this.mdoOpen && this.mdoGather === null && !this.patient.arrest.active) this.openMdo('gepland');
+    } else if (this.stableFor >= ec.stabilized.hold_s) this.finish('gestabiliseerd');
     // The clock does not end a scenario during a resuscitation: it ends with ROSC or death.
     else if (this.t >= ec.time_limit_s && !this.patient.arrest.active) this.finish('tijd verstreken');
   }

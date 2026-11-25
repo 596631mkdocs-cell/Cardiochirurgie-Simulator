@@ -107,6 +107,35 @@ const routes = [
   ['dlg-procedures', '#/ic/V2', async (p) => { await bed(p); await p.waitForTimeout(1500); await p.getByRole('button', { name: 'Procedures en besluiten' }).click(); await p.waitForTimeout(400); }],
   ['mdo', '#/mdo/M4', async (p) => { await p.waitForTimeout(400); }],
   ['ok-T1', '#/ok', async (p) => { await p.getByRole('radio', { name: /T1/ }).click(); await p.waitForTimeout(12000); }],
+  // Round 5b: difficulty from the case, the MDO at the bed and its decision, and the MDO in the debrief.
+  ['ic-list-complex', '#/ic', async (p) => { await p.getByRole('radiogroup', { name: 'Moeilijkheid van de casus' }).getByRole('radio', { name: /^Complex/ }).click(); await p.waitForTimeout(300); }],
+  ['dlg-mdo', '#/ic/V4', async (p) => {
+    await bed(p);
+    await p.evaluate(() => window.dsim.fastForward(600));
+    const d = p.getByRole('dialog', { name: 'Overleg met het team (MDO)' });
+    await d.waitFor({ timeout: 5000 });
+    await d.getByRole('radio', { name: 'Mechanische ondersteuning: IABP' }).click();
+    await d.getByRole('textbox').fill('De output is laag en het lactaat stijgt; ik wil tijdig ondersteunen.');
+    await p.waitForTimeout(300);
+  }],
+  ['dlg-mdo-besluit', '#/ic/V4', async (p) => {
+    await bed(p);
+    await p.evaluate(() => window.dsim.fastForward(600));
+    const d = p.getByRole('dialog', { name: 'Overleg met het team (MDO)' });
+    await d.waitFor({ timeout: 5000 });
+    await d.getByRole('radio', { name: 'Mechanische ondersteuning: IABP' }).click();
+    await d.getByRole('textbox').fill('De output is laag en het lactaat stijgt; ik wil tijdig ondersteunen.');
+    await d.getByRole('button', { name: 'Voorleggen aan het team' }).click();
+    await p.waitForTimeout(400);
+  }],
+  ['debrief-mdo', '#/ic', async (p) => {
+    const card = p.locator('.scen-card').filter({ hasText: /^V4 ·/ });
+    await card.locator('details.ref-runs summary').click();
+    await card.getByRole('button', { name: 'Voorbeeldrun goed' }).click();
+    await p.waitForTimeout(1500);
+    await p.getByText('MDO: besluit met het team').first().scrollIntoViewIfNeeded();
+    await p.waitForTimeout(300);
+  }],
   ['debrief', '#/ic', async (p) => { await p.locator('details.ref-runs summary').first().click(); await p.getByRole('button', { name: 'Voorbeeldrun goed' }).first().click(); await p.waitForTimeout(1500); }],
   ['review', '#/review/K1-schadelijk', async (p) => { await p.waitForTimeout(1500); }],
   ['register', '#/register', async (p) => { await p.waitForTimeout(800); }],

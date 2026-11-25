@@ -199,6 +199,13 @@ wachtrij, een tweede op verzoek, de reanimatiebox) en wanneer re-exploratie, ECM
 zegt, volgt uit de genoemde waarden en de regels van de casus, niet uit de modeltoestand; alleen een stilstand en de
 beademingsstand worden direct uit het model gelezen. Aannames A94–A106.
 
+## MDO als beslismoment (ronde 5b)
+
+Ronde 5b voegt geen fysiologie toe. Een MDO leest de toestand van het model (CI, ScvO2, lactaat, drainproductie,
+pericarddruk, stolling, pacing, saturatie en beademing) en vergelijkt die met de regels van de casus en de algemene
+regels. Een besluit gaat als gewone handeling naar de engine: re-exploratie, IABP, VA-ECMO of reïntubatie, met hun
+bestaande tijden. Aannames A107–A115.
+
 ## Lichamelijk onderzoek (ronde 2)
 
 Het onderzoek leidt bevindingen af uit de modeltoestand met drempels uit het register (`exam.*`, `interp.*`); het voegt

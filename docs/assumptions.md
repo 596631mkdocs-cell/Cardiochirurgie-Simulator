@@ -318,3 +318,40 @@ Alle getallen hieronder staan in het register (`packages/parameters/data/advance
   elke `arrest.check_interval_s` de ritmecontrole. De compressiekwaliteit verandert niet door het team.
 - **A106** De algemene antwoorden per rol staan als tekst in de code, zonder getallen. Aan de beademing gaan de
   antwoorden van anesthesioloog en fysiotherapeut over de tube, houding en longfysiotherapie, ook bij aankomst.
+
+## Ronde 5b (MDO als beslismoment)
+
+- **A107** Het MDO is geen niveau. Er zijn drie niveaus; een bewaard MDO-niveau wordt specialist. De moeilijkheid komt
+  van de casus: basis, of complex als de casus een gepland MDO-moment heeft (nu V4, V7 en K6). Het oude veld
+  `difficulty.level` (basis, gevorderd, expert) staat niet meer op de kaart; `difficulty.parameters` blijft voor de
+  patiëntvariatie (ronde 6).
+- **A108** Een MDO is een overleg aan bed. Wie meedoet, staat aan bed en ziet de patiënt. Het team oordeelt daarom op
+  de echte toestand van dat moment (ook de saturatie als de meter geen signaal heeft), niet alleen op wat de cursist
+  zegt. De onderbouwing telt niet mee in het oordeel; de debrief toont welke overwegingen ze noemt.
+- **A109** In elke casus dezelfde zes opties: geen ingreep nu, re-exploratie op de OK, IABP, VA-ECMO, reïntubatie en
+  een definitieve pacemaker. Reïntubatie kan alleen bij spontane ademhaling.
+- **A110** Het geplande MDO komt op `mdo.moment.at_s`, of eerder als de casus anders gestabiliseerd zou eindigen. Het
+  komt niet tijdens een stilstand. Een gepland MDO dat niet gehouden is, houdt de casus open. Een overleg dat de
+  cursist in een complexe casus eerder zelf bijeenroept, neemt de plaats in van het geplande, met dezelfde rollen.
+- **A111** Zelf bijeengeroepen begint het overleg als de supervisor en de chirurg er zijn; hun aankomst volgt de
+  gewone aankomsttijden.
+- **A112** In de app staat de klok stil zolang een MDO open is, zoals in het belvenster. Het voorstel kost één stap
+  (1 s); wat besloten is, start daarna.
+- **A113** Het oordeel van het team: de eerste regel van de casus voor die optie waarvan de voorwaarden gelden;
+  anders de algemene regels:
+  - re-exploratie bij een pericarddruk vanaf `team.mdo_tamponade_mmhg` of een drainproductie vanaf
+    `team.mdo_bleed_ml_kg_h`, als er nog geen re-exploratie is aangevraagd;
+  - reïntubatie bij een saturatie onder `team.mdo_reintubate_spo2_pct` met high flow of CPAP vanaf
+    `team.mdo_reintubate_fio2`, of onder `team.mdo_reintubate_spo2_severe_pct`;
+  - geen ingreep als geen andere optie nodig is;
+  - verder "geen reden", met een vraag naar de onderbouwing.
+
+  Neemt het team een voorstel niet over, dan kiest het zelf de eerste optie die nodig is, in de voorkeursvolgorde van
+  de casus en daarna re-exploratie, reïntubatie, IABP, VA-ECMO. Is niets nodig, dan geen ingreep. Kan dat ook niet
+  (K6 zonder pacing), dan valt er geen besluit.
+- **A114** Een besluit wordt uitgevoerd als handeling van het team, niet als handeling van de cursist. Het staat niet
+  in de runlog maar volgt bij een replay uit de toestand. Verwachte handelingen tellen het MDO via een eigen
+  matchtype (`mdo`, met `choice` en `defensible`).
+- **A115** De regels per casus (V4, V7, K6, K1) zijn placeholders van de bouwer: de drempels voor CI, ScvO2,
+  drainproductie, stolling en pacing in `content/scenarios/*.json` (veld `mdo`), en de teksten van het team.
+

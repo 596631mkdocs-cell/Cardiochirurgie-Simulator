@@ -421,6 +421,96 @@
      20
     ]
    ]
+  },
+  {
+   "id": "team.mdo_reintubate_spo2_pct",
+   "description": "MDO, algemene regel: reïntubatie verdedigbaar bij spontane ademhaling met high flow of CPAP (FiO2 vanaf team.mdo_reintubate_fio2) en een saturatie onder deze waarde",
+   "unit": "%",
+   "source": "Aanname bouwer ronde 5b (MDO als beslismoment; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     85,
+     80,
+     90
+    ]
+   ]
+  },
+  {
+   "id": "team.mdo_tamponade_mmhg",
+   "description": "MDO, algemene regel: re-exploratie verdedigbaar bij een druk in het pericard boven deze waarde",
+   "unit": "mmHg",
+   "source": "Aanname bouwer ronde 5b (MDO als beslismoment; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     6,
+     4,
+     10
+    ]
+   ]
+  },
+  {
+   "id": "team.mdo_bleed_ml_kg_h",
+   "description": "MDO, algemene regel: re-exploratie verdedigbaar bij een drainproductie boven deze waarde",
+   "unit": "mL/kg/u",
+   "source": "Aanname bouwer ronde 5b (MDO als beslismoment; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     10,
+     5,
+     15
+    ]
+   ]
+  },
+  {
+   "id": "team.mdo_reintubate_fio2",
+   "description": "MDO, algemene regel: vanaf deze FiO2 op high flow of CPAP telt de ademondersteuning als opgeschaald",
+   "unit": "fractie",
+   "source": "Aanname bouwer ronde 5b (MDO als beslismoment; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.6,
+     0.5,
+     0.8
+    ]
+   ]
+  },
+  {
+   "id": "team.mdo_reintubate_spo2_severe_pct",
+   "description": "MDO, algemene regel: reïntubatie verdedigbaar bij een saturatie onder deze waarde, ook zonder opgeschaalde ondersteuning",
+   "unit": "%",
+   "source": "Aanname bouwer ronde 5b (MDO als beslismoment; expert opinion nodig)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     70,
+     60,
+     80
+    ]
+   ]
   }
  ]
 }
