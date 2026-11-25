@@ -1,0 +1,181 @@
+{
+ "vragenlijst": "R6-1",
+ "vastgelegd_op": "2026-11-25",
+ "engine": "0.4.0",
+ "scenarioversies": {
+  "V2": "0.7.0",
+  "V7": "0.7.0"
+ },
+ "commit_basis": "9386fd1be21d7b351275810f71933a1fdbf8e9ee",
+ "afronding": "onafgerond; de vergelijking rondt pas af bij het rapporteren",
+ "voorspellingen": [
+  {
+   "id": "A1",
+   "waarde": 12.75,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "A2",
+   "waarde": 23.566666666666666,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "A3",
+   "waarde": 12.881391239147762,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "A4",
+   "waarde": 113.04582867732215,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "A5",
+   "waarde": 244.39575273792985,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "A6",
+   "waarde": 60.098543089723265,
+   "begin_min": 0.016666666666666666,
+   "maximaal_min": 0.13333333333333333,
+   "opmerking": null
+  },
+  {
+   "id": "A7",
+   "waarde": 11,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "A8",
+   "waarde": 61.52159870651198,
+   "begin_min": 0.21666666666666667,
+   "maximaal_min": 1.0166666666666666,
+   "opmerking": null
+  },
+  {
+   "id": "A9",
+   "waarde": 107.75681717105003,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "A10",
+   "waarde": 2.5,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "A11",
+   "waarde": 69.1854658979501,
+   "begin_min": 0.016666666666666666,
+   "maximaal_min": 0.25,
+   "opmerking": null
+  },
+  {
+   "id": "A12",
+   "waarde": 10,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "B1",
+   "waarde": 86.01701599389563,
+   "begin_min": 0.016666666666666666,
+   "maximaal_min": 33.766666666666666,
+   "opmerking": null
+  },
+  {
+   "id": "B2",
+   "waarde": 68.43670604803775,
+   "begin_min": 0.016666666666666666,
+   "maximaal_min": 0.016666666666666666,
+   "opmerking": null
+  },
+  {
+   "id": "B3",
+   "waarde": 81.87896971948754,
+   "begin_min": 3.3,
+   "maximaal_min": 29.416666666666668,
+   "opmerking": null
+  },
+  {
+   "id": "B4",
+   "waarde": 95.29019957134194,
+   "begin_min": 0.016666666666666666,
+   "maximaal_min": 51.1,
+   "opmerking": null
+  },
+  {
+   "id": "B5",
+   "waarde": 121.79060991776704,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "B6",
+   "waarde": 0.7547999999999999,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "B7",
+   "waarde": 45.53667254090732,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "B8",
+   "waarde": 0.2775474589535021,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "B9",
+   "waarde": 4.7253675197590574,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "B10",
+   "waarde": 56.68884104161045,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "B11",
+   "waarde": 120.49007609391226,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "B12",
+   "waarde": 25,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  }
+ ]
+}

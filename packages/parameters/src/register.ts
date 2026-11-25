@@ -1,4 +1,4 @@
-import { RegisterEntry, RegisterFile, type RowPopulation } from './schema';
+import { RegisterEntry, RegisterFile, RegisterLabelsFile, type RowPopulation } from './schema';
 import anthropometry from '../data/anthropometry.json';
 import hemodynamics from '../data/hemodynamics.json';
 import pulmonary from '../data/pulmonary.json';
@@ -19,6 +19,7 @@ import exam from '../data/exam.json';
 import results from '../data/results.json';
 import orders from '../data/orders.json';
 import team from '../data/team.json';
+import labels from '../data/labels.json';
 
 /** Raw register files in a fixed order (order matters only for display). */
 export const REGISTER_FILES: unknown[] = [
@@ -53,7 +54,7 @@ export interface Register {
 }
 
 /** Expand and validate register files. Throws with a readable message on any error. */
-export function buildRegister(files: unknown[] = REGISTER_FILES): Register {
+export function buildRegister(files: unknown[] = REGISTER_FILES, labelFile: unknown = labels): Register {
   const entries: RegisterEntry[] = [];
   const byId = new Map<string, RegisterEntry[]>();
   const groups: Register['groups'] = [];
@@ -89,6 +90,7 @@ export function buildRegister(files: unknown[] = REGISTER_FILES): Register {
           group: file.group,
           allometric_exponent: p.allometric_exponent,
           reference_weight_kg: p.reference_weight_kg,
+          measurable: p.measurable,
           notes: ('notes' in r && r.notes) || p.notes,
         });
         rows.push(entry);
@@ -97,6 +99,15 @@ export function buildRegister(files: unknown[] = REGISTER_FILES): Register {
       byId.set(p.id, rows);
     }
     groups.push({ group: file.group, title: file.title, ids });
+  }
+  // Round 6: short names and meanings, on every row of the parameter.
+  for (const l of RegisterLabelsFile.parse(labelFile).labels) {
+    const rows = byId.get(l.id);
+    if (!rows) throw new Error(`Register: naam voor onbekende parameter ${l.id}`);
+    for (const e of rows) {
+      e.label = l.label;
+      if (l.lager !== undefined && l.hoger !== undefined) e.meaning = { lager: l.lager, hoger: l.hoger };
+    }
   }
   return { entries, byId, groups };
 }

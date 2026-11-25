@@ -1,9 +1,43 @@
-# Testverslag release R2.5b (ronde 5b)
+# Testverslag release R2.6 (ronde 6)
 
-Stand bij oplevering van ronde 5b (25 november 2026). Alle tests draaien op de statische build
+Stand bij oplevering van ronde 6 (25 november 2026). Alle tests draaien op de statische build
 `dist/dienstsimulator.html` of op de broncode; niets is klinisch gevalideerd.
 
 ## Samenvatting
+
+| Onderdeel | Resultaat |
+| --- | --- |
+| Unit-, schema-, scenario-, replay- en acceptatietests (Vitest) | 431 van 431 geslaagd, 18 testbestanden (ongeveer vier minuten) |
+| ESLint (engine met `no-magic-numbers`: geen klinische getallen in code) | 0 meldingen |
+| TypeScript strict | 0 fouten |
+| End-to-end in Chromium op de build | 216 van 216 geslaagd |
+| Schermafbeeldingen | 38 schermen op 1366×768 en 1920×1080 opnieuw gemaakt (`docs/screenshots/`), zonder consolefouten en zonder overloop |
+| Beeldsnelheid IC-scherm (headless, softwarerendering, 8× simulatiesnelheid; `scripts/dev/fps_icu.mjs`) | 60 beelden/s op 1366×768 en 1920×1080 (V2) |
+
+Nieuw in ronde 6:
+- `content/test/ronde6.test.ts` met 25 tests:
+  - G1: de variatielijst per casus; de ernst bij gebeurtenissen die kunnen schalen; de standaardpatiënt is de casus
+    zoals beschreven (ook de voorbeeldruns); hetzelfde nummer is dezelfde patiënt, ook in een replay; een ouder runlog
+    speelt de standaardpatiënt; getrokken rond de waarde van de casus; hoe de ernst schaalt;
+  - G2: per casus twaalf patiënten: niets doen stabiliseert niemand, goed spel overleeft en scoort hoger dan niets
+    doen en dan schadelijk spel, met bijsturen stabiliseert elke patiënt; de patiënten verschillen merkbaar;
+  - G4: gemeten, geschat of onbekend voor elke parameter; korte namen en betekenis; de debrief over de patiënt;
+  - G5: de vragenlijst met de vooraf vastgelegde verdeling, de vingerafdrukken, en een modelvoorspelling per vraag die
+    nog dezelfde is als bij de vastlegging.
+- `packages/parameters/test/ronde6.test.ts` met 7 tests: de gemarkeerde startwaarden, herkomst, trekken rond een
+  casuswaarde buiten het populatiebereik, de driehoeksverdeling.
+
+In de end-to-end-run:
+- de keuze nieuwe patiënt of standaardpatiënt in de IC-lijst;
+- het patiëntnummer in beeld en in het runlog;
+- het tabblad Patiënt zonder namen of waarden van wat onbekend is;
+- het herkomstvenster, met een getrokken onbekende waarde die tot na de run verborgen blijft;
+- de debrief over de patiënt;
+- zelfde patiënt opnieuw, een nieuwe patiënt, en de standaardpatiënt met nummer 0.
+
+Nieuwe schermafbeeldingen: `ic-patient` en `debrief-patient`.
+
+## Stand bij R2.5b (ronde 5b)
 
 | Onderdeel | Resultaat |
 | --- | --- |

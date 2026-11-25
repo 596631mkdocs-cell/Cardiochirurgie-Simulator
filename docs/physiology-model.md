@@ -206,6 +206,21 @@ pericarddruk, stolling, pacing, saturatie en beademing) en vergelijkt die met de
 regels. Een besluit gaat als gewone handeling naar de engine: re-exploratie, IABP, VA-ECMO of reïntubatie, met hun
 bestaande tijden. Aannames A107–A115.
 
+## Patiëntvariatie en herkomst (ronde 6)
+
+Ronde 6 verandert de fysiologie van de standaardpatiënt niet (de vooraf vastgelegde modelvoorspelling is na de ronde
+nog dezelfde). Een patiëntnummer trekt per casus:
+- de eigenschappen uit `variability.sample`, met een driehoeksverdeling rond de waarde van de casus en een ruimte
+  relatief aan het populatiebereik (`sampleParameters`, A119);
+- één ernstfactor voor de gebeurtenissen in `variability.course`: snelheden en hoeveelheden lineair, vermenigvuldigers
+  als waarde^factor (`scaleSeverity`, A120).
+
+De herkomst van een waarde (`herkomst` in `@dsim/parameters`): gemeten (een startwaarde met `measurable` in het
+register, ook als die getrokken is), onbekend (getrokken), anders geschat. Korte namen en wat een lagere of hogere
+waarde betekende: `packages/parameters/data/labels.json`. Twee kleine correcties zonder gedragsverandering: actief
+koelen of opwarmen heeft een eigen tijd (`temp.target_ramp_s`), en de invloed van ischemie op de schokkans staat in het
+register (`rhythm.shock_ischemia_loss`). Aannames A116–A127.
+
 ## Lichamelijk onderzoek (ronde 2)
 
 Het onderzoek leidt bevindingen af uit de modeltoestand met drempels uit het register (`exam.*`, `interp.*`); het voegt

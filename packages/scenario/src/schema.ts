@@ -119,7 +119,16 @@ export const ScenarioSchema = z
     module: z.enum(['icu', 'mdo', 'communication', 'or']),
     population_profile: z.object({ population: Population, parameter_overrides: z.record(z.number()).default({}) }),
     difficulty: z.object({ level: z.enum(['basis', 'gevorderd', 'expert']), parameters: z.record(z.number()).default({}) }),
-    variability: z.object({ seed: z.number().int(), sample: z.array(z.object({ id: z.string(), spread: z.number().min(0).max(1) })).default([]) }),
+    variability: z.object({
+      seed: z.number().int(),
+      /** Round 6: properties that differ between patients, drawn per patient variant (not for the standard patient). */
+      sample: z.array(z.object({ id: z.string(), spread: z.number().min(0).max(1) })).default([]),
+      /**
+       * Round 6: how much the course differs between patients. One severity factor per patient variant scales the
+       * perturbations of the listed timeline events: rates and amounts linearly, multipliers on their log scale.
+       */
+      course: z.object({ spread: z.number().min(0).max(1), events: z.array(z.string()).min(1), label: z.string().min(3) }).optional(),
+    }),
     learning_objectives: z.array(z.string()).min(1),
     patient: z.object({
       label: z.string(),

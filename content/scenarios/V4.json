@@ -1,6 +1,6 @@
 {
   "id": "V4",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "title": "Laag-outputsyndroom na klepvervanging",
   "language": "nl",
   "module": "icu",
@@ -14,7 +14,46 @@
   },
   "variability": {
     "seed": 4411,
-    "sample": []
+    "sample": [
+      {
+        "id": "hemo.hr0",
+        "spread": 0.25
+      },
+      {
+        "id": "hemo.map0",
+        "spread": 0.3
+      },
+      {
+        "id": "baro.gain",
+        "spread": 0.5
+      },
+      {
+        "id": "drug.adrenaline.contractility.ec50",
+        "spread": 0.4
+      },
+      {
+        "id": "drug.dobutamine.contractility.ec50",
+        "spread": 0.4
+      },
+      {
+        "id": "drug.milrinon.contractility.ec50",
+        "spread": 0.4
+      },
+      {
+        "id": "hemo.k_lv",
+        "spread": 0.4
+      }
+    ],
+    "course": {
+      "spread": 0.15,
+      "events": [
+        "stunning",
+        "ischemie",
+        "pompfalen",
+        "pompfalen_terminaal"
+      ],
+      "label": "hoe sterk de pompfunctie van het hart afneemt"
+    }
   },
   "learning_objectives": [
     "Een laag-outputsyndroom herkennen: lage CI, lage (S)vO2, stijgend lactaat, hoge vullingsdrukken.",

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { UnitProfile } from '@dsim/parameters';
+import { herkomst, type ParamInfo, type UnitProfile } from '@dsim/parameters';
 import { echoReferences, optionLabel, WOOD_TO_DYN, type DrugId, type InterpretableTest, type LabResult } from '@dsim/physio-engine';
 import type { LogEntry, ScenarioRunner } from '@dsim/scenario';
 import { Sweep } from '../monitor/Sweep';
@@ -336,6 +336,37 @@ export function SupportPanel({ runner }: { runner: ScenarioRunner }) {
 }
 
 /** Patient file: story, history and the guideline basis of the scenario. */
+/** Round 6: what is known of this patient: measured, estimated from the population, or unknown (drawn for this run). */
+function PatientKnowledge({ runner }: { runner: ScenarioRunner }) {
+  const infos = Object.values(runner.params.info);
+  const measured = infos.filter((i) => herkomst(i) === 'gemeten');
+  const estimated = infos.filter((i) => herkomst(i) === 'geschat').length;
+  const unknown = runner.scenario.variability.sample.map((x) => runner.params.info[x.id]).filter((i): i is ParamInfo => !!i && herkomst(i) === 'onbekend');
+  const lc = (x: string) => (/^[A-Z][a-z]/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x);
+  const ended = runner.status !== 'running';
+  return (
+    <section className="pt-know" aria-label="Wat weet je van deze patiënt">
+      <h3>Wat weet je van deze patiënt?</h3>
+      <p className="small">{runner.variant ? `Patiënt nr. ${runner.variant}.` : 'Standaardpatiënt: de casus zoals beschreven.'}</p>
+      <dl className="pt-know-list small">
+        <dt><span className="herkomst h-gemeten">gemeten</span></dt>
+        <dd>{measured.length} startwaarden van deze patiënt die je aan bed of met een onderzoek meet, zoals hartfrequentie, bloeddruk en CVD. Wat nu geldt, zie je op de monitor.</dd>
+        <dt><span className="herkomst h-geschat">geschat</span></dt>
+        <dd>{estimated} eigenschappen komen uit het profiel van de leeftijdsgroep, of de casus zet ze vast voor dit soort patiënt.</dd>
+        <dt><span className="herkomst h-onbekend">onbekend</span></dt>
+        <dd>
+          {!unknown.length
+            ? 'Bij de standaardpatiënt is niets getrokken: alles is zoals de casus beschrijft.'
+            : ended
+              ? <>Verschilde per patiënt en is voor deze run getrokken: {unknown.map((i) => lc(i.label ?? i.description)).join('; ')}{runner.scenario.variability.course ? `; en ${runner.scenario.variability.course.label}` : ''}. De waarden van deze patiënt staan in de debrief.</>
+              : <>{unknown.length} eigenschappen{runner.scenario.variability.course ? ' en de ernst van het beloop' : ''} verschillen per patiënt en zijn voor deze run getrokken. Welke dat zijn en wat deze patiënt had, zie je na afloop in de debrief: de namen zouden nu verklappen waar het om gaat.</>}
+        </dd>
+      </dl>
+      <p className="muted small">De variatie is een eerste opzet (placeholder), nog niet door experts beoordeeld.</p>
+    </section>
+  );
+}
+
 export function PatientPanel({ runner }: { runner: ScenarioRunner }) {
   const s = runner.scenario;
   const p = s.patient;
@@ -345,6 +376,7 @@ export function PatientPanel({ runner }: { runner: ScenarioRunner }) {
       <p>{p.procedure}</p>
       <p>{p.story}</p>
       <p className="muted small">{p.age_text} · {fmt(p.weight_kg)} kg · {fmt(p.height_cm)} cm · {p.shift}, start {p.clock_start}</p>
+      <PatientKnowledge runner={runner} />
       {/* Learning objectives and guideline basis name the problem: only after the run (round 2). */}
       {runner.status !== 'running' && (
         <>

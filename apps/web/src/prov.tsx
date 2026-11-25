@@ -1,10 +1,22 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { formatNumber, type ParamInfo, type ResolvedParameters } from '@dsim/parameters';
+import { formatNumber, herkomst, type Herkomst, type ParamInfo, type ResolvedParameters } from '@dsim/parameters';
 import { useApp } from './store';
 
 /** Resolved register values of the patient on screen, for provenance popovers (§9.5, §17.5). */
 export const ParamsContext = createContext<ResolvedParameters | null>(null);
+/**
+ * Round 6: whether drawn values of properties nobody can measure may be shown. During play they stay hidden: a
+ * clinician does not know them either. After the run the debrief and the review show them.
+ */
+export const RevealContext = createContext(true);
+
+export const HERKOMST_NL: Record<Herkomst, string> = { gemeten: 'gemeten', geschat: 'geschat', onbekend: 'onbekend' };
+export const HERKOMST_UITLEG: Record<Herkomst, string> = {
+  gemeten: 'startwaarde van deze patiënt, aan bed gemeten',
+  geschat: 'waarde voor deze leeftijdsgroep, of door de casus vastgezet',
+  onbekend: 'verschilt per patiënt; voor deze run getrokken',
+};
 
 const STATUS_NL: Record<string, string> = { placeholder: 'placeholder', reviewed: 'beoordeeld', validated: 'gevalideerd' };
 const METHOD_NL: Record<string, string> = {
@@ -12,25 +24,39 @@ const METHOD_NL: Record<string, string> = {
   dichtstbijzijnd: 'dichtstbijzijnde profiel', scenario: 'scenario-instelling', gesampled: 'gesampled binnen bereik',
 };
 
+const num = (x: number) => formatNumber(x, Math.abs(x) < 10 ? 2 : 0);
+
 export function ParamTable({ infos }: { infos: ParamInfo[] }) {
+  const reveal = useContext(RevealContext);
   return (
     <table className="prov-table">
       <thead>
-        <tr><th scope="col">Parameter</th><th scope="col">Waarde</th><th scope="col">Bereik</th><th scope="col">Status</th></tr>
+        <tr><th scope="col">Parameter</th><th scope="col">Waarde</th><th scope="col">Bereik</th><th scope="col">Herkomst</th><th scope="col">Status</th></tr>
       </thead>
       <tbody>
-        {infos.map((i) => (
-          <tr key={i.id}>
-            <th scope="row">
-              <code>{i.id}</code>
-              <div className="muted">{i.description}</div>
-              <div className="muted small">Bron: {i.source} · {METHOD_NL[i.method] ?? i.method}{i.basis ? ` (${i.basis})` : ''}{i.out_of_range ? ' · buiten bereik' : ''}</div>
-            </th>
-            <td className="tab">{formatNumber(i.value, Math.abs(i.value) < 10 ? 2 : 0)} {i.unit}</td>
-            <td className="tab">{formatNumber(i.range_low, Math.abs(i.range_low) < 10 ? 2 : 0)} – {formatNumber(i.range_high, Math.abs(i.range_high) < 10 ? 2 : 0)}</td>
-            <td><span className={`status status-${i.validation_status}`}>{STATUS_NL[i.validation_status] ?? i.validation_status}</span></td>
-          </tr>
-        ))}
+        {infos.map((i) => {
+          const h = herkomst(i);
+          const hidden = h === 'onbekend' && !reveal;
+          return (
+            <tr key={i.id}>
+              <th scope="row">
+                <code>{i.id}</code>
+                <div className="muted">{i.description}</div>
+                <div className="muted small">Bron: {i.source} · {METHOD_NL[i.method] ?? i.method}{i.basis ? ` (${i.basis})` : ''}{i.out_of_range ? ' · buiten bereik' : ''}</div>
+              </th>
+              <td className="tab">
+                {hidden ? <span className="muted">verborgen tot na de run</span> : <>{num(i.value)} {i.unit}</>}
+                {h === 'onbekend' && i.typical !== undefined && !hidden && <div className="muted small">typisch {num(i.typical)}</div>}
+              </td>
+              <td className="tab">
+                {num(i.range_low)} – {num(i.range_high)}
+                {h === 'onbekend' && i.sample_low !== undefined && i.sample_high !== undefined && <div className="muted small">bij deze casus {num(i.sample_low)} – {num(i.sample_high)}</div>}
+              </td>
+              <td><span className={`herkomst h-${h}`} title={HERKOMST_UITLEG[h]}>{HERKOMST_NL[h]}</span></td>
+              <td><span className={`status status-${i.validation_status}`}>{STATUS_NL[i.validation_status] ?? i.validation_status}</span></td>
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   );

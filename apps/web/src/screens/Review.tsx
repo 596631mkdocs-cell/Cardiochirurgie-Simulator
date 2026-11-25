@@ -37,6 +37,8 @@ export interface ReviewData {
   run_source: string;
   outcome_hash: string | null;
   seed: number;
+  /** Round 6: the patient of the run (0: standard). */
+  variant?: number;
   scores: Record<string, { score: number | null; text: string }>;
   general: string;
   marks: Mark[];
@@ -55,7 +57,7 @@ function emptyReview(run: FinishedRun): ReviewData {
   const now = new Date().toISOString();
   return {
     format: 'dsim-review/1', reviewer: '', scenario_id: run.scenario.id, scenario_version: run.scenario.version, engine_version: ENGINE_VERSION,
-    run_label: run.label, run_source: run.source, outcome_hash: run.runner.runlog.outcome_hash, seed: run.runner.runlog.seed,
+    run_label: run.label, run_source: run.source, outcome_hash: run.runner.runlog.outcome_hash, seed: run.runner.runlog.seed, variant: run.runner.variant,
     scores: Object.fromEntries(ITEMS.map((i) => [i.id, { score: null, text: '' }])), general: '', marks: [], parameters: {}, revealed: false, created: now, updated: now,
   };
 }
@@ -67,7 +69,8 @@ export function reviewMarkdown(run: FinishedRun, rv: ReviewData, infos: Record<s
   L.push(`# Expertreview ${run.scenario.id} · ${run.scenario.title}`, '');
   L.push('> Trainingssimulatie, niet voor klinisch gebruik. Beoordeling van een prototype met placeholderwaarden.', '');
   L.push(`- Beoordelaar: ${rv.reviewer || '(niet ingevuld)'}`);
-  L.push(`- Run: ${rv.run_label} (${rv.run_source}); uitkomst ${run.score.outcome}; hash ${rv.outcome_hash ?? '–'}; seed ${rv.seed}`);
+  L.push(`- Run: ${rv.run_label} (${rv.run_source}); uitkomst ${run.score.outcome}; hash ${rv.outcome_hash ?? '–'}; seed ${rv.seed}; patiënt ${run.runner.variant ? `nr. ${run.runner.variant}` : 'standaard'}`);
+  L.push(`- Deze patiënt: ${run.debrief.patient.text}`);
   L.push(`- Versies: engine ${rv.engine_version}, scenario ${rv.scenario_version}`);
   L.push(`- Datum: ${rv.updated}`, '', '## Scorekaart (1–5)', '');
   for (const i of ITEMS) {
@@ -156,7 +159,8 @@ function ReviewRun({ run }: { run: FinishedRun }) {
   const onClickT = (t: number, d: TrendDef, v: number) => upd({ marks: [...rv.marks, { t, variable: `${d.title} (${d.unit})`, value: fmt(v, d.decimals), comment: '' }] });
   const ids = useMemo(() => {
     const s = run.scenario;
-    const set = new Set<string>([...Object.keys(s.population_profile.parameter_overrides), ...Object.keys(s.patient.baseline), ...KEY_PARAMS]);
+    // Round 6: the case's variation list too, so that a reviewer sees what was drawn for this patient.
+    const set = new Set<string>([...Object.keys(s.population_profile.parameter_overrides), ...Object.keys(s.patient.baseline), ...s.variability.sample.map((x) => x.id), ...KEY_PARAMS]);
     return [...set].filter((id) => run.runner.params.info[id]);
   }, [run]);
   const infos = run.runner.params.info;
@@ -169,6 +173,7 @@ function ReviewRun({ run }: { run: FinishedRun }) {
         <p className="muted small">
           {run.scenario.id} · {run.scenario.patient.age_text}, {fmt(run.scenario.patient.weight_kg)} kg · {run.scenario.patient.procedure}. Verticale lijnen: acties van de speler en gebeurtenissen. Klik in een grafiek om een tijdstip te markeren. Alle curven rusten op placeholderwaarden <P />.
         </p>
+        <p className="muted small pt-review">{run.debrief.patient.text}</p>
         {rv.revealed && <ExpectedLane runner={run.runner} score={run.score} />}
         <TrendStack runner={run.runner} defs={defs} markers={markers} onClickT={onClickT} height={86} />
         {rv.revealed && (

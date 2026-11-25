@@ -6,7 +6,7 @@
     {
       "id": "o2.hb0", "description": "Hemoglobine bij aanvang", "unit": "g/dL",
       "source": "Productspecificatie v0.3 §8.3 (placeholder)", "confidence": "medium",
-      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder", "measurable": true,
       "rows": [["neonaat", 16, 13, 20], ["zuigeling", 11, 9.5, 13], ["kind", 12.5, 11, 14], ["volwassene", 14, 12, 17.5]]
     },
     {

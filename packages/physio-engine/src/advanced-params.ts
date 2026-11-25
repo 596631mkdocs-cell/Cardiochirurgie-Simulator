@@ -16,8 +16,10 @@ export function readAdvancedParams(r: (id: string) => number) {
     blood: { rbcHb: r('blood.rbc_hb'), ffpFib: r('blood.ffp_fib'), ffpFactor: r('blood.ffp_factor'), pltConc: r('blood.plt_conc') },
     peri: { p0: r('peri.p0'), vrefMlKg: r('peri.vref_ml_kg'), stripGain: r('peri.drain_strip_gain'), stripTau: r('peri.drain_strip_tau_s'), evacTau: r('peri.evac_tau_s') },
     surgery: { reexplS: r('reexpl.duration_s'), reexplOpenS: r('reexpl.open_s'), resternotomyS: r('resternotomy.duration_s') },
+    // Round 6: active cooling or warming has its own time (it used to borrow the duration of a re-exploration).
+    temp: { targetRampS: r('temp.target_ramp_s') },
     rhythm: {
-      afIrregularity: r('rhythm.af_irregularity'), energyAdequateFraction: r('rhythm.energy_adequate_fraction'), lowEnergyFactor: r('rhythm.low_energy_factor'), shockSuccessMax: r('rhythm.shock_success_max'), shockMinJAdult: r('rhythm.shock_min_j_adult'), vtVfHazard: r('rhythm.vt_vf_hazard_per_min'),
+      afIrregularity: r('rhythm.af_irregularity'), energyAdequateFraction: r('rhythm.energy_adequate_fraction'), lowEnergyFactor: r('rhythm.low_energy_factor'), shockSuccessMax: r('rhythm.shock_success_max'), shockIschLoss: r('rhythm.shock_ischemia_loss'), shockMinJAdult: r('rhythm.shock_min_j_adult'), vtVfHazard: r('rhythm.vt_vf_hazard_per_min'),
       atrialKick: r('rhythm.atrial_kick'), avbEscape: r('rhythm.avb_escape_rate'), dddUpper: r('rhythm.ddd_upper_rate'), vtSvFactor: r('rhythm.vt_sv_factor'),
       afCv: r('rhythm.af_cv_success'), vtCv: r('rhythm.vt_cv_success'), vfP0: r('rhythm.vf_shock_p0'), vfDecayMin: r('rhythm.vf_shock_decay_min'),
       amioShockBonus: r('rhythm.amio_shock_bonus'), unsyncVfRisk: r('rhythm.unsync_vf_risk'), amioRate: r('rhythm.amio_rate_reduction'),

@@ -1,11 +1,32 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
   "variability": {
     "seed": 6604,
-    "sample": []
+    "sample": [
+      {
+        "id": "hemo.hr0",
+        "spread": 0.25
+      },
+      {
+        "id": "hemo.map0",
+        "spread": 0.3
+      },
+      {
+        "id": "baro.gain",
+        "spread": 0.5
+      },
+      {
+        "id": "rhythm.avb_escape_rate",
+        "spread": 0.4
+      },
+      {
+        "id": "hemo.k_lv",
+        "spread": 0.3
+      }
+    ]
   },
   "findings_hints": {},
   "references": [],

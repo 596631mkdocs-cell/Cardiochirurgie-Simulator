@@ -1,6 +1,6 @@
 {
   "id": "V3",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "title": "Vasoplegie na langdurige bypass",
   "language": "nl",
   "module": "icu",
@@ -14,7 +14,42 @@
   },
   "variability": {
     "seed": 3307,
-    "sample": []
+    "sample": [
+      {
+        "id": "hemo.hr0",
+        "spread": 0.25
+      },
+      {
+        "id": "hemo.map0",
+        "spread": 0.3
+      },
+      {
+        "id": "baro.gain",
+        "spread": 0.5
+      },
+      {
+        "id": "drug.noradrenaline.svr.ec50",
+        "spread": 0.5
+      },
+      {
+        "id": "drug.vasopressine.svr.ec50",
+        "spread": 0.4
+      },
+      {
+        "id": "fluid.kristalloid.f_loss",
+        "spread": 0.5
+      }
+    ],
+    "course": {
+      "spread": 0.15,
+      "events": [
+        "vasoplegie",
+        "vasoplegie_ernstig",
+        "vasoplegie_kritiek",
+        "vasoplegie_terminaal"
+      ],
+      "label": "hoe sterk de vaatverwijding is"
+    }
   },
   "learning_objectives": [
     "Vasoplegie herkennen: lage MAP met een normale of hoge cardiac index en een lage SVR.",

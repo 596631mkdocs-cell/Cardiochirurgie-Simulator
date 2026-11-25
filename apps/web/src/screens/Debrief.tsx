@@ -6,10 +6,16 @@ import { ExpectedLane, markersFor, TrendStack, trendDefs } from '../debrief/time
 import { DemoBar } from '../demo/DemoBar';
 import { fmt } from '../icu/format';
 import { navigate } from '../router';
-import { lastRun, startScenario, type FinishedRun } from '../sim/session';
+import { lastRun, newVariant, startScenario, type FinishedRun } from '../sim/session';
 import { download } from '../storage';
 import { useApp } from '../store';
 import { AppHeader, CopyButton, Disclaimer, P, Panel } from '../ui';
+
+const num = (x: number) => fmt(x, Math.abs(x) < 10 ? 2 : 0);
+/** Lower-case the first letter, except in an abbreviation (MAP, CVD, iNO). */
+const lcWord = (x: string) => (/^[A-Z][a-z]/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x);
+/** A unit after a number, left out for dimensionless values. */
+const unit = (u: string) => (u && u !== '–' ? ` ${u}` : '');
 
 const KIND: Record<string, string> = { verwacht: 'verwacht', schadelijk: 'schadelijk', gebeurtenis: 'gebeurtenis', interpretatie: 'interpretatie' };
 
@@ -104,6 +110,34 @@ function DebriefView({ run }: { run: FinishedRun }) {
                   </li>
                 ))}
               </ol>
+            </Panel>
+            <Panel title="Deze patiënt" className="dpanel pt-variant">
+              <p>{d.patient.text}</p>
+              {d.patient.properties.length > 0 && (
+                <table className="pt-props">
+                  <thead><tr><th scope="col">Eigenschap (onbekend aan bed)</th><th scope="col">Deze patiënt</th><th scope="col">Typisch</th><th scope="col">Bij deze casus</th></tr></thead>
+                  <tbody>
+                    {d.patient.properties.map((p) => (
+                      <tr key={p.id}>
+                        <th scope="row">{p.label}{p.meaning && <div className="small">{p.meaning}</div>}<div className="muted small"><code>{p.id}</code></div></th>
+                        <td className={`tab dir-${p.direction}`}>{num(p.value)}{unit(p.unit)} <span className="muted small">({p.direction})</span></td>
+                        <td className="tab">{num(p.typical)}</td>
+                        <td className="tab">{num(p.low)} – {num(p.high)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              {r.variant > 0 && d.patient.severitySpread !== null && (
+                <p className="small">Ernst van het beloop ({d.patient.severityLabel}): factor <strong className="tab">{fmt(d.patient.severity, 2)}</strong> (bij deze casus {fmt(1 - d.patient.severitySpread, 2)} – {fmt(1 + d.patient.severitySpread, 2)}).</p>
+              )}
+              {d.patient.starting.length > 0 && <p className="muted small">Gemeten bij de start: {d.patient.starting.map((p) => `${lcWord(p.label)} ${num(p.value)}${unit(p.unit)}`).join(', ')}.</p>}
+              <p className="muted small">De variatie tussen patiënten is een eerste opzet (placeholder). Voor tamponade en nabloeding wordt ze bijgesteld met het verwachte beloop van clinici.</p>
+              <div className="btnrow">
+                <button className="btn primary" onClick={() => { startScenario(s.id, r.level, r.variant); navigate('ic', s.id); }}>Zelfde patiënt opnieuw</button>
+                <button className="btn" onClick={() => { startScenario(s.id, r.level, newVariant()); navigate('ic', s.id); }}>Nieuwe patiënt</button>
+                {r.variant > 0 && <button className="btn" onClick={() => { startScenario(s.id, r.level, 0); navigate('ic', s.id); }}>Standaardpatiënt</button>}
+              </div>
             </Panel>
             <Panel title="Jouw beloop: wat ging goed, wat niet" className="dpanel">
               <ul className="bullets personal">{d.personalPoints.map((x) => <li key={x} className={x.startsWith('Schadelijk') ? 'pp-harm' : x.startsWith('Goed') || x.startsWith('Op tijd') ? 'pp-good' : x.startsWith('Buiten het model') ? 'pp-harm' : x.startsWith('Interpretaties') || x.startsWith('Niet geïnterpreteerd') || x.startsWith('Herbeoordeling') ? 'pp-info' : x.startsWith('Overleg') ? 'pp-miss' : x.startsWith('MDO') ? (/ niet over|geen voorstel|niet afgerond/.test(x) ? 'pp-miss' : 'pp-good') : 'pp-miss'}>{x}</li>)}</ul>
@@ -225,7 +259,7 @@ function DebriefView({ run }: { run: FinishedRun }) {
               )}
             </Panel>
             <Panel title="Replay en export" className="dpanel">
-              <p className="muted small">Een replay speelt hetzelfde runlog (engine {r.runlog.engine_version}, scenario {s.version}, seed {r.runlog.seed}, {r.runlog.actions.length} acties) opnieuw af.</p>
+              <p className="muted small">Een replay speelt hetzelfde runlog (engine {r.runlog.engine_version}, scenario {s.version}, patiënt {r.variant ? `nr. ${r.variant}` : 'standaard'}, seed {r.runlog.seed}, {r.runlog.actions.length} acties) opnieuw af.</p>
               <div className="btnrow">
                 <button className="btn" onClick={checkReplay}>Replay controleren</button>
                 <button className="btn" onClick={() => download(`runlog-${s.id}-${Date.now()}.json`, JSON.stringify(r.runlog, null, 2))}>Runlog exporteren</button>
@@ -241,7 +275,6 @@ function DebriefView({ run }: { run: FinishedRun }) {
                 </p>
               )}
               <div className="btnrow">
-                <button className="btn primary" onClick={() => { startScenario(s.id); navigate('ic', s.id); }}>Opnieuw spelen</button>
                 <button className="btn" onClick={() => navigate('review', 'laatste')}>Naar reviewmodus</button>
                 <button className="btn" onClick={() => navigate('ic')}>Andere scenario’s</button>
               </div>

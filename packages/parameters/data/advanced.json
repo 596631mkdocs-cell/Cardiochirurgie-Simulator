@@ -1647,6 +1647,24 @@
    ]
   },
   {
+   "id": "temp.target_ramp_s",
+   "description": "Tijd waarin actief koelen of opwarmen de lichaamstemperatuur naar een nieuw doel brengt",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 6: dezelfde waarde als eerder (gedeeld met de duur van een re-exploratie), nu een eigen parameter",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1500,
+     900,
+     3600
+    ]
+   ]
+  },
+  {
    "id": "lab.delay_ecg",
    "description": "Tijd tot een beoordeeld 12-afleidingen-ECG",
    "unit": "s",
@@ -1973,6 +1991,24 @@
      0.97,
      0.9,
      0.99
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.shock_ischemia_loss",
+   "description": "Relatieve afname van de kans dat een schok VF beëindigt bij volledige ischemie van het myocard",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 6: de waarde die eerder in de code stond, nu in het register",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.2,
+     0.8
     ]
    ]
   },

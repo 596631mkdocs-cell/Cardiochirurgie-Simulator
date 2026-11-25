@@ -1,6 +1,6 @@
 {
   "id": "K1",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "title": "Pulmonale hypertensieve crisis na VSD-sluiting",
   "language": "nl",
   "module": "icu",
@@ -18,7 +18,41 @@
   },
   "variability": {
     "seed": 1205,
-    "sample": []
+    "sample": [
+      {
+        "id": "hemo.hr0",
+        "spread": 0.25
+      },
+      {
+        "id": "hemo.map0",
+        "spread": 0.3
+      },
+      {
+        "id": "baro.gain",
+        "spread": 0.5
+      },
+      {
+        "id": "pvr.stress_gain",
+        "spread": 0.3
+      },
+      {
+        "id": "pvr.ph_sensitivity",
+        "spread": 0.3
+      },
+      {
+        "id": "drug.ino.pvr.ec50",
+        "spread": 0.4
+      }
+    ],
+    "course": {
+      "spread": 0.15,
+      "events": [
+        "uitzuigen",
+        "tweede_crisis",
+        "rv_falen"
+      ],
+      "label": "hoe heftig de pulmonale hypertensieve crises zijn"
+    }
   },
   "learning_objectives": [
     "Een pulmonale hypertensieve crisis herkennen: PAP stijgt richting systemische druk, CVD stijgt, MAP en saturatie dalen, etCO2 daalt.",

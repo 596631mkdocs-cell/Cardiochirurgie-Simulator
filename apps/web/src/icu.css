@@ -410,3 +410,21 @@ blockquote.handover { margin: 6px 0; padding: 8px 12px; border-left: 3px solid #
 .mdos .mdo-table { margin-top: 6px; }
 .mdos ul { margin: 2px 0; padding-left: 18px; }
 .mdo-note { margin: 0 0 6px; color: #f5d98a; }
+
+/* Round 6: where a value comes from, and which patient this is */
+.herkomst { font-size: 11px; padding: 0 6px; border-radius: 3px; border: 1px solid var(--border); white-space: nowrap; }
+.h-gemeten { color: #9fc4ff; border-color: #2e4a66; }
+.h-geschat { color: var(--text-2); }
+.h-onbekend { color: #d6b8ff; border-color: #4a3a66; }
+.pt-know { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+.pt-know h3 { font-size: 13px; margin: 0 0 4px; }
+.pt-know-list { display: grid; grid-template-columns: max-content 1fr; gap: 4px 8px; margin: 4px 0; }
+.pt-know-list dt, .pt-know-list dd { margin: 0; }
+.pt-props { width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0; }
+.pt-props th, .pt-props td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-weight: 400; }
+.pt-props thead th { color: var(--muted); }
+.dir-lager, .dir-hoger { font-weight: 600; }
+.list-filters.patients-choice { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 12px; margin-top: 2px; }
+.list-filters.patients-choice .seg { justify-content: flex-start; }
+.list-filters.patients-choice > .muted:last-child { flex: 1 1 320px; }
+.pt-nr { font-size: 13px; }

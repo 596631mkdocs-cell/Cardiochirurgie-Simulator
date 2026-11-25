@@ -40,6 +40,8 @@ export const RegisterParameterFile = z.object({
   /** Optional allometric exponent b in X = X_ref·(W/W_ref)^b (§8.3). */
   allometric_exponent: z.number().optional(),
   reference_weight_kg: z.number().positive().optional(),
+  /** Round 6: a starting value that is measured in the patient (monitor, catheter or lab), not a model property. */
+  measurable: z.boolean().optional(),
   notes: z.string().optional(),
   rows: z.array(z.union([CompactRow, ObjectRow])).min(1),
 });
@@ -70,9 +72,22 @@ export const RegisterEntry = z
     group: z.string(),
     allometric_exponent: z.number().optional(),
     reference_weight_kg: z.number().optional(),
+    measurable: z.boolean().optional(),
+    /** Round 6: a short name, and what a lower or higher value meant for the patient (labels.json). */
+    label: z.string().optional(),
+    meaning: z.object({ lager: z.string(), hoger: z.string() }).optional(),
     notes: z.string().optional(),
   })
   .refine((e) => e.range_low <= e.value && e.value <= e.range_high, {
     message: 'waarde valt buiten [range_low, range_high]',
   });
 export type RegisterEntry = z.infer<typeof RegisterEntry>;
+
+/** Round 6: short names for the patient variation, kept beside the register files (data/labels.json). */
+export const RegisterLabelsFile = z.object({
+  title: z.string(),
+  labels: z.array(
+    z.object({ id: z.string(), label: z.string().min(3), lager: z.string().min(3).optional(), hoger: z.string().min(3).optional() })
+      .refine((l) => (l.lager === undefined) === (l.hoger === undefined), { message: 'lager en hoger horen bij elkaar' }),
+  ),
+});
