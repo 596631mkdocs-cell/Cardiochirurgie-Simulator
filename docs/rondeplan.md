@@ -40,7 +40,7 @@ Doel: de cursist begint bij de patiënt en ontdekt zelf wat er speelt. Verslag: 
 | B4 | Geen knop die een behandeling voorstelt; elke casus biedt dezelfde middelen, onderzoeken, procedures en besluiten, en elke handeling kan overal zonder fouten | `content/test/ronde2.test.ts` en e2e |
 
 Wat bleef liggen en waar het naartoe gaat: uitslagteksten met interpretatie (ronde 3); onnodige procedures nog niet
-als schadelijk benoemd (rondes 4 en 5); ademprikkel bij hypoxemie te zwak (ronde 6).
+als schadelijk benoemd (rondes 4 en 5); ademprikkel bij hypoxemie te zwak (ronde 6b).
 
 ## Ronde 3 — Zelf interpreteren (klaar)
 
@@ -216,7 +216,8 @@ zijn gebruikt.
 - De spreiding tussen patiënten in V2 en V7 uit de laag–hoog-antwoorden.
 - Uit ronde 4: amiodaron op de sinusfrequentie (V51), de baroreflex tegenover het directe effect van een
   adrenalinebolus bij zuigelingen (V52), en gedrag van DDD bij de bovengrens (V53).
-- Uit ronde 6: passief opwarmen in V7 (V76).
+- Uit ronde 6: passief opwarmen in V7 (V76), en de modelcoëfficiënten die nog als getal in de engine staan.
+- Uit ronde 2: de ademprikkel bij hypoxemie is te zwak.
 
 ## Ronde 7 — OK-basis: naald en weefsel
 
@@ -235,7 +236,7 @@ Doel: een standaardprocedure oefenen en ermee experimenteren.
 
 - Eerste techniek: steken in de mitralisannulus (zoals voorgesteld in de review).
 - Vrij oefenen: een eigen run opnieuw starten vanaf een gekozen moment met één gewijzigde handeling ("wat als"), voor
-  IC en OK. Dit is ook de opstap naar het predictiemodel uit de projectbeschrijving (eerst kalibratie, ronde 6).
+  IC en OK. Dit is ook de opstap naar het predictiemodel uit de projectbeschrijving (eerst kalibratie, ronde 6b).
 
 ## Buiten de rondes
 
