@@ -556,6 +556,68 @@ await p.waitForTimeout(300);
 const mdoList = await p.locator('main').innerText();
 check('MDO-module: de voorbesprekingen M1–M3; M4 is opgegaan in een IC-casus', /M1 ·/.test(mdoList) && /M3 ·/.test(mdoList) && !/M4 ·/.test(mdoList), '');
 
+// Round 6: a different patient per start, where each value comes from, and which patient it was.
+await p.goto(file + '#/ic');
+await p.waitForTimeout(300);
+const ptChoice = p.getByRole('radiogroup', { name: 'Patiënt bij de start' });
+check('IC-lijst: kiezen tussen een nieuwe patiënt en de standaardpatiënt; standaard een nieuwe', (await ptChoice.getByRole('radio', { name: 'Elke start een nieuwe patiënt' }).getAttribute('aria-checked')) === 'true');
+// Provenance on for this run (the settings live in the app bar of the list).
+await p.getByRole('button', { name: 'Instellingen' }).click();
+await p.getByLabel('Herkomst tonen').check();
+await p.getByRole('button', { name: 'Instellingen' }).click();
+const v5card = p.locator('.scen-card').filter({ hasText: /^V5 ·/i });
+await v5card.getByRole('button', { name: /^Start scenario/ }).click();
+await p.waitForTimeout(300);
+const var1 = await p.evaluate(() => window.dsim.runner().variant);
+const nr1 = await p.locator('.pt-nr').innerText();
+check('nieuwe patiënt: een patiëntnummer, in beeld en in het runlog', var1 > 0 && nr1 === `nr. ${var1}` && (await p.evaluate(() => window.dsim.runner().runlog.variant)) === var1, `${nr1}, runlog ${var1}`);
+await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+await p.getByRole('tab', { name: 'Patiënt' }).click();
+const know = await p.locator('section[aria-label="Wat weet je van deze patiënt"]').innerText();
+check('tabblad Patiënt: gemeten, geschat en onbekend; tijdens het spelen geen namen of waarden van wat onbekend is', /gemeten/.test(know) && /geschat/.test(know) && /onbekend/.test(know) && /na afloop in de debrief/.test(know) && !/amiodaron|cardioversie|boezem/i.test(know) && blindHits(know, terms.V5).length === 0, know.replace(/\n/g, ' | ').slice(0, 200));
+await p.getByRole('tab', { name: 'Overzicht' }).click();
+// The drawn chance of a cardioversion stays hidden during play; a measured starting value is shown.
+await p.getByRole('button', { name: 'Herkomst van hartfrequentie' }).click();
+const popHr = await p.getByRole('dialog', { name: 'Herkomst van hartfrequentie' }).innerText();
+await p.keyboard.press('Escape');
+await p.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Ritme en reanimatie' }).click();
+await p.getByRole('button', { name: 'Herkomst van kans op succes van een schok' }).click();
+const popCv = await p.getByRole('dialog', { name: 'Herkomst van kans op succes van een schok' }).innerText();
+await p.getByRole('button', { name: 'Herkomst van kans op succes van een schok' }).click();
+const rhythmDlg = p.getByRole('dialog', { name: 'Ritme en reanimatie' });
+if (await rhythmDlg.isVisible()) await rhythmDlg.getByRole('button', { name: 'Klaar' }).click();
+check('herkomst: per parameter gemeten, geschat of onbekend; een getrokken onbekende waarde blijft tot na de run verborgen', /Herkomst/.test(popHr) && /gemeten/.test(popHr) && /geschat/.test(popHr) && /onbekend/.test(popCv) && /verborgen tot na de run/.test(popCv), `${popHr.replace(/\n/g, ' | ').slice(0, 120)} … ${popCv.replace(/\n/g, ' | ').slice(0, 160)}`);
+await p.getByRole('button', { name: 'Beëindigen', exact: true }).click();
+await p.getByRole('button', { name: 'Beëindigen en naar debrief' }).click();
+await p.waitForTimeout(500);
+const ptPanel = await p.locator('.pt-variant').innerText();
+check('debrief: welke patiënt het was, met de getrokken eigenschappen tegen typisch en de ernst van het beloop', ptPanel.includes(`Patiënt nr. ${var1}`) && /Typisch/.test(ptPanel) && /Bij deze casus/.test(ptPanel) && /Ernst van het beloop/.test(ptPanel) && /Kans dat cardioversie boezemfibrilleren beëindigt/.test(ptPanel), ptPanel.replace(/\n/g, ' | ').slice(0, 220));
+await p.locator('.pt-variant').getByRole('button', { name: 'Zelfde patiënt opnieuw' }).click();
+await p.waitForTimeout(300);
+const var2 = await p.evaluate(() => window.dsim.runner().variant);
+await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+await p.getByRole('button', { name: 'Beëindigen', exact: true }).click();
+await p.getByRole('button', { name: 'Beëindigen en naar debrief' }).click();
+await p.waitForTimeout(300);
+await p.locator('.pt-variant').getByRole('button', { name: 'Nieuwe patiënt' }).click();
+await p.waitForTimeout(300);
+const var3 = await p.evaluate(() => window.dsim.runner().variant);
+check('debrief: zelfde patiënt opnieuw en een nieuwe patiënt', var2 === var1 && var3 > 0 && var3 !== var1, `${var1} → ${var2} → ${var3}`);
+await p.goto(file + '#/ic');
+await p.waitForTimeout(300);
+const again = await p.locator('.scen-card').filter({ hasText: /^V5 ·/i }).getByRole('button', { name: /^Zelfde patiënt opnieuw/ }).innerText();
+await ptChoice.getByRole('radio', { name: 'Standaardpatiënt (zoals beschreven)' }).click();
+await p.locator('.scen-card').filter({ hasText: /^V5 ·/i }).getByRole('button', { name: /^Start scenario/ }).click();
+await p.waitForTimeout(300);
+const var4 = await p.evaluate(() => window.dsim.runner().variant);
+check('IC-lijst: per casus de laatste patiënt opnieuw; standaardpatiënt geeft nummer 0', again.includes(`nr. ${var3}`) && var4 === 0 && (await p.locator('.pt-nr').innerText()) === 'standaard', `${again}; standaard ${var4}`);
+await p.goto(file + '#/ic');
+await ptChoice.getByRole('radio', { name: 'Elke start een nieuwe patiënt' }).click();
+await p.getByRole('button', { name: 'Instellingen' }).click();
+await p.getByLabel('Herkomst tonen').uncheck();
+await p.getByRole('button', { name: 'Instellingen' }).click();
+
 // Round 3: with "Monitor benoemt ritmes" off the monitor gives a rhythm alarm without naming the rhythm
 await p.goto(file + '#/');
 await p.getByRole('button', { name: 'Instellingen' }).click();

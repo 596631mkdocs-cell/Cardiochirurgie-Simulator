@@ -38,10 +38,24 @@ export function setAppLevel(l: string) {
   appLevel = l;
 }
 
-export function startScenario(id: string, level?: Level): ScenarioRunner {
+/** Round 6: the highest patient number of a new start (0 is the standard patient, the case as described). */
+export const MAX_VARIANT = 9999;
+/** Round 6: a patient number for a new start. */
+export function newVariant(): number {
+  return 1 + Math.floor(Math.random() * MAX_VARIANT);
+}
+/** Round 6: the patient of the last start of a case on this device, or null if the case was not started yet. */
+export function lastVariant(id: string): number | null {
+  const v = load<Record<string, number>>('varianten', {})[id];
+  return typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : null;
+}
+
+/** Starts a case. Without a patient number: the standard patient (as the case describes, like the example runs). */
+export function startScenario(id: string, level?: Level, variant = 0): ScenarioRunner {
   const s = scenarioById(id);
   if (!s) throw new Error(`Onbekend scenario ${id}`);
-  current = new ScenarioRunner(s, { level: level ?? levelFor(s, appLevel) });
+  current = new ScenarioRunner(s, { level: level ?? levelFor(s, appLevel), variant });
+  save('varianten', { ...load<Record<string, number>>('varianten', {}), [id]: variant });
   emit();
   return current;
 }
@@ -119,6 +133,8 @@ if (typeof window !== 'undefined') {
   (window as unknown as { dsim: unknown }).dsim = {
     runner: () => current,
     fastForward: (seconds: number) => current?.runFor(seconds),
+    /** Round 6: start a case with a given patient number (screenshots and tests). */
+    start: (id: string, variant = 0) => startScenario(id, undefined, variant).variant,
     reference: (scriptId: string) => {
       const r = referenceRun(scriptId).runner;
       return { status: r.status, hash: r.runlog.outcome_hash, actions: r.runlog.actions.length };

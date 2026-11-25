@@ -1,6 +1,6 @@
 {
   "id": "V6",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "title": "Acute hypoxemie na extubatie",
   "language": "nl",
   "module": "icu",
@@ -14,7 +14,46 @@
   },
   "variability": {
     "seed": 6602,
-    "sample": []
+    "sample": [
+      {
+        "id": "hemo.hr0",
+        "spread": 0.25
+      },
+      {
+        "id": "hemo.map0",
+        "spread": 0.3
+      },
+      {
+        "id": "baro.gain",
+        "spread": 0.5
+      },
+      {
+        "id": "vent.compliance_per_kg",
+        "spread": 0.3
+      },
+      {
+        "id": "spont.co2_gain",
+        "spread": 0.4
+      },
+      {
+        "id": "spont.resp_depression",
+        "spread": 0.4
+      },
+      {
+        "id": "pvr.hpv_gain",
+        "spread": 0.3
+      }
+    ],
+    "course": {
+      "spread": 0.15,
+      "events": [
+        "atelectase",
+        "sputum",
+        "uitputting",
+        "sputumretentie_opiaat"
+      ],
+      "label": "hoe snel en hoeveel long er dichtvalt"
+    }
   },
   "learning_objectives": [
     "Hypoxemie na extubatie herkennen en direct zuurstof ophogen.",

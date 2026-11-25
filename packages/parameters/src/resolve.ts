@@ -26,6 +26,28 @@ export interface ParamInfo {
   reviewed_on: string | null;
   group: string;
   out_of_range?: boolean;
+  /** Round 6: a starting value measured in the patient (register flag). */
+  measurable?: boolean;
+  /** Round 6: a short name, and what a lower or higher value means for the patient. */
+  label?: string;
+  meaning?: { lager: string; hoger: string };
+  /** Round 6: the register value before a case set its own value (kept through overrides). */
+  register_value?: number;
+  /** Round 6, drawn parameters: the value before the draw and the room the draw had. */
+  typical?: number;
+  sample_low?: number;
+  sample_high?: number;
+}
+
+/**
+ * Round 6: where a value of this patient comes from. Gemeten: a starting value of this patient that is measured at the
+ * bed. Geschat: a population value (profile, interpolation, scaling) or a value the case sets for this kind of patient.
+ * Onbekend: differs between patients and was drawn for this run.
+ */
+export type Herkomst = 'gemeten' | 'geschat' | 'onbekend';
+export function herkomst(i: Pick<ParamInfo, 'measurable' | 'method'>): Herkomst {
+  if (i.measurable && (i.method === 'scenario' || i.method === 'gesampled')) return 'gemeten';
+  return i.method === 'gesampled' ? 'onbekend' : 'geschat';
 }
 
 export interface ResolvedParameters {
@@ -55,6 +77,9 @@ function infoFrom(e: RegisterEntry, value: number, lo: number, hi: number, metho
     reviewed_by: e.reviewed_by,
     reviewed_on: e.reviewed_on,
     group: e.group,
+    ...(e.measurable ? { measurable: true } : {}),
+    ...(e.label ? { label: e.label } : {}),
+    ...(e.meaning ? { meaning: e.meaning } : {}),
   };
 }
 
@@ -135,6 +160,7 @@ export function applyOverrides(
       basis,
       validation_status: status,
       out_of_range: v < base.range_low || v > base.range_high,
+      register_value: base.register_value ?? base.value,
     };
   }
   return { ...r, values, info };
@@ -142,22 +168,51 @@ export function applyOverrides(
 
 export interface SampleSpec {
   id: string;
-  /** Fraction (0–1) of the half-range around the value that may be used. */
+  /** Fraction (0–1) of the population's room on either side of the value that a draw may use. */
   spread: number;
 }
 
-/** Seeded sampling of a virtual patient within the register ranges (§8.1 "Variatie binnen bereiken"). */
-export function sampleParameters(r: ResolvedParameters, specs: SampleSpec[], uniform: () => number): ResolvedParameters {
+/** Symmetric triangular draw on [−1, 1] (round 6): most patients lie near the typical value, few near the edge. */
+export function triangular(uniform: () => number): number {
+  return uniform() + uniform() - 1;
+}
+
+/**
+ * Seeded sampling of a virtual patient (§8.1 "Variatie binnen bereiken", round 6). A draw is centred on the patient's
+ * value, which is the case's own value where the case sets one, and uses `spread` of the population's room on either
+ * side. That room is taken relative to the register value, so that a case value outside the population range keeps
+ * its meaning: a draw around it is not pulled back into the range of a healthy population.
+ */
+export function sampleParameters(r: ResolvedParameters, specs: SampleSpec[], uniform: () => number, label = 'getrokken'): ResolvedParameters {
   const values = { ...r.values };
   const info = { ...r.info };
   for (const s of specs) {
     const base = info[s.id];
     if (!base) throw new Error(`Onbekende parameter in variability: ${s.id}`);
-    const u = uniform() * 2 - 1;
-    const half = u >= 0 ? base.range_high - base.value : base.value - base.range_low;
-    const v = Math.min(base.range_high, Math.max(base.range_low, base.value + u * s.spread * half));
+    const x = base.value;
+    const ref = base.register_value ?? base.value;
+    let lo: number;
+    let hi: number;
+    if (ref > 0 && x > 0) {
+      lo = x * (1 - s.spread * (1 - base.range_low / ref));
+      hi = x * (1 + s.spread * (base.range_high / ref - 1));
+    } else {
+      lo = x - s.spread * (ref - base.range_low);
+      hi = x + s.spread * (base.range_high - ref);
+    }
+    const u = triangular(uniform);
+    const v = u >= 0 ? x + u * (hi - x) : x + u * (x - lo);
     values[s.id] = v;
-    info[s.id] = { ...base, value: v, method: 'gesampled', basis: `${base.basis}; seed-sample (spreiding ${s.spread})` };
+    info[s.id] = {
+      ...base,
+      value: v,
+      method: 'gesampled',
+      basis: `${base.basis}; ${label} (spreiding ${s.spread})`,
+      typical: x,
+      sample_low: lo,
+      sample_high: hi,
+      out_of_range: v < base.range_low || v > base.range_high,
+    };
   }
   return { ...r, values, info };
 }

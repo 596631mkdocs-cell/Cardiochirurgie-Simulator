@@ -136,6 +136,26 @@ const routes = [
     await p.getByText('MDO: besluit met het team').first().scrollIntoViewIfNeeded();
     await p.waitForTimeout(300);
   }],
+  // Round 6: the patient choice in the list, what is known of this patient, and which patient it was.
+  ['ic-patient', '#/ic', async (p) => {
+    await p.evaluate(() => window.dsim.start('V2', 4821));
+    await p.goto(p.url().replace(/#.*$/, '#/ic/V2'));
+    await bed(p);
+    await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+    await p.getByRole('tab', { name: 'Patiënt' }).click();
+    await p.waitForTimeout(800);
+  }],
+  ['debrief-patient', '#/ic', async (p) => {
+    await p.evaluate(() => window.dsim.start('V3', 4821));
+    await p.goto(p.url().replace(/#.*$/, '#/ic/V3'));
+    await bed(p);
+    await p.evaluate(() => window.dsim.fastForward(2400));
+    await p.waitForTimeout(800);
+    await p.getByRole('button', { name: 'Naar debrief' }).click();
+    await p.waitForTimeout(1000);
+    await p.locator('.pt-variant').scrollIntoViewIfNeeded();
+    await p.waitForTimeout(300);
+  }],
   ['debrief', '#/ic', async (p) => { await p.locator('details.ref-runs summary').first().click(); await p.getByRole('button', { name: 'Voorbeeldrun goed' }).first().click(); await p.waitForTimeout(1500); }],
   ['review', '#/review/K1-schadelijk', async (p) => { await p.waitForTimeout(1500); }],
   ['register', '#/register', async (p) => { await p.waitForTimeout(800); }],

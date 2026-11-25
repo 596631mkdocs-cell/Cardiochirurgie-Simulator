@@ -355,3 +355,46 @@ Alle getallen hieronder staan in het register (`packages/parameters/data/advance
 - **A115** De regels per casus (V4, V7, K6, K1) zijn placeholders van de bouwer: de drempels voor CI, ScvO2,
   drainproductie, stolling en pacing in `content/scenarios/*.json` (veld `mdo`), en de teksten van het team.
 
+
+## Ronde 6 (fysiologie en register per patiënt)
+
+- **A116** Een patiëntnummer bepaalt de patiënt: 0 is de standaardpatiënt (de casus zoals beschreven, ook in de
+  voorbeeldruns en de tests), elk ander nummer trekt de variatielijst en de ernst van het beloop. Een start uit de
+  lijst geeft standaard een nieuw nummer (1–9999); een directe link naar een casus (`#/ic/V2`) start de
+  standaardpatiënt. Een patiënt met een nummer heeft ook eigen meetruis, labspreiding en kansgebeurtenissen (zoals een
+  schok die wel of niet aanslaat). Een nummer hoort bij een scenarioversie: na een wijziging van de variatielijst kan
+  hetzelfde nummer een andere patiënt geven.
+- **A117** Kalibratievragenlijst: een eenheid erytrocyten is 275 mL, een eenheid trombocyten (volwassen dosis) 300 mL.
+  Vrije aanname van de bouwer; het model rekent met volume en concentratie (`blood.*`).
+- **A118** Vergelijken met de antwoorden: zonder laag en hoog geldt als breedte de helft van het typische antwoord;
+  voor tijden minstens 1 minuut. De toets is geslaagd als minstens 5 van de 7 toetsvragen tussen laag en hoog vallen
+  (`docs/kalibratie/R6-vooraf-vastgelegd.md`).
+- **A119** Trekken: een symmetrische driehoeksverdeling rond de waarde van de casus (meestal dicht bij typisch, zelden
+  aan de rand). De ruimte is `spread` maal de ruimte die het populatiebereik aan die kant laat, relatief aan de
+  registerwaarde. Zo blijft een casuswaarde buiten het populatiebereik (K1: reactieve longvaten) haar betekenis houden.
+- **A120** De ernst van het beloop is één factor per patiënt (1 ± spreiding) over de genoemde gebeurtenissen van de
+  tijdlijn: snelheden en hoeveelheden (bloeding, verlies, verschuiving, shunt) lineair, vermenigvuldigers (SVR, PVR,
+  contractiliteit, gevoeligheid voor vasopressoren) op hun logschaal (waarde^factor, zodat ze positief blijven).
+  Temperatuur en de doorgankelijkheid van een drain schalen niet mee.
+- **A121** Ritmefrequenties in de tijdlijn (AF 176/min, JET 205/min, het tragere ontsnappingsritme in K6) variëren
+  nog niet. Wel variëren de kans op een geslaagde cardioversie of schok, het effect van amiodaron en koelen, en het
+  eerste ontsnappingsritme bij AV-blok.
+- **A122** Gemeten zijn de startwaarden die je aan bed of met een onderzoek meet (hartfrequentie, bloeddruk, CVD, LAP,
+  PAP, CI, Hb; register: `measurable`). Een getrokken startwaarde blijft gemeten: je ziet haar op de monitor.
+  Geschat zijn populatiewaarden en waarden die de casus voor dit soort patiënt vastzet (zoals `hemo.beta_lv`).
+  Onbekend is wat per patiënt verschilt en voor de run getrokken is.
+- **A123** Tijdens het spelen blijven de namen en waarden van wat onbekend is verborgen (tabblad Patiënt,
+  herkomstvenster): de namen verklappen het probleem en een clinicus kent ze ook niet. Na afloop tonen debrief en
+  review alles.
+- **A124** De spreidingen per casus (`scripts/dev/ronde6_content.py`) zijn placeholders van de bouwer: startbeeld
+  (hartfrequentie 0,25, MAP 0,3), baroreflex 0,5, en per casus 0,3–0,5 voor wat het probleem bepaalt; de ernst van
+  het beloop 0,15–0,2. Ronde 6b stelt ze voor V2 en V7 bij met de laag–hoog-antwoorden van clinici.
+- **A125** K7 telt als gestabiliseerd bij een hartfrequentie tot 190/min (naast MAP en CI). Met patiëntvariatie bleek
+  een schadelijke run met hoge dosis adrenaline en een JET op 220/min anders als gestabiliseerd te tellen.
+- **A126** Robuustheid: met de voorbeeldruns plus bijsturen van de hoofdbehandeling (meer vocht in V1, noradrenaline
+  ophogen in V3, dobutamine ophogen in V4, en in V8 schokken met compressies en na drie schokken amiodaron en een
+  resternotomie) stabiliseert elke patiënt van de testset (12 nummers). Zonder bijsturen lukt dat niet bij elke
+  patiënt; dat is de bedoeling: een andere patiënt vraagt een andere dosis.
+- **A127** Actief koelen of opwarmen bereikt een nieuw doel in `temp.target_ramp_s` (1500 s). Die tijd leende eerder
+  de duur van een re-exploratie. De afname van de schokkans door ischemie (0,5) stond in de code en staat nu in het
+  register (`rhythm.shock_ischemia_loss`). Beide zonder gedragsverandering.

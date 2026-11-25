@@ -1,11 +1,40 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
   "variability": {
     "seed": 2207,
-    "sample": []
+    "sample": [
+      {
+        "id": "hemo.hr0",
+        "spread": 0.25
+      },
+      {
+        "id": "hemo.map0",
+        "spread": 0.3
+      },
+      {
+        "id": "baro.gain",
+        "spread": 0.5
+      },
+      {
+        "id": "peri.vref_ml_kg",
+        "spread": 0.4
+      },
+      {
+        "id": "hemo.k_rv",
+        "spread": 0.4
+      }
+    ],
+    "course": {
+      "spread": 0.2,
+      "events": [
+        "bloeding",
+        "bloeding_neemt_toe"
+      ],
+      "label": "hoe snel het in het pericard bloedt"
+    }
   },
   "findings_hints": {},
   "references": [],

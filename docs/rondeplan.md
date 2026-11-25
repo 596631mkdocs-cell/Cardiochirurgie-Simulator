@@ -167,16 +167,56 @@ behandeling, vroeg en later. Gevonden en opgelost:
 - een fout uit een eerdere ronde: succesmeldingen stonden in een kolom van 330 pixels;
 - het eindvenster bedekte het besluit van het team.
 
-## Ronde 6 — Fysiologie en register per patiënt
+## Ronde 6 — Fysiologie en register per patiënt (klaar)
 
-Doel: het patiëntgedrag dichter bij de hedendaagse literatuur, met variatie tussen patiënten.
+Doel: dezelfde casus is niet steeds dezelfde patiënt, en per parameter is zichtbaar of hij gemeten, geschat of
+onbekend is. De kalibratie zelf volgt in ronde 6b, met het verwachte beloop van clinici.
 
-- Patiëntvariatie per casus (variatielijst invullen), zodat dezelfde casus niet steeds hetzelfde verloopt.
-- Eerst tamponade en nabloeding kalibreren: clinici leggen onafhankelijk het verwachte beloop vast (richting, grootte,
-  vertraging na een interventie); vergelijken, kalibreren op een deel, toetsen op de rest.
-- Per parameter zichtbaar: gemeten, geschat of onbekend.
+Eerst zelf gekeken (stand R2.5b):
+- Elke run van een casus was identiek: dezelfde patiënt, dezelfde ruis, dezelfde kansen. De variatielijst was in alle
+  elf casussen leeg.
+- Het trekken bestond al, maar uniform en begrensd door het populatiebereik. Een casuswaarde buiten dat bereik (K1:
+  reactieve longvaten) zou bij trekken teruggezet worden naar een gezonde populatie.
+- Wat het beloop het meest bepaalt (hoe snel het bloedt, hoe sterk de vaatverwijding of het pompfalen is) staat in de
+  tijdlijn van de casus, niet in het register, en kon dus niet variëren.
+- Het herkomstvenster noemde de methode (profielwaarde, scenario-instelling), niet of een waarde gemeten, geschat of
+  onbekend is. De startwaarden van de casus mengen gemeten waarden (hartfrequentie, MAP, CVD, Hb) met
+  modelparameters (zoals `hemo.beta_lv`) onder één label.
+- Tijdens het spelen zou het herkomstvenster de getrokken waarde tonen van iets wat een clinicus niet kan weten.
+- In de engine leende koelen en opwarmen de duur van een re-exploratie als tijd, en stond de invloed van ischemie op
+  de schokkans als getal in de code.
+
+| | Acceptatiecriterium | Test |
+| --- | --- | --- |
+| G1 | Elke start een andere patiënt. Elke casus heeft een variatielijst: het startbeeld (hartfrequentie, MAP), de baroreflex en wat voor het probleem telt; waar de tijdlijn het beloop stuurt ook de ernst van het beloop. Een patiëntnummer bepaalt de trekking; hetzelfde nummer geeft dezelfde patiënt, ook in een replay. Getrokken wordt rond de waarde van de casus, meestal dicht bij typisch. Nummer 0 is de casus zoals beschreven: voorbeeldruns en bestaande tests blijven gelijk | `content/test/ronde6.test.ts`, `packages/parameters/test/ronde6.test.ts` |
+| G2 | Robuust over patiënten (12 vaste nummers per casus): zonder behandeling stabiliseert niemand; goed spel overleeft (V8: kansgebeurtenis), scoort hoger dan niets doen en dan schadelijk spel; met bijsturen van de hoofdbehandeling stabiliseert elke patiënt; de patiënten verschillen merkbaar | `content/test/ronde6.test.ts` |
+| G3 | Kiezen en herhalen: in de lijst "elke start een nieuwe patiënt" of "standaardpatiënt"; per casus "zelfde patiënt opnieuw"; het nummer staat in beeld, in het runlog en in de export; na afloop zelfde patiënt, nieuwe patiënt of standaardpatiënt | idem en e2e |
+| G4 | Per parameter de herkomst: gemeten, geschat of onbekend, in het herkomstvenster, de review en het tabblad Patiënt. Tijdens het spelen blijven namen en waarden van wat onbekend is verborgen. De debrief zegt welke patiënt het was: elke getrokken eigenschap met een korte naam, wat lager of hoger betekende, typisch en het bereik bij deze casus, en de ernst van het beloop | idem, e2e |
+| G5 | Vragenlijst verwacht beloop bij tamponade (V2) en nabloeding (V7): 24 vragen, typisch met laag en hoog en bij een ingreep de tijd tot begin en grootste deel van het effect. Verdeling over kalibratie en toets en de modelvoorspelling vooraf vastgelegd, met vingerafdruk; elke vraag heeft een berekenbare tegenhanger in het model | `content/test/ronde6.test.ts` |
+
+Vooraf door experts vast te leggen: welke eigenschappen tussen patiënten verschillen en hoeveel; het verwachte beloop
+bij tamponade en nabloeding (de vragenlijst).
+
+Eigen controle aan het eind (`docs/verslag-ronde-6.md`): elke casus bij twaalf patiënten, zonder behandeling, met
+goed en schadelijk spel en met bijsturen. Gevonden en opgelost:
+- in K7 telde een schadelijke run (hoge dosis adrenaline, JET op 220/min) bij sommige patiënten als gestabiliseerd;
+- de namen van wat onbekend is, zouden tijdens het spelen het probleem verklappen ("rekbaarheid van het pericard");
+- registerbeschrijvingen als "versterking g in σ = tanh(g·e)" zijn voor een debrief onleesbaar: korte namen en wat
+  lager of hoger betekende staan nu in `packages/parameters/data/labels.json`;
+- in V8 redt een vaste voorbeeldrun niet elke patiënt als de schokken niet aanslaan; bijsturen volgens het algoritme
+  na hartchirurgie (na drie schokken amiodaron en resternotomie) wel.
+
+## Ronde 6b — Kalibratie met het verwachte beloop
+
+Doel: tamponade en nabloeding gedragen zich zoals clinici verwachten, getoetst op vragen die niet voor de kalibratie
+zijn gebruikt.
+
+- Kalibreren op de kalibratievragen van de vragenlijst, toetsen op de zeven toetsvragen, zoals vooraf vastgelegd in
+  `docs/kalibratie/R6-vooraf-vastgelegd.md`. Wacht op de ingevulde vragenlijst.
+- De spreiding tussen patiënten in V2 en V7 uit de laag–hoog-antwoorden.
 - Uit ronde 4: amiodaron op de sinusfrequentie (V51), de baroreflex tegenover het directe effect van een
   adrenalinebolus bij zuigelingen (V52), en gedrag van DDD bij de bovengrens (V53).
+- Uit ronde 6: passief opwarmen in V7 (V76).
 
 ## Ronde 7 — OK-basis: naald en weefsel
 

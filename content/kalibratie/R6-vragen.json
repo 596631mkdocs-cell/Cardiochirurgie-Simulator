@@ -1,0 +1,874 @@
+{
+  "versie": "R6-1",
+  "vastgelegd_op": "2026-11-25",
+  "titel": "Verwacht beloop bij tamponade en nabloeding",
+  "uitleg": [
+    "Deze vragenlijst legt vast hoe jij het beloop verwacht, voordat je ziet wat het model doet. Met jouw antwoorden kalibreren we het model op een deel van de vragen en toetsen we het op de rest. Welke vragen waarvoor zijn, ligt al vast.",
+    "Vul de lijst alleen in, zonder de simulator of andere antwoorden te bekijken. Een tweede clinicus vult een eigen kopie in.",
+    "Typisch: wat je bij een gewone patiënt in deze situatie verwacht. Laag en hoog: de grenzen waarbinnen 8 van de 10 patiënten vallen (1 op 10 lager, 1 op 10 hoger). Laat laag en hoog leeg als je het niet weet.",
+    "Tijden tellen vanaf het moment dat de ingreep loopt (de bolus of pomp start, het pericard opengaat), niet vanaf de opdracht. Alleen bij de vragen over de route naar de OK of de resternotomie telt de tijd vanaf het besluit.",
+    "Begint na: wanneer je de eerste verandering ziet. Maximaal na: wanneer het grootste deel van het effect er is.",
+    "Het gaat om virtuele patiënten. Gebruik geen gegevens van echte patiënten."
+  ],
+  "delen": [
+    {
+      "id": "A",
+      "titel": "Deel A. Tamponade (casus V2)",
+      "context": "Man, 71 jaar, 78 kg, 172 cm. Aortaklepvervanging en CABG ×2, dag 0, vier uur na terugkomst van de OK. De drains liepen de eerste twee uur 150–200 mL/u, daarna steeds minder, het laatste halfuur vrijwel niets. Beademd (FiO2 0,4, PEEP 5), propofol 2 mg/kg/u, noradrenaline 0,08 µg/kg/min. Epicardiale pacedraden, niet gepaced, geen bètablokker. Nu: MAP 72 mmHg, CVD 10 mmHg, HF 92/min, CI 2,4 L/min/m². Neem aan dat het in het pericard bloedt en dat de drains door stolsel vrijwel niets afvoeren."
+    },
+    {
+      "id": "B",
+      "titel": "Deel B. Nabloeding met stollingsstoornis (casus V7)",
+      "context": "Man, 63 jaar, 90 kg, 183 cm. Redo-aortaklepvervanging met vervanging van de aorta ascendens, dag 0, pomptijd 240 min. Na protamine bleef het diffuus bloeden; op de OK twee keer nagekeken. Bij aankomst op de IC 350 mL in het eerste uur, helderrood; de drains lopen nu nog steeds ongeveer 350 mL/u. Temperatuur 35,6 °C. Beademd, propofol, noradrenaline 0,1 µg/kg/min. Nu: MAP 68 mmHg, HF 98/min, CVD 6 mmHg, Hb 5,3 mmol/L. Stolling: ACT verlengd door rest-heparine, fibrinogeen 1,0 g/L, trombocyten 55 ×10⁹/L, stollingsfactoren ongeveer 50%. Neem aan dat er geen nieuwe chirurgische bron bijkomt, tenzij de vraag iets anders zegt."
+    }
+  ],
+  "vragen": [
+    {
+      "id": "A1",
+      "deel": "A",
+      "split": "kalibratie",
+      "eenheid": "min",
+      "tijden": false,
+      "vraag": "Zonder behandeling: na hoeveel minuten is de MAP onder 60 mmHg?",
+      "informeert": [
+        "V2: bloeding in het pericard (bleed_ml_h)",
+        "peri.vref_ml_kg",
+        "peri.p0"
+      ],
+      "model": {
+        "casus": "V2",
+        "moment": {
+          "wanneer": {
+            "variable": "map",
+            "op": "<",
+            "value": 60
+          }
+        },
+        "meting": {
+          "soort": "tijd_tot_moment"
+        }
+      }
+    },
+    {
+      "id": "A2",
+      "deel": "A",
+      "split": "toets",
+      "eenheid": "min",
+      "tijden": false,
+      "vraag": "Zonder behandeling: na hoeveel minuten volgt een circulatiestilstand?",
+      "informeert": [
+        "V2: bloeding en escalatie",
+        "peri.*",
+        "arrest.*"
+      ],
+      "model": {
+        "casus": "V2",
+        "moment": {
+          "start_s": 0
+        },
+        "meting": {
+          "soort": "tijd_tot",
+          "tot": "stilstand"
+        }
+      }
+    },
+    {
+      "id": "A3",
+      "deel": "A",
+      "split": "kalibratie",
+      "eenheid": "mmHg",
+      "tijden": false,
+      "vraag": "Op het moment dat de MAP 60 mmHg is: de CVD.",
+      "informeert": [
+        "peri.p0",
+        "peri.vref_ml_kg"
+      ],
+      "model": {
+        "casus": "V2",
+        "moment": {
+          "wanneer": {
+            "variable": "map",
+            "op": "<",
+            "value": 60
+          }
+        },
+        "meting": {
+          "soort": "waarde",
+          "variabele": "cvp"
+        }
+      }
+    },
+    {
+      "id": "A4",
+      "deel": "A",
+      "split": "kalibratie",
+      "eenheid": "/min",
+      "tijden": false,
+      "vraag": "Op dat moment: de hartfrequentie.",
+      "informeert": [
+        "baro.gain (volwassene, gesedeerd)"
+      ],
+      "model": {
+        "casus": "V2",
+        "moment": {
+          "wanneer": {
+            "variable": "map",
+            "op": "<",
+            "value": 60
+          }
+        },
+        "meting": {
+          "soort": "waarde",
+          "variabele": "hr"
+        }
+      }
+    },
+    {
+      "id": "A5",
+      "deel": "A",
+      "split": "kalibratie",
+      "eenheid": "mL",
+      "tijden": false,
+      "vraag": "Op dat moment: hoeveel bloed en stolsel zit er in het pericard, zoals je het bij heropening zou vinden?",
+      "informeert": [
+        "peri.vref_ml_kg",
+        "peri.p0",
+        "V2: pericardvolume bij de start"
+      ],
+      "model": {
+        "casus": "V2",
+        "moment": {
+          "wanneer": {
+            "variable": "map",
+            "op": "<",
+            "value": 60
+          }
+        },
+        "meting": {
+          "soort": "waarde",
+          "variabele": "vPeri"
+        }
+      }
+    },
+    {
+      "id": "A6",
+      "deel": "A",
+      "split": "toets",
+      "eenheid": "mmHg",
+      "tijden": true,
+      "vraag": "Bij MAP 60: 500 mL kristalloïd in 10 minuten. Wat is de hoogste MAP in de 30 minuten na de start van de bolus?",
+      "informeert": [
+        "vulling bij tamponade (uitkomst van peri.* en hemo.*)"
+      ],
+      "model": {
+        "casus": "V2",
+        "moment": {
+          "wanneer": {
+            "variable": "map",
+            "op": "<",
+            "value": 60
+          }
+        },
+        "ingreep": [
+          {
+            "type": "fluid_bolus",
+            "fluid": "kristalloid",
+            "volumeMl": 500,
+            "durationS": 600
+          }
+        ],
+        "meting": {
+          "soort": "hoogste",
+          "variabele": "map",
+          "venster_s": 1800
+        }
+      }
+    },
+    {
+      "id": "A7",
+      "deel": "A",
+      "split": "toets",
+      "eenheid": "min",
+      "tijden": false,
+      "vraag": "Zelfde bolus: na hoeveel minuten, gerekend vanaf de start van de bolus, is de MAP onder 50 mmHg?",
+      "informeert": [
+        "vulling bij tamponade",
+        "V2: bloeding"
+      ],
+      "model": {
+        "casus": "V2",
+        "moment": {
+          "wanneer": {
+            "variable": "map",
+            "op": "<",
+            "value": 60
+          }
+        },
+        "ingreep": [
+          {
+            "type": "fluid_bolus",
+            "fluid": "kristalloid",
+            "volumeMl": 500,
+            "durationS": 600
+          }
+        ],
+        "meting": {
+          "soort": "tijd_tot",
+          "tot": {
+            "variable": "map",
+            "op": "<",
+            "value": 50
+          }
+        }
+      }
+    },
+    {
+      "id": "A8",
+      "deel": "A",
+      "split": "kalibratie",
+      "eenheid": "mmHg",
+      "tijden": true,
+      "vraag": "Bij MAP 60: noradrenaline van 0,08 naar 0,20 µg/kg/min. Wat is de hoogste MAP in de 15 minuten daarna?",
+      "informeert": [
+        "drug.noradrenaline.* (vaattonus, effecttijd)"
+      ],
+      "model": {
+        "casus": "V2",
+        "moment": {
+          "wanneer": {
+            "variable": "map",
+            "op": "<",
+            "value": 60
+          }
+        },
+        "ingreep": [
+          {
+            "type": "infusion_set",
+            "drug": "noradrenaline",
+            "dose": 0.2
+          }
+        ],
+        "meting": {
+          "soort": "hoogste",
+          "variabele": "map",
+          "venster_s": 900
+        }
+      }
+    },
+    {
+      "id": "A9",
+      "deel": "A",
+      "split": "kalibratie",
+      "eenheid": "mL",
+      "tijden": false,
+      "vraag": "Bij MAP 60: de drains worden gestript. Hoeveel mL komt er in de eerste 10 minuten extra uit?",
+      "informeert": [
+        "peri.drain_strip_gain",
+        "peri.drain_strip_tau_s",
+        "peri.evac_tau_s"
+      ],
+      "model": {
+        "casus": "V2",
+        "moment": {
+          "wanneer": {
+            "variable": "map",
+            "op": "<",
+            "value": 60
+          }
+        },
+        "ingreep": [
+          {
+            "type": "drain_strip"
+          }
+        ],
+        "meting": {
+          "soort": "extra",
+          "variabele": "drainCum",
+          "na_s": 600
+        }
+      }
+    },
+    {
+      "id": "A10",
+      "deel": "A",
+      "split": "kalibratie",
+      "eenheid": "min",
+      "tijden": false,
+      "vraag": "Resternotomie op de IC, met chirurg en set aan bed: hoeveel minuten van het besluit tot het pericard open is?",
+      "informeert": [
+        "resternotomy.duration_s"
+      ],
+      "model": {
+        "casus": "V2",
+        "moment": {
+          "wanneer": {
+            "variable": "map",
+            "op": "<",
+            "value": 60
+          }
+        },
+        "ingreep": [
+          {
+            "type": "resternotomy"
+          }
+        ],
+        "meting": {
+          "soort": "tijd_tot",
+          "tot": "borstkas_open"
+        }
+      }
+    },
+    {
+      "id": "A11",
+      "deel": "A",
+      "split": "toets",
+      "eenheid": "mmHg",
+      "tijden": true,
+      "vraag": "Bij MAP 50 wordt het pericard geopend. Wat is de MAP 2 minuten later?",
+      "informeert": [
+        "herstel na ontlasten (uitkomst van peri.* en hemo.*)"
+      ],
+      "model": {
+        "casus": "V2",
+        "moment": {
+          "wanneer": {
+            "variable": "map",
+            "op": "<",
+            "value": 50
+          }
+        },
+        "ingreep": [
+          {
+            "type": "resternotomy"
+          }
+        ],
+        "meting": {
+          "soort": "waarde",
+          "variabele": "map",
+          "na_s": 120,
+          "vanaf": "borstkas_open",
+          "venster_s": 600
+        }
+      }
+    },
+    {
+      "id": "A12",
+      "deel": "A",
+      "split": "kalibratie",
+      "eenheid": "min",
+      "tijden": false,
+      "vraag": "Re-exploratie op de OK: hoeveel minuten van het besluit tot de borstkas daar open is (transport, inleiding, openen)?",
+      "informeert": [
+        "reexpl.open_s"
+      ],
+      "model": {
+        "casus": "V2",
+        "moment": {
+          "wanneer": {
+            "variable": "map",
+            "op": "<",
+            "value": 60
+          }
+        },
+        "ingreep": [
+          {
+            "type": "reexploration"
+          }
+        ],
+        "meting": {
+          "soort": "tijd_tot",
+          "tot": "borstkas_open"
+        }
+      }
+    },
+    {
+      "id": "B1",
+      "deel": "B",
+      "split": "kalibratie",
+      "eenheid": "% van nu",
+      "tijden": true,
+      "vraag": "Alleen protamine, tot de ACT normaal is. De drainproductie na 30 minuten, als percentage van nu.",
+      "informeert": [
+        "coag.w_heparin",
+        "bleed.med_max_ml_kg_h",
+        "coag.protamine_full_mg_kg"
+      ],
+      "model": {
+        "casus": "V7",
+        "zonder": [
+          "naadlijn"
+        ],
+        "moment": {
+          "start_s": 60
+        },
+        "ingreep": [
+          {
+            "type": "drug_bolus",
+            "drug": "protamine",
+            "dose": 0.5
+          }
+        ],
+        "meting": {
+          "soort": "procent",
+          "variabele": "drainRate",
+          "na_s": 1800,
+          "venster_s": 3600
+        },
+        "toelichting": "0,5 mg/kg is ruim genoeg om de rest-heparine in het model volledig te neutraliseren."
+      }
+    },
+    {
+      "id": "B2",
+      "deel": "B",
+      "split": "kalibratie",
+      "eenheid": "% van nu",
+      "tijden": true,
+      "vraag": "Alleen fibrinogeenconcentraat 4 g. De drainproductie na 30 minuten, als percentage van nu.",
+      "informeert": [
+        "coag.w_fib",
+        "coag.fib_adequate",
+        "coag.fib_crit",
+        "coag.fib_rise_per_mg_kg"
+      ],
+      "model": {
+        "casus": "V7",
+        "zonder": [
+          "naadlijn"
+        ],
+        "moment": {
+          "start_s": 60
+        },
+        "ingreep": [
+          {
+            "type": "drug_bolus",
+            "drug": "fibrinogeen",
+            "dose": 44.4
+          }
+        ],
+        "meting": {
+          "soort": "procent",
+          "variabele": "drainRate",
+          "na_s": 1800,
+          "venster_s": 3600
+        },
+        "toelichting": "4 g bij 90 kg is 44,4 mg/kg."
+      }
+    },
+    {
+      "id": "B3",
+      "deel": "B",
+      "split": "kalibratie",
+      "eenheid": "% van nu",
+      "tijden": true,
+      "vraag": "Alleen 1 eenheid trombocyten (volwassen dosis) in 30 minuten. De drainproductie na 30 minuten, als percentage van nu.",
+      "informeert": [
+        "coag.w_plt",
+        "coag.plt_adequate",
+        "coag.plt_crit",
+        "blood.plt_conc"
+      ],
+      "model": {
+        "casus": "V7",
+        "zonder": [
+          "naadlijn"
+        ],
+        "moment": {
+          "start_s": 60
+        },
+        "ingreep": [
+          {
+            "type": "fluid_bolus",
+            "fluid": "plt",
+            "volumeMl": 300,
+            "durationS": 1800
+          }
+        ],
+        "meting": {
+          "soort": "procent",
+          "variabele": "drainRate",
+          "na_s": 1800,
+          "venster_s": 3600
+        },
+        "toelichting": "Aanname: 1 eenheid trombocyten is 300 mL (A117)."
+      }
+    },
+    {
+      "id": "B4",
+      "deel": "B",
+      "split": "kalibratie",
+      "eenheid": "% van nu",
+      "tijden": true,
+      "vraag": "Alleen de temperatuur naar 36,8 °C (stel dat dat direct lukt). De drainproductie na 30 minuten, als percentage van nu.",
+      "informeert": [
+        "coag.temp_loss_per_c",
+        "coag.w_factor"
+      ],
+      "model": {
+        "casus": "V7",
+        "zonder": [
+          "naadlijn"
+        ],
+        "moment": {
+          "start_s": 60
+        },
+        "ingreep": [
+          {
+            "type": "perturb",
+            "target": "temperature",
+            "value": 36.8,
+            "rampS": 0
+          }
+        ],
+        "meting": {
+          "soort": "procent",
+          "variabele": "drainRate",
+          "na_s": 1800,
+          "venster_s": 3600
+        }
+      }
+    },
+    {
+      "id": "B5",
+      "deel": "B",
+      "split": "toets",
+      "eenheid": "mL/u",
+      "tijden": false,
+      "vraag": "Alles tegelijk: protamine tot de ACT normaal is, fibrinogeenconcentraat 4 g, 1 eenheid trombocyten en temperatuur 36,8 °C. De drainproductie na 60 minuten.",
+      "informeert": [
+        "stollingsmodel als geheel"
+      ],
+      "model": {
+        "casus": "V7",
+        "zonder": [
+          "naadlijn"
+        ],
+        "moment": {
+          "start_s": 60
+        },
+        "ingreep": [
+          {
+            "type": "drug_bolus",
+            "drug": "protamine",
+            "dose": 0.5
+          },
+          {
+            "type": "drug_bolus",
+            "drug": "fibrinogeen",
+            "dose": 44.4
+          },
+          {
+            "type": "fluid_bolus",
+            "fluid": "plt",
+            "volumeMl": 300,
+            "durationS": 1800
+          },
+          {
+            "type": "perturb",
+            "target": "temperature",
+            "value": 36.8,
+            "rampS": 0
+          }
+        ],
+        "meting": {
+          "soort": "waarde",
+          "variabele": "drainRate",
+          "na_s": 3600
+        }
+      }
+    },
+    {
+      "id": "B6",
+      "deel": "B",
+      "split": "kalibratie",
+      "eenheid": "g/L",
+      "tijden": false,
+      "vraag": "Fibrinogeenconcentraat 4 g: hoeveel stijgt het fibrinogeen (Clauss), 15 minuten later gemeten?",
+      "informeert": [
+        "coag.fib_rise_per_mg_kg"
+      ],
+      "model": {
+        "casus": "V7",
+        "zonder": [
+          "naadlijn"
+        ],
+        "moment": {
+          "start_s": 60
+        },
+        "ingreep": [
+          {
+            "type": "drug_bolus",
+            "drug": "fibrinogeen",
+            "dose": 44.4
+          }
+        ],
+        "meting": {
+          "soort": "verschil",
+          "variabele": "fib",
+          "na_s": 900
+        }
+      }
+    },
+    {
+      "id": "B7",
+      "deel": "B",
+      "split": "kalibratie",
+      "eenheid": "×10⁹/L",
+      "tijden": false,
+      "vraag": "1 eenheid trombocyten (volwassen dosis) in 30 minuten: hoeveel stijgen de trombocyten, een uur na de start gemeten?",
+      "informeert": [
+        "blood.plt_conc",
+        "fluid.plt.f_loss",
+        "fluid.plt.tau"
+      ],
+      "model": {
+        "casus": "V7",
+        "zonder": [
+          "naadlijn"
+        ],
+        "moment": {
+          "start_s": 60
+        },
+        "ingreep": [
+          {
+            "type": "fluid_bolus",
+            "fluid": "plt",
+            "volumeMl": 300,
+            "durationS": 1800
+          }
+        ],
+        "meting": {
+          "soort": "verschil",
+          "variabele": "plt",
+          "na_s": 3600
+        }
+      }
+    },
+    {
+      "id": "B8",
+      "deel": "B",
+      "split": "kalibratie",
+      "eenheid": "mmol/L",
+      "tijden": false,
+      "vraag": "Stel dat de bloeding gestopt is: 1 eenheid erytrocyten in 30 minuten. Hoeveel stijgt het Hb, een uur na de start gemeten?",
+      "informeert": [
+        "blood.rbc_hb",
+        "fluid.ery.*"
+      ],
+      "model": {
+        "casus": "V7",
+        "zonder": [
+          "chirurgisch",
+          "naadlijn"
+        ],
+        "vooraf": [
+          {
+            "type": "coag_set",
+            "heparin": 0,
+            "fib": 3,
+            "plt": 250,
+            "factor": 1
+          }
+        ],
+        "moment": {
+          "start_s": 60
+        },
+        "ingreep": [
+          {
+            "type": "fluid_bolus",
+            "fluid": "ery",
+            "volumeMl": 275,
+            "durationS": 1800
+          }
+        ],
+        "meting": {
+          "soort": "verschil",
+          "variabele": "hb",
+          "na_s": 3600
+        },
+        "toelichting": "Aanname: 1 eenheid erytrocyten is 275 mL (A117). De stolling is normaal gezet zodat er niet bloedt."
+      }
+    },
+    {
+      "id": "B9",
+      "deel": "B",
+      "split": "kalibratie",
+      "eenheid": "mmol/L",
+      "tijden": false,
+      "vraag": "Stel dat de bloeding gestopt is: 1000 mL kristalloïd in 30 minuten. Wat is het Hb aan het eind van de infusie (nu 5,3 mmol/L)?",
+      "informeert": [
+        "fluid.kristalloid.f_loss",
+        "fluid.kristalloid.tau",
+        "hemo.bv_per_kg"
+      ],
+      "model": {
+        "casus": "V7",
+        "zonder": [
+          "chirurgisch",
+          "naadlijn"
+        ],
+        "vooraf": [
+          {
+            "type": "coag_set",
+            "heparin": 0,
+            "fib": 3,
+            "plt": 250,
+            "factor": 1
+          }
+        ],
+        "moment": {
+          "start_s": 60
+        },
+        "ingreep": [
+          {
+            "type": "fluid_bolus",
+            "fluid": "kristalloid",
+            "volumeMl": 1000,
+            "durationS": 1800
+          }
+        ],
+        "meting": {
+          "soort": "waarde",
+          "variabele": "hb",
+          "na_s": 1800
+        }
+      }
+    },
+    {
+      "id": "B10",
+      "deel": "B",
+      "split": "toets",
+      "eenheid": "mmHg",
+      "tijden": false,
+      "vraag": "Stel: 1000 mL bloedverlies in 30 minuten en niets vervangen (geen vocht, geen bloed, noradrenaline gelijk). Wat is de MAP aan het eind (nu 68 mmHg)?",
+      "informeert": [
+        "circulatie bij bloedverlies (hemo.*, baro.*)"
+      ],
+      "model": {
+        "casus": "V7",
+        "zonder": [
+          "chirurgisch",
+          "naadlijn"
+        ],
+        "vooraf": [
+          {
+            "type": "coag_set",
+            "heparin": 0,
+            "fib": 3,
+            "plt": 250,
+            "factor": 1
+          }
+        ],
+        "moment": {
+          "start_s": 60
+        },
+        "ingreep": [
+          {
+            "type": "perturb",
+            "target": "volume_loss_ml_min",
+            "value": 33.33,
+            "rampS": 0
+          }
+        ],
+        "daarna": {
+          "na_s": 1800,
+          "acties": [
+            {
+              "type": "perturb",
+              "target": "volume_loss_ml_min",
+              "value": 0,
+              "rampS": 0
+            }
+          ]
+        },
+        "meting": {
+          "soort": "waarde",
+          "variabele": "map",
+          "na_s": 1800
+        }
+      }
+    },
+    {
+      "id": "B11",
+      "deel": "B",
+      "split": "toets",
+      "eenheid": "/min",
+      "tijden": false,
+      "vraag": "Zelfde situatie: wat is de hartfrequentie aan het eind (nu 98/min)?",
+      "informeert": [
+        "baro.gain (volwassene, gesedeerd)"
+      ],
+      "model": {
+        "casus": "V7",
+        "zonder": [
+          "chirurgisch",
+          "naadlijn"
+        ],
+        "vooraf": [
+          {
+            "type": "coag_set",
+            "heparin": 0,
+            "fib": 3,
+            "plt": 250,
+            "factor": 1
+          }
+        ],
+        "moment": {
+          "start_s": 60
+        },
+        "ingreep": [
+          {
+            "type": "perturb",
+            "target": "volume_loss_ml_min",
+            "value": 33.33,
+            "rampS": 0
+          }
+        ],
+        "daarna": {
+          "na_s": 1800,
+          "acties": [
+            {
+              "type": "perturb",
+              "target": "volume_loss_ml_min",
+              "value": 0,
+              "rampS": 0
+            }
+          ]
+        },
+        "meting": {
+          "soort": "waarde",
+          "variabele": "hr",
+          "na_s": 1800
+        }
+      }
+    },
+    {
+      "id": "B12",
+      "deel": "B",
+      "split": "kalibratie",
+      "eenheid": "min",
+      "tijden": false,
+      "vraag": "Re-exploratie op de OK bij een chirurgische bloeding: hoeveel minuten van het besluit tot de bloeding onder controle is?",
+      "informeert": [
+        "reexpl.duration_s"
+      ],
+      "model": {
+        "casus": "V7",
+        "zonder": [
+          "naadlijn"
+        ],
+        "moment": {
+          "start_s": 60
+        },
+        "ingreep": [
+          {
+            "type": "reexploration"
+          }
+        ],
+        "meting": {
+          "soort": "tijd_tot",
+          "tot": "bloeding_gestopt"
+        }
+      }
+    }
+  ]
+}

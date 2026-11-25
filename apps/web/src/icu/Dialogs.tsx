@@ -411,6 +411,7 @@ export function ProcDialog({ runner, onAct, onClose }: DlgProps) {
         <fieldset className="field">
           <legend>Temperatuur</legend>
           <Chips value={temp} options={[34, 35, 36, 37]} onChange={setTemp} label="Doeltemperatuur" format={(t) => `${t} °C`} />
+          <p className="muted small">Actief koelen of opwarmen bereikt het doel <Prov ids={['temp.target_ramp_s']} label="tijd tot de doeltemperatuur">geleidelijk</Prov>.</p>
           <button className="btn" onClick={() => { onAct({ type: 'cooling', targetC: temp }); setMsg(`Doeltemperatuur ${temp} °C ingesteld.`); }}>Instellen</button>
         </fieldset>
       )}

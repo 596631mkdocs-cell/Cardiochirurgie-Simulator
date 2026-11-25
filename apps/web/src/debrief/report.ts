@@ -4,6 +4,7 @@ import { fmt } from '../icu/format';
 import type { FinishedRun } from '../sim/session';
 
 const pct = (v: number) => `${fmt(v)} %`;
+const num = (x: number) => fmt(x, Math.abs(x) < 10 ? 2 : 0);
 
 export function debriefMarkdown(run: FinishedRun): string {
   const { scenario: s, score, debrief: d, runner: r } = run;
@@ -16,8 +17,16 @@ export function debriefMarkdown(run: FinishedRun): string {
   L.push(`- ${score.weightsNote}`);
   const w = score.werkwijze;
   L.push(`- Werkwijze: herkennen ${w.herkennen.juist}/${w.herkennen.totaal} juist · opdragen ${w.opdragen.opTijd}/${w.opdragen.totaal} op tijd · uitvoeren ${w.uitvoeren.gestart}/${w.uitvoeren.totaal} gestart · herbeoordelen ${w.herbeoordelen.ja}/${w.herbeoordelen.totaal}`);
-  L.push(`- Engine ${ENGINE_VERSION} · scenario ${s.id} versie ${s.version} · seed ${r.runlog.seed} · uitkomsthash ${r.runlog.outcome_hash ?? '–'}`, '');
+  L.push(`- Engine ${ENGINE_VERSION} · scenario ${s.id} versie ${s.version} · patiënt ${r.variant ? `nr. ${r.variant}` : 'standaard'} · seed ${r.runlog.seed} · uitkomsthash ${r.runlog.outcome_hash ?? '–'}`, '');
   L.push('## Samenvatting', '', d.outcomeText, '', d.summary, '');
+  L.push('## Deze patiënt', '', d.patient.text, '');
+  if (d.patient.properties.length) {
+    L.push('| Eigenschap (onbekend aan bed) | Deze patiënt | Typisch | Bij deze casus |', '| --- | --- | --- | --- |');
+    for (const p of d.patient.properties) L.push(`| ${p.label}${p.meaning ? `: ${p.meaning}` : ''} | ${num(p.value)}${p.unit && p.unit !== '–' ? ` ${p.unit}` : ''} (${p.direction}) | ${num(p.typical)} | ${num(p.low)} – ${num(p.high)} |`);
+    L.push('');
+  }
+  if (r.variant && d.patient.severitySpread !== null) L.push(`Ernst van het beloop (${d.patient.severityLabel}): factor ${fmt(d.patient.severity, 2)} (bij deze casus ${fmt(1 - d.patient.severitySpread, 2)} – ${fmt(1 + d.patient.severitySpread, 2)}).`, '');
+  L.push('De variatie tussen patiënten is een eerste opzet (placeholder).', '');
   L.push('## Verwachte handelingen', '');
   for (const e of score.expected) {
     const win = e.status === 'n.v.t.' ? `niet beoordeeld: ${e.anchorLabel} kwam niet voor` : `venster vanaf ${e.anchorLabel} (${mmss(e.window.start_s)}) tot ${mmss(e.window.end_s)}`;

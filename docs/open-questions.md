@@ -170,3 +170,21 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
 - **V69** Moet het team een besluit tegen je voorstel in zelf uitvoeren, zoals nu, of alleen adviseren? En hoort de
   onderbouwing mee te tellen in het oordeel of in de score?
 
+
+## Ronde 6: vragen aan de experts
+
+- **V70** De vragenlijst verwacht beloop (tamponade V2, nabloeding V7): graag ingevuld door meer clinici, elk in een
+  eigen kopie. Klopt de verdeling over kalibratie en toets, en het criterium "5 van de 7 toetsvragen tussen laag en
+  hoog"?
+- **V71** Welke eigenschappen verschillen echt tussen patiënten na hartchirurgie, en hoeveel? Nu per casus de
+  baroreflex, gevoeligheid voor middelen, vullingsreserve, lekkage, het pericard, de stolling en het ritme
+  (`variability.sample`). Missen er belangrijke, zoals de nierfunctie of de diastolische functie?
+- **V72** Hoeveel mag het beloop van dezelfde casus verschillen (nu een ernstfactor 0,8–1,2 of 0,85–1,15)? In K1 ligt
+  de onbehandelde stilstand tussen ongeveer 3 en 9 minuten: past dat bij een pulmonale hypertensieve crisis?
+- **V73** Horen kansgebeurtenissen (een schok of cardioversie die niet aanslaat) bij de patiëntvariatie? Nu heeft elk
+  patiëntnummer zijn eigen kansen; de standaardpatiënt houdt de vaste uitkomst van de voorbeeldruns.
+- **V74** K7: wanneer is een JET onder controle: een frequentie tot 190/min, AV-synchronie (atriaal pacen boven de
+  JET), of beide?
+- **V75** Volume van een eenheid erytrocyten en trombocyten in de eigen bloedbank (nu 275 en 300 mL).
+- **V76** V7: de patiënt warmt in het model niet vanzelf op (de temperatuur blijft 35,6 °C tot je koelt of opwarmt),
+  terwijl de casus zegt dat hij opwarmt. Moet er passief opwarmen in, en hoe snel?

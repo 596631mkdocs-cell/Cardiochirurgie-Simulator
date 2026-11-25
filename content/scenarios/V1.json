@@ -1,6 +1,6 @@
 {
   "id": "V1",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "title": "Hypovolemie na CABG",
   "language": "nl",
   "module": "icu",
@@ -14,7 +14,41 @@
   },
   "variability": {
     "seed": 1104,
-    "sample": []
+    "sample": [
+      {
+        "id": "hemo.hr0",
+        "spread": 0.25
+      },
+      {
+        "id": "hemo.map0",
+        "spread": 0.3
+      },
+      {
+        "id": "baro.gain",
+        "spread": 0.5
+      },
+      {
+        "id": "hemo.stressed_fraction",
+        "spread": 0.5
+      },
+      {
+        "id": "hemo.k_lv",
+        "spread": 0.4
+      },
+      {
+        "id": "fluid.kristalloid.f_loss",
+        "spread": 0.5
+      }
+    ],
+    "course": {
+      "spread": 0.2,
+      "events": [
+        "opwarmen",
+        "verlies_neemt_toe",
+        "decompensatie"
+      ],
+      "label": "hoe sterk de vaten bij het opwarmen verwijden en hoe snel volume verloren gaat"
+    }
   },
   "learning_objectives": [
     "Ondervulling herkennen aan dalende MAP en CVD met stijgende hartfrequentie en dalende urineproductie.",

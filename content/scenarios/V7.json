@@ -1,11 +1,44 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "language": "nl",
   "module": "icu",
   "layer": "L5",
   "variability": {
     "seed": 7733,
-    "sample": []
+    "sample": [
+      {
+        "id": "hemo.hr0",
+        "spread": 0.25
+      },
+      {
+        "id": "hemo.map0",
+        "spread": 0.3
+      },
+      {
+        "id": "baro.gain",
+        "spread": 0.5
+      },
+      {
+        "id": "bleed.med_max_ml_kg_h",
+        "spread": 0.4
+      },
+      {
+        "id": "coag.temp_loss_per_c",
+        "spread": 0.4
+      },
+      {
+        "id": "hemo.stressed_fraction",
+        "spread": 0.4
+      }
+    ],
+    "course": {
+      "spread": 0.2,
+      "events": [
+        "chirurgisch",
+        "naadlijn"
+      ],
+      "label": "hoe hard het chirurgisch bloedt"
+    }
   },
   "findings_hints": {},
   "references": [],

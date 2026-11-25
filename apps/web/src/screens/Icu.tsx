@@ -14,9 +14,9 @@ import { MdoDialog } from '../icu/MdoMeeting';
 import { BedsideView } from '../icu/Bedside';
 import { fmt, gas, hms, PRIORITY_NL } from '../icu/format';
 import { MonitorRuntime, ST_ISCHEMIA_MV, type SignalInputs } from '../monitor/signals';
-import { ParamsContext } from '../prov';
+import { ParamsContext, RevealContext } from '../prov';
 import { navigate } from '../router';
-import { currentRunner, finalize, levelFor, referenceRun, SCENARIOS, setLast, startScenario } from '../sim/session';
+import { currentRunner, finalize, lastVariant, levelFor, newVariant, referenceRun, SCENARIOS, setLast, startScenario } from '../sim/session';
 import { useApp } from '../store';
 import { AppHeader, Disclaimer, P, Panel } from '../ui';
 import { DemoBar } from '../demo/DemoBar';
@@ -29,7 +29,7 @@ const LEVEL_NL: Record<string, string> = { 'co-assistent': 'co-assistent', aios:
 const card = publicCard;
 
 export function IcuList() {
-  const { t, settings } = useApp();
+  const { t, settings, setSettings } = useApp();
   const [all, setAll] = useState(false);
   // Round 5b: the difficulty comes from the case: basis, or complex (with an MDO moment).
   const [cx, setCx] = useState<'alle' | 'basis' | 'complex'>('alle');
@@ -62,6 +62,16 @@ export function IcuList() {
             </div>
             <label className="check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Alle niveaus tonen</label>
           </div>
+          {/* Round 6: the same case need not be the same patient. */}
+          <div className="list-filters patients-choice">
+            <span className="small muted" id="pt-choice">Patiënt bij de start</span>
+            <div className="seg" role="radiogroup" aria-labelledby="pt-choice">
+              {(['nieuw', 'standaard'] as const).map((k) => (
+                <button key={k} role="radio" aria-checked={settings.patients === k} className={`chip${settings.patients === k ? ' on' : ''}`} onClick={() => setSettings({ patients: k })}>{k === 'nieuw' ? 'Elke start een nieuwe patiënt' : 'Standaardpatiënt (zoals beschreven)'}</button>
+              ))}
+            </div>
+            <span className="muted small">{settings.patients === 'nieuw' ? 'Eigenschappen die je aan bed niet meet (zoals de reflexen, de reactie op een middel of hoe snel het beloop gaat), verschillen per patiënt.' : 'Iedere start dezelfde patiënt, zoals in de voorbeeldruns.'} De variatie is een eerste opzet (placeholder).</span>
+          </div>
         </div>
         {groups.map(([title, list]) => list.length > 0 && (
           <section key={title} className="scen-group" aria-label={title}>
@@ -69,6 +79,7 @@ export function IcuList() {
             <div className="scen-grid">
               {list.map((s) => {
                 const lv = levelFor(s, level);
+                const prev = lastVariant(s.id);
                 return (
                   <Panel key={s.id} title={card(s).heading} className="scen-card">
                     <span className={`cx-badge ${s.complexity}`}>{s.complexity === 'complex' ? 'Complex · MDO-moment' : 'Basis'}</span>
@@ -78,7 +89,10 @@ export function IcuList() {
                       Niveaus: {s.levels.map((l) => LEVEL_NL[l]).join(', ')} · max. {fmt(s.end_conditions.time_limit_s / 60)} min · review: {s.clinical_review.validation_status} <P />
                     </p>
                     <div className="scen-actions">
-                      <button className="btn primary big" onClick={() => { startScenario(s.id, lv); navigate('ic', s.id); }}>{t('icu.start')} als {LEVEL_NL[lv]}</button>
+                      <button className="btn primary big" onClick={() => { startScenario(s.id, lv, settings.patients === 'nieuw' ? newVariant() : 0); navigate('ic', s.id); }}>{t('icu.start')} als {LEVEL_NL[lv]}</button>
+                      {prev !== null && (
+                        <button className="btn" onClick={() => { startScenario(s.id, lv, prev); navigate('ic', s.id); }}>Zelfde patiënt opnieuw ({prev ? `nr. ${prev}` : 'standaard'})</button>
+                      )}
                     </div>
                     <details className="ref-runs">
                       <summary className="small">Voor opleiders: voorbeeldruns (verklappen de casus)</summary>
@@ -291,7 +305,8 @@ export function IcuRun({ id }: { id: string }) {
     shownHints.current = new Set();
     maxSpeedRef.current = speed;
     setHandover(true);
-    const r = startScenario(id, runner.level);
+    // The same patient again: a restart is a new attempt, not a new patient.
+    const r = startScenario(id, runner.level, runner.variant);
     setRunner(r);
     setPaused(false);
     hourRef.current = { idx: -1, cum: 0 };
@@ -330,6 +345,7 @@ export function IcuRun({ id }: { id: string }) {
 
   return (
     <ParamsContext.Provider value={runner.params}>
+    <RevealContext.Provider value={runner.status !== 'running'}>
       <div className={`screen icu${settings.night ? ' night' : ''}`}>
         <header className="icu-head">
           <div className="pt">
@@ -353,6 +369,7 @@ export function IcuRun({ id }: { id: string }) {
           <div className="clocks">
             <div><div className="clk-lab">{s.patient.shift}</div><div className="clk tab">{runner.clock()}</div></div>
             <div><div className="clk-lab">Scenario</div><div className="clk tab">{hms(runner.t)}</div></div>
+            <div><div className="clk-lab">Patiënt</div><div className="clk tab pt-nr">{runner.variant ? `nr. ${runner.variant}` : 'standaard'}</div></div>
             <div className="clk-btns">
               <button className="btn icon" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Simulatie hervatten' : 'Simulatie pauzeren'} disabled={ended}>
                 {paused ? <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg> : <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M5 3v10M11 3v10" /></svg>}
@@ -472,7 +489,7 @@ export function IcuRun({ id }: { id: string }) {
         )}
         {/* Round 5b: the end of the case waits until the learner has read the team's decision. */}
         {ended && dialog !== 'mdo' && (
-          <Modal title={runner.status === 'overleden' ? 'De patiënt is overleden' : `Scenario afgelopen: ${runner.status}`} onClose={goDebrief} footer={<><button className="btn big" onClick={restart}>Opnieuw spelen</button><button className="btn primary big" onClick={goDebrief}>Naar debrief</button></>}>
+          <Modal title={runner.status === 'overleden' ? 'De patiënt is overleden' : `Scenario afgelopen: ${runner.status}`} onClose={goDebrief} footer={<><button className="btn big" onClick={restart}>Zelfde patiënt opnieuw</button><button className="btn primary big" onClick={goDebrief}>Naar debrief</button></>}>
             <p>{runner.status === 'gestabiliseerd' ? 'De doelwaarden zijn gedurende de ingestelde tijd gehaald.' : runner.status === 'overleden' ? `De patiënt is overleden om ${runner.clock()}${arrest.deathReason ? ` (${arrest.deathReason})` : ''}. In de debrief zie je wat er gebeurde en wat het beloop had kunnen veranderen.` : runner.status === 'verslechterd' ? 'De patiënt verslechterde tot voorbij de drempels.' : runner.status === 'tijd verstreken' ? 'De tijd is verstreken zonder dat de doelwaarden stabiel werden gehaald.' : 'Het scenario is beëindigd.'}</p>
             {runner.outOfModel.length > 0 && <p className="warn">Let op: vanaf {runner.clock(runner.outOfModel[0]!.t)} ging het beloop buiten het model. Deze uitkomst is niet betrouwbaar.</p>}
             <p className="muted">Simulatietijd {hms(runner.t)} · {runner.runlog.actions.length} acties vastgelegd.</p>
@@ -480,6 +497,7 @@ export function IcuRun({ id }: { id: string }) {
         )}
         <span className="sr-only" aria-live="polite">{d.spo2 === null ? 'SpO2-signaal onbetrouwbaar' : ''}</span>
       </div>
+    </RevealContext.Provider>
     </ParamsContext.Provider>
   );
 }

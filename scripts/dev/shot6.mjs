@@ -1,0 +1,31 @@
+// Ronde 6: schermafdrukken van de patiëntkeuze, het tabblad Patiënt, een herkomstvenster en de debrief.
+// Gebruik: PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scripts/dev/shot6.mjs [map]
+import { chromium } from 'playwright';
+const file = 'file://' + new URL('../../dist/dienstsimulator.html', import.meta.url).pathname;
+const out = process.argv[2] ?? '/tmp/shots6';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1366, height: 768 } });
+const errors = [];
+p.on('pageerror', (e) => errors.push(String(e)));
+await p.goto(file + '#/ic');
+await p.waitForTimeout(400);
+await p.screenshot({ path: `${out}/ic-list.png` });
+const card = p.locator('.scen-card').filter({ hasText: /bed 3|71 jaar/ }).first();
+await card.getByRole('button', { name: /^Start/ }).click();
+await p.waitForTimeout(500);
+await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+console.log('variant', await p.evaluate(() => window.dsim.runner().variant));
+await p.getByRole('tab', { name: 'Patiënt' }).click();
+await p.waitForTimeout(300);
+await p.screenshot({ path: `${out}/ic-patient-tab.png` });
+await p.evaluate(() => window.dsim.fastForward(4000));
+await p.waitForTimeout(800);
+await p.getByRole('button', { name: 'Naar debrief' }).click();
+await p.waitForTimeout(800);
+const panel = p.locator('.pt-variant');
+await panel.scrollIntoViewIfNeeded();
+await p.screenshot({ path: `${out}/debrief-patient.png` });
+await panel.screenshot({ path: `${out}/debrief-patient-panel.png` });
+console.log('errors', errors);
+await b.close();

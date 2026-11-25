@@ -513,7 +513,7 @@ export function applyAction(s: PatientState, a: EngineAction): void {
       s.support.iabp = a.on;
       break;
     case 'cooling':
-      setRamp(s, 'temperature', a.targetC, p.adv.surgery.reexplS);
+      setRamp(s, 'temperature', a.targetC, p.adv.temp.targetRampS);
       break;
   }
 }
@@ -534,7 +534,7 @@ function defibrillate(s: PatientState, joules: number, sync: boolean) {
       return;
     }
     const minutes = s.arrest.active ? (s.t - s.arrest.since) / 60 : 0;
-    const pSuccess = clamp(r.vfP0 * Math.exp(-r.vfDecayMin * minutes) * (1 - 0.5 * s.ischemia) * energy + r.amioShockBonus * amio, 0, r.shockSuccessMax);
+    const pSuccess = clamp(r.vfP0 * Math.exp(-r.vfDecayMin * minutes) * (1 - r.shockIschLoss * s.ischemia) * energy + r.amioShockBonus * amio, 0, r.shockSuccessMax);
     if (draw(s) < pSuccess) {
       setRhythm(s, 'sinus');
       event(s, 'schok_succes', `Schok ${Math.round(joules)} J: ritme georganiseerd`);

@@ -6,49 +6,49 @@
     {
       "id": "hemo.hr0", "description": "Hartfrequentie bij aanvang", "unit": "/min",
       "source": "Productspecificatie v0.3 §8.3 (placeholder)", "confidence": "medium",
-      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder", "measurable": true,
       "rows": [["neonaat", 140, 120, 160], ["zuigeling", 130, 100, 160], ["kind", 95, 70, 120], ["volwassene", 75, 60, 100]]
     },
     {
       "id": "hemo.map0", "description": "Gemiddelde arteriële druk bij aanvang", "unit": "mmHg",
       "source": "Productspecificatie v0.3 §8.3 (placeholder)", "confidence": "medium",
-      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder", "measurable": true,
       "rows": [["neonaat", 50, 40, 60], ["zuigeling", 62, 50, 75], ["kind", 72, 60, 85], ["volwassene", 85, 70, 100]]
     },
     {
       "id": "hemo.sbp0", "description": "Systolische druk bij aanvang (bepaalt de polsdruk en daarmee de arteriële compliantie)", "unit": "mmHg",
       "source": "Productspecificatie v0.3 §8.3 (placeholder)", "confidence": "medium",
-      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder", "measurable": true,
       "rows": [["neonaat", 70, 60, 90], ["zuigeling", 88, 70, 105], ["kind", 102, 90, 115], ["volwassene", 120, 100, 140]]
     },
     {
       "id": "hemo.cvp0", "description": "Centraal veneuze druk bij aanvang", "unit": "mmHg",
       "source": "Productspecificatie v0.3 §8.3 (placeholder)", "confidence": "medium",
-      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder", "measurable": true,
       "rows": [["neonaat", 5, 3, 8], ["zuigeling", 5, 3, 8], ["kind", 5, 3, 8], ["volwassene", 5, 2, 8]]
     },
     {
       "id": "hemo.ci0", "description": "Cardiac index bij aanvang", "unit": "L/min/m²",
       "source": "Bereik: Productspecificatie v0.3 §8.3; standaardwaarde: aanname bouwer R1a", "confidence": "medium",
-      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder", "measurable": true,
       "rows": [["neonaat", 3.5, 3, 5], ["zuigeling", 3.5, 3, 5], ["kind", 3.5, 3, 4.5], ["volwassene", 3.0, 2.5, 4]]
     },
     {
       "id": "hemo.lap0", "description": "Linker atriumdruk bij aanvang (L2)", "unit": "mmHg",
       "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
-      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder", "measurable": true,
       "rows": [["neonaat", 6, 3, 9], ["zuigeling", 7, 4, 10], ["kind", 8, 5, 11], ["volwassene", 9, 5, 12]]
     },
     {
       "id": "hemo.mpap0", "description": "Gemiddelde pulmonalisdruk bij aanvang (L2); bepaalt met LAP en CO de PVR", "unit": "mmHg",
       "source": "Aanname bouwer R1a, afgestemd op de PVR-rij in Productspecificatie v0.3 §8.3", "confidence": "low",
-      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder", "measurable": true,
       "rows": [["neonaat", 20, 15, 35], ["zuigeling", 15, 10, 20], ["kind", 14, 10, 20], ["volwassene", 15, 10, 20]]
     },
     {
       "id": "hemo.spap0", "description": "Systolische pulmonalisdruk bij aanvang (bepaalt de pulmonale polsdruk)", "unit": "mmHg",
       "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
-      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder", "measurable": true,
       "rows": [["neonaat", 30, 22, 45], ["zuigeling", 24, 18, 30], ["kind", 22, 16, 28], ["volwassene", 25, 18, 30]]
     },
     {

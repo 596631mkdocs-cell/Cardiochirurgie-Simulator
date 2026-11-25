@@ -1,8 +1,24 @@
-# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.5b (ronde 5b: MDO als beslismoment)
+# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.6 (ronde 6: een andere patiënt per start)
 
 **Trainingssimulatie, niet voor klinisch gebruik.** Dit is een trainingsprototype, geen klinisch hulpmiddel. Alle
 klinische waarden zijn placeholders die nog door experts beoordeeld moeten worden; de app laat bij elke waarde zien
 waar die vandaan komt.
+
+## Nieuw in R2.6 (ronde 6)
+
+Dezelfde casus is niet steeds dezelfde patiënt (`docs/verslag-ronde-6.md`):
+
+- **Een andere patiënt per start:** elke casus heeft een variatielijst: het startbeeld, de baroreflex en wat voor het
+  probleem telt (de gevoeligheid voor een middel, de vullingsreserve, het pericard, de stolling, de longen, het
+  ritme). Waar de tijdlijn het beloop stuurt, verschilt ook de ernst: hoe snel het bloedt, hoe sterk de vaten
+  verwijden. Een patiëntnummer bepaalt de trekking; hetzelfde nummer is dezelfde patiënt, ook in een replay.
+- **Kiezen en herhalen:** in de lijst "elke start een nieuwe patiënt" of de standaardpatiënt (zoals beschreven); per
+  casus "zelfde patiënt opnieuw".
+- **Herkomst per parameter:** gemeten, geschat of onbekend, in het herkomstvenster, de review en het tabblad Patiënt.
+  Tijdens het spelen blijft verborgen wat onbekend is.
+- **Debrief:** welke patiënt je had, eigenschap voor eigenschap tegen typisch, en de ernst van het beloop.
+- **Vragenlijst verwacht beloop** voor tamponade en nabloeding, met de modelvoorspelling vooraf vastgelegd
+  (`docs/kalibratie/`). De kalibratie zelf volgt in ronde 6b.
 
 ## Nieuw in R2.5b (ronde 5b)
 

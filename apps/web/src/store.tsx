@@ -25,9 +25,11 @@ export interface Settings {
   provenance: boolean;
   /** Round 3: the monitor names VF/VT and asystole in its alarms (off: "Ritmealarm", the learner reads the ECG). */
   rhythmLabels: boolean;
+  /** Round 6: a start from the case list gives a new patient, or the standard patient (the case as described). */
+  patients: 'nieuw' | 'standaard';
 }
 
-const DEFAULT_SETTINGS: Settings = { level: 'aios', lang: 'nl', units: 'nl', sound: false, volume: 0.6, night: false, provenance: false, rhythmLabels: true };
+const DEFAULT_SETTINGS: Settings = { level: 'aios', lang: 'nl', units: 'nl', sound: false, volume: 0.6, night: false, provenance: false, rhythmLabels: true, patients: 'nieuw' };
 
 export type DemoStep = 'lab' | 'scenario' | 'debrief' | 'review';
 export interface DemoState {
@@ -50,7 +52,7 @@ const AppContext = createContext<Ctx | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [settings, setS] = useState<Settings>(() => {
     const stored = load<Partial<Settings>>('settings', {});
-    return { ...DEFAULT_SETTINGS, ...stored, level: normaliseLevel(stored.level ?? DEFAULT_SETTINGS.level), sound: false };
+    return { ...DEFAULT_SETTINGS, ...stored, level: normaliseLevel(stored.level ?? DEFAULT_SETTINGS.level), patients: stored.patients === 'standaard' ? 'standaard' : 'nieuw', sound: false };
   });
   const [demo, setDemo] = useState<DemoState>({ active: false, step: 'lab', startedAt: 0, stepStartedAt: 0 });
   setAppLevel(settings.level);

@@ -1,4 +1,4 @@
-import { applyOverrides, defaultRegister, resolveParameters, sampleParameters, type ResolvedParameters } from '@dsim/parameters';
+import { applyOverrides, defaultRegister, resolveParameters, sampleParameters, triangular, type ResolvedParameters } from '@dsim/parameters';
 import {
   activeAlarms,
   createAlarmState,
@@ -32,6 +32,7 @@ import {
   type MonitorParams,
   type MonitorState,
   type PatientState,
+  type PerturbTarget,
   type Snapshot,
 } from '@dsim/physio-engine';
 import type { ActionMatch, Condition, Level, Scenario } from './schema';
@@ -156,6 +157,8 @@ export interface RunLog {
   scenario_id: string;
   scenario_version: string;
   seed: number;
+  /** Round 6: the patient variant (0: the patient as the case describes; absent in older runlogs). */
+  variant?: number;
   layer: Exclude<Layer, 'L0'>;
   level: Level;
   dt: number;
@@ -445,6 +448,31 @@ export interface RunnerOptions {
   layer?: Exclude<Layer, 'L0'>;
   dt?: number;
   level?: Level;
+  /**
+   * Round 6: the patient variant. 0 (default) is the patient as the case describes it, as in the example runs. Any
+   * other number draws the case's variation list and the severity of its course from that number: the same number
+   * gives the same patient.
+   */
+  variant?: number;
+}
+
+/** Round 6: perturbations a severity factor scales on their log scale (a multiplier of 1 is no deviation). */
+const SEVERITY_MULTIPLIERS = new Set<PerturbTarget>(['svr_mult', 'pvr_mult', 'contractility_mult', 'contractility_rv_mult', 'contractility_lv_mult', 'hr_mult', 'vo2_mult', 'vasopressor_sensitivity', 'hb_mult']);
+/** Round 6: perturbations a severity factor scales linearly (rates and amounts). Temperature and drain patency stay. */
+const SEVERITY_AMOUNTS = new Set<PerturbTarget>(['vu_shift_ml', 'volume_loss_ml_min', 'shunt_atel', 'drain_ml_h', 'bleed_ml_h']);
+/** Structural: a fraction such as the shunt stays below one. */
+const MAX_FRACTION = 0.95;
+
+/** Round 6: a timeline perturbation for a patient whose course is `s` times as severe as the case describes. */
+export function scaleSeverity(target: PerturbTarget, value: number, s: number): number {
+  if (SEVERITY_MULTIPLIERS.has(target)) return value > 0 ? Math.pow(value, s) : value;
+  if (SEVERITY_AMOUNTS.has(target)) return target === 'shunt_atel' ? Math.min(MAX_FRACTION, value * s) : value * s;
+  return value;
+}
+
+/** Round 6: whether a timeline perturbation can carry the severity of the course. */
+export function severityScales(target: PerturbTarget): boolean {
+  return SEVERITY_MULTIPLIERS.has(target) || SEVERITY_AMOUNTS.has(target);
 }
 
 /** Level effects on the team around the learner (§ levels): how fast help arrives. */
@@ -505,10 +533,17 @@ export class ScenarioRunner {
   private eventsSeen = 0;
   private firedOnce = new Set<string>();
   readonly level: Level;
+  /** Round 6: the patient variant (0: the standard patient) and how severe the course is for this patient (1: as described). */
+  readonly variant: number;
+  readonly severity: number;
 
   constructor(scenario: Scenario, opts: RunnerOptions = {}) {
     this.scenario = scenario;
-    const seed = opts.seed ?? scenario.variability.seed;
+    const v = Number(opts.variant ?? 0);
+    this.variant = Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
+    const variant = this.variant;
+    // A patient variant also has its own monitor noise, lab scatter and chance events (a shock that works or not).
+    const seed = opts.seed ?? (variant ? deriveSeed(scenario.variability.seed, `patient ${variant}`) : scenario.variability.seed);
     const layer = opts.layer ?? scenario.layer ?? 'L5';
     this.level = opts.level ?? (scenario.levels.includes('aios') ? 'aios' : (scenario.levels[0] ?? 'aios'));
     const dt = opts.dt ?? 1;
@@ -518,10 +553,15 @@ export class ScenarioRunner {
     let r = resolveParameters(reg, { population, ageYears: pt.age_years, weightKg: pt.weight_kg });
     r = applyOverrides(r, scenario.population_profile.parameter_overrides, `scenario ${scenario.id} (profiel)`, scenario.clinical_review.validation_status);
     r = applyOverrides(r, pt.baseline, `scenario ${scenario.id} (patiënt)`, scenario.clinical_review.validation_status);
-    if (scenario.variability.sample.length) {
-      const rng = new Rng(deriveSeed(seed, 'patient'));
-      r = sampleParameters(r, scenario.variability.sample, () => rng.uniform());
+    if (variant && scenario.variability.sample.length) {
+      const rng = new Rng(deriveSeed(variant, `patient:${scenario.id}`));
+      r = sampleParameters(r, scenario.variability.sample, () => rng.uniform(), `patiënt ${variant}`);
     }
+    const course = scenario.variability.course;
+    if (variant && course) {
+      const rng = new Rng(deriveSeed(variant, `course:${scenario.id}`));
+      this.severity = 1 + triangular(() => rng.uniform()) * course.spread;
+    } else this.severity = 1;
     this.params = r;
     this.mp = readMonitorParams(r.values);
     this.team = teamFor(scenario, this.mp.team);
@@ -540,7 +580,7 @@ export class ScenarioRunner {
     this.labRng = deriveSeed(seed, 'lab');
     this.runlog = {
       format: 'dsim-runlog/1', engine_version: ENGINE_VERSION, scenario_id: scenario.id, scenario_version: scenario.version,
-      seed, layer, level: this.level, dt, created: new Date().toISOString(), actions: [], end_step: null, end_reason: null, outcome_hash: null,
+      seed, variant, layer, level: this.level, dt, created: new Date().toISOString(), actions: [], end_step: null, end_reason: null, outcome_hash: null,
     };
     this.log.push({ t: 0, kind: 'systeem', text: `Start dienst: ${scenario.patient.bed}, ${scenario.patient.procedure}`, detail: `Start scenario ${scenario.id}: ${scenario.title}` });
     this.recordTrend();
@@ -1176,6 +1216,13 @@ export class ScenarioRunner {
     return `${fillPlaceholders('is aan bed en beoordeelt de patiënt: MAP {map}, frequentie {hr}, CVD {cvp}, saturatie {spo2} %. Vertel wat je sinds het telefoontje hebt gedaan.', d)}${role ? ` ${role}` : ''}`;
   }
 
+  /** Round 6: a timeline event as it happens in this patient: its perturbations scaled by the severity of the course. */
+  private timelineActions(id: string, actions: EngineAction[]): EngineAction[] {
+    const course = this.scenario.variability.course;
+    if (this.severity === 1 || !course || !course.events.includes(id)) return actions;
+    return actions.map((a) => (a.type === 'perturb' ? { ...a, value: scaleSeverity(a.target, a.value, this.severity) } : a));
+  }
+
   step(): void {
     if (this.status !== 'running') return;
     const dt = this.runlog.dt;
@@ -1191,7 +1238,7 @@ export class ScenarioRunner {
       if (!due) continue;
       if (ev.when && !ev.when.every((c) => holds(c, this.snap, this.display))) continue;
       if (ev.every_s && this.firedOnce.has(ev.id) && (ev.when === undefined || ev.once)) continue;
-      engineActions.push(...(ev.actions as EngineAction[]));
+      engineActions.push(...this.timelineActions(ev.id, ev.actions as EngineAction[]));
       if (!this.firedOnce.has(ev.id)) this.log.push({ t, kind: ev.log ? 'gebeurtenis' : 'scenario', text: ev.log || ev.label, ref: ev.id });
       this.firedOnce.add(ev.id);
     }
@@ -1509,7 +1556,7 @@ export interface ReplayResult {
 /** Replay (§6): same scenario version, seed and actions at the same steps → identical outcome. */
 export function replay(scenario: Scenario, log: RunLog): ReplayResult {
   if (log.scenario_id !== scenario.id) throw new Error(`Runlog hoort bij ${log.scenario_id}, niet bij ${scenario.id}`);
-  const r = new ScenarioRunner(scenario, { seed: log.seed, layer: log.layer, dt: log.dt, level: log.level });
+  const r = new ScenarioRunner(scenario, { seed: log.seed, layer: log.layer, dt: log.dt, level: log.level, variant: log.variant ?? 0 });
   const byStep = new Map<number, RunnerAction[]>();
   for (const a of log.actions) byStep.set(a.step, [...(byStep.get(a.step) ?? []), a.action]);
   const end = log.end_step ?? Number.POSITIVE_INFINITY;

@@ -1,4 +1,5 @@
 import type { Scenario, ScenarioRunner, TrendPoint } from '@dsim/scenario';
+import { herkomst } from '@dsim/parameters';
 import { optionLabel } from '@dsim/physio-engine';
 import { heardList, MDO_LABEL, MDO_SOURCE_TEXT, nlNumber, rationaleCheck, REPORT_LABEL, TEST_NAME, type Consult } from '@dsim/scenario';
 import { anchorLabel, type ExpectedResult, type OrderResult, type ScoreReport } from './score';
@@ -39,10 +40,49 @@ export interface Debrief {
   consults: ConsultPoint[];
   /** Round 5b: each MDO: the state then, the proposal and rationale, the team's decision and reason, the considerations. */
   mdos: MdoPoint[];
+  /** Round 6: which patient this was (the standard patient, or a drawn variant). */
+  patient: PatientVariantInfo;
   events: DebriefEvent[];
   limitations: string[];
   references: Scenario['references'];
   review: Scenario['clinical_review'];
+}
+
+/** Round 6: one drawn property of this patient next to its typical value in this case. */
+export interface PatientProperty {
+  id: string;
+  /** Short name (register labels), or the register description. */
+  label: string;
+  description: string;
+  unit: string;
+  value: number;
+  typical: number;
+  /** The room the draw had in this case. */
+  low: number;
+  high: number;
+  /** Relative difference with the typical value (−0.2: 20 % lower). */
+  rel: number;
+  direction: 'lager' | 'hoger' | 'typisch';
+  /** What the lower or higher value meant for this patient, if the register says so. */
+  meaning: string | null;
+}
+
+/** Round 6: the patient of this run. */
+export interface PatientVariantInfo {
+  /** 0: the patient as the case describes; otherwise the patient number. */
+  variant: number;
+  /** How severe the course was (1: as described). */
+  severity: number;
+  /** The severity room of this case (0.2: from 0.8 to 1.2), or null if its course does not vary. */
+  severitySpread: number | null;
+  /** What the severity is about, in words ("hoe snel het in het pericard bloedt"). */
+  severityLabel: string | null;
+  /** Drawn properties nobody can measure at the bed (herkomst onbekend), in the order of the case's list. */
+  properties: PatientProperty[];
+  /** Drawn starting values (herkomst gemeten): what the monitor showed at the start. */
+  starting: PatientProperty[];
+  /** One sentence for the debrief and the report. */
+  text: string;
 }
 
 export interface ConsultPoint {
@@ -376,9 +416,51 @@ export function buildDebrief(scenario: Scenario, runner: ScenarioRunner, score: 
     orders: orderPoints(score),
     consults: consultPoints(runner),
     mdos: mdoPoints(scenario, runner),
+    patient: patientVariant(scenario, runner),
     events,
     limitations: scenario.known_limitations,
     references: scenario.references,
     review: scenario.clinical_review,
   };
+}
+
+/** Structural: a draw within a fifth of its room around the typical value reads as "typisch". */
+const TYPICAL_POSITION = 0.2;
+const SEVERITY_DECIMALS = 2;
+
+/** Round 6: which patient the learner had, drawn property by drawn property. */
+export function patientVariant(scenario: Scenario, runner: ScenarioRunner): PatientVariantInfo {
+  const props: PatientProperty[] = [];
+  const start: PatientProperty[] = [];
+  for (const x of scenario.variability.sample) {
+    const i = runner.params.info[x.id];
+    if (!i || i.method !== 'gesampled' || i.typical === undefined) continue;
+    const typical = i.typical;
+    const low = i.sample_low ?? typical;
+    const high = i.sample_high ?? typical;
+    const room = i.value >= typical ? high - typical : typical - low;
+    const pos = room > 0 ? (i.value - typical) / room : 0;
+    const direction: PatientProperty['direction'] = Math.abs(pos) < TYPICAL_POSITION ? 'typisch' : pos < 0 ? 'lager' : 'hoger';
+    const p: PatientProperty = {
+      id: i.id, label: i.label ?? i.description, description: i.description, unit: i.unit, value: i.value, typical, low, high,
+      rel: typical !== 0 ? i.value / typical - 1 : 0,
+      direction,
+      meaning: direction === 'typisch' || !i.meaning ? null : i.meaning[direction],
+    };
+    (herkomst(i) === 'gemeten' ? start : props).push(p);
+  }
+  const course = scenario.variability.course;
+  const spread = course?.spread ?? null;
+  const variant = runner.variant;
+  let text: string;
+  if (!variant) text = 'Standaardpatiënt: de casus zoals beschreven, zonder trekking.';
+  else {
+    const what = course ? ` (${course.label})` : '';
+    const f = fmtDec(runner.severity, SEVERITY_DECIMALS);
+    const sev = spread === null ? '' : runner.severity > 1 + TYPICAL_POSITION * spread ? ` Het beloop${what} was ernstiger dan beschreven (factor ${f}).`
+      : runner.severity < 1 - TYPICAL_POSITION * spread ? ` Het beloop${what} was milder dan beschreven (factor ${f}).` : ` Het beloop${what} was ongeveer zoals beschreven.`;
+    const off = props.filter((p) => p.direction !== 'typisch').map((p) => `${/^[A-Z][a-z]/.test(p.label) ? lc(p.label) : p.label} ${p.direction}${p.meaning ? ` (${p.meaning})` : ''}`);
+    text = `Patiënt nr. ${variant}.${sev}${off.length ? ` Anders dan typisch: ${off.join('; ')}.` : ' De eigenschappen die je aan bed niet meet, lagen dicht bij typisch.'}`;
+  }
+  return { variant, severity: runner.severity, severitySpread: spread, severityLabel: course?.label ?? null, properties: props, starting: start, text };
 }
