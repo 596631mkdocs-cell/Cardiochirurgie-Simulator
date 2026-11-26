@@ -17,7 +17,7 @@ De eerste standaardtechniek in de OK: een rij steken in de mitralisannulus voor 
 - **Gevolgen:** door een risicostructuur heen geeft het gevolg (ischemie en ritmestoornis, AV-blok, bloeding,
   aortaklepinsufficiëntie), ook als de hap wordt teruggetrokken; er net langs staat als krap.
 - **Volgorde en debrief:** rechter trigonum, linker trigonum, dan posterieur tegen de klok in; de draden gaan in
-  volgorde het veld uit. De debrief geeft per steek plek, afstanden, diepte, richting en de dichtstbijzijnde
+  volgorde het veld uit. De debrief geeft per steek plek, afstanden, diepte, richting en de afstand tot elke
   risicostructuur.
 
 Het is een volwassen oefenannulus: alle maten zijn placeholders uit de kaart en literatuur bij volwassenen

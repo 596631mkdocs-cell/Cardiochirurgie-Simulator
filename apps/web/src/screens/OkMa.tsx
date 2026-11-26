@@ -11,8 +11,9 @@ import { RISK_COLOUR } from '../ok/view';
 const nl = (x: number, d: number) => x.toFixed(d).replace('.', ',');
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** Short names for the table. */
+/** Short names for the table, and abbreviations for the distances (explained under the table). */
 const RISK_SHORT: Record<RiskId, string> = { lcx: 'circumflexa', cs: 'sinus coronarius', his: 'geleidingsweefsel', aorta: 'aortaklep' };
+const RISK_ABBR: Record<RiskId, string> = { lcx: 'Cx', cs: 'CS', his: 'His', aorta: 'Ao' };
 
 /** The order of the procedure card, as the learner reads it. */
 const NEXT_STEP = ['een steek bij het rechter trigonum', 'een steek bij het linker trigonum'];
@@ -125,7 +126,7 @@ export function MaDebrief({ ma }: { ma: AnnulusTask }) {
         <table className="labtable ok-debrief" data-testid="ok-ma-debrief">
           <thead><tr>
             <th scope="col">#</th><th scope="col">Plek</th><th scope="col">In / uit (mm van de aanhechting)</th><th scope="col">Diepte</th>
-            <th scope="col">Bodem van de hap</th><th scope="col">Hap langs de annulus</th><th scope="col">Dichtst bij</th><th scope="col">Oordeel</th>
+            <th scope="col">Bodem van de hap</th><th scope="col">Hap langs de annulus</th><th scope="col">Afstand tot de risicostructuren (mm)</th><th scope="col">Oordeel</th>
           </tr></thead>
           <tbody>{ma.stitches.map((s, i) => {
             const nearest = [...RISK_ORDER].sort((a, b) => s.clearance[a] - s.clearance[b])[0] as (typeof RISK_ORDER)[number];
@@ -141,13 +142,21 @@ export function MaDebrief({ ma }: { ma: AnnulusTask }) {
                 <td className="tab">{nl(s.depth, 1)} mm</td>
                 <td>{Math.abs(s.inward) < 0.1 ? 'recht onder de insteek' : s.inward > 0 ? `${nl(s.inward, 1)} mm naar de ventrikel` : `${nl(-s.inward, 1)} mm naar buiten`}</td>
                 <td className="tab">{nl(s.bite, 1)} mm</td>
-                <td>{s.clearance[nearest] < 0 ? `${RISK_SHORT[nearest]}: erdoor` : `${RISK_SHORT[nearest]}: ${nl(s.clearance[nearest], 1)} mm`}</td>
+                <td className="tab">{RISK_ORDER.map((id, j) => {
+                  const text = `${RISK_ABBR[id]} ${s.clearance[id] < 0 ? 'erdoor' : nl(s.clearance[id], 1)}`;
+                  return <span key={id}>{j > 0 ? ' · ' : ''}{id === nearest ? <strong>{text}</strong> : text}</span>;
+                })}</td>
                 <td>{notes.length ? notes.join('; ') : 'goed'}</td>
               </tr>
             );
           })}</tbody>
         </table>
       </div>
+      <p className="muted small">
+        Afstand: de kleinste afstand van het naaldlijf tot de wand van de structuur (Cx circumflexa, CS sinus coronarius,
+        His geleidingsweefsel, Ao aortaklep); de dichtstbijzijnde vet. Bron: de band, de afstanden en de gevolgen komen
+        uit de procedurekaart mitralisannulus en de literatuur, als placeholder in het parameterregister (groep mv).
+      </p>
       {ma.hits.some((h) => !h.counted) && (
         <p className="small">Ook geraakt in een hap die niet telde: {ma.hits.filter((h) => !h.counted).map((h) => `${RISK_NL[h.risk]} (${RISK_CONSEQUENCE[h.risk]})`).join(', ')}. Een teruggetrokken naald maakt dat niet ongedaan.</p>
       )}
