@@ -762,7 +762,7 @@ await p.waitForTimeout(500);
 const maRes = await p.locator('.ok-result').innerText();
 const maRows = await p.locator('[data-testid="ok-ma-debrief"] tbody tr').count();
 const maState = await p.evaluate(() => { const m = window.dsimOk.ma(); return { order: m.orderDeviations(), hits: m.hits.map((h) => h.risk), stage: m.stage }; });
-check('OK ronde 8 (I5, I6): debrief met een rij per steek (plek, afstanden, diepte, richting), de volgorde en het gevolg van de geraakte sinus coronarius', maRows === 7 && maState.stage === 'klaar' && maState.order === 0 && maState.hits.join() === 'cs' && /rechter trigonum, \d+ uur/.test(maRes) && /naar de ventrikel/.test(maRes) && /geraakt: sinus coronarius, bloeding/.test(maRes) && /Landmarks goed aangewezen/.test(maRes) && /Afwijkingen van de volgorde/.test(maRes), `${maRows} rijen · ${JSON.stringify(maState)}`);
+check('OK ronde 8 (I5, I6): debrief met een rij per steek (plek, afstanden, diepte, richting, afstand tot elke risicostructuur, bron), de volgorde en het gevolg van de geraakte sinus coronarius', maRows === 7 && maState.stage === 'klaar' && maState.order === 0 && maState.hits.join() === 'cs' && /rechter trigonum, \d+ uur/.test(maRes) && /naar de ventrikel/.test(maRes) && /geraakt: sinus coronarius, bloeding/.test(maRes) && /Landmarks goed aangewezen/.test(maRes) && /Afwijkingen van de volgorde/.test(maRes) && /Cx [\d,]+ · CS [\d,]+ · His [\d,]+ · Ao [\d,]+/.test(maRes) && /CS erdoor/.test(maRes) && /parameterregister \(groep mv\)/.test(maRes), `${maRows} rijen · ${JSON.stringify(maState)}`);
 await p.getByRole('button', { name: 'Nog een poging' }).click();
 await p.waitForTimeout(400);
 check('OK ronde 8: nog een poging begint weer bij de landmarks', /Landmark 1 van 6/.test(await okSide()));

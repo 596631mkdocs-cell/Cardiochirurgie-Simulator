@@ -61,10 +61,11 @@ steekafstand posterieur is de booglengte tussen de middens van opeenvolgende ste
 
 **Debrief (I6).** Per steek: de plek (deel van de annulus en klokstand in het beeld), de afstand van in- en uitsteek tot
 de aanhechting met de band, de diepte, waar de bodem van de hap ligt (naar de ventrikel of naar buiten), de lengte van
-de hap langs de annulus, de dichtstbijzijnde risicostructuur met de afstand, en het oordeel (goed, krap, geraakt met
-gevolg, volgorde). Daarnaast de landmarks, de happen buiten de band en de kernmaten: tijd, landmarks, steken, happen
-buiten de band, geraakte en krappe structuren, afwijkingen van de volgorde, steekafstand en de fouten met de naald uit
-ronde 7. De export van poses en gebeurtenissen bevat nu ook de annulus (formaat `dsim-or-poses/3`).
+de hap langs de annulus, de kleinste afstand tot elke risicostructuur (de dichtstbijzijnde vet) en het oordeel (goed,
+krap, geraakt met gevolg, volgorde), met de bron eronder. Daarnaast de landmarks, de happen buiten de band en de
+kernmaten: tijd, landmarks, steken, happen buiten de band, geraakte en krappe structuren, afwijkingen van de volgorde,
+steekafstand en de fouten met de naald uit ronde 7. De export van poses en gebeurtenissen bevat nu ook de annulus
+(formaat `dsim-or-poses/3`).
 
 **Het vlakke kussen blijft gelijk (I7).** Het naaldvlak is in de fysica een assenstelsel geworden; zonder draaien en
 kantelen is het precies het vlak van ronde 7. De tests van ronde 7 zijn ongewijzigd en slagen.
