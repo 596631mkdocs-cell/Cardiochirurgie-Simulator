@@ -3,10 +3,11 @@
  * metrics can be tested headless. Units: millimetres, newtons, seconds, degrees.
  *
  * Geometry. The pad surface is the plane y = 0, the tissue fills −thickness ≤ y ≤ 0. The wound runs along the x axis
- * (z = 0). The curved needle lies in a plane perpendicular to the wound (the y–z plane through its centre C): a point
- * at angle φ on the needle is C + R·(cos φ · ẑ + sin φ · ŷ). The learner moves the centre (translation) and turns the
- * needle about the x axis (rotation θ, pronation and supination). The tip is at φ = θ and leads when θ increases; the
- * swage (where the thread is attached) is at φ = θ − arc.
+ * (z = 0). The curved needle lies in a plane through its centre C, spanned by e1 and e2: a point at angle φ on the
+ * needle is C + R·(cos φ · e1 + sin φ · e2). By default e1 = ẑ and e2 = ŷ (the plane perpendicular to the wound);
+ * round 8 lets the needle turn about the vertical (yaw, to follow a curved annulus) and tilt (roll). The learner moves
+ * the centre (translation) and turns the needle in its plane (rotation θ, pronation and supination). The tip is at
+ * φ = θ and leads when θ increases; the swage (where the thread is attached) is at φ = θ − arc.
  *
  * Forces (round 7). The model structure follows the lumped models of needle insertion (Okamura et al. 2004: a
  * nonlinear spring before puncture, then cutting at the tip plus friction along the shaft) and of curved suture needles
@@ -80,7 +81,27 @@ export interface OrParams {
   tentSigma: number;
 }
 
-export type TaskId = 'T0' | 'T1';
+/** T0 targets, T1 interrupted stitches on the pad, MA stitches in the mitral annulus (round 8). */
+export type TaskId = 'T0' | 'T1' | 'MA';
+
+/** Orientation of the needle plane: e1 and e2 span it (e1 horizontal), n = e1 × e2 is its normal. */
+export interface NeedleFrame {
+  e1: Vec3;
+  e2: Vec3;
+  n: Vec3;
+}
+
+/** A task's own rule for a bite that came out: a fault (no stitch) with an explanation, or null (a stitch). */
+export type StitchRule = (s: Stitch, exit: Vec3, track: Vec3[]) => { fault: string; text: string } | null;
+
+export interface OrOptions {
+  /** Replaces the rule of T1 (both wound edges, deep enough). */
+  rule?: StitchRule;
+  /** Where a fresh needle is placed after stitch k (default: above the next marker of T1). */
+  fresh?: (k: number) => { c: Vec3; theta: number; yaw?: number; roll?: number };
+  /** Stitches after which the task is done (default `t1Stitches`). */
+  stitchesToFinish?: number;
+}
 
 /** Where the needle is in a stitch. */
 export type Phase = 'vrij' | 'indrukken' | 'in' | 'uittenten' | 'uitdraaien' | 'doorhalen';
@@ -110,7 +131,7 @@ export interface Stitch {
   punctureForce: number | null;
   /** Force at which the tip came out on the far side; null through an existing hole. */
   exitForce: number | null;
-  fault: Fault | null;
+  fault: Fault | string | null;
   tStart: number;
   tEnd: number | null;
   marker: { entry: Vec3; exit: Vec3 };
@@ -118,7 +139,7 @@ export interface Stitch {
 
 export interface OrEvent {
   t: number;
-  kind: 'doel' | 'mis' | 'insteek' | 'uitsteek' | 'steek_klaar' | 'scheur' | 'prik' | 'klaar' | 'ruisvloer' | 'fout' | 'schacht' | 'glijdt' | 'terug' | 'doorgesneden' | 'uitgedraaid' | 'verwijderd';
+  kind: 'doel' | 'mis' | 'insteek' | 'uitsteek' | 'steek_klaar' | 'scheur' | 'prik' | 'klaar' | 'ruisvloer' | 'fout' | 'schacht' | 'glijdt' | 'terug' | 'doorgesneden' | 'uitgedraaid' | 'verwijderd' | 'risico' | 'landmark';
   text: string;
 }
 
@@ -126,6 +147,9 @@ export interface Pose {
   t: number;
   c: Vec3;
   theta: number;
+  /** Round 8: needle plane turned about the vertical and tilted (degrees; 0 in T0 and T1). */
+  yaw: number;
+  roll: number;
   tip: Vec3;
 }
 
@@ -198,34 +222,57 @@ const dist = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b
 const planar = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
+const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+/** Needle plane turned by yaw about the vertical and tilted by roll about its horizontal axis e1 (degrees). */
+export function needleFrame(yawDeg = 0, rollDeg = 0): NeedleFrame {
+  const y = rad(yawDeg);
+  const r = rad(rollDeg);
+  const e1: Vec3 = [Math.sin(y), 0, Math.cos(y)];
+  // ŷ rotated about e1 by the roll: ŷ cos ρ + (e1 × ŷ) sin ρ, with e1 × ŷ = (−cos ψ, 0, sin ψ).
+  const e2: Vec3 = [-Math.cos(y) * Math.sin(r), Math.cos(r), Math.sin(y) * Math.sin(r)];
+  return { e1, e2, n: cross(e1, e2) };
+}
+
+/** The plane perpendicular to the wound of T1 (e1 = ẑ, e2 = ŷ). */
+export const BASE_FRAME: NeedleFrame = needleFrame(0, 0);
+
 /** Point on the needle at angle φ (degrees). */
-export function needlePoint(c: Vec3, r: number, phiDeg: number): Vec3 {
+export function needlePoint(c: Vec3, r: number, phiDeg: number, f: NeedleFrame = BASE_FRAME): Vec3 {
   const p = rad(phiDeg);
-  return [c[0], c[1] + r * Math.sin(p), c[2] + r * Math.cos(p)];
+  const a = r * Math.cos(p);
+  const b = r * Math.sin(p);
+  return [c[0] + a * f.e1[0] + b * f.e2[0], c[1] + a * f.e1[1] + b * f.e2[1], c[2] + a * f.e1[2] + b * f.e2[2]];
 }
 
 /** Unit tangent of the needle at angle φ, in the direction the tip moves when θ increases. */
-export function needleTangent(phiDeg: number): Vec3 {
+export function needleTangent(phiDeg: number, f: NeedleFrame = BASE_FRAME): Vec3 {
   const p = rad(phiDeg);
-  // d/dφ of (cos φ ẑ + sin φ ŷ) = −sin φ ẑ + cos φ ŷ.
-  return [0, Math.cos(p), -Math.sin(p)];
+  // d/dφ of (cos φ e1 + sin φ e2) = −sin φ e1 + cos φ e2.
+  const a = -Math.sin(p);
+  const b = Math.cos(p);
+  return [a * f.e1[0] + b * f.e2[0], a * f.e1[1] + b * f.e2[1], a * f.e1[2] + b * f.e2[2]];
+}
+
+/** Coordinates of p relative to the centre in the needle frame: out of plane, along e2, along e1. */
+function inFrame(p: Vec3, c: Vec3, f: NeedleFrame): { u: number; v: number; w: number } {
+  const d: Vec3 = [p[0] - c[0], p[1] - c[1], p[2] - c[2]];
+  return { u: dot(d, f.n), v: dot(d, f.e2), w: dot(d, f.e1) };
 }
 
 /** Distance from a point to the needle circle (the full circle through which the needle can be rotated). */
-export function distanceToCircle(p: Vec3, c: Vec3, r: number): number {
-  const dx = p[0] - c[0];
-  const dy = p[1] - c[1];
-  const dz = p[2] - c[2];
-  const inPlane = Math.hypot(dy, dz);
-  return Math.hypot(dx, inPlane - r);
+export function distanceToCircle(p: Vec3, c: Vec3, r: number, f: NeedleFrame = BASE_FRAME): number {
+  const { u, v, w } = inFrame(p, c, f);
+  return Math.hypot(u, Math.hypot(v, w) - r);
 }
 
 /** Nearest point on the needle circle to p. */
-export function nearestOnCircle(p: Vec3, c: Vec3, r: number): Vec3 {
-  const dy = p[1] - c[1];
-  const dz = p[2] - c[2];
-  const n = Math.hypot(dy, dz) || 1;
-  return [c[0], c[1] + (r * dy) / n, c[2] + (r * dz) / n];
+export function nearestOnCircle(p: Vec3, c: Vec3, r: number, f: NeedleFrame = BASE_FRAME): Vec3 {
+  const { v, w } = inFrame(p, c, f);
+  const n = Math.hypot(v, w) || 1;
+  const a = (r * w) / n;
+  const b = (r * v) / n;
+  return [c[0] + a * f.e1[0] + b * f.e2[0], c[1] + a * f.e1[1] + b * f.e2[1], c[2] + a * f.e1[2] + b * f.e2[2]];
 }
 
 /** Angle (degrees) between a direction and the tissue surface (90 = perpendicular entry). */
@@ -286,10 +333,10 @@ export function padPredictions(p: OrParams): PadPredictions {
 }
 
 /** Smallest distance from the needle circle to a polyline (a hole or a slit), and the point where it is reached. */
-export function nearestOnSlit(poly: Vec3[], c: Vec3, r: number): { d: number; q: Vec3 } {
+export function nearestOnSlit(poly: Vec3[], c: Vec3, r: number, f: NeedleFrame = BASE_FRAME): { d: number; q: Vec3 } {
   let best = { d: Infinity, q: poly[0] as Vec3 };
   const test = (q: Vec3) => {
-    const d = distanceToCircle(q, c, r);
+    const d = distanceToCircle(q, c, r, f);
     if (d < best.d) best = { d, q };
   };
   if (poly.length === 1) test(poly[0] as Vec3);
@@ -398,9 +445,13 @@ interface Pull {
 export class OrSim {
   readonly p: OrParams;
   readonly task: TaskId;
+  readonly opts: OrOptions;
   t = 0;
   c: Vec3;
   theta: number;
+  yaw = 0;
+  roll = 0;
+  frame: NeedleFrame = BASE_FRAME;
   /** T0 targets and the index of the current one. */
   targets: Vec3[] = [];
   targetIdx = 0;
@@ -425,6 +476,8 @@ export class OrSim {
   cutThroughs = 0;
   /** T1 technique errors and shaft contact episodes. */
   errors = { zijde: 0, oppervlakkig: 0, zelfde_gat: 0, schacht: 0, doorgesneden: 0, te_diep: 0 };
+  /** Faults of a task's own rule (round 8), by name. */
+  faults: Record<string, number> = {};
   /** Counts the times the simulation itself moved the needle (a fresh needle); the input must follow. */
   resets = 0;
   done = false;
@@ -451,9 +504,10 @@ export class OrSim {
   private pricked = false;
   private shaftDown = false;
 
-  constructor(p: OrParams, task: TaskId, seed = 4242) {
+  constructor(p: OrParams, task: TaskId, seed = 4242, opts: OrOptions = {}) {
     this.p = p;
     this.task = task;
+    this.opts = opts;
     this.c = [0, p.needleRadius + 4, -p.biteTarget - 2];
     this.theta = START_THETA;
     this.lastTheta = START_THETA;
@@ -480,11 +534,16 @@ export class OrSim {
   }
 
   tip(): Vec3 {
-    return needlePoint(this.c, this.p.needleRadius, this.theta);
+    return needlePoint(this.c, this.p.needleRadius, this.theta, this.frame);
   }
 
   swage(): Vec3 {
-    return needlePoint(this.c, this.p.needleRadius, this.theta - this.p.needleArc);
+    return needlePoint(this.c, this.p.needleRadius, this.theta - this.p.needleArc, this.frame);
+  }
+
+  /** The recorded track of the current bite (from the entry hole), for a task's own evaluation. */
+  trackPoints(): Vec3[] {
+    return this.track.map((q) => [...q] as Vec3);
   }
 
   /** Marker positions for stitch k of T1. */
@@ -512,10 +571,20 @@ export class OrSim {
     this.events.push({ t: this.t, kind, text });
   }
 
-  /** Advance by dt with the new needle centre and rotation (from mouse, keys or a VR controller). */
-  update(dt: number, c: Vec3, theta: number) {
+  /** An event from a task layer on top of the physics (round 8: risk structures, landmarks). */
+  logEvent(kind: OrEvent['kind'], text: string) {
+    this.log(kind, text);
+  }
+
+  /** Advance by dt with the new needle centre, rotation and orientation (from mouse, keys or a VR controller). */
+  update(dt: number, c: Vec3, theta: number, yaw = 0, roll = 0) {
     if (this.done) return;
     this.t += dt;
+    if (yaw !== this.yaw || roll !== this.roll) {
+      this.yaw = yaw;
+      this.roll = roll;
+      this.frame = needleFrame(yaw, roll);
+    }
     // Noise floor first (§10.4): the instruments must lie still; samples only, no task yet.
     if (this.noise.value === null) {
       this.c = c;
@@ -536,7 +605,7 @@ export class OrSim {
     this.theta = theta;
     const tip = this.tip();
     const prev = this.lastTip ?? tip;
-    this.poses.push({ t: this.t, c: [...c], theta, tip });
+    this.poses.push({ t: this.t, c: [...c], theta, yaw: this.yaw, roll: this.roll, tip });
     if (this.lastTip) this.speeds.push(dist(tip, this.lastTip) / Math.max(1e-3, dt));
     this.tipPath.push(tip);
     this.force = { tissue: 0, needle: 0, kind: 'geen' };
@@ -562,7 +631,7 @@ export class OrSim {
     if (tip[1] < 0) {
       if (!this.pricked) {
         // Touching may indent the pad; pressing on until the tip punctures is a prick (T0 asks only to touch).
-        const t = needleTangent(this.theta);
+        const t = needleTangent(this.theta, this.frame);
         const angle = surfaceAngle(t);
         const f = indentForce(p, -tip[1]);
         this.force = { tissue: f, needle: f, kind: 'indrukken' };
@@ -591,7 +660,7 @@ export class OrSim {
   }
 
   private updateT1(tip: Vec3, prev: Vec3, dt: number) {
-    const t = needleTangent(this.theta);
+    const t = needleTangent(this.theta, this.frame);
     const angle = surfaceAngle(t);
     switch (this.phase) {
       case 'vrij': {
@@ -631,7 +700,9 @@ export class OrSim {
    */
   private arcCrossing(prev: Vec3, tip: Vec3): Vec3 {
     const r = this.p.needleRadius;
-    const sn = -this.c[1] / r;
+    // The needle's axis e1 stays horizontal, so the height on the circle is c_y + R·sin φ·e2_y.
+    const e2y = this.frame.e2[1];
+    const sn = Math.abs(e2y) > 1e-6 ? -this.c[1] / (r * e2y) : Infinity;
     if (Math.abs(sn) <= 1) {
       const a1 = deg(Math.asin(sn));
       let best: number | null = null;
@@ -644,7 +715,7 @@ export class OrSim {
         }
       }
       if (best !== null) {
-        const pt = needlePoint(this.c, r, best);
+        const pt = needlePoint(this.c, r, best, this.frame);
         return [pt[0], 0, pt[2]];
       }
     }
@@ -704,7 +775,7 @@ export class OrSim {
 
   /** Back into an existing hole from above: no puncture needed. */
   private reenter(hole: Vec3, idx: number) {
-    this.startPass(hole, surfaceAngle(needleTangent(this.theta)), null, null, idx);
+    this.startPass(hole, surfaceAngle(needleTangent(this.theta, this.frame)), null, null, idx);
     this.log('insteek', 'Terug in een bestaand gat: geen nieuwe prik nodig.');
   }
 
@@ -735,7 +806,8 @@ export class OrSim {
       const at: Vec3 = [...press.p];
       const depth = indentFor(p, thr);
       this.startPass(at, press.angle, depth, thr, this.addHole(at));
-      this.log('insteek', `Insteek op ${nl(Math.abs(at[2]), 1)} mm van de wondrand, hoek ${nl(press.angle, 0)}°: geprikt na ${nl(depth, 1)} mm indrukken bij ${nl(thr, 2)} N.`);
+      const where = this.opts.rule ? 'Insteek' : `Insteek op ${nl(Math.abs(at[2]), 1)} mm van de wondrand`;
+      this.log('insteek', `${where}, hoek ${nl(press.angle, 0)}°: geprikt na ${nl(depth, 1)} mm indrukken bij ${nl(thr, 2)} N.`);
     }
   }
 
@@ -785,7 +857,8 @@ export class OrSim {
     }
     this.exitPress = { p: at };
     this.phase = 'uittenten';
-    this.lift(tip, needleTangent(this.theta), surfaceAngle(needleTangent(this.theta)));
+    const t = needleTangent(this.theta, this.frame);
+    this.lift(tip, t, surfaceAngle(t));
   }
 
   /** On the far side the tip lifts the surface before it comes out (the second peak). */
@@ -820,10 +893,20 @@ export class OrSim {
     this.exitPress = null;
     this.phase = 'uitdraaien';
     const before = s.fault;
+    if (this.opts.rule) {
+      // A task's own rule (round 8): a fault means no stitch, with the task's explanation.
+      const verdict = this.opts.rule(s, at, this.trackPoints());
+      s.fault = verdict ? verdict.fault : null;
+      if (verdict && verdict.fault !== before) {
+        this.faults[verdict.fault] = (this.faults[verdict.fault] ?? 0) + 1;
+        this.log('fout', `${verdict.text} Draai de naald terug of eruit; spatie haalt de misplaatste hap weg.`);
+      } else if (!verdict) this.log('uitsteek', f !== null ? `Uitsteek na ${nl(up, 1)} mm optillen bij ${nl(f, 2)} N.` : 'Uitsteek door een bestaand gat.');
+      return;
+    }
     const across = Math.sign(s.entry[2]) !== Math.sign(at[2]) && Math.abs(s.entry[2]) >= p.minBite && Math.abs(at[2]) >= p.minBite;
     s.fault = !across ? 'zijde' : s.depth < p.minDepth ? 'oppervlakkig' : null;
     if (s.fault && s.fault !== before) {
-      this.errors[s.fault]++;
+      this.errors[s.fault as Fault]++;
       this.log('fout', (s.fault === 'zijde'
         ? `Geen steek: in- en uitsteek moeten aan weerszijden van de wond liggen, elk minstens ${nl(p.minBite, 1)} mm van de rand (insteek ${nl(s.entry[2], 1)} mm, uitsteek ${nl(at[2], 1)} mm).`
         : `Geen steek: te oppervlakkig (${nl(s.depth, 1)} mm, minstens ${nl(p.minDepth, 1)} mm).`) + ' Draai de naald terug of eruit; spatie haalt de misplaatste hap weg.');
@@ -860,9 +943,10 @@ export class OrSim {
       return;
     }
     const exit = s.exit as Vec3;
-    const phiExit = deg(Math.atan2(exit[1] - this.c[1], exit[2] - this.c[2]));
+    const { v, w } = inFrame(exit, this.c, this.frame);
+    const phiExit = deg(Math.atan2(v, w));
     const len = dist(this.swage(), exit);
-    this.pull = { start: len, len, speed: 0, track: needleTangent(phiExit), armed: true };
+    this.pull = { start: len, len, speed: 0, track: needleTangent(phiExit, this.frame), armed: true };
     this.phase = 'doorhalen';
     this.log('uitgedraaid', 'Naald langs de boog uit het weefsel gedraaid; de draad loopt door het steekkanaal.');
   }
@@ -916,7 +1000,8 @@ export class OrSim {
 
   /** The needle passes through hole h now (the hole lies on the part of the circle that the needle occupies). */
   private through(h: Vec3): boolean {
-    const phi = deg(Math.atan2(h[1] - this.c[1], h[2] - this.c[2]));
+    const { v, w } = inFrame(h, this.c, this.frame);
+    const phi = deg(Math.atan2(v, w));
     const behind = (((this.theta - phi) % 360) + 360) % 360;
     return behind <= this.p.needleArc;
   }
@@ -930,11 +1015,11 @@ export class OrSim {
     for (const idx of s.exit ? [this.entryIdx, this.exitIdx] : [this.entryIdx]) {
       const hole = this.holes[idx];
       if (!hole) continue;
-      const { d, q } = nearestOnSlit(hole, this.c, p.needleRadius);
+      const { d, q } = nearestOnSlit(hole, this.c, p.needleRadius, this.frame);
       if (!this.through(q)) continue;
       worst = Math.max(worst, d);
       if (d > 0) {
-        const on = nearestOnCircle(q, this.c, p.needleRadius);
+        const on = nearestOnCircle(q, this.c, p.needleRadius, this.frame);
         this.deform.drags.push({ p: q, d: [on[0] - q[0], on[1] - q[1], on[2] - q[2]], f: p.lateralK * d });
       }
     }
@@ -944,15 +1029,18 @@ export class OrSim {
   /** Where the needle circle now passes through the surface, nearest to h (a torn hole ends up there). */
   private surfaceOnCircle(h: Vec3): Vec3 {
     const c = this.c;
-    const disc = this.p.needleRadius ** 2 - c[1] ** 2;
-    if (disc < 0) {
-      const on = nearestOnCircle(h, c, this.p.needleRadius);
+    const r = this.p.needleRadius;
+    const e2y = this.frame.e2[1];
+    const sn = Math.abs(e2y) > 1e-6 ? -c[1] / (r * e2y) : Infinity;
+    if (Math.abs(sn) > 1) {
+      const on = nearestOnCircle(h, c, r, this.frame);
       return [on[0], 0, on[2]];
     }
-    const w = Math.sqrt(disc);
-    const z1 = c[2] - w;
-    const z2 = c[2] + w;
-    return [c[0], 0, Math.abs(h[2] - z1) <= Math.abs(h[2] - z2) ? z1 : z2];
+    const a1 = deg(Math.asin(sn));
+    const p1 = needlePoint(c, r, a1, this.frame);
+    const p2 = needlePoint(c, r, 180 - a1, this.frame);
+    const near = planar(h, p1) <= planar(h, p2) ? p1 : p2;
+    return [near[0], 0, near[2]];
   }
 
   /** A hole loaded above the tear force tears along the surface to where the needle now passes. */
@@ -969,7 +1057,7 @@ export class OrSim {
     const tear = (idx: number, h: Vec3): Vec3 => {
       const hole = this.holes[idx];
       if (!hole) return h;
-      const { d, q } = nearestOnSlit(hole, this.c, p.needleRadius);
+      const { d, q } = nearestOnSlit(hole, this.c, p.needleRadius, this.frame);
       if (!this.through(q) || p.lateralK * d <= p.tearForce) return h;
       const to = this.surfaceOnCircle(q);
       this.tearMarks.push({ from: [...q], to });
@@ -987,8 +1075,8 @@ export class OrSim {
     const seg = (rad(p.needleArc) * p.needleRadius) / SHAFT_SAMPLES;
     let n = 0;
     for (let i = 0; i < SHAFT_SAMPLES; i++) {
-      const a = needlePoint(this.c, p.needleRadius, this.theta - (p.needleArc * i) / SHAFT_SAMPLES);
-      const b = needlePoint(this.c, p.needleRadius, this.theta - (p.needleArc * (i + 1)) / SHAFT_SAMPLES);
+      const a = needlePoint(this.c, p.needleRadius, this.theta - (p.needleArc * i) / SHAFT_SAMPLES, this.frame);
+      const b = needlePoint(this.c, p.needleRadius, this.theta - (p.needleArc * (i + 1)) / SHAFT_SAMPLES, this.frame);
       if (a[1] < 0 && b[1] < 0) n++;
     }
     return n * seg;
@@ -997,7 +1085,7 @@ export class OrSim {
   /** The whole needle is above the surface. */
   private needleOut(): boolean {
     const p = this.p;
-    for (let i = 0; i <= SHAFT_SAMPLES; i++) if (needlePoint(this.c, p.needleRadius, this.theta - (p.needleArc * i) / SHAFT_SAMPLES)[1] < -OUT_EPS) return false;
+    for (let i = 0; i <= SHAFT_SAMPLES; i++) if (needlePoint(this.c, p.needleRadius, this.theta - (p.needleArc * i) / SHAFT_SAMPLES, this.frame)[1] < -OUT_EPS) return false;
     return true;
   }
 
@@ -1006,7 +1094,7 @@ export class OrSim {
    * (shown, with the force of the pad) and counts once per episode when deeper than the limit.
    */
   private checkShaft() {
-    if (this.task !== 'T1') return;
+    if (this.task === 'T0') return;
     if (this.phase !== 'vrij' && this.phase !== 'doorhalen') {
       this.shaftDown = false;
       return;
@@ -1015,7 +1103,7 @@ export class OrSim {
     let deepest = 0;
     for (let i = 0; i <= SHAFT_SAMPLES; i++) {
       const phi = this.theta - TIP_ZONE_DEG - ((p.needleArc - TIP_ZONE_DEG) * i) / SHAFT_SAMPLES;
-      const pt = needlePoint(this.c, p.needleRadius, phi);
+      const pt = needlePoint(this.c, p.needleRadius, phi, this.frame);
       if (pt[1] < 0) {
         this.deform.shaft.push({ p: [pt[0], 0, pt[2]], depth: -pt[1] });
         deepest = Math.max(deepest, -pt[1]);
@@ -1035,9 +1123,18 @@ export class OrSim {
 
   /** A fresh needle above marker k (after a stitch, or after a lost or misplaced one). */
   private freshNeedle(k: number) {
-    const m = this.marker(k);
-    this.c = [m.entry[0], this.p.needleRadius + 4, m.entry[2] - 2];
-    this.theta = START_THETA;
+    const f = this.opts.fresh?.(k);
+    if (f) {
+      this.c = [...f.c];
+      this.theta = f.theta;
+      this.yaw = f.yaw ?? 0;
+      this.roll = f.roll ?? 0;
+      this.frame = needleFrame(this.yaw, this.roll);
+    } else {
+      const m = this.marker(k);
+      this.c = [m.entry[0], this.p.needleRadius + 4, m.entry[2] - 2];
+      this.theta = START_THETA;
+    }
     this.resets++;
   }
 
@@ -1060,13 +1157,15 @@ export class OrSim {
     this.exitIdx = -1;
     s.tEnd = this.t;
     this.stitches.push(s);
-    this.log('steek_klaar', `Steek ${this.stitches.length} klaar; de simulatie legt de knoop.`);
+    this.log('steek_klaar', this.opts.rule
+      ? `Steek ${this.stitches.length} klaar; beide draadeinden gaan in volgorde naar de rand van het veld.`
+      : `Steek ${this.stitches.length} klaar; de simulatie legt de knoop.`);
     this.current = null;
     this.phase = 'vrij';
     this.pull = null;
     this.track = [];
     this.freshNeedle(this.stitches.length);
-    if (this.stitches.length >= this.p.t1Stitches) this.finish();
+    if (this.stitches.length >= (this.opts.stitchesToFinish ?? this.p.t1Stitches)) this.finish();
   }
 
   /**
@@ -1075,7 +1174,7 @@ export class OrSim {
    */
   pullThrough(): boolean {
     const s = this.current;
-    if (this.task !== 'T1' || !s || !s.exit || !this.exited) return false;
+    if (this.task === 'T0' || !s || !s.exit || !this.exited) return false;
     if (s.fault) {
       this.discard('De misplaatste hap is weggehaald: geen steek. Nieuwe naald.');
       return false;

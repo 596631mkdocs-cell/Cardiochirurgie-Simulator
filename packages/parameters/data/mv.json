@@ -1,0 +1,588 @@
+{
+ "group": "mv",
+ "title": "OK-simulator: mitralisannulus (ronde 8). Volwassen oefenannulus: de maten komen uit een tutorial en literatuur bij volwassenen; de OK-taak wordt niet per patiëntprofiel opgelost, daarom staat de populatie op \"alle\"",
+ "row_format": [
+  "population",
+  "value",
+  "range_low",
+  "range_high"
+ ],
+ "parameters": [
+  {
+   "id": "mv.cc_mm",
+   "description": "Afstand tussen de commissuren (intercommissurale maat) van de oefenannulus",
+   "unit": "mm",
+   "source": "Gemiddelde intercommissurale lengte 31 mm bij CT vóór robotische mitralisplastiek: Takahashi Y, Morisaki A, Sakon Y, Nishiya K, Inno G, Kawase T, Nishimoto Y, Nagao M, Kishimoto N, Noda K, Shibata T. Three-dimensional computed tomography analysis of the mitral annulus for mitral annuloplasty in 100 cases of robotic mitral valve repair. Front Cardiovasc Med 2024. doi:10.3389/fcvm.2024.1369801. Volwassen waarde; bij kinderen niet ingevuld",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     31,
+     24,
+     38
+    ]
+   ]
+  },
+  {
+   "id": "mv.sl_ratio",
+   "description": "Septolaterale maat als deel van de intercommissurale maat (vorm van de annulus)",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 8",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.75,
+     0.6,
+     0.9
+    ]
+   ]
+  },
+  {
+   "id": "mv.anterior_fraction",
+   "description": "Deel van de septolaterale maat aan de anterieure kant (de vlakkere kant van de D-vorm)",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 8 (bij 0,35 is de hoek bij de commissuren zo scherp dat een hap van ongeveer 10 mm daar niet in de band kan blijven)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.4,
+     0.3,
+     0.45
+    ]
+   ]
+  },
+  {
+   "id": "mv.coaptation_fraction",
+   "description": "Waar de bladen elkaar raken, als deel van de posterieure diepte van de annulus vanaf het midden (bepaalt het midden van beide bladen)",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 8 (het posterieure blad is korter dan het anterieure)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.25,
+     0.15,
+     0.4
+    ]
+   ]
+  },
+  {
+   "id": "mv.trigone_offset_mm",
+   "description": "Afstand van een commissuur tot het trigonum, langs de anterieure annulus",
+   "unit": "mm",
+   "source": "\"Enkele millimeters van de commissuren richting anterieure annulus\" [T 1:25]: Procedurekaart mitralisannulus (claude/procedurekaart-mitralisannulus.md), interpretatie volgens §18 van MMCTS-tutorial \"Mitral valve annuloplasty\": Del Forno B, Castiglioni A, Sala A, Geretto A, Giacomini A, Denti P, De Bonis M, Alfieri O. Multimed Man Cardiothorac Surg 2017. doi:10.1510/mmcts.2017.016. De waarde is een aanname",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     5,
+     3,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "mv.band_trigone_mm",
+   "description": "Insteek vanaf de bladaanhechting bij de trigona en de anterieure annulus",
+   "unit": "mm",
+   "source": "Insteek 1 mm van de aanhechting bij de trigona en anterieur [T 2:20, 7:10]: Procedurekaart mitralisannulus (claude/procedurekaart-mitralisannulus.md), interpretatie volgens §18 van MMCTS-tutorial \"Mitral valve annuloplasty\": Del Forno B, Castiglioni A, Sala A, Geretto A, Giacomini A, Denti P, De Bonis M, Alfieri O. Multimed Man Cardiothorac Surg 2017. doi:10.1510/mmcts.2017.016",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     0.5,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "mv.band_posterior_mm",
+   "description": "Insteek vanaf de bladaanhechting langs de posterieure annulus",
+   "unit": "mm",
+   "source": "Steken 2 mm van de aanhechting posterieur [T 3:05]: Procedurekaart mitralisannulus (claude/procedurekaart-mitralisannulus.md), interpretatie volgens §18 van MMCTS-tutorial \"Mitral valve annuloplasty\": Del Forno B, Castiglioni A, Sala A, Geretto A, Giacomini A, Denti P, De Bonis M, Alfieri O. Multimed Man Cardiothorac Surg 2017. doi:10.1510/mmcts.2017.016",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2,
+     1,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "mv.band_tolerance_mm",
+   "description": "Toegestane afwijking van de band (insteek en uitsteek)",
+   "unit": "mm",
+   "source": "Voorstel R8-1, tolerantie als placeholder: Procedurekaart mitralisannulus (claude/procedurekaart-mitralisannulus.md), interpretatie volgens §18 van MMCTS-tutorial \"Mitral valve annuloplasty\": Del Forno B, Castiglioni A, Sala A, Geretto A, Giacomini A, Denti P, De Bonis M, Alfieri O. Multimed Man Cardiothorac Surg 2017. doi:10.1510/mmcts.2017.016",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     0.5,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "mv.landmark_tolerance_mm",
+   "description": "Hoe ver een aangewezen landmark van de echte plek mag liggen",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 8",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     3,
+     1,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "mv.lcx_min_mm",
+   "description": "Kleinste afstand van de bladaanhechting tot de wand van de circumflexa (bij de anterolaterale commissuur en het linker trigonum)",
+   "unit": "mm",
+   "source": "3 tot 4 mm [T 0:00]: Procedurekaart mitralisannulus (claude/procedurekaart-mitralisannulus.md), interpretatie volgens §18 van MMCTS-tutorial \"Mitral valve annuloplasty\": Del Forno B, Castiglioni A, Sala A, Geretto A, Giacomini A, Denti P, De Bonis M, Alfieri O. Multimed Man Cardiothorac Surg 2017. doi:10.1510/mmcts.2017.016. Kleinste afstand onder het linker hartoor 2,0 ± 0,7 mm (1–3,1) in tien harten: Fábián B, Osadczuk A, Bárány L, Baksa G, Rácz G, Ruttkay T. Real 3D Visualization of the Circumflex Artery Surrounding the Mitral Annulus. Thorac Cardiovasc Surg (online 21 oktober 2020). doi:10.1055/s-0040-1715181. Gemiddelde kleinste afstand 3,8 mm bij CT: Takahashi Y, Morisaki A, Sakon Y, Nishiya K, Inno G, Kawase T, Nishimoto Y, Nagao M, Kishimoto N, Noda K, Shibata T. Three-dimensional computed tomography analysis of the mitral annulus for mitral annuloplasty in 100 cases of robotic mitral valve repair. Front Cardiovasc Med 2024. doi:10.3389/fcvm.2024.1369801",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     3,
+     1,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "mv.lcx_far_mm",
+   "description": "Afstand van de bladaanhechting tot de circumflexa waar die van de annulus afbuigt (verderop posterieur)",
+   "unit": "mm",
+   "source": "De afstand wordt verderop groter [T 0:00]: Procedurekaart mitralisannulus (claude/procedurekaart-mitralisannulus.md), interpretatie volgens §18 van MMCTS-tutorial \"Mitral valve annuloplasty\": Del Forno B, Castiglioni A, Sala A, Geretto A, Giacomini A, Denti P, De Bonis M, Alfieri O. Multimed Man Cardiothorac Surg 2017. doi:10.1510/mmcts.2017.016; de arterie buigt na het linker hartoor van de annulus af: Fábián B, Osadczuk A, Bárány L, Baksa G, Rácz G, Ruttkay T. Real 3D Visualization of the Circumflex Artery Surrounding the Mitral Annulus. Thorac Cardiovasc Surg (online 21 oktober 2020). doi:10.1055/s-0040-1715181. De waarde is een aanname",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     8,
+     5,
+     15
+    ]
+   ]
+  },
+  {
+   "id": "mv.lcx_end_deg",
+   "description": "Hoe ver de circumflexa langs de posterieure annulus loopt, in graden vanaf de anterolaterale commissuur",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 8; hangt af van de dominantie: Choure AJ, Garcia MJ, Hesse B, et al. In vivo analysis of the anatomical relationship of coronary sinus to mitral annulus and left circumflex coronary artery using cardiac multidetector computed tomography. J Am Coll Cardiol 2006;48(10):1938-1945. doi:10.1016/j.jacc.2006.07.043",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     100,
+     60,
+     180
+    ]
+   ]
+  },
+  {
+   "id": "mv.lcx_near_deg",
+   "description": "Stuk langs de annulus waarover de circumflexa op haar kleinste afstand ligt: van zo ver voorbij het linker trigonum tot zo ver voorbij de anterolaterale commissuur",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 8 (vorm van het model; de kaart noemt geen uitgestrektheid)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     10,
+     5,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "mv.lcx_radius_mm",
+   "description": "Straal van de circumflexa in het model",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 8",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.5,
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "mv.lcx_angle_deg",
+   "description": "Richting van de circumflexa vanaf de aanhechting: 0° = langs het oppervlak naar buiten, 90° = recht omlaag",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 8 (de arterie ligt buiten de annulus in de atrioventriculaire groeve)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     45,
+     20,
+     70
+    ]
+   ]
+  },
+  {
+   "id": "mv.cs_mm",
+   "description": "Afstand van de bladaanhechting tot de wand van de sinus coronarius, langs de posterieure annulus",
+   "unit": "mm",
+   "source": "Ongeveer 5 mm boven het annulusvlak [T 0:00, B 0:55]: Procedurekaart mitralisannulus (claude/procedurekaart-mitralisannulus.md), interpretatie volgens §18 van MMCTS-tutorial \"Mitral valve annuloplasty\": Del Forno B, Castiglioni A, Sala A, Geretto A, Giacomini A, Denti P, De Bonis M, Alfieri O. Multimed Man Cardiothorac Surg 2017. doi:10.1510/mmcts.2017.016. Kleinste afstand sinus–annulus 4,8 ± 2,5 mm zonder en 7,3 ± 3,9 mm met ernstige insufficiëntie; de sinus loopt meestal aan de atriale kant: Tops LF, Van de Veire NR, Schuijf JD, de Roos A, van der Wall EE, Schalij MJ, Bax JJ. Noninvasive evaluation of coronary sinus anatomy and its relation to the mitral valve annulus: implications for percutaneous mitral annuloplasty. Circulation 2007;115(11):1426-1432. PMID 17353434",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     5,
+     2,
+     10
+    ]
+   ]
+  },
+  {
+   "id": "mv.cs_radius_mm",
+   "description": "Straal van de sinus coronarius in het model",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 8",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     4,
+     3,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "mv.cs_angle_deg",
+   "description": "Richting van de sinus coronarius vanaf de aanhechting (0° = langs het oppervlak naar buiten)",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 8: aan de atriale kant van de annulus, net onder het oppervlak van het vlakke model (minstens zo diep dat de sinus niet door het oppervlak steekt); de circumflexa loopt vaak tussen sinus en annulus: Choure AJ, Garcia MJ, Hesse B, et al. In vivo analysis of the anatomical relationship of coronary sinus to mitral annulus and left circumflex coronary artery using cardiac multidetector computed tomography. J Am Coll Cardiol 2006;48(10):1938-1945. doi:10.1016/j.jacc.2006.07.043",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     30,
+     27,
+     45
+    ]
+   ]
+  },
+  {
+   "id": "mv.cs_end_deg",
+   "description": "Hoe ver van elke commissuur de sinus coronarius langs de posterieure annulus begint en eindigt",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 8 (vorm van het model; de kaart noemt geen uitgestrektheid)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     20,
+     10,
+     40
+    ]
+   ]
+  },
+  {
+   "id": "mv.his_mm",
+   "description": "Afstand van de bladaanhechting tot het geleidingsweefsel bij het rechter trigonum",
+   "unit": "mm",
+   "source": "Ligging naast het rechter (posteromediale) trigonum [T 2:20, 3:52]: Procedurekaart mitralisannulus (claude/procedurekaart-mitralisannulus.md), interpretatie volgens §18 van MMCTS-tutorial \"Mitral valve annuloplasty\": Del Forno B, Castiglioni A, Sala A, Geretto A, Giacomini A, Denti P, De Bonis M, Alfieri O. Multimed Man Cardiothorac Surg 2017. doi:10.1510/mmcts.2017.016. De afstand is een aanname, zo gekozen dat de leerboeksteek bij het rechter trigonum (1 mm van de aanhechting, naar de ventrikel, 3 mm diep) het geleidingsweefsel spaart, zoals de kaart zegt",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     4,
+     2,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "mv.his_radius_mm",
+   "description": "Straal van het geleidingsweefsel in het model",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 8",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     0.5,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "mv.his_angle_deg",
+   "description": "Richting van het geleidingsweefsel vanaf de aanhechting (90° = recht omlaag)",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 8",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     70,
+     45,
+     90
+    ]
+   ]
+  },
+  {
+   "id": "mv.his_span_deg",
+   "description": "Hoe ver het geleidingsweefsel aan weerszijden van het rechter trigonum langs de annulus loopt",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 8 (vorm van het model; de kaart noemt geen uitgestrektheid)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     12,
+     6,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "mv.aortic_mm",
+   "description": "Afstand van de anterieure annulus tot de aortaklep (linker en non-coronaire cusp)",
+   "unit": "mm",
+   "source": "Normaal 6 tot 10 mm [T 0:00]: Procedurekaart mitralisannulus (claude/procedurekaart-mitralisannulus.md), interpretatie volgens §18 van MMCTS-tutorial \"Mitral valve annuloplasty\": Del Forno B, Castiglioni A, Sala A, Geretto A, Giacomini A, Denti P, De Bonis M, Alfieri O. Multimed Man Cardiothorac Surg 2017. doi:10.1510/mmcts.2017.016. De non-coronaire cusp raakt het vaakst beschadigd: D'Alonzo M, Cuko B, Ternacle J, et al. Iatrogenic aortic valve injury following mitral valve surgery: A systematic review. J Cardiovasc Thorac Res 2025;17(3):153-158. doi:10.34172/jcvtr.025.33350 (non-coronaire cusp in 11 van 20 beschreven gevallen)",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     6,
+     6,
+     10
+    ]
+   ]
+  },
+  {
+   "id": "mv.aortic_radius_mm",
+   "description": "Straal van het aortaklepvolume in het model (de basis van de cusp)",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 8",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2,
+     1,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "mv.aortic_angle_deg",
+   "description": "Richting van de aortaklep vanaf de anterieure annulus (90° = recht omlaag)",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 8",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     75,
+     60,
+     90
+    ]
+   ]
+  },
+  {
+   "id": "mv.aortic_inset_deg",
+   "description": "Hoe ver van elk trigonum de aortaklep onder de anterieure annulus begint",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 8 (vorm van het model; de kaart noemt geen uitgestrektheid)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     8,
+     4,
+     15
+    ]
+   ]
+  },
+  {
+   "id": "mv.margin_mm",
+   "description": "Een steek die dichter dan dit bij een risicostructuur komt, is krap",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 8",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     0.5,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "mv.needle_radius_mm",
+   "description": "Straal van de naald voor de annulussteken",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 8; de procedurekaart noemt geen naald (open vraag)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     6,
+     4,
+     9
+    ]
+   ]
+  },
+  {
+   "id": "mv.needle_arc_deg",
+   "description": "Boog van de naald voor de annulussteken (180° = halve cirkel)",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 8",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     180,
+     135,
+     180
+    ]
+   ]
+  },
+  {
+   "id": "mv.posterior_stitches",
+   "description": "Aantal steken langs de posterieure annulus, naast de twee trigonumsteken",
+   "unit": "n",
+   "source": "Aantal niet in de tutorial [§6]: Procedurekaart mitralisannulus (claude/procedurekaart-mitralisannulus.md), interpretatie volgens §18 van MMCTS-tutorial \"Mitral valve annuloplasty\": Del Forno B, Castiglioni A, Sala A, Geretto A, Giacomini A, Denti P, De Bonis M, Alfieri O. Multimed Man Cardiothorac Surg 2017. doi:10.1510/mmcts.2017.016. Aanname bouwer",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     6,
+     4,
+     10
+    ]
+   ]
+  },
+  {
+   "id": "mv.tissue_depth_mm",
+   "description": "Dikte van het weefsel onder de annulus in het model (dieper telt als door de achterwand)",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 8: de annulus ligt op de ventrikelwand; de risicostructuren bepalen de gevolgen van een te diepe steek",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     12,
+     8,
+     20
+    ]
+   ]
+  }
+ ]
+}

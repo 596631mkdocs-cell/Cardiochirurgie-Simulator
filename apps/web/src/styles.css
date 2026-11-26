@@ -206,4 +206,24 @@ input[type='range'] { width: 100%; accent-color: #cfd6df; height: 22px; }
 .ok-pad table { margin-top: 4px; }
 .ok-result { position: absolute; right: 12px; top: 12px; width: min(560px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow-y: auto; background: rgba(17, 21, 27, 0.96); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
 .ok-result h2 { font-size: 16px; }
+/* The dialog scrolls as a whole; its parts keep their height (a scrolling table would otherwise shrink to nothing). */
+.ok-result > * { flex-shrink: 0; }
+/* Round 8: task MA (landmarks, legend, the wide debrief). */
+.ok-result-wide { width: min(960px, calc(100% - 24px)); }
+.ok-result h3 { font-size: 14px; margin-top: 4px; }
+.ok-table-wrap { overflow-x: auto; }
+.ok-ma-stage { display: flex; flex-direction: column; gap: 6px; }
+.ok-ma-ask { padding: 8px 10px; background: var(--panel-2); border-radius: 6px; }
+/* Wider specificity than .labtable td (icu.css), which keeps cells on one line. */
+.labtable .ok-now-wide td { text-align: left; white-space: normal; padding-left: 0; }
+.labtable.ok-debrief td, .labtable.ok-debrief th { white-space: normal; vertical-align: top; padding-right: 8px; }
+.ok-now-wide .ok-now-label { display: block; font-weight: 500; }
+.ok-ma-answers { margin: 0; padding-left: 16px; }
+.ok-good { color: var(--text); }
+.ok-bad { color: var(--alarm-high); }
+.ok-warn { color: var(--alarm-mid); }
+.ok-check { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
+.ok-legend { list-style: none; margin: 0 0 6px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+.ok-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--border); }
+.ok-events .ev-risico { color: var(--alarm-high); }
 @media (max-width: 900px) { .ok-screen { grid-template-columns: 1fr; grid-template-rows: auto 60vh; } }

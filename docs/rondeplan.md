@@ -270,11 +270,66 @@ draaiend, en doortrekkend in zes richtingen bij drie snelheden. Gevonden en opge
 - de bovenkant van de zijkant van het kussen werd zichtbaar waar het oppervlak indeukte;
 - een zwervende muis kon de naald zijwaarts door het weefsel duwen; bewegen gaat nu door te slepen.
 
-## Ronde 8 — Eén techniek en vrij oefenen
+## Ronde 7b — Naaldvoerder en pincet (nog in te plannen)
 
-Doel: een standaardprocedure oefenen en ermee experimenteren.
+Uit de procedurekaart van de basissteek (`claude/procedurekaart-basissteek.md`), die tijdens ronde 7 verscheen en daar
+nog niet in zit:
+- laadpositie en laadhoek van de naald in de naaldvoerder (R7-1);
+- de dubbele greep: naaldvoerder en pincet tegelijk aan de naald (R7-5);
+- de oefeningen van het fysieke kussen, lineair en rond de vijfhoek, ook virtueel (R7-7);
+- forehand en backhand op weefsel dat van je af of naar je toe buigt.
 
-- Eerste techniek: steken in de mitralisannulus (zoals voorgesteld in de review).
+## Ronde 8 — Eén techniek: steken in de mitralisannulus (klaar)
+
+Doel: de eerste standaardtechniek: een rij steken in de mitralisannulus van trigonum tot trigonum, met de anatomie
+eronder en echte gevolgen. Net als ronde 5 en 5b in twee delen, zodat elke ronde één doel houdt: vrij oefenen staat
+in ronde 8b. De ring zelf (maat nemen, draden door de ring, knopen, waterproef; R8-4 tot R8-6 van de procedurekaart)
+volgt daarna.
+
+Eerst zelf gekeken (stand R2.7):
+- De OK kent alleen het vlakke kussen (T0, T1). Er is geen klep, geen annulus en geen anatomie onder het oppervlak:
+  een steek kan nergens iets raken.
+- De naald draait alleen in één vlak, dwars op de wond. Voor een hap langs een gebogen annulus moet hij meedraaien met
+  de annulus en kunnen kantelen richting de ventrikel; daar is geen bediening voor.
+- De regel voor een goede steek is vast "over de wond". Voor de annulus geldt een band vanaf de bladaanhechting, per
+  plek anders (1 mm bij de trigona, 2 mm posterieur).
+- Geen landmarks, geen volgorde van steken, en na een steek legt de simulatie een knoop; bij de annulus blijven beide
+  draadeinden juist lang en gaan ze in volgorde het veld uit.
+- De procedurekaart beschrijft een volwassen techniek; de afstanden tot de risicostructuren zijn bij kinderen niet
+  bekend.
+
+| | Acceptatiecriterium | Test |
+| --- | --- | --- |
+| I1 | Speelveld: de mitralisklep vanuit het linker atrium, diep in het veld, met annulus, beide bladen, commissuren en trigona. De circumflexa, de sinus coronarius, het geleidingsweefsel bij het rechter trigonum en de aortaklep bestaan als volumes onder het oppervlak, op de afstanden uit het register (procedurekaart en literatuur, placeholder); zichtbaar te maken voor wie wil leren | `apps/web/src/ok/annulus.test.ts` |
+| I2 | Landmarks: de leerling wijst de zes landmarks aan (beide commissuren, beide trigona, het midden van beide bladen); binnen de tolerantie goed, daarna toont de simulator waar ze liggen | idem en e2e |
+| I3 | Eén annulussteek, met de fysica van ronde 7: de naald draait mee met de annulus en kantelt; een hap telt als steek als in- en uitsteek in de band vanaf de bladaanhechting liggen (1 mm bij de trigona en anterieur, 2 mm posterieur, tolerantie ±1 mm). In het blad of te ver de atriumwand in is geen steek. Wie de naald in het weefsel verdraait, belast en scheurt het weefsel zoals bij schuiven | idem |
+| I4 | Risicozones: een naald die door een risicovolume gaat, geeft het gevolg (circumflexa: ischemie en ritmestoornis; geleidingsweefsel: AV-blok; sinus coronarius: bloeding; aortaklep: insufficiëntie), ook als de steek daarna wordt teruggetrokken; een steek die er net langs gaat, staat als krap in de debrief. Een steek die er netjes uitziet maar te diep ging, telt als steek met dat gevolg | idem |
+| I5 | Volgorde en rij: eerst het rechter trigonum, dan het linker, dan de posterieure annulus in één richting (tegen de klok in); afwijken telt in de stapvolgorde. De draden gaan in volgorde het veld uit | idem en e2e |
+| I6 | Debrief per steek: plek, afstand tot de bladaanhechting, richting, diepte, de kleinste afstand tot elke risicostructuur, gevolgen en bron; plus landmarks, volgorde en steekafstand | idem en e2e |
+| I7 | Het vlakke kussen blijft gelijk: alle tests van ronde 7 slagen ongewijzigd | `sim.test.ts`, `ronde7.test.ts` |
+
+Vooraf door experts vast te leggen: de toegang en de oriëntatie in beeld, naaldmaat en draad, het aantal steken en de
+afstand ertussen, de band en de richting per plek, en de afstanden tot de risicostructuren bij kinderen.
+
+Eigen controle aan het eind (`docs/verslag-ronde-8.md`, `scripts/dev/ok_r8_probe.ts`): op zes plekken de leerboeksteek
+en de fouten die een beginner kan maken (recht, te diep, naar buiten gekanteld, in het blad, te ver), met de afstand
+van het naaldlijf tot elke risicostructuur. Gevonden en opgelost:
+- bij een anterieur aandeel van 0,35 kon een hap bij de commissuren niet in de band blijven; nu 0,40;
+- de leerboeksteek bij het rechter trigonum kwam bijna in het geleidingsweefsel; dat ligt nu op 4 mm, zodat die steek
+  het spaart en een te diepe, naar buiten gekantelde steek het raakt;
+- de sinus coronarius stak door het oppervlak; met de dikte van het kussen was elke annulushap "door het kussen";
+- een met de spatie doorgetrokken steek werd niet geregistreerd, en de plek van een steek kwam van de insteek in plaats
+  van het midden van de hap;
+- een steek van 2 mm bij de posteromediale commissuur viel af op 2,04 mm bij een band van 1 ± 1 mm; de band wordt nu
+  beoordeeld op de 0,1 mm die de cursist ziet, met de reden van de band in de melding;
+- na doortrekken met de spatie kreeg de nieuwe naald de oude stand van de hand (sinds ronde 7, ook in T1);
+- de debrieftabel werd samengedrukt tot niets, de onderkant van het kussen verborg de diepe anatomie, en de
+  uitgestrektheid van de risicostructuren stond als getal in de code (nu in het register).
+
+## Ronde 8b — Vrij oefenen
+
+Doel: met een techniek en een casus experimenteren.
+
 - Vrij oefenen: een eigen run opnieuw starten vanaf een gekozen moment met één gewijzigde handeling ("wat als"), voor
   IC en OK. Dit is ook de opstap naar het predictiemodel uit de projectbeschrijving (eerst kalibratie, ronde 6b).
 
