@@ -441,3 +441,63 @@ Alle getallen hieronder staan in het register (`packages/parameters/data/advance
   hoogste 120°/s. De loep vergroot 2,5 keer (een keuze van de bouwer).
 - **A138** De punten van de vergelijkingstabel (insteekhoeken 90°, 60°, 45°, 30° en 20°; doortrekhoeken 0–180°;
   20 en 100 mm/s) zijn ontwerppunten van het meetprotocol, geen klinische waarden.
+
+
+## Ronde 8 (steken in de mitralisannulus)
+
+- **A139** De oefenannulus is volwassen: de maten komen uit een volwassen tutorial (via de procedurekaart) en uit
+  literatuur bij volwassenen. In het register (`mv.json`) staat de populatie op "alle", net als bij het oefenkussen,
+  omdat de OK-taak niet per patiëntprofiel wordt opgelost; met "volwassene" zou een kinderprofiel stil op de volwassen
+  waarden terugvallen. De groepstitel en de app zeggen dat het om een volwassen oefenannulus gaat (V85).
+- **A140** De annulus ligt plat in één vlak: de atriumbodem rond de klep is op dat vlak gelegd; de echte annulus is
+  zadelvormig. De aanhechting van de bladen is een D: twee halve ellipsen op een gemeenschappelijke intercommissurale
+  as (31 mm), met een septolaterale afstand van 0,75 × die as, 40 % anterieur en 60 % posterieur. Bij 35 % anterieur
+  is de hoek bij de commissuren zo scherp dat een hap van ongeveer 10 mm daar niet in de band kan blijven. De bladen
+  sluiten langs een boog van commissuur tot commissuur die in het midden een kwart van de posterieure diepte zakt; dat
+  bepaalt alleen het beeld en de middens van de bladen.
+- **A141** De trigona liggen 5 mm (langs de aanhechting) van de commissuren richting anterieur; de kaart zegt "enkele
+  millimeters".
+- **A142** Het beeld is het zicht van de chirurg door een linker atriotomie: anterieur boven, de anterolaterale
+  commissuur links, de posteromediale rechts. De kaart noemt de oriëntatie niet (V86). "Tegen de klok in" en de
+  klokstanden in de debrief gelden in dit beeld (anterieur 12 uur, anterolaterale commissuur 9 uur), afgerond op hele
+  uren.
+- **A143** De band: de insteek ligt 1 mm van de aanhechting anterieur, bij de trigona en binnen 5 mm (langs de
+  aanhechting) van een commissuur, en 2 mm posterieur, met ± 1 mm. De zone rond de commissuren is een aanname bij "de
+  derde steek met dezelfde zorg als bij het linker trigonum" en "bij het rechter trigonum weer dicht bij de
+  aanhechting" (V92). De band hoort bij de plek van de insteek; de uitsteek mag niet in het blad en niet verder dan de
+  bovengrens. Afstanden worden beoordeeld op de 0,1 mm die de cursist ziet. Een hap moet minstens zo diep zijn als op
+  het kussen.
+- **A144** "Naaldpunt naar de ventrikelholte" is in het model: de bodem van de hap ligt binnenwaarts van de insteek,
+  onder de aanhechting richting de ventrikel. Kantelen van het naaldvlak brengt de bodem naar binnen of naar buiten.
+  Een rechte hap langs een gebogen annulus ligt door de kromming al iets binnenwaarts. De "kleine hoek van ongeveer
+  10°" posterieur is niet als regel ingebouwd (V88).
+- **A145** De risicostructuren zijn buizen langs de annulus onder het oppervlak, op een afstand van de aanhechting en
+  onder een hoek met het oppervlak uit het register. De circumflexa ligt op 3 mm van het linker trigonum tot net
+  voorbij de anterolaterale commissuur en buigt daarna langs de posterieure annulus af tot 8 mm. De sinus coronarius
+  ligt langs de posterieure annulus op 5 mm; "ongeveer 5 mm boven het annulusvlak" (de kaart) ligt in het platte model
+  langs de atriumwand naar buiten, achter de wand en dus onder het oppervlak. Het geleidingsweefsel ligt aan
+  weerszijden van het rechter trigonum op 4 mm, zo gekozen dat de leerboeksteek het spaart. De aortaklep ligt onder de
+  anterieure annulus tussen de trigona op 6 mm. Uitgestrektheid, stralen en hoeken zijn aannames; één anatomie, zonder
+  variatie in dominantie.
+- **A146** Een structuur is geraakt zodra een punt van het naaldlijf in de buis komt; krap is dichter dan 1 mm.
+  Geraakt blijft geraakt, ook als de hap wordt teruggetrokken of niet telt. Het gevolg (circumflexa: ischemie van de
+  laterale wand en ritmestoornissen; geleidingsweefsel: AV-blok; sinus coronarius: bloeding; aortaklep:
+  aortaklepinsufficiëntie) staat in het logboek en de debrief; de koppeling met de IC volgt later. Een structuur geeft
+  geen weerstand.
+- **A147** Het atriumweefsel gedraagt zich als het oefenkussen van ronde 7 (stijfheid, prikkracht, wrijving,
+  scheurgrens), alleen 12 mm dik in plaats van 4 mm. Blad, annulus en atriumwand verschillen in het model nog niet.
+- **A148** Naald voor de annulus: straal 6 mm, halve cirkel. Een hap dieper dan de straal trekt bij een vast
+  draaicentrum het einde van de naald door het weefsel en telt als schachtcontact.
+- **A149** Zes steken posterieur naast de twee trigonumsteken; de taak sluit na acht steken of met "Rij afronden". De
+  steekafstand is de booglengte langs de aanhechting tussen de middens van opeenvolgende posterieure steken; het doel
+  is "gelijkmatig", zonder getal (V89).
+- **A150** Desktopbediening voor de annulus: A/D draaien het naaldvlak om de verticale as en R/F kantelen de boog naar
+  de ventrikel of naar buiten, 2° per toets; L legt het naaldvlak langs de annulus, nog eens drukken keert de
+  richting om met dezelfde kanteling. Een nieuwe naald begint recht. De uitlezing van plek, afstand tot de aanhechting
+  en kanteling is een hulp voor de desktop (V91). De loep volgt de naald als die binnen 8 mm van de aanhechting is, in
+  stappen van 4 mm en niet tijdens het slepen.
+- **A151** Landmarks: binnen 3 mm van de echte plek is goed. De middens van de bladen liggen halverwege tussen de
+  aanhechting en de sluitlijn op de as tussen anterieur en posterieur. De tijd van de taak begint na de landmarks,
+  met de ruisvloermeting.
+- **A152** Na een annulussteek gaan beide draadeinden naar de rand van het veld, afwisselend wit en gekleurd, in de
+  volgorde van de steken (de kaart); alleen beeld. Er wordt geen knoop gelegd.

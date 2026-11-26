@@ -715,6 +715,58 @@ await p.getByText('Vergelijken met een oefenkussen').click();
 const okPad = await p.locator('details.ok-pad').innerText();
 check('OK ronde 7: vergelijken met een oefenkussen toont de voorspelling van het model per hoek en per doortrekhoek', /glijdt weg/.test(okPad) && /0,60 N/.test(okPad) && /Doortrekhoek/.test(okPad), okPad.slice(0, 80));
 
+// Round 8 (I1–I6): task MA. Landmarks by clicking the real canvas, one bite at the right trigone through the frame loop,
+// the rest of the row through the hook, the anatomy below the surface, and the debrief per stitch.
+await p.getByRole('radio', { name: /MA/ }).click();
+await p.waitForTimeout(500);
+let maSide = await okSide();
+check('OK ronde 8 (I2): taak MA vraagt eerst de landmarks; de naald wacht', /Landmark 1 van 6: klik op de anterolaterale commissuur/.test(maSide) && /De naald wacht/.test(maSide), maSide.slice(0, 0));
+const maBox = await p.locator('canvas.ok-canvas').boundingBox();
+for (let i = 0; i < 6; i++) {
+  const at = await p.evaluate(() => { const m = window.dsimOk.ma(); const id = m.currentLandmark; const q = m.annulus.landmarks[id]; return id === 'trigoon_links' ? [q[0] + 5, 0, q[2]] : q; });
+  const xy = await p.evaluate((q) => window.dsimOk.project(q), at);
+  await p.mouse.click(maBox.x + xy.x, maBox.y + xy.y);
+  await p.waitForTimeout(200);
+}
+const maAns = await p.evaluate(() => window.dsimOk.ma().answers.map((a) => [a.id, a.ok, a.error]));
+check('OK ronde 8 (I2): zes landmarks met de muis aangewezen; vijf goed, het linker trigonum 5 mm ernaast niet', maAns.length === 6 && maAns.filter((a) => a[1]).length === 5 && maAns.find((a) => a[0] === 'trigoon_links')?.[1] === false && maAns.every((a) => a[0] === 'trigoon_links' || a[2] < 0.3), JSON.stringify(maAns.map((a) => [a[0], a[1], a[2]?.toFixed(2)])));
+await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});
+await p.waitForTimeout(300);
+const maPlan = await p.evaluate(() => { const m = window.dsimOk.ma(); return window.dsimOk.plan(m.annulus.uRT, m.mv.bandTrigone, 3, -10, 1); });
+const maPose = (th) => p.evaluate(([b, t]) => window.dsimOk.pose(b.c, t, b.yaw, b.roll), [maPlan, th]);
+const maDrive = async (from, to, step = 3) => { const n = Math.ceil(Math.abs(to - from) / step); for (let i = 1; i <= n; i++) { await maPose(from + ((to - from) * i) / n); await p.waitForTimeout(60); } };
+await p.evaluate((b) => window.dsimOk.pose([b.c[0], b.c[1] + 4, b.c[2]], b.phiE - 8, b.yaw, b.roll), maPlan);
+await p.waitForTimeout(300);
+await maPose(maPlan.phiE - 8);
+await p.waitForTimeout(300);
+await maDrive(maPlan.phiE - 8, maPlan.mid);
+await p.waitForTimeout(300);
+maSide = await okSide();
+check('OK ronde 8 (I3): in het weefsel bij het rechter trigonum; plek, naaldvlak langs de annulus en kanteling naar de ventrikel in beeld', /in het weefsel/.test(maSide) && /rechter trigonum, \d+ uur/.test(maSide) && /langs de annulus/.test(maSide) && /kanteling 10° naar de ventrikel/.test(maSide), (maSide.match(/Naaldpunt boven[^\n]*\n[^\n]*/)?.[0] ?? '') + ' | ' + (maSide.match(/Naaldvlak\n[^\n]*/)?.[0] ?? ''));
+await maDrive(maPlan.mid, maPlan.phiX + 12);
+await maDrive(maPlan.phiX + 12, maPlan.phiX + 190, 4);
+await p.keyboard.press(' ');
+await p.waitForTimeout(500);
+maSide = await okSide();
+check('OK ronde 8 (I3): spatie trekt door; steek 1 telt en de draadeinden gaan naar de rand van het veld', /Steek 1 klaar; beide draadeinden/.test(maSide) && /Steek\s+2 van 8/.test(maSide), maSide.match(/Steek 1[^\n]*/)?.[0] ?? maSide.slice(0, 80));
+for (const [u, r, d, t] of [['uLT', 1, 3, -10], [345, 1.5, 3, -10], [320, 2, 3, 0], [295, 2, 3, 0], [270, 2.5, 5, 35], [245, 2, 3, 0]]) {
+  await p.evaluate(([u, r, d, t]) => { const m = window.dsimOk.ma(); return window.dsimOk.bite(u === 'uLT' ? m.annulus.uLT : u, r, d, t); }, [u, r, d, t]);
+  await p.waitForTimeout(100);
+}
+await p.getByText('Anatomie onder het oppervlak tonen').click();
+await p.waitForTimeout(300);
+const maLegend = await p.locator('ul.ok-legend').innerText();
+check('OK ronde 8 (I1): anatomie onder het oppervlak op verzoek, met de naam bij elke kleur', /circumflexa/.test(maLegend) && /sinus coronarius/.test(maLegend) && /geleidingsweefsel/.test(maLegend) && /aortaklep/.test(maLegend), maLegend.replace(/\n/g, ' · '));
+await p.getByRole('button', { name: 'Rij afronden' }).click();
+await p.waitForTimeout(500);
+const maRes = await p.locator('.ok-result').innerText();
+const maRows = await p.locator('[data-testid="ok-ma-debrief"] tbody tr').count();
+const maState = await p.evaluate(() => { const m = window.dsimOk.ma(); return { order: m.orderDeviations(), hits: m.hits.map((h) => h.risk), stage: m.stage }; });
+check('OK ronde 8 (I5, I6): debrief met een rij per steek (plek, afstanden, diepte, richting), de volgorde en het gevolg van de geraakte sinus coronarius', maRows === 7 && maState.stage === 'klaar' && maState.order === 0 && maState.hits.join() === 'cs' && /rechter trigonum, \d+ uur/.test(maRes) && /naar de ventrikel/.test(maRes) && /geraakt: sinus coronarius, bloeding/.test(maRes) && /Landmarks goed aangewezen/.test(maRes) && /Afwijkingen van de volgorde/.test(maRes), `${maRows} rijen · ${JSON.stringify(maState)}`);
+await p.getByRole('button', { name: 'Nog een poging' }).click();
+await p.waitForTimeout(400);
+check('OK ronde 8: nog een poging begint weer bij de landmarks', /Landmark 1 van 6/.test(await okSide()));
+
 check('geen fouten in de console', errors.length === 0, errors.slice(0, 3).join(' | '));
 await b.close();
 const failed = results.filter((r) => !r.ok);

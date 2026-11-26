@@ -208,3 +208,27 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
 - **V83** Een hap aan één kant of te oppervlakkig: moet de simulator de draad weghalen (nu), of moet de cursist de
   naald zelf terug- of uitdraaien en een nieuwe steek zetten?
 - **V84** Is een loep van ×2,5 de juiste standaard voor een oefenkussen, en moet de camera de naald volgen?
+
+
+## Ronde 8: vragen aan de experts
+
+- **V85** Kindermaten: intercommissurale en septolaterale afstand, de afstand van de trigona tot de commissuren en de
+  afstand tot circumflexa, sinus coronarius, geleidingsweefsel en aortaklep, per leeftijd of gewicht. Blijven de
+  verhoudingen bij kinderen gelijk, of verschuift de anatomie (bijvoorbeeld bij een AVSD of na eerdere ingrepen)?
+- **V86** Toegang en oriëntatie: is het beeld van de simulator (anterieur boven, anterolaterale commissuur links) jouw
+  beeld, en is "tegen de klok in" daarin juist?
+- **V87** Naald en draad voor deze oefening: straal, boog, draaddikte, met of zonder pledget. Nu een halve cirkel met
+  een straal van 6 mm.
+- **V88** "Een kleine hoek van ongeveer 10°" posterieur: ten opzichte van wat (het annulusvlak, de atriumwand, het
+  blad)? En is "naaldpunt naar de ventrikelholte" de hele boog gekanteld, of alleen de insteek?
+- **V89** Aantal steken en steekafstand: posterieur nu zes. Hoeveel bij een volwassene en bij een kind, en welke
+  afstand ertussen?
+- **V90** Richting per hap: gaat de punt bij de trigona en posterieur met de rij mee of ertegenin? De simulator laat
+  beide toe en beoordeelt alleen de volgorde van de steken.
+- **V91** Moet de uitlezing van plek, afstand tot de aanhechting en kanteling in beeld blijven (nu een hulp op de
+  desktop), of hoort de cursist dat op het oog te doen?
+- **V92** De band rond de commissuren: geldt 1 mm binnen 5 mm van een commissuur, of alleen bij de eerste en laatste
+  posterieure steek? Is ± 1 mm de juiste tolerantie, en is 1 mm marge tot een risicostructuur een zinvolle grens voor
+  "krap"?
+- **V93** Hoe belangrijk is tegentractie met het pincet aan het blad (de kaart noemt het bij elke steek) voor deze
+  oefening? Dat komt in ronde 7b.

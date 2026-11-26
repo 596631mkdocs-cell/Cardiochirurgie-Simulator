@@ -1,9 +1,49 @@
-# Testverslag release R2.7 (ronde 7)
+# Testverslag release R2.8 (ronde 8)
 
-Stand bij oplevering van ronde 7 (25 november 2026). Alle tests draaien op de statische build
+Stand bij oplevering van ronde 8 (26 november 2026). Alle tests draaien op de statische build
 `dist/dienstsimulator.html` of op de broncode; niets is klinisch gevalideerd.
 
 ## Samenvatting
+
+| Onderdeel | Resultaat |
+| --- | --- |
+| Unit-, schema-, scenario-, replay- en acceptatietests (Vitest) | 478 van 478 geslaagd, 20 testbestanden (ongeveer vijf minuten) |
+| ESLint (engine met `no-magic-numbers`: geen klinische getallen in code) | 0 meldingen |
+| TypeScript strict | 0 fouten |
+| End-to-end in Chromium op de build | 230 van 230 geslaagd |
+| Schermafbeeldingen | alle schermen op 1366×768 en 1920×1080 opnieuw gemaakt (`docs/screenshots/`), plus taak MA: landmarks, een steek bij het rechter trigonum, de rij, de anatomie eronder en de debrief (`ok-r8-*`) |
+| Beeldsnelheid OK-scherm (headless, softwarerendering) | ongeveer 6 beelden/s; de fysica is onafhankelijk van de beeldsnelheid (A132) |
+
+Nieuw in ronde 8:
+- `apps/web/src/ok/annulus.test.ts` met 23 tests:
+  - I7: het naaldvlak draait en kantelt; het basisvlak is dat van ronde 7 (de tests van ronde 7 zijn ongewijzigd);
+  - I1: de maten van de annulus uit het register, de trigona op hun afstand van de commissuren, de band per plek en de
+    risicostructuren op hun afstand, onder het oppervlak;
+  - I2: zes landmarks goed aangewezen; 5 mm ernaast is niet goed; overslaan telt als niet gedaan;
+  - I3: leerboeksteken bij beide trigona en posterieur in de band zonder fout; in het blad of te ver de atriumwand in
+    geen steek; de naald in het weefsel verdraaien scheurt;
+  - I4: een gewone posterieure steek blijft vrij; te diep en naar buiten raakt het geleidingsweefsel (bij het rechter
+    trigonum), de circumflexa (bij de anterolaterale commissuur), de sinus coronarius (posterieur) en de aortaklep
+    (anterieur); geraakt blijft geraakt na terugtrekken; krap langs de circumflexa; de leerboeksteek bij het rechter
+    trigonum spaart het geleidingsweefsel;
+  - I5 en I6: de volgorde van de kaart zonder afwijkingen, afwijkingen per steek met de reden, de steekafstand, de
+    debrief per steek en de kernmaten;
+  - de richting van een kanteling, de uitlezing tijdens het plaatsen (plek, afstand, naaldvlak, kanteling), het
+    naaldvlak langs de annulus leggen en omkeren, en de klokstand in het beeld.
+
+In de end-to-end-run, met de muis en door de echte beeldlus:
+- taak MA vraagt eerst de landmarks; zes keer klikken op het canvas, vijf goed en één 5 mm ernaast;
+- een steek bij het rechter trigonum: in het weefsel met plek, naaldvlak langs de annulus en kanteling naar de
+  ventrikel in beeld; spatie trekt door en de draadeinden gaan naar de rand;
+- de rest van de rij via de testkoppeling, met één te diepe steek in de sinus coronarius;
+- de anatomie onder het oppervlak met de naam bij elke kleur;
+- "Rij afronden": de debrief met een rij per steek, de volgorde en het gevolg; "Nog een poging" begint weer bij de
+  landmarks.
+
+Nieuwe schermafbeeldingen via `scripts/dev/shot8.mjs`: `ok-r8-landmarks`, `-landmarks-klaar`, `-trigonum-in-weefsel`,
+`-trigonum-klaar`, `-rij`, `-anatomie`, `-debrief` en `-debrief-per-steek`; de steek en de anatomie ook onder de loep.
+
+## Stand bij R2.7 (ronde 7)
 
 | Onderdeel | Resultaat |
 | --- | --- |
@@ -190,6 +230,7 @@ beeld.
 | `apps/web/src/monitor/signals.test.ts` | 7 | Golfvormen, ook VF zonder slagen, onregelmatige AF en compressie-artefacten |
 | `apps/web/src/ok/sim.test.ts` | 12 | OK-geometrie, weglengte en deelbewegingen, ruisvloermeting; T1: draaien om het naaldcentrum geeft geen zijwaartse belasting en schuiven scheurt; T0: indeuken en prikken; ronde 7 (H6): de vier reviewproeven fysisch, de correcte steek met twee prikken |
 | `apps/web/src/ok/ronde7.test.ts` | 22 | Ronde 7, H1–H4 en H7: indrukken en prikken per hoek, wegglijden, de boog volgen, spleten, door het kussen, terugtrekken, draadspanning en doorsnijden, de voorspelling voor het oefenkussen; de leerboeksteek met de registerwaarden |
+| `apps/web/src/ok/annulus.test.ts` | 23 | Ronde 8, I1–I7: het naaldvlak draait en kantelt, de annulus en de risicostructuren uit het register, landmarks, de band per plek, risico's met gevolg (ook na terugtrekken), krap, volgorde en steekafstand, debrief, uitlezing en klokstand |
 | `content/test/ronde2.test.ts` | 37 | Ronde 2: blinde termen (menu, overdracht, meldingen, hints, logboek), lichamelijk onderzoek per onderdeel (tijd en toestand), gelijke keuzes in elke casus en elke handeling overal zonder fouten |
 | `content/test/ronde3.test.ts` | 23 | Ronde 3: geen conclusie of blinde term in uitslagteksten, sleutels uit de vaste keuzelijst, interpretatie in logboek, runlog en tijdlijn met identieke replay, beoordeling tegen het afnamemoment, grenswaarden en gemengde beelden, strook, foto en echo volgen de toestand |
 | `apps/web/src/icu/results.test.ts` | 7 | Ronde 3: de getekende ritmestrook (regelmaat, breedte van het complex, pacingspikes, asystolie en VF, ST-depressie); ronde 4: DDD die de boezems volgt (eigen P-top, één kamerspike) |
@@ -228,7 +269,9 @@ bloedbank). Alle goede runs halen 100.
 - Reviewmodus, register en demopad zoals in R1a.
 - MDO: keuze, onderbouwing, paneloverwegingen en trefwoordcontrole.
 - OK-simulator: 3D-scène tekent, ruisvloermeting loopt eerst, daarna start de taak en wordt de beeldsnelheid gemeten;
-  één steek door de echte beeldlus met fase, krachten, logboek, doortrekken en de vergelijkingstabel (ronde 7).
+  één steek door de echte beeldlus met fase, krachten, logboek, doortrekken en de vergelijkingstabel (ronde 7); taak MA
+  met landmarks via de muis, een steek bij het rechter trigonum door de beeldlus, de rij, de anatomie en de debrief
+  (ronde 8).
 - Geen fouten in de console.
 
 ## Niet getest
@@ -238,4 +281,5 @@ bloedbank). Alle goede runs halen 100.
 - Volledige toegankelijkheid met een schermlezer.
 - De krachten van de OK-simulator tegen een fysiek oefenkussen: het protocol ligt klaar
   (`docs/kalibratie/R7-oefenkussen.md`), de meting is nog niet gedaan.
+- De annulustaak met een chirurg: of de band, de richting, de afstanden en het beeld kloppen (V85–V93).
 - Klinische geloofwaardigheid: daarvoor is de expertreview nodig.

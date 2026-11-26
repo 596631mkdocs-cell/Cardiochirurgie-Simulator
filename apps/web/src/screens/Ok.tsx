@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { alignYaw, AnnulusTask, driveBite, mvParams, needleRelation, planBite } from '../ok/annulus';
 import { orParams } from '../ok/params';
 import { SKID_TEXT } from '../ok/pad';
-import { needleTangent, OrSim, padPredictions, PHASE_NL, punctureThreshold, surfaceAngle, type TaskId, type Vec3 } from '../ok/sim';
+import { needleFrame, needleTangent, OrSim, padPredictions, PHASE_NL, punctureThreshold, surfaceAngle, type TaskId, type Vec3 } from '../ok/sim';
 import { OrView } from '../ok/view';
 import { download } from '../storage';
 import { AppHeader, CopyButton, Disclaimer, P, Panel, Segmented } from '../ui';
+import { MaDebrief, MaIntro, MaKeys, MaLandmarks, MaNowRows, RiskLegend } from './OkMa';
 
 /** Dutch decimal comma. */
 const nl = (x: number, d: number) => x.toFixed(d).replace('.', ',');
@@ -20,6 +22,31 @@ const LOUPE = 2.5;
 /** Reach of the needle centre over the pad (mm). */
 const REACH_X = 30;
 const REACH_Z = 20;
+/** Where the overview looks: the middle of the pad, a little below the surface (mm). */
+const OVERVIEW_FOCUS: Vec3 = [0, -1, 1];
+const VALVE_FOCUS: Vec3 = [0, -1, -2];
+/** Frame step of the end-to-end bite (s). */
+const HOOK_DT = 1 / 60;
+/** Task MA: the loupe looks at the annulus where the needle is when the needle centre is this close to the hinge line,
+ * and moves on when the needle has moved this far (mm). */
+const FOCUS_NEAR = 8;
+const FOCUS_STEP = 4;
+
+interface Pose {
+  c: Vec3;
+  theta: number;
+  yaw: number;
+  roll: number;
+}
+
+/** A new attempt: the physics, and for task MA the annulus task around it. */
+function newAttempt(t: TaskId): { sim: OrSim; ma: AnnulusTask | null } {
+  if (t === 'MA') {
+    const ma = new AnnulusTask(mvParams());
+    return { sim: ma.sim, ma };
+  }
+  return { sim: new OrSim(orParams(), t), ma: null };
+}
 
 /** Bar for a load against its limit, with a mark at the blanching threshold. */
 function LoadBar({ value, limit, blanch }: { value: number; limit: number; blanch: number }) {
@@ -71,8 +98,9 @@ export function OkSim() {
   const wrap = useRef<HTMLDivElement>(null);
   const viewRef = useRef<OrView | null>(null);
   const [task, setTask] = useState<TaskId>('T0');
-  const [sim, setSim] = useState(() => new OrSim(orParams(), 'T0'));
-  const input = useRef<{ c: Vec3; theta: number }>({ c: [...sim.c] as Vec3, theta: sim.theta });
+  const [attempt, setAttempt] = useState(() => newAttempt('T0'));
+  const { sim, ma } = attempt;
+  const input = useRef<Pose>({ c: [...sim.c] as Vec3, theta: sim.theta, yaw: 0, roll: 0 });
   /** Where the wheel and keys want the rotation; the needle follows at ROT_SPEED. */
   const thetaTarget = useRef(sim.theta);
   const resetsSeen = useRef(0);
@@ -81,17 +109,32 @@ export function OkSim() {
   const [xr, setXr] = useState<'onbekend' | 'ja' | 'nee'>('onbekend');
   const [loupe, setLoupe] = useState<'overzicht' | 'loep'>('overzicht');
   const [fps, setFps] = useState({ avg: 0, min: 0 });
+  const [anatomy, setAnatomy] = useState(false);
+  /** Task MA: where the loupe looks; it follows the needle, but not while dragging (the drag picks through the camera). */
+  const [maFocus, setMaFocus] = useState<Vec3>(VALVE_FOCUS);
 
   const simRef = useRef(sim);
   simRef.current = sim;
+  const maRef = useRef(ma);
+  maRef.current = ma;
 
   const restart = (t: TaskId = task) => {
-    const s = new OrSim(orParams(), t);
-    input.current = { c: [...s.c] as Vec3, theta: s.theta };
+    const a = newAttempt(t);
+    const s = a.sim;
+    input.current = { c: [...s.c] as Vec3, theta: s.theta, yaw: s.yaw, roll: s.roll };
     thetaTarget.current = s.theta;
-    resetsSeen.current = 0;
-    setSim(s);
-    viewRef.current?.setSim(s);
+    resetsSeen.current = s.resets;
+    setAttempt(a);
+    setMaFocus(VALVE_FOCUS);
+    viewRef.current?.setSim(s, a.ma);
+  };
+
+  /** The simulation placed a fresh needle (after a stitch, or after a lost or misplaced one): follow it. */
+  const follow = (s: OrSim) => {
+    if (s.resets === resetsSeen.current) return;
+    resetsSeen.current = s.resets;
+    input.current = { c: [...s.c] as Vec3, theta: s.theta, yaw: s.yaw, roll: s.roll };
+    thetaTarget.current = s.theta;
   };
 
   useEffect(() => {
@@ -105,7 +148,7 @@ export function OkSim() {
       return;
     }
     viewRef.current = view;
-    view.setSim(simRef.current);
+    view.setSim(simRef.current, maRef.current);
     const ro = new ResizeObserver(() => {
       const r = box.getBoundingClientRect();
       view.resize(Math.max(200, r.width), Math.max(200, r.height));
@@ -115,34 +158,55 @@ export function OkSim() {
     view.onFrame = (dt) => {
       const s = simRef.current;
       if (dt > 0) {
+        // Follow a fresh needle placed between frames (the spacebar pull-through) before using the input, so that the
+        // old pose is not applied to the new needle; and again after the step, for one placed during it.
+        follow(s);
         const it = input.current;
         const step = ROT_SPEED * dt;
         it.theta += Math.max(-step, Math.min(step, thetaTarget.current - it.theta));
-        s.update(dt, it.c, it.theta);
-        // The simulation placed a fresh needle (after a stitch, or after a lost or misplaced one): follow it.
-        if (s.resets !== resetsSeen.current) {
-          resetsSeen.current = s.resets;
-          input.current = { c: [...s.c] as Vec3, theta: s.theta };
-          thetaTarget.current = s.theta;
-        }
+        const m = maRef.current;
+        if (m) m.update(dt, it.c, it.theta, it.yaw, it.roll);
+        else s.update(dt, it.c, it.theta);
+        follow(s);
       }
       const now = performance.now();
       if (now - lastUi > 250) {
         lastUi = now;
         setFps({ avg: view.fps, min: view.fpsMin });
         setTick((x) => x + 1);
+        const m = maRef.current;
+        if (m && m.stage === 'steken' && !drag.current) {
+          const c = input.current.c;
+          const n = m.annulus.nearest([c[0], 0, c[2]]);
+          const q = Math.abs(n.r) < FOCUS_NEAR ? m.annulus.point(n.u) : VALVE_FOCUS;
+          setMaFocus((f) => (Math.hypot(f[0] - q[0], f[2] - q[2]) > FOCUS_STEP ? q : f));
+        }
       }
     };
     view.start();
     const nav = navigator as Navigator & { xr?: { isSessionSupported: (m: string) => Promise<boolean> } };
     if (nav.xr) nav.xr.isSessionSupported('immersive-vr').then((ok) => setXr(ok ? 'ja' : 'nee')).catch(() => setXr('nee'));
     else setXr('nee');
-    // Test hook for the end-to-end checks: read the attempt and place the needle (harmless in use).
+    // Test hook for the end-to-end checks: read the attempt, place the needle, find a point on screen, and (task MA)
+    // plan or drive a whole bite at once (harmless in use).
     (window as unknown as { dsimOk?: unknown }).dsimOk = {
       sim: () => simRef.current,
-      pose: (c: Vec3, theta: number) => {
-        input.current = { c: [...c] as Vec3, theta };
+      ma: () => maRef.current,
+      pose: (c: Vec3, theta: number, yaw = input.current.yaw, roll = input.current.roll) => {
+        input.current = { c: [...c] as Vec3, theta, yaw, roll };
         thetaTarget.current = theta;
+      },
+      project: (p: Vec3) => viewRef.current?.project(p) ?? null,
+      plan: (u: number, r: number, depth: number, tilt = 0, dir: 1 | -1 = 1) => {
+        const m = maRef.current;
+        return m ? planBite(m.annulus, m.sim.p.needleRadius, u, r, depth, tilt, dir) : null;
+      },
+      bite: (u: number, r: number, depth: number, tilt = 0, dir: 1 | -1 = 1) => {
+        const m = maRef.current;
+        if (!m) return false;
+        const before = m.stitches.length;
+        driveBite(m, planBite(m.annulus, m.sim.p.needleRadius, u, r, depth, tilt, dir), HOOK_DT);
+        return m.stitches.length > before;
       },
     };
     return () => {
@@ -165,6 +229,17 @@ export function OkSim() {
     return v.pick(x, y, input.current.c[1]);
   };
   const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const m = maRef.current;
+    if (m && m.stage === 'landmarks') {
+      // Pointing out a landmark: where the click meets the surface.
+      const r = e.currentTarget.getBoundingClientRect();
+      const at = viewRef.current?.pick(((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1), 0);
+      if (at) {
+        m.markLandmark(at);
+        setTick((x) => x + 1);
+      }
+      return;
+    }
     const hit = pickAt(e);
     if (!hit) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -193,12 +268,30 @@ export function OkSim() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement | null)?.closest('input, textarea, select')) return;
       const it = input.current;
-      if (e.key === 'q' || e.key === 'Q') thetaTarget.current -= ROT_PER_KEY;
-      else if (e.key === 'e' || e.key === 'E') thetaTarget.current += ROT_PER_KEY;
-      else if (e.key === 'w' || e.key === 'W') it.c = [it.c[0], it.c[1] + HEIGHT_STEP, it.c[2]];
-      else if (e.key === 's' || e.key === 'S') it.c = [it.c[0], Math.max(-2, it.c[1] - HEIGHT_STEP), it.c[2]];
-      else if (e.key === ' ') {
-        simRef.current.pullThrough();
+      const m = maRef.current;
+      const k = e.key.toLowerCase();
+      if (k === 'q') thetaTarget.current -= ROT_PER_KEY;
+      else if (k === 'e') thetaTarget.current += ROT_PER_KEY;
+      else if (k === 'w') it.c = [it.c[0], it.c[1] + HEIGHT_STEP, it.c[2]];
+      else if (k === 's') it.c = [it.c[0], Math.max(-2, it.c[1] - HEIGHT_STEP), it.c[2]];
+      else if (m && k === 'a') it.yaw += ROT_PER_KEY;
+      else if (m && k === 'd') it.yaw -= ROT_PER_KEY;
+      else if (m && (k === 'r' || k === 'f')) {
+        // R tilts the bottom of the bite towards the ventricle, F outward, whichever way the needle travels.
+        const tiltAt = (roll: number) => {
+          const f = needleFrame(it.yaw, roll);
+          return needleRelation(m.annulus, it.c, it.c, f).tiltOut;
+        };
+        const outward = tiltAt(it.roll + 1) >= tiltAt(it.roll) ? 1 : -1;
+        it.roll += (k === 'f' ? 1 : -1) * outward * ROT_PER_KEY;
+      } else if (m && k === 'l') {
+        const a = alignYaw(m.annulus, it.c, it.yaw);
+        it.yaw = a.yaw;
+        // Turning the needle round keeps the bottom of the bite on the same side.
+        if (a.flipped) it.roll = -it.roll;
+      } else if (k === ' ') {
+        if (m) m.pullThrough();
+        else simRef.current.pullThrough();
         e.preventDefault();
       } else return;
     };
@@ -206,23 +299,35 @@ export function OkSim() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Loupe: the camera comes closer to the current stitch (or the current target in T0).
-  const focusKey = task === 'T0' ? `T0:${sim.targetIdx}` : `T1:${sim.stitches.length}`;
+  // Loupe: the camera comes closer to the current stitch (or the current target in T0; for the annulus where the
+  // needle was let go, and the whole valve while the landmarks are pointed out).
+  const maStage = ma?.stage ?? null;
+  const focusKey = task === 'T0' ? `T0:${sim.targetIdx}` : task === 'T1' ? `T1:${sim.stitches.length}` : `MA:${maStage}:${maFocus.join(',')}`;
   useEffect(() => {
     const v = viewRef.current;
     if (!v) return;
     const s = simRef.current;
+    const m = maRef.current;
     const t0 = s.targets[Math.min(s.targetIdx, s.targets.length - 1)];
-    const focus: Vec3 = loupe === 'overzicht' ? [0, -1, 1] : s.task === 'T0' && t0 ? [t0[0], 0, t0[2]] : [s.marker(Math.min(s.stitches.length, s.p.t1Stitches - 1)).entry[0], 0, 0];
-    v.setLoupe(loupe === 'overzicht' ? 1 : LOUPE, focus);
-  }, [loupe, focusKey, sim]);
+    let focus: Vec3;
+    if (m) focus = loupe === 'overzicht' || m.stage === 'landmarks' ? VALVE_FOCUS : maFocus;
+    else focus = loupe === 'overzicht' ? OVERVIEW_FOCUS : s.task === 'T0' && t0 ? [t0[0], 0, t0[2]] : [s.marker(Math.min(s.stitches.length, s.p.t1Stitches - 1)).entry[0], 0, 0];
+    v.setLoupe(loupe === 'overzicht' || m?.stage === 'landmarks' ? 1 : LOUPE, focus);
+  }, [loupe, focusKey, sim, maFocus]);
+
+  useEffect(() => {
+    viewRef.current?.setAnatomy(anatomy);
+  }, [anatomy, sim]);
 
   const tip = sim.tip();
-  const angle = surfaceAngle(needleTangent(sim.theta));
+  const angle = surfaceAngle(needleTangent(sim.theta, sim.frame));
   const noiseLeft = Math.max(0, sim.noise.until - sim.t);
-  const metrics = sim.done ? sim.metrics() : null;
+  const metrics = sim.done ? (ma ? ma.metrics() : sim.metrics()) : null;
   const limit = sim.phase === 'doorhalen' ? sim.p.cutThroughForce : sim.p.tearForce;
-  const poseJson = () => JSON.stringify({ format: 'dsim-or-poses/2', task: sim.task, params: sim.p, noise_floor_mm: sim.noise.value, events: sim.events, stitches: sim.stitches, holes: sim.holes, poses: sim.poses }, null, 1);
+  const poseJson = () => JSON.stringify({
+    format: 'dsim-or-poses/3', task: sim.task, params: sim.p, noise_floor_mm: sim.noise.value, events: sim.events, stitches: sim.stitches, holes: sim.holes, poses: sim.poses,
+    ...(ma ? { annulus: { mv: ma.mv, landmarks: ma.answers, stitches: ma.stitches, hits: ma.hits, faults: sim.faults } } : {}),
+  }, null, 1);
 
   return (
     <div className="screen">
@@ -232,21 +337,38 @@ export function OkSim() {
         <aside className="ok-side">
           <Panel title="OK-simulator · naald en weefsel">
             <p className="warn small">Geen haptiek. De krachten zijn modelwaarden uit het register (placeholder), niet gemeten en niet gevalideerd. Desktopbediening is voor ontwikkeling en meekijken; de taken zijn bedoeld voor VR <P />.</p>
-            <Segmented value={task} options={[['T0', 'T0 · punten raken'], ['T1', 'T1 · losse hechtingen']]} onChange={(t) => { setTask(t); restart(t); }} label="Taak" />
-            {task === 'T0'
-              ? <p className="small">Raak met de naaldpunt de gele doelen aan, één voor één. Aanraken deukt het kussen in; wie doordrukt tot de prikgrens, prikt erin.</p>
-              : <p className="small">Zet {sim.p.t1Stitches} losse steken over de wond op de blauwe markeringen. Druk de punt zo loodrecht mogelijk in tot hij prikt en <strong>draai</strong> de naald langs zijn boog door het weefsel: schuiven of zijwaarts trekken belast het weefsel en scheurt het. Aan de overkant tilt de punt het oppervlak eerst op. Draai de naald daarna langs de boog eruit en trek de draad door in de richting van het steekkanaal; spatie is de snelkoppeling voor ideaal doortrekken. De knoop legt de simulatie zelf.</p>}
+            <Segmented value={task} options={[['T0', 'T0 · punten raken'], ['T1', 'T1 · losse hechtingen'], ['MA', 'MA · mitralisannulus']]} onChange={(t) => { setTask(t); restart(t); }} label="Taak" />
+            {task === 'T0' && <p className="small">Raak met de naaldpunt de gele doelen aan, één voor één. Aanraken deukt het kussen in; wie doordrukt tot de prikgrens, prikt erin.</p>}
+            {task === 'T1' && <p className="small">Zet {sim.p.t1Stitches} losse steken over de wond op de blauwe markeringen. Druk de punt zo loodrecht mogelijk in tot hij prikt en <strong>draai</strong> de naald langs zijn boog door het weefsel: schuiven of zijwaarts trekken belast het weefsel en scheurt het. Aan de overkant tilt de punt het oppervlak eerst op. Draai de naald daarna langs de boog eruit en trek de draad door in de richting van het steekkanaal; spatie is de snelkoppeling voor ideaal doortrekken. De knoop legt de simulatie zelf.</p>}
+            {ma && <MaIntro ma={ma} />}
             <dl className="ok-keys small">
-              <dt>Slepen</dt><dd>naald bewegen over het kussen (muisknop ingedrukt)</dd>
+              <dt>Slepen</dt><dd>naald bewegen over {ma ? 'de klep' : 'het kussen'} (muisknop ingedrukt){ma ? '; bij de landmarks: klikken' : ''}</dd>
               <dt>Wiel of Q/E</dt><dd>naald draaien (pronatie en supinatie)</dd>
               <dt>W/S of Shift+wiel</dt><dd>naald omhoog en omlaag</dd>
-              <dt>Spatie</dt><dd>ideaal doortrekken na de uitsteek (T1)</dd>
+              {ma && <MaKeys />}
+              <dt>Spatie</dt><dd>ideaal doortrekken na de uitsteek ({ma ? 'MA' : 'T1'})</dd>
             </dl>
             <Segmented value={loupe} options={[['overzicht', 'Overzicht'], ['loep', `Loep ×${nl(LOUPE, 1)}`]]} onChange={setLoupe} label="Beeld" />
-            <button className="btn" onClick={() => restart()}>Opnieuw beginnen</button>
+            {ma && (
+              <label className="ok-check small">
+                <input type="checkbox" checked={anatomy} onChange={(e) => setAnatomy(e.target.checked)} /> Anatomie onder het oppervlak tonen
+              </label>
+            )}
+            {ma && anatomy && <RiskLegend />}
+            <div className="scen-actions">
+              <button className="btn" onClick={() => restart()}>Opnieuw beginnen</button>
+              {ma && ma.stage === 'steken' && <button className="btn" onClick={() => { ma.finish(); setTick((x) => x + 1); }}>Rij afronden</button>}
+            </div>
           </Panel>
+          {ma && ma.stage === 'landmarks' && (
+            <Panel title="Landmarks">
+              <MaLandmarks ma={ma} onSkip={() => { ma.skipLandmarks(); setTick((x) => x + 1); }} />
+            </Panel>
+          )}
           <Panel title="Nu">
-            {sim.noise.value === null
+            {ma && ma.stage === 'landmarks'
+              ? <p className="muted small">De naald wacht tot de landmarks zijn aangewezen.</p>
+              : sim.noise.value === null
               ? <p className="ok-noise" role="status">Ruisvloermeting: leg de muis stil ({nl(noiseLeft, 1)} s)</p>
               : (
                 <table className="labtable ok-now"><tbody>
@@ -254,7 +376,8 @@ export function OkSim() {
                   <tr><th scope="row">Hoek van de punt met het oppervlak</th><td className="tab right">{nl(angle, 0)}°{angle < sim.p.skidAngle && (sim.phase === 'vrij' || sim.phase === 'indrukken') ? ' · te vlak om te grijpen' : ''}</td></tr>
                   {task === 'T0' && <tr><th scope="row">Doel</th><td className="tab right strong">{Math.min(sim.targetIdx + 1, sim.targets.length)} van {sim.targets.length}</td></tr>}
                   {task === 'T1' && <tr><th scope="row">Steek</th><td className="tab right strong">{Math.min(sim.stitches.length + 1, sim.p.t1Stitches)} van {sim.p.t1Stitches}</td></tr>}
-                  {task === 'T1' && <tr><th scope="row">Fase</th><td className="right" data-testid="ok-phase">{PHASE_NL[sim.phase]}</td></tr>}
+                  {ma && <MaNowRows ma={ma} />}
+                  {task !== 'T0' && <tr><th scope="row">Fase</th><td className="right" data-testid="ok-phase">{PHASE_NL[sim.phase]}</td></tr>}
                   {sim.phase === 'indrukken' && <tr><th scope="row">Prikgrens bij deze hoek</th><td className="tab right">{nl(sim.force.tissue, 2)} van {nl(punctureThreshold(sim.p, angle), 2)} N</td></tr>}
                   <tr>
                     <th scope="row">Belasting van het weefsel <span className="muted">(modelwaarde)</span></th>
@@ -269,16 +392,16 @@ export function OkSim() {
             <p className="muted small">De balk loopt tot de scheurgrens ({nl(sim.p.tearForce, 1)} N), bij het doorhalen tot de doorsnijgrens ({nl(sim.p.cutThroughForce, 1)} N); het streepje is de verbleekgrens ({nl(sim.p.blanchForce, 1)} N).</p>
             <ol className="ok-events small">{sim.events.slice(-5).reverse().map((e, i) => <li key={`${e.t}-${i}`} className={`ev-${e.kind}`}>{nl(e.t, 1)} s · {e.text}</li>)}</ol>
           </Panel>
-          <PadComparison sim={sim} />
+          {!ma && <PadComparison sim={sim} />}
         </aside>
         <div className="ok-stage" ref={wrap}>
           <canvas
             ref={canvas} className="ok-canvas" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onWheel={onWheel}
-            aria-label="Weefselkussen met naald en instrumenten (3D)" tabIndex={0}
+            aria-label={ma ? 'Mitralisklep in het geopende linker atrium, met naald en instrumenten (3D)' : 'Weefselkussen met naald en instrumenten (3D)'} tabIndex={0}
           />
           {metrics && (
-            <div className="ok-result" role="dialog" aria-label="Resultaat">
-              <h2>Resultaat {sim.task}</h2>
+            <div className={`ok-result${ma ? ' ok-result-wide' : ''}`} role="dialog" aria-label="Resultaat">
+              <h2>Resultaat {sim.task}{ma ? ' · steken in de mitralisannulus' : ''}</h2>
               <table className="labtable">
                 <thead><tr><th scope="col">Maat</th><th scope="col">Waarde</th><th scope="col">Doel (placeholder)</th></tr></thead>
                 <tbody>{metrics.map((m) => (
@@ -289,6 +412,7 @@ export function OkSim() {
                   </tr>
                 ))}</tbody>
               </table>
+              {ma && <MaDebrief ma={ma} />}
               <p className="muted small">De kernmaten van §10.5. Ze tellen pas mee in een score als een benchmark met experts en novices laat zien dat ze onderscheiden; dat onderzoek is nog niet gedaan. De krachten zijn modelwaarden.</p>
               <div className="scen-actions">
                 <button className="btn primary" onClick={() => restart()}>Nog een poging</button>

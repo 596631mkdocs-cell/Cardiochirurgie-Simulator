@@ -34,6 +34,22 @@ placeholders (zie A128–A138).
 | Frick 2001 | Frick TB, et al. Resistance forces acting on suture needles. *J Biomech* 2001;34(10):1335–1340. doi:10.1016/S0021-9290(01)00099-9 | Twee krachtpieken bij een gebogen naald: bij het insteken en bij het uitsteken |
 | Potter 2025 | Potter CT, Maloney ME, Riopelle AM, Fudem GM, Schanbacher CF. Impact of Needle Design and Suture Gauge on Tissue Tearing During Skin Suturing: A Comparative Analysis. *Dermatol Surg* 2025;51(2):148. doi:10.1097/DSS.0000000000004389 | Orde van grootte van de doorscheurkracht in kunsthuid (gemiddeld 3,3–4,1 N per naaldtype); gebruikt voor de scheur- en doorsnijgrens |
 
+## OK-simulator: mitralisannulus (ronde 8)
+
+De techniek komt uit de procedurekaart mitralisannulus (`claude/procedurekaart-mitralisannulus.md`), een
+interpretatie volgens §18 van een MMCTS-tutorial; uit de tutorial is niets overgenomen. De afstanden tot de
+risicostructuren komen uit de kaart en uit anatomische studies bij volwassenen, door de bouwer zelf opgezocht en
+gecontroleerd. De getallen in `packages/parameters/data/mv.json` blijven placeholders (A139–A152).
+
+| Afkorting | Publicatie | Gebruikt voor |
+| --- | --- | --- |
+| Del Forno 2017 | Del Forno B, Castiglioni A, Sala A, Geretto A, Giacomini A, Denti P, De Bonis M, Alfieri O. Mitral valve annuloplasty. *Multimed Man Cardiothorac Surg* 2017. doi:10.1510/mmcts.2017.016 | Via de procedurekaart: landmarks, volgorde van de steken, de band (1 mm bij de trigona en anterieur, 2 mm posterieur), de richting naar de ventrikel, de risicostructuren en hun afstand |
+| Takahashi 2024 | Takahashi Y, Morisaki A, Sakon Y, Nishiya K, Inno G, Kawase T, Nishimoto Y, Nagao M, Kishimoto N, Noda K, Shibata T. Three-dimensional computed tomography analysis of the mitral annulus for mitral annuloplasty in 100 cases of robotic mitral valve repair. *Front Cardiovasc Med* 2024. doi:10.3389/fcvm.2024.1369801 | Intercommissurale lengte (31 mm) en de kleinste afstand tot de circumflexa (gemiddeld 3,8 mm bij CT) |
+| Fábián 2020 | Fábián B, Osadczuk A, Bárány L, Baksa G, Rácz G, Ruttkay T. Real 3D Visualization of the Circumflex Artery Surrounding the Mitral Annulus. *Thorac Cardiovasc Surg* 2020 (online). doi:10.1055/s-0040-1715181 | De circumflexa ligt het dichtst bij de annulus onder het linker hartoor en buigt daarna af; bereik van de kleinste afstand |
+| Tops 2007 | Tops LF, Van de Veire NR, Schuijf JD, de Roos A, van der Wall EE, Schalij MJ, Bax JJ. Noninvasive evaluation of coronary sinus anatomy and its relation to the mitral valve annulus: implications for percutaneous mitral annuloplasty. *Circulation* 2007;115(11):1426–1432. PMID 17353434 | Afstand van de sinus coronarius tot de annulus; de sinus ligt meestal aan de atriale kant |
+| Choure 2006 | Choure AJ, Garcia MJ, Hesse B, et al. In vivo analysis of the anatomical relationship of coronary sinus to mitral annulus and left circumflex coronary artery using cardiac multidetector computed tomography. *J Am Coll Cardiol* 2006;48(10):1938–1945. doi:10.1016/j.jacc.2006.07.043 | De circumflexa loopt vaak tussen sinus en annulus; de loop hangt af van de dominantie |
+| D'Alonzo 2025 | D'Alonzo M, Cuko B, Ternacle J, Busuttil O, Dib N, Sicouri S, De Vincentiis C, Labrousse L, Modine T, Ramlawi B, Baudo M. Iatrogenic aortic valve injury following mitral valve surgery: A systematic review. *J Cardiovasc Thorac Res* 2025;17(3):153–158. doi:10.34172/jcvtr.025.33350 | Aortaklepinsufficiëntie na mitralischirurgie, door een steek of door vervorming; de non-coronaire cusp het vaakst |
+
 ## Wat niet uit een richtlijn komt
 
 Modelconstanten (tijdconstanten, Emax, EC50, de kans dat een schok een ritme beëindigt, de snelheid waarmee

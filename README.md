@@ -1,8 +1,27 @@
-# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.7 (ronde 7: één steek die fysisch klopt)
+# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.8 (ronde 8: steken in de mitralisannulus)
 
 **Trainingssimulatie, niet voor klinisch gebruik.** Dit is een trainingsprototype, geen klinisch hulpmiddel. Alle
 klinische waarden zijn placeholders die nog door experts beoordeeld moeten worden; de app laat bij elke waarde zien
 waar die vandaan komt.
+
+## Nieuw in R2.8 (ronde 8)
+
+De eerste standaardtechniek in de OK: een rij steken in de mitralisannulus voor een ringannuloplastiek
+(`docs/verslag-ronde-8.md`), naar de procedurekaart mitralisannulus:
+
+- **Speelveld:** de mitralisklep vanuit het geopende linker atrium, met beide bladen, commissuren en trigona. Onder het
+  oppervlak liggen de circumflexa, de sinus coronarius, het geleidingsweefsel en de aortaklep, op verzoek zichtbaar.
+- **Landmarks:** eerst wijst de cursist de zes landmarks aan; daarna toont de simulator waar ze echt liggen.
+- **Steken:** de naald van ronde 7 draait mee met de annulus en kantelt naar de ventrikel of naar buiten. Een hap telt
+  als de insteek in de band vanaf de bladaanhechting ligt (1 mm bij de trigona en anterieur, 2 mm posterieur).
+- **Gevolgen:** door een risicostructuur heen geeft het gevolg (ischemie en ritmestoornis, AV-blok, bloeding,
+  aortaklepinsufficiëntie), ook als de hap wordt teruggetrokken; er net langs staat als krap.
+- **Volgorde en debrief:** rechter trigonum, linker trigonum, dan posterieur tegen de klok in; de draden gaan in
+  volgorde het veld uit. De debrief geeft per steek plek, afstanden, diepte, richting en de dichtstbijzijnde
+  risicostructuur.
+
+Het is een volwassen oefenannulus: alle maten zijn placeholders uit de kaart en literatuur bij volwassenen
+(`packages/parameters/data/mv.json`, bronnen in `docs/richtlijnen.md`); kindermaten volgen na de expertbeoordeling.
 
 ## Nieuw in R2.7 (ronde 7)
 
@@ -191,7 +210,7 @@ Klik in het startmenu op **Demopad van tien minuten**. Een balk bovenin leidt do
 | IC-dienst | Elf patiënten (zonder diagnose in beeld), gegroepeerd naar volwassenen en kinderen, gefilterd op het gekozen niveau; voor opleiders ingeklapt ook als gescripte voorbeeldrun *goed* en *schadelijk* |
 | IC-scherm | Overdracht bij de start; links de patiënt aan bed met lichamelijk onderzoek per onderdeel; in het midden de monitor (ECG per ritme, ook pacingspikes en compressie-artefacten; alarmen met geluid; te vergroten); rechts tabbladen *Overzicht* (pompen, beademing, drains, ondersteuning), *Uitslagen*, *Logboek* en *Patiënt*; actiebalk voor vocht en bloed, medicatie, beademing en zuurstof, onderzoek, ritme en reanimatie, pacing, procedures en besluiten, en collega bellen (SBAR, desgewenst vragen te komen); reanimatiesein bovenin; reanimatiebalk zodra je op een stilstand reageert; hints voor co-assistenten |
 | MDO | Casus, eigen beleidskeuze met onderbouwing, daarna de overwegingen van een fictief panel per optie en een eenvoudige trefwoordcontrole |
-| OK-simulator | Weefselkussen, naald en instrumenten in 3D; T0 en T1 met kernmaten; ruisvloer en beeldsnelheid; export van poses en gebeurtenissen |
+| OK-simulator | Weefselkussen, naald en instrumenten in 3D; T0 en T1 met kernmaten; MA: steken in de mitralisannulus met landmarks, risicostructuren en debrief per steek; ruisvloer en beeldsnelheid; export van poses en gebeurtenissen |
 | Fysiologie-lab | Eén concept tegelijk met schuiven per profiel en modellaag L0–L3; reflex aan/uit naast elkaar; Guyton-diagram |
 | Debrief | Tijdlijn, uitkomst (ook *overleden*), score met subscores, gebeurtenissen met uitleg, leerpunten, beperkingen, replay-controle en export |
 | Reviewmodus | Blinde scorekaart, markeringen met opmerking, herkomst van parameters, export JSON en verslag, runlog importeren |
@@ -199,9 +218,11 @@ Klik in het startmenu op **Demopad van tien minuten**. Een balk bovenin leidt do
 
 ### OK-simulator bedienen (desktop)
 
-Muis: naald over het kussen bewegen · wiel of Q/E: naald draaien (pronatie en supinatie) · W/S of Shift+wiel: naald
-omhoog en omlaag · spatie: naald doortrekken na de uitsteek (T1). Eerst meet de app tien seconden de ruisvloer: laat
-de muis dan stil liggen. VR via WebXR is aangesloten maar niet op een headset getest.
+Slepen (muisknop ingedrukt): naald over het kussen of de klep bewegen · wiel of Q/E: naald draaien (pronatie en
+supinatie) · W/S of Shift+wiel: naald omhoog en omlaag · spatie: naald doortrekken na de uitsteek (T1, MA). Alleen bij
+MA: klikken om een landmark aan te wijzen · A/D: naaldvlak draaien om de verticale as · R/F: boog kantelen naar de
+ventrikel of naar buiten · L: naaldvlak langs de annulus (nog eens: andere richting). Eerst meet de app de ruisvloer:
+laat de muis dan stil liggen. VR via WebXR is aangesloten maar niet op een headset getest.
 
 **Herkomst tonen** (Instellingen) zet op elke waarde met een registerbasis een **P**-markering die bij een klik
 parameter, bereik, bron en validatiestatus toont.
@@ -242,6 +263,7 @@ Zie `docs/test-report.md`, `docs/verslag-run2-R2.md` en de debrief van elk scena
 (golfvormen zijn synthetisch); geen nier, kalium of magnesium; ischemie is een vereenvoudigde index en het overlijden
 in sommige scenario's wordt versneld door gescripte verergering; V5 laat zonder behandeling binnen 45 minuten geen
 overlijden zien; de OK-simulator heeft geen haptiek, een vereenvoudigde weefselfysica en is niet in VR getest; de score
-heeft een placeholder-weging; een collega aan de telefoon leest trefwoorden en getallen, geen vrije tekst, en wat
+heeft een placeholder-weging; de mitralisannulus is een platte, volwassen oefenannulus met het weefsel van het
+oefenkussen; een collega aan de telefoon leest trefwoorden en getallen, geen vrije tekst, en wat
 collega's zeggen en wanneer het team in een MDO een voorstel overneemt, is door de bouwer geschreven en nog niet door
 experts beoordeeld. Niets is klinisch gevalideerd.

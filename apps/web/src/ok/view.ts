@@ -3,8 +3,13 @@
  * and coloured after the art direction (§17): dark drapes, neutral instruments. Round 7: the pad deforms (tenting
  * under the tip, lifting on the far side, holes dragged by the needle, dents from the shaft, the exit hole pulled by
  * the thread), blanches where it is loaded, keeps its holes and slits, and the thread runs through the track.
+ * Round 8 (task MA): the same surface as the floor of the opened left atrium, with the mitral leaflets inside the
+ * hinge line, walls and a retractor blade on the far side, the risk structures below the surface on request, and the
+ * two ends of every annulus stitch laid out of the field in alternating colours. The needle turns and tilts with its
+ * frame.
  */
 import * as THREE from 'three';
+import { RISK_ORDER, type AnnulusTask, type RiskId } from './annulus';
 import { indentForce, needlePoint, type OrSim, type Vec3 } from './sim';
 
 const TISSUE = new THREE.Color('#b8524f');
@@ -36,6 +41,34 @@ const THREAD_PTS = 200;
 const THREAD_LIFT = 0.12;
 /** Camera relative to what it looks at in the overview: close, from the near side and slightly to the left (mm). */
 const CAMERA_OFFSET: Vec3 = [-30, 53, -49];
+
+/** Task MA: leaflets (anterior, posterior), the line where they meet, the atrial walls of the well. */
+const LEAFLET_ANT = new THREE.Color('#e3bf9f');
+const LEAFLET_POST = new THREE.Color('#d8ae8e');
+const COAPT = new THREE.Color('#5a2224');
+/** Half-width of the line where the leaflets meet, and the width over which colours blend at an edge (mm). */
+const COAPT_HALF = 0.3;
+const EDGE_BLEND = 0.5;
+const WALL = '#8f3f3d';
+/** Height of the well walls and where the near side stops (mm); the near side stays open for the camera. */
+const WELL_H = 24;
+const WELL_NEAR_Z = -6;
+/** Stitch ends: alternately white and coloured, so the pairs stay recognisable (procedure card §2). */
+const THREAD_WHITE = '#ececec';
+const THREAD_COLOURED = '#2f8f5b';
+/** Where the two ends of a stitch go: outward and up to the edge of the field (mm). */
+const ARM_OUT = 22;
+const ARM_UP = 14;
+const ARM_BEND_OUT = 4;
+const ARM_BEND_UP = 10;
+/** Height of the drapes below the pad, and for the annulus deeper, below the deepest risk structure (mm). */
+const DRAPE_Y = -8;
+const DRAPE_Y_DEEP = -30;
+/** Opacity of the surface when the anatomy below it is shown. */
+const SEE_THROUGH = 0.45;
+/** Colour of each risk structure, also used for the legend next to its name. */
+export const RISK_COLOUR: Record<RiskId, string> = { lcx: '#e0453a', cs: '#4566d8', his: '#f2c94c', aorta: '#f4efe2' };
+const X_AXIS = new THREE.Vector3(1, 0, 0);
 
 export interface ViewInput {
   c: Vec3;
@@ -74,6 +107,18 @@ export class OrView {
   private sutureBuf = new Float32Array(THREAD_PTS * 3);
   private marks = new THREE.Group();
   private done = new THREE.Group();
+  private wound: THREE.Mesh;
+  /** The pad's base and sides, and the drapes: hidden or lowered for the annulus, so the anatomy below stays visible. */
+  private padBox: THREE.Object3D[] = [];
+  private drape: THREE.Mesh;
+  private well = new THREE.Group();
+  private risks = new THREE.Group();
+  private baseCol: Float32Array;
+  private ma: AnnulusTask | null = null;
+  private anatomy = false;
+  private basis = new THREE.Matrix4();
+  private qFrame = new THREE.Quaternion();
+  private qTheta = new THREE.Quaternion();
   private sim: OrSim | null = null;
   private frames: number[] = [];
   private wasDeformed = false;
@@ -98,17 +143,20 @@ export class OrView {
     // Drapes and the pad.
     const drape = new THREE.Mesh(new THREE.PlaneGeometry(400, 300), new THREE.MeshStandardMaterial({ color: '#1d5a52', roughness: 0.95 }));
     drape.rotation.x = -Math.PI / 2;
-    drape.position.y = -8;
+    drape.position.y = DRAPE_Y;
+    this.drape = drape;
     this.scene.add(drape);
     const base = new THREE.Mesh(new THREE.BoxGeometry(PAD_W + 4, 6, PAD_D + 4), new THREE.MeshStandardMaterial({ color: '#3a4046', roughness: 0.8 }));
     base.position.y = -7;
     this.scene.add(base);
+    this.padBox.push(base);
     const geo = new THREE.PlaneGeometry(PAD_W, PAD_D, PAD_SEG_W, PAD_SEG_D);
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position as THREE.BufferAttribute;
     this.basePos = new Float32Array(pos.array as Float32Array);
     const colors = new Float32Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) colors.set([TISSUE.r, TISSUE.g, TISSUE.b], i * 3);
+    this.baseCol = new Float32Array(colors);
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     this.pad = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0 }));
     this.scene.add(this.pad);
@@ -118,9 +166,10 @@ export class OrView {
     const side = new THREE.Mesh(new THREE.BoxGeometry(PAD_W, 4, PAD_D), [sideMat, sideMat, open, sideMat, sideMat, sideMat]);
     side.position.y = -2.02;
     this.scene.add(side);
-    const wound = new THREE.Mesh(new THREE.BoxGeometry(PAD_W * 0.7, 0.4, 0.5), new THREE.MeshStandardMaterial({ color: '#3b0d10', roughness: 0.4 }));
-    wound.position.set(0, -0.15, 0);
-    this.scene.add(wound);
+    this.padBox.push(side);
+    this.wound = new THREE.Mesh(new THREE.BoxGeometry(PAD_W * 0.7, 0.4, 0.5), new THREE.MeshStandardMaterial({ color: '#3b0d10', roughness: 0.4 }));
+    this.wound.position.set(0, -0.15, 0);
+    this.scene.add(this.wound, this.well, this.risks);
     // Instruments: a curved 3/8 needle, a needle holder whose shaft lies along the rotation axis
     // (wrist rotation drives the needle), and forceps for counter traction.
     const steel = new THREE.MeshStandardMaterial({ color: '#c9d1d9', metalness: 0.9, roughness: 0.25 });
@@ -155,9 +204,102 @@ export class OrView {
     this.camera.lookAt(focus[0], focus[1], focus[2]);
   }
 
-  setSim(sim: OrSim) {
+  /** Show or hide the risk structures below the surface (task MA); the surface becomes see-through. */
+  setAnatomy(show: boolean) {
+    this.anatomy = show;
+    const on = show && !!this.ma;
+    this.risks.visible = on;
+    const m = this.pad.material;
+    m.transparent = on;
+    m.opacity = on ? SEE_THROUGH : 1;
+    m.depthWrite = !on;
+    m.needsUpdate = true;
+  }
+
+  /** Screen position (CSS pixels in the canvas) of a point, for the end-to-end checks. */
+  project(p: Vec3): { x: number; y: number } {
+    const v = new THREE.Vector3(p[0], p[1], p[2]).project(this.camera);
+    const el = this.renderer.domElement;
+    return { x: ((v.x + 1) / 2) * el.clientWidth, y: ((1 - v.y) / 2) * el.clientHeight };
+  }
+
+  /** Base colour of the surface: the practice pad, or for task MA the leaflets inside the hinge and the atrial floor. */
+  private paint(ma: AnnulusTask | null) {
+    const base = this.basePos;
+    const n = base.length / 3;
+    const an = ma?.annulus;
+    const c = new THREE.Color();
+    const leaf = new THREE.Color();
+    // Blend weight from 1 (well inside) to 0 (outside) across an edge at distance d (positive outside).
+    const inside = (d: number) => Math.max(0, Math.min(1, 0.5 - d / EDGE_BLEND));
+    for (let i = 0; i < n; i++) {
+      c.copy(TISSUE);
+      if (an) {
+        const x = base[i * 3] as number;
+        const z = base[i * 3 + 2] as number;
+        const r = an.nearest([x, 0, z]).r;
+        if (r < EDGE_BLEND) {
+          // The leaflets meet along a curve from commissure to commissure that dips to zCoapt in the middle.
+          const zc = an.zCoapt * (1 - Math.min(1, (x / an.a) ** 2));
+          leaf.copy(z > zc ? LEAFLET_ANT : LEAFLET_POST).lerp(COAPT, inside(Math.abs(z - zc) - COAPT_HALF));
+          c.lerp(leaf, inside(r));
+        }
+      }
+      this.baseCol.set([c.r, c.g, c.b], i * 3);
+    }
+  }
+
+  /** The well of the opened atrium (task MA): walls on the far side and the sides, a retractor blade on top. */
+  private buildWell() {
+    const mat = new THREE.MeshStandardMaterial({ color: WALL, roughness: 0.8, side: THREE.DoubleSide });
+    const depth = PAD_D / 2 - WELL_NEAR_Z;
+    const far = new THREE.Mesh(new THREE.PlaneGeometry(PAD_W, WELL_H), mat);
+    far.position.set(0, WELL_H / 2, PAD_D / 2);
+    const left = new THREE.Mesh(new THREE.PlaneGeometry(depth, WELL_H), mat);
+    left.rotation.y = Math.PI / 2;
+    left.position.set(PAD_W / 2, WELL_H / 2, (PAD_D / 2 + WELL_NEAR_Z) / 2);
+    const right = left.clone();
+    right.position.x = -PAD_W / 2;
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(PAD_W * 0.55, 0.8, 16), new THREE.MeshStandardMaterial({ color: '#aeb7c0', metalness: 0.85, roughness: 0.3 }));
+    blade.position.set(0, WELL_H + 1, PAD_D / 2 - 4);
+    blade.rotation.x = -0.55;
+    this.well.add(far, left, right, blade);
+  }
+
+  /** The risk structures as tubes along their centre lines, below the surface. */
+  private buildRisks(ma: AnnulusTask) {
+    for (const id of RISK_ORDER) {
+      const r = ma.annulus.risks.find((x) => x.id === id);
+      if (!r || r.line.length < 2) continue;
+      const curve = new THREE.CatmullRomCurve3(r.line.map((q) => new THREE.Vector3(q[0], q[1], q[2])));
+      const mat = new THREE.MeshStandardMaterial({ color: RISK_COLOUR[id], roughness: 0.5, transparent: true, opacity: 0.9 });
+      this.risks.add(new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(8, r.line.length * 2), r.radius, 12, false), mat));
+    }
+  }
+
+  private clearGroup(g: THREE.Group) {
+    g.traverse((o) => { if ((o as THREE.Mesh).geometry) (o as THREE.Mesh).geometry.dispose(); });
+    g.clear();
+  }
+
+  setSim(sim: OrSim, ma: AnnulusTask | null = null) {
     this.sim = sim;
+    this.ma = ma;
     this.padKey = '';
+    this.paint(ma);
+    this.wound.visible = !ma;
+    for (const o of this.padBox) o.visible = !ma;
+    this.drape.position.y = ma ? DRAPE_Y_DEEP : DRAPE_Y;
+    this.clearGroup(this.well);
+    this.clearGroup(this.risks);
+    if (ma) {
+      this.buildWell();
+      this.buildRisks(ma);
+    }
+    this.setAnatomy(this.anatomy);
+    // Forceps: by the wound in T0/T1; for the annulus posterior on the right of the view (procedure card §4).
+    if (ma) this.forceps.position.set(-10, 1, -12);
+    else this.forceps.position.set(-6, 0.6, -3);
     for (const m of this.needle.children) (m as THREE.Mesh).geometry.dispose();
     this.needle.clear();
     const r = sim.p.needleRadius;
@@ -184,7 +326,8 @@ export class OrView {
     this.needle.add(point);
     this.marksKey = '';
     this.rebuildMarks();
-    this.done.clear();
+    this.doneKey = '';
+    this.clearGroup(this.done);
   }
 
   private marksKey = '';
@@ -192,18 +335,27 @@ export class OrView {
   private rebuildMarks() {
     const sim = this.sim;
     if (!sim) return;
-    const key = `${sim.task}:${sim.targetIdx}:${sim.stitches.length}`;
+    const ma = this.ma;
+    const key = `${sim.task}:${sim.targetIdx}:${sim.stitches.length}:${ma ? ma.answers.length : 0}`;
     if (key === this.marksKey) return;
     this.marksKey = key;
-    for (const m of this.marks.children) (m as THREE.Mesh).geometry.dispose();
-    this.marks.clear();
-    const ring = (p: Vec3, color: string, rr: number) => {
-      const m = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.18, 8, 32), new THREE.MeshBasicMaterial({ color }));
+    this.clearGroup(this.marks);
+    const ring = (p: Vec3, color: string, rr: number, tube = 0.18) => {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(rr, tube, 8, 32), new THREE.MeshBasicMaterial({ color }));
       m.rotation.x = Math.PI / 2;
       m.position.set(p[0], 0.08, p[2]);
       this.marks.add(m);
     };
-    if (sim.task === 'T0') {
+    if (ma) {
+      // Landmarks after they were pointed out: the real place (white ring) and where the learner pointed (green or red).
+      for (const a of ma.answers) {
+        if (!a.at) continue;
+        ring(ma.annulus.landmarks[a.id], '#f4f4f4', 0.7, 0.12);
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 8), new THREE.MeshBasicMaterial({ color: a.ok ? '#4fbf7a' : '#e5534b' }));
+        dot.position.set(a.at[0], 0.2, a.at[2]);
+        this.marks.add(dot);
+      }
+    } else if (sim.task === 'T0') {
       sim.targets.forEach((t, i) => { if (i >= sim.targetIdx) ring(t, i === sim.targetIdx ? '#ffd24a' : '#6e7781', sim.p.tolerance); });
     } else {
       for (let k = sim.stitches.length; k < sim.p.t1Stitches; k++) {
@@ -286,7 +438,7 @@ export class OrView {
         }
       }
       pos.setXYZ(i, x + dx, dy, z + dz);
-      c.copy(TISSUE);
+      c.setRGB(this.baseCol[i * 3] as number, this.baseCol[i * 3 + 1] as number, this.baseCol[i * 3 + 2] as number);
       for (const l of loads) {
         const w = Math.exp(-((x - l.x) ** 2 + (z - l.z) ** 2) / b2) * Math.max(0, Math.min(1, (l.f - BLANCH_FROM * p.blanchForce) / p.blanchForce));
         if (w > 0) c.lerp(PALE, Math.min(BLANCH_MAX, w));
@@ -330,10 +482,31 @@ export class OrView {
     g.setDrawRange(0, n);
   }
 
+  private doneKey = '';
+
   private drawDone() {
     const sim = this.sim;
-    if (!sim || this.done.children.length === sim.stitches.length * 2) return;
-    this.done.clear();
+    if (!sim) return;
+    const key = `${sim.task}:${sim.stitches.length}`;
+    if (key === this.doneKey) return;
+    this.doneKey = key;
+    this.clearGroup(this.done);
+    const ma = this.ma;
+    if (ma) {
+      // Both ends of each annulus stitch go out of the field, fanned out in order (procedure card §2).
+      sim.stitches.forEach((s, i) => {
+        if (!s.exit) return;
+        const mat = new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? THREAD_WHITE : THREAD_COLOURED, roughness: 0.6 });
+        for (const end of [s.entry, s.exit]) {
+          const n = ma.annulus.normal(ma.annulus.nearest(end).u);
+          const a = new THREE.Vector3(end[0], THREAD_LIFT, end[2]);
+          const ctrl = new THREE.Vector3(end[0] + n[0] * ARM_BEND_OUT, ARM_BEND_UP, end[2] + n[2] * ARM_BEND_OUT);
+          const b = new THREE.Vector3(end[0] + n[0] * ARM_OUT, ARM_UP, end[2] + n[2] * ARM_OUT);
+          this.done.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, ctrl, b), 16, 0.15, 6, false), mat));
+        }
+      });
+      return;
+    }
     const mat = new THREE.MeshStandardMaterial({ color: '#4a78d4', roughness: 0.5 });
     for (const s of sim.stitches) {
       if (!s.exit) continue;
@@ -364,11 +537,20 @@ export class OrView {
     this.onFrame?.(Math.min(0.25, dt));
     const sim = this.sim;
     if (sim) {
+      // Needle frame: local x along e2 × e1 (the axis it turns about), y along e2, z along e1; then the turn θ.
+      const f = sim.frame;
+      this.basis.makeBasis(
+        new THREE.Vector3(f.e2[1] * f.e1[2] - f.e2[2] * f.e1[1], f.e2[2] * f.e1[0] - f.e2[0] * f.e1[2], f.e2[0] * f.e1[1] - f.e2[1] * f.e1[0]),
+        new THREE.Vector3(f.e2[0], f.e2[1], f.e2[2]),
+        new THREE.Vector3(f.e1[0], f.e1[1], f.e1[2]),
+      );
+      this.qFrame.setFromRotationMatrix(this.basis);
+      this.qTheta.setFromAxisAngle(X_AXIS, (-sim.theta * Math.PI) / 180);
       this.needle.position.set(sim.c[0], sim.c[1], sim.c[2]);
-      this.needle.rotation.x = (-sim.theta * Math.PI) / 180;
-      const grasp = needlePoint(sim.c, sim.p.needleRadius, sim.theta - sim.p.needleArc * 0.72);
+      this.needle.quaternion.copy(this.qFrame).multiply(this.qTheta);
+      const grasp = needlePoint(sim.c, sim.p.needleRadius, sim.theta - sim.p.needleArc * 0.72, f);
       this.holder.position.set(grasp[0], grasp[1], grasp[2]);
-      this.holder.rotation.x = (-sim.theta * Math.PI) / 180;
+      this.holder.quaternion.copy(this.needle.quaternion);
       this.drawThread();
       this.drawPad();
       this.rebuildMarks();

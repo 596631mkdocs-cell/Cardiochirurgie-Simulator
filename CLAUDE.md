@@ -60,7 +60,9 @@ en schadelijk; `kalibratie_voorspel.ts`: de modelvoorspelling per vraag van de v
 `shot6.mjs`: schermafdrukken van patiëntkeuze, tabblad Patiënt en debrief; ronde 7: `ok_r7_probe.ts`: één steek bij
 verschillende houdingen en bewegingen van de naald, met de krachten; `ok_kussen.ts`: de modelvoorspelling voor het
 protocol `docs/kalibratie/R7-oefenkussen.md`; `shot7.mjs`: schermafdrukken van één steek, met `--loep` onder de
-loep). Draai ze met
+loep; ronde 8: `ok_r8_probe.ts`: één steek in de mitralisannulus per plek en manier van steken, met de afstanden tot de
+risicostructuren (`--tekst` toont ook de melding bij een hap die niet telt); `shot8.mjs`: schermafdrukken van taak MA,
+met `--loep` onder de loep). Draai ze met
 `npx vite-node scripts/dev/<naam>.ts` vanuit de projectmap.
 
 ## Structuur
