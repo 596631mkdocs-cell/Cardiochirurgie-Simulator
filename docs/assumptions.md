@@ -501,3 +501,23 @@ Alle getallen hieronder staan in het register (`packages/parameters/data/advance
   met de ruisvloermeting.
 - **A152** Na een annulussteek gaan beide draadeinden naar de rand van het veld, afwisselend wit en gekleurd, in de
   volgorde van de steken (de kaart); alleen beeld. Er wordt geen knoop gelegd.
+
+
+## Ronde 8b (vrij oefenen in de OK)
+
+- **A153** De stappen van een wat als (1 mm, 10°) zijn een keuze van de bouwer om naast elkaar te zien, geen klinische
+  waarden (V94).
+- **A154** Een wat als verschuift of kantelt de eigen beweging van één steek: elke stand van de naald vanaf de laatste
+  nieuwe naald vóór die steek tot de steek klaar was. Verschuiven gaat 1 mm langs de naar buiten wijzende normaal van
+  de annulus op het midden van de steek (naar buiten of naar de aanhechting), of 1 mm omlaag of omhoog. Kantelen draait
+  het naaldvlak 10° om zijn horizontale as, naar de ventrikel of naar buiten, zoals de toetsen R en F. Wat de cursist
+  met de hand anders zou doen (een andere aanloop, een andere draaisnelheid) zit er niet in. Mislukte happen vóór de
+  laatste nieuwe naald blijven zoals ze waren.
+- **A155** Opnieuw vanaf steek k zet de poging terug tot vlak na steek k − 1 (bij steek 1: na de ruisvloer en de
+  landmarks). Mislukte happen bij steek k vervallen mee; de taaktijd loopt door vanaf dat moment. Alleen de direct
+  vorige poging blijft bewaard voor de vergelijking (V95).
+- **A156** Naspelen gebruikt de vastgelegde duur van elke beeldstap. De fysica en de taak hebben geen andere bron van
+  verandering (geen toeval, geen klok), dus dezelfde invoer geeft dezelfde poging. Na het afronden doet de spatie
+  niets meer; eerder kon die nog een steek afmaken.
+- **A157** Krap (dichter dan 1 mm bij een risicostructuur) wordt, net als de band, beoordeeld op de 0,1 mm die de
+  cursist ziet.

@@ -327,12 +327,55 @@ van het naaldlijf tot elke risicostructuur. Gevonden en opgelost:
   uitgestrektheid van de risicostructuren stond als getal in de code (nu in het register);
 - de debrief gaf alleen de dichtstbijzijnde risicostructuur; nu de afstand tot elke structuur en de bron (I6).
 
-## Ronde 8b — Vrij oefenen
+## Ronde 8b — Vrij oefenen in de OK: een steek overdoen en wat als (klaar)
 
-Doel: met een techniek en een casus experimenteren.
+Doel: met een techniek experimenteren. Een eigen poging opnieuw starten vanaf een gekozen steek, en zien wat één
+steek met één verandering had gedaan, terwijl al het andere gelijk blijft. Vrij oefenen was in het plan één ronde voor
+OK en IC; net als bij ronde 5 en 8 in delen, zodat elke ronde één doel houdt. De OK gaat voor, omdat oefenen en
+experimenteren met procedures het belangrijkste is; de IC volgt in ronde 8c.
 
-- Vrij oefenen: een eigen run opnieuw starten vanaf een gekozen moment met één gewijzigde handeling ("wat als"), voor
-  IC en OK. Dit is ook de opstap naar het predictiemodel uit de projectbeschrijving (eerst kalibratie, ronde 6b).
+Eerst zelf gekeken (stand R2.8):
+- Na een poging is er alleen "Nog een poging": alles opnieuw, ook de landmarks en de ruisvloer. Wie de zesde van acht
+  steken wil overdoen, moet de eerste vijf opnieuw zetten, en die worden nooit precies hetzelfde.
+- Wat een steek met één verandering had gedaan (een millimeter verder naar buiten, dieper, anders gekanteld) is niet
+  te zien: opnieuw proberen met de hand verandert altijd meer dan één ding.
+- Een poging is niet na te spelen. De export bevat de standen van de naald met hun tijdstip, maar niet de stap per
+  beeld, het doortrekken met de spatie, de landmarks en het afronden.
+- De fysica en de taak zijn wel deterministisch: dezelfde invoer geeft dezelfde uitkomst. Dat maakt overdoen en wat als
+  mogelijk zonder iets te benaderen.
+
+| | Acceptatiecriterium | Test |
+| --- | --- | --- |
+| J1 | Een poging is exact na te spelen: de invoer (elke stap met zijn duur, doortrekken met de spatie, de landmarks, overslaan en afronden) wordt vastgelegd; naspelen geeft dezelfde steken, gaten, fouten, geraakte structuren en kernmaten, in T1 en in MA. De export bevat de invoer | `apps/web/src/ok/ronde8b.test.ts` |
+| J2 | Opnieuw vanaf een steek: in het resultaat kies je bij een steek "opnieuw vanaf hier". De simulator zet alles terug tot vlak na de vorige steek (dezelfde gaten, draden, landmarks en tijd) met een nieuwe naald; die steek en alles erna vervallen. In T1 en in MA | idem en e2e |
+| J3 | Vergelijken: na het overdoen staat in het resultaat de vorige poging naast de nieuwe, per overgedane steek en in de kernmaten | idem en e2e |
+| J4 | Wat als bij één steek (MA): de simulator speelt je eigen beweging van die steek opnieuw met één verandering (1 mm naar buiten of naar binnen, 1 mm dieper of ondieper, 10° meer naar de ventrikel of naar buiten), met alles ervoor gelijk, en toont naast de echte steek of hij telt, waar in- en uitsteek liggen, de afstanden tot de risicostructuren en wat er geraakt of krap is | idem en e2e |
+| J5 | Eerlijk labelen: een wat als is een berekening van het model met placeholderwaarden, geen voorspelling voor een patiënt; de verandering is een verschuiving of kanteling van je eigen beweging, geen nieuwe beweging | idem |
+| J6 | Alles van ronde 7 en 8 blijft gelijk: de bestaande tests slagen ongewijzigd | `sim.test.ts`, `ronde7.test.ts`, `annulus.test.ts` |
+
+Vooraf door experts vast te leggen: welke veranderingen zinvol zijn om naast elkaar te zien (stappen van 1 mm en 10°
+zijn een keuze van de bouwer) en wat een cursist vooral wil overdoen.
+
+Eigen controle aan het eind (`docs/verslag-ronde-8b.md`, `scripts/dev/ok_r8b_wat_als.ts`): een rij van vier steken met
+elke verandering per steek, daarna naspelen en terugzetten vóór elke steek; in de browser een poging met landmarks, de
+echte beeldlus en de spatie exact nagespeeld. Gevonden en opgelost:
+- na het afronden kon de spatie nog een steek afmaken;
+- het automatische einde na de laatste geplande steek zou als invoer van de cursist zijn vastgelegd;
+- krap werd op de volle nauwkeurigheid beoordeeld, zodat "1,0 mm" krap heette bij een marge van 1 mm;
+- een wat als die ook de mislukte happen vóór de steek zou verschuiven, kan de nummering van de steken veranderen;
+  alleen de beweging vanaf de laatste nieuwe naald wordt nu verschoven.
+
+## Ronde 8c — Vrij oefenen in de IC: wat als
+
+Doel: een eigen run opnieuw starten vanaf een gekozen moment, en zien wat één handeling anders (weglaten, eerder,
+later, een andere dosis) met hetzelfde beloop van de patiënt had gedaan. Dit is ook de opstap naar het predictiemodel
+uit de projectbeschrijving (eerst kalibratie, ronde 6b).
+
+## Ronde 9 — Tweede techniek: canulatie met tabaksbuidelhechting (nog in te plannen)
+
+Uit de procedurekaart canulatie (`claude/procedurekaart-canulatie.md`, T7): tabaksbuidels op aorta en rechter
+hartoor, antistolling en bloeddruk als voorwaarde, canuleren van aorta en holle aders, tapes en vent, met dichtheid,
+tijd en bloedverlies als maten (voorstel T7-1 tot T7-8). Wacht op de controle van de kaart door een chirurg.
 
 ## Buiten de rondes
 

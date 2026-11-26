@@ -1,0 +1,246 @@
+/**
+ * OK round 8b: free practice with an attempt. An attempt is the physics (OrSim) and, for task MA, the annulus task
+ * around it. The physics records every input; with the same parameters the same inputs give the same attempt. On that
+ * rests everything here: replaying an attempt (also from its export), restoring it to just before a stitch so that the
+ * learner can do that stitch again, comparing the earlier attempt with the new one, and "what if": the learner's own
+ * movement of one stitch replayed with one change (shifted or tilted), with everything before it the same.
+ */
+import { AnnulusTask, clockHour, mvParams, MV_FAULT_NL, REGION_NL, RISK_CONSEQUENCE, RISK_NL, needleRelation, type MvParams, type MvStitch, type RiskId } from './annulus';
+import { orParams } from './params';
+import { needleFrame, OrSim, type OkInput, type OrParams, type Stitch, type TaskId, type Vec3 } from './sim';
+
+export interface Attempt {
+  task: TaskId;
+  sim: OrSim;
+  /** The annulus task (task MA), whose methods drive the physics; null for T0 and T1. */
+  ma: AnnulusTask | null;
+}
+
+export function attemptOf(x: OrSim | AnnulusTask): Attempt {
+  return x instanceof AnnulusTask ? { task: 'MA', sim: x.sim, ma: x } : { task: x.task, sim: x, ma: null };
+}
+
+/** A new attempt at a task, with the register values. */
+export function newAttempt(task: TaskId): Attempt {
+  return task === 'MA' ? attemptOf(new AnnulusTask(mvParams())) : attemptOf(new OrSim(orParams(), task));
+}
+
+/** A new, empty attempt with the same parameters (and the same anatomy for MA). */
+export function freshLike(a: Attempt): Attempt {
+  if (a.ma) return attemptOf(new AnnulusTask(a.ma.mv, a.sim.p));
+  return attemptOf(new OrSim(a.sim.p, a.sim.task, a.sim.seed));
+}
+
+/** Feed inputs to an attempt, through the same methods the screen uses. */
+export function feed(a: Attempt, events: readonly OkInput[]) {
+  const ma = a.ma;
+  for (const e of events) {
+    if (e.k === 'u') {
+      const c: Vec3 = [e.c[0], e.c[1], e.c[2]];
+      if (ma) ma.update(e.dt, c, e.theta, e.yaw, e.roll);
+      else a.sim.update(e.dt, c, e.theta, e.yaw, e.roll);
+    } else if (e.k === 'pull') {
+      if (ma) ma.pullThrough();
+      else a.sim.pullThrough();
+    } else if (e.k === 'finish') {
+      if (ma) ma.finish();
+      else a.sim.finish();
+    } else if (e.k === 'mark') ma?.markLandmark([e.at[0], e.at[1], e.at[2]]);
+    else ma?.skipLandmarks();
+  }
+}
+
+/** The attempt played again from its inputs (up to input `upto`), as a new attempt; the original is not touched. */
+export function replayAttempt(a: Attempt, upto = a.sim.input.length): Attempt {
+  const b = freshLike(a);
+  feed(b, a.sim.input.slice(0, upto));
+  return b;
+}
+
+/**
+ * Where an attempt stands just before stitch k (0-based): just after stitch k − 1 was completed, or for the first
+ * stitch just after the noise floor (and the landmarks of task MA). Null if there is no such stitch.
+ */
+export function restorePoint(a: Attempt, k: number): number | null {
+  if (!Number.isInteger(k) || k < 0 || k >= a.sim.stitches.length) return null;
+  const point = k === 0 ? a.sim.readyIndex : a.sim.stitchEnds[k - 1];
+  return point ?? null;
+}
+
+/** A new attempt restored to just before stitch k, with a fresh needle; that stitch and everything after it are gone. */
+export function restoreBefore(a: Attempt, k: number): Attempt | null {
+  const point = restorePoint(a, k);
+  return point === null ? null : replayAttempt(a, point);
+}
+
+/** Round 8b: the changes a what-if can make to one stitch. */
+export const STITCH_CHANGES = ['naar_buiten', 'naar_binnen', 'dieper', 'ondieper', 'naar_ventrikel', 'kantel_naar_buiten'] as const;
+export type StitchChange = (typeof STITCH_CHANGES)[number];
+/** Size of one what-if step: a builder's choice for comparing side by side (A153), not a clinical value. */
+const STEP_MM = 1;
+const STEP_DEG = 10;
+export const CHANGE_NL: Record<StitchChange, string> = {
+  naar_buiten: `${STEP_MM} mm verder naar buiten (de atriumwand in)`,
+  naar_binnen: `${STEP_MM} mm dichter bij de aanhechting`,
+  dieper: `${STEP_MM} mm dieper`,
+  ondieper: `${STEP_MM} mm ondieper`,
+  naar_ventrikel: `${STEP_DEG}° meer naar de ventrikel gekanteld`,
+  kantel_naar_buiten: `${STEP_DEG}° meer naar buiten gekanteld`,
+};
+
+export interface WhatIf {
+  k: number;
+  change: StitchChange;
+  label: string;
+  /** The stitch as the learner set it. */
+  original: MvStitch;
+  /** The stitches before it in the what-if (the same as in the attempt). */
+  before: MvStitch[];
+  /** The changed stitch, if it counted. */
+  stitch: MvStitch | null;
+  /** Why it did not count (a fault of the band rule, or no stitch at all). */
+  fault: string | null;
+  /** Structures the needle went through during the changed stitch, also if it did not count. */
+  hits: RiskId[];
+  /** Smallest clearance to each structure during the changed stitch. */
+  clearance: Record<RiskId, number> | null;
+  text: string;
+}
+
+const nl = (x: number, d = 1) => x.toFixed(d).replace('.', ',');
+/** Inputs of the middle of a list (where the needle usually is in the tissue). */
+const middle = <T>(xs: T[]): T | undefined => xs[Math.floor(xs.length / 2)];
+
+/** The inputs of stitch k: from the last fresh needle before it was completed, to its completion. */
+function stitchSpan(a: Attempt, k: number): { start: number; end: number } {
+  const end = a.sim.stitchEnds[k];
+  const from = restorePoint(a, k);
+  if (end === undefined || from === null) throw new Error(`Steek ${k + 1} bestaat niet`);
+  const resets = a.sim.resetAt.filter((r) => r >= from && r < end);
+  return { start: Math.max(from, ...resets), end };
+}
+
+/** The inputs of one stitch with one change: the whole movement shifted, or the needle plane tilted. */
+function changed(a: Attempt, k: number, span: OkInput[], change: StitchChange): OkInput[] {
+  const ma = a.ma as AnnulusTask;
+  const orig = ma.stitches[k] as MvStitch;
+  const n = ma.annulus.normal(orig.u);
+  const shift = (dx: number, dy: number, dz: number) => (e: OkInput): OkInput => (e.k === 'u' ? { ...e, c: [e.c[0] + dx, e.c[1] + dy, e.c[2] + dz] } : e);
+  if (change === 'naar_buiten') return span.map(shift(STEP_MM * n[0], 0, STEP_MM * n[2]));
+  if (change === 'naar_binnen') return span.map(shift(-STEP_MM * n[0], 0, -STEP_MM * n[2]));
+  if (change === 'dieper') return span.map(shift(0, -STEP_MM, 0));
+  if (change === 'ondieper') return span.map(shift(0, STEP_MM, 0));
+  // Tilt: which way the roll moves the bottom of the bite outward depends on the direction the needle travels; take it
+  // from the middle of the stitch's movement and use it for the whole stitch.
+  const frames = span.filter((e): e is Extract<OkInput, { k: 'u' }> => e.k === 'u');
+  const mid = middle(frames);
+  if (!mid) return span;
+  const out = (roll: number) => needleRelation(ma.annulus, mid.c, mid.c, needleFrame(mid.yaw, roll)).tiltOut;
+  const outward = out(mid.roll + 1) >= out(mid.roll) ? 1 : -1;
+  const d = (change === 'kantel_naar_buiten' ? 1 : -1) * outward * STEP_DEG;
+  return span.map((e) => (e.k === 'u' ? { ...e, roll: e.roll + d } : e));
+}
+
+/** One stitch in words, for the comparison and the what-if. */
+export function stitchVerdict(s: MvStitch): string {
+  if (s.hits.length) return `geraakt: ${s.hits.map((id) => `${RISK_NL[id]} (${RISK_CONSEQUENCE[id]})`).join(', ')}`;
+  if (s.tight.length) return `krap langs ${s.tight.map((id) => `de ${RISK_NL[id]}`).join(' en ')}`;
+  return 'goed: vrij van de risicostructuren';
+}
+
+/**
+ * What if stitch k (task MA) had been set with one change? The learner's own movement of that stitch is replayed with
+ * the change, after everything before it exactly as it was. A calculation of the model, not a prediction.
+ */
+export function whatIfStitch(a: Attempt, k: number, change: StitchChange): WhatIf {
+  const ma = a.ma;
+  if (!ma) throw new Error('Wat als is er voor steken in de annulus (taak MA)');
+  const original = ma.stitches[k];
+  if (!original) throw new Error(`Steek ${k + 1} bestaat niet`);
+  const { start, end } = stitchSpan(a, k);
+  const b = replayAttempt(a, start);
+  const bm = b.ma as AnnulusTask;
+  const hitsBefore = bm.hits.length;
+  const faultsBefore = { ...b.sim.faults };
+  feed(b, changed(a, k, a.sim.input.slice(start, end), change));
+  const stitch = bm.stitches.length > k ? (bm.stitches[k] as MvStitch) : null;
+  const hits = [...new Set(bm.hits.slice(hitsBefore).map((h) => h.risk))];
+  const newFault = Object.keys(b.sim.faults).find((f) => (b.sim.faults[f] ?? 0) > (faultsBefore[f] ?? 0)) ?? null;
+  const fault = stitch ? null : newFault ?? (b.sim.inTissue ? 'niet_uit' : 'geen_steek');
+  const clearance = stitch ? stitch.clearance : bm.passClearance();
+  const label = CHANGE_NL[change];
+  const head = `Wat als steek ${k + 1} ${label} had gelegen (modelberekening met placeholderwaarden: je eigen beweging van die steek, verschoven of gekanteld; alles ervoor gelijk):`;
+  let verdict: string;
+  if (stitch) {
+    const bottom = Math.abs(stitch.inward) < 0.1 ? 'recht onder de insteek' : stitch.inward > 0 ? `${nl(stitch.inward)} mm naar de ventrikel` : `${nl(-stitch.inward)} mm naar buiten`;
+    verdict = `de steek telt, ${REGION_NL[stitch.region]} ${clockHour(ma.annulus, stitch.u)} uur; in en uit ${nl(stitch.rEntry)} en ${nl(stitch.rExit)} mm van de aanhechting (band ${nl(stitch.band, 0)} ± ${nl(ma.mv.bandTolerance, 0)} mm), ${nl(stitch.depth)} mm diep, bodem ${bottom}; ${stitchVerdict(stitch)}.`;
+  } else {
+    const why = fault === 'niet_uit' ? 'de naald kwam met deze beweging niet meer uit het weefsel' : fault === 'geen_steek' ? 'met deze beweging ontstaat geen steek' : (MV_FAULT_NL[fault as string] ?? fault);
+    verdict = `Geen steek: ${why}${hits.length ? `; toch geraakt: ${hits.map((id) => `${RISK_NL[id]} (${RISK_CONSEQUENCE[id]})`).join(', ')}` : ''}.`;
+  }
+  return { k, change, label, original, before: bm.stitches.slice(0, k), stitch, fault, hits, clearance, text: `${head} ${verdict}` };
+}
+
+export interface Comparison {
+  /** The first stitch that was done again (0-based). */
+  from: number;
+  metrics: { id: string; label: string; unit: string; before: number | null; after: number | null }[];
+  stitches: { k: number; before: string | null; after: string | null }[];
+}
+
+const metricsOf = (a: Attempt) => (a.ma ? a.ma.metrics() : a.sim.metrics());
+
+/** A stitch of task T1 in words. */
+function padStitch(s: Stitch): string {
+  const e = Math.abs(s.entry[2]);
+  const x = s.exit ? Math.abs(s.exit[2]) : null;
+  return `insteek ${nl(e)} mm${x !== null ? `, uitsteek ${nl(x)} mm` : ''} van de wondrand, ${nl(s.depth)} mm diep`;
+}
+
+/** One stitch of an attempt in words (null if there is no such stitch). */
+export function stitchSummary(a: Attempt, k: number): string | null {
+  if (a.ma) {
+    const s = a.ma.stitches[k];
+    return s ? `${REGION_NL[s.region]}, ${clockHour(a.ma.annulus, s.u)} uur: in/uit ${nl(s.rEntry)}/${nl(s.rExit)} mm, ${nl(s.depth)} mm diep; ${stitchVerdict(s)}` : null;
+  }
+  const s = a.sim.stitches[k];
+  return s ? padStitch(s) : null;
+}
+
+/** The earlier attempt next to the new one, which was restored to before stitch `from` and done again. */
+export function compareAttempts(prev: Attempt, now: Attempt, from: number): Comparison {
+  const before = new Map(metricsOf(prev).map((m) => [m.id, m]));
+  const after = metricsOf(now);
+  const metrics = after.filter((m) => m.id !== 'ruisvloer').map((m) => ({ id: m.id, label: m.label, unit: m.unit, before: before.get(m.id)?.value ?? null, after: m.value }));
+  const n = Math.max(prev.sim.stitches.length, now.sim.stitches.length);
+  const stitches: Comparison['stitches'] = [];
+  for (let k = from; k < n; k++) stitches.push({ k, before: stitchSummary(prev, k), after: stitchSummary(now, k) });
+  return { from, metrics, stitches };
+}
+
+/** Round 8b: the export of an attempt, with its inputs, so that it can be replayed (format 4). */
+export function exportAttempt(a: Attempt) {
+  const sim = a.sim;
+  return {
+    format: 'dsim-or-poses/4' as const,
+    task: a.task,
+    params: sim.p,
+    seed: sim.seed,
+    mv: a.ma ? a.ma.mv : null,
+    noise_floor_mm: sim.noise.value,
+    events: sim.events,
+    stitches: sim.stitches,
+    holes: sim.holes,
+    poses: sim.poses,
+    ...(a.ma ? { annulus: { landmarks: a.ma.answers, stitches: a.ma.stitches, hits: a.ma.hits, faults: sim.faults } } : {}),
+    input: sim.input,
+  };
+}
+
+/** An attempt replayed from its export. */
+export function fromExport(json: { task: TaskId; params: OrParams; seed?: number; mv: MvParams | null; input: OkInput[] }): Attempt {
+  const a = json.task === 'MA' && json.mv ? attemptOf(new AnnulusTask(json.mv, json.params)) : attemptOf(new OrSim(json.params, json.task, json.seed));
+  feed(a, json.input);
+  return a;
+}
+

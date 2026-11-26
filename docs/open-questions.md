@@ -232,3 +232,14 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
   "krap"?
 - **V93** Hoe belangrijk is tegentractie met het pincet aan het blad (de kaart noemt het bij elke steek) voor deze
   oefening? Dat komt in ronde 7b.
+
+
+## Ronde 8b: vragen aan de experts
+
+- **V94** Welke veranderingen wil een cursist of opleider bij één steek naast elkaar zien? Zijn 1 mm en 10° zinvolle
+  stappen, of liever een halve millimeter en 5°? Mist er een (bijvoorbeeld een kortere of langere hap)?
+- **V95** Moet opnieuw vanaf een steek ook tijdens een poging kunnen (zonder eerst af te ronden), en moeten oudere
+  pogingen bewaard blijven (nu alleen de direct vorige)?
+- **V96** De volgende stap naar het predictiemodel: dezelfde rij steken bij een andere anatomie, bijvoorbeeld de
+  circumflexa dichterbij of een kleinere annulus bij een kind. Welke anatomische verschillen tussen patiënten zijn voor
+  jou het belangrijkst om zo te testen?

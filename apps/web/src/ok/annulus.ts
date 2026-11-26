@@ -469,6 +469,7 @@ export class AnnulusTask {
   markLandmark(at: Vec3): LandmarkAnswer | null {
     const id = this.currentLandmark;
     if (!id) return null;
+    this.sim.recordInput({ k: 'mark', at: [at[0], at[1], at[2]] });
     const error = planar(at, this.annulus.landmarks[id]);
     const ans: LandmarkAnswer = { id, at: [at[0], 0, at[2]], error, ok: error <= this.mv.landmarkTolerance };
     this.answers.push(ans);
@@ -480,6 +481,7 @@ export class AnnulusTask {
 
   /** Go on to the stitches without (the rest of) the landmarks; the skipped ones count as not done. */
   skipLandmarks() {
+    if (this.stage === 'landmarks') this.sim.recordInput({ k: 'skip' });
     while (this.stage === 'landmarks') {
       const id = this.currentLandmark as LandmarkId;
       this.answers.push({ id, at: null, error: null, ok: false });
@@ -526,6 +528,11 @@ export class AnnulusTask {
     }
     this.wasIn = sim.inTissue;
     this.sync();
+  }
+
+  /** Smallest clearance to each structure in the current or last pass through the tissue (for a bite that did not count). */
+  passClearance(): Record<RiskId, number> {
+    return { ...this.pass.min };
   }
 
   /** Record the stitches the physics completed since the last call. */
@@ -577,7 +584,8 @@ export class AnnulusTask {
     this.stitches.push({
       k: this.stitches.length, t: this.sim.t, u: m.u, uEntry: e.u, region: an.region(m.u), band: an.band(e.u), rEntry: e.r, rExit: x.r, depth: s.depth,
       inward: e.r - d.r, bite: span, clearance: { ...this.pass.min }, hits,
-      tight: RISK_ORDER.filter((id) => !hits.includes(id) && this.pass.min[id] < this.mv.margin),
+      // Judged at the precision shown (0,1 mm), like the band: "1,0 mm" is not tight with a margin of 1 mm.
+      tight: RISK_ORDER.filter((id) => !hits.includes(id) && shown(this.pass.min[id]) < this.mv.margin),
     });
     this.wasIn = false;
   }

@@ -1,9 +1,39 @@
-# Testverslag release R2.8 (ronde 8)
+# Testverslag release R2.8b (ronde 8b)
 
-Stand bij oplevering van ronde 8 (26 november 2026). Alle tests draaien op de statische build
+Stand bij oplevering van ronde 8b (26 november 2026). Alle tests draaien op de statische build
 `dist/dienstsimulator.html` of op de broncode; niets is klinisch gevalideerd.
 
 ## Samenvatting
+
+| Onderdeel | Resultaat |
+| --- | --- |
+| Unit-, schema-, scenario-, replay- en acceptatietests (Vitest) | 493 van 493 geslaagd, 21 testbestanden (ongeveer vijf minuten) |
+| ESLint (engine met `no-magic-numbers`: geen klinische getallen in code) | 0 meldingen |
+| TypeScript strict | 0 fouten |
+| End-to-end in Chromium op de build | 235 van 235 geslaagd |
+| Schermafbeeldingen | wat als, opnieuw vanaf een steek en vergelijken (`ok-r8b-*`, via `scripts/dev/shot8b.mjs`) |
+
+Nieuw in ronde 8b:
+- `apps/web/src/ok/ronde8b.test.ts` met 15 tests:
+  - J1: een poging op het kussen en een poging bij de annulus (met landmarks, een hap buiten de band en een geraakte
+    sinus coronarius) spelen uit hun invoer exact na: steken, gaten, gebeurtenissen, fouten en kernmaten; ook uit de
+    export;
+  - J2: opnieuw vanaf een steek bij de annulus (gaten, landmarks en tijd blijven, de mislukte hap daarna vervalt, de
+    echte poging blijft) en vanaf de eerste steek; op het kussen; niet voorbij de laatste steek of zonder ruisvloer;
+  - J3: de vorige poging naast de nieuwe, per steek en in de kernmaten;
+  - J4 en J5: wat als laat alles vóór de steek gelijk en de echte poging ongemoeid; naar buiten en dieper komen dichter
+    bij de circumflexa, naar binnen en ondieper verder weg; kantelen verplaatst de bodem van de hap; een leerboeksteek
+    bij het rechter trigonum 1 mm naar buiten valt buiten de band; de uitkomst zegt dat het een modelberekening is;
+  - invoer vastleggen verandert niets aan de krachten.
+
+In de end-to-end-run:
+- de poging met landmarks via de muis, een steek door de echte beeldlus en de spatie speelt in de browser exact na,
+  en de export bevat de invoer;
+- op het kussen: de poging na de eerste steek afronden en die steek opnieuw doen;
+- bij de annulus: wat als steek 3 1 mm verder naar buiten (de circumflexa geraakt, als modelberekening), opnieuw vanaf
+  steek 3 en de vergelijking met de vorige poging.
+
+## Stand bij R2.8 (ronde 8)
 
 | Onderdeel | Resultaat |
 | --- | --- |
@@ -231,6 +261,7 @@ beeld.
 | `apps/web/src/ok/sim.test.ts` | 12 | OK-geometrie, weglengte en deelbewegingen, ruisvloermeting; T1: draaien om het naaldcentrum geeft geen zijwaartse belasting en schuiven scheurt; T0: indeuken en prikken; ronde 7 (H6): de vier reviewproeven fysisch, de correcte steek met twee prikken |
 | `apps/web/src/ok/ronde7.test.ts` | 22 | Ronde 7, H1–H4 en H7: indrukken en prikken per hoek, wegglijden, de boog volgen, spleten, door het kussen, terugtrekken, draadspanning en doorsnijden, de voorspelling voor het oefenkussen; de leerboeksteek met de registerwaarden |
 | `apps/web/src/ok/annulus.test.ts` | 23 | Ronde 8, I1–I7: het naaldvlak draait en kantelt, de annulus en de risicostructuren uit het register, landmarks, de band per plek, risico's met gevolg (ook na terugtrekken), krap, volgorde en steekafstand, debrief, uitlezing en klokstand |
+| `apps/web/src/ok/ronde8b.test.ts` | 15 | Ronde 8b, J1–J5: naspelen uit de invoer (ook uit de export), opnieuw vanaf een steek, de vorige poging ernaast, wat als bij één steek en de labels |
 | `content/test/ronde2.test.ts` | 37 | Ronde 2: blinde termen (menu, overdracht, meldingen, hints, logboek), lichamelijk onderzoek per onderdeel (tijd en toestand), gelijke keuzes in elke casus en elke handeling overal zonder fouten |
 | `content/test/ronde3.test.ts` | 23 | Ronde 3: geen conclusie of blinde term in uitslagteksten, sleutels uit de vaste keuzelijst, interpretatie in logboek, runlog en tijdlijn met identieke replay, beoordeling tegen het afnamemoment, grenswaarden en gemengde beelden, strook, foto en echo volgen de toestand |
 | `apps/web/src/icu/results.test.ts` | 7 | Ronde 3: de getekende ritmestrook (regelmaat, breedte van het complex, pacingspikes, asystolie en VF, ST-depressie); ronde 4: DDD die de boezems volgt (eigen P-top, één kamerspike) |
@@ -271,7 +302,8 @@ bloedbank). Alle goede runs halen 100.
 - OK-simulator: 3D-scène tekent, ruisvloermeting loopt eerst, daarna start de taak en wordt de beeldsnelheid gemeten;
   één steek door de echte beeldlus met fase, krachten, logboek, doortrekken en de vergelijkingstabel (ronde 7); taak MA
   met landmarks via de muis, een steek bij het rechter trigonum door de beeldlus, de rij, de anatomie en de debrief
-  (ronde 8).
+  (ronde 8); naspelen in de browser, opnieuw vanaf een steek op het kussen en bij de annulus, wat als en vergelijken
+  (ronde 8b).
 - Geen fouten in de console.
 
 ## Niet getest
