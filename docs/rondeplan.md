@@ -324,7 +324,8 @@ van het naaldlijf tot elke risicostructuur. Gevonden en opgelost:
   beoordeeld op de 0,1 mm die de cursist ziet, met de reden van de band in de melding;
 - na doortrekken met de spatie kreeg de nieuwe naald de oude stand van de hand (sinds ronde 7, ook in T1);
 - de debrieftabel werd samengedrukt tot niets, de onderkant van het kussen verborg de diepe anatomie, en de
-  uitgestrektheid van de risicostructuren stond als getal in de code (nu in het register).
+  uitgestrektheid van de risicostructuren stond als getal in de code (nu in het register);
+- de debrief gaf alleen de dichtstbijzijnde risicostructuur; nu de afstand tot elke structuur en de bron (I6).
 
 ## Ronde 8b — Vrij oefenen
 
