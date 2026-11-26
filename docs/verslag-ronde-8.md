@@ -127,6 +127,8 @@ Gevonden en opgelost:
   regels staan op "alle", met de vermelding dat het een volwassen oefenannulus is (A139).
 - Logteksten: "insteek op 8,8 mm van de wondrand" bij de annulus, "door de geleidingsweefsel", en "de simulatie legt
   de knoop" na een annulussteek. Aangepast.
+- De debrief gaf per steek alleen de dichtstbijzijnde risicostructuur, terwijl criterium I6 de afstand tot elke
+  structuur en de bron vraagt. Nu alle vier, de dichtstbijzijnde vet, met de bron eronder.
 
 ## Wat nog niet klopt
 
