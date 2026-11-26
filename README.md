@@ -1,8 +1,21 @@
-# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.8 (ronde 8: steken in de mitralisannulus)
+# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.8b (ronde 8b: vrij oefenen in de OK)
 
 **Trainingssimulatie, niet voor klinisch gebruik.** Dit is een trainingsprototype, geen klinisch hulpmiddel. Alle
 klinische waarden zijn placeholders die nog door experts beoordeeld moeten worden; de app laat bij elke waarde zien
 waar die vandaan komt.
+
+## Nieuw in R2.8b (ronde 8b)
+
+Vrij oefenen in de OK (`docs/verslag-ronde-8b.md`):
+
+- **Opnieuw vanaf een steek:** in het resultaat kies je een steek en begin je opnieuw vlak voor die steek, met
+  dezelfde gaten, draden, landmarks en tijd; de rest vervalt. Werkt op het kussen (T1) en bij de annulus (MA).
+- **Vergelijken:** na het overdoen staat de vorige poging naast de nieuwe, per steek en in de kernmaten.
+- **Wat als bij één steek (MA):** de simulator speelt je eigen beweging van een steek opnieuw, 1 mm verschoven of 10°
+  gekanteld, met alles ervoor gelijk, en laat zien of de steek nog telt en hoe dicht hij bij de circumflexa, de sinus
+  coronarius, het geleidingsweefsel of de aortaklep komt. Een modelberekening met placeholderwaarden, geen
+  voorspelling.
+- **Naspelen:** elke poging is uit de vastgelegde invoer exact na te spelen, ook uit de export.
 
 ## Nieuw in R2.8 (ronde 8)
 
@@ -210,7 +223,7 @@ Klik in het startmenu op **Demopad van tien minuten**. Een balk bovenin leidt do
 | IC-dienst | Elf patiënten (zonder diagnose in beeld), gegroepeerd naar volwassenen en kinderen, gefilterd op het gekozen niveau; voor opleiders ingeklapt ook als gescripte voorbeeldrun *goed* en *schadelijk* |
 | IC-scherm | Overdracht bij de start; links de patiënt aan bed met lichamelijk onderzoek per onderdeel; in het midden de monitor (ECG per ritme, ook pacingspikes en compressie-artefacten; alarmen met geluid; te vergroten); rechts tabbladen *Overzicht* (pompen, beademing, drains, ondersteuning), *Uitslagen*, *Logboek* en *Patiënt*; actiebalk voor vocht en bloed, medicatie, beademing en zuurstof, onderzoek, ritme en reanimatie, pacing, procedures en besluiten, en collega bellen (SBAR, desgewenst vragen te komen); reanimatiesein bovenin; reanimatiebalk zodra je op een stilstand reageert; hints voor co-assistenten |
 | MDO | Casus, eigen beleidskeuze met onderbouwing, daarna de overwegingen van een fictief panel per optie en een eenvoudige trefwoordcontrole |
-| OK-simulator | Weefselkussen, naald en instrumenten in 3D; T0 en T1 met kernmaten; MA: steken in de mitralisannulus met landmarks, risicostructuren en debrief per steek; ruisvloer en beeldsnelheid; export van poses en gebeurtenissen |
+| OK-simulator | Weefselkussen, naald en instrumenten in 3D; T0 en T1 met kernmaten; MA: steken in de mitralisannulus met landmarks, risicostructuren en debrief per steek; vrij oefenen: opnieuw vanaf een steek, wat als bij één steek en vergelijken; ruisvloer en beeldsnelheid; export van poses, gebeurtenissen en invoer |
 | Fysiologie-lab | Eén concept tegelijk met schuiven per profiel en modellaag L0–L3; reflex aan/uit naast elkaar; Guyton-diagram |
 | Debrief | Tijdlijn, uitkomst (ook *overleden*), score met subscores, gebeurtenissen met uitleg, leerpunten, beperkingen, replay-controle en export |
 | Reviewmodus | Blinde scorekaart, markeringen met opmerking, herkomst van parameters, export JSON en verslag, runlog importeren |

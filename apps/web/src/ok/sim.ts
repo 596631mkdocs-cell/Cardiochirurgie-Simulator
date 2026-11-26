@@ -91,6 +91,19 @@ export interface NeedleFrame {
   n: Vec3;
 }
 
+/**
+ * Round 8b: one input of an attempt, in order. With the same parameters, feeding the same inputs gives the same attempt
+ * (the physics has no other source of change), so an attempt can be replayed, restored to before a stitch, or replayed
+ * with one stitch changed. 'u' is one frame of the controller (with its duration), 'pull' the spacebar, 'finish' the
+ * learner ending the task, 'mark' and 'skip' the landmarks of task MA.
+ */
+export type OkInput =
+  | { k: 'u'; dt: number; c: Vec3; theta: number; yaw: number; roll: number }
+  | { k: 'pull' }
+  | { k: 'finish' }
+  | { k: 'mark'; at: Vec3 }
+  | { k: 'skip' };
+
 /** A task's own rule for a bite that came out: a fault (no stitch) with an explanation, or null (a stitch). */
 export type StitchRule = (s: Stitch, exit: Vec3, track: Vec3[]) => { fault: string; text: string } | null;
 
@@ -446,6 +459,13 @@ export class OrSim {
   readonly p: OrParams;
   readonly task: TaskId;
   readonly opts: OrOptions;
+  readonly seed: number;
+  /** Round 8b: every input in order; where the task became ready (noise floor measured), where each stitch was
+   * completed, and where the simulation placed a fresh needle (input index after the event). */
+  input: OkInput[] = [];
+  readyIndex: number | null = null;
+  stitchEnds: number[] = [];
+  resetAt: number[] = [];
   t = 0;
   c: Vec3;
   theta: number;
@@ -508,6 +528,7 @@ export class OrSim {
     this.p = p;
     this.task = task;
     this.opts = opts;
+    this.seed = seed;
     this.c = [0, p.needleRadius + 4, -p.biteTarget - 2];
     this.theta = START_THETA;
     this.lastTheta = START_THETA;
@@ -579,6 +600,7 @@ export class OrSim {
   /** Advance by dt with the new needle centre, rotation and orientation (from mouse, keys or a VR controller). */
   update(dt: number, c: Vec3, theta: number, yaw = 0, roll = 0) {
     if (this.done) return;
+    this.input.push({ k: 'u', dt, c: [c[0], c[1], c[2]], theta, yaw, roll });
     this.t += dt;
     if (yaw !== this.yaw || roll !== this.roll) {
       this.yaw = yaw;
@@ -594,6 +616,7 @@ export class OrSim {
         const s = this.noise.samples;
         const sd = Math.hypot(stdDev(s.map((x) => x[0])), stdDev(s.map((x) => x[1])), stdDev(s.map((x) => x[2])));
         this.noise.value = sd;
+        this.readyIndex = this.input.length;
         this.log('ruisvloer', `Ruisvloer gemeten: ${nl(sd, 2)} mm`);
         this.started = true;
         this.tStart = this.t;
@@ -651,7 +674,7 @@ export class OrSim {
         this.hits.push({ t: this.t, error: e });
         this.log('doel', `Doel ${this.targetIdx + 1} geraakt (${nl(e, 1)} mm van het midden).`);
         this.targetIdx++;
-        if (this.targetIdx >= this.targets.length) this.finish();
+        if (this.targetIdx >= this.targets.length) this.end();
       } else {
         this.misses++;
         this.log('mis', `Naast het doel (${nl(e, 1)} mm).`);
@@ -1136,6 +1159,7 @@ export class OrSim {
       this.theta = START_THETA;
     }
     this.resets++;
+    this.resetAt.push(this.input.length);
   }
 
   private discard(text: string | null) {
@@ -1164,8 +1188,9 @@ export class OrSim {
     this.phase = 'vrij';
     this.pull = null;
     this.track = [];
+    this.stitchEnds.push(this.input.length);
     this.freshNeedle(this.stitches.length);
-    if (this.stitches.length >= (this.opts.stitchesToFinish ?? this.p.t1Stitches)) this.finish();
+    if (this.stitches.length >= (this.opts.stitchesToFinish ?? this.p.t1Stitches)) this.end();
   }
 
   /**
@@ -1173,6 +1198,9 @@ export class OrSim {
    * ideal motion, so without load on the tissue bridge). A misplaced bite is removed instead (no stitch).
    */
   pullThrough(): boolean {
+    // After the end nothing happens any more (and nothing is recorded, so that a replay stays the same).
+    if (this.done) return false;
+    this.input.push({ k: 'pull' });
     const s = this.current;
     if (this.task === 'T0' || !s || !s.exit || !this.exited) return false;
     if (s.fault) {
@@ -1183,7 +1211,20 @@ export class OrSim {
     return true;
   }
 
+  /** The learner ends the task (recorded as an input). */
   finish() {
+    if (this.done) return;
+    this.input.push({ k: 'finish' });
+    this.end();
+  }
+
+  /** Round 8b: an input from a task layer on top of the physics (the landmarks of task MA). */
+  recordInput(e: OkInput) {
+    if (!this.done) this.input.push(e);
+  }
+
+  /** The task is over: by the learner, or because the planned number of stitches or targets is reached. */
+  private end() {
     if (this.done) return;
     this.done = true;
     this.log('klaar', 'Taak afgerond.');

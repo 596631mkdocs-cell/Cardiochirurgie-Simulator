@@ -715,6 +715,15 @@ await p.getByText('Vergelijken met een oefenkussen').click();
 const okPad = await p.locator('details.ok-pad').innerText();
 check('OK ronde 7: vergelijken met een oefenkussen toont de voorspelling van het model per hoek en per doortrekhoek', /glijdt weg/.test(okPad) && /0,60 N/.test(okPad) && /Doortrekhoek/.test(okPad), okPad.slice(0, 80));
 
+// Round 8b (J2) on the pad: end the T1 attempt after its first stitch and do that stitch again.
+await p.evaluate(() => window.dsimOk.finish());
+await p.waitForTimeout(400);
+await p.getByLabel('Kies een steek').selectOption('0');
+await p.getByRole('button', { name: 'Opnieuw vanaf steek 1' }).click();
+await p.waitForTimeout(500);
+const padRedo = await p.evaluate(() => { const s = window.dsimOk.sim(); return { stitches: s.stitches.length, holes: s.holes.length, done: s.done, noise: s.noise.value !== null }; });
+check('OK ronde 8b (J2): T1 opnieuw vanaf steek 1: terug tot na de ruisvloer, geen steek en geen gat, nieuwe naald', padRedo.stitches === 0 && padRedo.holes === 0 && !padRedo.done && padRedo.noise && /Je doet steek 1 opnieuw/.test(await okSide()), JSON.stringify(padRedo));
+
 // Round 8 (I1–I6): task MA. Landmarks by clicking the real canvas, one bite at the right trigone through the frame loop,
 // the rest of the row through the hook, the anatomy below the surface, and the debrief per stitch.
 await p.getByRole('radio', { name: /MA/ }).click();
@@ -763,9 +772,38 @@ const maRes = await p.locator('.ok-result').innerText();
 const maRows = await p.locator('[data-testid="ok-ma-debrief"] tbody tr').count();
 const maState = await p.evaluate(() => { const m = window.dsimOk.ma(); return { order: m.orderDeviations(), hits: m.hits.map((h) => h.risk), stage: m.stage }; });
 check('OK ronde 8 (I5, I6): debrief met een rij per steek (plek, afstanden, diepte, richting, afstand tot elke risicostructuur, bron), de volgorde en het gevolg van de geraakte sinus coronarius', maRows === 7 && maState.stage === 'klaar' && maState.order === 0 && maState.hits.join() === 'cs' && /rechter trigonum, \d+ uur/.test(maRes) && /naar de ventrikel/.test(maRes) && /geraakt: sinus coronarius, bloeding/.test(maRes) && /Landmarks goed aangewezen/.test(maRes) && /Afwijkingen van de volgorde/.test(maRes) && /Cx [\d,]+ · CS [\d,]+ · His [\d,]+ · Ao [\d,]+/.test(maRes) && /CS erdoor/.test(maRes) && /parameterregister \(groep mv\)/.test(maRes), `${maRows} rijen · ${JSON.stringify(maState)}`);
+// Round 8b (J1): the attempt above (landmark clicks, a bite through the real frame loop with its own frame times, the
+// spacebar, hook bites and the finish) replays exactly from its recorded inputs, also from its export.
+const maReplay = await p.evaluate(() => ({ same: window.dsimOk.replaySame(), input: JSON.parse(window.dsimOk.exportJson()).input.length, format: JSON.parse(window.dsimOk.exportJson()).format }));
+check('OK ronde 8b (J1): de poging speelt exact na uit de vastgelegde invoer; de export bevat die invoer', maReplay.same === true && maReplay.input > 100 && maReplay.format === 'dsim-or-poses/4', JSON.stringify(maReplay));
 await p.getByRole('button', { name: 'Nog een poging' }).click();
 await p.waitForTimeout(400);
 check('OK ronde 8: nog een poging begint weer bij de landmarks', /Landmark 1 van 6/.test(await okSide()));
+
+// Round 8b (J2–J4): a row of four, then what if for stitch 3, doing stitch 3 again, and the comparison.
+await p.getByRole('button', { name: /Landmarks overslaan/ }).click();
+await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});
+await p.waitForTimeout(300);
+const hookBite = (u, r, d, t) => p.evaluate(([u, r, d, t]) => { const m = window.dsimOk.ma(); return window.dsimOk.bite(u === 'uRT' ? m.annulus.uRT : u === 'uLT' ? m.annulus.uLT : u, r, d, t); }, [u, r, d, t]);
+for (const x of [['uRT', 1, 3, -10], ['uLT', 1, 3, -10], [345, 2, 3, 0], [270, 2, 3, 0]]) { await hookBite(...x); await p.waitForTimeout(100); }
+await p.getByRole('button', { name: 'Rij afronden' }).click();
+await p.waitForTimeout(400);
+await p.getByLabel('Kies een steek').selectOption('2');
+await p.getByLabel('Kies een verandering').selectOption('naar_buiten');
+await p.getByRole('button', { name: 'Berekenen' }).click();
+await p.waitForTimeout(300);
+const whatIf = await p.locator('[data-testid="ok-whatif"]').innerText();
+check('OK ronde 8b (J4, J5): wat als steek 3 1 mm verder naar buiten: naast de echte steek, met de circumflexa geraakt, als modelberekening', /Zoals je hem zette/.test(whatIf) && /krap langs de circumflexa/.test(whatIf) && /geraakt: circumflexa/.test(whatIf) && /modelberekening met placeholderwaarden/.test(whatIf) && /je eigen beweging/.test(whatIf), whatIf.replace(/\s+/g, ' ').slice(0, 160));
+await p.getByRole('button', { name: 'Opnieuw vanaf steek 3' }).click();
+await p.waitForTimeout(500);
+let redoSide = await okSide();
+const redoState = await p.evaluate(() => { const m = window.dsimOk.ma(); return { stitches: m.stitches.length, stage: m.stage, holes: m.sim.holes.length, done: m.sim.done }; });
+check('OK ronde 8b (J2): opnieuw vanaf steek 3: twee steken en hun gaten blijven, nieuwe naald, de rest vervalt', redoState.stitches === 2 && redoState.stage === 'steken' && !redoState.done && /Je doet steek 3 opnieuw/.test(redoSide) && /Steek\s+3 van 8/.test(redoSide), JSON.stringify(redoState));
+for (const x of [[345, 1.5, 3, -10], [270, 2, 3, 0]]) { await hookBite(...x); await p.waitForTimeout(100); }
+await p.getByRole('button', { name: 'Rij afronden' }).click();
+await p.waitForTimeout(400);
+const cmp = await p.locator('[data-testid="ok-compare"]').innerText();
+check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, nu goed; de kernmaten ernaast', /Vorige poging/.test(cmp) && /krap langs de circumflexa/.test(cmp) && /goed: vrij van de risicostructuren/.test(cmp) && /Steken krap langs een risicostructuur\s+1 n\s+0 n/.test(cmp), cmp.replace(/\s+/g, ' ').slice(0, 200));
 
 check('geen fouten in de console', errors.length === 0, errors.slice(0, 3).join(' | '));
 await b.close();

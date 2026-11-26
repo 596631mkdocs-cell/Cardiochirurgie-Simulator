@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { alignYaw, AnnulusTask, driveBite, mvParams, needleRelation, planBite } from '../ok/annulus';
-import { orParams } from '../ok/params';
+import { alignYaw, driveBite, needleRelation, planBite } from '../ok/annulus';
+import { exportAttempt, newAttempt, replayAttempt, restoreBefore, type Attempt } from '../ok/attempt';
 import { SKID_TEXT } from '../ok/pad';
 import { needleFrame, needleTangent, OrSim, padPredictions, PHASE_NL, punctureThreshold, surfaceAngle, type TaskId, type Vec3 } from '../ok/sim';
 import { OrView } from '../ok/view';
 import { download } from '../storage';
 import { AppHeader, CopyButton, Disclaimer, P, Panel, Segmented } from '../ui';
 import { MaDebrief, MaIntro, MaKeys, MaLandmarks, MaNowRows, RiskLegend } from './OkMa';
+import { OkCompare, OkPractice } from './OkPractice';
 
 /** Dutch decimal comma. */
 const nl = (x: number, d: number) => x.toFixed(d).replace('.', ',');
@@ -39,14 +40,6 @@ interface Pose {
   roll: number;
 }
 
-/** A new attempt: the physics, and for task MA the annulus task around it. */
-function newAttempt(t: TaskId): { sim: OrSim; ma: AnnulusTask | null } {
-  if (t === 'MA') {
-    const ma = new AnnulusTask(mvParams());
-    return { sim: ma.sim, ma };
-  }
-  return { sim: new OrSim(orParams(), t), ma: null };
-}
 
 /** Bar for a load against its limit, with a mark at the blanching threshold. */
 function LoadBar({ value, limit, blanch }: { value: number; limit: number; blanch: number }) {
@@ -98,8 +91,10 @@ export function OkSim() {
   const wrap = useRef<HTMLDivElement>(null);
   const viewRef = useRef<OrView | null>(null);
   const [task, setTask] = useState<TaskId>('T0');
-  const [attempt, setAttempt] = useState(() => newAttempt('T0'));
+  const [attempt, setAttempt] = useState<Attempt>(() => newAttempt('T0'));
   const { sim, ma } = attempt;
+  /** Round 8b: the attempt before stitches were done again, and from which stitch (for the comparison). */
+  const [previous, setPrevious] = useState<{ attempt: Attempt; from: number } | null>(null);
   const input = useRef<Pose>({ c: [...sim.c] as Vec3, theta: sim.theta, yaw: 0, roll: 0 });
   /** Where the wheel and keys want the rotation; the needle follows at ROT_SPEED. */
   const thetaTarget = useRef(sim.theta);
@@ -117,9 +112,11 @@ export function OkSim() {
   simRef.current = sim;
   const maRef = useRef(ma);
   maRef.current = ma;
+  const attemptRef = useRef(attempt);
+  attemptRef.current = attempt;
 
-  const restart = (t: TaskId = task) => {
-    const a = newAttempt(t);
+  /** Show an attempt: the needle where the attempt has it, the view on it. */
+  const show = (a: Attempt) => {
     const s = a.sim;
     input.current = { c: [...s.c] as Vec3, theta: s.theta, yaw: s.yaw, roll: s.roll };
     thetaTarget.current = s.theta;
@@ -127,6 +124,17 @@ export function OkSim() {
     setAttempt(a);
     setMaFocus(VALVE_FOCUS);
     viewRef.current?.setSim(s, a.ma);
+  };
+  const restart = (t: TaskId = task) => {
+    setPrevious(null);
+    show(newAttempt(t));
+  };
+  /** Round 8b: back to just before stitch k of this attempt; the attempt as it was stays for the comparison. */
+  const redoFrom = (k: number) => {
+    const r = restoreBefore(attempt, k);
+    if (!r) return;
+    setPrevious({ attempt, from: k });
+    show(r);
   };
 
   /** The simulation placed a fresh needle (after a stitch, or after a lost or misplaced one): follow it. */
@@ -192,6 +200,16 @@ export function OkSim() {
     (window as unknown as { dsimOk?: unknown }).dsimOk = {
       sim: () => simRef.current,
       ma: () => maRef.current,
+      attempt: () => attemptRef.current,
+      // Round 8b: the attempt replayed from its recorded inputs gives the same stitches, holes, landmarks, hits and metrics.
+      replaySame: () => {
+        const a = attemptRef.current;
+        const key = (x: Attempt) => JSON.stringify([x.sim.stitches, x.sim.holes, x.sim.events, x.ma ? x.ma.metrics() : x.sim.metrics(), x.ma?.answers ?? null, x.ma?.hits ?? null]);
+        return key(replayAttempt(a)) === key(a);
+      },
+      exportJson: () => JSON.stringify(exportAttempt(attemptRef.current)),
+      /** End the attempt as the learner would (T1 has no button for it: it ends after the last marker). */
+      finish: () => (maRef.current ? maRef.current.finish() : simRef.current.finish()),
       pose: (c: Vec3, theta: number, yaw = input.current.yaw, roll = input.current.roll) => {
         input.current = { c: [...c] as Vec3, theta, yaw, roll };
         thetaTarget.current = theta;
@@ -324,10 +342,7 @@ export function OkSim() {
   const noiseLeft = Math.max(0, sim.noise.until - sim.t);
   const metrics = sim.done ? (ma ? ma.metrics() : sim.metrics()) : null;
   const limit = sim.phase === 'doorhalen' ? sim.p.cutThroughForce : sim.p.tearForce;
-  const poseJson = () => JSON.stringify({
-    format: 'dsim-or-poses/3', task: sim.task, params: sim.p, noise_floor_mm: sim.noise.value, events: sim.events, stitches: sim.stitches, holes: sim.holes, poses: sim.poses,
-    ...(ma ? { annulus: { mv: ma.mv, landmarks: ma.answers, stitches: ma.stitches, hits: ma.hits, faults: sim.faults } } : {}),
-  }, null, 1);
+  const poseJson = () => JSON.stringify(exportAttempt(attempt), null, 1);
 
   return (
     <div className="screen">
@@ -360,6 +375,9 @@ export function OkSim() {
               {ma && ma.stage === 'steken' && <button className="btn" onClick={() => { ma.finish(); setTick((x) => x + 1); }}>Rij afronden</button>}
             </div>
           </Panel>
+          {previous && !sim.done && (
+            <p className="ok-redo small" role="status">Je doet steek {previous.from + 1} opnieuw. De vorige poging staat na afloop ernaast.</p>
+          )}
           {ma && ma.stage === 'landmarks' && (
             <Panel title="Landmarks">
               <MaLandmarks ma={ma} onSkip={() => { ma.skipLandmarks(); setTick((x) => x + 1); }} />
@@ -413,6 +431,8 @@ export function OkSim() {
                 ))}</tbody>
               </table>
               {ma && <MaDebrief ma={ma} />}
+              {previous && <OkCompare prev={previous.attempt} now={attempt} from={previous.from} />}
+              {task !== 'T0' && <OkPractice key={`${sim.input.length}`} attempt={attempt} onRedo={redoFrom} />}
               <p className="muted small">De kernmaten van §10.5. Ze tellen pas mee in een score als een benchmark met experts en novices laat zien dat ze onderscheiden; dat onderzoek is nog niet gedaan. De krachten zijn modelwaarden.</p>
               <div className="scen-actions">
                 <button className="btn primary" onClick={() => restart()}>Nog een poging</button>
