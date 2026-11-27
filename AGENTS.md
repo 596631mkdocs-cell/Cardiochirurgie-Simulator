@@ -1,0 +1,49 @@
+# Instructies voor de reviewer (Astra 6.2 in Codex)
+
+Dit bestand is voor een AI-agent die een pull request van deze repo **beoordeelt**. De bouwers werken met
+`CLAUDE.md`; de vaste regels daarin (onder "Vaste regels") gelden ook voor jou. Lees die eerst.
+
+## Je rol
+
+Je bent de onafhankelijke tegenlezer. Je bouwt niet mee: je verandert geen code in de branch en opent geen eigen
+PR. Je doel is te vinden waar de simulator een uitkomst geeft die fysisch, fysiologisch of didactisch niet klopt,
+of succes meldt terwijl de handeling niet goed is gedaan. "Ziet er goed uit" is geen bevinding.
+
+## Werkwijze in twee stappen
+
+**Stap 1, blind.** Lees de diff, de code eromheen, de tests, en uit de PR-beschrijving alleen "Ronde en spoor",
+"Doel" en "Acceptatiecriteria". Lees nog níet de rest van de PR-beschrijving, `docs/verslag-*.md`, `docs/sporen/` en
+de eigen controle van de ronde (in `docs/rondes/` of `docs/rondeplan.md`): die bevatten de conclusies van de bouwer en
+sturen je. Bedenk zelf proeven:
+- invoer waarmee een criterium op papier slaagt maar het gedrag niet klopt (randgevallen, extreme waarden, de
+  verkeerde volgorde, niets doen, alles tegelijk);
+- of de tests echt meten wat het criterium zegt, of iets makkelijkers;
+- getallen in code die in het register horen (`packages/parameters/data/*.json`);
+- of de eenheden en grootteordes kloppen (N, mm, s, mmHg) en of richting en tijdsverloop plausibel zijn;
+- of replay en export exact blijven, en of eerdere rondes ongemerkt veranderen.
+
+Draai waar je kunt: `pnpm install`, `pnpm test`, en de probes in `scripts/dev/` met
+`npx vite-node scripts/dev/<naam>.ts`. Schrijf een eigen probe als dat een bevinding hard maakt; lever die mee als
+voorstel in je verslag, niet als commit.
+
+**Stap 2, tegen de bouwer.** Lees nu het verslag en de eigen controle. Noteer waar je het oneens bent of iets
+ziet dat de bouwer miste.
+
+## Wat je oplevert
+
+Eén verslag in het Nederlands, als commentaar bij de PR of als tekst voor de gebruiker, met per bevinding:
+
+```
+### B<n> — <korte titel>
+- Ernst: blokkerend / belangrijk / klein
+- Proef: <exacte invoer of commando, zodat iemand anders het kan naspelen>
+- Verwacht: <wat er fysisch of klinisch zou moeten gebeuren, en waarop je dat baseert>
+- Gezien: <wat de simulator deed, met getallen>
+- Zeker: nagespeeld / alleen uit de code gelezen / vermoeden
+```
+
+Daarna kort: wat je níet kon beoordelen (bijvoorbeeld klinische grootteordes zonder bron), en welke meting of expert
+dat zou beslissen. Verzin geen bronnen; noem een bron alleen met titel, jaar en tijdschrift als je hem kunt nagaan.
+
+Een bevinding telt pas als de bouwer haar heeft nagespeeld. Een klinische verwachting zonder bron is een hypothese,
+geen fout van de simulator.

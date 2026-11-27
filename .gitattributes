@@ -1,0 +1,5 @@
+# Append-only lists that both build tracks add to. A union merge keeps both sides' new entries
+# instead of reporting a conflict when two branches append at the end of the file.
+# Applies to local merges and rebases (the builder rebases on main before opening a PR).
+docs/assumptions.md merge=union
+docs/open-questions.md merge=union

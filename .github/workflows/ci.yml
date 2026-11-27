@@ -1,0 +1,55 @@
+name: CI
+
+# The five checks that define "a round is done" (CLAUDE.md, Werkwijze in rondes, step 3).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4 # version comes from "packageManager" in package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Test
+        run: pnpm test
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build
+        run: pnpm build
+
+      - name: Install Chromium for end-to-end
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: End-to-end
+        run: node e2e/run.mjs
+
+      - name: Keep screenshots when end-to-end fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-output
+          path: |
+            docs/screenshots/
+            e2e/*.png
+          if-no-files-found: ignore

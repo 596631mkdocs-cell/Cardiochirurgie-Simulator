@@ -1,0 +1,40 @@
+# Hulpscripts voor het afstellen
+
+Draai ze vanuit de projectmap met `npx vite-node scripts/dev/<naam>.ts` (of `node scripts/dev/<naam>.mjs` voor de
+schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit overzicht stond eerder in `CLAUDE.md`.
+
+## Algemeen en IC
+
+- `check-scen.ts`: uitkomst per scenario zonder behandeling, met goed en met schadelijk spel.
+- `course.ts`: het onbehandelde beloop per scenario.
+- `probes.ts`: de proeven uit de externe review.
+- `ronde1_content.py` tot en met `ronde6_content.py`: de scenarioaanpassingen per ronde, reproduceerbaar.
+- Ronde 3: `ronde3_keys.ts` (de engine berekent de juiste lezingen voor de voorbeeldruns); `probes3.ts` (welke
+  uitslagen de goede runs opleveren, met sleutel en beoordeling); `probe_keys.ts` (de sleutel van elke uitslag per
+  scenario in het onbehandelde beloop; argument: tijdstip in s); `shot3.mjs` (schermafdrukken van de
+  uitslagweergaven); `blindcheck.ts` (welke logregels een blinde term noemen).
+- Ronde 4: de goede voorbeeldruns aangevuld en de lezingen opnieuw berekend; `probe_r4_drugs.ts` (richting en start
+  van het effect per middel via de opdrachtroute, tegen een run zonder het middel); `probe_fluid_extreme.ts` (grote
+  bolussen); `k6_sinus.ts` (sinus en pacing bij AV-blok); `why_late.ts` (welke verwachte handeling in een run niet op
+  tijd is); `shot4.mjs` en `shot_ddd.mjs` (schermafdrukken).
+- Ronde 5: `ronde5_content.py` met `ronde5_sbar.ts` (de monitorwaarden voor de SBAR's van de voorbeeldruns);
+  `probe_r5_calls.ts` (wat elke collega in elke casus zegt); `probe_r5_proposals.ts` (voorstellen in gewone woorden
+  tegen de regels van de casus); `v2_course.ts` (het beloop van V2); `fps_icu.mjs` (beeldsnelheid van het IC-scherm).
+- Ronde 5b: `ronde5b_content.py` (het MDO per casus); `mdo_course.ts` (de toestand in de voorbeeldruns voor de
+  MDO-regels); `probe_r5b_mdo.ts` (wat het team in elke casus op elk voorstel zegt).
+- Ronde 6: `ronde6_content.py` (de variatielijst en de ernst van het beloop per casus); `varianten.ts` (elke casus bij
+  een reeks patiëntnummers, zonder behandeling, goed en schadelijk); `kalibratie_voorspel.ts` (de modelvoorspelling
+  per vraag van de vragenlijst; `--schrijf` legt haar vast); `shot6.mjs` (patiëntkeuze, tabblad Patiënt en debrief).
+
+## OK
+
+- Ronde 7: `ok_r7_probe.ts` (één steek bij verschillende houdingen en bewegingen van de naald, met de krachten);
+  `ok_kussen.ts` (de modelvoorspelling voor het protocol `docs/kalibratie/R7-oefenkussen.md`); `shot7.mjs` (één
+  steek; `--loep` onder de loep).
+- Ronde 8: `ok_r8_probe.ts` (één steek in de mitralisannulus per plek en manier van steken, met de afstanden tot de
+  risicostructuren; `--tekst` toont ook de melding bij een hap die niet telt); `shot8.mjs` (taak MA; `--loep`).
+- Ronde 8b: `ok_r8b_wat_als.ts` (elke wat-als-verandering bij een rij van vier steken, plus naspelen en terugzetten);
+  `shot8b.mjs` (wat als, opnieuw vanaf een steek en vergelijken).
+- Ronde 9: `ok_r9_probe.ts` (per naald uit de set de maten en krachten, de leerboeksteek met en zonder overpakken,
+  schuin laden en doortrekken); `shot9.mjs` (laden, loslaten en overpakken; `--loep`); `shot9_panel.mjs` (het paneel
+  naald en naaldvoerder).
