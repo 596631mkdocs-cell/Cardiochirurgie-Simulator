@@ -11,9 +11,10 @@ of succes meldt terwijl de handeling niet goed is gedaan. "Ziet er goed uit" is 
 
 ## Werkwijze in twee stappen
 
-**Stap 1, blind.** Lees de diff, de code eromheen, de tests en het rondedoel in de PR-beschrijving. Lees nog níet
-`docs/verslag-*.md`, `docs/sporen/` en de sectie "Eigen controle" van de ronde in `docs/rondeplan.md`: die bevatten
-de conclusies van de bouwer en sturen je. Bedenk zelf proeven:
+**Stap 1, blind.** Lees de diff, de code eromheen, de tests, en uit de PR-beschrijving alleen "Ronde en spoor",
+"Doel" en "Acceptatiecriteria". Lees nog níet de rest van de PR-beschrijving, `docs/verslag-*.md`, `docs/sporen/` en
+de eigen controle van de ronde (in `docs/rondes/` of `docs/rondeplan.md`): die bevatten de conclusies van de bouwer en
+sturen je. Bedenk zelf proeven:
 - invoer waarmee een criterium op papier slaagt maar het gedrag niet klopt (randgevallen, extreme waarden, de
   verkeerde volgorde, niets doen, alles tegelijk);
 - of de tests echt meten wat het criterium zegt, of iets makkelijkers;

@@ -19,9 +19,14 @@ Bijgewerkt: 2026-11-27, door de opzet van de werkwijze (nog geen bouwsessie op d
 
 ## Volgende stap
 
-1. Ronde 6b-A als eigen sectie in `docs/rondeplan.md` uitwerken met acceptatiecriteria (M1, M2, ...) en aan de
+1. Ronde 6b-A uitwerken in `docs/rondes/ronde-6b-A.md` met acceptatiecriteria (M1, M2, ...) en aan de
    gebruiker voorleggen.
 2. Daarna tests, code, verslag `docs/verslag-ronde-6b-A.md`, PR.
+
+## Te beslissen door de gebruiker
+
+1. **Inhoud van 6b-A.** Akkoord met de vier onderdelen hierboven? Zonder keuze: alle vier, in die volgorde.
+2. **Vragenlijst.** Wie vult de vragenlijst voor V2 en V7 in, en wanneer? Tot dan blijft 6b-B staan.
 
 ## Open escalaties
 

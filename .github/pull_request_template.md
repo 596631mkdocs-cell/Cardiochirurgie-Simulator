@@ -3,6 +3,7 @@
 - Ronde: <!-- bijvoorbeeld 10 — Twee instrumenten tegelijk -->
 - Spoor: <!-- OK of IC -->
 - Bouwer: <!-- model en account, bijvoorbeeld Opus 5.5 (account 1) -->
+- Review: <!-- volledig (modelgedrag, fysica, scoring of formaten veranderd) of alleen CI (docs, scripts, werkwijze) -->
 
 ## Doel
 
@@ -37,4 +38,4 @@
 - [ ] De tests van eerdere rondes slagen ongewijzigd, of de wijziging staat hierboven met reden
 - [ ] Verslag, aannames (nummers uit de reeks van het spoor) en open vragen bijgewerkt
 - [ ] Werkstand `docs/sporen/<spoor>.md` bijgewerkt
-- [ ] Review door Astra gedaan; elke bevinding nagespeeld en verwerkt of met reden afgewezen
+- [ ] Bij een volledige review: Astra heeft beoordeeld; elke bevinding is nagespeeld en verwerkt of met reden afgewezen

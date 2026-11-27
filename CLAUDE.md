@@ -38,17 +38,27 @@ Er werken twee bouwsessies tegelijk, elk op een eigen spoor. Zie `docs/werkplan.
 | OK | 10, 11, 12, 13 | `apps/web/src/ok/`, `packages/parameters/data/needles.json` en nieuwe OK-registers | A200–A399 / V200–V299 |
 | IC | 6b (deel zonder vragenlijst), 8c | `packages/physio-engine`, `packages/scenario`, `packages/scoring`, `content/`, IC-registers | A400–A599 / V300–V399 |
 
-- **Begin elke sessie** met `docs/sporen/<spoor>.md` (de werkstand) en het deel van `docs/rondeplan.md` voor jouw ronde.
-  Eindig elke sessie met het bijwerken van de werkstand: waar je bent, wat de volgende stap is, open escalaties.
-  De werkstand is het enige geheugen tussen sessies en accounts; zet niets belangrijks alleen in een chat.
+- **Begin elke sessie** met de werkstand `docs/sporen/<spoor>.md`. Staat er voor je spoor een branch die nog niet in
+  `main` zit (`git fetch` en `git branch -r`), werk dan verder op die branch: daar staat de nieuwste werkstand.
+  Eindig elke sessie met het bijwerken van de werkstand (waar je bent, de volgende stap, open escalaties, wat de
+  gebruiker moet beslissen) en push hem. De werkstand is het enige geheugen tussen sessies en accounts; zet niets
+  belangrijks alleen in een chat.
+- **Eén bestand per ronde.** Acceptatiecriteria, eigen controle en "vooraf door experts vast te leggen" van een nieuwe
+  ronde staan in `docs/rondes/ronde-<N>.md`. In `docs/rondeplan.md` zet je alleen de regel van je ronde in het
+  overzicht bovenaan; zo werken twee sporen niet in dezelfde alinea's. Rondes 1–9 blijven in het rondeplan staan.
+- **Beslissingen bundelen.** Leg vragen aan de gebruiker in één bericht voor, genummerd, elk met jouw voorstel en wat
+  er gebeurt als hij niets kiest. De gebruiker is de beperkende factor, niet de rekentijd.
 - **Blijf in je spoor.** Moet je iets buiten je spoor veranderen (bijvoorbeeld de runlog, het exportformaat, het
   registerschema, `eslint.config.js`, deze `CLAUDE.md`), stop dan en vraag het de gebruiker eerst; dat raakt het
   andere spoor.
 - **Nummers.** Nieuwe aannames en vragen krijgen een nummer uit de reeks van je spoor, zodat twee branches nooit
   hetzelfde nummer uitdelen. Voeg ze onderaan toe; herschrijf geen regels van het andere spoor.
 - **Samenvoegen via een pull request**, niet meer rechtstreeks in `main`: push de rondebranch, open een PR met het
-  sjabloon, en voeg pas samen als de CI groen is en de review (Astra) verwerkt is. Haal vóór de PR `main` binnen
-  (`git fetch` en rebase) en draai alles opnieuw.
+  sjabloon, en voeg pas samen als de CI groen is en de review verwerkt is. Haal vóór de PR `main` binnen
+  (`git fetch` en rebase; `.gitattributes` voegt aannames en vragen van beide sporen samen) en draai alles opnieuw.
+- **Review naar gewicht.** Een ronde die modelgedrag, fysica, scoring of formaten verandert: volledige blinde review
+  door Astra (`AGENTS.md`). Een PR met alleen docs, scripts of werkwijze: alleen de CI. Zet in de PR welke van de
+  twee het is.
 
 ## Modelkeuze en wisselen
 
@@ -61,7 +71,8 @@ Standaard bouw je met **Opus 5.5**. Je kunt je eigen model niet wisselen en doet
 2. **De gebruiker wisselt de hele sessie** met `/model` (bijvoorbeeld voor het ontwerp van een nieuwe fysicaronde).
    Leg vóór het wisselen de stand vast in de werkstand, zodat het andere model verder kan.
 
-**Opschalen naar Fable 5.2 voorstellen** (subagent, effort High, niet Max) als een van deze geldt:
+**Opschalen naar Fable 5.2 voorstellen** als een van deze geldt (wisselt de gebruiker de hele sessie, dan op effort
+High, niet Max: Max kost een veelvoud voor nauwelijks betere uitkomsten):
 - dezelfde fysica- of numerieke test faalt na twee echte pogingen met elk een andere verklaring;
 - de simulatie is numeriek instabiel (energie neemt toe, XPBD explodeert, trillen, tunneling) en één poging hielp niet;
 - je ontwerpt de acceptatiecriteria of het fysisch model van een nieuwe OK-ronde (10, 11, 12) of van de kalibratie;
@@ -86,8 +97,13 @@ Modelwissel voorstellen
 Geen antwoord, of de sessie draait zonder toezicht: werk door met Opus op wat zonder wissel kan, en zet het voorstel
 onder "Open escalaties" in de werkstand. Vraag nooit twee keer in dezelfde sessie om hetzelfde.
 
+**Wat je de fysica-ontwerper meegeeft.** Eén vraag, de testnaam of probe met de uitvoer, de bestanden die ertoe doen
+en wat je al geprobeerd hebt. Geen "kijk eens naar de OK". Zijn antwoord is een voorstel: jij voert het uit en bewijst
+het met de tests; noteer in de werkstand wat hij vond.
+
 **Verbruik.** Je ziet het verbruik van het account niet. Vraag de gebruiker bij het begin van een grote ronde hoe het
-weekverbruik staat (`/usage`); staat het boven ongeveer 70 %, stel dan voor de ronde op te knippen.
+weekverbruik staat (`/usage`); staat het boven ongeveer 70 %, stel dan voor de ronde op te knippen. Richtlijn: niet
+meer dan een kwart van het weekbudget naar Fable, zodat beide sporen de week halen.
 
 ## Commando's
 
@@ -100,34 +116,9 @@ pnpm build       # dist/dienstsimulator.html (één bestand)
 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node e2e/run.mjs   # end-to-end op de build
 ```
 
-Hulpscripts voor het afstellen staan in `scripts/dev/` (bijvoorbeeld `check-scen.ts`: uitkomst per scenario zonder
-behandeling, met goed en met schadelijk spel; `course.ts`: het onbehandelde beloop per scenario; `probes.ts`: de
-proeven uit de externe review; `ronde1_content.py` tot en met `ronde6_content.py`: de scenarioaanpassingen per ronde, reproduceerbaar
-(ronde 3 laat de engine de juiste lezingen voor de voorbeeldruns berekenen via `ronde3_keys.ts`; ronde 4 vult de goede
-voorbeeldruns aan en rekent die lezingen opnieuw uit); `probes3.ts`: welke
-uitslagen de goede runs opleveren, met hun sleutel en beoordeling; `probe_keys.ts`: de sleutel van elke uitslag per
-scenario in het onbehandelde beloop (argument: tijdstip in s); `shot3.mjs`: schermafdrukken van de uitslagweergaven; `blindcheck.ts`: welke logregels een blinde term noemen;
-ronde 4: `probe_r4_drugs.ts`: richting en start van het effect per middel via de opdrachtroute, tegen een run zonder
-het middel; `probe_fluid_extreme.ts`: grote bolussen; `k6_sinus.ts`: sinus en pacing bij AV-blok; `why_late.ts`:
-welke verwachte handeling in een run niet op tijd is; `shot4.mjs` en `shot_ddd.mjs`: schermafdrukken; ronde 5:
-`ronde5_content.py` met `ronde5_sbar.ts` (de monitorwaarden voor de SBAR's van de voorbeeldruns); `probe_r5_calls.ts`:
-wat elke collega in elke casus zegt; `probe_r5_proposals.ts`: voorstellen in gewone woorden tegen de regels van de
-casus; `v2_course.ts`: het beloop van V2; `fps_icu.mjs`: beeldsnelheid van het IC-scherm; ronde 5b:
-`ronde5b_content.py`: het MDO per casus; `mdo_course.ts`: de toestand in de voorbeeldruns voor de MDO-regels;
-`probe_r5b_mdo.ts`: wat het team in elke casus op elk voorstel zegt; ronde 6: `ronde6_content.py`: de variatielijst en
-de ernst van het beloop per casus; `varianten.ts`: elke casus bij een reeks patiëntnummers, zonder behandeling, goed
-en schadelijk; `kalibratie_voorspel.ts`: de modelvoorspelling per vraag van de vragenlijst (`--schrijf` legt haar vast);
-`shot6.mjs`: schermafdrukken van patiëntkeuze, tabblad Patiënt en debrief; ronde 7: `ok_r7_probe.ts`: één steek bij
-verschillende houdingen en bewegingen van de naald, met de krachten; `ok_kussen.ts`: de modelvoorspelling voor het
-protocol `docs/kalibratie/R7-oefenkussen.md`; `shot7.mjs`: schermafdrukken van één steek, met `--loep` onder de
-loep; ronde 8: `ok_r8_probe.ts`: één steek in de mitralisannulus per plek en manier van steken, met de afstanden tot de
-risicostructuren (`--tekst` toont ook de melding bij een hap die niet telt); `shot8.mjs`: schermafdrukken van taak MA,
-met `--loep` onder de loep; ronde 8b: `ok_r8b_wat_als.ts`: elke wat-als-verandering bij een rij van vier steken, plus
-naspelen en terugzetten; `shot8b.mjs`: schermafdrukken van wat als, opnieuw vanaf een steek en vergelijken; ronde 9:
-`ok_r9_probe.ts`: per naald uit de set de maten en krachten, de leerboeksteek met en zonder overpakken, schuin laden en
-doortrekken; `shot9.mjs`: schermafdrukken van een steek met laden, loslaten en overpakken (met `--loep` onder de loep);
-`shot9_panel.mjs`: het paneel naald en naaldvoerder). Draai ze met
-`npx vite-node scripts/dev/<naam>.ts` vanuit de projectmap.
+Hulpscripts voor het afstellen staan in `scripts/dev/`, met een overzicht per ronde in `scripts/dev/README.md`.
+Draai ze met `npx vite-node scripts/dev/<naam>.ts` vanuit de projectmap. Een nieuw script zet je onder je eigen
+spoor in die README, niet hier.
 
 ## Structuur
 

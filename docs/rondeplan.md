@@ -13,6 +13,22 @@ Volgorde, in lijn met de externe review: eerst een betrouwbare IC (rondes 1–6)
 (rondes 7–8), dan vrij oefenen en experimenteren (ronde 8 en verder). Op verzoek van de gebruiker eerst een
 OK-diepteserie (rondes 9–12): naald en naaldvoerder, twee instrumenten, weefsel, draad en knopen.
 
+## Overzicht
+
+Vanaf november 2026 werken twee sporen tegelijk (`docs/werkplan.md`). Nieuwe rondes staan elk in een eigen bestand in
+`docs/rondes/`; elk spoor past hier alleen de regel van zijn eigen ronde aan.
+
+| Ronde | Spoor | Doel | Stand | Details |
+| --- | --- | --- | --- | --- |
+| 1–9, 5b, 8b | IC en OK | Zie de secties hieronder | klaar | dit bestand |
+| 6b-A | IC | Wat van de kalibratie zonder vragenlijst kan | criteria uitwerken | `docs/rondes/ronde-6b-A.md` |
+| 6b-B | IC | Kalibratie met de vragenlijst | wacht op de ingevulde vragenlijst | hieronder (ronde 6b) |
+| 8c | IC | Vrij oefenen in de IC: wat als | na 6b-A | hieronder |
+| 10 | OK | Twee instrumenten tegelijk: het pincet (desktop; VR ligt stil) | criteria uitwerken | `docs/rondes/ronde-10.md` |
+| 11 | OK | Weefsel dat echt vervormt | na 10 | hieronder |
+| 12 | OK | Draad en knopen | na 11 | hieronder |
+| 13 | OK | Canulatie met tabaksbuidelhechting | wacht op de chirurg | hieronder |
+
 ## Ronde 1 — Eerlijke beoordeling en terugkoppeling (klaar)
 
 Doel: de simulator meldt geen succes als de bedoelde handeling niet is gedaan, en de debrief gaat over het eigen beloop.
@@ -425,7 +441,8 @@ bij de annulus. Gevonden en opgelost:
 
 Doel: met naaldvoerder en pincet tegelijk werken. Tegendruk en eversie van de wondrand, de naald bij de punt
 aanpakken en overgeven (nooit allebei tegelijk aan de naald: dan scheurt het weefsel), forehand en backhand, en een
-bediening voor twee handen (desktop en VR met twee controllers). Nog te detailleren na ronde 9.
+bediening voor twee handen op de desktop (VR ligt stil, besluit van de gebruiker, november 2026). Criteria in
+`docs/rondes/ronde-10.md`.
 
 ## Ronde 11 — Weefsel dat echt vervormt
 
