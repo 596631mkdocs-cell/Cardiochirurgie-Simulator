@@ -23,11 +23,71 @@ bestand aan het begin van elke ronde.
 1. Eén ronde heeft één doel. Het rondeplan staat in `docs/rondeplan.md`.
 2. Schrijf de acceptatiecriteria eerst als tests (Vitest of end-to-end), daarna de code.
 3. Een ronde is af als `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build` en `node e2e/run.mjs` slagen.
-4. Werk op een branch per ronde (`ronde-N-korte-naam`), voeg samen in `main` als alles groen is. Push daarna `main`
-   en de rondebranch naar GitHub (remote `github`: `596631mkdocs-cell/Cardiochirurgie-Simulator`, privé). Nooit
-   geheimen committen.
+4. Werk op een branch per ronde (`ronde-N-korte-naam`) en push die naar GitHub
+   (`596631mkdocs-cell/Cardiochirurgie-Simulator`, privé). Samenvoegen in `main` gaat via een pull request als de CI
+   groen is en de review verwerkt is (zie "Twee sporen"). Nooit geheimen committen.
 5. Leg aan het eind vast: wat er veranderde, wat nog niet klopt (`docs/verslag-*.md`), nieuwe aannames
    (`docs/assumptions.md`) en vragen voor experts (`docs/open-questions.md`).
+
+## Twee sporen, meerdere bouwers
+
+Er werken twee bouwsessies tegelijk, elk op een eigen spoor. Zie `docs/werkplan.md` voor het waarom.
+
+| Spoor | Rondes | Werkt vooral in | Nummers aannames / vragen |
+| --- | --- | --- | --- |
+| OK | 10, 11, 12, 13 | `apps/web/src/ok/`, `packages/parameters/data/needles.json` en nieuwe OK-registers | A200–A399 / V200–V299 |
+| IC | 6b (deel zonder vragenlijst), 8c | `packages/physio-engine`, `packages/scenario`, `packages/scoring`, `content/`, IC-registers | A400–A599 / V300–V399 |
+
+- **Begin elke sessie** met `docs/sporen/<spoor>.md` (de werkstand) en het deel van `docs/rondeplan.md` voor jouw ronde.
+  Eindig elke sessie met het bijwerken van de werkstand: waar je bent, wat de volgende stap is, open escalaties.
+  De werkstand is het enige geheugen tussen sessies en accounts; zet niets belangrijks alleen in een chat.
+- **Blijf in je spoor.** Moet je iets buiten je spoor veranderen (bijvoorbeeld de runlog, het exportformaat, het
+  registerschema, `eslint.config.js`, deze `CLAUDE.md`), stop dan en vraag het de gebruiker eerst; dat raakt het
+  andere spoor.
+- **Nummers.** Nieuwe aannames en vragen krijgen een nummer uit de reeks van je spoor, zodat twee branches nooit
+  hetzelfde nummer uitdelen. Voeg ze onderaan toe; herschrijf geen regels van het andere spoor.
+- **Samenvoegen via een pull request**, niet meer rechtstreeks in `main`: push de rondebranch, open een PR met het
+  sjabloon, en voeg pas samen als de CI groen is en de review (Astra) verwerkt is. Haal vóór de PR `main` binnen
+  (`git fetch` en rebase) en draai alles opnieuw.
+
+## Modelkeuze en wisselen
+
+Standaard bouw je met **Opus 5.5**. Je kunt je eigen model niet wisselen en doet dat ook niet stilzwijgend: je
+**vraagt de gebruiker eerst**. Twee manieren om een ander model in te zetten:
+
+1. **Een subagent** uit `.claude/agents/` (heeft zijn eigen model): `fysica-ontwerper` (Fable 5.2) voor een
+   afgebakende ontwerp- of debugvraag, `uitvoerder` (Sonnet 5.5) voor mechanisch werk. Het resultaat komt terug in
+   deze sessie; jij blijft verantwoordelijk en controleert het met tests.
+2. **De gebruiker wisselt de hele sessie** met `/model` (bijvoorbeeld voor het ontwerp van een nieuwe fysicaronde).
+   Leg vóór het wisselen de stand vast in de werkstand, zodat het andere model verder kan.
+
+**Opschalen naar Fable 5.2 voorstellen** (subagent, effort High, niet Max) als een van deze geldt:
+- dezelfde fysica- of numerieke test faalt na twee echte pogingen met elk een andere verklaring;
+- de simulatie is numeriek instabiel (energie neemt toe, XPBD explodeert, trillen, tunneling) en één poging hielp niet;
+- je ontwerpt de acceptatiecriteria of het fysisch model van een nieuwe OK-ronde (10, 11, 12) of van de kalibratie;
+- een wijziging raakt meer dan één package in hun API, of het runlog-, replay- of exportformaat.
+
+**Afschalen naar Sonnet 5.5 voorstellen** (subagent `uitvoerder`) voor: schermafdrukken maken, probes over veel
+patiëntnummers draaien en samenvatten, nummering en opmaak van docs, herhalend testwerk naar een bestaand voorbeeld.
+
+**Nooit wisselen voor**: gewone implementatie volgens een vastgelegd plan, een enkele falende test, of uit gewoonte.
+
+**Hoe je het vraagt.** Pauzeer en stuur één bericht in deze vorm, en wacht op "ja" of "nee":
+
+```
+Modelwissel voorstellen
+- Wat: <de afgebakende vraag of taak>
+- Waarom: <welke regel hierboven, met het bewijs: testnaam, foutmelding, aantal pogingen>
+- Hoe: subagent fysica-ontwerper / uitvoerder, of /model voor de hele sessie
+- Verwacht verbruik: klein / middel / groot (Fable verbruikt ongeveer 2 tot 5 keer zoveel als Opus)
+- Zonder wissel: <wat je anders doet>
+```
+
+Geen antwoord, of de sessie draait zonder toezicht: werk door met Opus op wat zonder wissel kan, en zet het voorstel
+onder "Open escalaties" in de werkstand. Vraag nooit twee keer in dezelfde sessie om hetzelfde.
+
+**Verbruik.** Je ziet het verbruik van het account niet. Vraag de gebruiker bij het begin van een grote ronde hoe het
+weekverbruik staat (`/usage`); staat het boven ongeveer 70 %, stel dan voor de ronde op te knippen.
 
 ## Commando's
 
