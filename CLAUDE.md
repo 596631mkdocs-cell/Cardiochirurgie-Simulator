@@ -63,7 +63,10 @@ protocol `docs/kalibratie/R7-oefenkussen.md`; `shot7.mjs`: schermafdrukken van �
 loep; ronde 8: `ok_r8_probe.ts`: één steek in de mitralisannulus per plek en manier van steken, met de afstanden tot de
 risicostructuren (`--tekst` toont ook de melding bij een hap die niet telt); `shot8.mjs`: schermafdrukken van taak MA,
 met `--loep` onder de loep; ronde 8b: `ok_r8b_wat_als.ts`: elke wat-als-verandering bij een rij van vier steken, plus
-naspelen en terugzetten; `shot8b.mjs`: schermafdrukken van wat als, opnieuw vanaf een steek en vergelijken). Draai ze met
+naspelen en terugzetten; `shot8b.mjs`: schermafdrukken van wat als, opnieuw vanaf een steek en vergelijken; ronde 9:
+`ok_r9_probe.ts`: per naald uit de set de maten en krachten, de leerboeksteek met en zonder overpakken, schuin laden en
+doortrekken; `shot9.mjs`: schermafdrukken van een steek met laden, loslaten en overpakken (met `--loep` onder de loep);
+`shot9_panel.mjs`: het paneel naald en naaldvoerder). Draai ze met
 `npx vite-node scripts/dev/<naam>.ts` vanuit de projectmap.
 
 ## Structuur

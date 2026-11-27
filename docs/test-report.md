@@ -1,9 +1,52 @@
-# Testverslag release R2.8b (ronde 8b)
+# Testverslag release R2.9 (ronde 9)
 
-Stand bij oplevering van ronde 8b (26 november 2026). Alle tests draaien op de statische build
+Stand bij oplevering van ronde 9 (27 november 2026). Alle tests draaien op de statische build
 `dist/dienstsimulator.html` of op de broncode; niets is klinisch gevalideerd.
 
 ## Samenvatting
+
+| Onderdeel | Resultaat |
+| --- | --- |
+| Unit-, schema-, scenario-, replay- en acceptatietests (Vitest) | 521 van 521 geslaagd, 22 testbestanden (ongeveer vier minuten) |
+| ESLint (engine met `no-magic-numbers`: geen klinische getallen in code) | 0 meldingen |
+| TypeScript strict | 0 fouten |
+| End-to-end in Chromium op de build | 240 van 240 geslaagd |
+| Beeldsnelheid OK tijdens een steek (headless, softwarerendering, loep) | 10 beelden/s (minimaal 7), gelijk aan R2.8b |
+| Schermafbeeldingen | laden, kaken bij het weefsel, loslaten en overpakken, uitdraaien, het paneel en de debrief (`ok-r9-*`, via `scripts/dev/shot9.mjs` en `shot9_panel.mjs`) |
+
+Nieuw in ronde 9:
+- `apps/web/src/ok/ronde9.test.ts` met 28 tests:
+  - K1: elke combinatie van de set heeft haar getallen in het register en een generieke naam zonder merk of naaldcode;
+    draaddikte en knoopsterkte volgen de USP-tabel; de naalddikte is de draad maal de verhouding naald:draad; elke taak
+    heeft een standaard en een eigen keuzelijst;
+  - K2: straal en boog uit vorm en lengte; een dikkere naald vraagt meer prikkracht (ook in de fysica), omgekeerd
+    snijdend iets minder; dunnere draad snijdt eerder door, omgekeerd snijdend scheurt eerder uit; gevlochten polyester
+    sleept meer; een gat heeft de breedte die de naald maakt;
+  - K3: naald, kaken, schacht en draad op ware maat; dunner dan een pixel wordt één pixel, met vermelding;
+  - K4: loodrecht geladen draait de pols de naald langs zijn boog; schuin geladen kantelt het naaldvlak, belast het
+    weefsel meer naarmate schuiner en loopt de hap uit zijn baan; volgt de naald toch zijn boog, dan kantelt de
+    onderarm, en dat staat in de debrief;
+  - K5: voorin geladen raken de kaken het weefsel vóór de uitsteek (indrukken, kracht, één fout); achterin niet; een
+    lichte aanraking telt niet;
+  - K6: een losgelaten naald blijft staan; pakken alleen op het vrije deel; met overpakken lukt de steek zonder kaken in
+    het weefsel; een naald die helemaal in het weefsel verdwijnt, haalt de spatie eruit; een uit zijn boog geduwde naald
+    schiet terug naar zijn spoor; laden, loslaten en pakken spelen exact na, ook uit de export (formaat 5);
+  - K7: bij dezelfde trekkracht breekt fijne draad eerder; hard terugtrekken breekt een 6-0, rustig doortrekken niet;
+  - K8: zonder naaldset blijft alles als in rondes 7 tot 8b; de debrief noemt naald, draad, laden, overpakken,
+    onderarm, kaken, draadbreuk en gatgrootte; een annulushap met overpakken telt.
+- De tests van rondes 7, 8 en 8b slagen ongewijzigd.
+
+In de end-to-end-run:
+- de naaldkeuze met generieke namen en de maten van de standaardnaald, op ware maat in beeld;
+- een steek op het kussen door de echte beeldlus: indrukken, prikken, zijwaarts trekken, de kaken naderen het
+  weefsel, loslaten met G (de naald blijft staan), achter de insteek opnieuw pakken, uitsteken, bij de punt overpakken,
+  uitdraaien en doortrekken, zonder kaken in het weefsel;
+- een andere naald kiezen begint opnieuw met die naald;
+- bij de annulus een hap met twee keer overpakken; de diepe hap die de sinus coronarius raakt, nu 4 mm diep (5 mm kan
+  met een echte naaldvoerder niet: de naald verdwijnt in het weefsel);
+- alle controles van rondes 7, 8 en 8b met de standaardnaalden en de naaldvoerder.
+
+## Stand bij R2.8b (ronde 8b)
 
 | Onderdeel | Resultaat |
 | --- | --- |

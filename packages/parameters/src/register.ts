@@ -16,6 +16,7 @@ import advanced from '../data/advanced.json';
 import drugsR2 from '../data/drugs-r2.json';
 import orSim from '../data/or.json';
 import mitral from '../data/mv.json';
+import needles from '../data/needles.json';
 import exam from '../data/exam.json';
 import results from '../data/results.json';
 import orders from '../data/orders.json';
@@ -41,6 +42,7 @@ export const REGISTER_FILES: unknown[] = [
   drugsR2,
   orSim,
   mitral,
+  needles,
   exam,
   results,
   orders,

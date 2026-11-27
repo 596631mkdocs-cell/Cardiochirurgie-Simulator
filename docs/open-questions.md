@@ -243,3 +243,17 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
 - **V96** De volgende stap naar het predictiemodel: dezelfde rij steken bij een andere anatomie, bijvoorbeeld de
   circumflexa dichterbij of een kleinere annulus bij een kind. Welke anatomische verschillen tussen patiënten zijn voor
   jou het belangrijkst om zo te testen?
+
+## Ronde 9 (naald en naaldvoerder)
+
+- **V97** Welke naald en draad gebruik je per techniek: op het oefenkussen, in de mitralisannulus (met of zonder
+  pledgets), en later bij een VSD-patch, de coronairen of de arteriële switch, en de tabaksbuidel bij canulatie? Graag
+  de cirkelvorm, de lengte, de punt (rond, rond met snijpunt), het materiaal en de USP-maat.
+- **V98** Hoe ver mogen de kaken van de naaldvoerder het weefsel raken als de punt uitkomt? Welk deel van de punt mag je
+  niet pakken, en is de naald aan het eind van de steek bij de punt opvangen gewoon?
+- **V99** Is "midden van de naald, loodrecht" ook bij kleine naalden je standaard? Met een kleine naald en een diepe hap
+  komen de kaken dan bijna altijd op het weefsel vóór de punt eruit is. Wanneer laad je schuin, en staat je onderarm bij
+  het draaien op het middelpunt van de naald gericht (de aanname voor de desktopbediening)?
+- **V100** Van welke kant en onder welke hoek komt de naaldvoerder in het geopende linker atrium (volgens de
+  procedurekaart bij de laatste posterieure steken bijna recht van boven), en hoe laad je de naald dan?
+- **V101** Is er een VR-bril beschikbaar (bijvoorbeeld een Quest) om in ronde 10 met twee handen te testen?

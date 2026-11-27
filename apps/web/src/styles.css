@@ -235,3 +235,8 @@ input[type='range'] { width: 100%; accent-color: #cfd6df; height: 22px; }
 .ok-changed td { color: var(--text); font-weight: 600; }
 .ok-redo { padding: 8px 10px; background: var(--panel-2); border-radius: 6px; }
 @media (max-width: 900px) { .ok-screen { grid-template-columns: 1fr; grid-template-rows: auto 60vh; } }
+
+/* Round 9: needle and needle holder (load sliders). */
+.ok-load-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0.4rem 0; }
+.ok-load-row label { display: flex; flex-direction: column; gap: 0.15rem; min-width: 9rem; flex: 1; }
+.ok-load-row input[type="range"] { width: 100%; }

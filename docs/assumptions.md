@@ -521,3 +521,43 @@ Alle getallen hieronder staan in het register (`packages/parameters/data/advance
   niets meer; eerder kon die nog een steek afmaken.
 - **A157** Krap (dichter dan 1 mm bij een risicostructuur) wordt, net als de band, beoordeeld op de 0,1 mm die de
   cursist ziet.
+
+## Ronde 9 (naald en naaldvoerder)
+
+- **A158** De naald is de draad maal één verhouding naald:draad dik (2,2), voor alle naalden van de set. Sergeant et
+  al. (2016) noemen 2,06 en 2,41 voor standaard polypropyleendraden en 1,84 voor een verlaagde verhouding; per naald
+  verschilt het in werkelijkheid.
+- **A159** De kussenwaarden van ronde 7 (prikkracht, snijkracht, wrijving) gelden voor de oefennaald van ronde 7 zoals
+  die getekend werd, 0,44 mm dik. Prikken en snijden groeien met de dikte tot de macht 1,46 (een fit op Jiang et al.
+  2014: rechte naalden van 0,7 tot 3,2 mm met een schuine punt in een PVA-fantoom; hechtnaalden zijn dunner en rond,
+  dus een extrapolatie), de wrijving evenredig met de dikte.
+- **A160** De draad breekt bij de USP-ondergrens van de knoopsterkte (klasse I, steriel); de echte breukkracht ligt
+  doorgaans hoger, zeker zonder knoop. De doorsnijgrens groeit met de draaddikte tot de macht 0,27 (fit op Potter et al.
+  2025, nylon 5-0 tot 3-0; daarbuiten extrapolatie), met 5-0 als referentie voor de waarde van ronde 7. De sleepkracht
+  van de draad is evenredig met zijn dikte; gevlochten polyester sleept 1,5 keer zoveel als polypropyleen.
+- **A161** Een omgekeerd snijdende punt: prikkracht 0,89 keer die van een ronde punt (Maloney et al. 2025, kraakbeen),
+  doorsnij- en scheurgrens 0,92 keer (Potter et al. 2025, kunsthuid), een twee keer zo breed gat (Jeong et al. 2026:
+  twee keer zoveel schade in de dermis, gelezen als een twee keer zo breed gat). Een ronde naald met snijpunt zit niet
+  in de set: geen gegevens gevonden.
+- **A162** De naaldvoerder: kaken van 1,0 mm breed (langs de naald), 0,8 mm dik en 8 mm lang, schacht 2,5 mm. Kaken
+  mogen het weefsel tot 0,5 mm indrukken zonder dat het als fout telt; een lichte aanraking hoort bij het uitkomen van
+  de punt. Alleen de kaken tellen als contact, niet de schacht.
+- **A163** De naaldvoerder pakt de naald niet binnen 0,5 mm van de punt (de punt zelf, die bot wordt), en niet voorbij
+  het eind bij de draad.
+- **A164** Bij desktopbediening draait de pols om een as evenwijdig aan de naaldvoerder door het middelpunt van de
+  naaldboog: de onderarm staat op het middelpunt van de naald gericht. Loodrecht geladen volgt de naald zo zijn boog
+  (zoals de procedurekaart zegt); schuin geladen kantelt dezelfde draaiing het naaldvlak. In VR bepaalt de echte hand
+  de beweging. Het draaibereik van de pols zit er nog niet in.
+- **A165** Bij wat als (ronde 8b) kan een greep van de cursist na het verschuiven van de beweging in het weefsel vallen;
+  dan pakt de naaldvoerder op de dichtstbijzijnde vrije plek van de naald.
+- **A166** De naaldvoerder komt van de kant van het naaldvlak waar hij naar de hand oploopt of vlak ligt. Die kant
+  wordt gekozen zolang de naald vrij is en blijft gelijk zolang de naald in het weefsel zit; bij opnieuw pakken wordt
+  hij opnieuw gekozen.
+- **A167** De standaardnaalden. Op het kussen polypropyleen 5-0 op een halve cirkel van 13 mm: die past bij de hap van
+  ronde 7 (3,5 mm aan elke kant, zo'n 2 mm diep in een kussen van 4 mm); een grotere naald komt in dit dunne kussen
+  vlakker binnen. Bij de annulus gevlochten polyester 2-0 op een halve cirkel van 18,8 mm, de maat van ronde 8. De
+  lengtes van de set (9,4, 13, 17, 18,8 en 26 mm) zijn generieke aannames, geen maten van een fabrikant.
+- **A168** Een losgelaten naald die helemaal in het weefsel zit, is niet meer te pakken. De simulator meldt dat; de
+  spatie haalt hem eruit, de hap telt niet en het telt als fout.
+- **A169** Het stilstaande pincet van eerdere rondes wordt met een naald uit de set niet getekend, tot het in ronde 10
+  werkt.

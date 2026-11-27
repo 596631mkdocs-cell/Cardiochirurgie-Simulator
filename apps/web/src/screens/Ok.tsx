@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { alignYaw, driveBite, needleRelation, planBite } from '../ok/annulus';
 import { exportAttempt, newAttempt, replayAttempt, restoreBefore, type Attempt } from '../ok/attempt';
+import { angleOnNeedle } from '../ok/geometry';
+import { bestGrasp, driveIdeal, jawLowest, padBite, pronate } from '../ok/holder';
+import { needleSpec, TASK_NEEDLES, type NeedleId } from '../ok/needles';
 import { SKID_TEXT } from '../ok/pad';
+import type { DrawSizes } from '../ok/scale';
 import { needleFrame, needleTangent, OrSim, padPredictions, PHASE_NL, punctureThreshold, surfaceAngle, type TaskId, type Vec3 } from '../ok/sim';
 import { OrView } from '../ok/view';
 import { download } from '../storage';
@@ -28,6 +32,16 @@ const OVERVIEW_FOCUS: Vec3 = [0, -1, 1];
 const VALVE_FOCUS: Vec3 = [0, -1, -2];
 /** Frame step of the end-to-end bite (s). */
 const HOOK_DT = 1 / 60;
+/** Round 9: how far Z, X or the wheel move the place where the needle holder will grasp (fraction of the arc). */
+const GRASP_STEP = 0.02;
+const GRASP_PER_WHEEL = 0.0005;
+/** Load sliders: place (% of the arc from the swage) and angle (°), with their steps. */
+const LOAD_MIN = 5;
+const LOAD_MAX = 95;
+const LOAD_STEP = 5;
+const ANGLE_MIN = 45;
+const ANGLE_MAX = 135;
+const ANGLE_STEP = 5;
 /** Task MA: the loupe looks at the annulus where the needle is when the needle centre is this close to the hinge line,
  * and moves on when the needle has moved this far (mm). */
 const FOCUS_NEAR = 8;
@@ -59,7 +73,7 @@ function PadComparison({ sim }: { sim: OrSim }) {
   return (
     <details className="ok-pad small">
       <summary>Vergelijken met een oefenkussen</summary>
-      <p className="muted">Wat het model voorspelt voor deze naald (straal {nl(sim.p.needleRadius, 1)} mm, boog {sim.p.needleArc}°) op dit kussen. Modelwaarden uit het register, allemaal placeholder; het meetprotocol voor een expert staat bij de projectdocumentatie (R7-oefenkussen).</p>
+      <p className="muted">Wat het model voorspelt voor deze naald ({sim.opts.needle ? `${sim.opts.needle.label}, ` : ''}straal {nl(sim.p.needleRadius, 1)} mm, boog {sim.p.needleArc}°) op dit kussen. Modelwaarden uit het register, allemaal placeholder; het meetprotocol voor een expert staat bij de projectdocumentatie (R7-oefenkussen).</p>
       <table className="labtable">
         <thead><tr><th scope="col">Hoek punt</th><th scope="col">Prikkracht</th><th scope="col">Indrukking</th><th scope="col">Uitsteken</th></tr></thead>
         <tbody>{pr.entry.map((e, i) => {
@@ -85,26 +99,90 @@ function PadComparison({ sim }: { sim: OrSim }) {
   );
 }
 
+/** Round 9: the place the holder will grasp while the needle is let go, between the exit and the point once the tip is
+ * out, otherwise behind the entry; the middle if there is no free place. */
+function firstGraspPlace(sim: OrSim): number {
+  const h = sim.opts.holder;
+  if (!h) return 0.5;
+  const g = { r: sim.p.needleRadius, arc: sim.p.needleArc };
+  const behind = (q: Vec3) => ((((sim.theta - angleOnNeedle(q, sim.c, sim.frame)) % 360) + 360) % 360) / sim.p.needleArc;
+  const s = sim.current;
+  const angle = sim.gripPref?.angle ?? h.grip.angle;
+  const lo = s?.exit ? 1 - behind(s.exit) : 0;
+  const hi = s && !s.exit ? 1 - behind(s.entry) : 1;
+  return bestGrasp(sim.pose(), g, angle, h, sim.needleLength(), lo, hi) ?? bestGrasp(sim.pose(), g, angle, h, sim.needleLength()) ?? 0.5;
+}
+
+/** Round 9: the needle and suture for this task, and how the needle holder holds it. */
+function NeedlePanel({ sim, task, needle, onChoose, onLoad, preview, sizes }: {
+  sim: OrSim; task: TaskId; needle: NeedleId; onChoose: (id: NeedleId) => void; onLoad: (at: number, angle: number) => void; preview: number | null; sizes: DrawSizes | null;
+}) {
+  const spec = sim.opts.needle ?? needleSpec(needle);
+  const h = sim.opts.holder;
+  const free = !sim.inTissue && !sim.done;
+  const load = sim.gripPref ?? h?.grip ?? { at: 0.5, angle: 90 };
+  const g = { r: sim.p.needleRadius, arc: sim.p.needleArc };
+  const jaws = h && sim.grip ? jawLowest(sim.pose(), g, sim.grip, h).y : null;
+  return (
+    <Panel title="Naald en naaldvoerder">
+      <label className="ok-field small">Naald en draad
+        <select value={needle} onChange={(e) => onChoose(e.target.value as NeedleId)} aria-label="Naald en draad">
+          {TASK_NEEDLES[task].choices.map((id) => <option key={id} value={id}>{needleSpec(id).label}{id === TASK_NEEDLES[task].standard ? ' (standaard)' : ''}</option>)}
+        </select>
+      </label>
+      <p className="small muted" data-testid="ok-needle">{spec.label}: straal {nl(spec.radius, 1)} mm, naald {nl(spec.wire, 2)} mm dik, draad {nl(spec.suture, 2)} mm (USP {spec.usp}), breekt boven {nl(spec.strength, 1)} N. Maten uit de USP-tabel en de literatuur, alle placeholder; een andere naald begint de poging opnieuw. Naald, naaldvoerder en draad staan op ware maat in beeld.</p>
+      {sizes?.note && <p className="small muted" data-testid="ok-thread-note">{sizes.note}</p>}
+      {h && (
+        <>
+          <div className="ok-load-row small">
+            <label>Laadplek {nl(100 * load.at, 0)} %
+              <input type="range" min={LOAD_MIN} max={LOAD_MAX} step={LOAD_STEP} value={Math.round(100 * load.at)} disabled={!free} aria-label="Laadplek, van de draad naar de punt" onChange={(e) => onLoad(Number(e.target.value) / 100, load.angle)} />
+            </label>
+            <label>Laadhoek {nl(load.angle, 0)}°
+              <input type="range" min={ANGLE_MIN} max={ANGLE_MAX} step={ANGLE_STEP} value={load.angle} disabled={!free} aria-label="Laadhoek tussen naald en bek" onChange={(e) => onLoad(load.at, Number(e.target.value))} />
+            </label>
+          </div>
+          <p className="small" role="status" data-testid="ok-holder">
+            {sim.grip
+              ? <>Naaldvoerder: vast op {nl(100 * sim.grip.at, 0)} % van de draad naar de punt, {nl(sim.grip.angle, 0)}°{Math.abs(sim.grip.angle - 90) < 0.5 ? ' (loodrecht)' : ''}; kaken {jaws !== null && jaws < 0 ? `${nl(-jaws, 1)} mm in het weefsel` : `${nl(jaws ?? 0, 1)} mm boven het weefsel`}.</>
+              : <>Naald losgelaten. Pak met G op {nl(100 * (preview ?? 0.5), 0)} % van de draad naar de punt; kies de plek met Z en X of het wiel.</>}
+          </p>
+          <p className="small muted">Laden (plek en hoek) kan als de naald vrij is; in het weefsel laat je los en pak je over. Standaard volgens de procedurekaart: midden, loodrecht. Overgepakt {sim.regrasps}×.</p>
+        </>
+      )}
+    </Panel>
+  );
+}
+
 /** OK-simulator: one stitch with needle–tissue physics (round 7), plus T0. */
 export function OkSim() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const viewRef = useRef<OrView | null>(null);
   const [task, setTask] = useState<TaskId>('T0');
-  const [attempt, setAttempt] = useState<Attempt>(() => newAttempt('T0'));
+  /** Round 9: the needle chosen per task. */
+  const [needles, setNeedles] = useState<Record<TaskId, NeedleId>>({ T0: TASK_NEEDLES.T0.standard, T1: TASK_NEEDLES.T1.standard, MA: TASK_NEEDLES.MA.standard });
+  const needlesRef = useRef(needles);
+  needlesRef.current = needles;
+  const [attempt, setAttempt] = useState<Attempt>(() => newAttempt('T0', { needle: TASK_NEEDLES.T0.standard }));
   const { sim, ma } = attempt;
   /** Round 8b: the attempt before stitches were done again, and from which stitch (for the comparison). */
   const [previous, setPrevious] = useState<{ attempt: Attempt; from: number } | null>(null);
   const input = useRef<Pose>({ c: [...sim.c] as Vec3, theta: sim.theta, yaw: 0, roll: 0 });
-  /** Where the wheel and keys want the rotation; the needle follows at ROT_SPEED. */
-  const thetaTarget = useRef(sim.theta);
+  /** How much the wheel and keys still want to turn the wrist (°); the needle follows at ROT_SPEED. */
+  const turn = useRef(0);
   const resetsSeen = useRef(0);
+  const movedSeen = useRef(0);
+  /** Round 9: where the needle holder will grasp while the needle is let go (fraction of the arc from the swage). */
+  const graspAt = useRef<number | null>(null);
   const drag = useRef<{ from: Vec3; c0: Vec3 } | null>(null);
   const [, setTick] = useState(0);
   const [xr, setXr] = useState<'onbekend' | 'ja' | 'nee'>('onbekend');
   const [loupe, setLoupe] = useState<'overzicht' | 'loep'>('overzicht');
   const [fps, setFps] = useState({ avg: 0, min: 0 });
   const [anatomy, setAnatomy] = useState(false);
+  /** Round 9: what the view draws (true size, at least a pixel), read with the panel. */
+  const [sizes, setSizes] = useState<DrawSizes | null>(null);
   /** Task MA: where the loupe looks; it follows the needle, but not while dragging (the drag picks through the camera). */
   const [maFocus, setMaFocus] = useState<Vec3>(VALVE_FOCUS);
 
@@ -119,15 +197,23 @@ export function OkSim() {
   const show = (a: Attempt) => {
     const s = a.sim;
     input.current = { c: [...s.c] as Vec3, theta: s.theta, yaw: s.yaw, roll: s.roll };
-    thetaTarget.current = s.theta;
+    turn.current = 0;
     resetsSeen.current = s.resets;
+    movedSeen.current = s.moved;
+    graspAt.current = null;
+    viewRef.current?.setGraspPreview(null);
     setAttempt(a);
     setMaFocus(VALVE_FOCUS);
     viewRef.current?.setSim(s, a.ma);
   };
-  const restart = (t: TaskId = task) => {
+  const restart = (t: TaskId = task, needle: NeedleId = needlesRef.current[t]) => {
     setPrevious(null);
-    show(newAttempt(t));
+    show(newAttempt(t, { needle }));
+  };
+  /** Round 9: another needle for this task starts the attempt again. */
+  const chooseNeedle = (id: NeedleId) => {
+    setNeedles((n) => ({ ...n, [task]: id }));
+    restart(task, id);
   };
   /** Round 8b: back to just before stitch k of this attempt; the attempt as it was stays for the comparison. */
   const redoFrom = (k: number) => {
@@ -139,10 +225,49 @@ export function OkSim() {
 
   /** The simulation placed a fresh needle (after a stitch, or after a lost or misplaced one): follow it. */
   const follow = (s: OrSim) => {
-    if (s.resets === resetsSeen.current) return;
+    // A needle that is let go stays where the tissue holds it: the hand follows it, so that grasping does not move it.
+    const letGo = !!s.opts.holder && !s.grip;
+    if (s.resets === resetsSeen.current && s.moved === movedSeen.current && !letGo) return;
+    if (s.resets !== resetsSeen.current && graspAt.current !== null) {
+      // A fresh needle comes loaded: the place chosen for grasping the previous one is gone.
+      graspAt.current = null;
+      viewRef.current?.setGraspPreview(null);
+    }
     resetsSeen.current = s.resets;
+    movedSeen.current = s.moved;
     input.current = { c: [...s.c] as Vec3, theta: s.theta, yaw: s.yaw, roll: s.roll };
-    thetaTarget.current = s.theta;
+    turn.current = 0;
+  };
+  /** Round 9: let go (G) or grasp where chosen (G again). */
+  const toggleGrip = () => {
+    const s = simRef.current;
+    const m = maRef.current;
+    if (!s.opts.holder || s.done) return;
+    if (s.grip) {
+      if (m ? m.release() : s.release()) {
+        graspAt.current = firstGraspPlace(s);
+        viewRef.current?.setGraspPreview(graspAt.current);
+      }
+    } else {
+      const at = graspAt.current ?? firstGraspPlace(s);
+      const angle = s.gripPref?.angle ?? s.opts.holder.grip.angle;
+      if (m ? m.grasp(at, angle) : s.grasp(at, angle)) {
+        graspAt.current = null;
+        viewRef.current?.setGraspPreview(null);
+      }
+    }
+    setTick((x) => x + 1);
+  };
+  const moveGrasp = (d: number) => {
+    if (graspAt.current === null) return;
+    graspAt.current = Math.max(0, Math.min(1, graspAt.current + d));
+    viewRef.current?.setGraspPreview(graspAt.current);
+  };
+  /** Round 9: load the needle at a place and angle (only while it is free). */
+  const loadNeedle = (at: number, angle: number) => {
+    const s = simRef.current;
+    const m = maRef.current;
+    if (m ? m.grasp(at, angle) : s.grasp(at, angle)) setTick((x) => x + 1);
   };
 
   useEffect(() => {
@@ -169,18 +294,26 @@ export function OkSim() {
         // Follow a fresh needle placed between frames (the spacebar pull-through) before using the input, so that the
         // old pose is not applied to the new needle; and again after the step, for one placed during it.
         follow(s);
+        const max = ROT_SPEED * dt;
+        const step = Math.max(-max, Math.min(max, turn.current));
+        turn.current -= step;
+        // The wrist turns the needle about the axis of the needle holder through the needle's centre (round 9); without a
+        // holder, about the needle's own centre as in rounds 7 and 8.
+        if (step !== 0 && !(s.opts.holder && !s.grip)) {
+          const it0 = input.current;
+          input.current = s.grip ? { ...pronate(it0, { r: s.p.needleRadius, arc: s.p.needleArc }, s.grip, step), c: it0.c } : { ...it0, theta: it0.theta + step };
+        }
         const it = input.current;
-        const step = ROT_SPEED * dt;
-        it.theta += Math.max(-step, Math.min(step, thetaTarget.current - it.theta));
         const m = maRef.current;
         if (m) m.update(dt, it.c, it.theta, it.yaw, it.roll);
-        else s.update(dt, it.c, it.theta);
+        else s.update(dt, it.c, it.theta, it.yaw, it.roll);
         follow(s);
       }
       const now = performance.now();
       if (now - lastUi > 250) {
         lastUi = now;
         setFps({ avg: view.fps, min: view.fpsMin });
+        setSizes(view.sizes());
         setTick((x) => x + 1);
         const m = maRef.current;
         if (m && m.stage === 'steken' && !drag.current) {
@@ -212,8 +345,36 @@ export function OkSim() {
       finish: () => (maRef.current ? maRef.current.finish() : simRef.current.finish()),
       pose: (c: Vec3, theta: number, yaw = input.current.yaw, roll = input.current.roll) => {
         input.current = { c: [...c] as Vec3, theta, yaw, roll };
-        thetaTarget.current = theta;
+        turn.current = 0;
       },
+      // Round 9: the needle holder through the hooks: let go, grasp, the textbook bite on the pad for this needle, an ideal
+      // bite with letting go and grasping, and what the view draws.
+      release: () => {
+        const s = simRef.current;
+        const m = maRef.current;
+        return m ? m.release() : s.release();
+      },
+      grasp: (at: number, angle?: number) => {
+        const s = simRef.current;
+        const m = maRef.current;
+        const a = angle ?? s.gripPref?.angle ?? 90;
+        return m ? m.grasp(at, a) : s.grasp(at, a);
+      },
+      planPad: (depth: number, k?: number) => {
+        const s = simRef.current;
+        return padBite(s.p, s.marker(k ?? s.stitches.length).entry[0], depth);
+      },
+      bitePad: (depth: number) => {
+        const s = simRef.current;
+        if (maRef.current) return false;
+        const before = s.stitches.length;
+        const b = padBite(s.p, s.marker(s.stitches.length).entry[0], depth);
+        driveIdeal(s, { c: b.c, yaw: 0, roll: 0 }, b.phiE - 8, b.phiX + s.p.needleArc + 8, HOOK_DT);
+        s.pullThrough();
+        follow(s);
+        return s.stitches.length > before;
+      },
+      sizes: () => viewRef.current?.sizes() ?? null,
       project: (p: Vec3) => viewRef.current?.project(p) ?? null,
       plan: (u: number, r: number, depth: number, tilt = 0, dir: 1 | -1 = 1) => {
         const m = maRef.current;
@@ -279,8 +440,10 @@ export function OkSim() {
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
   };
   const onWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
-    if (e.shiftKey) input.current.c = [input.current.c[0], Math.max(-2, input.current.c[1] - Math.sign(e.deltaY) * HEIGHT_STEP), input.current.c[2]];
-    else thetaTarget.current += e.deltaY * ROT_PER_WHEEL;
+    const s = simRef.current;
+    if (s.opts.holder && !s.grip) moveGrasp(e.deltaY * GRASP_PER_WHEEL);
+    else if (e.shiftKey) input.current.c = [input.current.c[0], Math.max(-2, input.current.c[1] - Math.sign(e.deltaY) * HEIGHT_STEP), input.current.c[2]];
+    else turn.current += e.deltaY * ROT_PER_WHEEL;
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -288,12 +451,16 @@ export function OkSim() {
       const it = input.current;
       const m = maRef.current;
       const k = e.key.toLowerCase();
-      if (k === 'q') thetaTarget.current -= ROT_PER_KEY;
-      else if (k === 'e') thetaTarget.current += ROT_PER_KEY;
+      const letGo = !!simRef.current.opts.holder && !simRef.current.grip;
+      if (k === 'g') toggleGrip();
+      else if (letGo && (k === 'z' || k === 'x')) moveGrasp(k === 'z' ? -GRASP_STEP : GRASP_STEP);
+      else if (k === 'q') turn.current -= ROT_PER_KEY;
+      else if (k === 'e') turn.current += ROT_PER_KEY;
       else if (k === 'w') it.c = [it.c[0], it.c[1] + HEIGHT_STEP, it.c[2]];
       else if (k === 's') it.c = [it.c[0], Math.max(-2, it.c[1] - HEIGHT_STEP), it.c[2]];
-      else if (m && k === 'a') it.yaw += ROT_PER_KEY;
-      else if (m && k === 'd') it.yaw -= ROT_PER_KEY;
+      else if (k === 'a') it.yaw += ROT_PER_KEY;
+      else if (k === 'd') it.yaw -= ROT_PER_KEY;
+      else if (!m && (k === 'r' || k === 'f')) it.roll += (k === 'f' ? 1 : -1) * ROT_PER_KEY;
       else if (m && (k === 'r' || k === 'f')) {
         // R tilts the bottom of the bite towards the ventricle, F outward, whichever way the needle travels.
         const tiltAt = (roll: number) => {
@@ -354,13 +521,15 @@ export function OkSim() {
             <p className="warn small">Geen haptiek. De krachten zijn modelwaarden uit het register (placeholder), niet gemeten en niet gevalideerd. Desktopbediening is voor ontwikkeling en meekijken; de taken zijn bedoeld voor VR <P />.</p>
             <Segmented value={task} options={[['T0', 'T0 · punten raken'], ['T1', 'T1 · losse hechtingen'], ['MA', 'MA · mitralisannulus']]} onChange={(t) => { setTask(t); restart(t); }} label="Taak" />
             {task === 'T0' && <p className="small">Raak met de naaldpunt de gele doelen aan, één voor één. Aanraken deukt het kussen in; wie doordrukt tot de prikgrens, prikt erin.</p>}
-            {task === 'T1' && <p className="small">Zet {sim.p.t1Stitches} losse steken over de wond op de blauwe markeringen. Druk de punt zo loodrecht mogelijk in tot hij prikt en <strong>draai</strong> de naald langs zijn boog door het weefsel: schuiven of zijwaarts trekken belast het weefsel en scheurt het. Aan de overkant tilt de punt het oppervlak eerst op. Draai de naald daarna langs de boog eruit en trek de draad door in de richting van het steekkanaal; spatie is de snelkoppeling voor ideaal doortrekken. De knoop legt de simulatie zelf.</p>}
+            {task === 'T1' && <p className="small">Zet {sim.p.t1Stitches} losse steken over de wond op de blauwe markeringen. Druk de punt zo loodrecht mogelijk in tot hij prikt en <strong>draai</strong> de naald langs zijn boog door het weefsel: schuiven of zijwaarts trekken belast het weefsel en scheurt het. Aan de overkant tilt de punt het oppervlak eerst op. Draai de naald daarna langs de boog eruit en trek de draad door in de richting van het steekkanaal; spatie is de snelkoppeling voor ideaal doortrekken. De naaldvoerder houdt de naald waar je hem laadde: komen de kaken op het weefsel, laat dan los (G) en pak over. De knoop legt de simulatie zelf.</p>}
             {ma && <MaIntro ma={ma} />}
             <dl className="ok-keys small">
               <dt>Slepen</dt><dd>naald bewegen over {ma ? 'de klep' : 'het kussen'} (muisknop ingedrukt){ma ? '; bij de landmarks: klikken' : ''}</dd>
-              <dt>Wiel of Q/E</dt><dd>naald draaien (pronatie en supinatie)</dd>
+              <dt>Wiel of Q/E</dt><dd>pols draaien (pronatie en supinatie), om de as van de naaldvoerder</dd>
               <dt>W/S of Shift+wiel</dt><dd>naald omhoog en omlaag</dd>
-              {ma && <MaKeys />}
+              {ma ? <MaKeys /> : <><dt>A/D</dt><dd>naaldvlak om de verticaal draaien</dd><dt>R/F</dt><dd>naaldvlak kantelen</dd></>}
+              <dt>G</dt><dd>naald loslaten in het weefsel, of opnieuw pakken</dd>
+              <dt>Z/X of wiel</dt><dd>na het loslaten: kiezen waar je de naald pakt</dd>
               <dt>Spatie</dt><dd>ideaal doortrekken na de uitsteek ({ma ? 'MA' : 'T1'})</dd>
             </dl>
             <Segmented value={loupe} options={[['overzicht', 'Overzicht'], ['loep', `Loep ×${nl(LOUPE, 1)}`]]} onChange={setLoupe} label="Beeld" />
@@ -378,6 +547,7 @@ export function OkSim() {
           {previous && !sim.done && (
             <p className="ok-redo small" role="status">Je doet steek {previous.from + 1} opnieuw. De vorige poging staat na afloop ernaast.</p>
           )}
+          <NeedlePanel sim={sim} task={task} needle={needles[task]} onChoose={chooseNeedle} onLoad={loadNeedle} preview={graspAt.current} sizes={sizes} />
           {ma && ma.stage === 'landmarks' && (
             <Panel title="Landmarks">
               <MaLandmarks ma={ma} onSkip={() => { ma.skipLandmarks(); setTick((x) => x + 1); }} />
@@ -425,7 +595,7 @@ export function OkSim() {
                 <tbody>{metrics.map((m) => (
                   <tr key={m.id}>
                     <th scope="row">{m.label}{m.note && <span className="muted small ok-note">{m.note}</span>}</th>
-                    <td className="tab right strong">{m.value === null ? '–' : `${nl(m.value, m.unit === 'n' ? 0 : m.unit === 'N' ? 2 : 1)} ${m.unit}`}</td>
+                    <td className="tab right strong">{m.value === null ? '–' : `${nl(m.value, m.digits ?? (m.unit === 'n' ? 0 : m.unit === 'N' ? 2 : 1))} ${m.unit}`}</td>
                     <td className="muted small">{m.target}</td>
                   </tr>
                 ))}</tbody>
