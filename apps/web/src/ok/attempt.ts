@@ -6,36 +6,85 @@
  * movement of one stitch replayed with one change (shifted or tilted), with everything before it the same.
  */
 import { AnnulusTask, clockHour, mvParams, MV_FAULT_NL, REGION_NL, RISK_CONSEQUENCE, RISK_NL, needleRelation, type MvParams, type MvStitch, type RiskId } from './annulus';
+import { graspCheck, type HolderSpec } from './holder';
+import { holderSpec, needleSpec, withNeedle, type NeedleId, type NeedleSpec } from './needles';
 import { orParams } from './params';
 import { needleFrame, OrSim, type OkInput, type OrParams, type Stitch, type TaskId, type Vec3 } from './sim';
+
+/** Round 9: which needle from the set the attempt uses (the needle holder always comes with it). */
+export interface OkSetup {
+  needle: NeedleId;
+}
 
 export interface Attempt {
   task: TaskId;
   sim: OrSim;
   /** The annulus task (task MA), whose methods drive the physics; null for T0 and T1. */
   ma: AnnulusTask | null;
+  /** Round 9: the needle from the set; null is the practice needle of rounds 7 and 8, without a needle holder. */
+  setup: OkSetup | null;
 }
 
 export function attemptOf(x: OrSim | AnnulusTask): Attempt {
-  return x instanceof AnnulusTask ? { task: 'MA', sim: x.sim, ma: x } : { task: x.task, sim: x, ma: null };
+  const sim = x instanceof AnnulusTask ? x.sim : x;
+  const setup = sim.opts.needle ? { needle: sim.opts.needle.id } : null;
+  return x instanceof AnnulusTask ? { task: 'MA', sim: x.sim, ma: x, setup } : { task: x.task, sim: x, ma: null, setup };
 }
 
-/** A new attempt at a task, with the register values. */
-export function newAttempt(task: TaskId): Attempt {
-  return task === 'MA' ? attemptOf(new AnnulusTask(mvParams())) : attemptOf(new OrSim(orParams(), task));
+/**
+ * A new attempt at a task, with the register values. Round 9: with a setup, the chosen needle from the set held by the
+ * needle holder (the app always does this); without one, the practice needle of rounds 7 and 8 (the tests of those
+ * rounds).
+ */
+export function newAttempt(task: TaskId, setup?: OkSetup | null): Attempt {
+  if (!setup) return task === 'MA' ? attemptOf(new AnnulusTask(mvParams())) : attemptOf(new OrSim(orParams(), task));
+  const needle = needleSpec(setup.needle);
+  const holder = holderSpec();
+  if (task === 'MA') return attemptOf(new AnnulusTask(mvParams(), undefined, undefined, { needle, holder }));
+  return attemptOf(new OrSim(withNeedle(orParams(), needle), task, undefined, { needle, holder }));
+}
+
+/** An attempt from exact parameters (and, from round 9, the exact needle and holder): for replays and exports. */
+function exactAttempt(task: TaskId, p: OrParams, seed: number | undefined, mv: MvParams | null, needle?: NeedleSpec, holder?: HolderSpec): Attempt {
+  const setup = needle && holder ? { needle, holder } : null;
+  if (task === 'MA' && mv) return attemptOf(setup ? new AnnulusTask(mv, undefined, undefined, setup, p) : new AnnulusTask(mv, p));
+  return attemptOf(new OrSim(p, task, seed, setup ?? {}));
 }
 
 /** A new, empty attempt with the same parameters (and the same anatomy for MA). */
 export function freshLike(a: Attempt): Attempt {
-  if (a.ma) return attemptOf(new AnnulusTask(a.ma.mv, a.sim.p));
-  return attemptOf(new OrSim(a.sim.p, a.sim.task, a.sim.seed));
+  return exactAttempt(a.task, a.sim.p, a.sim.seed, a.ma ? a.ma.mv : null, a.sim.opts.needle, a.sim.opts.holder);
+}
+
+/**
+ * Round 9, what if: a grasp of the learner's own movement may fall where the needle is in the tissue once the movement
+ * is shifted. Then the needle holder takes the nearest place where it can grasp (A165).
+ */
+function nearestGrasp(sim: OrSim, at: number, angle: number): number {
+  const h = sim.opts.holder;
+  if (!h) return at;
+  const g = { r: sim.p.needleRadius, arc: sim.p.needleArc };
+  const ok = (x: number) => x >= 0 && x <= 1 && graspCheck(sim.pose(), g, { at: x, angle }, h, sim.needleLength()).ok;
+  if (ok(at)) return at;
+  for (let d = 0.01; d <= 1; d += 0.01) {
+    if (ok(at - d)) return at - d;
+    if (ok(at + d)) return at + d;
+  }
+  return at;
 }
 
 /** Feed inputs to an attempt, through the same methods the screen uses. */
-export function feed(a: Attempt, events: readonly OkInput[]) {
+export function feed(a: Attempt, events: readonly OkInput[], lenientGrasp = false) {
   const ma = a.ma;
   for (const e of events) {
-    if (e.k === 'u') {
+    if (e.k === 'grip') {
+      const at = lenientGrasp && !a.sim.grip ? nearestGrasp(a.sim, e.at, e.angle) : e.at;
+      if (ma) ma.grasp(at, e.angle);
+      else a.sim.grasp(at, e.angle);
+    } else if (e.k === 'release') {
+      if (ma) ma.release();
+      else a.sim.release();
+    } else if (e.k === 'u') {
       const c: Vec3 = [e.c[0], e.c[1], e.c[2]];
       if (ma) ma.update(e.dt, c, e.theta, e.yaw, e.roll);
       else a.sim.update(e.dt, c, e.theta, e.yaw, e.roll);
@@ -162,7 +211,7 @@ export function whatIfStitch(a: Attempt, k: number, change: StitchChange): WhatI
   const bm = b.ma as AnnulusTask;
   const hitsBefore = bm.hits.length;
   const faultsBefore = { ...b.sim.faults };
-  feed(b, changed(a, k, a.sim.input.slice(start, end), change));
+  feed(b, changed(a, k, a.sim.input.slice(start, end), change), true);
   const stitch = bm.stitches.length > k ? (bm.stitches[k] as MvStitch) : null;
   const hits = [...new Set(bm.hits.slice(hitsBefore).map((h) => h.risk))];
   const newFault = Object.keys(b.sim.faults).find((f) => (b.sim.faults[f] ?? 0) > (faultsBefore[f] ?? 0)) ?? null;
@@ -218,15 +267,19 @@ export function compareAttempts(prev: Attempt, now: Attempt, from: number): Comp
   return { from, metrics, stitches };
 }
 
-/** Round 8b: the export of an attempt, with its inputs, so that it can be replayed (format 4). */
+/**
+ * Round 8b: the export of an attempt, with its inputs, so that it can be replayed. Round 9 (format 5): with the needle
+ * and suture from the set and the needle holder, as numbers, so that the replay does not depend on the register.
+ */
 export function exportAttempt(a: Attempt) {
   const sim = a.sim;
   return {
-    format: 'dsim-or-poses/4' as const,
+    format: sim.opts.needle ? ('dsim-or-poses/5' as const) : ('dsim-or-poses/4' as const),
     task: a.task,
     params: sim.p,
     seed: sim.seed,
     mv: a.ma ? a.ma.mv : null,
+    setup: sim.opts.needle && sim.opts.holder ? { needle: sim.opts.needle.id, spec: sim.opts.needle, holder: sim.opts.holder } : null,
     noise_floor_mm: sim.noise.value,
     events: sim.events,
     stitches: sim.stitches,
@@ -237,9 +290,9 @@ export function exportAttempt(a: Attempt) {
   };
 }
 
-/** An attempt replayed from its export. */
-export function fromExport(json: { task: TaskId; params: OrParams; seed?: number; mv: MvParams | null; input: OkInput[] }): Attempt {
-  const a = json.task === 'MA' && json.mv ? attemptOf(new AnnulusTask(json.mv, json.params)) : attemptOf(new OrSim(json.params, json.task, json.seed));
+/** An attempt replayed from its export (format 4 or 5). */
+export function fromExport(json: { task: TaskId; params: OrParams; seed?: number; mv: MvParams | null; input: OkInput[]; setup?: { spec: NeedleSpec; holder: HolderSpec } | null }): Attempt {
+  const a = exactAttempt(json.task, json.params, json.seed, json.mv, json.setup?.spec, json.setup?.holder);
   feed(a, json.input);
   return a;
 }

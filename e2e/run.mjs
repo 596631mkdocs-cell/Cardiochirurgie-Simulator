@@ -675,45 +675,74 @@ const okText = await p.locator('aside.ok-side').innerText();
 const fpsM = okText.match(/(\d+) fps/);
 check('OK: na de ruisvloer start de taak; beeldsnelheid gemeten', /0,00 mm/.test(okText) && !!fpsM, fpsM ? `${fpsM[1]} fps (headless, software-WebGL)` : okText.slice(0, 80));
 
-// Round 7 (H5): one stitch through the real frame loop, with the phase, the loads in N and the events on screen.
+// Round 7 (H5) and round 9 (K1–K6): one stitch through the real frame loop with the standard needle for the pad in the
+// needle holder: the phase, the loads in N and the events on screen; letting go and grasping again with G.
 await p.getByRole('radio', { name: /T1/ }).click();
 await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});
 await p.getByRole('radio', { name: /Loep/ }).click();
+const needleOpts = await p.getByLabel('Naald en draad').locator('option').allTextContents();
+check('OK ronde 9 (K1): naald en draad per techniek met generieke namen, zonder merk of naaldcode; standaard voor het kussen 5-0 op een halve cirkel van 13 mm', needleOpts.length >= 5 && /^polypropyleen 5-0 · halve cirkel, 13 mm · rond \(standaard\)$/.test(needleOpts[0] ?? '') && needleOpts.some((o) => /gevlochten polyester/.test(o)) && needleOpts.some((o) => /omgekeerd snijdend/.test(o)) && needleOpts.every((o) => !/prolene|ethibond|ethicon|gore|surgipro|\b(rb|sh|bb|bv|ps|pc)-?\d/i.test(o)), needleOpts.join(' | '));
+const okNeedle = await p.locator('[data-testid="ok-needle"]').innerText();
+const okSizes = await p.evaluate(() => window.dsimOk.sizes());
+const okNote = await p.locator('[data-testid="ok-thread-note"]').count();
+check('OK ronde 9 (K1, K3): de naald met haar maten uit het register; naald, kaken, schacht en draad op ware maat in beeld (dunner dan een pixel staat erbij)', /straal 4,1 mm, naald 0,27 mm dik, draad 0,12 mm \(USP 5-0\), breekt boven 3,9 N/.test(okNeedle) && /ware maat/.test(okNeedle) && Math.abs(okSizes.wireR - 0.137) < 0.001 && okSizes.jaw.width === 1 && okSizes.jaw.length === 8 && okSizes.threadR >= 0.06225 - 1e-9 && (okSizes.threadThickened ? okNote === 1 : okSizes.threadR === 0.06225 && okNote === 0), `${okNeedle.slice(0, 120)} · ${JSON.stringify(okSizes)}`);
 const okPose = (c, theta) => p.evaluate(([c, t]) => window.dsimOk.pose(c, t), [c, theta]);
 const okDrive = async (from, to, c, step = 2) => { const n = Math.ceil(Math.abs(to - from) / step); for (let i = 1; i <= n; i++) { await okPose(c, from + ((to - from) * i) / n); await p.waitForTimeout(140); } };
 const okSide = () => p.locator('aside.ok-side').innerText();
-const okC = [-4, 1, 0];
-await okPose([-4, 6, -2], 190); await p.waitForTimeout(300);
-await okPose(okC, 190); await p.waitForTimeout(300);
-await okDrive(190, 201, okC, 1);
+const okHolder = () => p.locator('[data-testid="ok-holder"]').innerText();
+const okPlan = await p.evaluate(() => window.dsimOk.planPad(2.6));
+const okC = okPlan.c;
+await okPose([okC[0], okC[1] + 5, okC[2] - 2], okPlan.phiE - 10); await p.waitForTimeout(300);
+await okPose(okC, okPlan.phiE - 10); await p.waitForTimeout(300);
+await okDrive(okPlan.phiE - 10, okPlan.phiE + 3, okC, 1);
 await p.waitForTimeout(400);
 let okNow = await okSide();
 check('OK ronde 7: vóór het prikken deukt de punt in; fase, prikgrens bij deze hoek en belasting in N in beeld', /drukt in, nog niet geprikt/.test(okNow) && /Prikgrens bij deze hoek/.test(okNow) && /\d,\d\d N/.test(okNow) && /modelwaarde/.test(okNow), okNow.slice(0, 0));
-await okDrive(201, 265, okC);
+await okDrive(okPlan.phiE + 3, okPlan.phiE + 50, okC);
 await p.waitForTimeout(400);
 okNow = await okSide();
 check('OK ronde 7: na het prikken in het weefsel, met de indrukking en de kracht in het logboek', /in het weefsel/.test(okNow) && /geprikt na \d,\d mm indrukken bij \d,\d\d N/.test(okNow), okNow.match(/Insteek[^\n]*/)?.[0] ?? okNow.slice(0, 120));
-for (let i = 1; i <= 8; i++) { await okPose([-4 + (1.6 * i) / 8, 1, 0], 265); await p.waitForTimeout(140); }
+for (let i = 1; i <= 8; i++) { await okPose([okC[0] + (1.6 * i) / 8, okC[1], okC[2]], okPlan.phiE + 50); await p.waitForTimeout(140); }
 await p.waitForTimeout(400);
 const okBar = await p.locator('[data-testid="ok-load"] .ok-bar').getAttribute('class');
 const okLoad = await p.locator('[data-testid="ok-load"]').innerText();
 check('OK ronde 7: zijwaarts trekken belast het weefsel boven de verbleekgrens (balk en waarde)', /ok-bar-blanch|ok-bar-over/.test(okBar ?? '') && parseFloat(okLoad.replace(',', '.')) > 1, `${okLoad} · ${okBar}`);
-for (let i = 7; i >= 0; i--) { await okPose([-4 + (1.6 * i) / 8, 1, 0], 265); await p.waitForTimeout(140); }
-await okDrive(265, 360, okC);
+for (let i = 7; i >= 0; i--) { await okPose([okC[0] + (1.6 * i) / 8, okC[1], okC[2]], okPlan.phiE + 50); await p.waitForTimeout(140); }
+// Round 9 (K5, K6): loaded in the middle, the jaws come to the tissue before the tip is out: let go and grasp further back.
+await okDrive(okPlan.phiE + 50, okPlan.phiE + 82, okC, 1);
+await p.waitForTimeout(300);
+const jawsNear = await okHolder();
+await p.keyboard.press('g');
+await p.waitForTimeout(300);
+const letGo = await okHolder();
+const held = await p.evaluate(() => { const s = window.dsimOk.sim(); return { c: [...s.c], theta: s.theta }; });
+await okDrive(okPlan.phiE + 82, okPlan.phiE + 92, okC, 2);
+const stayed = await p.evaluate((h) => { const s = window.dsimOk.sim(); return Math.hypot(s.c[0] - h.c[0], s.c[1] - h.c[1], s.c[2] - h.c[2]) < 1e-9 && Math.abs(s.theta - h.theta) < 1e-9; }, held);
+await p.keyboard.press('g');
+await p.waitForTimeout(300);
+const regrasped = await okHolder();
+check('OK ronde 9 (K5, K6): de kaken naderen het weefsel; G laat los en de naald blijft staan, G pakt hem achter de insteek opnieuw', /kaken \d,\d mm (boven|in) het weefsel/.test(jawsNear) && /Naald losgelaten/.test(letGo) && stayed && /vast op \d+ % van de draad naar de punt/.test(regrasped) && /opnieuw gepakt/.test(await okSide()), `${jawsNear} | ${letGo} | ${stayed} | ${regrasped}`);
+await okDrive(okPlan.phiE + 82, okPlan.phiX + 25, okC);
 await p.waitForTimeout(400);
 okNow = await okSide();
 check('OK ronde 7: aan de overkant eerst optillen, dan uitsteken (tweede piek in het logboek)', /na \d,\d mm optillen bij \d,\d\d N/.test(okNow) && /uitgestoken, naald nog in het weefsel/.test(okNow), okNow.match(/Uitsteek[^\n]*/)?.[0] ?? okNow.slice(0, 120));
-await okDrive(360, 490, okC, 3);
+await p.keyboard.press('g');
+await p.waitForTimeout(300);
+await p.keyboard.press('g');
+await p.waitForTimeout(300);
+await okDrive(okPlan.phiX + 25, okPlan.phiX + 190, okC, 3);
 await p.waitForTimeout(400);
 okNow = await okSide();
-check('OK ronde 7: naald langs de boog eruit gedraaid; de draad loopt door het steekkanaal', /naald eruit, draad doorhalen/.test(okNow) && /draad loopt door het steekkanaal/.test(okNow));
+const okHold = await p.evaluate(() => { const s = window.dsimOk.sim(); return { regrasps: s.regrasps, jaws: s.jawFaults, tears: s.tears }; });
+check('OK ronde 7 en 9: na de uitsteek bij de punt overgepakt en de naald langs de boog eruit gedraaid, zonder kaken in het weefsel; de draad loopt door het steekkanaal', /naald eruit, draad doorhalen/.test(okNow) && /draad loopt door het steekkanaal/.test(okNow) && okHold.regrasps === 2 && okHold.jaws === 0 && okHold.tears === 0, JSON.stringify(okHold));
 await p.keyboard.press(' ');
 await p.waitForTimeout(600);
 okNow = await okSide();
 check('OK ronde 7: spatie trekt ideaal door; steek 1 klaar en een nieuwe naald boven de volgende markering', /Steek 1 klaar/.test(okNow) && /2 van 3/.test(okNow) && /boven het weefsel/.test(okNow));
 await p.getByText('Vergelijken met een oefenkussen').click();
 const okPad = await p.locator('details.ok-pad').innerText();
-check('OK ronde 7: vergelijken met een oefenkussen toont de voorspelling van het model per hoek en per doortrekhoek', /glijdt weg/.test(okPad) && /0,60 N/.test(okPad) && /Doortrekhoek/.test(okPad), okPad.slice(0, 80));
+const okPuncture = (await p.evaluate(() => window.dsimOk.sim().p.punctureForce)).toFixed(2).replace('.', ',');
+check('OK ronde 7 en 9: vergelijken met een oefenkussen toont de voorspelling voor deze naald per hoek en per doortrekhoek', /glijdt weg/.test(okPad) && okPad.includes(`${okPuncture} N`) && /polypropyleen 5-0/.test(okPad) && /Doortrekhoek/.test(okPad), okPad.slice(0, 120));
 
 // Round 8b (J2) on the pad: end the T1 attempt after its first stitch and do that stitch again.
 await p.evaluate(() => window.dsimOk.finish());
@@ -723,6 +752,11 @@ await p.getByRole('button', { name: 'Opnieuw vanaf steek 1' }).click();
 await p.waitForTimeout(500);
 const padRedo = await p.evaluate(() => { const s = window.dsimOk.sim(); return { stitches: s.stitches.length, holes: s.holes.length, done: s.done, noise: s.noise.value !== null }; });
 check('OK ronde 8b (J2): T1 opnieuw vanaf steek 1: terug tot na de ruisvloer, geen steek en geen gat, nieuwe naald', padRedo.stitches === 0 && padRedo.holes === 0 && !padRedo.done && padRedo.noise && /Je doet steek 1 opnieuw/.test(await okSide()), JSON.stringify(padRedo));
+// Round 9 (K1, K2): another needle for the pad starts again with that needle; its physics follows the needle.
+await p.getByLabel('Naald en draad').selectOption('pp7_d9_rond');
+await p.waitForTimeout(400);
+const fine = await p.evaluate(() => { const s = window.dsimOk.sim(); return { id: s.opts.needle?.id, r: s.p.needleRadius, arc: s.p.needleArc, stitches: s.stitches.length, holes: s.holes.length }; });
+check('OK ronde 9 (K1, K2): een andere naald kiezen begint opnieuw met die naald: 7-0 op 3/8 cirkel van 9,4 mm (straal 4 mm, boog 135°)', fine.id === 'pp7_d9_rond' && Math.abs(fine.r - 4) < 1e-3 && fine.arc === 135 && fine.stitches === 0 && fine.holes === 0 && /polypropyleen 7-0 · 3\/8 cirkel, 9,4 mm · rond/.test(await p.locator('[data-testid="ok-needle"]').innerText()), JSON.stringify(fine));
 
 // Round 8 (I1–I6): task MA. Landmarks by clicking the real canvas, one bite at the right trigone through the frame loop,
 // the rest of the row through the hook, the anatomy below the surface, and the debrief per stitch.
@@ -752,13 +786,24 @@ await maDrive(maPlan.phiE - 8, maPlan.mid);
 await p.waitForTimeout(300);
 maSide = await okSide();
 check('OK ronde 8 (I3): in het weefsel bij het rechter trigonum; plek, naaldvlak langs de annulus en kanteling naar de ventrikel in beeld', /in het weefsel/.test(maSide) && /rechter trigonum, \d+ uur/.test(maSide) && /langs de annulus/.test(maSide) && /kanteling 10° naar de ventrikel/.test(maSide), (maSide.match(/Naaldpunt boven[^\n]*\n[^\n]*/)?.[0] ?? '') + ' | ' + (maSide.match(/Naaldvlak\n[^\n]*/)?.[0] ?? ''));
-await maDrive(maPlan.mid, maPlan.phiX + 12);
-await maDrive(maPlan.phiX + 12, maPlan.phiX + 190, 4);
+// Round 9 (K6): with the annulus needle loaded in the middle the jaws reach the annulus before the tip is out: let go and
+// grasp further back, and after the exit between the exit and the point.
+await maDrive(maPlan.mid, maPlan.phiE + 80);
+await p.keyboard.press('g'); await p.waitForTimeout(250);
+await p.keyboard.press('g'); await p.waitForTimeout(250);
+await maDrive(maPlan.phiE + 80, maPlan.phiX + 40);
+await p.keyboard.press('g'); await p.waitForTimeout(250);
+await p.keyboard.press('g'); await p.waitForTimeout(250);
+await maDrive(maPlan.phiX + 40, maPlan.phiX + 190, 4);
+const maHold = await p.evaluate(() => { const s = window.dsimOk.sim(); return { regrasps: s.regrasps, jaws: s.jawFaults, needle: s.opts.needle?.label }; });
+check('OK ronde 9 (K1, K6): de annulus met gevlochten polyester 2-0 (maat van ronde 8); twee keer overgepakt, zonder kaken in het weefsel', maHold.regrasps === 2 && maHold.jaws === 0 && maHold.needle === 'gevlochten polyester 2-0 · halve cirkel, 18,8 mm · rond', JSON.stringify(maHold));
 await p.keyboard.press(' ');
 await p.waitForTimeout(500);
 maSide = await okSide();
 check('OK ronde 8 (I3): spatie trekt door; steek 1 telt en de draadeinden gaan naar de rand van het veld', /Steek 1 klaar; beide draadeinden/.test(maSide) && /Steek\s+2 van 8/.test(maSide), maSide.match(/Steek 1[^\n]*/)?.[0] ?? maSide.slice(0, 80));
-for (const [u, r, d, t] of [['uLT', 1, 3, -10], [345, 1.5, 3, -10], [320, 2, 3, 0], [295, 2, 3, 0], [270, 2.5, 5, 35], [245, 2, 3, 0]]) {
+// Round 9: the deep, outward tilted bite that hits the coronary sinus is 4 mm deep instead of 5: with a real needle holder a
+// half circle of 18,8 mm cannot go 5 mm deep tilted 35° without disappearing into the tissue.
+for (const [u, r, d, t] of [['uLT', 1, 3, -10], [345, 1.5, 3, -10], [320, 2, 3, 0], [295, 2, 3, 0], [270, 2.5, 4, 35], [245, 2, 3, 0]]) {
   await p.evaluate(([u, r, d, t]) => { const m = window.dsimOk.ma(); return window.dsimOk.bite(u === 'uLT' ? m.annulus.uLT : u, r, d, t); }, [u, r, d, t]);
   await p.waitForTimeout(100);
 }
@@ -775,7 +820,7 @@ check('OK ronde 8 (I5, I6): debrief met een rij per steek (plek, afstanden, diep
 // Round 8b (J1): the attempt above (landmark clicks, a bite through the real frame loop with its own frame times, the
 // spacebar, hook bites and the finish) replays exactly from its recorded inputs, also from its export.
 const maReplay = await p.evaluate(() => ({ same: window.dsimOk.replaySame(), input: JSON.parse(window.dsimOk.exportJson()).input.length, format: JSON.parse(window.dsimOk.exportJson()).format }));
-check('OK ronde 8b (J1): de poging speelt exact na uit de vastgelegde invoer; de export bevat die invoer', maReplay.same === true && maReplay.input > 100 && maReplay.format === 'dsim-or-poses/4', JSON.stringify(maReplay));
+check('OK ronde 8b (J1): de poging speelt exact na uit de vastgelegde invoer; de export bevat die invoer', maReplay.same === true && maReplay.input > 100 && maReplay.format === 'dsim-or-poses/5', JSON.stringify(maReplay));
 await p.getByRole('button', { name: 'Nog een poging' }).click();
 await p.waitForTimeout(400);
 check('OK ronde 8: nog een poging begint weer bij de landmarks', /Landmark 1 van 6/.test(await okSide()));

@@ -1,0 +1,774 @@
+{
+ "group": "naald",
+ "title": "OK: naalden, draden en naaldvoerder (ronde 9)",
+ "row_format": [
+  "population",
+  "value",
+  "range_low",
+  "range_high"
+ ],
+ "parameters": [
+  {
+   "id": "draad.usp_2_0.diameter_mm",
+   "description": "Draaddikte van USP-maat 2-0 (niet-resorbeerbaar, synthetisch)",
+   "unit": "mm",
+   "source": "USP–NF, monografie Nonabsorbable Surgical Suture, Tabel 1 (USP 2025: USP 48–NF 43), gelezen via een weergave door derden; nog te controleren tegen de officiële uitgave. Waarde: het midden van de grenzen voor de gemiddelde diameter.",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3245,
+     0.3,
+     0.349
+    ]
+   ]
+  },
+  {
+   "id": "draad.usp_3_0.diameter_mm",
+   "description": "Draaddikte van USP-maat 3-0 (niet-resorbeerbaar, synthetisch)",
+   "unit": "mm",
+   "source": "USP–NF, monografie Nonabsorbable Surgical Suture, Tabel 1 (USP 2025: USP 48–NF 43), gelezen via een weergave door derden; nog te controleren tegen de officiële uitgave. Waarde: het midden van de grenzen voor de gemiddelde diameter.",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.2245,
+     0.2,
+     0.249
+    ]
+   ]
+  },
+  {
+   "id": "draad.usp_4_0.diameter_mm",
+   "description": "Draaddikte van USP-maat 4-0 (niet-resorbeerbaar, synthetisch)",
+   "unit": "mm",
+   "source": "USP–NF, monografie Nonabsorbable Surgical Suture, Tabel 1 (USP 2025: USP 48–NF 43), gelezen via een weergave door derden; nog te controleren tegen de officiële uitgave. Waarde: het midden van de grenzen voor de gemiddelde diameter.",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.1745,
+     0.15,
+     0.199
+    ]
+   ]
+  },
+  {
+   "id": "draad.usp_5_0.diameter_mm",
+   "description": "Draaddikte van USP-maat 5-0 (niet-resorbeerbaar, synthetisch)",
+   "unit": "mm",
+   "source": "USP–NF, monografie Nonabsorbable Surgical Suture, Tabel 1 (USP 2025: USP 48–NF 43), gelezen via een weergave door derden; nog te controleren tegen de officiële uitgave. Waarde: het midden van de grenzen voor de gemiddelde diameter.",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.1245,
+     0.1,
+     0.149
+    ]
+   ]
+  },
+  {
+   "id": "draad.usp_6_0.diameter_mm",
+   "description": "Draaddikte van USP-maat 6-0 (niet-resorbeerbaar, synthetisch)",
+   "unit": "mm",
+   "source": "USP–NF, monografie Nonabsorbable Surgical Suture, Tabel 1 (USP 2025: USP 48–NF 43), gelezen via een weergave door derden; nog te controleren tegen de officiële uitgave. Waarde: het midden van de grenzen voor de gemiddelde diameter.",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.0845,
+     0.07,
+     0.099
+    ]
+   ]
+  },
+  {
+   "id": "draad.usp_7_0.diameter_mm",
+   "description": "Draaddikte van USP-maat 7-0 (niet-resorbeerbaar, synthetisch)",
+   "unit": "mm",
+   "source": "USP–NF, monografie Nonabsorbable Surgical Suture, Tabel 1 (USP 2025: USP 48–NF 43), gelezen via een weergave door derden; nog te controleren tegen de officiële uitgave. Waarde: het midden van de grenzen voor de gemiddelde diameter.",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.0595,
+     0.05,
+     0.069
+    ]
+   ]
+  },
+  {
+   "id": "draad.usp_2_0.knoopsterkte_n",
+   "description": "Knoopsterkte van USP-maat 2-0: de kracht waarboven de draad breekt",
+   "unit": "N",
+   "source": "USP–NF, monografie Nonabsorbable Surgical Suture, Tabel 1 (USP 2025: USP 48–NF 43), gelezen via een weergave door derden; nog te controleren tegen de officiële uitgave. Ondergrens van de gemiddelde knoopsterkte voor klasse I (onder meer polypropyleen en gevlochten polyester), steriel. Dat het model de draad bij deze ondergrens laat breken, is een aanname van de bouwer (A160).",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     14.1,
+     14.1,
+     14.1
+    ]
+   ],
+   "notes": "Alleen de ondergrens is bekend; daarom is het bereik één waarde."
+  },
+  {
+   "id": "draad.usp_3_0.knoopsterkte_n",
+   "description": "Knoopsterkte van USP-maat 3-0: de kracht waarboven de draad breekt",
+   "unit": "N",
+   "source": "USP–NF, monografie Nonabsorbable Surgical Suture, Tabel 1 (USP 2025: USP 48–NF 43), gelezen via een weergave door derden; nog te controleren tegen de officiële uitgave. Ondergrens van de gemiddelde knoopsterkte voor klasse I (onder meer polypropyleen en gevlochten polyester), steriel. Dat het model de draad bij deze ondergrens laat breken, is een aanname van de bouwer (A160).",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     9.41,
+     9.41,
+     9.41
+    ]
+   ],
+   "notes": "Alleen de ondergrens is bekend; daarom is het bereik één waarde."
+  },
+  {
+   "id": "draad.usp_4_0.knoopsterkte_n",
+   "description": "Knoopsterkte van USP-maat 4-0: de kracht waarboven de draad breekt",
+   "unit": "N",
+   "source": "USP–NF, monografie Nonabsorbable Surgical Suture, Tabel 1 (USP 2025: USP 48–NF 43), gelezen via een weergave door derden; nog te controleren tegen de officiële uitgave. Ondergrens van de gemiddelde knoopsterkte voor klasse I (onder meer polypropyleen en gevlochten polyester), steriel. Dat het model de draad bij deze ondergrens laat breken, is een aanname van de bouwer (A160).",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     5.88,
+     5.88,
+     5.88
+    ]
+   ],
+   "notes": "Alleen de ondergrens is bekend; daarom is het bereik één waarde."
+  },
+  {
+   "id": "draad.usp_5_0.knoopsterkte_n",
+   "description": "Knoopsterkte van USP-maat 5-0: de kracht waarboven de draad breekt",
+   "unit": "N",
+   "source": "USP–NF, monografie Nonabsorbable Surgical Suture, Tabel 1 (USP 2025: USP 48–NF 43), gelezen via een weergave door derden; nog te controleren tegen de officiële uitgave. Ondergrens van de gemiddelde knoopsterkte voor klasse I (onder meer polypropyleen en gevlochten polyester), steriel. Dat het model de draad bij deze ondergrens laat breken, is een aanname van de bouwer (A160).",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     3.92,
+     3.92,
+     3.92
+    ]
+   ],
+   "notes": "Alleen de ondergrens is bekend; daarom is het bereik één waarde."
+  },
+  {
+   "id": "draad.usp_6_0.knoopsterkte_n",
+   "description": "Knoopsterkte van USP-maat 6-0: de kracht waarboven de draad breekt",
+   "unit": "N",
+   "source": "USP–NF, monografie Nonabsorbable Surgical Suture, Tabel 1 (USP 2025: USP 48–NF 43), gelezen via een weergave door derden; nog te controleren tegen de officiële uitgave. Ondergrens van de gemiddelde knoopsterkte voor klasse I (onder meer polypropyleen en gevlochten polyester), steriel. Dat het model de draad bij deze ondergrens laat breken, is een aanname van de bouwer (A160).",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.96,
+     1.96,
+     1.96
+    ]
+   ],
+   "notes": "Alleen de ondergrens is bekend; daarom is het bereik één waarde."
+  },
+  {
+   "id": "draad.usp_7_0.knoopsterkte_n",
+   "description": "Knoopsterkte van USP-maat 7-0: de kracht waarboven de draad breekt",
+   "unit": "N",
+   "source": "USP–NF, monografie Nonabsorbable Surgical Suture, Tabel 1 (USP 2025: USP 48–NF 43), gelezen via een weergave door derden; nog te controleren tegen de officiële uitgave. Ondergrens van de gemiddelde knoopsterkte voor klasse I (onder meer polypropyleen en gevlochten polyester), steriel. Dat het model de draad bij deze ondergrens laat breken, is een aanname van de bouwer (A160).",
+   "confidence": "medium",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.08,
+     1.08,
+     1.08
+    ]
+   ],
+   "notes": "Alleen de ondergrens is bekend; daarom is het bereik één waarde."
+  },
+  {
+   "id": "naald.verhouding_naald_draad",
+   "description": "Verhouding tussen de dikte van de naald en die van de draad (naald:draad)",
+   "unit": "–",
+   "source": "Standaard polypropyleendraden 2,06:1 en 2,41:1, een verlaagde verhouding 1,84:1: Sergeant P, Kocharian R, Patel B, Pfefferkorn M, Matonick J. Needle-to-suture ratio, as well as suture material, impacts needle-hole bleeding in vascular anastomoses. Interact Cardiovasc Thorac Surg 2016;22(6):813–816 (DOI niet gevonden; citatie via de literatuurlijst van Jeong et al. 2026). Eén verhouding voor alle naalden is een aanname van de bouwer (A158).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2.2,
+     1.84,
+     2.41
+    ]
+   ]
+  },
+  {
+   "id": "naald.referentie_dikte_mm",
+   "description": "Naalddikte waarvoor de prikkracht en de wrijving van het kussen in het register gelden (or.puncture_force_n, or.friction_n_per_mm)",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 9: de kussenwaarden van ronde 7 gelden voor de oefennaald van ronde 7 zoals die getekend werd (0,44 mm dik) (A159).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.44,
+     0.3,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "naald.prik_exponent",
+   "description": "Hoe de prikkracht met de naalddikte meegroeit: F ∝ dikte^b",
+   "unit": "–",
+   "source": "Fit door de bouwer op de prikkrachten bij 0,7–3,2 mm (30°-schuine punt, PVA-fantoom) in Jiang S, Li P, Yu Y, Liu J, Yang Z. Experimental study of needle-tissue interaction forces: effect of needle geometries, insertion methods and tissue characteristics. J Biomech 2014;47(13):3344–3353. doi:10.1016/j.jbiomech.2014.08.007. Hechtnaalden zijn dunner en rond: een extrapolatie (A159).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.46,
+     1.0,
+     1.6
+    ]
+   ]
+  },
+  {
+   "id": "naald.wrijving_exponent",
+   "description": "Hoe de wrijving langs de naald met de naalddikte meegroeit: ∝ dikte^b",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 9: wrijving evenredig met de omtrek van de naald (A159).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.0,
+     0.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "naald.snijdend_prikfactor",
+   "description": "Prikkracht van een omgekeerd snijdende punt ten opzichte van een ronde punt",
+   "unit": "–",
+   "source": "Vergelijkbare prikkracht (verhouding 0,82–0,95 per draadmaat, gemiddeld 0,89) in kraakbeen: Maloney ME, Potter CT, Chun BD, Liang DA, Montilla RD, Schanbacher CF. Assessment of Needle Point Behavior in Cartilage: Investigating Puncture Force and Suture Retention. Ann Plast Surg 2025;95(4):423. doi:10.1097/SAP.0000000000004430.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.89,
+     0.82,
+     0.96
+    ]
+   ]
+  },
+  {
+   "id": "naald.snijdend_doorsnijfactor",
+   "description": "Doorsnij- en scheurgrens bij een omgekeerd snijdende punt ten opzichte van een ronde punt",
+   "unit": "–",
+   "source": "Doorscheurkracht in kunsthuid met 5-0 polypropyleen: omgekeerd snijdend 3,75 N tegen rond 4,07 N (0,92): Potter CT, Maloney ME, Riopelle AM, Fudem GM, Schanbacher CF. Impact of Needle Design and Suture Gauge on Tissue Tearing During Skin Suturing: A Comparative Analysis. Dermatol Surg 2025;51(2):148. doi:10.1097/DSS.0000000000004389. In kraakbeen 0,71–0,84 (Maloney et al. 2025, zie naald.snijdend_prikfactor).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.92,
+     0.71,
+     0.95
+    ]
+   ]
+  },
+  {
+   "id": "naald.snijdend_gatfactor",
+   "description": "Grootte van het gat van een omgekeerd snijdende punt ten opzichte van een ronde punt van dezelfde dikte",
+   "unit": "–",
+   "source": "Omgekeerd snijdende naalden gaven twee keer zoveel schade in de dermis als ronde, en lekten in een varkensaorta 4,0–8,7 keer zoveel: Jeong D, Badran S, Schanbacher JM, Potter CT, Maloney ME, Montilla RD, Sacks J, Fudem G, Schanbacher CF. The Impact of Needle Geometry on Tissue Damage and Anastomotic Leakage: A Combined Analysis of Human Skin and Porcine Cardiovascular Models. J Reconstr Microsurg 2026;42(9):795–802. doi:10.1055/a-2737-5529. Die schade als twee keer zo breed gat lezen is een aanname van de bouwer (A161).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2.0,
+     1.5,
+     2.5
+    ]
+   ]
+  },
+  {
+   "id": "draad.doorsnij_exponent",
+   "description": "Hoe de doorsnijgrens met de draaddikte meegroeit: ∝ dikte^b (referentie: USP 5-0)",
+   "unit": "–",
+   "source": "Fit door de bouwer op de doorscheurkrachten van nylon 5-0, 4-0 en 3-0 (3,44, 3,81 en 4,04 N) met de USP-diameters: Potter et al. 2025 (zie naald.snijdend_doorsnijfactor). Buiten 3-0 tot 5-0 een extrapolatie (A160).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.27,
+     0.2,
+     0.35
+    ]
+   ]
+  },
+  {
+   "id": "draad.sleep_exponent",
+   "description": "Hoe de sleepkracht van de draad door het steekkanaal met de draaddikte meegroeit: ∝ dikte^b (referentie: USP 5-0)",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 9: evenredig met de dikte (A160).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.0,
+     0.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "draad.gevlochten_sleepfactor",
+   "description": "Sleepkracht van gevlochten polyester ten opzichte van polypropyleen monofilament",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 9: een gevlochten draad sleept meer door het weefsel dan een gladde monofilament (A160).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.5,
+     1.0,
+     2.5
+    ]
+   ]
+  },
+  {
+   "id": "naald.n9_38.lengte_mm",
+   "description": "Lengte langs de boog van de naald 3/8 cirkel, 9,4 mm (straal 4 mm: de oefennaald van ronde 7)",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 9: generieke maat, zonder merk of naaldcode; door de chirurg te bevestigen (V97).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     9.4248,
+     9.4248,
+     9.4248
+    ]
+   ]
+  },
+  {
+   "id": "naald.n9_38.cirkel",
+   "description": "Deel van een cirkel van de naald 3/8 cirkel, 9,4 mm (straal 4 mm: de oefennaald van ronde 7)",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 9: generieke maat, zonder merk of naaldcode; door de chirurg te bevestigen (V97).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.375,
+     0.375,
+     0.375
+    ]
+   ]
+  },
+  {
+   "id": "naald.n13_38.lengte_mm",
+   "description": "Lengte langs de boog van de naald 3/8 cirkel, 13 mm",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 9: generieke maat, zonder merk of naaldcode; door de chirurg te bevestigen (V97).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     13,
+     13,
+     13
+    ]
+   ]
+  },
+  {
+   "id": "naald.n13_38.cirkel",
+   "description": "Deel van een cirkel van de naald 3/8 cirkel, 13 mm",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 9: generieke maat, zonder merk of naaldcode; door de chirurg te bevestigen (V97).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.375,
+     0.375,
+     0.375
+    ]
+   ]
+  },
+  {
+   "id": "naald.n17_12.lengte_mm",
+   "description": "Lengte langs de boog van de naald halve cirkel, 17 mm",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 9: generieke maat, zonder merk of naaldcode; door de chirurg te bevestigen (V97).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     17,
+     17,
+     17
+    ]
+   ]
+  },
+  {
+   "id": "naald.n17_12.cirkel",
+   "description": "Deel van een cirkel van de naald halve cirkel, 17 mm",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 9: generieke maat, zonder merk of naaldcode; door de chirurg te bevestigen (V97).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.5,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "naald.n19_12.lengte_mm",
+   "description": "Lengte langs de boog van de naald halve cirkel, 18,8 mm (straal 6 mm: de annulusnaald van ronde 8)",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 9: generieke maat, zonder merk of naaldcode; door de chirurg te bevestigen (V97).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     18.8496,
+     18.8496,
+     18.8496
+    ]
+   ]
+  },
+  {
+   "id": "naald.n19_12.cirkel",
+   "description": "Deel van een cirkel van de naald halve cirkel, 18,8 mm (straal 6 mm: de annulusnaald van ronde 8)",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 9: generieke maat, zonder merk of naaldcode; door de chirurg te bevestigen (V97).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.5,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "naald.n13_12.lengte_mm",
+   "description": "Lengte langs de boog van de naald halve cirkel, 13 mm",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 9: generieke maat, zonder merk of naaldcode; door de chirurg te bevestigen (V97).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     13,
+     13,
+     13
+    ]
+   ]
+  },
+  {
+   "id": "naald.n13_12.cirkel",
+   "description": "Deel van een cirkel van de naald halve cirkel, 13 mm",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 9: generieke maat, zonder merk of naaldcode; door de chirurg te bevestigen (V97).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.5,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "naald.n26_12.lengte_mm",
+   "description": "Lengte langs de boog van de naald halve cirkel, 26 mm",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 9: generieke maat, zonder merk of naaldcode; door de chirurg te bevestigen (V97).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     26,
+     26,
+     26
+    ]
+   ]
+  },
+  {
+   "id": "naald.n26_12.cirkel",
+   "description": "Deel van een cirkel van de naald halve cirkel, 26 mm",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 9: generieke maat, zonder merk of naaldcode; door de chirurg te bevestigen (V97).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.5,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "naaldvoerder.bek_breedte_mm",
+   "description": "Breedte van de bek van de naaldvoerder, langs de naald gemeten",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 9: fijne naaldvoerder voor hartchirurgie (A162).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.0,
+     0.6,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "naaldvoerder.bek_dikte_mm",
+   "description": "Dikte van de twee kaken samen, dwars op de naald",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 9 (A162).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.8,
+     0.5,
+     1.2
+    ]
+   ]
+  },
+  {
+   "id": "naaldvoerder.bek_lengte_mm",
+   "description": "Lengte van de kaken langs de naaldvoerder",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 9 (A162).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     8,
+     5,
+     12
+    ]
+   ]
+  },
+  {
+   "id": "naaldvoerder.schacht_mm",
+   "description": "Dikte van de naaldvoerder achter de kaken",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 9 (A162).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2.5,
+     1.5,
+     3.5
+    ]
+   ]
+  },
+  {
+   "id": "naaldvoerder.contact_mm",
+   "description": "Hoe diep de kaken het weefsel mogen indrukken voordat het als fout telt",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 9: lichte aanraking hoort erbij als de punt uitkomt (A162, V98).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.2,
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "naaldvoerder.laadpositie",
+   "description": "Standaard laadplek: waar de kaken de naald pakken, als deel van de boog van de draad (0) naar de punt (1)",
+   "unit": "–",
+   "source": "Procedurekaart basissteek (claude/procedurekaart-basissteek.md), stap 3 en §4: in het midden van de naald [T 1:23; G 1:27–1:49; B 1:47]; interpretatie volgens §18, niets overgenomen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.33,
+     0.67
+    ]
+   ]
+  },
+  {
+   "id": "naaldvoerder.laadhoek_deg",
+   "description": "Standaard laadhoek tussen naald en bek (90° = loodrecht)",
+   "unit": "°",
+   "source": "Procedurekaart basissteek, stap 3 en §4: precies loodrecht op de naaldvoerder [T 1:23; G 1:27–1:49; B 1:47].",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     90,
+     60,
+     120
+    ]
+   ]
+  },
+  {
+   "id": "naald.punt_vrij_mm",
+   "description": "Deel van de punt waar de naaldvoerder de naald niet mag pakken (de punt zelf; die wordt dan bot)",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 9 (A163, V98).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.3,
+     1.5
+    ]
+   ]
+  }
+ ]
+}

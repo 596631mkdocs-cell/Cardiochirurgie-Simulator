@@ -6,10 +6,14 @@
  * Round 8 (task MA): the same surface as the floor of the opened left atrium, with the mitral leaflets inside the
  * hinge line, walls and a retractor blade on the far side, the risk structures below the surface on request, and the
  * two ends of every annulus stitch laid out of the field in alternating colours. The needle turns and tilts with its
- * frame.
+ * frame. Round 9: needle, needle holder and suture at their true size (scale.ts); the holder holds the needle where it
+ * was loaded and hovers at the chosen place while the needle is let go; the suture is a tube of its own thickness.
  */
 import * as THREE from 'three';
 import { RISK_ORDER, type AnnulusTask, type RiskId } from './annulus';
+import { dot, scale, sub, unit } from './geometry';
+import { holderAxis, type Grip } from './holder';
+import { drawSizes, type DrawSizes } from './scale';
 import { indentForce, needlePoint, type OrSim, type Vec3 } from './sim';
 
 const TISSUE = new THREE.Color('#b8524f');
@@ -35,8 +39,16 @@ const BLANCH_MAX = 0.85;
 const BLANCH_WIDTH = 1.6;
 /** Degrees of the needle drawn as the tapered point. */
 const TIP_DEG = 12;
-/** Points in the thread buffer (track plus tail plus loose strand). */
+/** Points of the thread tube at most (track plus tail plus loose strand). */
 const THREAD_PTS = 200;
+/** Round 9: how much of the needle holder's shaft is drawn behind the jaws (mm), and how it widens towards the hand. */
+const SHAFT_DRAWN = 60;
+const SHAFT_FLARE = 1.3;
+/** Opacity of the needle holder while it hovers where it will grasp (the needle let go). */
+const HOVER_OPACITY = 0.45;
+/** Suture colours: polypropylene blue, braided polyester green (as commonly dyed; no brand). */
+const SUTURE_PP = '#2d5bd6';
+const SUTURE_PE = '#2f8f5b';
 /** Lift of a thread lying on the surface, so that it does not flicker into the pad (mm). */
 const THREAD_LIFT = 0.12;
 /** Camera relative to what it looks at in the overview: close, from the near side and slightly to the left (mm). */
@@ -103,10 +115,17 @@ export class OrView {
   private needle = new THREE.Group();
   private holder = new THREE.Group();
   private forceps = new THREE.Group();
-  private suture: THREE.Line;
-  private sutureBuf = new Float32Array(THREAD_PTS * 3);
+  private suture: THREE.Mesh;
+  private sutureKey = '';
+  /** Round 9: where the holder will grasp while the needle is let go (fraction from the swage), set by the screen. */
+  private graspPreview: number | null = null;
+  private holderMat: THREE.MeshStandardMaterial[] = [];
+  private focus: Vec3 = [0, -1, 1];
   private marks = new THREE.Group();
   private done = new THREE.Group();
+  /** Round 9: the holes as discs of their true width (the pad's vertices are 0,5 mm apart, wider than a needle hole). */
+  private holeMarks = new THREE.Group();
+  private holeKey = '';
   private wound: THREE.Mesh;
   /** The pad's base and sides, and the drapes: hidden or lowered for the annulus, so the anatomy below stays visible. */
   private padBox: THREE.Object3D[] = [];
@@ -172,14 +191,10 @@ export class OrView {
     this.scene.add(this.wound, this.well, this.risks);
     // Instruments: a curved 3/8 needle, a needle holder whose shaft lies along the rotation axis
     // (wrist rotation drives the needle), and forceps for counter traction.
-    const steel = new THREE.MeshStandardMaterial({ color: '#c9d1d9', metalness: 0.9, roughness: 0.25 });
+    // Round 9: lighter steel, so that a thin needle reads as steel without an environment map.
+    const steel = new THREE.MeshStandardMaterial({ color: '#d3dae1', metalness: 0.55, roughness: 0.28 });
     this.needleSteel = steel;
     this.scene.add(this.needle);
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.3, 70, 16), steel);
-    shaft.rotation.z = Math.PI / 2;
-    shaft.position.x = 36;
-    const jaw = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.2, 1.6), new THREE.MeshStandardMaterial({ color: '#8b949e', metalness: 0.8, roughness: 0.35 }));
-    this.holder.add(shaft, jaw);
     this.scene.add(this.holder);
     const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 60, 12), steel);
     arm.rotation.z = Math.PI / 2 - 0.25;
@@ -187,18 +202,19 @@ export class OrView {
     this.forceps.add(arm);
     this.forceps.position.set(-6, 0.6, -3);
     this.scene.add(this.forceps);
-    const sg = new THREE.BufferGeometry();
-    sg.setAttribute('position', new THREE.BufferAttribute(this.sutureBuf, 3));
-    sg.setDrawRange(0, 0);
-    this.suture = new THREE.Line(sg, new THREE.LineBasicMaterial({ color: '#4a78d4' }));
+    // Round 9: the forceps does nothing yet (round 10); a still prop next to true-size instruments would suggest a second
+    // hand that is not there, so it is not drawn with a needle from the set.
+    this.forceps.visible = false;
+    this.suture = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: '#4a78d4', roughness: 0.5 }));
     this.suture.frustumCulled = false;
-    this.scene.add(this.suture, this.marks, this.done);
+    this.scene.add(this.suture, this.marks, this.done, this.holeMarks);
   }
 
   private needleSteel: THREE.Material;
 
   /** Viewing distance as through loupes: magnification 1 is the overview, larger brings the camera closer to `focus`. */
   setLoupe(magnification: number, focus: Vec3) {
+    this.focus = [...focus] as Vec3;
     const k = 1 / Math.max(1, magnification);
     this.camera.position.set(focus[0] + CAMERA_OFFSET[0] * k, focus[1] + CAMERA_OFFSET[1] * k, focus[2] + CAMERA_OFFSET[2] * k);
     this.camera.lookAt(focus[0], focus[1], focus[2]);
@@ -214,6 +230,23 @@ export class OrView {
     m.opacity = on ? SEE_THROUGH : 1;
     m.depthWrite = !on;
     m.needsUpdate = true;
+  }
+
+  /** Millimetres per screen pixel at the point the camera looks at. */
+  worldPerPx(): number {
+    const d = this.camera.position.distanceTo(new THREE.Vector3(this.focus[0], this.focus[1], this.focus[2]));
+    const h = Math.max(1, this.renderer.domElement.clientHeight || this.renderer.domElement.height);
+    return (2 * d * Math.tan((this.camera.fov * Math.PI) / 360)) / h;
+  }
+
+  /** Round 9: the sizes the view draws now (true size, at least a pixel), for the screen and the end-to-end checks. */
+  sizes(): DrawSizes | null {
+    return this.sim ? drawSizes(this.sim, this.worldPerPx()) : null;
+  }
+
+  /** Round 9: where the needle holder hovers while the needle is let go (fraction of the arc from the swage), or null. */
+  setGraspPreview(at: number | null) {
+    this.graspPreview = at;
   }
 
   /** Screen position (CSS pixels in the canvas) of a point, for the end-to-end checks. */
@@ -297,9 +330,11 @@ export class OrView {
       this.buildRisks(ma);
     }
     this.setAnatomy(this.anatomy);
-    // Forceps: by the wound in T0/T1; for the annulus posterior on the right of the view (procedure card §4).
+    // Forceps: by the wound in T0/T1; for the annulus posterior on the right of the view (procedure card §4). Not drawn
+    // with a needle from the set (round 9) until it works (round 10).
     if (ma) this.forceps.position.set(-10, 1, -12);
     else this.forceps.position.set(-6, 0.6, -3);
+    this.forceps.visible = !sim.opts.needle;
     for (const m of this.needle.children) (m as THREE.Mesh).geometry.dispose();
     this.needle.clear();
     const r = sim.p.needleRadius;
@@ -310,7 +345,7 @@ export class OrView {
       const a = (phi * Math.PI) / 180;
       pts.push(new THREE.Vector3(0, r * Math.sin(a), r * Math.cos(a)));
     }
-    const wire = 0.22;
+    const wire = drawSizes(sim, this.worldPerPx()).wireR;
     this.needle.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, wire, 8, false), this.needleSteel));
     // The point: a cone from the end of the body to the tip, along the chord.
     const t0 = (-TIP_DEG * Math.PI) / 180;
@@ -324,10 +359,89 @@ export class OrView {
     point.position.copy(to);
     point.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
     this.needle.add(point);
+    this.buildHolder(sim);
+    this.holeKey = '';
+    this.clearGroup(this.holeMarks);
+    const n = sim.opts.needle;
+    (this.suture.material as THREE.MeshStandardMaterial).color.set(n ? (n.material === 'polyester' ? SUTURE_PE : SUTURE_PP) : '#4a78d4');
+    this.sutureKey = '';
     this.marksKey = '';
     this.rebuildMarks();
     this.doneKey = '';
     this.clearGroup(this.done);
+  }
+
+  /**
+   * The needle holder. Round 9 (with a holder in the simulation): jaws and shaft at their true size, in the holder's own
+   * frame: x towards the hand, y along the needle where it is held, z towards the needle's centre. Without a holder (the
+   * practice needle of rounds 7 and 8): the drawing of those rounds.
+   */
+  private buildHolder(sim: OrSim) {
+    this.clearGroup(this.holder);
+    const h = sim.opts.holder;
+    // Round 9: lighter steel than before, so that the instrument reads as steel without an environment map.
+    const jawMat = new THREE.MeshStandardMaterial({ color: h ? '#a7b1bb' : '#8b949e', metalness: h ? 0.55 : 0.8, roughness: 0.35, transparent: true });
+    const shaftMat = new THREE.MeshStandardMaterial({ color: h ? '#c3ccd5' : '#c9d1d9', metalness: h ? 0.55 : 0.9, roughness: 0.3, transparent: true });
+    this.holderMat = [jawMat, shaftMat];
+    if (!h) {
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.3, 70, 16), shaftMat);
+      shaft.rotation.z = Math.PI / 2;
+      shaft.position.x = 36;
+      this.holder.add(shaft, new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.2, 1.6), jawMat));
+      return;
+    }
+    const jaws = new THREE.Mesh(new THREE.BoxGeometry(h.jawLength, h.jawWidth, h.jawThickness), jawMat);
+    jaws.position.x = h.jawLength / 2;
+    // The shaft widens from the jaws towards the box lock and the hand.
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(h.shaft / 2, (h.shaft / 2) * SHAFT_FLARE, SHAFT_DRAWN, 16), shaftMat);
+    shaft.rotation.z = -Math.PI / 2;
+    shaft.position.x = h.jawLength + SHAFT_DRAWN / 2;
+    this.holder.add(jaws, shaft);
+  }
+
+  /** Round 9: every hole as a dark disc of the width the needle made (at least a pixel). */
+  private drawHoles(sim: OrSim) {
+    if (!sim.opts.needle) return;
+    const sizes = drawSizes(sim, this.worldPerPx());
+    const key = `${sim.holes.map((h) => h.length).join(',')}|${sizes.holeR(0).toFixed(3)}`;
+    if (key === this.holeKey) return;
+    this.holeKey = key;
+    this.clearGroup(this.holeMarks);
+    const mat = new THREE.MeshBasicMaterial({ color: HOLE });
+    sim.holes.forEach((h, k) => {
+      const q = h[0];
+      if (!q || h.length > 1) return;
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(sizes.holeR(k), 16), mat);
+      disc.rotation.x = -Math.PI / 2;
+      disc.position.set(q[0], THREAD_LIFT / 4, q[2]);
+      this.holeMarks.add(disc);
+    });
+  }
+
+  /** Place the needle holder: at the grip, or hovering where it will grasp while the needle is let go. */
+  private placeHolder(sim: OrSim) {
+    if (!sim.opts.holder) {
+      const f = sim.frame;
+      const grasp = needlePoint(sim.c, sim.p.needleRadius, sim.theta - sim.p.needleArc * 0.72, f);
+      this.holder.position.set(grasp[0], grasp[1], grasp[2]);
+      this.holder.quaternion.copy(this.needle.quaternion);
+      this.holder.visible = true;
+      return;
+    }
+    const hover = sim.grip === null;
+    const grip: Grip | null = sim.grip ?? (this.graspPreview === null ? null : { at: this.graspPreview, angle: sim.gripPref?.angle ?? 90 });
+    this.holder.visible = !!grip;
+    if (!grip) return;
+    for (const m of this.holderMat) {
+      m.opacity = hover ? HOVER_OPACITY : 1;
+      m.depthWrite = !hover;
+    }
+    const ax = holderAxis(sim.pose(), { r: sim.p.needleRadius, arc: sim.p.needleArc }, grip);
+    const along = unit(sub(ax.w, scale(ax.a, dot(ax.w, ax.a))));
+    const toward = unit(sub(ax.rho, scale(ax.a, dot(ax.rho, ax.a))));
+    this.basis.makeBasis(new THREE.Vector3(...ax.a), new THREE.Vector3(...along), new THREE.Vector3(...toward));
+    this.holder.quaternion.setFromRotationMatrix(this.basis);
+    this.holder.position.set(ax.P[0], ax.P[1], ax.P[2]);
   }
 
   private marksKey = '';
@@ -393,6 +507,7 @@ export class OrView {
     const key = JSON.stringify([
       d.tent && [d.tent.p.map(r2), r2(d.tent.depth)], d.drags.map((g) => [g.p.map(r2), g.d.map(r2)]), d.shaft.map((s) => r2(s.depth)),
       d.bridge && [r2(d.bridge.f), d.bridge.d.map(r2)], sim.holes.map((h) => h.length), sim.cutMarks.length, r2(sim.force.tissue),
+      d.jaws && [d.jaws.p.map(r2), r2(d.jaws.depth)],
     ]);
     if (key === this.padKey) return;
     this.padKey = key;
@@ -409,7 +524,9 @@ export class OrView {
     for (const g of d.drags) loads.push({ x: g.p[0], z: g.p[2], f: g.f });
     for (const s of d.shaft) loads.push({ x: s.p[0], z: s.p[2], f: indentForce(p, s.depth) });
     if (d.bridge) loads.push({ x: d.bridge.p[0], z: d.bridge.p[2], f: d.bridge.f });
-    const deformed = !!d.tent || d.drags.length > 0 || d.shaft.length > 0 || !!d.bridge;
+    if (d.jaws) loads.push({ x: d.jaws.p[0], z: d.jaws.p[2], f: indentForce(p, d.jaws.depth) });
+    const deformed = !!d.tent || d.drags.length > 0 || d.shaft.length > 0 || !!d.bridge || !!d.jaws;
+    const holeR = sim.opts.needle ? drawSizes(sim, this.worldPerPx()).holeR : () => HOLE_R;
     const bridgeShift = d.bridge ? Math.min(BRIDGE_MAX, d.bridge.f / p.lateralK) : 0;
     const c = new THREE.Color();
     for (let i = 0; i < pos.count; i++) {
@@ -429,6 +546,7 @@ export class OrView {
         }
         let dent = 0;
         for (const s of d.shaft) dent = Math.min(dent, -s.depth * Math.exp(-((x - s.p[0]) ** 2 + (z - s.p[2]) ** 2) / shaft2));
+        if (d.jaws) dent = Math.min(dent, -d.jaws.depth * Math.exp(-((x - d.jaws.p[0]) ** 2 + (z - d.jaws.p[2]) ** 2) / shaft2));
         dy += dent;
         if (d.bridge) {
           const k = bridgeShift * Math.exp(-((x - d.bridge.p[0]) ** 2 + (z - d.bridge.p[2]) ** 2) / s2);
@@ -443,10 +561,10 @@ export class OrView {
         const w = Math.exp(-((x - l.x) ** 2 + (z - l.z) ** 2) / b2) * Math.max(0, Math.min(1, (l.f - BLANCH_FROM * p.blanchForce) / p.blanchForce));
         if (w > 0) c.lerp(PALE, Math.min(BLANCH_MAX, w));
       }
-      for (const h of sim.holes) {
+      sim.holes.forEach((h, k) => {
         const dd = polyDistance(h, x, z);
-        if (h.length > 1 ? dd < SLIT_R : dd < HOLE_R) c.lerp(h.length > 1 ? TORN : HOLE, 0.85);
-      }
+        if (h.length > 1 ? dd < SLIT_R : dd < holeR(k)) c.lerp(h.length > 1 ? TORN : HOLE, 0.85);
+      });
       for (const m of sim.cutMarks) if (polyDistance([m.from, m.to], x, z) < SLIT_R) c.lerp(TORN, 0.9);
       col.setXYZ(i, c.r, c.g, c.b);
     }
@@ -456,17 +574,18 @@ export class OrView {
     this.wasDeformed = deformed;
   }
 
-  /** The thread: through the tissue when the stitch has it, otherwise a loose strand from the swage. */
+  /** The thread: through the tissue when the stitch has it, otherwise a loose strand from the swage; a tube of its own
+   * thickness (round 9), at least a pixel wide. */
   private drawThread() {
     const sim = this.sim;
     if (!sim) return;
     const path = sim.threadPath();
-    const buf = this.sutureBuf;
-    let n = 0;
+    const pts: THREE.Vector3[] = [];
     const put = (v: Vec3) => {
-      if (n >= THREAD_PTS) return;
-      buf.set([v[0], v[1] >= 0 ? v[1] + THREAD_LIFT : v[1], v[2]], n * 3);
-      n++;
+      if (pts.length >= THREAD_PTS) return;
+      const q = new THREE.Vector3(v[0], v[1] >= 0 ? v[1] + THREAD_LIFT : v[1], v[2]);
+      const last = pts[pts.length - 1];
+      if (!last || last.distanceTo(q) > 1e-3) pts.push(q);
     };
     if (path.length > 1) for (const v of path) put(v);
     else {
@@ -477,9 +596,12 @@ export class OrView {
         put([sw[0] - 30 * f, Math.max(0.3, sw[1] - 10 * Math.sin(Math.PI * f * 0.8) - 6 * f), sw[2] - 25 * f]);
       }
     }
-    const g = this.suture.geometry;
-    (g.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
-    g.setDrawRange(0, n);
+    const r = drawSizes(sim, this.worldPerPx()).threadR;
+    const key = `${r.toFixed(4)}|${pts.map((q) => `${q.x.toFixed(2)},${q.y.toFixed(2)},${q.z.toFixed(2)}`).join(';')}`;
+    if (key === this.sutureKey) return;
+    this.sutureKey = key;
+    this.suture.geometry.dispose();
+    this.suture.geometry = pts.length > 1 ? new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), Math.min(400, pts.length * 3), r, 6, false) : new THREE.BufferGeometry();
   }
 
   private doneKey = '';
@@ -492,6 +614,7 @@ export class OrView {
     this.doneKey = key;
     this.clearGroup(this.done);
     const ma = this.ma;
+    const tr = drawSizes(sim, this.worldPerPx()).threadR;
     if (ma) {
       // Both ends of each annulus stitch go out of the field, fanned out in order (procedure card §2).
       sim.stitches.forEach((s, i) => {
@@ -502,20 +625,22 @@ export class OrView {
           const a = new THREE.Vector3(end[0], THREAD_LIFT, end[2]);
           const ctrl = new THREE.Vector3(end[0] + n[0] * ARM_BEND_OUT, ARM_BEND_UP, end[2] + n[2] * ARM_BEND_OUT);
           const b = new THREE.Vector3(end[0] + n[0] * ARM_OUT, ARM_UP, end[2] + n[2] * ARM_OUT);
-          this.done.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, ctrl, b), 16, 0.15, 6, false), mat));
+          this.done.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, ctrl, b), 16, sim.opts.needle ? tr : 0.15, 6, false), mat));
         }
       });
       return;
     }
-    const mat = new THREE.MeshStandardMaterial({ color: '#4a78d4', roughness: 0.5 });
+    const n = sim.opts.needle;
+    const mat = new THREE.MeshStandardMaterial({ color: n ? (n.material === 'polyester' ? SUTURE_PE : SUTURE_PP) : '#4a78d4', roughness: 0.5 });
+    const r = n ? tr : 0.15;
     for (const s of sim.stitches) {
       if (!s.exit) continue;
       const a = new THREE.Vector3(s.entry[0], 0, s.entry[2]);
       const b = new THREE.Vector3(s.exit[0], 0, s.exit[2]);
       const mid = a.clone().add(b).multiplyScalar(0.5).setY(1.2);
       const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
-      this.done.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.15, 6, false), mat));
-      const knot = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.18, 8, 16), mat);
+      this.done.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, r, 6, false), mat));
+      const knot = new THREE.Mesh(new THREE.TorusGeometry(n ? Math.max(0.2, 4 * r) : 0.5, n ? 1.2 * r : 0.18, 8, 16), mat);
       knot.position.copy(mid);
       knot.rotation.x = Math.PI / 2;
       this.done.add(knot);
@@ -548,9 +673,8 @@ export class OrView {
       this.qTheta.setFromAxisAngle(X_AXIS, (-sim.theta * Math.PI) / 180);
       this.needle.position.set(sim.c[0], sim.c[1], sim.c[2]);
       this.needle.quaternion.copy(this.qFrame).multiply(this.qTheta);
-      const grasp = needlePoint(sim.c, sim.p.needleRadius, sim.theta - sim.p.needleArc * 0.72, f);
-      this.holder.position.set(grasp[0], grasp[1], grasp[2]);
-      this.holder.quaternion.copy(this.needle.quaternion);
+      this.placeHolder(sim);
+      this.drawHoles(sim);
       this.drawThread();
       this.drawPad();
       this.rebuildMarks();

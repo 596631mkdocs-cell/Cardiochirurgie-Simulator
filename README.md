@@ -1,8 +1,26 @@
-# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.8b (ronde 8b: vrij oefenen in de OK)
+# Dienstsimulator kinder-cardiothoracale chirurgie – release R2.9 (ronde 9: naald en naaldvoerder)
 
 **Trainingssimulatie, niet voor klinisch gebruik.** Dit is een trainingsprototype, geen klinisch hulpmiddel. Alle
 klinische waarden zijn placeholders die nog door experts beoordeeld moeten worden; de app laat bij elke waarde zien
 waar die vandaan komt.
+
+## Nieuw in R2.9 (ronde 9)
+
+De eerste ronde van de OK-diepteserie: naald en naaldvoerder (`docs/verslag-ronde-9.md`).
+
+- **Een naald per techniek:** elke taak heeft een eigen keuzelijst met generieke namen (geen merken of naaldcodes),
+  bijvoorbeeld polypropyleen 5-0 op een halve cirkel van 13 mm voor het kussen en gevlochten polyester 2-0 voor de
+  annulus. Draaddikte en breeksterkte uit de USP-tabel, de naalddikte uit de verhouding naald:draad.
+- **De naald telt mee:** een dikkere naald prikt zwaarder, een omgekeerd snijdende punt maakt een groter gat en scheurt
+  eerder uit, dunne draad snijdt eerder door en breekt als je hard of schuin trekt.
+- **Laden:** plek (van draad naar punt) en hoek in het paneel "Naald en naaldvoerder"; standaard midden en loodrecht.
+  De pols draait om de as van de naaldvoerder; schuin geladen loopt de hap uit zijn baan tenzij de arm meebeweegt.
+- **Echte kaken:** de naaldvoerder kan niet door het weefsel. Komen de kaken op het weefsel, laat dan los (G), kies met
+  Z en X waar je pakt en pak opnieuw (G). Een losgelaten naald blijft staan; een uit zijn boog geduwde naald schiet
+  terug naar zijn spoor.
+- **Ware maat:** naald, naaldvoerder en draad (nu een buis van zijn eigen dikte) op hun echte maat.
+- **Debrief:** naald en draad, laden, overpakken, beweging van de onderarm, gatgrootte, kaken in het weefsel en
+  gebroken draad. Het stilstaande pincet komt terug als het in ronde 10 werkt.
 
 ## Nieuw in R2.8b (ronde 8b)
 
@@ -231,11 +249,14 @@ Klik in het startmenu op **Demopad van tien minuten**. Een balk bovenin leidt do
 
 ### OK-simulator bedienen (desktop)
 
-Slepen (muisknop ingedrukt): naald over het kussen of de klep bewegen · wiel of Q/E: naald draaien (pronatie en
-supinatie) · W/S of Shift+wiel: naald omhoog en omlaag · spatie: naald doortrekken na de uitsteek (T1, MA). Alleen bij
-MA: klikken om een landmark aan te wijzen · A/D: naaldvlak draaien om de verticale as · R/F: boog kantelen naar de
-ventrikel of naar buiten · L: naaldvlak langs de annulus (nog eens: andere richting). Eerst meet de app de ruisvloer:
-laat de muis dan stil liggen. VR via WebXR is aangesloten maar niet op een headset getest.
+Slepen (muisknop ingedrukt): naald over het kussen of de klep bewegen · wiel of Q/E: pols draaien (pronatie en
+supinatie, om de as van de naaldvoerder) · W/S of Shift+wiel: naald omhoog en omlaag · A/D: naaldvlak draaien om de
+verticale as · R/F: naaldvlak kantelen (bij MA: boog naar de ventrikel of naar buiten) · G: naald loslaten in het
+weefsel, of opnieuw pakken · Z/X of wiel na het loslaten: kiezen waar je pakt · spatie: naald doortrekken na de
+uitsteek (T1, MA), of een in het weefsel verdwenen naald eruit halen. Alleen bij MA: klikken om een landmark aan te
+wijzen · L: naaldvlak langs de annulus (nog eens: andere richting). Laadplek en laadhoek in het paneel "Naald en
+naaldvoerder", zolang de naald vrij is. Eerst meet de app de ruisvloer: laat de muis dan stil liggen. VR via WebXR is
+aangesloten maar niet op een headset getest.
 
 **Herkomst tonen** (Instellingen) zet op elke waarde met een registerbasis een **P**-markering die bij een klik
 parameter, bereik, bron en validatiestatus toont.
@@ -277,6 +298,7 @@ Zie `docs/test-report.md`, `docs/verslag-run2-R2.md` en de debrief van elk scena
 in sommige scenario's wordt versneld door gescripte verergering; V5 laat zonder behandeling binnen 45 minuten geen
 overlijden zien; de OK-simulator heeft geen haptiek, een vereenvoudigde weefselfysica en is niet in VR getest; de score
 heeft een placeholder-weging; de mitralisannulus is een platte, volwassen oefenannulus met het weefsel van het
-oefenkussen; een collega aan de telefoon leest trefwoorden en getallen, geen vrije tekst, en wat
+oefenkussen; de naaldset heeft generieke maten die een chirurg nog moet bevestigen, er is nog geen pincet (ronde 10) en
+de naaldvoerder telt alleen met zijn kaken als contact; een collega aan de telefoon leest trefwoorden en getallen, geen vrije tekst, en wat
 collega's zeggen en wanneer het team in een MDO een voorstel overneemt, is door de bouwer geschreven en nog niet door
 experts beoordeeld. Niets is klinisch gevalideerd.

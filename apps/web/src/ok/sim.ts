@@ -28,9 +28,20 @@
  *   exit hole the thread bends round the edge (capstan: T_out = T_in·e^(µβ)) and loads the tissue bridge with
  *   |T_out·u − T_in·t|. Above the cut-through force the thread cuts through (artificial skin about 3–4 N; Potter et
  *   al. 2025): towards the wound the stitch is lost, away from the wound the hole tears out.
+ *
+ * Round 9 (optional, with a needle from the set and a needle holder in the options; without them everything is as in
+ * rounds 7 and 8): the needle has the size, point and suture of its combination (needles.ts), and the needle holder
+ * holds it at a load position and angle (holder.ts). The jaws press into the tissue when they reach it (a fault deeper
+ * than the limit); in the tissue the learner can let go (the needle stays, and a needle pushed off its curve springs
+ * back onto its own track) and grasp it again where it is free. The suture breaks above its USP knot-pull strength.
  */
 
-export type Vec3 = [number, number, number];
+import { BASE_FRAME, deg, dist, distanceToCircle, dot, inFrame, nearestOnCircle, needleFrame, needlePoint, needleTangent, planar, rad, surfaceAngle, type NeedleFrame, type Vec3 } from './geometry';
+import { armAxis, bestGrasp, graspCheck, jawLowest, risingSide, type Grip, type HolderSpec, type NeedleGeom, type NeedlePose } from './holder';
+import type { NeedleSpec } from './needles';
+
+export { BASE_FRAME, distanceToCircle, nearestOnCircle, needleFrame, needlePoint, needleTangent, surfaceAngle };
+export type { NeedleFrame, Vec3 };
 
 export interface OrParams {
   needleRadius: number;
@@ -84,13 +95,6 @@ export interface OrParams {
 /** T0 targets, T1 interrupted stitches on the pad, MA stitches in the mitral annulus (round 8). */
 export type TaskId = 'T0' | 'T1' | 'MA';
 
-/** Orientation of the needle plane: e1 and e2 span it (e1 horizontal), n = e1 × e2 is its normal. */
-export interface NeedleFrame {
-  e1: Vec3;
-  e2: Vec3;
-  n: Vec3;
-}
-
 /**
  * Round 8b: one input of an attempt, in order. With the same parameters, feeding the same inputs gives the same attempt
  * (the physics has no other source of change), so an attempt can be replayed, restored to before a stitch, or replayed
@@ -102,7 +106,9 @@ export type OkInput =
   | { k: 'pull' }
   | { k: 'finish' }
   | { k: 'mark'; at: Vec3 }
-  | { k: 'skip' };
+  | { k: 'skip' }
+  | { k: 'grip'; at: number; angle: number }
+  | { k: 'release' };
 
 /** A task's own rule for a bite that came out: a fault (no stitch) with an explanation, or null (a stitch). */
 export type StitchRule = (s: Stitch, exit: Vec3, track: Vec3[]) => { fault: string; text: string } | null;
@@ -114,6 +120,10 @@ export interface OrOptions {
   fresh?: (k: number) => { c: Vec3; theta: number; yaw?: number; roll?: number };
   /** Stitches after which the task is done (default `t1Stitches`). */
   stitchesToFinish?: number;
+  /** Round 9: the needle and suture from the set; without it, the practice needle of rounds 7 and 8. */
+  needle?: NeedleSpec;
+  /** Round 9: the needle holder; without it the needle has no holder (rounds 7 and 8). */
+  holder?: HolderSpec;
 }
 
 /** Where the needle is in a stitch. */
@@ -148,11 +158,13 @@ export interface Stitch {
   tStart: number;
   tEnd: number | null;
   marker: { entry: Vec3; exit: Vec3 };
+  /** Round 9: how the needle was loaded when it went in (null without a needle holder). */
+  load: Grip | null;
 }
 
 export interface OrEvent {
   t: number;
-  kind: 'doel' | 'mis' | 'insteek' | 'uitsteek' | 'steek_klaar' | 'scheur' | 'prik' | 'klaar' | 'ruisvloer' | 'fout' | 'schacht' | 'glijdt' | 'terug' | 'doorgesneden' | 'uitgedraaid' | 'verwijderd' | 'risico' | 'landmark';
+  kind: 'doel' | 'mis' | 'insteek' | 'uitsteek' | 'steek_klaar' | 'scheur' | 'prik' | 'klaar' | 'ruisvloer' | 'fout' | 'schacht' | 'glijdt' | 'terug' | 'doorgesneden' | 'uitgedraaid' | 'verwijderd' | 'risico' | 'landmark' | 'naaldvoerder' | 'draadbreuk';
   text: string;
 }
 
@@ -172,7 +184,7 @@ export interface ForceState {
   tissue: number;
   /** Resistance the learner works against (N). */
   needle: number;
-  kind: 'geen' | 'indrukken' | 'snijden' | 'wrijving' | 'compressie' | 'uittenten' | 'draad' | 'schacht';
+  kind: 'geen' | 'indrukken' | 'snijden' | 'wrijving' | 'compressie' | 'uittenten' | 'draad' | 'schacht' | 'kaken';
 }
 
 /** What the view deforms and colours. */
@@ -185,6 +197,8 @@ export interface Deformation {
   shaft: { p: Vec3; depth: number }[];
   /** The thread pressing on the tissue bridge at the exit hole (unit direction and load). */
   bridge: { p: Vec3; d: Vec3; f: number } | null;
+  /** Round 9: the jaws of the needle holder pressing into the surface. */
+  jaws: { p: Vec3; depth: number } | null;
 }
 
 /** Comparison with a physical pad: what the model predicts for the same needle. */
@@ -218,6 +232,9 @@ const REARM_FRACTION = 0.8;
 const TOWARD_WOUND = 0.5;
 /** Points sampled per slit segment when looking for where the needle passes through it. */
 const SLIT_SAMPLES = 12;
+/** Round 9: rounds of moving a let-go needle back onto its own track, and the smallest move that is reported (mm). */
+const RELAX_ROUNDS = 8;
+const RELAX_SHOWN = 0.05;
 
 /** Needle orientation at the start of each stitch: tip pointing down, towards the wound. */
 export const START_THETA = 200;
@@ -228,71 +245,8 @@ export const PULL_SPEEDS = { slow: 20, fast: 100 };
 
 /** Dutch decimal comma for event texts. */
 const nl = (x: number, d = 1) => x.toFixed(d).replace('.', ',');
-
-const rad = (d: number) => (d * Math.PI) / 180;
-const deg = (r: number) => (r * 180) / Math.PI;
-const dist = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-const planar = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[2] - b[2]);
-const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-
-const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-
-/** Needle plane turned by yaw about the vertical and tilted by roll about its horizontal axis e1 (degrees). */
-export function needleFrame(yawDeg = 0, rollDeg = 0): NeedleFrame {
-  const y = rad(yawDeg);
-  const r = rad(rollDeg);
-  const e1: Vec3 = [Math.sin(y), 0, Math.cos(y)];
-  // ŷ rotated about e1 by the roll: ŷ cos ρ + (e1 × ŷ) sin ρ, with e1 × ŷ = (−cos ψ, 0, sin ψ).
-  const e2: Vec3 = [-Math.cos(y) * Math.sin(r), Math.cos(r), Math.sin(y) * Math.sin(r)];
-  return { e1, e2, n: cross(e1, e2) };
-}
-
-/** The plane perpendicular to the wound of T1 (e1 = ẑ, e2 = ŷ). */
-export const BASE_FRAME: NeedleFrame = needleFrame(0, 0);
-
-/** Point on the needle at angle φ (degrees). */
-export function needlePoint(c: Vec3, r: number, phiDeg: number, f: NeedleFrame = BASE_FRAME): Vec3 {
-  const p = rad(phiDeg);
-  const a = r * Math.cos(p);
-  const b = r * Math.sin(p);
-  return [c[0] + a * f.e1[0] + b * f.e2[0], c[1] + a * f.e1[1] + b * f.e2[1], c[2] + a * f.e1[2] + b * f.e2[2]];
-}
-
-/** Unit tangent of the needle at angle φ, in the direction the tip moves when θ increases. */
-export function needleTangent(phiDeg: number, f: NeedleFrame = BASE_FRAME): Vec3 {
-  const p = rad(phiDeg);
-  // d/dφ of (cos φ e1 + sin φ e2) = −sin φ e1 + cos φ e2.
-  const a = -Math.sin(p);
-  const b = Math.cos(p);
-  return [a * f.e1[0] + b * f.e2[0], a * f.e1[1] + b * f.e2[1], a * f.e1[2] + b * f.e2[2]];
-}
-
-/** Coordinates of p relative to the centre in the needle frame: out of plane, along e2, along e1. */
-function inFrame(p: Vec3, c: Vec3, f: NeedleFrame): { u: number; v: number; w: number } {
-  const d: Vec3 = [p[0] - c[0], p[1] - c[1], p[2] - c[2]];
-  return { u: dot(d, f.n), v: dot(d, f.e2), w: dot(d, f.e1) };
-}
-
-/** Distance from a point to the needle circle (the full circle through which the needle can be rotated). */
-export function distanceToCircle(p: Vec3, c: Vec3, r: number, f: NeedleFrame = BASE_FRAME): number {
-  const { u, v, w } = inFrame(p, c, f);
-  return Math.hypot(u, Math.hypot(v, w) - r);
-}
-
-/** Nearest point on the needle circle to p. */
-export function nearestOnCircle(p: Vec3, c: Vec3, r: number, f: NeedleFrame = BASE_FRAME): Vec3 {
-  const { v, w } = inFrame(p, c, f);
-  const n = Math.hypot(v, w) || 1;
-  const a = (r * w) / n;
-  const b = (r * v) / n;
-  return [c[0] + a * f.e1[0] + b * f.e2[0], c[1] + a * f.e1[1] + b * f.e2[1], c[2] + a * f.e1[2] + b * f.e2[2]];
-}
-
-/** Angle (degrees) between a direction and the tissue surface (90 = perpendicular entry). */
-export function surfaceAngle(t: Vec3): number {
-  const n = Math.hypot(t[0], t[1], t[2]) || 1;
-  return deg(Math.asin(Math.min(1, Math.abs(t[1]) / n)));
-}
+/** Round 9: a load in words. */
+const loadText = (g: Grip) => `${nl(100 * g.at, 0)} % van de draad naar de punt, ${nl(g.angle, 0)}°${Math.abs(g.angle - 90) < 0.5 ? ' (loodrecht)' : ''}`;
 
 /** Force of the pad under the tip at an indentation δ (mm), before puncture. */
 export function indentForce(p: Pick<OrParams, 'indentK1' | 'indentK2'>, delta: number): number {
@@ -434,6 +388,8 @@ export interface Metric {
   unit: string;
   target: string;
   note?: string;
+  /** Decimals to show, when the unit's default would hide the value (round 9: hole sizes in hundredths of a mm). */
+  digits?: number;
 }
 
 interface Press {
@@ -481,9 +437,22 @@ export class OrSim {
   current: Stitch | null = null;
   phase: Phase = 'vrij';
   force: ForceState = { tissue: 0, needle: 0, kind: 'geen' };
-  deform: Deformation = { tent: null, drags: [], shaft: [], bridge: null };
+  deform: Deformation = { tent: null, drags: [], shaft: [], bridge: null, jaws: null };
   /** Every hole made in the pad during this attempt; a torn hole is a slit (a polyline along the surface). */
   holes: Vec3[][] = [];
+  /** Round 9: the width of each hole as the needle made it (mm; 0 without a needle from the set). */
+  holeD: number[] = [];
+  /** Round 9: where the jaws hold the needle (null: let go, the needle stays in the tissue), and the load for a fresh
+   * needle (the last one the learner chose). Both null without a needle holder. */
+  grip: Grip | null = null;
+  gripPref: Grip | null = null;
+  regrasps = 0;
+  releases = 0;
+  /** Round 9: how much the forearm tilted (°) and shifted (mm) besides turning, while the needle was in the tissue. */
+  armTilt = 0;
+  armShift = 0;
+  /** Round 9: times the physics itself moved the needle (back onto its track after letting go); the input must follow. */
+  moved = 0;
   /** Tears (needle off its curve) and thread cuts, from where to where. */
   tearMarks: { from: Vec3; to: Vec3 }[] = [];
   cutMarks: { from: Vec3; to: Vec3 }[] = [];
@@ -496,6 +465,11 @@ export class OrSim {
   cutThroughs = 0;
   /** T1 technique errors and shaft contact episodes. */
   errors = { zijde: 0, oppervlakkig: 0, zelfde_gat: 0, schacht: 0, doorgesneden: 0, te_diep: 0 };
+  /** Round 9: episodes of the jaws pressing into the tissue deeper than the limit, and sutures that broke. */
+  jawFaults = 0;
+  threadBreaks = 0;
+  /** Round 9: needles that disappeared into the tissue completely after letting go (nothing left to grasp). */
+  buried = 0;
   /** Faults of a task's own rule (round 8), by name. */
   faults: Record<string, number> = {};
   /** Counts the times the simulation itself moved the needle (a fresh needle); the input must follow. */
@@ -523,6 +497,8 @@ export class OrSim {
   private touching = false;
   private pricked = false;
   private shaftDown = false;
+  private jawsDown = false;
+  private lastArm: { c: Vec3; u: Vec3 } | null = null;
 
   constructor(p: OrParams, task: TaskId, seed = 4242, opts: OrOptions = {}) {
     this.p = p;
@@ -537,6 +513,10 @@ export class OrSim {
       for (let i = 0; i < p.t0Targets; i++) this.targets.push([(r() - 0.5) * 36, 0, (r() - 0.5) * 22]);
     }
     this.noise.until = p.noiseFloorS;
+    if (opts.holder) {
+      this.grip = { at: opts.holder.grip.at, angle: opts.holder.grip.angle };
+      this.gripPref = { at: opts.holder.grip.at, angle: opts.holder.grip.angle };
+    }
   }
 
   /** The needle is in the tissue: punctured and not yet out. */
@@ -602,6 +582,13 @@ export class OrSim {
     if (this.done) return;
     this.input.push({ k: 'u', dt, c: [c[0], c[1], c[2]], theta, yaw, roll });
     this.t += dt;
+    // Round 9: a needle that was let go stays where the tissue holds it, whatever the hand does.
+    if (this.opts.holder && !this.grip) {
+      c = this.c;
+      theta = this.theta;
+      yaw = this.yaw;
+      roll = this.roll;
+    }
     if (yaw !== this.yaw || roll !== this.roll) {
       this.yaw = yaw;
       this.roll = roll;
@@ -632,11 +619,172 @@ export class OrSim {
     if (this.lastTip) this.speeds.push(dist(tip, this.lastTip) / Math.max(1e-3, dt));
     this.tipPath.push(tip);
     this.force = { tissue: 0, needle: 0, kind: 'geen' };
-    this.deform = { tent: null, drags: [], shaft: [], bridge: null };
+    this.deform = { tent: null, drags: [], shaft: [], bridge: null, jaws: null };
     if (this.task === 'T0') this.updateT0(tip);
     else this.updateT1(tip, prev, dt);
     this.checkShaft();
+    this.checkJaws();
+    this.trackArm();
     this.remember();
+  }
+
+  /** The needle's pose now. */
+  pose(): NeedlePose {
+    return { c: [this.c[0], this.c[1], this.c[2]], theta: this.theta, yaw: this.yaw, roll: this.roll };
+  }
+
+  private geom(): NeedleGeom {
+    return { r: this.p.needleRadius, arc: this.p.needleArc };
+  }
+
+  /** Length of the needle along its curve (mm). */
+  needleLength(): number {
+    return this.opts.needle ? this.opts.needle.length : rad(this.p.needleArc) * this.p.needleRadius;
+  }
+
+  /**
+   * Round 9: the jaws of the needle holder must stay out of the tissue. Where they reach it they press it in (with the
+   * force of the pad); deeper than the limit is one fault per episode. While the needle is free, the holder comes from
+   * the side where it rises towards the hand; in the tissue that side stays.
+   */
+  private checkJaws() {
+    const h = this.opts.holder;
+    if (!h || !this.grip) {
+      this.jawsDown = false;
+      return;
+    }
+    if (!this.inTissue) this.grip.side = risingSide(this.pose(), this.geom(), this.grip);
+    const low = jawLowest(this.pose(), this.geom(), this.grip, h);
+    if (low.y >= 0) {
+      this.jawsDown = false;
+      return;
+    }
+    const depth = -low.y;
+    this.deform.jaws = { p: [low.at[0], 0, low.at[2]], depth };
+    const f = indentForce(this.p, depth);
+    if (f > this.force.tissue) this.force = { tissue: f, needle: this.force.needle + f, kind: 'kaken' };
+    const down = depth > h.contact;
+    if (down && !this.jawsDown) {
+      this.jawFaults++;
+      this.log('naaldvoerder', `De naaldvoerder drukt in het weefsel (${nl(depth, 1)} mm, grens ${nl(h.contact, 1)} mm): de kaken kunnen er niet doorheen. Laat los (G) en pak de naald verder naar achteren of, als de punt eruit is, tussen de uitsteek en de punt.`);
+    }
+    this.jawsDown = down;
+  }
+
+  /** Round 9: how far the forearm's axis (through the needle's centre, along the holder) tilts and shifts in the tissue. */
+  private trackArm() {
+    if (!this.opts.holder || !this.grip || !this.inTissue) {
+      this.lastArm = null;
+      return;
+    }
+    const ax = armAxis(this.pose(), this.geom(), this.grip);
+    const last = this.lastArm;
+    if (last) {
+      this.armTilt += deg(Math.acos(Math.max(-1, Math.min(1, dot(ax.u, last.u)))));
+      const d: Vec3 = [ax.c[0] - last.c[0], ax.c[1] - last.c[1], ax.c[2] - last.c[2]];
+      const along = dot(d, ax.u);
+      this.armShift += Math.hypot(d[0] - along * ax.u[0], d[1] - along * ax.u[1], d[2] - along * ax.u[2]);
+    }
+    this.lastArm = ax;
+  }
+
+  /**
+   * Round 9: let go of the needle. Only in the tissue (elsewhere it would fall); it stays where it is. A needle that was
+   * pushed off its own curve springs back onto its track (the check of the load from the procedure card: a needle that
+   * moves after letting go was not loaded the way it wanted to go).
+   */
+  release(): boolean {
+    if (this.done || !this.opts.holder) return false;
+    this.input.push({ k: 'release' });
+    if (!this.grip) return false;
+    if (!this.inTissue) {
+      this.log('naaldvoerder', 'Loslaten kan alleen als de naald in het weefsel zit; daarbuiten zou hij vallen. Laden kan wel: kies plek en hoek.');
+      return false;
+    }
+    this.grip = null;
+    this.releases++;
+    this.lastArm = null;
+    this.jawsDown = false;
+    this.log('naaldvoerder', 'Naald losgelaten; hij blijft in het weefsel staan. Kies waar je hem opnieuw pakt (Z en X) en pak met G.');
+    this.relax();
+    if (!this.graspable()) this.log('naaldvoerder', 'Er is geen deel van de naald meer vrij om te pakken: hij zit helemaal in het weefsel. Spatie haalt hem eruit; de hap telt dan niet.');
+    return true;
+  }
+
+  /** Round 9: some place on the needle where the needle holder could grasp it now. */
+  private graspable(): boolean {
+    const h = this.opts.holder;
+    if (!h) return false;
+    return bestGrasp(this.pose(), this.geom(), this.gripPref?.angle ?? h.grip.angle, h, this.needleLength()) !== null;
+  }
+
+  /**
+   * Round 9: grasp the needle at `at` (fraction of the arc from the swage to the tip) with the jaws at `angle`. In the
+   * air this loads the needle (and becomes the load for the next needles); in the tissue only after letting go, and only
+   * where the needle is free: not on the point, not past the swage, not where it is in the tissue.
+   */
+  grasp(at: number, angle: number): boolean {
+    const h = this.opts.holder;
+    if (this.done || !h) return false;
+    this.input.push({ k: 'grip', at, angle });
+    if (this.grip && this.inTissue) {
+      this.log('naaldvoerder', 'De naald zit in het weefsel en in de naaldvoerder: laat eerst los (G) om hem elders te pakken.');
+      return false;
+    }
+    const check = graspCheck(this.pose(), this.geom(), { at, angle }, h, this.needleLength());
+    if (!check.ok) {
+      this.log('naaldvoerder', `Daar kan de naaldvoerder de naald niet pakken: ${check.reason}.`);
+      return false;
+    }
+    const again = this.grip === null;
+    this.grip = { at, angle, side: check.side };
+    this.lastArm = null;
+    this.jawsDown = false;
+    if (again) {
+      this.regrasps++;
+      this.log('naaldvoerder', `Naald opnieuw gepakt op ${nl(100 * at, 0)} % van de draad naar de punt, ${nl(angle, 0)}°.`);
+    } else {
+      this.gripPref = { at, angle };
+      this.log('naaldvoerder', `Naald geladen op ${nl(100 * at, 0)} % van de draad naar de punt, ${nl(angle, 0)}°${Math.abs(angle - 90) < 0.5 ? ' (loodrecht)' : ''}.`);
+    }
+    return true;
+  }
+
+  /** The offsets of the holes the needle passes through, from each hole to the needle circle. */
+  private holeOffsets(): Vec3[] {
+    const s = this.current;
+    if (!s) return [];
+    const out: Vec3[] = [];
+    for (const idx of s.exit ? [this.entryIdx, this.exitIdx] : [this.entryIdx]) {
+      const hole = this.holes[idx];
+      if (!hole) continue;
+      const { q } = nearestOnSlit(hole, this.c, this.p.needleRadius, this.frame);
+      if (!this.through(q)) continue;
+      const on = nearestOnCircle(q, this.c, this.p.needleRadius, this.frame);
+      out.push([on[0] - q[0], on[1] - q[1], on[2] - q[2]]);
+    }
+    return out;
+  }
+
+  /** Move a let-go needle (translation only) until its circle passes through its holes again. */
+  private relax() {
+    const from: Vec3 = [...this.c];
+    for (let i = 0; i < RELAX_ROUNDS; i++) {
+      const offs = this.holeOffsets();
+      if (!offs.length) break;
+      const m: Vec3 = [0, 0, 0];
+      for (const o of offs) for (let k = 0; k < 3; k++) m[k] = (m[k] as number) + (o[k] as number) / offs.length;
+      this.c = [this.c[0] - m[0], this.c[1] - m[1], this.c[2] - m[2]];
+    }
+    const d = dist(from, this.c);
+    if (d <= RELAX_SHOWN) {
+      this.c = from;
+      return;
+    }
+    this.moved++;
+    this.lastTip = this.tip();
+    this.lastY = this.lastTip[1];
+    this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug naar zijn eigen spoor: hij werd uit zijn boog geduwd. Laad hem zo dat hij vanzelf in de stand staat waarin je steekt (procedurekaart, stap 10).`);
   }
 
   /** Remember this frame's pose (after any fresh needle the simulation placed). */
@@ -762,6 +910,7 @@ export class OrSim {
 
   private addHole(at: Vec3): number {
     this.holes.push([[...at]]);
+    this.holeD.push(this.opts.needle ? this.opts.needle.hole : 0);
     return this.holes.length - 1;
   }
 
@@ -769,6 +918,7 @@ export class OrSim {
     return {
       entry: [...at], exit: null, entryAngle: angle, depth: 0, passes: 1, peakForce: 0, punctureDepth: delta, punctureForce: f,
       exitForce: null, fault: null, tStart: this.t, tEnd: null, marker: this.marker(this.stitches.length),
+      load: this.grip ? { at: this.grip.at, angle: this.grip.angle } : null,
     };
   }
 
@@ -994,6 +1144,14 @@ export class OrSim {
     const n = Math.hypot(dir[0], dir[1], dir[2]) || 1;
     this.force = { tissue: load.bridge, needle: load.tension, kind: 'draad' };
     this.deform.bridge = { p: exit, d: [dir[0] / n, dir[1] / n, dir[2] / n], f: load.bridge };
+    const strength = this.opts.needle?.strength;
+    if (strength !== undefined && load.tension > strength) {
+      // Round 9: the suture breaks above its knot-pull strength (the USP lower limit); the stitch is lost.
+      this.threadBreaks++;
+      this.log('draadbreuk', `De draad breekt (${nl(load.tension, 1)} N trekkracht, sterkte ${nl(strength, 1)} N voor ${this.opts.needle?.usp}): de steek is verloren. Trek rustiger en in de richting van het steekkanaal.`);
+      this.discard(null);
+      return;
+    }
     s.peakForce = Math.max(s.peakForce, load.bridge);
     this.peakForce = Math.max(this.peakForce, load.bridge);
     if (load.bridge > p.cutThroughForce && pull.armed) {
@@ -1158,6 +1316,9 @@ export class OrSim {
       this.c = [m.entry[0], this.p.needleRadius + 4, m.entry[2] - 2];
       this.theta = START_THETA;
     }
+    if (this.opts.holder && this.gripPref) this.grip = { at: this.gripPref.at, angle: this.gripPref.angle };
+    this.lastArm = null;
+    this.jawsDown = false;
     this.resets++;
     this.resetAt.push(this.input.length);
   }
@@ -1202,6 +1363,12 @@ export class OrSim {
     if (this.done) return false;
     this.input.push({ k: 'pull' });
     const s = this.current;
+    if (this.opts.holder && !this.grip && s && this.inTissue && !this.exited && !this.graspable()) {
+      // Round 9: a needle that disappeared into the tissue is taken out by the simulation; the bite does not count.
+      this.buried++;
+      this.discard('De naald zat helemaal in het weefsel en was niet meer te pakken: de simulatie haalt hem eruit en de hap telt niet. Laad de naald zo dat er genoeg buiten het weefsel blijft, of neem een grotere naald.');
+      return false;
+    }
     if (this.task === 'T0' || !s || !s.exit || !this.exited) return false;
     if (s.fault) {
       this.discard('De misplaatste hap is weggehaald: geen steek. Nieuwe naald.');
@@ -1228,6 +1395,33 @@ export class OrSim {
     if (this.done) return;
     this.done = true;
     this.log('klaar', 'Taak afgerond.');
+  }
+
+  /**
+   * Round 9: the needle, the suture and the needle holder in the debrief (only with a needle from the set). All model
+   * values with placeholders.
+   */
+  needleMetrics(): Metric[] {
+    const n = this.opts.needle;
+    const h = this.opts.holder;
+    if (!n || !h) return [];
+    const loads = [...new Set(this.stitches.map((x) => x.load).filter((l): l is Grip => !!l).map(loadText))];
+    const pref = this.gripPref ? loadText(this.gripPref) : null;
+    const holes = this.holeD.filter((d) => d > 0);
+    return [
+      {
+        id: 'naald', label: 'Naald en draad', value: null, unit: '–', target: 'passend bij de techniek',
+        note: `${n.label} · draad ${nl(n.suture, 2)} mm (USP ${n.usp}), knoopsterkte ${nl(n.strength, 1)} N · naald ${nl(n.wire, 2)} mm dik (${nl(n.ratio, 1)} × de draad, aanname) · modelwaarden, alle placeholder`,
+      },
+      {
+        id: 'laden', label: 'Laden bij de insteek (plek van de draad naar de punt, hoek tussen naald en bek)', value: null, unit: '–', target: 'midden, 90° (procedurekaart)',
+        note: loads.length ? loads.join('; ') : pref ? `nog geen steek; geladen: ${pref}` : undefined,
+      },
+      { id: 'overpakken', label: 'Keren overgepakt (losgelaten en opnieuw gepakt)', value: this.regrasps, unit: 'n', target: 'zo weinig als de hap toelaat' },
+      { id: 'arm_kanteling', label: 'Kanteling van de onderarm naast de polsdraaiing, in het weefsel (modelwaarde)', value: this.armTilt, unit: '°', target: '≈ 0 bij loodrecht laden', note: 'de pols draait om een as langs de naaldvoerder door het middelpunt van de naald; wat daarbuiten beweegt, doet de arm' },
+      { id: 'arm_verschuiving', label: 'Verschuiving van de onderarm in het weefsel (modelwaarde)', value: this.armShift, unit: 'mm', target: '≈ 0: draaien, niet duwen' },
+      { id: 'gatgrootte', label: 'Gatgrootte zoals de naald het maakt (gemiddeld, modelwaarde)', value: holes.length ? holes.reduce((a, b) => a + b, 0) / holes.length : null, unit: 'mm', digits: 2, target: 'klein: dunne, ronde naald', note: n.point === 'omgekeerd_snijdend' ? 'omgekeerd snijdend: groter gat dan rond (aanname uit de literatuur)' : undefined },
+    ];
   }
 
   /** Core metrics (§10.5 level 1); targets are placeholders from the register. */
@@ -1267,11 +1461,13 @@ export class OrSim {
       out.push({ id: 'randafstand', label: 'Afstand in- en uitsteek tot de wondrand', value: mean(bites), unit: 'mm', target: `≈ ${p.biteTarget} mm` });
       out.push({ id: 'regelmaat', label: 'Regelmaat (variatiecoëfficiënt randafstand)', value: bites.length > 1 ? cv(bites) : null, unit: '%', target: 'laag' });
       out.push({ id: 'piekkracht', label: 'Grootste belasting van het weefsel (modelwaarde)', value: this.peakForce, unit: 'N', target: `< ${nl(p.tearForce, 1)} N (scheurgrens)` });
+      out.push(...this.needleMetrics());
       const e = this.errors;
+      const r9 = !!this.opts.holder;
       out.push({
-        id: 'fouten', label: 'Fouten (scheuren, teruggetrokken, geen wondrand gevat, te oppervlakkig, door het kussen, schachtcontact, draad doorgesneden)',
-        value: this.tears + e.zelfde_gat + e.zijde + e.oppervlakkig + e.te_diep + e.schacht + this.cutThroughs, unit: 'n', target: '0',
-        note: `scheuren ${this.tears} · teruggetrokken ${e.zelfde_gat} · wondrand niet gevat ${e.zijde} · te oppervlakkig ${e.oppervlakkig} · door het kussen ${e.te_diep} · schacht ${e.schacht} · draad doorgesneden ${this.cutThroughs} (steek verloren ${e.doorgesneden}) · weggegleden zonder te prikken ${this.skids} (telt niet als fout)`,
+        id: 'fouten', label: `Fouten (scheuren, teruggetrokken, geen wondrand gevat, te oppervlakkig, door het kussen, schachtcontact, draad doorgesneden${r9 ? ', naaldvoerder in het weefsel, draad gebroken' : ''})`,
+        value: this.tears + e.zelfde_gat + e.zijde + e.oppervlakkig + e.te_diep + e.schacht + this.cutThroughs + this.jawFaults + this.threadBreaks + this.buried, unit: 'n', target: '0',
+        note: `scheuren ${this.tears} · teruggetrokken ${e.zelfde_gat} · wondrand niet gevat ${e.zijde} · te oppervlakkig ${e.oppervlakkig} · door het kussen ${e.te_diep} · schacht ${e.schacht} · draad doorgesneden ${this.cutThroughs} (steek verloren ${e.doorgesneden})${r9 ? ` · naaldvoerder in het weefsel ${this.jawFaults} · draad gebroken ${this.threadBreaks} · naald in het weefsel verdwenen ${this.buried}` : ''} · weggegleden zonder te prikken ${this.skids} (telt niet als fout)`,
       });
     }
     out.push({

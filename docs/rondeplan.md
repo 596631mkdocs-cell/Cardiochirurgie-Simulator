@@ -10,7 +10,8 @@ clinici idealiter vóór het bouwen bepalen. Zolang dat er niet is, vult de bouw
 markeert die als zodanig. Geen nieuwe casuïstiek: de elf scenario's worden dieper en inhoudelijk beter.
 
 Volgorde, in lijn met de externe review: eerst een betrouwbare IC (rondes 1–6), dan één OK-techniek die echt klopt
-(rondes 7–8), dan vrij oefenen en experimenteren (ronde 8 en verder).
+(rondes 7–8), dan vrij oefenen en experimenteren (ronde 8 en verder). Op verzoek van de gebruiker eerst een
+OK-diepteserie (rondes 9–12): naald en naaldvoerder, twee instrumenten, weefsel, draad en knopen.
 
 ## Ronde 1 — Eerlijke beoordeling en terugkoppeling (klaar)
 
@@ -270,14 +271,11 @@ draaiend, en doortrekkend in zes richtingen bij drie snelheden. Gevonden en opge
 - de bovenkant van de zijkant van het kussen werd zichtbaar waar het oppervlak indeukte;
 - een zwervende muis kon de naald zijwaarts door het weefsel duwen; bewegen gaat nu door te slepen.
 
-## Ronde 7b — Naaldvoerder en pincet (nog in te plannen)
+## Ronde 7b — Naaldvoerder en pincet (opgenomen in rondes 9 en 10)
 
-Uit de procedurekaart van de basissteek (`claude/procedurekaart-basissteek.md`), die tijdens ronde 7 verscheen en daar
-nog niet in zit:
-- laadpositie en laadhoek van de naald in de naaldvoerder (R7-1);
-- de dubbele greep: naaldvoerder en pincet tegelijk aan de naald (R7-5);
-- de oefeningen van het fysieke kussen, lineair en rond de vijfhoek, ook virtueel (R7-7);
-- forehand en backhand op weefsel dat van je af of naar je toe buigt.
+Uit de procedurekaart van de basissteek (`claude/procedurekaart-basissteek.md`): laadpositie en laadhoek (R7-1) zitten
+in ronde 9; de dubbele greep, het pincet, forehand en backhand en de oefeningen van het fysieke kussen (R7-5, R7-7) in
+ronde 10.
 
 ## Ronde 8 — Eén techniek: steken in de mitralisannulus (klaar)
 
@@ -365,17 +363,93 @@ echte beeldlus en de spatie exact nagespeeld. Gevonden en opgelost:
 - een wat als die ook de mislukte happen vóór de steek zou verschuiven, kan de nummering van de steken veranderen;
   alleen de beweging vanaf de laatste nieuwe naald wordt nu verschoven.
 
-## Ronde 8c — Vrij oefenen in de IC: wat als
+## OK-diepteserie (rondes 9–12)
+
+Na ronde 8b vroeg de gebruiker om eerst de OK dieper te maken: de hechtingen zijn niet realistisch, er is maar één
+instrument tegelijk, er is één grote naald voor alles terwijl elke soort hechting zijn eigen naald heeft, en het
+weefsel reageert niet echt. Vier rondes met elk één doel; de IC-ronde 8c en de canulatie schuiven op.
+
+Eerst zelf gekeken (stand R2.8b), voor de hele serie:
+- **Naald.** Eén naald per taak (kussen: 3/8 cirkel met straal 4 mm; annulus: halve cirkel met straal 6 mm), zonder
+  draad met een maat of materiaal; elke naald even dik getekend (0,44 mm). Een kussensteek van 3,5 mm aan elke kant
+  gebruikt 122° van de 135° van de 3/8-naald: met een echte naaldvoerder kan dat niet in één keer.
+- **Naaldvoerder.** Decoratie: hij hangt vast op 28% van de draad en kan zonder gevolg door het weefsel. Laden (waar
+  en onder welke hoek) bestaat niet, loslaten en overpakken ook niet. Draaien gaat altijd ideaal om het middelpunt van
+  de naald, ook als de naald schuin zou zitten.
+- **Pincet.** Een stilstaand staafje; geen tweede hand, geen tegendruk, geen aanpakken of overgeven van de naald.
+- **Draad.** De draad van de lopende steek is een lijn van één pixel. Hij kan niet breken; de doorsnijgrens is één
+  getal, los van draaddikte en naaldpunt. De simulatie legt de knoop; de wondranden komen nooit naar elkaar toe;
+  doorlopend hechten, een matras met pledgets en een tabakszak bestaan niet.
+- **Weefsel.** Een hoogteveld met indeuken en optillen: geen eversie, randen die niet bewegen, een vaste donkere
+  wondbalk. Een gat heeft geen grootte; rond of snijdend maakt geen verschil; niets lekt of bloedt.
+- **Bediening.** Desktop met één hand; VR (§10.7) is niet getest.
+
+Volgorde: eerst de naald in de naaldvoerder (ronde 9), omdat het pincet in ronde 10 de naald alleen kan overnemen als
+die echt in een instrument zit; dan het tweede instrument (10), het weefsel (11) en de draad met knopen (12). Ronde 10
+kan op verzoek na ronde 11; het pincet pakt het weefsel dan eerst eenvoudiger vast.
+
+## Ronde 9 — Naald en naaldvoerder: elke techniek zijn naald, en de naald zit echt in de naaldvoerder (klaar)
+
+Doel: de naald is een echte naald met een echte draad, gekozen per techniek, en de naaldvoerder houdt hem vast zoals in
+het echt: je laadt hem, de kaken kunnen niet door het weefsel, en je laat los en pakt over.
+
+| | Acceptatiecriterium | Test |
+| --- | --- | --- |
+| K1 | Een naaldset per techniek, zonder merknamen of naaldcodes: per combinatie de cirkelvorm, de lengte langs de boog, de punt (rond of omgekeerd snijdend), het materiaal (polypropyleen monofilament, gevlochten polyester) en de USP-maat. Draaddikte en knoopsterkte komen uit de USP-tabel; de naalddikte is de draaddikte maal de verhouding naald:draad uit de literatuur. Elke taak heeft een standaard en een keuzelijst. Alle getallen staan in het register (placeholder) | `apps/web/src/ok/ronde9.test.ts` |
+| K2 | De naald telt mee in de fysica: straal en boog uit vorm en lengte; een dikkere naald vraagt meer prikkracht; een omgekeerd snijdende punt prikt iets makkelijker, maakt een groter gat en scheurt eerder uit; een dunnere draad snijdt eerder door; gevlochten polyester sleept meer dan polypropyleen. Een gat heeft de grootte die de naald maakt | idem |
+| K3 | Ware maat in beeld: naald (straal, boog, dikte), kaken en schacht van de naaldvoerder en de draad (als buis van zijn eigen dikte) op hun echte maat; wat dunner is dan een pixel wordt op één pixel getekend, en dat staat erbij | idem en e2e |
+| K4 | Laden: je kiest waar de naaldvoerder de naald pakt (van draad naar punt) en onder welke hoek (90° = loodrecht op de bek). De pols draait om een as evenwijdig aan de naaldvoerder door het middelpunt van de naaldboog: loodrecht geladen volgt de naald zo zijn boog; schuin geladen niet: dan belast dezelfde draaiing het weefsel (meer naarmate schuiner) en loopt de hap uit zijn baan, tenzij de arm meebeweegt. Hoeveel de onderarm naast de pols kantelt en verschuift, staat in de debrief | idem |
+| K5 | De kaken zijn echt: ze zitten op de laadplek en kunnen niet door het weefsel. Komen ze op het weefsel, dan drukken ze het in (kracht, zichtbaar); dieper dan de grens is één fout per keer. Bij een naald die te ver vooraan geladen is, raken de kaken het weefsel vóór de uitsteek | idem |
+| K6 | Loslaten en overpakken: in het weefsel laat je de naald los (hij blijft staan) en pak je hem elders: op het deel dat vrij is, niet op de punt. Een naald die uit zijn boog werd geduwd, schiet na het loslaten terug naar zijn eigen spoor (de controle van het laden uit de procedurekaart). Laden, loslaten en pakken worden vastgelegd en exact nagespeeld | idem en e2e |
+| K7 | De draad breekt boven zijn sterkte (de USP-ondergrens van de knoopsterkte) als je te hard of te schuin trekt: de steek is verloren. Fijne draad breekt eerder | idem |
+| K8 | Eerlijk en vergelijkbaar: de debrief noemt naald, draad, laden, overpakken, kaken op het weefsel, draadbreuk en gatgrootte; alles modelwaarden met placeholders. De taken van ronde 7, 8 en 8b werken met de standaardnaald; de bestaande tests slagen ongewijzigd | bestaande tests en e2e |
+
+Vooraf door experts vast te leggen: welke naald en draad per techniek (cirkelvorm, lengte, punt, materiaal, maat), de
+standaard laadplek en -hoek ook bij kleine naalden, hoe ver de kaken het weefsel mogen raken, en welk deel van de punt
+je niet mag pakken. Tot die er zijn: de USP-tabel en de literatuur waar die bestaan, anders aannames, allemaal
+placeholder.
+
+Eigen controle aan het eind (`docs/verslag-ronde-9.md`, `scripts/dev/ok_r9_probe.ts`): de leerboeksteek per naald met en
+zonder overpakken, schuin laden met en zonder meebewegende arm, doortrekken per draad en de rij van de end-to-endtest
+bij de annulus. Gevonden en opgelost:
+- een halve cirkel van 22 mm als standaard kwam in het kussen van 4 mm met 42° binnen en prikte niet; de standaard is
+  een halve cirkel van 13 mm;
+- met 0,3 mm als referentiedikte gleed de annulusnaald (2-0) weg; de referentie is de oefennaald van ronde 7;
+- 1,5 mm verboden zone aan de punt maakte opvangen bij de punt onmogelijk; nu 0,5 mm;
+- een helemaal in het weefsel verdwenen naald zat vast; nu een melding en de spatie haalt hem eruit;
+- schuin laden laat de hap uit zijn baan lopen maar scheurt met deze placeholders niet; K4 zegt nu wat het model doet;
+- de vorm van de foutentelling en het exportformaat van ronde 8b bleven gelijk voor pogingen zonder naaldset;
+- het stilstaande pincet is verborgen tot ronde 10; het staal is lichter.
+
+## Ronde 10 — Twee instrumenten tegelijk: het pincet
+
+Doel: met naaldvoerder en pincet tegelijk werken. Tegendruk en eversie van de wondrand, de naald bij de punt
+aanpakken en overgeven (nooit allebei tegelijk aan de naald: dan scheurt het weefsel), forehand en backhand, en een
+bediening voor twee handen (desktop en VR met twee controllers). Nog te detailleren na ronde 9.
+
+## Ronde 11 — Weefsel dat echt vervormt
+
+Doel: een vervormbaar weefsel (§10.7, XPBD): randen die meebewegen en everteren, draadspanning die de randen naar
+elkaar trekt, gaten met een grootte die lekken in de virtuele drukproef, en verschillende weefsels (kussen, dun atrium,
+kwetsbare aorta, prothese). Nog te detailleren.
+
+## Ronde 12 — Draad en knopen
+
+Doel: de draad als echt touw (XPBD), de instrumentknoop, doorlopend hechten, een matras met pledgets en de tabakszak.
+Nog te detailleren.
+
+## Ronde 8c — Vrij oefenen in de IC: wat als (uitgesteld tot na de OK-diepteserie)
 
 Doel: een eigen run opnieuw starten vanaf een gekozen moment, en zien wat één handeling anders (weglaten, eerder,
 later, een andere dosis) met hetzelfde beloop van de patiënt had gedaan. Dit is ook de opstap naar het predictiemodel
 uit de projectbeschrijving (eerst kalibratie, ronde 6b).
 
-## Ronde 9 — Tweede techniek: canulatie met tabaksbuidelhechting (nog in te plannen)
+## Ronde 13 — Tweede techniek: canulatie met tabaksbuidelhechting (nog in te plannen; was ronde 9)
 
 Uit de procedurekaart canulatie (`claude/procedurekaart-canulatie.md`, T7): tabaksbuidels op aorta en rechter
 hartoor, antistolling en bloeddruk als voorwaarde, canuleren van aorta en holle aders, tapes en vent, met dichtheid,
-tijd en bloedverlies als maten (voorstel T7-1 tot T7-8). Wacht op de controle van de kaart door een chirurg.
+tijd en bloedverlies als maten (voorstel T7-1 tot T7-8). Wacht op de controle van de kaart door een chirurg, en bouwt
+op de tabakszak uit ronde 12.
 
 ## Buiten de rondes
 

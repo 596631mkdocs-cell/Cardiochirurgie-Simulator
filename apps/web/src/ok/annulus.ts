@@ -15,6 +15,8 @@
  * landmarks, the order of the stitches and the evaluation.
  */
 import { defaultRegister } from '@dsim/parameters';
+import { driveIdeal } from './holder';
+import { withNeedle, type SimSetup } from './needles';
 import { orParams } from './params';
 import { cv, needleFrame, needlePoint, OrSim, START_THETA, type NeedleFrame, type OrParams, type Stitch, type Vec3 } from './sim';
 
@@ -421,8 +423,8 @@ export function mvOrParams(mv: MvParams, base: OrParams = orParams()): OrParams 
 /** Where a fresh needle waits: this far above the surface, over the middle of the valve (scene layout, mm). */
 const WAIT_ABOVE = 6;
 const WAIT_Z = -2;
-export function freshAnnulusNeedle(mv: MvParams) {
-  return { c: [0, mv.needleRadius + WAIT_ABOVE, WAIT_Z] as Vec3, theta: START_THETA, yaw: 0, roll: 0 };
+export function freshAnnulusNeedle(mv: MvParams, radius = mv.needleRadius) {
+  return { c: [0, radius + WAIT_ABOVE, WAIT_Z] as Vec3, theta: START_THETA, yaw: 0, roll: 0 };
 }
 
 /** Points along the needle body, for the risk check. */
@@ -445,14 +447,25 @@ export class AnnulusTask {
   /** The track of the current bite, kept because the physics clears it when a stitch is done. */
   private lastTrack: Vec3[] = [];
 
-  constructor(mv: MvParams = mvParams(), base?: OrParams, noiseFloorS?: number) {
+  /** Round 9: the needle from the set and the needle holder (null: the practice needle of round 8, no holder). */
+  readonly setup: SimSetup | null;
+
+  /**
+   * The task with the annulus of `mv`. Round 9: with a setup the needle comes from the set (its size, point and suture)
+   * and the needle holder holds it; `exact` gives the physics parameters as they are (for a replay or an export).
+   */
+  constructor(mv: MvParams = mvParams(), base?: OrParams, noiseFloorS?: number, setup?: SimSetup | null, exact?: OrParams) {
     this.mv = mv;
     this.annulus = new Annulus(mv);
-    const p = mvOrParams(mv, base);
+    this.setup = setup ?? null;
+    let p = exact ?? mvOrParams(mv, base);
+    if (setup && !exact) p = withNeedle(p, setup.needle);
+    const radius = p.needleRadius;
     this.sim = new OrSim(noiseFloorS === undefined ? p : { ...p, noiseFloorS }, 'MA', 4242, {
       rule: (s, exit, track) => this.rule(s, exit, track),
-      fresh: () => freshAnnulusNeedle(mv),
+      fresh: () => freshAnnulusNeedle(mv, radius),
       stitchesToFinish: 2 + mv.posteriorStitches,
+      ...(setup ? { needle: setup.needle, holder: setup.holder } : {}),
     });
   }
 
@@ -540,6 +553,20 @@ export class AnnulusTask {
     const sim = this.sim;
     while (this.stitches.length < sim.stitches.length) this.record(sim.stitches[this.stitches.length] as Stitch);
     if (sim.done) this.stage = 'klaar';
+  }
+
+  /** Round 9: let go of the needle (it stays in the tissue). */
+  release(): boolean {
+    const ok = this.sim.release();
+    this.sync();
+    return ok;
+  }
+
+  /** Round 9: grasp or load the needle at `at` (from the swage to the tip) with the jaws at `angle`. */
+  grasp(at: number, angle: number): boolean {
+    const ok = this.sim.grasp(at, angle);
+    this.sync();
+    return ok;
   }
 
   /** The shortcut after the exit (spacebar): the ideal pull-through; the stitch is evaluated here. */
@@ -648,6 +675,7 @@ export class AnnulusTask {
       { id: 'volgorde', label: 'Afwijkingen van de volgorde', value: this.orderDeviations(), unit: 'n', target: '0', note: 'eerst het rechter trigonum, dan het linker, dan posterieur tegen de klok in' },
       { id: 'steekafstand', label: 'Steekafstand posterieur (langs de annulus)', value: mean(sp), unit: 'mm', target: 'gelijkmatig', note: sp.length > 1 ? `variatiecoëfficiënt ${nl(cv(sp), 0)} %` : undefined },
       base.piekkracht,
+      ...this.sim.needleMetrics(),
       this.needleFaults(),
     ].filter((m): m is NonNullable<typeof m> => !!m);
   }
@@ -656,10 +684,11 @@ export class AnnulusTask {
   private needleFaults() {
     const sim = this.sim;
     const e = sim.errors;
+    const r9 = !!sim.opts.holder;
     return {
-      id: 'fouten', label: 'Fouten met de naald (scheuren, teruggetrokken, te diep, schachtcontact, draad doorgesneden)',
-      value: sim.tears + e.zelfde_gat + e.te_diep + e.schacht + sim.cutThroughs, unit: 'n', target: '0',
-      note: `scheuren ${sim.tears} · teruggetrokken ${e.zelfde_gat} · te diep (meer dan ${nl(sim.p.thickness, 0)} mm) ${e.te_diep} · schacht ${e.schacht} · draad doorgesneden ${sim.cutThroughs} (steek verloren ${e.doorgesneden}) · weggegleden zonder te prikken ${sim.skids} (telt niet als fout)`,
+      id: 'fouten', label: `Fouten met de naald (scheuren, teruggetrokken, te diep, schachtcontact, draad doorgesneden${r9 ? ', naaldvoerder in het weefsel, draad gebroken' : ''})`,
+      value: sim.tears + e.zelfde_gat + e.te_diep + e.schacht + sim.cutThroughs + sim.jawFaults + sim.threadBreaks + sim.buried, unit: 'n', target: '0',
+      note: `scheuren ${sim.tears} · teruggetrokken ${e.zelfde_gat} · te diep (meer dan ${nl(sim.p.thickness, 0)} mm) ${e.te_diep} · schacht ${e.schacht} · draad doorgesneden ${sim.cutThroughs} (steek verloren ${e.doorgesneden})${r9 ? ` · naaldvoerder in het weefsel ${sim.jawFaults} · draad gebroken ${sim.threadBreaks} · naald in het weefsel verdwenen ${sim.buried}` : ''} · weggegleden zonder te prikken ${sim.skids} (telt niet als fout)`,
     };
   }
 }
@@ -770,8 +799,18 @@ export function planBite(an: Annulus, R: number, u: number, r: number, depth: nu
   return { c, yaw, roll, phiE, phiX, mid: (phiE + phiX) / 2 };
 }
 
-/** Drive a planned bite through the task in steps of 1°: in, through, out along the arc, then the ideal pull-through. */
+/**
+ * Drive a planned bite through the task in steps of 1°: in, through, out along the arc, then the ideal pull-through.
+ * Round 9: with a needle holder the drive lets go and grasps again where the jaws would press into the tissue.
+ */
 export function driveBite(task: AnnulusTask, b: BitePlan, dt: number, stopAt?: 'in' | 'out') {
+  if (task.sim.opts.holder) {
+    driveIdeal(task, b, b.phiE - LEAD_IN, stopAt === 'in' ? b.mid : b.phiX + PAST_EXIT, dt);
+    if (stopAt) return;
+    driveIdeal(task, b, b.phiX + PAST_EXIT, b.phiX + task.sim.p.needleArc + LEAD_IN, dt);
+    task.pullThrough();
+    return;
+  }
   const drive = (from: number, to: number) => {
     const n = Math.ceil(Math.abs(to - from));
     for (let i = 0; i <= n; i++) task.update(dt, b.c, from + ((to - from) * i) / n, b.yaw, b.roll);

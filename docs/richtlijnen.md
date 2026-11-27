@@ -50,6 +50,23 @@ gecontroleerd. De getallen in `packages/parameters/data/mv.json` blijven placeho
 | Choure 2006 | Choure AJ, Garcia MJ, Hesse B, et al. In vivo analysis of the anatomical relationship of coronary sinus to mitral annulus and left circumflex coronary artery using cardiac multidetector computed tomography. *J Am Coll Cardiol* 2006;48(10):1938–1945. doi:10.1016/j.jacc.2006.07.043 | De circumflexa loopt vaak tussen sinus en annulus; de loop hangt af van de dominantie |
 | D'Alonzo 2025 | D'Alonzo M, Cuko B, Ternacle J, Busuttil O, Dib N, Sicouri S, De Vincentiis C, Labrousse L, Modine T, Ramlawi B, Baudo M. Iatrogenic aortic valve injury following mitral valve surgery: A systematic review. *J Cardiovasc Thorac Res* 2025;17(3):153–158. doi:10.34172/jcvtr.025.33350 | Aortaklepinsufficiëntie na mitralischirurgie, door een steek of door vervorming; de non-coronaire cusp het vaakst |
 
+## OK-simulator: naalden, draden en naaldvoerder (ronde 9)
+
+Geen richtlijnen, maar een farmacopee-monografie en experimentele studies die de bouwer zelf heeft opgezocht en
+gecontroleerd, voor de maten van de draden en voor hoe naald en draad het weefsel belasten. De getallen in
+`packages/parameters/data/needles.json` blijven placeholders (A158–A169). Geen merknamen of naaldcodes overgenomen; de
+maten van de naalden zelf zijn generieke aannames.
+
+| Afkorting | Publicatie | Gebruikt voor |
+| --- | --- | --- |
+| USP 2025 | United States Pharmacopeia–National Formulary, monografie Nonabsorbable Surgical Suture, Tabel 1 (USP 2025: USP 48–NF 43). Gelezen via een weergave door derden; nog te controleren tegen de officiële uitgave | Grenzen van de gemiddelde draaddikte per USP-maat (2-0 tot 7-0) en de ondergrens van de knoopsterkte (klasse I, steriel) |
+| Sergeant 2016 | Sergeant P, Kocharian R, Patel B, Pfefferkorn M, Matonick J. Needle-to-suture ratio, as well as suture material, impacts needle-hole bleeding in vascular anastomoses. *Interact Cardiovasc Thorac Surg* 2016;22(6):813–816. DOI niet gevonden; de citatie komt uit de literatuurlijst van Jeong et al. 2026, de verhoudingen uit de samenvatting | De verhouding naald:draad: 2,06 en 2,41 voor standaard polypropyleendraden, 1,84 verlaagd |
+| Jiang 2014 | Jiang S, Li P, Yu Y, Liu J, Yang Z. Experimental study of needle-tissue interaction forces: effect of needle geometries, insertion methods and tissue characteristics. *J Biomech* 2014;47(13):3344–3353. doi:10.1016/j.jbiomech.2014.08.007 | Prikkracht tegen naalddikte (0,7–3,2 mm, PVA-fantoom): fit van de exponent 1,46 |
+| Potter 2025 | Zie ronde 7 | Doorscheurkracht per naaldtype (rond 4,07 N, omgekeerd snijdend 3,75 N, snijdend 3,26 N bij 5-0) en per draaddikte (nylon 5-0 3,44 N, 4-0 3,81 N, 3-0 4,04 N): de puntfactor en de exponent 0,27 |
+| Maloney 2025 | Maloney ME, Potter CT, Chun BD, Liang DA, Montilla RD, Schanbacher CF. Assessment of Needle Point Behavior in Cartilage: Investigating Puncture Force and Suture Retention. *Ann Plast Surg* 2025;95(4):423. doi:10.1097/SAP.0000000000004430 | Ronde en omgekeerd snijdende punten prikken met vergelijkbare kracht (verhouding 0,82–0,95); omgekeerd snijdend scheurt eerder uit |
+| Jeong 2026 | Jeong D, Badran S, Schanbacher JM, Potter CT, Maloney ME, Montilla RD, Sacks J, Fudem G, Schanbacher CF. The Impact of Needle Geometry on Tissue Damage and Anastomotic Leakage: A Combined Analysis of Human Skin and Porcine Cardiovascular Models. *J Reconstr Microsurg* 2026;42(9):795–802. doi:10.1055/a-2737-5529 | Omgekeerd snijdend: twee keer zoveel schade in de dermis en 4,0–8,7 keer zoveel lekkage in een varkensaorta, toenemend met de naalddikte (lekkage volgt in ronde 11) |
+| Paneitz 2023 (via de procedurekaart basissteek) | Paneitz, van Kampen, Brownlee, Sundt. How to suture like a heart surgeon with Thor Sundt, MD. *Multimed Man Cardiothorac Surg* 2023. doi:10.1510/mmcts.2023.033. Geïnterpreteerd volgens §18 in `claude/procedurekaart-basissteek.md`; niets overgenomen | Laden in het midden van de naald en loodrecht op de naaldvoerder [T 1:23; G 1:27–1:49; B 1:47]; een naald die na het loslaten verschuift, was niet goed geladen [T 3:57] |
+
 ## Wat niet uit een richtlijn komt
 
 Modelconstanten (tijdconstanten, Emax, EC50, de kans dat een schok een ritme beëindigt, de snelheid waarmee
