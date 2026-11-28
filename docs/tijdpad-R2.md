@@ -1,130 +1,143 @@
-# Tijdpad tot en met het einde van R2
+# Inhoudelijk pad tot en met het einde van R2
 
-Opgesteld 28 november 2026. Doel: release R2 uit de productspecificatie (§3: dienstmodus, MDO, communicatie, ritme,
-OK-taak T3, dashboards met leercurven; mijlpalen M5 en M6) af, met de fysica eronder die klopt.
+Opgesteld 28 november 2026. Geen datums: dit is de volgorde van de inhoudelijke verbeteringen tot release R2 uit de
+productspecificatie (§3: dienstmodus, MDO, communicatie, ritme, OK-taak T3, leercurven; mijlpalen M5 en M6), met de
+fysica eronder die klopt. Een stap begint als de stappen waar hij op bouwt klaar zijn.
 
 ## Werkwijze: subdoelen in plaats van alles in één keer
 
-- Elke ronde is opgeknipt in **subdoelen** (bijvoorbeeld 10.1, 10.2). Een subdoel is klein, heeft eigen tests en is
-  een eigen pull request. Pas als een subdoel groen en gereviewd is, begint het volgende.
-- Het eerste subdoel van een ronde maakt het moeilijkste stuk zichtbaar (stabiliteit, meetbaarheid). Gaat dat mis, dan
-  passen we de ronde aan voordat er veel op gebouwd is.
-- Elke fase eindigt met een **controlemoment**: wat staat er, wat schuift, klopt de planning nog.
-- Datums zijn een richting, geen deadline. Een ronde wacht liever op een goede beslissing dan dat hij half af gaat.
+- Elke ronde is opgeknipt in **subdoelen** (10.1, 10.2, ...). Een subdoel is klein, heeft een eigen "klaar als" en
+  eigen tests, en is een eigen pull request. Pas als het groen en gereviewd is, begint het volgende.
+- Het **eerste subdoel** van een ronde pakt het lastigste of onzekerste stuk. Gaat dat mis, dan passen we de ronde aan
+  voordat er veel op gebouwd is.
+- Na elke ronde volgt een **speelmoment**: jij speelt het zelf en zegt of het klopt. Pas met jouw "tevreden" gaat de
+  ronde als af in het rondeplan. Bevindingen worden een extra subdoel, geen nieuwe ronde.
+- Een demo voor de onderzoeksgroep komt pas als jij tevreden bent met het geheel; dat is geen stap in dit pad.
 
 ## Wat van R2 al klaar is
 
-MDO als beslismoment (ronde 5b), ritmestoornissen (V5, V8, K6, K7), de losse hechting (T1), de mitralisannulus
-(rondes 8 en 8b), naald en naaldvoerder (ronde 9).
+MDO als beslismoment (5b), ritmestoornissen (V5, V8, K6, K7), de losse hechting (T1), de mitralisannulus (8, 8b),
+naald en naaldvoerder (9).
 
-## Overzicht
+## Het pad in één beeld
 
-| Fase | Weken (2026–2027) | OK-spoor | IC-spoor | Jij |
-| --- | --- | --- | --- | --- |
-| A | 30 nov – 6 dec | Ronde 10: pincet | Ronde 6b-A: kalibratie zonder vragenlijst | Vragenlijst V2/V7 uitzetten bij clinici |
-| B | 7 – 20 dec | Ronde 11: weefsel dat vervormt | Ronde 8c: wat als in de IC | Demo voorbereiden |
-| | **eind B** | **Mijlpaal: demo voor de onderzoeksgroep** | | |
-| C | 21 dec – 3 jan | Buffer: achterstand, review, opruimen | 6b-B zodra de vragenlijst terug is | Feestdagen, weinig beslismomenten |
-| D | 4 – 17 jan | Ronde 12: draad, knopen, doorlopend hechten (T2, T3) | Ronde 14: leercurven en subscores (M5) | |
-| E | 18 jan – 7 feb | Ronde 15: dienstmodus (M6), samen met het IC-spoor | | Prioriteringsreferentie laten opstellen |
-| F | 8 – 21 feb | Ronde 15 afronden in de OK | Ronde 16: gesprekken met ouders | |
-| G | 22 – 28 feb | Afsluiting R2: regressie, verslag, expertreview | | **R2 klaar** |
+```
+OK:  10 pincet ──► 11 weefsel ──► 12 draad en knopen (T2, T3) ──┐
+IC:  6b-A kalibratie zonder vragenlijst ──► 8c wat als ─────────┼──► 14 leercurven (M5) ──► 15 dienstmodus (M6) ──► 16 gesprekken ──► R2 af
+     6b-B kalibratie met vragenlijst (zodra die er is, los van de rest)
+```
 
-## Fase A — 30 november tot 6 december
+## Stap 1 — Twee instrumenten (OK, ronde 10)
 
-**OK, ronde 10: twee instrumenten tegelijk**
-- 10.1 Een tweede hand op de desktop: pincet bewegen, openen en sluiten, naast de naaldvoerder. Bediening en replay
-  exact.
-- 10.2 De naald bij de punt opvangen met het pincet en overgeven; nooit allebei tegelijk aan de naald (anders
-  belasting en scheur).
-- 10.3 Tegendruk met het pincet op het huidige weefsel; eversie volgt in ronde 11.
+| Subdoel | Inhoud | Klaar als |
+| --- | --- | --- |
+| 10.1 | Een tweede hand op de desktop: het pincet bewegen, openen en sluiten naast de naaldvoerder | Beide instrumenten onafhankelijk te bedienen; een poging met beide speelt exact opnieuw af |
+| 10.2 | De naald bij de punt opvangen met het pincet en overgeven | Overgeven lukt zonder de naald te laten vallen; allebei tegelijk aan de naald geeft belasting en zo nodig een scheur |
+| 10.3 | Tegendruk met het pincet op het huidige weefsel | Tegendruk verandert indrukking en prikkracht zichtbaar en meetbaar; eversie volgt in stap 3 |
 
-**IC, ronde 6b-A: wat van de kalibratie zonder vragenlijst kan**
-- 6b-A.1 Modelcoëfficiënten uit de engine naar het register; gedrag exact gelijk (regressie en replay bewijzen dat).
-- 6b-A.2 De vier afwijkende effecten: amiodaron op de sinusfrequentie, adrenalinebolus bij de zuigeling, DDD bij de
-  bovengrens, passief opwarmen (V51–V53, V76).
-- 6b-A.3 De ademprikkel bij hypoxemie.
-- 6b-A.4 Gevoeligheidsanalyse per casus: welke parameters het beloop bepalen. Dit stuurt de vragenlijst.
+**Speelmoment:** een steek met twee handen voelt als hoe je het in het echt doet.
 
-**Controlemoment A:** staan 10.1 en 6b-A.1 in `main`? Zo niet, dan schuift 10.3 of 6b-A.4 naar fase B.
+## Stap 2 — Het model klopt beter (IC, ronde 6b-A)
 
-## Fase B — 7 tot 20 december
+Kan tegelijk met stap 1.
 
-**OK, ronde 11: weefsel dat echt vervormt**
-- 11.1 Een vervormbaar kussen (XPBD) dat stabiel blijft, met een fps-meting op een gewone laptop. **Beslismoment:**
-  onder 30 beelden per seconde na optimaliseren, dan eerst de prestaties aanpakken (en Unity heroverwegen) voordat
-  11.2 begint.
-- 11.2 Randen die meebewegen en everteren onder het pincet.
-- 11.3 Gaten met een grootte die kunnen lekken.
-- 11.4 Verschillende weefsels: kussen, dun atrium, kwetsbare aorta, prothese.
+| Subdoel | Inhoud | Klaar als |
+| --- | --- | --- |
+| 6b-A.1 | Modelcoëfficiënten uit de engine naar het register | Gedrag exact gelijk (regressie en replay); geen klinisch getal meer in de engine |
+| 6b-A.2 | De vier afwijkende effecten: amiodaron op de sinusfrequentie, adrenalinebolus bij de zuigeling, DDD bij de bovengrens, passief opwarmen | Richting en grootteorde passen bij de literatuur die erbij staat |
+| 6b-A.3 | De ademprikkel bij hypoxemie | Een lage saturatie geeft een duidelijke stijging van de ademfrequentie |
+| 6b-A.4 | Gevoeligheidsanalyse per casus | Per casus de paar parameters die het beloop bepalen; de vragenlijst gaat alleen daarover |
 
-**IC, ronde 8c: wat als in de IC**
-- 8c.1 Een eigen run exact terugzetten naar een gekozen moment.
-- 8c.2 Eén handeling anders: weglaten, eerder, later, andere dosis.
-- 8c.3 Beide beloops naast elkaar, eerlijk gelabeld als modelberekening.
+**Speelmoment:** de casussen V2, V4 en K7 voelen klinisch geloofwaardiger dan nu.
 
-**Mijlpaal eind B:** demo voor de onderzoeksgroep: een hechting met twee instrumenten op weefsel dat vervormt, en een
-IC waarvan zichtbaar is welke parameters het beloop sturen, met wat als. Vraag de groep welke grootheden zij kunnen
-inschatten.
+## Stap 3 — Weefsel dat vervormt (OK, ronde 11)
 
-**Controlemoment B:** zit 11.4 erin? Anders schuift het naar fase C.
+Na stap 1.
 
-## Fase C — 21 december tot 3 januari (buffer)
+| Subdoel | Inhoud | Klaar als |
+| --- | --- | --- |
+| 11.1 | Een vervormbaar kussen dat stabiel blijft | Geen trillen of exploderen bij de proeven van ronde 7; vlot genoeg op een gewone laptop. Lukt dat niet, dan eerst de prestaties, en pas daarna 11.2 |
+| 11.2 | Randen die meebewegen en everteren onder het pincet | Eversie zichtbaar en meetbaar; de krachten van ronde 7 blijven in de buurt van het oefenkussen |
+| 11.3 | Gaten met een grootte die lekken | Een te grote of scheve steek lekt in een eenvoudige drukproef, een goede niet |
+| 11.4 | Verschillende weefsels: kussen, dun atrium, kwetsbare aorta, prothese | Hetzelfde handelen geeft per weefsel een ander, verklaarbaar gevolg |
 
-- Wat uit A en B is geschoven.
-- Openstaande reviewbevindingen en open vragen bijwerken.
-- IC, ronde 6b-B (kalibratie op de vragenlijst) als die terug is; anders schuift 6b-B mee met fase D of later. R2 hangt
-  er niet van af.
+**Speelmoment:** het weefsel reageert zoals je verwacht.
 
-## Fase D — 4 tot 17 januari
+## Stap 4 — Wat als in de IC (ronde 8c)
 
-**OK, ronde 12: draad en knopen**
-- 12.1 De draad als touw (XPBD) door het steekkanaal, met spanning die de randen naar elkaar trekt.
-- 12.2 De instrumentknoop (T2): worpen, vierkante en chirurgenknoop, slip.
-- 12.3 Doorlopend hechten over een spleet (T3): steekafstand, gaping, gelijkmatige spanning.
+Na stap 2.
 
-**IC/OK, ronde 14: leercurven en subscores (M5)**
-- 14.1 Elke poging bewaart subscores per categorie.
-- 14.2 Een leercurve per taak en per casus.
-- 14.3 Een niet-programmeur past scenario en moeilijkheid aan via JSON (acceptatie M5).
+| Subdoel | Inhoud | Klaar als |
+| --- | --- | --- |
+| 8c.1 | Een eigen run exact terugzetten naar een gekozen moment | Vanaf dat moment speelt alles exact zoals eerst |
+| 8c.2 | Eén handeling anders: weglaten, eerder, later, andere dosis | Alleen die handeling verschilt, al het andere blijft gelijk |
+| 8c.3 | Beide beloops naast elkaar | Duidelijk gelabeld als modelberekening met placeholders, geen voorspelling |
 
-**Controlemoment D:** T3 en de leercurve werken. M5 is daarmee gehaald.
+**Speelmoment:** je kunt zelf uitzoeken wat een andere keuze had gedaan.
 
-## Fase E en F — 18 januari tot 21 februari
+## Stap 5 — Draad en knopen (OK, ronde 12)
 
-**Beide sporen, ronde 15: dienstmodus (M6)**
-- 15.1 Eén klok met een taakwachtrij, eerst twee taaktypen: IC-alarm en MDO op een vaste tijd.
-- 15.2 OK-oproep en telefoon erbij; taken met urgentie, duur, deadline en gevolgen bij te laat.
-- 15.3 Presets (nachtdienst, OK-dag, gemengd) en een score op prioriteren tegen een referentie met meerdere goede
-  volgordes.
-- 15.4 Een gemengde dienst van ongeveer 20 minuten is speelbaar met een samenvattende score (acceptatie M6).
-Taakverdeling: het IC-spoor bouwt klok, wachtrij en score; het OK-spoor de OK-oproep als taak.
+Na stap 3.
 
-**IC, ronde 16: gesprekken met ouders (gescript)**
-- 16.1 Eén dialoogboom: slecht nieuws na een complicatie.
-- 16.2 Scoren op SPIKES: empathie, geen jargon, begrip controleren.
-- 16.3 Het gesprek als taak in de dienstmodus, met een adapter voor later.
+| Subdoel | Inhoud | Klaar als |
+| --- | --- | --- |
+| 12.1 | De draad als touw door het steekkanaal | Spanning trekt de wondranden naar elkaar; de draad kan niet door het weefsel |
+| 12.2 | De instrumentknoop (T2) | Worpen herkend; vierkante en chirurgenknoop houden, een slechte knoop slipt |
+| 12.3 | Doorlopend hechten over een spleet (T3) | Steekafstand, gaping en gelijkmatige spanning gemeten en in de debrief |
 
-**Controlemoment E (7 februari):** 15.1 en 15.2 staan. Anders schuift 16 naar na R2.
+**Speelmoment:** een doorlopende hechting met knoop voelt af.
 
-## Fase G — 22 tot 28 februari: afsluiting R2
+## Stap 6 — Leercurven en subscores (ronde 14, M5)
 
-- Alle tests, end-to-end en de fps-meting op een gewone laptop.
-- Verslag R2 met wat klopt, wat placeholder is en wat ontbreekt.
-- Een expertreview van een gemengde dienst.
+Na stap 4 en 5.
+
+| Subdoel | Inhoud | Klaar als |
+| --- | --- | --- |
+| 14.1 | Elke poging bewaart subscores per categorie | Ook voor oude pogingen te herberekenen uit de opgeslagen gegevens |
+| 14.2 | Een leercurve per taak en per casus | Zichtbaar over pogingen heen |
+| 14.3 | Scenario en moeilijkheid aanpassen via JSON | Een niet-programmeur kan het, met een korte uitleg (acceptatie M5) |
+
+## Stap 7 — De dienstmodus (ronde 15, M6, beide sporen)
+
+Na stap 6.
+
+| Subdoel | Inhoud | Klaar als |
+| --- | --- | --- |
+| 15.1 | Eén klok met een taakwachtrij, eerst IC-alarm en MDO | Twee taken tegelijk lopen door op dezelfde klok |
+| 15.2 | OK-oproep en telefoon erbij; urgentie, duur, deadline, gevolgen | Te laat of nooit uitvoeren heeft een zichtbaar gevolg |
+| 15.3 | Presets en een score op prioriteren | Meerdere goede volgordes tellen als goed, tegen een referentie van een ervaren collega |
+| 15.4 | Een gemengde dienst van ongeveer 20 minuten | Speelbaar met een samenvattende score (acceptatie M6) |
+
+**Speelmoment:** een dienst voelt als een dienst.
+
+## Stap 8 — Gesprekken met ouders (ronde 16)
+
+Na 15.2.
+
+| Subdoel | Inhoud | Klaar als |
+| --- | --- | --- |
+| 16.1 | Eén dialoogboom: slecht nieuws na een complicatie | Doorloopbaar met verschillende uitkomsten |
+| 16.2 | Scoren op SPIKES | Empathie, jargon en begrip controleren zijn apart zichtbaar |
+| 16.3 | Het gesprek als taak in de dienst | Verschijnt als telefoon of afspraak in de wachtrij |
+
+## Los van de volgorde: kalibratie met de vragenlijst (ronde 6b-B)
+
+Zodra clinici de vragenlijst over tamponade en nabloeding hebben ingevuld. R2 hangt er niet van af, maar hoe eerder,
+hoe beter het model.
+
+## R2 af
+
+Alle stappen gespeeld en door jou goedgekeurd, alle tests groen, een verslag R2 met wat klopt, wat placeholder is en
+wat ontbreekt. Daarna kies jij of het tijd is voor de onderzoeksgroep.
 
 ## Wat jij moet regelen, buiten het bouwen
 
-| Wanneer | Wat |
+| Voor stap | Wat |
 | --- | --- |
-| Fase A | De vragenlijst V2/V7 bij twee of drie clinici uitzetten |
-| Fase B | De demo voor de onderzoeksgroep plannen (eind december of begin januari) |
-| Fase D | Een referentie voor prioriteren in de dienstmodus laten opstellen door een ervaren collega |
-| Fase E | Besluiten over K3: de spec noemt K3 bij M6; dat is een nieuwe casus, en je hebt eerder gekozen geen nieuwe casuïstiek toe te voegen. Zonder K3 telt M6 met de bestaande casussen |
+| 6b-B | De vragenlijst V2/V7 bij twee of drie clinici uitzetten (kan nu al) |
+| 15.3 | Een referentie voor prioriteren laten opstellen door een ervaren collega |
+| 15 | Besluit over K3: de spec noemt K3 bij M6, maar dat is een nieuwe casus. Zonder K3 telt M6 met de bestaande casussen |
 
-## Aannames achter dit tijdpad
+## Als iets niet lukt
 
-- Twee sporen tegelijk, op twee accounts of op één Max-account.
-- Twee beslismomenten per week van jou (criteria goedkeuren, samenvoegen).
-- Rondes 11 en 12 zijn het zwaarst (vervormbaar weefsel en draad); daar zit de meeste onzekerheid.
-- Lopen we een week uit, dan schuift eerst ronde 16 (communicatie) naar na R2; de fysica gaat voor.
+Eerst schuift stap 8 (gesprekken) naar na R2; de fysica en de dienstmodus gaan voor.
