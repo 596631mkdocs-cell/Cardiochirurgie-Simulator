@@ -1,33 +1,36 @@
 # Werkstand OK-spoor
 
-Bijgewerkt: 2026-11-27, door de opzet van de werkwijze (nog geen bouwsessie op dit spoor).
+Bijgewerkt: 2026-11-28, na het uitwerken van ronde 10 (criteria, nog geen code). Branch: `ronde-10-pincet`.
 
 ## Waar we zijn
 
 - Ronde 9 (naald en naaldvoerder, R2.9) is klaar en staat in `main`.
-- Volgende: **ronde 10 — twee instrumenten tegelijk: het pincet**. Het doel staat in `docs/rondeplan.md`, maar de
-  acceptatiecriteria moeten nog worden uitgewerkt ("nog te detailleren na ronde 9").
+- Ronde 10 is opgeknipt in 10.0 (herstel na de review van R2.9), 10.1 (pincet op de desktop), 10.2, 10.3 en 10.4
+  (hand en richting). Alles staat in `docs/rondes/ronde-10.md`.
+- **10.0:** de vier kruisproeven uit de review (issue #4, `Review R2.9`) zijn nagespeeld op `main` en gaven de getallen
+  van de reviewer. Criteria M1–M6 met de aanpak staan klaar; beslispunten 10–16 wachten op de gebruiker.
+- **10.1:** criteria L1–L9 zijn akkoord (28 november 2026), met de afwijkingen van de gebruiker verwerkt.
+- Er is nog niets gebouwd. De proeven van deze sessie staan niet in de repo; ze worden in 10.0 de tests
+  `apps/web/src/ok/ronde10-herstel.test.ts` en de proef `scripts/dev/ok_r10_0_kruisproeven.ts`.
 
 ## Volgende stap
 
-1. Acceptatiecriteria van ronde 10 uitwerken (L1, L2, ...) in `docs/rondes/ronde-10.md`, volgens het patroon van
-   ronde 9: eerst zelf kijken (stand R2.9), dan criteria met een test per criterium, dan "vooraf door experts vast
-   te leggen".
-   Dit valt onder de regel "ontwerp van een nieuwe OK-ronde": stel de gebruiker de fysica-ontwerper voor.
-2. Criteria aan de gebruiker voorleggen, pas daarna tests en code.
-
-Punten uit ronde 9 die in ronde 10 thuishoren: het pincet vangt de punt op; de dubbele greep (nooit allebei tegelijk
-aan de naald); de schacht van de naaldvoerder als contact en de hand die van boven komt (V100); het draaibereik van de
-pols (A164).
-
-Bediening: alleen desktop. VR ligt stil (besluit van de gebruiker, november 2026); V101 (VR-bril) is daarmee niet
-meer nodig voor ronde 10.
+1. Akkoord van de gebruiker op M1–M6 en beslispunten 10–16.
+2. 10.0 bouwen op een eigen branch vanaf `main` (bijvoorbeeld `ronde-10-0-herstel`): eerst de vier kruisproeven als
+   falende tests, dan de code. Eigen pull request, volledige review (`Review R10.0`).
+3. Na het samenvoegen van 10.0: de referentie-exports voor L7 maken op die commit en de beeldsnelheid meten (L9). Dan
+   10.1 bouwen. Na 10.1 een kort speelmoment van de gebruiker, vóór 10.2.
 
 ## Te beslissen door de gebruiker
 
-1. **Volgorde 10 en 11.** Tegendruk en eversie met het pincet vragen weefsel dat vervormt, en dat komt pas in ronde 11.
-   Voorstel: ronde 10 houdt het weefsel van nu (hoogteveld) en het pincet pakt het eenvoudig vast; eversie gaat naar
-   ronde 11. Alternatief: eerst ronde 11, dan het pincet. Zonder keuze: het voorstel.
+Beslispunten 10–16 in `docs/rondes/ronde-10.md`. Twee ervan raken iets buiten het spoor en gebeuren niet zonder
+akkoord: een veld `model` in de export (14) en ESLint op de OK-logica (16).
+
+## Voor de planner
+
+- 10.0 en 10.4 staan nog niet in `docs/tijdpad-R2.md`.
+- Uit de review, voor ronde 14: één tijdlijn per poging met afgebroken steken en snelkoppelingen; een naaldwissel die
+  de vorige poging bewaart; apparaat en meting in de export.
 
 ## Open escalaties
 
