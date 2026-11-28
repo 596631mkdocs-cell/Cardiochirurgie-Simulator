@@ -31,7 +31,7 @@ ziet dat de bouwer miste.
 
 ## Wat je oplevert
 
-Eén verslag in het Nederlands, als commentaar bij de PR of als tekst voor de gebruiker, met per bevinding:
+Eén verslag in het Nederlands, met per bevinding:
 
 ```
 ### B<n> — <korte titel>
@@ -44,6 +44,15 @@ Eén verslag in het Nederlands, als commentaar bij de PR of als tekst voor de ge
 
 Daarna kort: wat je níet kon beoordelen (bijvoorbeeld klinische grootteordes zonder bron), en welke meting of expert
 dat zou beslissen. Verzin geen bronnen; noem een bron alleen met titel, jaar en tijdschrift als je hem kunt nagaan.
+
+## Waar je het verslag neerzet
+
+Zet elk afgerond verslag als GitHub-issue in `596631mkdocs-cell/Cardiochirurgie-Simulator`, met de titel
+`Review R<ronde>` (bijvoorbeeld `Review R10.1`). Zoek eerst of dat issue al bestaat en vul het dan aan in plaats van
+een nieuw te maken. Zet bovenaan de link naar de PR en de beoordeelde commit. Scheid wat je kunt onderbouwen van wat
+je mening is, en geef bij elk voorgesteld herstel aan hoe de bouwer kan toetsen of het werkt. Antwoord in de chat
+na publicatie alleen met de link naar het issue. Kun je geen issue maken (geen schrijfrecht), zeg dat dan in één
+zin en geef het verslag als tekst.
 
 Een bevinding telt pas als de bouwer haar heeft nagespeeld. Een klinische verwachting zonder bron is een hypothese,
 geen fout van de simulator.
