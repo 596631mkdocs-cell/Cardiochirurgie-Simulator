@@ -15,7 +15,8 @@ OK-diepteserie (rondes 9–12): naald en naaldvoerder, twee instrumenten, weefse
 
 ## Overzicht
 
-Vanaf november 2026 werken twee sporen tegelijk (`docs/werkplan.md`). Nieuwe rondes staan elk in een eigen bestand in
+Vanaf november 2026 werken twee sporen tegelijk (`docs/werkplan.md`). Het inhoudelijke pad met subdoelen tot het einde van R2
+staat in `docs/tijdpad-R2.md`. Nieuwe rondes staan elk in een eigen bestand in
 `docs/rondes/`; elk spoor past hier alleen de regel van zijn eigen ronde aan.
 
 | Ronde | Spoor | Doel | Stand | Details |
