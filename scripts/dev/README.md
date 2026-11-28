@@ -25,6 +25,8 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
 - Ronde 6: `ronde6_content.py` (de variatielijst en de ernst van het beloop per casus); `varianten.ts` (elke casus bij
   een reeks patiëntnummers, zonder behandeling, goed en schadelijk); `kalibratie_voorspel.ts` (de modelvoorspelling
   per vraag van de vragenlijst; `--schrijf` legt haar vast); `shot6.mjs` (patiëntkeuze, tabblad Patiënt en debrief).
+- Ronde 6b-A: `r6bA1_nulmeting.ts` (de nulmeting van 6b-A.1: uitkomst van elke casus, elk vast patiëntnummer en
+  elke voorbeeldrun, en het beloop van de engine per laag en populatie; `--controle` vergelijkt alleen).
 
 ## OK
 

@@ -1,0 +1,3340 @@
+{
+ "beschrijving": "Nulmeting ronde 6b-A.1: uitkomst per casus, patiëntnummer en voorbeeldrun; runlogs van de standaardpatiënt",
+ "commit": "ee554e4fb1fa16f877e23f7c7e71e75231020984",
+ "runs": {
+  "V1#0:geen": {
+   "outcome_hash": "0d4ed73cec624a",
+   "fingerprint": "aa97b413c9b1beebd45b276e19e18fc8e8de56b18adccb8a7ac04b809b3fe751"
+  },
+  "V1#0:V1-goed": {
+   "outcome_hash": "0ac0591ab0edaf",
+   "fingerprint": "52854ed29f3fb7f3da0444a68b8c2629729138c452cc75da4aedd8788373b739"
+  },
+  "V1#0:V1-schadelijk": {
+   "outcome_hash": "18650c426873ef",
+   "fingerprint": "c5b9ef97e1d117ae62386150895046ca8343df17d9d5027c9f1c6c1b7aee6e4a"
+  },
+  "V1#1:geen": {
+   "outcome_hash": "09acc5300f16c8",
+   "fingerprint": "8b8012f5f3954bd41246372de7b728aae067ab942c4fb778874d21750a7716ea"
+  },
+  "V1#1:V1-goed": {
+   "outcome_hash": "12ca217dbb300e",
+   "fingerprint": "75c58fd00a27d769c377aed1c8b86a388e1b75de47b5f6a616e41eba0fba7f37"
+  },
+  "V1#1:V1-schadelijk": {
+   "outcome_hash": "136c69ae7bab3e",
+   "fingerprint": "5e3b078ad170f8d928461819ec69afc95e4b031611024e2ee3efeb02ae3adb10"
+  },
+  "V1#98:geen": {
+   "outcome_hash": "04d1dafd74e112",
+   "fingerprint": "1708663299b61a8385048142272eb520308d0977fd7dd4a67b064f2cf17228db"
+  },
+  "V1#98:V1-goed": {
+   "outcome_hash": "092b9accf07c61",
+   "fingerprint": "96323b29ea89f7b542b7932f61fe265477df3a9bfa6d7b7429fc2ab24f229898"
+  },
+  "V1#98:V1-schadelijk": {
+   "outcome_hash": "125efbbb47066c",
+   "fingerprint": "010902e3f9967e05a2944029e28e4835fa336c6bb8336ec3cda74ca9bc7b98fb"
+  },
+  "V1#195:geen": {
+   "outcome_hash": "15428b4ad81a82",
+   "fingerprint": "ac7bdd3256578788c93524915a299e7b5036c44e970348258d821adbac0255bc"
+  },
+  "V1#195:V1-goed": {
+   "outcome_hash": "051046a157bec8",
+   "fingerprint": "fbf92a69af409c6dd552859a8f21df8630cac6c2e1cc012b7cb70c322826c6cc"
+  },
+  "V1#195:V1-schadelijk": {
+   "outcome_hash": "0e4393758afa53",
+   "fingerprint": "f0f48c207ffb68de5ae2b37b967c55d1a8bc8df3c491d7b8f88d98f94a9ba61d"
+  },
+  "V1#292:geen": {
+   "outcome_hash": "1cf8a87816486e",
+   "fingerprint": "117252fcfcde662b6fda77be61749c2968a7a53ba59998628e0cb1e82fd049ae"
+  },
+  "V1#292:V1-goed": {
+   "outcome_hash": "16436425ef2189",
+   "fingerprint": "9f95aad2aa3098fbf364fe19c041931f7011492ef89f9624f51c3273c3e6705a"
+  },
+  "V1#292:V1-schadelijk": {
+   "outcome_hash": "0e5be6decf9a70",
+   "fingerprint": "5eaeaaf52b549aafe5a6793afe47847dfc1f29550b76b53656adfed7e45f0193"
+  },
+  "V1#389:geen": {
+   "outcome_hash": "03b78a03c97459",
+   "fingerprint": "05b8b1466f2ccf3baa5e48bfb2ffc4651f2004de584a3316946f481cf0d6304c"
+  },
+  "V1#389:V1-goed": {
+   "outcome_hash": "1a16a453a88e8d",
+   "fingerprint": "0812bf52219698a0b6275f7b9ccfe5a4c2f4f78114faa4952aadd5d37aace1c5"
+  },
+  "V1#389:V1-schadelijk": {
+   "outcome_hash": "09909edb0ae2c2",
+   "fingerprint": "dc45dc0b0513c1a12ab366d943cba7a049336f604ae05ace845df7339e3dcfbd"
+  },
+  "V1#486:geen": {
+   "outcome_hash": "01ec8d01724aef",
+   "fingerprint": "3851d50f068831d8b79e486c5a8ec50c50feae2907430cd3e0e889afbffcd86c"
+  },
+  "V1#486:V1-goed": {
+   "outcome_hash": "067ddf2f512192",
+   "fingerprint": "6b137f3e30353897f5e99160472334676329a49c2b54bb8a4d3a4898420b7c9a"
+  },
+  "V1#486:V1-schadelijk": {
+   "outcome_hash": "00a8e7dabcfe7e",
+   "fingerprint": "15dc211ffa6ea4272d9cc77d047edd12562e6b7f0638ee8f579c03ab38b2675b"
+  },
+  "V1#583:geen": {
+   "outcome_hash": "04cef62e383a7c",
+   "fingerprint": "b4914bd2f4fcad10dd713d126025dec66027d591c2abb220ab7e883197ce58ce"
+  },
+  "V1#583:V1-goed": {
+   "outcome_hash": "1595392bdcda24",
+   "fingerprint": "e679a3afe4ddf477aa79950a22d5b574099e1f64b6467febc4dc1083b3ec6aaa"
+  },
+  "V1#583:V1-schadelijk": {
+   "outcome_hash": "1bdf984bb8f507",
+   "fingerprint": "4de632d14549442d017c088e23e4131265b9e553719d185902d810e3edfaf562"
+  },
+  "V1#680:geen": {
+   "outcome_hash": "18ddbff672a0d1",
+   "fingerprint": "ba12a5a4de4ab69be1419fc6b2ea31030e4bb391afb9fea5caf6f7c6615d3f3c"
+  },
+  "V1#680:V1-goed": {
+   "outcome_hash": "128bebdc78f2d6",
+   "fingerprint": "a77c5397cf5d141556c53979be647e68f01e24d2f901c1819a3c42299442053e"
+  },
+  "V1#680:V1-schadelijk": {
+   "outcome_hash": "0de81b5bd7406f",
+   "fingerprint": "6adaa2004efe34de425981d9743776cec4c6ed6fa044ba204f3559b3c959f504"
+  },
+  "V1#777:geen": {
+   "outcome_hash": "0302b1b688bb0c",
+   "fingerprint": "40622adb452961241329c98d1dfe742d5e56201c699ad2806b32b5a9c9e853d0"
+  },
+  "V1#777:V1-goed": {
+   "outcome_hash": "056374ab4e32ac",
+   "fingerprint": "99c524e15e6103e9a90f8df7b843a7954c9d38ac72bb02995d8fdf377c365ad4"
+  },
+  "V1#777:V1-schadelijk": {
+   "outcome_hash": "198b8321c4dcfa",
+   "fingerprint": "df206828542f40dbcea044e782cadf5a3411d32c3f0e54d56abc611569db2ced"
+  },
+  "V1#874:geen": {
+   "outcome_hash": "17cbb44a3e85a6",
+   "fingerprint": "1d3f3de166bc86ac03d8e746bc5c461b19316789e73266b6d206a444b84f0a81"
+  },
+  "V1#874:V1-goed": {
+   "outcome_hash": "16b485677810a5",
+   "fingerprint": "11292bb49fba602f41b2d66dee615f5017b180007f362397cd11b66c697fde46"
+  },
+  "V1#874:V1-schadelijk": {
+   "outcome_hash": "1713671d9cf786",
+   "fingerprint": "d218fc8a9b08fc3d561f248ee7cfd2da1fc0a6981d5c98c368dcdc5325430632"
+  },
+  "V1#971:geen": {
+   "outcome_hash": "16a824fe45e899",
+   "fingerprint": "954c3ce483ccdf54167f54328d1fe10cae37e40ea7d25d1d0c8541cfe0e6bb11"
+  },
+  "V1#971:V1-goed": {
+   "outcome_hash": "0c1c64d3388573",
+   "fingerprint": "792d46ac171c988edeeca20abbf46ea951e6e4f85108e26f34ab809010ea7b4b"
+  },
+  "V1#971:V1-schadelijk": {
+   "outcome_hash": "160700f77f7ad9",
+   "fingerprint": "ab2da8a4c6c510a75bdaac9abebc5a21e7d9a365827ac4fd3a063092b61c8b6a"
+  },
+  "V1#1068:geen": {
+   "outcome_hash": "0c3d2007fdd6f4",
+   "fingerprint": "77a8669571ac1e9805bb02d67cb0a0573f738bf6df66b4fa44950129ae8a40c4"
+  },
+  "V1#1068:V1-goed": {
+   "outcome_hash": "03ab148e0cce4b",
+   "fingerprint": "23b778282f856929d37ffa2f084b4d29bb1e85d2339d1760072acc33a0144fbb"
+  },
+  "V1#1068:V1-schadelijk": {
+   "outcome_hash": "1d701847142edc",
+   "fingerprint": "170268f491f8430348c48053377e1f9e4ccece26cf54d9d70c988d3d487c8b96"
+  },
+  "V2#0:geen": {
+   "outcome_hash": "09722a1c34d4c3",
+   "fingerprint": "297aa5aaf08d467c25af3429bacbfd096eb262026089c3f60625f7df2b3cd951"
+  },
+  "V2#0:V2-goed": {
+   "outcome_hash": "1c40e59cf31d93",
+   "fingerprint": "1bc652d0393a8a3e5ae6815dc332f5e14786316c5aae713ba32ed48a5ada267e"
+  },
+  "V2#0:V2-schadelijk": {
+   "outcome_hash": "0eee6ec896e7e0",
+   "fingerprint": "ab105be68ab18e19c36f91865a72fe34f102b11b68dffe62f7bc3157ce6d6f97"
+  },
+  "V2#1:geen": {
+   "outcome_hash": "0f9e451669dd08",
+   "fingerprint": "90af9b494940d33d94741f85ff742032b5fd04d14ada2bec1b046996da513bfc"
+  },
+  "V2#1:V2-goed": {
+   "outcome_hash": "181e9f73ae6812",
+   "fingerprint": "7d7a134aecec786aef802ee0977437b8a42983b44de71b9b00604f3a276a8486"
+  },
+  "V2#1:V2-schadelijk": {
+   "outcome_hash": "0dcf4e59f0aadd",
+   "fingerprint": "83de1c63034f110fa0c90aa4c20844b1d81b75dff36cf1a408b123072c5766f5"
+  },
+  "V2#98:geen": {
+   "outcome_hash": "1117e9d14541ee",
+   "fingerprint": "7b40bdffee77bfa89421c4507f7ab4ea584a4a7d3b303245fc4f3a8a8eb48e28"
+  },
+  "V2#98:V2-goed": {
+   "outcome_hash": "08f190e454788b",
+   "fingerprint": "88bb2fd2def6f4d684d0c91c9f2de118ffb2114058ae63f7455776a515735cbf"
+  },
+  "V2#98:V2-schadelijk": {
+   "outcome_hash": "0180802bed97a4",
+   "fingerprint": "9b152afd7abc6c416115502b01ed7e3f96c3427d6a8e3e0db48f611e545789ac"
+  },
+  "V2#195:geen": {
+   "outcome_hash": "014f0fb0640161",
+   "fingerprint": "00e1780fe6d2c01da9e585296312592631af0bc8dee21e344256e8f5b848faf2"
+  },
+  "V2#195:V2-goed": {
+   "outcome_hash": "007b7d583be8fb",
+   "fingerprint": "976f6f68bc2720296c0558c0311780e3ce02dd516fc843cdc7ec1008149e083a"
+  },
+  "V2#195:V2-schadelijk": {
+   "outcome_hash": "19f7b93519ef39",
+   "fingerprint": "cdca6a0a1f08f2714f613a4c4ecac950b974e32007a606e2804e04005f4ec0dd"
+  },
+  "V2#292:geen": {
+   "outcome_hash": "060a45eef70f09",
+   "fingerprint": "3c2ca3cacd355ec8428b1277ee1c951e7b3e4e439146e9273ac760004db1eb75"
+  },
+  "V2#292:V2-goed": {
+   "outcome_hash": "1972b1885eb1a6",
+   "fingerprint": "76859525a525bfb6a59275ffa4beb3f871bc27135e0f8af7c0c13034219c5505"
+  },
+  "V2#292:V2-schadelijk": {
+   "outcome_hash": "06a21d226f2c60",
+   "fingerprint": "4c1428ea02668b541bca0de7786754b969a6a92609e3ec84f0bc3a02e694a14c"
+  },
+  "V2#389:geen": {
+   "outcome_hash": "14f94494bebc88",
+   "fingerprint": "199e30adba6df48cccba285cf65787a31f6c57dfd4a8c5bf6a2b85840bb48fe0"
+  },
+  "V2#389:V2-goed": {
+   "outcome_hash": "1924a5a3d11883",
+   "fingerprint": "426dfc592c274c7f471942ccf49064b0edde7d877037835a056e13768e1185f2"
+  },
+  "V2#389:V2-schadelijk": {
+   "outcome_hash": "03118938e34fea",
+   "fingerprint": "6d77f6a17efc5a8f85e259d02643ec7c7030c07b664c7b689e55b58f89739518"
+  },
+  "V2#486:geen": {
+   "outcome_hash": "0b015bba44702d",
+   "fingerprint": "eee67736fb3e00a3aed7f9920ef52beb0bfc939071367b373bf1915ed3bdbe1a"
+  },
+  "V2#486:V2-goed": {
+   "outcome_hash": "0e846013442b51",
+   "fingerprint": "ef70403f660cab84af01d3df7b2c32e4c4817208ed5250aee3f0f3db5c1cba66"
+  },
+  "V2#486:V2-schadelijk": {
+   "outcome_hash": "065ad64ad9a509",
+   "fingerprint": "580f58225feae894abe66cb5d2ed9a4739bd57e890cfc988673898590ecc671d"
+  },
+  "V2#583:geen": {
+   "outcome_hash": "0b787dea5e77a5",
+   "fingerprint": "2d301ebaa78d22aa82e094e13eed7be829f576a9b6d6892b751e4b98b148ede8"
+  },
+  "V2#583:V2-goed": {
+   "outcome_hash": "1e09b72dc68f2b",
+   "fingerprint": "2c3443473a722062ada2ee89feb30eb74dcee2a56adbaed75f5c8d1182700438"
+  },
+  "V2#583:V2-schadelijk": {
+   "outcome_hash": "0ab9f6e8561ce4",
+   "fingerprint": "b5bd55a098163b314f850517f7823a4d0e46b47adad97a535103ab1069024c0d"
+  },
+  "V2#680:geen": {
+   "outcome_hash": "0a92f9760dd0c8",
+   "fingerprint": "a408ae8b1b8587efa52b743a9b533b38ff4a83cb8c81c1ae118d456a391346ff"
+  },
+  "V2#680:V2-goed": {
+   "outcome_hash": "16d2e1d82fa51d",
+   "fingerprint": "2e155d93b3f2bceee11d7ad50252e5fe055434f94d8a6cb175afa218ec3d36cb"
+  },
+  "V2#680:V2-schadelijk": {
+   "outcome_hash": "06315ff3f21b44",
+   "fingerprint": "1e592ebb4c009a9b8957c58d8c10d83407d05cee332350c8be2078de65ebd04a"
+  },
+  "V2#777:geen": {
+   "outcome_hash": "15ff2f2f98fc89",
+   "fingerprint": "1f521ac8d6c0d7662a9d90f2912ad03d58ed2fea45b1e93453e2f879dd190a38"
+  },
+  "V2#777:V2-goed": {
+   "outcome_hash": "1f126eb7deb9d8",
+   "fingerprint": "a0f55ceb75f4ff959a6a6e1c7d46afba7014cf60445eee7dff5b7d9f592c9e46"
+  },
+  "V2#777:V2-schadelijk": {
+   "outcome_hash": "18e5da7f1924eb",
+   "fingerprint": "5e428dccfac73ba970a17e14afc25f583893ad80063bee59dfab9096033798ee"
+  },
+  "V2#874:geen": {
+   "outcome_hash": "0864dbfd3bd5ee",
+   "fingerprint": "68582e7e7fab222fa8e1540023faa019ffb350fcb4029d4050790c1d27722ce2"
+  },
+  "V2#874:V2-goed": {
+   "outcome_hash": "1e8a81363e8a67",
+   "fingerprint": "68347fd576303a37e2df86c38190864b9ec88355d13e75a92860c4871fb5953b"
+  },
+  "V2#874:V2-schadelijk": {
+   "outcome_hash": "174a7228aa94a1",
+   "fingerprint": "890aa47c838c5346e8e9682b22a232525567ed240c742c8b2e53d5e4603b1d48"
+  },
+  "V2#971:geen": {
+   "outcome_hash": "035f08c58e8afe",
+   "fingerprint": "b9ef35c19cb63ce0bfbda715c7067be234b1f89ffb3bcf72f7553957f7bf997e"
+  },
+  "V2#971:V2-goed": {
+   "outcome_hash": "053e3dc253084a",
+   "fingerprint": "a854e26f1c0d560dc06699c9de129a7c6d445b6e685387b9cfd9de5484991977"
+  },
+  "V2#971:V2-schadelijk": {
+   "outcome_hash": "0b0222017f360e",
+   "fingerprint": "e5292d34b641e0e8d7fab7e5e34476b2a798ab2c5e8dd30ccd826dcee28758fc"
+  },
+  "V2#1068:geen": {
+   "outcome_hash": "069f030585be1f",
+   "fingerprint": "428f11b72986634b3699aa7fea1299e24debd958acf676185362e3fc14888513"
+  },
+  "V2#1068:V2-goed": {
+   "outcome_hash": "176e018a68b2fb",
+   "fingerprint": "5b30209801dd5444f88e75f23b0d5a72f98f7fa62d999580fc8572cf78011789"
+  },
+  "V2#1068:V2-schadelijk": {
+   "outcome_hash": "0afd868072a0e1",
+   "fingerprint": "8ededb4dfab957f1ca8577f4e0cf782fe2bcb07a20a6e86f7429bce9cfae6533"
+  },
+  "V3#0:geen": {
+   "outcome_hash": "0cc7ee9bfb1420",
+   "fingerprint": "53d1b6a4b5b8b5b59fa5b48b9c0bd7b014dfaf10616d10109004d96e86535508"
+  },
+  "V3#0:V3-goed": {
+   "outcome_hash": "083bf69dcc3770",
+   "fingerprint": "7b4582d77ac6083bcb66a88fb2c3b721c714e20d2761b69621a12bf5c4abe4d7"
+  },
+  "V3#0:V3-schadelijk": {
+   "outcome_hash": "077202614cddf4",
+   "fingerprint": "51b9c6e27f4ee948ed3016714274cf3782f79a02524472eeb0db1205dd550729"
+  },
+  "V3#1:geen": {
+   "outcome_hash": "0d0bc871551746",
+   "fingerprint": "1bbeb75daa50034b0da76c3e28d910c38ac1111f9f21870783df25dff5286715"
+  },
+  "V3#1:V3-goed": {
+   "outcome_hash": "16b942d8501338",
+   "fingerprint": "992baf440eebe0d93374b6e4bbc56094212977303bf78e6c2a817f6a113f5de5"
+  },
+  "V3#1:V3-schadelijk": {
+   "outcome_hash": "0ec625d6606efd",
+   "fingerprint": "026481890eed9836392c273cb2bfd2704e58af7e5ae799f6305a4a45636971e0"
+  },
+  "V3#98:geen": {
+   "outcome_hash": "1adf92397b7599",
+   "fingerprint": "79f0a9ba6f7095d17a4b09f90a956e72b8fffb8adc75282e77698fe67ccd840e"
+  },
+  "V3#98:V3-goed": {
+   "outcome_hash": "1ba670e190dda8",
+   "fingerprint": "2c5902b47c1c00ef7cb7df19e74b45a6d6ead24ed7db769fef01eb7a36791aa7"
+  },
+  "V3#98:V3-schadelijk": {
+   "outcome_hash": "0521b8e7a6a9f2",
+   "fingerprint": "df53212c7f2033b0e2bbd63ebbebea02e9b8451c465cbb01da1175b7920fee18"
+  },
+  "V3#195:geen": {
+   "outcome_hash": "03b36c5a782db5",
+   "fingerprint": "f2f8741c328b2aefd81516fed65135ea9fd9d154d6585593e007793f5fc4e487"
+  },
+  "V3#195:V3-goed": {
+   "outcome_hash": "140b5f9a298900",
+   "fingerprint": "0812813200fa699547b9befb60cc7a39415a3c874de0dc3b39f17b3ca49083a5"
+  },
+  "V3#195:V3-schadelijk": {
+   "outcome_hash": "1bdf87724a1d37",
+   "fingerprint": "9d1be53facc8ff9e56b104d295ce53feef8e622fb76d60463bd7b3430bed1088"
+  },
+  "V3#292:geen": {
+   "outcome_hash": "1ca2328cc4ae28",
+   "fingerprint": "8926f15f01ccbbbd199c75284b8c602dfa09f0b82d1ff9e8a8e0db7ab0ff04b4"
+  },
+  "V3#292:V3-goed": {
+   "outcome_hash": "07516fbd111c42",
+   "fingerprint": "edd9e9904c824b6aff9c91dd848b11bb3b40cb6f1146176b687b417df44d22d5"
+  },
+  "V3#292:V3-schadelijk": {
+   "outcome_hash": "023dcc26a34d1a",
+   "fingerprint": "6a35596152816e6fedf4a6e8afb87e7272813901769adfedd57908597986f46a"
+  },
+  "V3#389:geen": {
+   "outcome_hash": "1ef36e700ed83f",
+   "fingerprint": "0a3ffaea34f87bd06c2b85bec1880ed4d9cd57d9b22db5b838b261bbfb73e83e"
+  },
+  "V3#389:V3-goed": {
+   "outcome_hash": "06d5146a1ccfaa",
+   "fingerprint": "eadfb7fd261b59553aa7f06f4a88066dd98be5020d68d40b07106e13c81f57a7"
+  },
+  "V3#389:V3-schadelijk": {
+   "outcome_hash": "1c380ff2bf708d",
+   "fingerprint": "6579fff95ceb8835cdf8e82502ac2c73ac8de87a652e1d606500998e4ed375fd"
+  },
+  "V3#486:geen": {
+   "outcome_hash": "12189875bf4387",
+   "fingerprint": "c8aca53371a9eecdf17f00e48225e49101f2ccc31fa5c56952977b0d36c3d8ac"
+  },
+  "V3#486:V3-goed": {
+   "outcome_hash": "01bb69b6291a29",
+   "fingerprint": "5fef5ab4d66531e13a8c3e9e8dd38385f9ea5f908c517fdb02296ddb3cc5c2c1"
+  },
+  "V3#486:V3-schadelijk": {
+   "outcome_hash": "119c36e99c8e04",
+   "fingerprint": "65bd39cf4367d35fc242e395086c9112ae9cdd416cbb7ba1dd38a4b2d2d68397"
+  },
+  "V3#583:geen": {
+   "outcome_hash": "155d6ae341787c",
+   "fingerprint": "0493f6f75434871132e202a803726352da3a0535482a97d807a33eb53f59b47e"
+  },
+  "V3#583:V3-goed": {
+   "outcome_hash": "0e6b2e3d36d023",
+   "fingerprint": "1d11abf675f7d9a5a6d5add41b1eec565d3c4492b139679142e4f6b6d5f6b513"
+  },
+  "V3#583:V3-schadelijk": {
+   "outcome_hash": "11bf6287df8dc5",
+   "fingerprint": "282b69c274f1716581b0d5a743d369e9b62203aa3ece1bd18704b0eb736371b7"
+  },
+  "V3#680:geen": {
+   "outcome_hash": "12c3638b5d0902",
+   "fingerprint": "a406d09799a2b5b5d722bdd1cb6364ccd74334691793a169e4dcd25fa7c4674f"
+  },
+  "V3#680:V3-goed": {
+   "outcome_hash": "0ae96893bcd9b8",
+   "fingerprint": "0095572b5b9055b1fe1fc68936ae199dfa3d7cdc4d59c62ec45efae29912f50c"
+  },
+  "V3#680:V3-schadelijk": {
+   "outcome_hash": "093561257bcb11",
+   "fingerprint": "9576b2852bad94f1b47830a29047ccc195ecfdd92335b7c4d011773b362f8309"
+  },
+  "V3#777:geen": {
+   "outcome_hash": "0c08280d2b2e3c",
+   "fingerprint": "ab771a325d4b7558f23270be5fb19e2336ef741b6d78189c461dbb4d714c0d33"
+  },
+  "V3#777:V3-goed": {
+   "outcome_hash": "06d02b8522d1ba",
+   "fingerprint": "3698fc8905c945922923f8eb003d377d73aa26c65ef7662f6cc3f3ff433f4fe1"
+  },
+  "V3#777:V3-schadelijk": {
+   "outcome_hash": "056ea6c0eedfba",
+   "fingerprint": "eeb7bb0646c295cbc42834e14641f69546464972df0872d1b180ae9d77437ec1"
+  },
+  "V3#874:geen": {
+   "outcome_hash": "153597fb12eb4b",
+   "fingerprint": "6f9902d67821a9ecb13817297ddb9d7ba5e15f23962491489c685b531aa73f93"
+  },
+  "V3#874:V3-goed": {
+   "outcome_hash": "12db041366e9c1",
+   "fingerprint": "155f4cfd82ec14be7ebd784136bc3ca8b424a14fe21ebff5712af8f59c71364e"
+  },
+  "V3#874:V3-schadelijk": {
+   "outcome_hash": "1a105a44ac2cad",
+   "fingerprint": "41abf09479ec10d32280afa60a40a76ae73730f8f93087df74b5a92d0d2b9e7e"
+  },
+  "V3#971:geen": {
+   "outcome_hash": "16ca79f0c23fc9",
+   "fingerprint": "5b914efe812dcb5086b07e79a5215522ef504c6e477800c276f4ecc8fcda30d2"
+  },
+  "V3#971:V3-goed": {
+   "outcome_hash": "144f1f4356e276",
+   "fingerprint": "9cb0b7a7531eb87bfda6b6b0d1875ef2fdab6167e3bc9463c328b35446bb11f9"
+  },
+  "V3#971:V3-schadelijk": {
+   "outcome_hash": "0bcd69ea4b8aa4",
+   "fingerprint": "a3e49b1e3fbc8c4917166924cdd92cc2ccea9f201e5095dce6002cc388897f07"
+  },
+  "V3#1068:geen": {
+   "outcome_hash": "140bb4815116b9",
+   "fingerprint": "74777e2ca28926aab96992ee9a99dfe2cb80e3c66ee5d6d642388ca09a466b77"
+  },
+  "V3#1068:V3-goed": {
+   "outcome_hash": "1329a3ddc50f1e",
+   "fingerprint": "3d2a6baf1551f974ba8c3827ff7d073964484200fd4fa414c77bd62070dc52b9"
+  },
+  "V3#1068:V3-schadelijk": {
+   "outcome_hash": "07d72e92b98576",
+   "fingerprint": "38db6743f88abaadc5e3ffa0bfce7f01470ce9d169b517ce280179562a448687"
+  },
+  "V4#0:geen": {
+   "outcome_hash": "1d0fa5b68d938b",
+   "fingerprint": "5cf7943b408d87a783e80ce60211288c47da36ad75e90ba87736b08ec3f85ae5"
+  },
+  "V4#0:V4-goed": {
+   "outcome_hash": "09c89cc96578a1",
+   "fingerprint": "a5470bf7aea0c06b7e5f343f535c61515190c533320c292cf1b59728e947b5b8"
+  },
+  "V4#0:V4-schadelijk": {
+   "outcome_hash": "069f674d0c9de9",
+   "fingerprint": "77c85e409e659945af08fa545dd5192dbb6e264f2f2d2e6c136f59c5aa4645cc"
+  },
+  "V4#1:geen": {
+   "outcome_hash": "0314d5a98cf17f",
+   "fingerprint": "8542afdc5ded0e383e8ef8fc24925bf75fda6b4ec21ec462bb16020ba8633f1b"
+  },
+  "V4#1:V4-goed": {
+   "outcome_hash": "0e190a4a94a8cc",
+   "fingerprint": "cfaa64239051d2fa0609e5b76034762b1f39f765575b722fc08e6982ee4405eb"
+  },
+  "V4#1:V4-schadelijk": {
+   "outcome_hash": "1cefa6b12a3a6a",
+   "fingerprint": "2da61eb21f6a47ae34abf44dbc5c42074f2406a617f903fe6d0ab444fa874cf5"
+  },
+  "V4#98:geen": {
+   "outcome_hash": "111988d9414a35",
+   "fingerprint": "edcc232dfc4360568a6560d6c58b4462a0db7bb5d0d5462c607cecece47050d4"
+  },
+  "V4#98:V4-goed": {
+   "outcome_hash": "096cf1b6f98c14",
+   "fingerprint": "be68c589a1c51f163e392720ff10e2fa4a12efb5cc1f17596842381968f0912d"
+  },
+  "V4#98:V4-schadelijk": {
+   "outcome_hash": "1754e59575ecd5",
+   "fingerprint": "6c0d10df69e75b46ada6cc79cd0b4b85e66f20f36341196940895e8b43d6b101"
+  },
+  "V4#195:geen": {
+   "outcome_hash": "07388b7b30de0f",
+   "fingerprint": "2d0ef4200626c0ea4a97820731413fca8ef8a11b1d155317547ce39df73080cd"
+  },
+  "V4#195:V4-goed": {
+   "outcome_hash": "0cfd60a3d52899",
+   "fingerprint": "9570035631f087967194e39089fa92aafae2cf4f7f30184a15fdba03303d1281"
+  },
+  "V4#195:V4-schadelijk": {
+   "outcome_hash": "094fc9c5cd581e",
+   "fingerprint": "531101853909f00ce715726fce57aaef81cf6885349d5d1c5cca66dc4c329c6b"
+  },
+  "V4#292:geen": {
+   "outcome_hash": "18a29737692186",
+   "fingerprint": "f32e47c19550a4165da49ba3772e4ce95f1fadb3f6b43923de495c34cfb80bee"
+  },
+  "V4#292:V4-goed": {
+   "outcome_hash": "0b9b15329c831c",
+   "fingerprint": "d8a79b60627399ab0ccc1df37b1d72b6182b7ea13f0490b6493129f3a669ed95"
+  },
+  "V4#292:V4-schadelijk": {
+   "outcome_hash": "1a30990bbb9c6e",
+   "fingerprint": "39e24b033b83520f16b9852da284433b4953779de0aa081e3059fac208bea723"
+  },
+  "V4#389:geen": {
+   "outcome_hash": "07023393a1e956",
+   "fingerprint": "1216ede195bb85814b81970a042d7a798ffb562170407f0c499ef1ab4924c63a"
+  },
+  "V4#389:V4-goed": {
+   "outcome_hash": "1f1df1362c255e",
+   "fingerprint": "d5cde9445d7801153b82ad15c3a6c8bf56382ff43d0a77b9fce1b1e54e1721d9"
+  },
+  "V4#389:V4-schadelijk": {
+   "outcome_hash": "1c6531d5678fbb",
+   "fingerprint": "00a289ba95bc3a33c5c5e94ec450a539fa344c15d9b411329e4ba9bce08735fd"
+  },
+  "V4#486:geen": {
+   "outcome_hash": "1adb801c78fa19",
+   "fingerprint": "ba9168a4bc576de6145fde5521e06deaed171fd9e94207cfb782660aec66f08f"
+  },
+  "V4#486:V4-goed": {
+   "outcome_hash": "1702de7fa1c16d",
+   "fingerprint": "f72b85b9819d3c0818e1ca86f29cf9ca9b1cb0b2fb7e25c57a238d03b356feac"
+  },
+  "V4#486:V4-schadelijk": {
+   "outcome_hash": "06304b28a8a45a",
+   "fingerprint": "a00bbb75702aef8d7a2cf918be209f33227e8cb8584bf2998ab3a5936e98cba5"
+  },
+  "V4#583:geen": {
+   "outcome_hash": "08d84a6410846e",
+   "fingerprint": "fbc3d24baf333ec937a1d78191836fe52d86a858cf72845821deae4473d2aa08"
+  },
+  "V4#583:V4-goed": {
+   "outcome_hash": "129421f160a8ec",
+   "fingerprint": "e44edaf58e3a42e9f53986c5d0059999a69189d6330a17699f1dea0f4206369a"
+  },
+  "V4#583:V4-schadelijk": {
+   "outcome_hash": "06415b85574432",
+   "fingerprint": "4fff16b8c4e96f45ffbb540c20302116d53974e2b5173f8d316e20aee91e1579"
+  },
+  "V4#680:geen": {
+   "outcome_hash": "000b5957c2636e",
+   "fingerprint": "e132584091ba4bc94ad7edb512174444acbfa78e47be0a7cceffc0b011d731c9"
+  },
+  "V4#680:V4-goed": {
+   "outcome_hash": "0785efb18ffe97",
+   "fingerprint": "8906ff6fc66901e33cd9ef552a9641d5c661ae0fdf0d3ce01f175aa61a94c080"
+  },
+  "V4#680:V4-schadelijk": {
+   "outcome_hash": "0b0f4aaac8b3f5",
+   "fingerprint": "a731e6a987e6f4fed9c43e7a40aebd2f888688fd39583e2e9b47cc889fced3d7"
+  },
+  "V4#777:geen": {
+   "outcome_hash": "004407693a33f2",
+   "fingerprint": "fb1ca0147f1b7d2402ad7bd54900606432180ba8544a8dc15e57fc6c3290c191"
+  },
+  "V4#777:V4-goed": {
+   "outcome_hash": "11497c58ecfc8e",
+   "fingerprint": "56b961cb12a5d637823c591185036b31e139377e7b2b3bf3d655fc887be8b725"
+  },
+  "V4#777:V4-schadelijk": {
+   "outcome_hash": "178476f47297f5",
+   "fingerprint": "599b776e9af0a8ec2a4ffa9a500afb35e6b371756cd905926879e4ae3656c489"
+  },
+  "V4#874:geen": {
+   "outcome_hash": "1ee2eb76795b19",
+   "fingerprint": "d18b3d5128592d97f0c83a16966fd9922d4cfa098f1afeb6f7f5175597cb3218"
+  },
+  "V4#874:V4-goed": {
+   "outcome_hash": "03db8a3ebb0530",
+   "fingerprint": "464f7fc7b0fd642f2fe79c167abf30b036fe8baefa36514e1b3cce1e51f2ce38"
+  },
+  "V4#874:V4-schadelijk": {
+   "outcome_hash": "139e9c2dbe2e58",
+   "fingerprint": "575c6fbe5e797fc49932cac8481ff2eb865fd9f7923f07d8e19bc80d2d231495"
+  },
+  "V4#971:geen": {
+   "outcome_hash": "194f6f1a97d3ed",
+   "fingerprint": "af9a628ad723316c2be0e1247c0f08e3c474618c48204d142ae5964c67c848dc"
+  },
+  "V4#971:V4-goed": {
+   "outcome_hash": "135e3960e5ff3f",
+   "fingerprint": "2a6b7b1dcefaae59af346b82b7eb99cf864ec4011f3770211e5a04ab3bbccc80"
+  },
+  "V4#971:V4-schadelijk": {
+   "outcome_hash": "08238243bd2bbf",
+   "fingerprint": "89564612ee30790207ac03f97fe3d18cd6f5db5a6c42d4602e6635412315272c"
+  },
+  "V4#1068:geen": {
+   "outcome_hash": "0d3a9a275bc300",
+   "fingerprint": "8a992ea37b9b732db5d8d89b1cbce83c323b6667462d72fa91a6fc2e09215f47"
+  },
+  "V4#1068:V4-goed": {
+   "outcome_hash": "0a7797a7fd4be1",
+   "fingerprint": "36c49360d936a0c319f9f82e3bfb6fe7d847f8721dd7ba20b572e0bb357aec3b"
+  },
+  "V4#1068:V4-schadelijk": {
+   "outcome_hash": "0fcadd781e41fc",
+   "fingerprint": "a74b0ee7c1a684086ee905537ccd6eb46b40632e680231c47a2c0c669e7e66b4"
+  },
+  "V5#0:geen": {
+   "outcome_hash": "086c6048d097c7",
+   "fingerprint": "a919bd993940406b9a97f3260c98116dd7453798ad84d9c95d200b14ce7e3a55"
+  },
+  "V5#0:V5-goed": {
+   "outcome_hash": "1ea1248307854e",
+   "fingerprint": "f3b4105603ffe9ee9598c15961f9be7ed67de72ae9736f6fc31ee8dc1fabb4be"
+  },
+  "V5#0:V5-schadelijk": {
+   "outcome_hash": "04efbcb60af711",
+   "fingerprint": "e66c11ed6055f52d90765dbe9b5002f5a4b380e4a7dd0eedcfd6b8f949d85fee"
+  },
+  "V5#1:geen": {
+   "outcome_hash": "05ed47195a95fb",
+   "fingerprint": "f91ea41d1577a73c2266fae9d3906717b879f404829f5d23de41322e30b43847"
+  },
+  "V5#1:V5-goed": {
+   "outcome_hash": "02e61c4f526fe9",
+   "fingerprint": "9305f8108799ab9eb303644923d8fbd7279301b6aac2c2f5df3b1485c02cd2d1"
+  },
+  "V5#1:V5-schadelijk": {
+   "outcome_hash": "0c2cdf7f9db1c8",
+   "fingerprint": "cb88ef294a62aa2658ef8644e716a27c1a12eee731391d9353daff5a16b4cafe"
+  },
+  "V5#98:geen": {
+   "outcome_hash": "1c4c0d4fe8611d",
+   "fingerprint": "653b93ae9a643e2cd4a7e8f792348d6f8c52e1bf0b0b625af32840f733a578ea"
+  },
+  "V5#98:V5-goed": {
+   "outcome_hash": "0e0704c52463d8",
+   "fingerprint": "32d1c46060ba00663c372b730f39a7b0fc26396068cad828cc64332dc1ae04ca"
+  },
+  "V5#98:V5-schadelijk": {
+   "outcome_hash": "02353f49e93f7b",
+   "fingerprint": "60081d9e7c6baafb254058857a979a4d1093dc72b70357fe856d202059e371f7"
+  },
+  "V5#195:geen": {
+   "outcome_hash": "0e2c4eb63c72a7",
+   "fingerprint": "5c1e1b30cf3ef529ea3df7b2fa62be8f2489e25552a86047cd09af5c4940efc6"
+  },
+  "V5#195:V5-goed": {
+   "outcome_hash": "19dd9bb08ee028",
+   "fingerprint": "db94abce9f2c8c82f04ef7270d88db86eae70d8f699a44d171e11d4fe6f81749"
+  },
+  "V5#195:V5-schadelijk": {
+   "outcome_hash": "17c334dc837b30",
+   "fingerprint": "bf36253729ac5a053a848589dc16cd3eedabfb0ecd1d585eed6ca183362a4e92"
+  },
+  "V5#292:geen": {
+   "outcome_hash": "00411e9eb13cd6",
+   "fingerprint": "e2f20e9c14b1db23bb4a02f572e1bec6b52504da62131578eb2c3980a57c5e81"
+  },
+  "V5#292:V5-goed": {
+   "outcome_hash": "19263c8a4c0e0e",
+   "fingerprint": "4e5477f18c59c24fe557cb3cb3baa2c52fc7a7c7aca47c342e170cc8ca7c1f1f"
+  },
+  "V5#292:V5-schadelijk": {
+   "outcome_hash": "05fcb5ed8c6423",
+   "fingerprint": "6a36b756dc5fec152a3640e8f141f877431b57b42720eecbe1b15bb356837c25"
+  },
+  "V5#389:geen": {
+   "outcome_hash": "14516a41613dcf",
+   "fingerprint": "b735522caa8a2bf0d5f068d10134c2073e5e30701e439ac0849b370dcbf99d3e"
+  },
+  "V5#389:V5-goed": {
+   "outcome_hash": "0b3eb9e7742314",
+   "fingerprint": "e24dcd4a028b0af002ea8bc2ee2dca909810de4e2ea35d850ceb73f98001a1f0"
+  },
+  "V5#389:V5-schadelijk": {
+   "outcome_hash": "0097f2815fe982",
+   "fingerprint": "04644484631def1dc64c314a001d1010a60b580fa30d0cdb259a380c1a8b2d43"
+  },
+  "V5#486:geen": {
+   "outcome_hash": "00beb2910a3238",
+   "fingerprint": "0dd1dbba322c7d3092e9435330fafab74103216e1ecbf1ff0e0fae7ae5979c38"
+  },
+  "V5#486:V5-goed": {
+   "outcome_hash": "11c574a129d952",
+   "fingerprint": "ed7a06ed4a903634abe6c0eb49329a66231b35d803fe96ab728ce6b269679bec"
+  },
+  "V5#486:V5-schadelijk": {
+   "outcome_hash": "08278ebbaf320c",
+   "fingerprint": "ab3ac36d40d9734a07aba80696610de50c9ae3aa991815c90d2610ce2ddf6537"
+  },
+  "V5#583:geen": {
+   "outcome_hash": "04603f28e8c3c9",
+   "fingerprint": "38c351ef658bdd8dd1c8e6f2a5216a3fb46cd5591864f9dc05536422d280ae23"
+  },
+  "V5#583:V5-goed": {
+   "outcome_hash": "15768c40849bf1",
+   "fingerprint": "b17c740353d6f34743d0096b84d1d44aadae47fe9df66fb2ea2e8bf7b8880086"
+  },
+  "V5#583:V5-schadelijk": {
+   "outcome_hash": "0606852cbda836",
+   "fingerprint": "a3472e7a3325e88fc397b3ea119e41636a6a21d2bd201b9910fd15e1848b543c"
+  },
+  "V5#680:geen": {
+   "outcome_hash": "1f9f956936599f",
+   "fingerprint": "3626c4633b511c4f477b94afcb491f6fce53199a54e08572f2917fdb482fd36a"
+  },
+  "V5#680:V5-goed": {
+   "outcome_hash": "1dbda302335d7c",
+   "fingerprint": "e52d1f89013bd1b923301a3ca7fc58ab81bb26f0173af53f9bc544944ed62a36"
+  },
+  "V5#680:V5-schadelijk": {
+   "outcome_hash": "018fd08ba7e993",
+   "fingerprint": "595cafac08615eb5a0ff89a3d677fbc87a80b15911b68fdf613c2fd5be13b402"
+  },
+  "V5#777:geen": {
+   "outcome_hash": "0b89ebe909b813",
+   "fingerprint": "de619ce784eb60b74d9b75dc1ee7b2a178483ce0386b8bf7afefa174f8f54f3b"
+  },
+  "V5#777:V5-goed": {
+   "outcome_hash": "130ff78b8bf953",
+   "fingerprint": "42a2e867bcbf40ce181fcf0b9976503dfdd0be7de5159bfbca46e8f1818c5b59"
+  },
+  "V5#777:V5-schadelijk": {
+   "outcome_hash": "1dd77a20c81014",
+   "fingerprint": "7f67eb7c8d52baeeed523e640457e6e32c2d1337a924feb01be9b3a0f8a3b06c"
+  },
+  "V5#874:geen": {
+   "outcome_hash": "0cbc075dcc9681",
+   "fingerprint": "bef423a044b9db941673e4117dbce4f6e6dee73d9add4d68e7dfaba2f6c32aae"
+  },
+  "V5#874:V5-goed": {
+   "outcome_hash": "05e071cacb956c",
+   "fingerprint": "c577474c9807bcbdb5b2d7d08faecfe5ef490e69e4662bb935aa5d6c2b7d7ae7"
+  },
+  "V5#874:V5-schadelijk": {
+   "outcome_hash": "11541455a3ffbd",
+   "fingerprint": "c84d7830c7e038b989bb1fa5a6615c8ccf32a0e97ca8f2d270733822da3895c1"
+  },
+  "V5#971:geen": {
+   "outcome_hash": "1f20f8d830947b",
+   "fingerprint": "aa4228bcbe9139638fd78bee9980bda9942883a619c65a843da2e24f67ab25cd"
+  },
+  "V5#971:V5-goed": {
+   "outcome_hash": "0bf88db6c2f083",
+   "fingerprint": "42c099db4a0a7fc64bdc50161f17beb2d86595b8cd3f5c46aa456d558df3b6ca"
+  },
+  "V5#971:V5-schadelijk": {
+   "outcome_hash": "02607ddc2c4579",
+   "fingerprint": "c9c67001614e0d75ba34d5c336786f88bdf83d2f1981335845cfeae892ae7561"
+  },
+  "V5#1068:geen": {
+   "outcome_hash": "0531dc683f8e13",
+   "fingerprint": "5c77b2ec0aed6d594f6f43ca8002b88cc68b23bcdbb6490089ec602c35c255f2"
+  },
+  "V5#1068:V5-goed": {
+   "outcome_hash": "0afe91266a4821",
+   "fingerprint": "5ddd2bdf40644fc92e15a2dc64bd24aeeb67d320c96263fd8b351c9f707318da"
+  },
+  "V5#1068:V5-schadelijk": {
+   "outcome_hash": "0a3601b0b2e846",
+   "fingerprint": "f31a6292c17d5a5dfc08b0bb1a785421926135303c66c211ddaddc423f2403ec"
+  },
+  "V6#0:geen": {
+   "outcome_hash": "147fa60664620c",
+   "fingerprint": "10a50fabcc7dbc3ceabbfb32e2c3cc81fa004b8550368eef69f93ac4688c6a77"
+  },
+  "V6#0:V6-goed": {
+   "outcome_hash": "0b108c817ae6d0",
+   "fingerprint": "40802e047bfb1ec3cf2e7e6c1f1f2dc0603ca6bd46f4a9ef25127b327a1e0cfb"
+  },
+  "V6#0:V6-schadelijk": {
+   "outcome_hash": "04bf42990cedc4",
+   "fingerprint": "a47e5e4b5bf5f5035506ff25a9f75c96d755b2f25412354954de185586c053c0"
+  },
+  "V6#1:geen": {
+   "outcome_hash": "04a4628444098d",
+   "fingerprint": "ea9eadfe0e1b3e34e65d180fb296e26df5593905b693acf56ee93b1bf86fad8e"
+  },
+  "V6#1:V6-goed": {
+   "outcome_hash": "09426a32e498ff",
+   "fingerprint": "1380c79e1cd2275d7ba78aa01e49ca8a686a9d1fd130ee915a138bf9cc0644a2"
+  },
+  "V6#1:V6-schadelijk": {
+   "outcome_hash": "0495e73dd666f6",
+   "fingerprint": "1019a6b576ca35d546c8ac1ea57fd5dc2bf3ff3d724802f8e4424a148963b2c4"
+  },
+  "V6#98:geen": {
+   "outcome_hash": "096c47506f498a",
+   "fingerprint": "b7a2df564efa04fd51cac93d2806e1cfacc0f18887f3d1aae6f7d390a19a01e6"
+  },
+  "V6#98:V6-goed": {
+   "outcome_hash": "05cf9bfc7b34ae",
+   "fingerprint": "5804b9769d38ee450061610543bbdd6ec45091b796627fdf2309936fb01b4426"
+  },
+  "V6#98:V6-schadelijk": {
+   "outcome_hash": "104a5d7bf2d323",
+   "fingerprint": "dbb5f4b130735bc024f8bc4b0958abd41ba012042d39c07f5fd00d230e2fe44b"
+  },
+  "V6#195:geen": {
+   "outcome_hash": "103754abe6e23e",
+   "fingerprint": "b620b1fa993c0f1604ffba64b97478c4a8b7370b1864e54d7b80f9d5c979ec07"
+  },
+  "V6#195:V6-goed": {
+   "outcome_hash": "0632a4ed8ca83d",
+   "fingerprint": "6ca3bc7b05db984107afe39d695f12cc29aa202fef26195d1436cfd024b027b9"
+  },
+  "V6#195:V6-schadelijk": {
+   "outcome_hash": "1b3ee316a0d18e",
+   "fingerprint": "1a5f95f49220d8496a50034342b9844e3b372b7ca3c026c61322bbe56571b884"
+  },
+  "V6#292:geen": {
+   "outcome_hash": "13cf04d20b4128",
+   "fingerprint": "e03f99179f7fba800b01b711d8becc53e643bd6e5a25865bb232ab5df8d3bbdc"
+  },
+  "V6#292:V6-goed": {
+   "outcome_hash": "0dd878e9d3f501",
+   "fingerprint": "5d2eac2d2508ce32a07866929dfe97cfb5a9d7b0e5b5352737ccf8ada801e01b"
+  },
+  "V6#292:V6-schadelijk": {
+   "outcome_hash": "17d419578dd894",
+   "fingerprint": "044cf7337cbb0810a7ed3041be8cb2b7ebd09ac9f6b1a3cdb65e0b35b5dc8394"
+  },
+  "V6#389:geen": {
+   "outcome_hash": "07511049231a2a",
+   "fingerprint": "6de6dd7d6f85072d8acedb7871cfd71cc7988c746882cf996e39e8bf8c1a96b4"
+  },
+  "V6#389:V6-goed": {
+   "outcome_hash": "1ca201268a6ae8",
+   "fingerprint": "f96f79040b91897b9ea79ffdfc11ffb8c420dfb1a9bb6789af002f30b2db8db9"
+  },
+  "V6#389:V6-schadelijk": {
+   "outcome_hash": "0229642b3811ec",
+   "fingerprint": "49848064415a9daeb66c33194155ebe1ae5e440554a858da39305d5eb10ef247"
+  },
+  "V6#486:geen": {
+   "outcome_hash": "0cb13ff9029968",
+   "fingerprint": "515838be881d57a7d14de8f6b7cce6e00e0df12bff904da723276896e2806f82"
+  },
+  "V6#486:V6-goed": {
+   "outcome_hash": "0c0090a21e1e8b",
+   "fingerprint": "3eb57d8b0cb213e154554da3ffb4ef73b46fcc8f122d88da42497e144aa27e43"
+  },
+  "V6#486:V6-schadelijk": {
+   "outcome_hash": "0a30a606e1d500",
+   "fingerprint": "c28fba1e2323a9f6c9a4e388a0575aafa76a392475379e4ba11aa3700f4d8901"
+  },
+  "V6#583:geen": {
+   "outcome_hash": "02fcb44123946a",
+   "fingerprint": "72c4b06044085e14e1f68fbc46f40845eb566fa1da4e9e715b09ea52efc8d4ab"
+  },
+  "V6#583:V6-goed": {
+   "outcome_hash": "13c26da10fe7b0",
+   "fingerprint": "81d3c2dc14932224ae1366fcf79a4af819bf4815caf834a9aa75750ba1024eb7"
+  },
+  "V6#583:V6-schadelijk": {
+   "outcome_hash": "10c8ab32af3b1d",
+   "fingerprint": "30f7c1237be7f4bcaae3e1adcb2eceabf52391752d5c2fbeaaa54dbedeca3dc8"
+  },
+  "V6#680:geen": {
+   "outcome_hash": "06bfa435dc914c",
+   "fingerprint": "8b7346122e23a60f605c00bf67a3a276c710b06b0572450f4504641f5cec2335"
+  },
+  "V6#680:V6-goed": {
+   "outcome_hash": "0b81e491ed4eae",
+   "fingerprint": "6d89df279eb143b4ce0586a3eb55e4e8509f9b55dcc3418030f65883d226ce22"
+  },
+  "V6#680:V6-schadelijk": {
+   "outcome_hash": "09eba880ae3b06",
+   "fingerprint": "6e92f5161a8e0d527f5b2eef9b44644bb88f0c8ef465e370dd084fcc9e4c2181"
+  },
+  "V6#777:geen": {
+   "outcome_hash": "1cc271acd4c615",
+   "fingerprint": "57c0e00f30e9ececd2ee1a4a6d1e3e4d8953cb43771732888a617c2bd92bc72b"
+  },
+  "V6#777:V6-goed": {
+   "outcome_hash": "1ce8a4366d3b54",
+   "fingerprint": "b18bd50cf4a72676c6f3d08813a2d145b618f55f3d7ef5f4cd38f3b3a8e8bb93"
+  },
+  "V6#777:V6-schadelijk": {
+   "outcome_hash": "152b6e3a60a6ea",
+   "fingerprint": "767cb81b4477aca6035d2629414de6bb3d6d9dd4b03288607bea2d547137d043"
+  },
+  "V6#874:geen": {
+   "outcome_hash": "1ec43e3d5d04ba",
+   "fingerprint": "b50920bfae7c9b4e5ed63afaccf6aa4d7fea17c74db280dec873e1467fc15d47"
+  },
+  "V6#874:V6-goed": {
+   "outcome_hash": "1a908dba41bfd6",
+   "fingerprint": "a81cb25aaaf23573f376dc06f4fb25cb626b19ed6c62239672798a66b32fcfa6"
+  },
+  "V6#874:V6-schadelijk": {
+   "outcome_hash": "0b0223288b527d",
+   "fingerprint": "56491620b74680c57968b95d65afdfe13ac64e72ae9fbd50a185439f0a354dac"
+  },
+  "V6#971:geen": {
+   "outcome_hash": "1492e3c399c182",
+   "fingerprint": "2ac56b965f866e18a0194a1e76f782b98a4f77d67ecb33b362bd33a834851a5d"
+  },
+  "V6#971:V6-goed": {
+   "outcome_hash": "0d8f78864e91e7",
+   "fingerprint": "1dc827556b6d0c6b7dab854e8d9ceb5a61f51fa74f392de2da6c9b0328a58627"
+  },
+  "V6#971:V6-schadelijk": {
+   "outcome_hash": "131c3f9785cc7d",
+   "fingerprint": "df8279165d7f68faa08864cc1320b2176d81eeb0f4d5a94957ec982928f17647"
+  },
+  "V6#1068:geen": {
+   "outcome_hash": "18d6ea0ed2ed38",
+   "fingerprint": "57785185f641b5b1bbd6b59c3ad3cad79bc081e36cab8302a0fd44d6a483abf9"
+  },
+  "V6#1068:V6-goed": {
+   "outcome_hash": "013d7821affdeb",
+   "fingerprint": "a59a26b75612d910d78778491b63df3bc7d61837a2794c3cdde32290f5a31c8b"
+  },
+  "V6#1068:V6-schadelijk": {
+   "outcome_hash": "147a52373cbba2",
+   "fingerprint": "c4479228c87d6d0321d1a0d1dfb812442804a18760c3062d4b591c51e3373a64"
+  },
+  "V7#0:geen": {
+   "outcome_hash": "059b9d2cde9562",
+   "fingerprint": "f8a336c3815f99c5caa37984be7fad9ffcd42850dafea1b224e8f8a1ca27cfb1"
+  },
+  "V7#0:V7-goed": {
+   "outcome_hash": "1c13213e81c84e",
+   "fingerprint": "58cc160f69bd33352821dfd6f2bf5a18d2312e92d459b358ef98815d573a34c9"
+  },
+  "V7#0:V7-schadelijk": {
+   "outcome_hash": "08b23caeed6a82",
+   "fingerprint": "9697d7c35febbd6efaa37cfa6e77e11c65c0969b5ca57be39d79e3c978bc4334"
+  },
+  "V7#1:geen": {
+   "outcome_hash": "063a00206e3ee6",
+   "fingerprint": "af856b88a4937dda30f2298bb69811e08fabb2ade11ea66efe05de57bc7b9d86"
+  },
+  "V7#1:V7-goed": {
+   "outcome_hash": "1007ff7d8d738f",
+   "fingerprint": "7b10be10338ef07ffe55072126c4af8e565805f87469ed10e2c1436be03a56f3"
+  },
+  "V7#1:V7-schadelijk": {
+   "outcome_hash": "13b6964a461cc8",
+   "fingerprint": "62028519be46807f4c6ecf133c1af2570d0c7e88c2abc9779a06dbe8f3f16d7f"
+  },
+  "V7#98:geen": {
+   "outcome_hash": "03cfdb01fa594b",
+   "fingerprint": "466e9d8674638bf9b35af6b687bc6e7e630bc074bc51794694976e6adb39c5bb"
+  },
+  "V7#98:V7-goed": {
+   "outcome_hash": "1620e0aac0233b",
+   "fingerprint": "daab0e104316724e80bc19f4da42d0fad22f6de8e494602d21da3131074e465c"
+  },
+  "V7#98:V7-schadelijk": {
+   "outcome_hash": "12fc1c4ccea27b",
+   "fingerprint": "306f6c150fdf54edd654a6e5f7679d9991de036f9bfa5dce1bdeac25558fa060"
+  },
+  "V7#195:geen": {
+   "outcome_hash": "00463a37e32a31",
+   "fingerprint": "bd8e1cdca4ab36c9d2e1a2b5581eea7a11ce9c463757f46a3cf7d1125c9df697"
+  },
+  "V7#195:V7-goed": {
+   "outcome_hash": "0dc179dd04acdf",
+   "fingerprint": "d409badd39d3bcd08ad59b2c4d5f34620fe3c51124a11a2712b3b3b92e349295"
+  },
+  "V7#195:V7-schadelijk": {
+   "outcome_hash": "0ecfbdc4ee5f36",
+   "fingerprint": "7e891e563aff13067eda619d83c7ac26c9c6aaab04d00ca40b0bc413e1b05fc8"
+  },
+  "V7#292:geen": {
+   "outcome_hash": "0d5896ea4a8588",
+   "fingerprint": "a9559aae0c848afaedd5f8b963179216d5b6938f5f985651d1e96f93bf9ba584"
+  },
+  "V7#292:V7-goed": {
+   "outcome_hash": "19b0a5d48c397c",
+   "fingerprint": "adeda7b1c61a82edf26cfa8462a5e27bec62accacf3d089f8640138711faa008"
+  },
+  "V7#292:V7-schadelijk": {
+   "outcome_hash": "064f72b6c6c057",
+   "fingerprint": "4ba4950023e4fc353e8236ad595f719e35c3a589d7fa686b98d46cdd1b968d32"
+  },
+  "V7#389:geen": {
+   "outcome_hash": "1ddb8886a149aa",
+   "fingerprint": "4878645d8a987c12b8c347489cc460c0d3d2972ad86b2ae36a85709c15b9319f"
+  },
+  "V7#389:V7-goed": {
+   "outcome_hash": "071b405122fe61",
+   "fingerprint": "b752d694f65b36f053ea693cea6dc1664342d3bb70e0793c0b785ff457e77e2b"
+  },
+  "V7#389:V7-schadelijk": {
+   "outcome_hash": "14152c836b7737",
+   "fingerprint": "2ebf371b036404fed592908c6564697d6783a2f05bda586c3a5c209dd05ce264"
+  },
+  "V7#486:geen": {
+   "outcome_hash": "11257a1b35dd70",
+   "fingerprint": "e659fdb5dcfb483815ca4b42d43bf98f081c6dae9a9fed6842a6e19f4fb35097"
+  },
+  "V7#486:V7-goed": {
+   "outcome_hash": "0c5f717a395062",
+   "fingerprint": "35bddae9fe8e28896bc58007b5abad7a9578df57b874f9efed6b635a346a595c"
+  },
+  "V7#486:V7-schadelijk": {
+   "outcome_hash": "1951cbaa2a2ce5",
+   "fingerprint": "207be0321cd50272d6b1f2070de0d87ff37d457156e4eb759bcd3b3a148440e4"
+  },
+  "V7#583:geen": {
+   "outcome_hash": "12c908f09b3f75",
+   "fingerprint": "cb9fed095384c676f5760c2272cdd8deda4bbbb26d8b08c8853cb08387944e23"
+  },
+  "V7#583:V7-goed": {
+   "outcome_hash": "05dbab6e4602e8",
+   "fingerprint": "b9db58a0995aa5acc6dd42cb4696880d4d7b8aacb35c195d8b5af320a7ffbc16"
+  },
+  "V7#583:V7-schadelijk": {
+   "outcome_hash": "0622ac0cada0fc",
+   "fingerprint": "5ef0d8fc9f00dd8634f36060894c67e7d4d946522d20f53b165e7b48144b9c4d"
+  },
+  "V7#680:geen": {
+   "outcome_hash": "1267e9986519af",
+   "fingerprint": "8e24ae78cc2384d79a981b9262d55aebadee617c9d1ff9b78065104aa5affe1f"
+  },
+  "V7#680:V7-goed": {
+   "outcome_hash": "089f555f6e7ea2",
+   "fingerprint": "67ddd94ca0f994b17445fa26f9cf12cc0d775ded3d3644aaba7024a6889453cf"
+  },
+  "V7#680:V7-schadelijk": {
+   "outcome_hash": "16b98bbb02a9b0",
+   "fingerprint": "2b61e8a9a3a7f5b5044abbed7adbdd955af153af5e56ee5c54c59796283d4e23"
+  },
+  "V7#777:geen": {
+   "outcome_hash": "1336f34a16179d",
+   "fingerprint": "bc5da7d2fd06b870e68a6446a595fa8a60290ff75d7a77f0f92585e27537f90d"
+  },
+  "V7#777:V7-goed": {
+   "outcome_hash": "08e62d2994bdf1",
+   "fingerprint": "c68a92b28fdfc26b0032e4d84193b63d7a955e206268ecd2a0b48ae0ab2c0ced"
+  },
+  "V7#777:V7-schadelijk": {
+   "outcome_hash": "085f77717ccada",
+   "fingerprint": "48ef008fda4d6ae1305c84ef2f1b1e68f739a20d1d5a74f34c5e0af2cb2924bf"
+  },
+  "V7#874:geen": {
+   "outcome_hash": "18648d1273d624",
+   "fingerprint": "9e6c3057f0444fe3ee149e65720d74ced90891af616c83be1a0445863d76d996"
+  },
+  "V7#874:V7-goed": {
+   "outcome_hash": "0909cf012e1a83",
+   "fingerprint": "cbd0c1983a67a4344a76ee6bcf8ca81d14f7a6384ca22ed80a9a8d3166e7c9b7"
+  },
+  "V7#874:V7-schadelijk": {
+   "outcome_hash": "1fcb0b4fcee9dd",
+   "fingerprint": "cf29f09e495f885714bcfa3a3fb00ade7a1e3d752981c71beb93dc36af620916"
+  },
+  "V7#971:geen": {
+   "outcome_hash": "051ae47b3bce29",
+   "fingerprint": "728606230fc3532f3b51028c4460637e87f7bc59a8386f6fbf0c784387a6175c"
+  },
+  "V7#971:V7-goed": {
+   "outcome_hash": "04aee8aa48e977",
+   "fingerprint": "568009ab3fe4e121170e7bf22f22e3906a3db38a9566dba83b1085f2d73b3851"
+  },
+  "V7#971:V7-schadelijk": {
+   "outcome_hash": "08710a3355b57d",
+   "fingerprint": "9c80ee5e72afaeee8b6ac515eaf4b20333cf56b97604a61f0a83bc695e17101b"
+  },
+  "V7#1068:geen": {
+   "outcome_hash": "0f9c0d12e0dc71",
+   "fingerprint": "96161fcb9c4804f3bfffbc07ee081805e1f7a2677085dfa93b2b8421f6e9d256"
+  },
+  "V7#1068:V7-goed": {
+   "outcome_hash": "1217b68e3f4bdd",
+   "fingerprint": "b1aad4d95b3713127ed0543684d22fdad58909285e183bd96a4ddd284f97d054"
+  },
+  "V7#1068:V7-schadelijk": {
+   "outcome_hash": "06853cba8ad243",
+   "fingerprint": "31e4b5a615e9fa33f2eb4f88595fb5b6b03599c6a3cab379db6f2706293d5127"
+  },
+  "V8#0:geen": {
+   "outcome_hash": "001178050161d7",
+   "fingerprint": "18adfb309e541ee1831514a7509c81f0b5b3f266f528feb83595a0ae98cb6592"
+  },
+  "V8#0:V8-goed": {
+   "outcome_hash": "175372b34c2a27",
+   "fingerprint": "bc706933a39a2d59e73dbdafa39849aaa5e19bc8ce05400d4eefc57751a413e3"
+  },
+  "V8#0:V8-schadelijk": {
+   "outcome_hash": "0f6ce8b9272311",
+   "fingerprint": "da71144bdfa92138613a65a27dec3206b8875a73eec0a465b1a1ebef1da82bc3"
+  },
+  "V8#1:geen": {
+   "outcome_hash": "0dcc458b718fd9",
+   "fingerprint": "2dd5ed32a2ef9e0b8b5271f2cd8dff3f8eaec9080cf05937a4fade61af88208d"
+  },
+  "V8#1:V8-goed": {
+   "outcome_hash": "064fd70c5a867d",
+   "fingerprint": "dfc805704afc1fd8e77b251b183fe7cae65f6aa8e937b574a459cdb1158da5a3"
+  },
+  "V8#1:V8-schadelijk": {
+   "outcome_hash": "17ad47c4f3c9b0",
+   "fingerprint": "fc64e0a8a3b699c360576877d314fb5a16833cdda03292d98cceafff5df32210"
+  },
+  "V8#98:geen": {
+   "outcome_hash": "0f207588fe6fda",
+   "fingerprint": "21902be84a9a022318bd8b4b65006606b7d9a2b501f4d2488a2aea8edf4b1a0b"
+  },
+  "V8#98:V8-goed": {
+   "outcome_hash": "10d4a04d095050",
+   "fingerprint": "5590eb1b56e77950d7755b166f41118df1c350c98ea164adc1517ae193972df5"
+  },
+  "V8#98:V8-schadelijk": {
+   "outcome_hash": "1a0070c716cbb2",
+   "fingerprint": "766e37a816ad5129c87266ecff2e496cac040d5a974d4867ecaf1eef89fe9d0d"
+  },
+  "V8#195:geen": {
+   "outcome_hash": "1bec22baad3364",
+   "fingerprint": "f1e58467624a6791787adbb059382e186a90e4f27d9c9ae9ff69f85d016d0fd3"
+  },
+  "V8#195:V8-goed": {
+   "outcome_hash": "195e103edc696f",
+   "fingerprint": "cd58504b54e90a3c9c6bc6a4e850dd320f7a6ff637e08308410f09f224fee8e0"
+  },
+  "V8#195:V8-schadelijk": {
+   "outcome_hash": "0a5569d4daaa00",
+   "fingerprint": "cf3544e1b06bd04b589dcf7f6484dae82da348a58a869d773e8bfdd8d1e7d76f"
+  },
+  "V8#292:geen": {
+   "outcome_hash": "1ba376d33a2a5e",
+   "fingerprint": "384a3e8d92c21b9c2ffdad556c999a53038302845bc6792e11c3ce27bc5301a4"
+  },
+  "V8#292:V8-goed": {
+   "outcome_hash": "1fd8eebb26c8e9",
+   "fingerprint": "1368a25e4a05c69edf9c21715f91e77c32ddeb5abd2e583341da117afe7aef40"
+  },
+  "V8#292:V8-schadelijk": {
+   "outcome_hash": "16f3178d01f0be",
+   "fingerprint": "5cc989c204448bae62ac31677251f0d459ec4ec816da84c7c181b44cc499b17a"
+  },
+  "V8#389:geen": {
+   "outcome_hash": "04c8f09e7e854e",
+   "fingerprint": "5782f6cb9b3207db739c5c15c2284ca038552802de85a647c66c0266ef1e795a"
+  },
+  "V8#389:V8-goed": {
+   "outcome_hash": "0d4e1fba102b91",
+   "fingerprint": "d2a4f39fa5bd41dfd08934a0dae869e6904a3dca83687601a2a880db781600cd"
+  },
+  "V8#389:V8-schadelijk": {
+   "outcome_hash": "082bb78cf9c7bd",
+   "fingerprint": "dd75765cd7eba715e1dd0b6e4809cc39550fae558a830a6e641cea4d67e0db5b"
+  },
+  "V8#486:geen": {
+   "outcome_hash": "14671d2edb8141",
+   "fingerprint": "697be6b27c4e2be83ef306f320ca825a2c1f45ed859fe154da305be6ff4f9912"
+  },
+  "V8#486:V8-goed": {
+   "outcome_hash": "151d090ebae296",
+   "fingerprint": "0d278f6af794da5e9949fc9f0a764929f1851b3bb573a8e11542470447abde2c"
+  },
+  "V8#486:V8-schadelijk": {
+   "outcome_hash": "01d474b43ab2c7",
+   "fingerprint": "e8fe9f5b6090590feb30d1bf1524ba37b6155d1da2351fb70da79a736d159de0"
+  },
+  "V8#583:geen": {
+   "outcome_hash": "19aa52019cd7fc",
+   "fingerprint": "3a5267df7b7a24a289de57d2e4b9bf55475d0c7fb798349cf50ae8e256fb1147"
+  },
+  "V8#583:V8-goed": {
+   "outcome_hash": "1d7083eecabd26",
+   "fingerprint": "ce1b17aab18f91736c37879d9ca6fca562d0a37fd75a16893e5600d911499124"
+  },
+  "V8#583:V8-schadelijk": {
+   "outcome_hash": "07be1b7fd3d50b",
+   "fingerprint": "c00e973b6447a220db0b55ddceca7a5df0f581cfb4624f30ca3f37dac784d2bc"
+  },
+  "V8#680:geen": {
+   "outcome_hash": "0a57269f687230",
+   "fingerprint": "29b1adc1620a59511aa40e9e6d881fa0716966098817171ad9ce8e11b1d20f26"
+  },
+  "V8#680:V8-goed": {
+   "outcome_hash": "1cdf254edd82ef",
+   "fingerprint": "390a9e0f8578bb97aac2ab163eadb010c9383c483c804b7f3ca76d4a73150e60"
+  },
+  "V8#680:V8-schadelijk": {
+   "outcome_hash": "06c2f99af78dc8",
+   "fingerprint": "6012abed46c6bcf5502c04973340cd932abc7e0fe78a263ab0bbcdfde670fe68"
+  },
+  "V8#777:geen": {
+   "outcome_hash": "16123d345d435d",
+   "fingerprint": "c293ce4b46cf9f863785115b29efdeb08c60a6a8ac0ff8926068714ccd9909fe"
+  },
+  "V8#777:V8-goed": {
+   "outcome_hash": "17ad7fd365303d",
+   "fingerprint": "df1f32a86423ffd3120711520704adb84ffada16cbb64d98f5f6c93b9bb2efcd"
+  },
+  "V8#777:V8-schadelijk": {
+   "outcome_hash": "07221a0d5c4af2",
+   "fingerprint": "e570bac8bf6d57491e67399d910bb315cc3f61d23fdb7ec0fed11b6bddc2423a"
+  },
+  "V8#874:geen": {
+   "outcome_hash": "09f91418b63000",
+   "fingerprint": "e5d73d126983bc24c46db672623c44f6c54d5f1a3b53863563a87701e06ed954"
+  },
+  "V8#874:V8-goed": {
+   "outcome_hash": "1a5ddb633e0ddb",
+   "fingerprint": "4c70d0d28686d588eda62fc45ecd94d86feaff753434a63fcca820a319ee5ff3"
+  },
+  "V8#874:V8-schadelijk": {
+   "outcome_hash": "0bf632e380762c",
+   "fingerprint": "b2ed2fd6b04e56e76b53c56288c90b8ca857f0c9bb7e83e20666531c78c15adf"
+  },
+  "V8#971:geen": {
+   "outcome_hash": "02375b21a96716",
+   "fingerprint": "837c0a49c6347a3b11cf3d16f1ac20a7e4af143d57bf663971e157b072e3d948"
+  },
+  "V8#971:V8-goed": {
+   "outcome_hash": "1fe9527a1aac15",
+   "fingerprint": "4880c581ca22028fbf37a565efad6755ab009342041af980d0ec42a53c1f0b35"
+  },
+  "V8#971:V8-schadelijk": {
+   "outcome_hash": "185166b5dd281c",
+   "fingerprint": "f691b720ba33f97bf581db9bb9ccd0cb85d6579827735b3bf4a9f826b2ed6570"
+  },
+  "V8#1068:geen": {
+   "outcome_hash": "0598bfe67c41c0",
+   "fingerprint": "bf609fb9e04230d25c875df1064486f587de12dbe1e34a35daf20615ca504522"
+  },
+  "V8#1068:V8-goed": {
+   "outcome_hash": "0c65b6ff19c510",
+   "fingerprint": "452333475014ebd304168f661769a3fe2d69137469879e845f038cc1e1fb3956"
+  },
+  "V8#1068:V8-schadelijk": {
+   "outcome_hash": "1fbcfcece97d27",
+   "fingerprint": "d5362c3519108370d6eb2b5148afc8a731a68e03b0b7d4f4a187a429d02ad422"
+  },
+  "K1#0:geen": {
+   "outcome_hash": "0355143f9fc41e",
+   "fingerprint": "0ce187b2e3087b2c157778fbddb586508089c8fa2e12cbf5a7fe0cef44a03379"
+  },
+  "K1#0:K1-goed": {
+   "outcome_hash": "0b5e978710d805",
+   "fingerprint": "6c1e70e50351e07f43726691bd1743be15e4590db1f5b203c1370346623f0536"
+  },
+  "K1#0:K1-schadelijk": {
+   "outcome_hash": "1338d82b28b620",
+   "fingerprint": "f71381c6057cedc92a2bca7a7b9f6d31aa2f13fc2c53288a19cdece2319eab7c"
+  },
+  "K1#1:geen": {
+   "outcome_hash": "0a71d27085e784",
+   "fingerprint": "5b60173591c39f9ab598cb4cf78dedbf7d986323a06b1a5d2a863493c809f443"
+  },
+  "K1#1:K1-goed": {
+   "outcome_hash": "0b219fda521f28",
+   "fingerprint": "ce086d184cdd778c070fb8c6c07d8ad3285e5a3aac507c6d5fdc52845486d446"
+  },
+  "K1#1:K1-schadelijk": {
+   "outcome_hash": "08ebc31ab0b754",
+   "fingerprint": "afd6ae3e5ccdc57d30e77bd99f15cbe35a51b60664186d431238f7385121f6d8"
+  },
+  "K1#98:geen": {
+   "outcome_hash": "08a4999709a22a",
+   "fingerprint": "59377bd16976beda3e36fbe1ddea03bf8414c0661159ebab7d0d1240e708922f"
+  },
+  "K1#98:K1-goed": {
+   "outcome_hash": "1163b09760eafe",
+   "fingerprint": "64728e8cf684822148e8320f8c7294dc99db886e2b2d228dc7e33722f769b7a2"
+  },
+  "K1#98:K1-schadelijk": {
+   "outcome_hash": "140921928aa64a",
+   "fingerprint": "49b0ff654784bc999fa272e34e76478bfa292278cb746dc686cad9ff6b266ea4"
+  },
+  "K1#195:geen": {
+   "outcome_hash": "126b5b9cf32b6c",
+   "fingerprint": "cf5c88944798a8c2c59aebd452e223df45b4d7f56d0a962b342570f2552cc100"
+  },
+  "K1#195:K1-goed": {
+   "outcome_hash": "002fbd1698dbd4",
+   "fingerprint": "3d615829097feca3730a76b2b73e3bdffe64b19eefbe2f10be8c0420bc58f103"
+  },
+  "K1#195:K1-schadelijk": {
+   "outcome_hash": "1f368ce3bcf084",
+   "fingerprint": "a3ff3febe8a4fc0c4eaf1c1f3dc793f7b85ffd6392af00adc46bb3646d40d805"
+  },
+  "K1#292:geen": {
+   "outcome_hash": "09b75e53bf3a87",
+   "fingerprint": "bc9e3abbbcd27fed0e455fe2c55c48bfc3f4133394c0d8cbabf1e214da7db759"
+  },
+  "K1#292:K1-goed": {
+   "outcome_hash": "1619c93093f172",
+   "fingerprint": "f375fcafc90aec1e7a2dd8cfb816e5e952ef19d1aedd1f59d1995adce6e23482"
+  },
+  "K1#292:K1-schadelijk": {
+   "outcome_hash": "0911f3fa573f52",
+   "fingerprint": "685b9477d8424b202d05ca0cb13e1a1bb7987d1e4fc9aa43858fdb9c19cfc710"
+  },
+  "K1#389:geen": {
+   "outcome_hash": "071793e1f4b824",
+   "fingerprint": "d59692404aa2e9fb6ac6c0f572aa05e5f0457cbb1a52b6d73cbba6df7e53b4e3"
+  },
+  "K1#389:K1-goed": {
+   "outcome_hash": "1f21683bf6c194",
+   "fingerprint": "94885bf8092fca38a02e3acc286967ac08ea9a20aec164e9ceaabf5072261287"
+  },
+  "K1#389:K1-schadelijk": {
+   "outcome_hash": "19ef674fd02cee",
+   "fingerprint": "325cfc0defd56ee969e9b4d7295453a64ea037346b27ff499e602eae0c8b6918"
+  },
+  "K1#486:geen": {
+   "outcome_hash": "044823c11d62f1",
+   "fingerprint": "a697dd106de45a0b9659b51bfa28e4a4256296aa8153fdd1ff96bb254380ca3a"
+  },
+  "K1#486:K1-goed": {
+   "outcome_hash": "02000734515aa7",
+   "fingerprint": "7e26c39842e04a27dc98f4280c48c6a19b42e2e776c79b327cf6b6b028edc8c5"
+  },
+  "K1#486:K1-schadelijk": {
+   "outcome_hash": "174a2d0e194c67",
+   "fingerprint": "710ada843f2c385fe061e465e2ea3d2e37c72dde6aea3bd6b03b8412ed7d7694"
+  },
+  "K1#583:geen": {
+   "outcome_hash": "0ea30b36490602",
+   "fingerprint": "c8e4e020b76bdb41ccb2ababf6cb581e5997b04f8d17e835b385e4d08d554a12"
+  },
+  "K1#583:K1-goed": {
+   "outcome_hash": "1d084ab2d263cd",
+   "fingerprint": "eded1febb9af51d2f4fff9b9a513dbd751a1505f5f969b76e67677c700aabf69"
+  },
+  "K1#583:K1-schadelijk": {
+   "outcome_hash": "125de3e8647d0f",
+   "fingerprint": "65f524e0925c1736cbfed4ed135b47c4d812389c42c92dedded369f05ea5c778"
+  },
+  "K1#680:geen": {
+   "outcome_hash": "0af556d01ddc0b",
+   "fingerprint": "63df0c9a672fa3fc50d566e5fe7845a4faa05702b740afdf8a6197db7def8677"
+  },
+  "K1#680:K1-goed": {
+   "outcome_hash": "18ac727aa2f206",
+   "fingerprint": "db6b28a9e60aa9fe91fe802496ba94cb7f141a32c1b855de6bff91b89aa17ba5"
+  },
+  "K1#680:K1-schadelijk": {
+   "outcome_hash": "1a949eb159b1e3",
+   "fingerprint": "2e56ca43e5268b183f5818642d14df3cf0ad79c8ff0ef8f6b886cd00b64d07af"
+  },
+  "K1#777:geen": {
+   "outcome_hash": "1619f98393f22a",
+   "fingerprint": "06a495d631fb486541f831966935a25f78c987b2b3993a9c5b010c0a975193e6"
+  },
+  "K1#777:K1-goed": {
+   "outcome_hash": "1f2b0681ef7100",
+   "fingerprint": "0a859b46eec35beed947ee837551359f62dd9bd7f5b936a8581172a7540ccfca"
+  },
+  "K1#777:K1-schadelijk": {
+   "outcome_hash": "0173e96ebb6ce4",
+   "fingerprint": "3f518af1c96b3958a36eee4ca4228196674fc2f27e68568c88dc70f782278587"
+  },
+  "K1#874:geen": {
+   "outcome_hash": "180df0b6b029cb",
+   "fingerprint": "4d738f0e9fb8e1d91154e44dbdd45f4886e330323000287eed2cd6e41a78f961"
+  },
+  "K1#874:K1-goed": {
+   "outcome_hash": "1ba01a290713a7",
+   "fingerprint": "9a37a0f6ac9c5a1885ce1c806eef30d362dc3472444ce15d27cf0107b23921ac"
+  },
+  "K1#874:K1-schadelijk": {
+   "outcome_hash": "127b6d466f343b",
+   "fingerprint": "792088ea18237859f12ffd0fe58f67a4701ddec99aff89bf2c45205086bda36b"
+  },
+  "K1#971:geen": {
+   "outcome_hash": "1266cfbd596284",
+   "fingerprint": "87d48953e43ea7d2a63ab770740f89bc5c16f97025aec2b9c9d9da6c894e613e"
+  },
+  "K1#971:K1-goed": {
+   "outcome_hash": "10bdb49fbd2ef2",
+   "fingerprint": "a36a39a20a07ff6f5f7be8a7e2452f66feac017cbd03e4c022cd6b670fc28de2"
+  },
+  "K1#971:K1-schadelijk": {
+   "outcome_hash": "07af3eb7afd832",
+   "fingerprint": "4e052b8296ac79491d9bda76565b8ff1e76d6cecb979086412e0f1b43cd15356"
+  },
+  "K1#1068:geen": {
+   "outcome_hash": "1ac84ff8056db0",
+   "fingerprint": "a5eca67f525d60a76d7ae33d2e65b0a05cb18dc957fb0edcf6ff743826f47931"
+  },
+  "K1#1068:K1-goed": {
+   "outcome_hash": "154e6629496bf2",
+   "fingerprint": "2f95c243c11233aea22cdd9e43eb8c92291ec7abafa9e8e4bf58f1ed4f94de9a"
+  },
+  "K1#1068:K1-schadelijk": {
+   "outcome_hash": "0b13e3ea0c9a19",
+   "fingerprint": "d42f0c4b2bc9568097ebd87a429e33c1075acf9a8b6fb88f5ef4a6d08255eec9"
+  },
+  "K6#0:geen": {
+   "outcome_hash": "059bbe82035a4c",
+   "fingerprint": "11bebb26e00102e6dc06883e0aa9ec79bb61daf4201768e3e1f2f13c841b3517"
+  },
+  "K6#0:K6-goed": {
+   "outcome_hash": "13180fa79087a1",
+   "fingerprint": "d5ad6273d381cea4b28b45001bd1c3db44e0ae03d9ffb4169971a3a326fdbe2f"
+  },
+  "K6#0:K6-schadelijk": {
+   "outcome_hash": "16bcbab6c6ef6c",
+   "fingerprint": "abd20dea0497a8acdc335c5f1a652744b0204d186badd5c6c541525f50aa0c57"
+  },
+  "K6#1:geen": {
+   "outcome_hash": "112ee0839a3764",
+   "fingerprint": "d6f1454d64927edaa95882816d51c1bbb6abddfcda2fedabda3d5443759cb285"
+  },
+  "K6#1:K6-goed": {
+   "outcome_hash": "04b518a5f0ca8d",
+   "fingerprint": "dca3f8ff395de95fb6132d488a93c7fd9e95251fd6d573c9b0f1cef8c0d6f18c"
+  },
+  "K6#1:K6-schadelijk": {
+   "outcome_hash": "1d70d8ae9203bb",
+   "fingerprint": "8521e357c6d85272d9ca17833e8e8a59125dd462306674f89c077edc7ae39f3b"
+  },
+  "K6#98:geen": {
+   "outcome_hash": "0d6f3fb311e6a4",
+   "fingerprint": "d8268f8f50a4ddd5f73eb832261aa061abb30c1101344a25440334d53f9f3fe6"
+  },
+  "K6#98:K6-goed": {
+   "outcome_hash": "1c7af6d37f74e4",
+   "fingerprint": "000e948d0f1f17ea836725e385bbb9e95ae09d49725cbb7d7e963ed34faedc49"
+  },
+  "K6#98:K6-schadelijk": {
+   "outcome_hash": "185f8c588d6ae2",
+   "fingerprint": "af161d71e65d771540724e0eec72b5b5372500bdabcd772df818cddbd13e7f58"
+  },
+  "K6#195:geen": {
+   "outcome_hash": "00b753f8cf345a",
+   "fingerprint": "6bad207a3dddbaf3d56ad5f1efe62a6d95590f29f3bf19dea6b33d9e664b40e0"
+  },
+  "K6#195:K6-goed": {
+   "outcome_hash": "184d8fc7e2d52a",
+   "fingerprint": "9e2144e5d4f9749048d4cba073e178161a45cc7a6c199e2bb2c9f8733c4866ea"
+  },
+  "K6#195:K6-schadelijk": {
+   "outcome_hash": "059a9e0b0b43f7",
+   "fingerprint": "07fc1ce8340a4ad4312bcd4bcc1f29c85899afe74583ae64d9464e9f98a32c6d"
+  },
+  "K6#292:geen": {
+   "outcome_hash": "01372354f739f6",
+   "fingerprint": "ee8c26d9f9146eb3700ea264aea2bbf439782ea9f5583420723077af307f1b21"
+  },
+  "K6#292:K6-goed": {
+   "outcome_hash": "07207fb0478428",
+   "fingerprint": "1b8efa90b91f116ecfc34a53395d6f20e80045ab92d7afc7d17f654f36fa3a30"
+  },
+  "K6#292:K6-schadelijk": {
+   "outcome_hash": "16603a2f1761eb",
+   "fingerprint": "42b2ee2725159b4db007686e470dae5e36c7e9bb8620b43bfb3626cb173c247c"
+  },
+  "K6#389:geen": {
+   "outcome_hash": "11c6e3cffd8302",
+   "fingerprint": "09933f50c4cc94c910a0a8435e1380a14aea0a69bd1998181c40b21f664290f5"
+  },
+  "K6#389:K6-goed": {
+   "outcome_hash": "0304145b25a2e9",
+   "fingerprint": "0adf06b9ec9abeebd65f72f8479b5edcbc2a0b1da5b20048a585ad19bab9169c"
+  },
+  "K6#389:K6-schadelijk": {
+   "outcome_hash": "0496383dac2169",
+   "fingerprint": "4a209afada9422f48c339f381fdce1ecaef63675b527efc648a44b2e6dbe9a08"
+  },
+  "K6#486:geen": {
+   "outcome_hash": "15b2a5ffd5ef64",
+   "fingerprint": "68c6451316cbb49c2817c00ca9d85d954f736167ee8462163807bd10bd3c02cf"
+  },
+  "K6#486:K6-goed": {
+   "outcome_hash": "04a34b6bc381e5",
+   "fingerprint": "03291c2f4191f64226c100df224d5cf780ebc2e54438cc9253610c35b9b4a367"
+  },
+  "K6#486:K6-schadelijk": {
+   "outcome_hash": "151dd934990402",
+   "fingerprint": "f88909d70586cf96df84f92d5040d0668c7946cb54b8a2eb3e9e9e5fdaa2f96d"
+  },
+  "K6#583:geen": {
+   "outcome_hash": "0e3d941d98035f",
+   "fingerprint": "54daafa15526274707abdadac08e3bd3bbcd90e07e09ea5f9908f87e533fb95e"
+  },
+  "K6#583:K6-goed": {
+   "outcome_hash": "13772456ef4b35",
+   "fingerprint": "32481147c82174453058263f98a390f2b9313553be1c62e406cc30b23c9fc13c"
+  },
+  "K6#583:K6-schadelijk": {
+   "outcome_hash": "0473afa2bc4811",
+   "fingerprint": "ee36812d60b0c5c83e69aeda952c83e0aeceb12d4607f6b2e8b0aa7e7de610c9"
+  },
+  "K6#680:geen": {
+   "outcome_hash": "17bb62fbe8f121",
+   "fingerprint": "2a129358f11035a534000927c3158eeb576ed6ae6f61d4bed9674807020f4142"
+  },
+  "K6#680:K6-goed": {
+   "outcome_hash": "0ded3c90aa04a2",
+   "fingerprint": "c85d3ded0e9ca4501d7177eb63d130ae2bc90174d7f53111b16ac540259a65bc"
+  },
+  "K6#680:K6-schadelijk": {
+   "outcome_hash": "144e6bf4028fca",
+   "fingerprint": "74188b1fa8f4a807393fa6b4f6f46fadbb9f9dc70ffdbc308e432f0a84fa1f4d"
+  },
+  "K6#777:geen": {
+   "outcome_hash": "08304ded39ccb5",
+   "fingerprint": "5a382caff996b73a8cdc3b58973b68a85287d1e69ea92cc23f6de4ab87266215"
+  },
+  "K6#777:K6-goed": {
+   "outcome_hash": "11e328bb668533",
+   "fingerprint": "0739f80d44cd69583f773267711d48b8eb851e0e501745f61851fadeaf0c79e7"
+  },
+  "K6#777:K6-schadelijk": {
+   "outcome_hash": "0f2122282e4f6f",
+   "fingerprint": "6cac53129515d3c9bc6c37605b0c26ddbc46c6f9aa38e0f80ae8d78baf186496"
+  },
+  "K6#874:geen": {
+   "outcome_hash": "0e5a9ade04ed4e",
+   "fingerprint": "bb8f7c2c8ad8a0355f0465845eb872068202577c69f10f25b03e1c29934de80f"
+  },
+  "K6#874:K6-goed": {
+   "outcome_hash": "1e7f2e387be72e",
+   "fingerprint": "37c71f235c46c991860bd28db45ed490a94b93e5c3c522ed80490e459414a138"
+  },
+  "K6#874:K6-schadelijk": {
+   "outcome_hash": "1aceab8f1c7069",
+   "fingerprint": "bcaa437ff5a1e5373705c065b598c0627ec9964912682b71aca49d201047854a"
+  },
+  "K6#971:geen": {
+   "outcome_hash": "07debbdb840218",
+   "fingerprint": "f4a795d20f653bee47f18664758ae05c313afafa98fb4e9f550d2cd328bda4d1"
+  },
+  "K6#971:K6-goed": {
+   "outcome_hash": "1998cbc9595957",
+   "fingerprint": "3547091c841fc2d7f0f6a0ba7deaf012e3f0e5a412d6f3817404488e60fe3e04"
+  },
+  "K6#971:K6-schadelijk": {
+   "outcome_hash": "0f3bd50397fd30",
+   "fingerprint": "3c841752cf9c62cc91d742ca1f075df36dfe36aad3e3d22b55db0244b88a67d5"
+  },
+  "K6#1068:geen": {
+   "outcome_hash": "05211fe42ad147",
+   "fingerprint": "b2bd1071828ce0304887d53382db134e7eb74661eed0b772d0130a04e13a24b2"
+  },
+  "K6#1068:K6-goed": {
+   "outcome_hash": "001efc8f49588a",
+   "fingerprint": "2c75d372c4b32989e2daaca8035030a18c24abf2e3ea7adcc670a222f652c9bb"
+  },
+  "K6#1068:K6-schadelijk": {
+   "outcome_hash": "176a1e178a0b57",
+   "fingerprint": "5bba781421e5be850fc62157f23874ce34ddac8b27f9d19a7f785f60b69f3e4e"
+  },
+  "K7#0:geen": {
+   "outcome_hash": "11ec2bb415dd9e",
+   "fingerprint": "572d235385689c5512c2efdd1ed6a8850546062cc0ad7da7ea6e8fe9df34927c"
+  },
+  "K7#0:K7-goed": {
+   "outcome_hash": "09b0ef33c35769",
+   "fingerprint": "ddd69b87d3c7c24ce61923b26c0241d1584d81717b72b9412100a5e26fa1c7c7"
+  },
+  "K7#0:K7-schadelijk": {
+   "outcome_hash": "11dc172681b830",
+   "fingerprint": "63f1016378b9b5f78bd5914c74db34454b452b7ddf2a7a682fa6d796363d91a3"
+  },
+  "K7#1:geen": {
+   "outcome_hash": "15da1f19f78bda",
+   "fingerprint": "547f75703428d219988d9eb996a13246e09a7555ccfa53e0f3363cc8453d0bf0"
+  },
+  "K7#1:K7-goed": {
+   "outcome_hash": "0f2388013e38da",
+   "fingerprint": "b422e8b9d923253b24a10787ef47bd1bec5570b64886cd5abea106bef43ba5a5"
+  },
+  "K7#1:K7-schadelijk": {
+   "outcome_hash": "1ba701b0bea741",
+   "fingerprint": "9de1c50bf5b5bb4fb9d45aea28a1c5d2cb2df8cf22bb308ecb3a22dff2a2e433"
+  },
+  "K7#98:geen": {
+   "outcome_hash": "0f51ed26e81532",
+   "fingerprint": "e34d864307a31fe2e8cc945340e3a9ed4f23497d1fc0d4fa7731d695ecd9ff96"
+  },
+  "K7#98:K7-goed": {
+   "outcome_hash": "054b0c169cf0c1",
+   "fingerprint": "e6d5375d0f643482cf25730659dcec77eb3fe508d82187c5d2c7fdcb6dda7b3b"
+  },
+  "K7#98:K7-schadelijk": {
+   "outcome_hash": "10882ccee8bbaf",
+   "fingerprint": "4517433f4b0f38a7a979d30e368af36abba0775c52e4c8dfd1240e66156e1ffc"
+  },
+  "K7#195:geen": {
+   "outcome_hash": "025f6979385c3a",
+   "fingerprint": "a340409429129941fad7287e021e43dae1a040e9e8d128e7896321acb3af4e07"
+  },
+  "K7#195:K7-goed": {
+   "outcome_hash": "1197f78d71745f",
+   "fingerprint": "174d0f8ac0c910566142fbf7a4d5d10a3c22986369f9478266f0cac60defa628"
+  },
+  "K7#195:K7-schadelijk": {
+   "outcome_hash": "0eb1d48c1c59ec",
+   "fingerprint": "e79dd806e7f822acdd02344bd0b5ce875081b4b31deaf80d68b44b7125240e34"
+  },
+  "K7#292:geen": {
+   "outcome_hash": "198d64c3a7915e",
+   "fingerprint": "5eeb220b8b948f51c19a9de8c89350bcc1ad1fb5ec408caa1778a39e0c5b3366"
+  },
+  "K7#292:K7-goed": {
+   "outcome_hash": "1229a7c620887b",
+   "fingerprint": "2982b47b9a69fe37b4cd8443662dd129b96869998356a9a399d44c54d15c2e32"
+  },
+  "K7#292:K7-schadelijk": {
+   "outcome_hash": "09c91abbc2bce9",
+   "fingerprint": "b3da133e0f46b78cc9bc371c2ff98e07eefc85f59bf8ac3315d3c36a4e305fa6"
+  },
+  "K7#389:geen": {
+   "outcome_hash": "03a24339986015",
+   "fingerprint": "223daef90d267e8bc9b1c462ba5a695d835d66895c27134f83eb0e7d135a5879"
+  },
+  "K7#389:K7-goed": {
+   "outcome_hash": "11aa60ab16ff80",
+   "fingerprint": "fc9ef6e2ce104c5f879c163d866e2b6c805f989bd48bb39e7358d412c6b9777b"
+  },
+  "K7#389:K7-schadelijk": {
+   "outcome_hash": "11c3bbd352b088",
+   "fingerprint": "2ff977a2b439b0b05fe2831d40a3f2cf3929a8715e0ffcbbf1e84e99620cc993"
+  },
+  "K7#486:geen": {
+   "outcome_hash": "10c6ada4766177",
+   "fingerprint": "13f53ef6eeb36c736c7054ce0b383158836b95b734fb807e21ccfd46bda3d2db"
+  },
+  "K7#486:K7-goed": {
+   "outcome_hash": "1ca46ae3ad1b97",
+   "fingerprint": "4fc4a5d919e9204169c19a53511c84a03170a96f50f91c591e17512fbe582785"
+  },
+  "K7#486:K7-schadelijk": {
+   "outcome_hash": "008fc121602f89",
+   "fingerprint": "ff8d2480c430d9648aa29fde4363131e223d58801e44c006dca151c960387d1a"
+  },
+  "K7#583:geen": {
+   "outcome_hash": "02c3a7fa5f9010",
+   "fingerprint": "fa029b20440d59b6cf367897718e1de0c0840a95a6dd2b684e17197d60981689"
+  },
+  "K7#583:K7-goed": {
+   "outcome_hash": "1dacdd68512d44",
+   "fingerprint": "8e948860de793d4153dfe75dc3601382797f9bc2ab21fa5d5a6303aa3fffb8d9"
+  },
+  "K7#583:K7-schadelijk": {
+   "outcome_hash": "1ba06f2bf0457f",
+   "fingerprint": "617bb87fde1f247638250a12a11c3e88251396496aa3e089849b05a5b57cfc10"
+  },
+  "K7#680:geen": {
+   "outcome_hash": "078010432c6945",
+   "fingerprint": "210da47759569cada019cf7d4b6e541dd18fb0b064555386339ade0ac82b29c5"
+  },
+  "K7#680:K7-goed": {
+   "outcome_hash": "17d657f4d46be9",
+   "fingerprint": "6f91f1c5cc6daea4a8cd6a4f149a9e39e4318df62b533222c4601d7a0f99412b"
+  },
+  "K7#680:K7-schadelijk": {
+   "outcome_hash": "0b66012a647de3",
+   "fingerprint": "bf8d93af2ccee323ffaddf06325d70a09e0165f9e496c41e420b7b203abbe8b5"
+  },
+  "K7#777:geen": {
+   "outcome_hash": "1e8ce683f5afdc",
+   "fingerprint": "9006e46181813841af4019be2ad25c8cd4e0b7605d75e3d975ddf00e12ea45e6"
+  },
+  "K7#777:K7-goed": {
+   "outcome_hash": "178810575a174d",
+   "fingerprint": "0d5153eaac74d21b282bfceb710e207c17c7f39d51edab17392d7313ebfca40a"
+  },
+  "K7#777:K7-schadelijk": {
+   "outcome_hash": "0f9467328b243f",
+   "fingerprint": "77d7e1c2ad252767afe182209003d4af32822df142710bf6f5163651f8e52c37"
+  },
+  "K7#874:geen": {
+   "outcome_hash": "131eaa54409bbf",
+   "fingerprint": "e85f2b4028ad1db1e622126cce0e89f0dce73c184406ea6a69371c55a1193f92"
+  },
+  "K7#874:K7-goed": {
+   "outcome_hash": "1a9355ccfe7b35",
+   "fingerprint": "01837cda7433aae42c6bb24ee8aead03ce2fa055ef21b40ec1cf35eeba6635b2"
+  },
+  "K7#874:K7-schadelijk": {
+   "outcome_hash": "0dc58833d69ef3",
+   "fingerprint": "41a53ad09e89c0048c3f90713a249908b30a7f6cae14f0799e6f51c3a76a129e"
+  },
+  "K7#971:geen": {
+   "outcome_hash": "14f86a8b9c3e94",
+   "fingerprint": "d95c087ed468d29b7989f25f39635fa7357ab444c7588c17c03861b690c060b3"
+  },
+  "K7#971:K7-goed": {
+   "outcome_hash": "123030bacc8d31",
+   "fingerprint": "c0568561454137fcdf0813e31601c7061bd43e6561de487933676f7010a88597"
+  },
+  "K7#971:K7-schadelijk": {
+   "outcome_hash": "154366fe587df5",
+   "fingerprint": "aa530497bd9e0255c97eccc851ec686f8bf84e3697c1207d0d9bf70b0df2e69c"
+  },
+  "K7#1068:geen": {
+   "outcome_hash": "038afbbbfdbfcd",
+   "fingerprint": "562d0476fc56a5d5f15f934832d0cb4b9e76b32655e9e4c810ef233469e20ab0"
+  },
+  "K7#1068:K7-goed": {
+   "outcome_hash": "1706433cbc4dd0",
+   "fingerprint": "2e2bff6f88b1bf990da379a1c142582f0de1588b26d5547ee9a59fc79f652b5c"
+  },
+  "K7#1068:K7-schadelijk": {
+   "outcome_hash": "1c02f3caf97106",
+   "fingerprint": "c8821d57ca20740e42af5d997ef8ba3e91032487fcdc35151ef1777246680a32"
+  }
+ },
+ "runlogs": {
+  "V1#0:geen": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V1",
+   "scenario_version": "0.8.0",
+   "seed": 1104,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:56:43.455Z",
+   "actions": [],
+   "end_step": 2044,
+   "end_reason": "overleden",
+   "outcome_hash": "0d4ed73cec624a"
+  },
+  "V1#0:V1-goed": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V1",
+   "scenario_version": "0.8.0",
+   "seed": 1104,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:56:43.651Z",
+   "actions": [
+    {
+     "step": 200,
+     "t": 200,
+     "action": {
+      "type": "fluid_bolus",
+      "fluid": "kristalloid",
+      "volumeMl": 500,
+      "durationS": 600
+     }
+    },
+    {
+     "step": 230,
+     "t": 230,
+     "action": {
+      "type": "lab_request",
+      "test": "abg"
+     }
+    },
+    {
+     "step": 260,
+     "t": 260,
+     "action": {
+      "type": "exam",
+      "part": "huid"
+     }
+    },
+    {
+     "step": 540,
+     "t": 540,
+     "action": {
+      "type": "interpret",
+      "labId": 1,
+      "answers": [
+       "anemie",
+       "metabole_acidose"
+      ]
+     }
+    },
+    {
+     "step": 800,
+     "t": 800,
+     "action": {
+      "type": "fluid_bolus",
+      "fluid": "kristalloid",
+      "volumeMl": 500,
+      "durationS": 600
+     }
+    }
+   ],
+   "end_step": 1009,
+   "end_reason": "gestabiliseerd",
+   "outcome_hash": "0ac0591ab0edaf"
+  },
+  "V1#0:V1-schadelijk": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V1",
+   "scenario_version": "0.8.0",
+   "seed": 1104,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:56:43.769Z",
+   "actions": [
+    {
+     "step": 200,
+     "t": 200,
+     "action": {
+      "type": "infusion_set",
+      "drug": "noradrenaline",
+      "dose": 0.3
+     }
+    },
+    {
+     "step": 230,
+     "t": 230,
+     "action": {
+      "type": "lab_request",
+      "test": "abg"
+     }
+    }
+   ],
+   "end_step": 2274,
+   "end_reason": "overleden",
+   "outcome_hash": "18650c426873ef"
+  },
+  "V2#0:geen": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V2",
+   "scenario_version": "0.8.0",
+   "seed": 2207,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:56:49.063Z",
+   "actions": [],
+   "end_step": 2014,
+   "end_reason": "overleden",
+   "outcome_hash": "09722a1c34d4c3"
+  },
+  "V2#0:V2-goed": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V2",
+   "scenario_version": "0.8.0",
+   "seed": 2207,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:56:49.232Z",
+   "actions": [
+    {
+     "step": 40,
+     "t": 40,
+     "action": {
+      "type": "exam",
+      "part": "halsvenen"
+     }
+    },
+    {
+     "step": 100,
+     "t": 100,
+     "action": {
+      "type": "lab_request",
+      "test": "echo"
+     }
+    },
+    {
+     "step": 130,
+     "t": 130,
+     "action": {
+      "type": "drain_strip"
+     }
+    },
+    {
+     "step": 160,
+     "t": 160,
+     "action": {
+      "type": "call",
+      "who": "chirurg",
+      "sbar": {
+       "s": "Verdenking tamponade. MAP 68, HF 99, saturatie 95 %, CVD 11, PAP 21, drains 914 mL/u",
+       "b": "Dag 0 AVR+CABG, drains gestopt",
+       "a": "CVD stijgt, MAP daalt, echo volgt",
+       "r": "Graag direct beoordelen, re-exploratie?"
+      }
+     }
+    },
+    {
+     "step": 180,
+     "t": 180,
+     "action": {
+      "type": "fluid_bolus",
+      "fluid": "kristalloid",
+      "volumeMl": 500,
+      "durationS": 600
+     }
+    },
+    {
+     "step": 240,
+     "t": 240,
+     "action": {
+      "type": "lab_request",
+      "test": "coag"
+     }
+    },
+    {
+     "step": 300,
+     "t": 300,
+     "action": {
+      "type": "reexploration"
+     }
+    },
+    {
+     "step": 320,
+     "t": 320,
+     "action": {
+      "type": "fluid_bolus",
+      "fluid": "ery",
+      "volumeMl": 600,
+      "durationS": 900
+     }
+    },
+    {
+     "step": 710,
+     "t": 710,
+     "action": {
+      "type": "interpret",
+      "labId": 2,
+      "answers": [
+       "lv_goed",
+       "normale_vulling",
+       "pericardvocht"
+      ]
+     }
+    },
+    {
+     "step": 850,
+     "t": 850,
+     "action": {
+      "type": "interpret",
+      "labId": 3,
+      "answers": [
+       "normale_stolling"
+      ]
+     }
+    }
+   ],
+   "end_step": 1119,
+   "end_reason": "gestabiliseerd",
+   "outcome_hash": "1c40e59cf31d93"
+  },
+  "V2#0:V2-schadelijk": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V2",
+   "scenario_version": "0.8.0",
+   "seed": 2207,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:56:49.397Z",
+   "actions": [
+    {
+     "step": 120,
+     "t": 120,
+     "action": {
+      "type": "drug_bolus",
+      "drug": "furosemide",
+      "dose": 0.5
+     }
+    },
+    {
+     "step": 200,
+     "t": 200,
+     "action": {
+      "type": "infusion_set",
+      "drug": "noradrenaline",
+      "dose": 0.3
+     }
+    }
+   ],
+   "end_step": 2048,
+   "end_reason": "overleden",
+   "outcome_hash": "0eee6ec896e7e0"
+  },
+  "V3#0:geen": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V3",
+   "scenario_version": "0.8.0",
+   "seed": 3307,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:56:54.270Z",
+   "actions": [],
+   "end_step": 1271,
+   "end_reason": "overleden",
+   "outcome_hash": "0cc7ee9bfb1420"
+  },
+  "V3#0:V3-goed": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V3",
+   "scenario_version": "0.8.0",
+   "seed": 3307,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:56:54.368Z",
+   "actions": [
+    {
+     "step": 40,
+     "t": 40,
+     "action": {
+      "type": "exam",
+      "part": "huid"
+     }
+    },
+    {
+     "step": 150,
+     "t": 150,
+     "action": {
+      "type": "infusion_set",
+      "drug": "noradrenaline",
+      "dose": 0.15
+     }
+    },
+    {
+     "step": 160,
+     "t": 160,
+     "action": {
+      "type": "lab_request",
+      "test": "co"
+     }
+    },
+    {
+     "step": 165,
+     "t": 165,
+     "action": {
+      "type": "lab_request",
+      "test": "abg"
+     }
+    },
+    {
+     "step": 290,
+     "t": 290,
+     "action": {
+      "type": "interpret",
+      "labId": 2,
+      "answers": [
+       "normale_output",
+       "lage_svr"
+      ]
+     }
+    },
+    {
+     "step": 300,
+     "t": 300,
+     "action": {
+      "type": "infusion_set",
+      "drug": "noradrenaline",
+      "dose": 0.3
+     }
+    },
+    {
+     "step": 420,
+     "t": 420,
+     "action": {
+      "type": "infusion_set",
+      "drug": "vasopressine",
+      "dose": 0.4
+     }
+    },
+    {
+     "step": 475,
+     "t": 475,
+     "action": {
+      "type": "interpret",
+      "labId": 3,
+      "answers": [
+       "anemie",
+       "respiratoire_acidose"
+      ]
+     }
+    }
+   ],
+   "end_step": 964,
+   "end_reason": "gestabiliseerd",
+   "outcome_hash": "083bf69dcc3770"
+  },
+  "V3#0:V3-schadelijk": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V3",
+   "scenario_version": "0.8.0",
+   "seed": 3307,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:56:54.480Z",
+   "actions": [
+    {
+     "step": 150,
+     "t": 150,
+     "action": {
+      "type": "fluid_bolus",
+      "fluid": "kristalloid",
+      "volumeMl": 1000,
+      "durationS": 600
+     }
+    },
+    {
+     "step": 750,
+     "t": 750,
+     "action": {
+      "type": "fluid_bolus",
+      "fluid": "kristalloid",
+      "volumeMl": 1000,
+      "durationS": 600
+     }
+    }
+   ],
+   "end_step": 1264,
+   "end_reason": "overleden",
+   "outcome_hash": "077202614cddf4"
+  },
+  "V4#0:geen": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V4",
+   "scenario_version": "0.8.0",
+   "seed": 4411,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:56:58.884Z",
+   "actions": [],
+   "end_step": 2026,
+   "end_reason": "overleden",
+   "outcome_hash": "1d0fa5b68d938b"
+  },
+  "V4#0:V4-goed": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V4",
+   "scenario_version": "0.8.0",
+   "seed": 4411,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:56:59.074Z",
+   "actions": [
+    {
+     "step": 40,
+     "t": 40,
+     "action": {
+      "type": "exam",
+      "part": "huid"
+     }
+    },
+    {
+     "step": 120,
+     "t": 120,
+     "action": {
+      "type": "lab_request",
+      "test": "co"
+     }
+    },
+    {
+     "step": 150,
+     "t": 150,
+     "action": {
+      "type": "lab_request",
+      "test": "vbg"
+     }
+    },
+    {
+     "step": 200,
+     "t": 200,
+     "action": {
+      "type": "infusion_set",
+      "drug": "dobutamine",
+      "dose": 5
+     }
+    },
+    {
+     "step": 240,
+     "t": 240,
+     "action": {
+      "type": "call",
+      "who": "supervisor",
+      "sbar": {
+       "s": "Lage output na AVR. MAP 68, HF 95, saturatie 97 %, CVD 12, PAP 27, drains 40 mL/u",
+       "b": "LVEF 35 %, lange afklemtijd",
+       "a": "Laag-outputsyndroom",
+       "r": "Advies over inotropie en ondersteuning"
+      }
+     }
+    },
+    {
+     "step": 250,
+     "t": 250,
+     "action": {
+      "type": "interpret",
+      "labId": 2,
+      "answers": [
+       "lage_output",
+       "normale_svr"
+      ]
+     }
+    },
+    {
+     "step": 460,
+     "t": 460,
+     "action": {
+      "type": "interpret",
+      "labId": 3,
+      "answers": [
+       "lage_scvo2",
+       "verhoogd_lactaat"
+      ]
+     }
+    },
+    {
+     "step": 610,
+     "t": 610,
+     "action": {
+      "type": "mdo",
+      "choice": "geen_ingreep",
+      "why": "Sinds de dobutamine stijgen CI en ScvO2, en het lactaat loopt niet verder op. Geen ondersteuning nu; CI, ScvO2 en lactaat blijven volgen, en een IABP als de output weer daalt."
+     }
+    }
+   ],
+   "end_step": 855,
+   "end_reason": "gestabiliseerd",
+   "outcome_hash": "09c89cc96578a1"
+  },
+  "V4#0:V4-schadelijk": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V4",
+   "scenario_version": "0.8.0",
+   "seed": 4411,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:56:59.193Z",
+   "actions": [
+    {
+     "step": 200,
+     "t": 200,
+     "action": {
+      "type": "fluid_bolus",
+      "fluid": "kristalloid",
+      "volumeMl": 1000,
+      "durationS": 600
+     }
+    }
+   ],
+   "end_step": 1882,
+   "end_reason": "overleden",
+   "outcome_hash": "069f674d0c9de9"
+  },
+  "V5#0:geen": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V5",
+   "scenario_version": "0.8.0",
+   "seed": 5519,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:05.046Z",
+   "actions": [],
+   "end_step": 2700,
+   "end_reason": "tijd verstreken",
+   "outcome_hash": "086c6048d097c7"
+  },
+  "V5#0:V5-goed": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V5",
+   "scenario_version": "0.8.0",
+   "seed": 5519,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:05.424Z",
+   "actions": [
+    {
+     "step": 50,
+     "t": 50,
+     "action": {
+      "type": "exam",
+      "part": "pols_centraal"
+     }
+    },
+    {
+     "step": 90,
+     "t": 90,
+     "action": {
+      "type": "lab_request",
+      "test": "ecg"
+     }
+    },
+    {
+     "step": 110,
+     "t": 110,
+     "action": {
+      "type": "call",
+      "who": "supervisor",
+      "sbar": {
+       "s": "Snel AF met hypotensie. MAP 62, HF 176, saturatie 95 %, CVD 12, drains 20 mL/u",
+       "b": "Dag 1 MVR, beademd",
+       "a": "MAP 63, CI 1,8, lactaat stijgt bij AF 175/min",
+       "r": "Cardioversie?"
+      }
+     }
+    },
+    {
+     "step": 150,
+     "t": 150,
+     "action": {
+      "type": "defibrillate",
+      "joules": 150,
+      "sync": true
+     }
+    },
+    {
+     "step": 190,
+     "t": 190,
+     "action": {
+      "type": "interpret",
+      "labId": 2,
+      "answers": [
+       "boezemfibrilleren"
+      ]
+     }
+    },
+    {
+     "step": 200,
+     "t": 200,
+     "action": {
+      "type": "defibrillate",
+      "joules": 200,
+      "sync": true
+     }
+    },
+    {
+     "step": 260,
+     "t": 260,
+     "action": {
+      "type": "drug_bolus",
+      "drug": "amiodaron",
+      "dose": 3.5
+     }
+    }
+   ],
+   "end_step": 479,
+   "end_reason": "gestabiliseerd",
+   "outcome_hash": "1ea1248307854e"
+  },
+  "V5#0:V5-schadelijk": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V5",
+   "scenario_version": "0.8.0",
+   "seed": 5519,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:05.499Z",
+   "actions": [
+    {
+     "step": 120,
+     "t": 120,
+     "action": {
+      "type": "drug_bolus",
+      "drug": "metoprolol",
+      "dose": 0.06
+     }
+    },
+    {
+     "step": 300,
+     "t": 300,
+     "action": {
+      "type": "drug_bolus",
+      "drug": "metoprolol",
+      "dose": 0.06
+     }
+    }
+   ],
+   "end_step": 2700,
+   "end_reason": "tijd verstreken",
+   "outcome_hash": "04efbcb60af711"
+  },
+  "V6#0:geen": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V6",
+   "scenario_version": "0.8.0",
+   "seed": 6602,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:14.435Z",
+   "actions": [],
+   "end_step": 1742,
+   "end_reason": "overleden",
+   "outcome_hash": "147fa60664620c"
+  },
+  "V6#0:V6-goed": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V6",
+   "scenario_version": "0.8.0",
+   "seed": 6602,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:14.628Z",
+   "actions": [
+    {
+     "step": 150,
+     "t": 150,
+     "action": {
+      "type": "o2_device",
+      "device": "highflow",
+      "fio2": 0.6,
+      "flowLpm": 50
+     }
+    },
+    {
+     "step": 180,
+     "t": 180,
+     "action": {
+      "type": "lab_request",
+      "test": "abg"
+     }
+    },
+    {
+     "step": 210,
+     "t": 210,
+     "action": {
+      "type": "exam",
+      "part": "longen"
+     }
+    },
+    {
+     "step": 420,
+     "t": 420,
+     "action": {
+      "type": "o2_device",
+      "device": "cpap",
+      "fio2": 0.6,
+      "peep": 8
+     }
+    },
+    {
+     "step": 450,
+     "t": 450,
+     "action": {
+      "type": "physio"
+     }
+    },
+    {
+     "step": 490,
+     "t": 490,
+     "action": {
+      "type": "interpret",
+      "labId": 1,
+      "answers": [
+       "normaal_zuurbase",
+       "hypoxemie",
+       "anemie"
+      ]
+     }
+    }
+   ],
+   "end_step": 833,
+   "end_reason": "gestabiliseerd",
+   "outcome_hash": "0b108c817ae6d0"
+  },
+  "V6#0:V6-schadelijk": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V6",
+   "scenario_version": "0.8.0",
+   "seed": 6602,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:14.752Z",
+   "actions": [
+    {
+     "step": 150,
+     "t": 150,
+     "action": {
+      "type": "o2_device",
+      "device": "highflow",
+      "fio2": 0.6,
+      "flowLpm": 50
+     }
+    },
+    {
+     "step": 180,
+     "t": 180,
+     "action": {
+      "type": "drug_bolus",
+      "drug": "fentanyl",
+      "dose": 1.5
+     }
+    },
+    {
+     "step": 420,
+     "t": 420,
+     "action": {
+      "type": "drug_bolus",
+      "drug": "fentanyl",
+      "dose": 1.5
+     }
+    }
+   ],
+   "end_step": 1500,
+   "end_reason": "tijd verstreken",
+   "outcome_hash": "04bf42990cedc4"
+  },
+  "V7#0:geen": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V7",
+   "scenario_version": "0.8.0",
+   "seed": 7733,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:20.269Z",
+   "actions": [],
+   "end_step": 5862,
+   "end_reason": "overleden",
+   "outcome_hash": "059b9d2cde9562"
+  },
+  "V7#0:V7-goed": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V7",
+   "scenario_version": "0.8.0",
+   "seed": 7733,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:20.750Z",
+   "actions": [
+    {
+     "step": 40,
+     "t": 40,
+     "action": {
+      "type": "exam",
+      "part": "drains"
+     }
+    },
+    {
+     "step": 60,
+     "t": 60,
+     "action": {
+      "type": "lab_request",
+      "test": "coag"
+     }
+    },
+    {
+     "step": 80,
+     "t": 80,
+     "action": {
+      "type": "lab_request",
+      "test": "abg"
+     }
+    },
+    {
+     "step": 120,
+     "t": 120,
+     "action": {
+      "type": "call",
+      "who": "chirurg",
+      "sbar": {
+       "s": "Nabloeding 350 mL/u. MAP 69, HF 98, saturatie 96 %, CVD 6, PAP 19, drains 356 mL/u",
+       "b": "Redo-AVR + ascendens, pomptijd 240 min",
+       "a": "Diffuus, waarschijnlijk stolling",
+       "r": "Graag je advies: wat is je drempel voor re-exploratie?"
+      }
+     }
+    },
+    {
+     "step": 150,
+     "t": 150,
+     "action": {
+      "type": "drug_bolus",
+      "drug": "protamine",
+      "dose": 0.4
+     }
+    },
+    {
+     "step": 180,
+     "t": 180,
+     "action": {
+      "type": "fluid_bolus",
+      "fluid": "ery",
+      "volumeMl": 600,
+      "durationS": 900
+     }
+    },
+    {
+     "step": 240,
+     "t": 240,
+     "action": {
+      "type": "drug_bolus",
+      "drug": "fibrinogeen",
+      "dose": 50
+     }
+    },
+    {
+     "step": 300,
+     "t": 300,
+     "action": {
+      "type": "fluid_bolus",
+      "fluid": "plt",
+      "volumeMl": 300,
+      "durationS": 900
+     }
+    },
+    {
+     "step": 330,
+     "t": 330,
+     "action": {
+      "type": "cooling",
+      "targetC": 37
+     }
+    },
+    {
+     "step": 360,
+     "t": 360,
+     "action": {
+      "type": "drug_bolus",
+      "drug": "pcc",
+      "dose": 20
+     }
+    },
+    {
+     "step": 390,
+     "t": 390,
+     "action": {
+      "type": "interpret",
+      "labId": 3,
+      "answers": [
+       "verhoogd_lactaat",
+       "anemie",
+       "metabole_acidose"
+      ]
+     }
+    },
+    {
+     "step": 670,
+     "t": 670,
+     "action": {
+      "type": "interpret",
+      "labId": 2,
+      "answers": [
+       "heparine_effect",
+       "factortekort",
+       "laag_fibrinogeen",
+       "trombocytopenie"
+      ]
+     }
+    },
+    {
+     "step": 1510,
+     "t": 1510,
+     "action": {
+      "type": "mdo",
+      "choice": "geen_ingreep",
+      "why": "Na protamine, fibrinogeen, trombocyten en PCC is de productie gedaald tot rond 160 mL/u en is de stolling gecorrigeerd. Geen re-exploratie nu; drains, Hb en stolling volgen, en terug naar de OK als het boven 200 mL/u blijft."
+     }
+    }
+   ],
+   "end_step": 2097,
+   "end_reason": "gestabiliseerd",
+   "outcome_hash": "1c13213e81c84e"
+  },
+  "V7#0:V7-schadelijk": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V7",
+   "scenario_version": "0.8.0",
+   "seed": 7733,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:21.010Z",
+   "actions": [
+    {
+     "step": 120,
+     "t": 120,
+     "action": {
+      "type": "fluid_bolus",
+      "fluid": "kristalloid",
+      "volumeMl": 1000,
+      "durationS": 600
+     }
+    },
+    {
+     "step": 720,
+     "t": 720,
+     "action": {
+      "type": "fluid_bolus",
+      "fluid": "kristalloid",
+      "volumeMl": 1000,
+      "durationS": 600
+     }
+    },
+    {
+     "step": 1320,
+     "t": 1320,
+     "action": {
+      "type": "fluid_bolus",
+      "fluid": "kristalloid",
+      "volumeMl": 1000,
+      "durationS": 600
+     }
+    }
+   ],
+   "end_step": 5400,
+   "end_reason": "tijd verstreken",
+   "outcome_hash": "08b23caeed6a82"
+  },
+  "V8#0:geen": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V8",
+   "scenario_version": "0.8.0",
+   "seed": 8801,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:36.893Z",
+   "actions": [],
+   "end_step": 640,
+   "end_reason": "overleden",
+   "outcome_hash": "001178050161d7"
+  },
+  "V8#0:V8-goed": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V8",
+   "scenario_version": "0.8.0",
+   "seed": 8801,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:36.908Z",
+   "actions": [
+    {
+     "step": 45,
+     "t": 45,
+     "action": {
+      "type": "rea_alarm"
+     }
+    },
+    {
+     "step": 55,
+     "t": 55,
+     "action": {
+      "type": "defibrillate",
+      "joules": 150,
+      "sync": false
+     }
+    },
+    {
+     "step": 68,
+     "t": 68,
+     "action": {
+      "type": "rhythm_check"
+     }
+    },
+    {
+     "step": 72,
+     "t": 72,
+     "action": {
+      "type": "defibrillate",
+      "joules": 150,
+      "sync": false
+     }
+    },
+    {
+     "step": 85,
+     "t": 85,
+     "action": {
+      "type": "rhythm_check"
+     }
+    },
+    {
+     "step": 100,
+     "t": 100,
+     "action": {
+      "type": "call",
+      "who": "chirurg",
+      "sbar": {
+       "s": "VF na CABG. MAP 69, HF 96, saturatie 95 %, CVD 11, drains 40 mL/u",
+       "b": "Dag 0",
+       "a": "Drie schokken gegeven",
+       "r": "Kom direct, resternotomie?"
+      }
+     }
+    },
+    {
+     "step": 240,
+     "t": 240,
+     "action": {
+      "type": "infusion_set",
+      "drug": "noradrenaline",
+      "dose": 0.1
+     }
+    }
+   ],
+   "end_step": 419,
+   "end_reason": "gestabiliseerd",
+   "outcome_hash": "175372b34c2a27"
+  },
+  "V8#0:V8-schadelijk": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "V8",
+   "scenario_version": "0.8.0",
+   "seed": 8801,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:36.950Z",
+   "actions": [
+    {
+     "step": 60,
+     "t": 60,
+     "action": {
+      "type": "cpr",
+      "on": true
+     }
+    },
+    {
+     "step": 90,
+     "t": 90,
+     "action": {
+      "type": "drug_bolus",
+      "drug": "adrenaline_bolus",
+      "dose": 11
+     }
+    },
+    {
+     "step": 240,
+     "t": 240,
+     "action": {
+      "type": "defibrillate",
+      "joules": 150,
+      "sync": false
+     }
+    }
+   ],
+   "end_step": 1841,
+   "end_reason": "overleden",
+   "outcome_hash": "0f6ce8b9272311"
+  },
+  "K1#0:geen": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "K1",
+   "scenario_version": "0.8.0",
+   "seed": 1205,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:38.024Z",
+   "actions": [],
+   "end_step": 1132,
+   "end_reason": "overleden",
+   "outcome_hash": "0355143f9fc41e"
+  },
+  "K1#0:K1-goed": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "K1",
+   "scenario_version": "0.8.0",
+   "seed": 1205,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:38.087Z",
+   "actions": [
+    {
+     "step": 55,
+     "t": 55,
+     "action": {
+      "type": "exam",
+      "part": "indruk"
+     }
+    },
+    {
+     "step": 90,
+     "t": 90,
+     "action": {
+      "type": "vent_set",
+      "fio2": 1
+     }
+    },
+    {
+     "step": 100,
+     "t": 100,
+     "action": {
+      "type": "vent_set",
+      "rr": 36
+     }
+    },
+    {
+     "step": 110,
+     "t": 110,
+     "action": {
+      "type": "drug_bolus",
+      "drug": "fentanyl",
+      "dose": 2
+     }
+    },
+    {
+     "step": 150,
+     "t": 150,
+     "action": {
+      "type": "call",
+      "who": "supervisor",
+      "sbar": {
+       "s": "PH-crisis. MAP 48, HF 176, saturatie 98 %, CVD 11, PAP 46, drains 10 mL/u",
+       "b": "Dag 0 na VSD-sluiting",
+       "a": "Suprasystemische PAP, desaturatie",
+       "r": "Kom direct"
+      }
+     }
+    },
+    {
+     "step": 200,
+     "t": 200,
+     "action": {
+      "type": "infusion_set",
+      "drug": "ino",
+      "dose": 20
+     }
+    },
+    {
+     "step": 240,
+     "t": 240,
+     "action": {
+      "type": "lab_request",
+      "test": "abg"
+     }
+    }
+   ],
+   "end_step": 488,
+   "end_reason": "gestabiliseerd",
+   "outcome_hash": "0b5e978710d805"
+  },
+  "K1#0:K1-schadelijk": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "K1",
+   "scenario_version": "0.8.0",
+   "seed": 1205,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:38.137Z",
+   "actions": [
+    {
+     "step": 90,
+     "t": 90,
+     "action": {
+      "type": "vent_set",
+      "fio2": 1
+     }
+    },
+    {
+     "step": 100,
+     "t": 100,
+     "action": {
+      "type": "vent_set",
+      "rr": 36
+     }
+    },
+    {
+     "step": 120,
+     "t": 120,
+     "action": {
+      "type": "infusion_set",
+      "drug": "ino",
+      "dose": 20
+     }
+    },
+    {
+     "step": 150,
+     "t": 150,
+     "action": {
+      "type": "suction"
+     }
+    },
+    {
+     "step": 300,
+     "t": 300,
+     "action": {
+      "type": "infusion_set",
+      "drug": "ino",
+      "dose": 0
+     }
+    }
+   ],
+   "end_step": 1200,
+   "end_reason": "tijd verstreken",
+   "outcome_hash": "1338d82b28b620"
+  },
+  "K6#0:geen": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "K6",
+   "scenario_version": "0.8.0",
+   "seed": 6604,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:40.663Z",
+   "actions": [],
+   "end_step": 1059,
+   "end_reason": "overleden",
+   "outcome_hash": "059bbe82035a4c"
+  },
+  "K6#0:K6-goed": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "K6",
+   "scenario_version": "0.8.0",
+   "seed": 6604,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:40.709Z",
+   "actions": [
+    {
+     "step": 50,
+     "t": 50,
+     "action": {
+      "type": "lab_request",
+      "test": "ecg"
+     }
+    },
+    {
+     "step": 55,
+     "t": 55,
+     "action": {
+      "type": "exam",
+      "part": "pols_centraal"
+     }
+    },
+    {
+     "step": 70,
+     "t": 70,
+     "action": {
+      "type": "pacing_set",
+      "mode": "DDD",
+      "rate": 140
+     }
+    },
+    {
+     "step": 90,
+     "t": 90,
+     "action": {
+      "type": "call",
+      "who": "supervisor",
+      "sbar": {
+       "s": "Totaal AV-blok. MAP 60, HF 140, saturatie 99 %, CVD 9, drains 2 mL/u",
+       "b": "5 mnd, dag 0 VSD-sluiting",
+       "a": "HF was 65 vóór het pacen, hypotensie",
+       "r": "Akkoord met DDD 140?"
+      }
+     }
+    },
+    {
+     "step": 150,
+     "t": 150,
+     "action": {
+      "type": "interpret",
+      "labId": 1,
+      "answers": [
+       "totaal_av_blok"
+      ]
+     }
+    },
+    {
+     "step": 430,
+     "t": 430,
+     "action": {
+      "type": "mdo",
+      "choice": "geen_ingreep",
+      "why": "De DDD-pacing via de draden werkt: frequentie 140 en een goede druk. Tijdelijk pacen, de drempels dagelijks testen en afwachten of de geleiding herstelt; zonder herstel na 7 tot 10 dagen een definitieve pacemaker."
+     }
+    }
+   ],
+   "end_step": 431,
+   "end_reason": "gestabiliseerd",
+   "outcome_hash": "13180fa79087a1"
+  },
+  "K6#0:K6-schadelijk": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "K6",
+   "scenario_version": "0.8.0",
+   "seed": 6604,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:40.750Z",
+   "actions": [
+    {
+     "step": 70,
+     "t": 70,
+     "action": {
+      "type": "pacing_set",
+      "mode": "AAI",
+      "rate": 140
+     }
+    },
+    {
+     "step": 200,
+     "t": 200,
+     "action": {
+      "type": "infusion_set",
+      "drug": "adrenaline",
+      "dose": 0.2
+     }
+    }
+   ],
+   "end_step": 1200,
+   "end_reason": "tijd verstreken",
+   "outcome_hash": "16bcbab6c6ef6c"
+  },
+  "K7#0:geen": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "K7",
+   "scenario_version": "0.8.0",
+   "seed": 7710,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:43.252Z",
+   "actions": [],
+   "end_step": 2360,
+   "end_reason": "overleden",
+   "outcome_hash": "11ec2bb415dd9e"
+  },
+  "K7#0:K7-goed": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "K7",
+   "scenario_version": "0.8.0",
+   "seed": 7710,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:43.425Z",
+   "actions": [
+    {
+     "step": 50,
+     "t": 50,
+     "action": {
+      "type": "exam",
+      "part": "huid"
+     }
+    },
+    {
+     "step": 80,
+     "t": 80,
+     "action": {
+      "type": "infusion_set",
+      "drug": "adrenaline",
+      "dose": 0.05
+     }
+    },
+    {
+     "step": 90,
+     "t": 90,
+     "action": {
+      "type": "cooling",
+      "targetC": 35
+     }
+    },
+    {
+     "step": 110,
+     "t": 110,
+     "action": {
+      "type": "drug_bolus",
+      "drug": "fentanyl",
+      "dose": 1
+     }
+    },
+    {
+     "step": 130,
+     "t": 130,
+     "action": {
+      "type": "lab_request",
+      "test": "ecg"
+     }
+    },
+    {
+     "step": 150,
+     "t": 150,
+     "action": {
+      "type": "call",
+      "who": "supervisor",
+      "sbar": {
+       "s": "JET. MAP 57, HF 202, saturatie 99 %, CVD 11, drains 3 mL/u",
+       "b": "Dag 0 Fallotcorrectie",
+       "a": "HF 205, AV-dissociatie, MAP daalt",
+       "r": "Advies"
+      }
+     }
+    },
+    {
+     "step": 200,
+     "t": 200,
+     "action": {
+      "type": "drug_bolus",
+      "drug": "amiodaron",
+      "dose": 5
+     }
+    },
+    {
+     "step": 230,
+     "t": 230,
+     "action": {
+      "type": "interpret",
+      "labId": 2,
+      "answers": [
+       "jet"
+      ]
+     }
+    },
+    {
+     "step": 480,
+     "t": 480,
+     "action": {
+      "type": "pacing_set",
+      "mode": "AAI",
+      "rate": 185
+     }
+    }
+   ],
+   "end_step": 779,
+   "end_reason": "gestabiliseerd",
+   "outcome_hash": "09b0ef33c35769"
+  },
+  "K7#0:K7-schadelijk": {
+   "format": "dsim-runlog/1",
+   "engine_version": "0.4.0",
+   "scenario_id": "K7",
+   "scenario_version": "0.8.0",
+   "seed": 7710,
+   "variant": 0,
+   "layer": "L5",
+   "level": "aios",
+   "dt": 1,
+   "created": "2026-11-28T19:57:43.510Z",
+   "actions": [
+    {
+     "step": 100,
+     "t": 100,
+     "action": {
+      "type": "infusion_set",
+      "drug": "adrenaline",
+      "dose": 0.15
+     }
+    },
+    {
+     "step": 200,
+     "t": 200,
+     "action": {
+      "type": "defibrillate",
+      "joules": 15,
+      "sync": true
+     }
+    }
+   ],
+   "end_step": 2100,
+   "end_reason": "tijd verstreken",
+   "outcome_hash": "11dc172681b830"
+  }
+ }
+}
