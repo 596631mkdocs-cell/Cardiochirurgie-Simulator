@@ -28,6 +28,12 @@ export const PH_SEARCH_MAX = 8.6;
 /** Anthropometry: Mosteller body surface area √(cm·kg/3600). */
 export const MOSTELLER_DIVISOR = 3600;
 
+/** Milliseconds per minute (a refractory period in ms to a rate per minute). */
+export const MS_PER_MIN = 60000;
+
+/** Seconds per hour (a rate per hour to a duration in seconds). */
+export const SECONDS_PER_HOUR = 3600;
+
 /** Lowest PO2 used when inverting the oxygen content curve (mmHg); purely numerical. */
 export const PO2_SEARCH_MIN = 0.01;
 

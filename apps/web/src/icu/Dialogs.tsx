@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { type LabTest, type O2Device } from '@dsim/physio-engine';
-import { heardList, heardRequest, heardValues, sbarQuality, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
+import { heardList, heardRequest, heardValues, MODEL_LIMITS, sbarQuality, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
 import { Prov } from '../prov';
 import { DEVICE_LABEL, doseText, fmt, NOT_MODELLED_TESTS, TEST_LABEL } from './format';
 
@@ -299,6 +299,7 @@ export function RhythmDialog({ runner, onAct, onClose }: DlgProps) {
           <button className="btn" onClick={() => give({ type: 'drug_bolus', drug: 'amiodaron', dose: am.doseHigh }, `amiodaron ${doseText(am.doseHigh * w)} mg`)}>Amiodaron {doseText(am.doseHigh)} mg/kg = {doseText(am.doseHigh * w)} mg</button>
         </div>
         <p className="muted small">Doseringen uit het <Prov ids={['drug.adrenaline_bolus.dose_low', 'drug.adrenaline_bolus.dose_high', 'drug.amiodaron.dose_high']} label="reanimatiemedicatie">register</Prov>; andere doses via Voorschrijven. Een opdracht hier gaat ook naar de verpleegkundige, of, als het reanimatieteam er is, naar het teamlid voor de medicatie.</p>
+        {(MODEL_LIMITS.amiodaron ?? []).map((l) => <p key={l} className="muted small">Amiodaron: {l}.</p>)}
       </fieldset>
       {msg && <p className="ok small" aria-live="polite">{msg}</p>}
     </Modal>

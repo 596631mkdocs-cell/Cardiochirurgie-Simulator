@@ -124,6 +124,7 @@ function RxRow({ item, runner, onAct }: { item: FormularyItem; runner: ScenarioR
           <details className="rx-model">
             <summary className="small">Wat het model doet</summary>
             <span className="small">{info.effects.join(', ')}.</span>
+            {info.limits.map((l) => <div key={l} className="small warn">Niet in het model: {l}.</div>)}
           </details>
         )}
       </th>

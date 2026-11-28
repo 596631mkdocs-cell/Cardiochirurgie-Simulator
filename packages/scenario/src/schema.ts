@@ -149,6 +149,8 @@ export const ScenarioSchema = z
         lactate: z.number().nonnegative().optional(),
         sbe: z.number().optional(),
         temperature: z.number().optional(),
+        /** Round 6b-A.2: passive rewarming towards this temperature (°C), at the register rate. */
+        passiveRewarmToC: z.number().optional(),
         drainMlH: z.number().nonnegative().optional(),
         maintenanceMlH: z.number().nonnegative().optional(),
         stress: z.number().min(0).max(1).optional(),

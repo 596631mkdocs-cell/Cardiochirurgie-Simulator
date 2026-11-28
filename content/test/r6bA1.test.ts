@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { replay, type RunLog } from '@dsim/scenario';
 import { RUN_SCRIPTS, SCENARIOS, scenarioById } from '../index';
 import nulmeting from './reference/r6bA1-nulmeting.json';
+// Since 6b-A.2 the outcome is compared with the latest baseline (after 6b-A.2); M1 still checks the first one.
+import laatste from './reference/r6bA2-nulmeting.json';
 import { NEW_PARAMETERS } from '../../packages/physio-engine/test/r6bA1-parameters';
 import { baselineRuns, endFingerprint, fingerprint, playBaselineRun, runKey, VARIANTS } from './r6bA1-runs';
 
@@ -32,7 +34,9 @@ describe('ronde 6b-A.1 · M1 nulmeting', () => {
   });
 });
 
-describe('ronde 6b-A.1 · M2 uitkomst exact gelijk aan de nulmeting', () => {
+const latest = laatste as unknown as typeof stored;
+
+describe('ronde 6b-A.1 · M2 uitkomst exact gelijk aan de laatste nulmeting (na 6b-A.2)', () => {
   // One test per case and patient number: short synchronous tests keep the Vitest worker responsive.
   for (const s of SCENARIOS) for (const v of VARIANTS) {
     it(`uitkomsthash gelijk aan de nulmeting: ${s.id} nr. ${v}`, async () => {
@@ -40,19 +44,19 @@ describe('ronde 6b-A.1 · M2 uitkomst exact gelijk aan de nulmeting', () => {
       for (const b of baselineRuns().filter((x) => x.scenario === s.id && x.variant === v)) {
         const r = playBaselineRun(b);
         const k = runKey(b);
-        expect(r.runlog.outcome_hash, k).toBe(stored.runs[k]?.outcome_hash);
-        expect(fingerprint(r), k).toBe(stored.runs[k]?.fingerprint);
-        expect(endFingerprint(r), k).toBe(stored.runs[k]?.eind);
+        expect(r.runlog.outcome_hash, k).toBe(latest.runs[k]?.outcome_hash);
+        expect(fingerprint(r), k).toBe(latest.runs[k]?.fingerprint);
+        expect(endFingerprint(r), k).toBe(latest.runs[k]?.eind);
       }
     });
   }
 
-  for (const [k, log] of Object.entries(stored.runlogs)) {
+  for (const [k, log] of Object.entries(latest.runlogs)) {
     it(`replay van de nulmeting is identiek: ${k}`, async () => {
       await yieldToWorker();
       const rep = replay(scenarioById(log.scenario_id) as NonNullable<ReturnType<typeof scenarioById>>, JSON.parse(JSON.stringify(log)) as RunLog);
       expect(rep.identical, k).toBe(true);
-      expect(endFingerprint(rep.runner), k).toBe(stored.runs[k]?.eind);
+      expect(endFingerprint(rep.runner), k).toBe(latest.runs[k]?.eind);
     });
   }
 });

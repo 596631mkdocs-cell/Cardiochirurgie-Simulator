@@ -16,6 +16,13 @@
       "rows": [["neonaat", 0.35, 0.2, 0.5], ["zuigeling", 0.4, 0.2, 0.6], ["kind", 0.5, 0.3, 0.7], ["volwassene", 0.5, 0.3, 0.8]]
     },
     {
+      "id": "baro.a_hr_down", "description": "Maximale relatieve daling van de hartfrequentie door de reflex (bij een bloeddruk boven het instelpunt)", "unit": "–",
+      "source": "Eigen modelkeuze, geen bron gecontroleerd", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "notes": "Ronde 6b-A.2 (A409): bij volwassenen en kinderen gelijk aan baro.a_hr, zodat hun gedrag gelijk blijft; bij neonaat en zuigeling kleiner (V52).",
+      "rows": [["neonaat", 0.2, 0.05, 0.35], ["zuigeling", 0.25, 0.05, 0.4], ["kind", 0.5, 0.3, 0.7], ["volwassene", 0.5, 0.3, 0.8]]
+    },
+    {
       "id": "baro.a_svr", "description": "Maximale relatieve verandering van de SVR door de reflex", "unit": "–",
       "source": "Productspecificatie v0.3 §8.4 (vorm); waarde: aanname bouwer R1a", "confidence": "low",
       "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
