@@ -59,6 +59,10 @@ Er werken twee bouwsessies tegelijk, elk op een eigen spoor. Zie `docs/werkplan.
 - **Review naar gewicht.** Een ronde die modelgedrag, fysica, scoring of formaten verandert: volledige blinde review
   door Astra (`AGENTS.md`). Een PR met alleen docs, scripts of werkwijze: alleen de CI. Zet in de PR welke van de
   twee het is.
+- **Review verwerken.** Zegt de gebruiker "verwerk de review van R<ronde>", zoek dan in dezelfde repo het issue
+  `Review R<ronde>` en lees het issue met de reacties (`gh api repos/596631mkdocs-cell/Cardiochirurgie-Simulator/issues`).
+  Meld daarna in datzelfde issue welke punten zijn verwerkt (B1, B2, ...), in welke commit, wat je hebt getest en welke
+  vragen nog een oordeel van de chirurg vragen. Wijs een bevinding je niet toe, zeg dan waarom, met een proef.
 
 ## Modelkeuze en wisselen
 
