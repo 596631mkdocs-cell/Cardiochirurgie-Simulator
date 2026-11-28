@@ -9,7 +9,7 @@ Bijgewerkt: 2026-11-28, na de bouw van subdoel 6b-A.1 (Opus 5.5).
 - De gebruiker koos de inhoud van **ronde 6b-A**: alle vier subdoelen, in de volgorde van `docs/tijdpad-R2.md`. De
   zes beslispunten van 6b-A.1 zijn besloten zoals voorgesteld (zie `docs/rondes/ronde-6b-A.md`).
 - **6b-A.1 (modelcoëfficiënten naar het register) is gebouwd** op de branch `ronde-6b-A-coefficienten`. De PR is
-  open, met een volledige review. Alles groen: `pnpm test` (806), lint, typecheck, build, e2e 241/241.
+  open (https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/5), met een volledige review. Alles groen: `pnpm test` (806), lint, typecheck, build, e2e 241/241.
   - De nulmeting staat in een eigen commit vóór de wijziging (53db1f2). Runs: 93 kB. Engine: 96 kB, met een hash over
     elke stap van alle 84 cases en volledige eindsnapshots alleen op L5.
   - 27 registerparameters, allemaal `placeholder`, vertrouwen laag, bron "Eigen modelkeuze, geen bron gecontroleerd".
