@@ -75,8 +75,8 @@ describe('ronde 6b-A.2 · N3 adrenalinebolus versnelt in de eerste minuut, elke 
     // K6 runs adrenaline, milrinone and morphine: on top of a running adrenaline infusion the bolus mostly raises the
     // pressure, and the reflex slowing used to win (round-4 probe: -4/min in the first minute).
     const initial: InitialConditions = { pacingWires: true, sternotomy: true, rhythm: { kind: 'avb3' }, infusions: { adrenaline: 0.03, milrinon: 0.5, morfine: 20 } };
-    const ddd = (p: PatientState): Act[] => [{ t: 0, a: { type: 'pacing_set', mode: 'DDD', rate: 100 } }];
-    const both = (p: PatientState): Act[] => [...ddd(p), ...bolus(p)];
+    const ddd = (): Act[] => [{ t: 0, a: { type: 'pacing_set', mode: 'DDD', rate: 100 } }];
+    const both = (p: PatientState): Act[] => [...ddd(), ...bolus(p)];
     for (const t of TIMES) expect(hrAt({ population: 'zuigeling', initial, seconds: t, actions: both }), `${t} s`).toBeGreaterThan(hrAt({ population: 'zuigeling', initial, seconds: t, actions: ddd }));
   });
 

@@ -116,3 +116,97 @@ vertrouwen laag) en een melding van de omvang van de nulmeting.
 | B5 | Scanner miste constante berekeningen en submappen | Constante uitdrukkingen tellen als hun uitkomst, ook `Number('…')`; recursief | 7d868ea |
 | B6 | C5 en C6 met extreme invoer | Paren binnen het bereik; C4 ook op de PaCO2 | 58642cd |
 | B7 | Inventaris noemde ERC bij C4 en C6 | Bronstatus gelijk aan het register; test | f56ae75 |
+## 6b-A.2 — De vier afwijkende effecten
+
+Doel: vier effecten die klinisch de verkeerde kant op vielen, krijgen de goede richting en een redelijke grootte.
+Wat niet geraakt wordt, blijft bit voor bit gelijk. Besloten: 1a (V7 warmt passief op, de voorspelling wordt opnieuw
+vastgelegd; de vragenlijst is nog niet uitgezet), 2a (Wenckebach en 2:1) en 3a (bouwen bovenop PR #5; de PR van 6b-A.2
+heeft de branch van 6b-A.1 als basis). De tests (N1–N9) zijn eerst geschreven en faalden op de oude code; daarna kwam
+de code.
+
+### Wat er veranderde
+
+- **Amiodaron in sinusritme (V51).** Er is een nieuw effectdoel `sinus_rate`, dat alleen de sinusknoop raakt. Na
+  5 mg/kg ligt de frequentie na 15 minuten ongeveer 9 % lager (volwassene 75 → 68/min, kind 95 → 87/min). De MAP daalt
+  3 mmHg, zoals voorheen. Bij AF en JET blijft het bestaande effect precies gelijk, omdat de gewone frequentiefactor
+  niet verandert. In het voorschrijfpaneel ("Wat het model doet") en in de reanimatiedialoog staat dat het effect op de
+  AV-geleiding niet gemodelleerd is.
+- **Adrenalinebolus bij de zuigeling (V52).** Een aparte, kleinere grens voor de vertragende kant van de reflex
+  (`baro.a_hr_down`: neonaat 0,2, zuigeling 0,25; versnellen blijft 0,35 en 0,4). In K6 (DDD 100, met adrenaline,
+  milrinon en morfine) gaf de bolus eerst −4/min na een minuut. Nu: +9/min na 10 s, +6/min na 30 s, +10/min na 60 s en
+  +12/min na 120 s, bij een MAP die 13–18 mmHg hoger ligt. Bij kind en volwassene zijn beide grenzen gelijk, dus daar
+  verandert niets.
+- **Afwijking van het plan.** Ik had gekozen voor een tragere reflex (`baro.tau_hr`). De proef in K6 liet zien dat dat
+  de daling alleen in de tijd verschuift: met τ = 20, 30, 45 of 60 s komt de daling later, maar tussen 60 en 200 s ligt
+  de frequentie nog steeds rond of onder die zonder bolus. De werkelijke oorzaak is de grootte. De reflex mocht het hart
+  met 40 % vertragen, terwijl een bolus bovenop een lopende adrenaline-infusie vooral de druk verhoogt: het effect op
+  de frequentie zit dan al dicht bij zijn maximum. Een tweede verklaring, en die hield stand in de tests. Een
+  modelwissel was niet nodig.
+- **DDD boven de bovengrens (V53).** Tot de bovengrens volgt DDD de sinus 1:1, zoals voorheen. Tussen de bovengrens en
+  het 2:1-punt (60000 gedeeld door `pacing.ddd_tarp_ms`) blijft de kamer op de bovengrens en verdwijnt de
+  atriumbijdrage geleidelijk (pacemaker-Wenckebach, als gemiddelde). Vanaf het 2:1-punt is de kamerfrequentie de helft
+  van de sinusfrequentie. Bij de zuigeling: bovengrens 190, 2:1 vanaf 222/min, dan bijvoorbeeld 223 → 112/min. De
+  snapshot krijgt het veld `pacingBlock` alleen als het optreedt, zodat andere snapshots gelijk blijven. Het ECG-verslag
+  noemt het blok in de uitleg.
+- **Passief opwarmen in V7 (V76).** V7 warmt op met 0,5 °C per uur (`temp.passive_rewarm_c_per_h`) van 35,6 tot
+  36,8 °C (`passiveRewarmToC` in de casus, V7 versie 0.9.0). Een opwarm- of koelhandeling vervangt de helling. Andere
+  casussen hebben het veld niet.
+- `ENGINE_VERSION` 0.5.0. Nieuwe nulmeting `r6bA2` (zelfde script, `--naam r6bA2`). De tests van 6b-A.1 (M2, M3)
+  vergelijken nu daartegen; M1 controleert nog de eerste nulmeting.
+- Aannames A409–A413, vragen V303–V305. Zes nieuwe registerwaarden, alle `placeholder`, vertrouwen laag, bron "Eigen
+  modelkeuze, geen bron gecontroleerd". Ik heb geen publicatie nagelezen die de grootte onderbouwt; de tests toetsen de
+  richting en een bandbreedte die ik zelf koos (amiodaron 5–15 %).
+
+### De nieuwe vastlegging van de voorspelling (N6)
+
+- **Oorzaak gecontroleerd.** Met passief opwarmen uitgezet geeft het huidige model voor alle 24 vragen exact de eerste
+  vastlegging. De verschillen komen dus alleen van passief opwarmen.
+- **Wat veranderde.** A1–A12 (V2) zijn gelijk. Van de nabloedingsvragen veranderen er zeven, alle klein:
+  - B1–B3 ongeveer −0,5 procentpunt;
+  - B4 +0,02 procentpunt;
+  - B7 −0,002 ×10⁹/L;
+  - de toetsvragen B10 (−0,02 mmHg) en B11 (+0,04/min).
+
+  De tabel staat in `docs/kalibratie/R6-vooraf-vastgelegd.md`.
+- **Het protocol is niet aangepast.** Het model draait de casus zoals de leerling die krijgt, dus passief opwarmen telt
+  mee, ook bij "alleen protamine". De vragenlijst zelf (`R6-vragen.json`) is niet veranderd: zelfde vingerafdruk.
+- **Nieuw bestand.** `docs/kalibratie/R6-modelvoorspelling-v2.json`, vingerafdruk `3e64c69d…c242bd`, berekend op
+  commit `514dee0` (de code van 6b-A.2, vóór dit bestand), met de velden `vervangt` en `reden`.
+- **Als vervangen gemarkeerd.** In `docs/kalibratie/R6-vooraf-vastgelegd.md`, tabel "Wat vastligt", staat de rij van
+  de eerste vastlegging (`R6-modelvoorspelling.json`, vingerafdruk `c26533fc…394c27`, 25 november 2026) nu als
+  "**Vervangen** op 28 november 2026 door v2; ongewijzigd bewaard". Het bestand zelf is niet veranderd: de test
+  controleert zijn vingerafdruk. De alinea over het model noemt beide vastleggingen, en er is een nieuwe sectie
+  "Opnieuw vastgelegd op 28 november 2026 (v2)" met de reden en de controle.
+- **Overschrijven kan niet meer.** `scripts/dev/kalibratie_voorspel.ts` schrijft alleen nog v2.
+
+### Tests
+
+| | Test | Uitkomst |
+| --- | --- | --- |
+| N1 | `packages/physio-engine/test/r6bA2.test.ts`; `content/test/ronde4.test.ts` (amiodaron `hr: -1`) | groen |
+| N2 | e2e "amiodaron: AV-geleiding niet gemodelleerd" | groen |
+| N3 | `packages/physio-engine/test/r6bA2.test.ts`; in ronde 4 vervalt `ADULT_ONLY` (de bolus versnelt bij elke leeftijd) | groen; de proef met de infusies van K6 faalde op de oude code |
+| N4 | `packages/physio-engine/test/r6bA2.test.ts`; de test van ronde 4 "DDD volgt niet boven de bovengrens" is bewust aangepast (Wenckebach net boven de grens, 2:1 ver erboven) | groen |
+| N5 | `content/test/r6bA2.test.ts` | groen |
+| N6 | `content/test/ronde6.test.ts` (G5, uitgebreid) | groen |
+| N7 | `content/test/r6bA2.test.ts`, `packages/physio-engine/test/r6bA2.test.ts` | groen: 143 van de 429 runs veranderden (V5-goed 13, V7 39, K1 39, K6 13, K7 39), geen andere; 7 van de 84 enginecases (alle neonaat of zuigeling) |
+| N8 | `content/test/ronde6.test.ts` (G2) | groen |
+| N9 | `packages/physio-engine/test/r6bA2.test.ts`, `content/test/r6bA2.test.ts` | groen |
+| N10 | `pnpm test` (979 tests), lint, typecheck, build, e2e 242/242 | groen |
+
+### Eigen controle
+
+- De nulmeting r6bA2 is twee keer gemaakt: de uitkomsten zijn gelijk. Bij het vergelijken viel op dat het veld
+  `created` van een runlog de klok van het moment is. De controle in het script slaat dat veld nu over; bij 6b-A.1 viel
+  het niet op, omdat de runlogs pas na de controle in de nulmeting kwamen.
+- Bij de volwassene met de middendosis (7,5 µg/kg, een reanimatiedosis zonder stilstand) ligt de frequentie na 30 s
+  maar net boven die zonder bolus. Dat gedrag is ongewijzigd ten opzichte van vóór 6b-A.2. De tests gebruiken voor de
+  volwassene de lage dosis, en de bestaande test van ronde 4 (V1, gesedeerd) blijft groen.
+
+### Wat nog niet klopt
+
+- Wenckebach is een gemiddelde frequentie zonder slag-voor-slagpatroon. De ritmestrook tekent geen wegvallende slagen.
+- De AV-geleiding blijft buiten het model (amiodaron, en ook de PQ-tijd in het algemeen).
+- Passief opwarmen is een rechte helling naar een vast doel, zonder afhankelijkheid van bijvoorbeeld de
+  omgevingstemperatuur of een warmtedeken.
+- Alle groottes zijn eigen modelkeuze. De vragen V51–V53, V76 en V303–V305 blijven open.
