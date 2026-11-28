@@ -295,6 +295,177 @@
      0.1
     ]
    ]
+  },
+  {
+   "id": "echo.fill_min",
+   "description": "Kleinste relatieve vulling waarmee de echo de diameters berekent (weergavegrens)",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A408): uit de engine naar het register, gedrag gelijk. measurement.ts: was FILL_MIN.",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.1,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "echo.fill_max",
+   "description": "Grootste relatieve vulling waarmee de echo de diameters berekent (weergavegrens)",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A408): uit de engine naar het register, gedrag gelijk. measurement.ts: was FILL_MAX.",
+   "rows": [
+    [
+     "alle",
+     3,
+     2,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "echo.ef_min",
+   "description": "Kleinste ejectiefractie die de echo toont (fractie)",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A408): uit de engine naar het register, gedrag gelijk. measurement.ts: was EF_MIN.",
+   "rows": [
+    [
+     "alle",
+     0.1,
+     0.05,
+     0.2
+    ]
+   ]
+  },
+  {
+   "id": "echo.ef_max",
+   "description": "Grootste ejectiefractie die de echo toont (fractie)",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A408): uit de engine naar het register, gedrag gelijk. measurement.ts: was EF_MAX.",
+   "rows": [
+    [
+     "alle",
+     0.8,
+     0.7,
+     0.9
+    ]
+   ]
+  },
+  {
+   "id": "echo.contractility_min",
+   "description": "Kleinste contractiliteit waarmee de echo de TAPSE berekent",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A408): uit de engine naar het register, gedrag gelijk. measurement.ts: was CONTRACTILITY_MIN.",
+   "rows": [
+    [
+     "alle",
+     0.2,
+     0.1,
+     0.4
+    ]
+   ]
+  },
+  {
+   "id": "echo.contractility_max",
+   "description": "Grootste contractiliteit waarmee de echo de TAPSE berekent",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A408): uit de engine naar het register, gedrag gelijk. measurement.ts: was CONTRACTILITY_MAX.",
+   "rows": [
+    [
+     "alle",
+     1.6,
+     1.2,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "echo.vci_var_min",
+   "description": "Kleinste ademvariatie van de vena cava inferior die de echo toont",
+   "unit": "%",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A408): uit de engine naar het register, gedrag gelijk. measurement.ts: was VCI_VAR_MIN.",
+   "rows": [
+    [
+     "alle",
+     5,
+     0,
+     10
+    ]
+   ]
+  },
+  {
+   "id": "echo.vci_var_max",
+   "description": "Grootste ademvariatie van de vena cava inferior die de echo toont",
+   "unit": "%",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A408): uit de engine naar het register, gedrag gelijk. measurement.ts: was VCI_VAR_MAX.",
+   "rows": [
+    [
+     "alle",
+     60,
+     40,
+     100
+    ]
+   ]
+  },
+  {
+   "id": "echo.effusion_max_mm",
+   "description": "Grootste pericardvocht dat de echo toont",
+   "unit": "mm",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A408): uit de engine naar het register, gedrag gelijk. measurement.ts: was EFFUSION_MAX_MM.",
+   "rows": [
+    [
+     "alle",
+     40,
+     20,
+     60
+    ]
+   ]
   }
  ]
 }

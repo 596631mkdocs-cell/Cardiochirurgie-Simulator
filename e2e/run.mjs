@@ -351,6 +351,11 @@ await p.getByLabel('Opmerking baro.gain').fill('lijkt hoog (test)');
 await p.getByRole('button', { name: 'Klaar' }).click();
 const [dl3] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /Feedback exporteren/ }).click()]);
 check('register: feedback exporteerbaar', JSON.stringify(JSON.parse(readFileSync(await dl3.path(), 'utf8'))).includes('lijkt hoog'));
+// Round 6b-A.1 (M7): a coefficient that moved from the engine to the register is visible there, as a placeholder.
+await p.getByLabel('Zoeken').fill('ecmo.cvp_drain_fraction');
+await p.waitForTimeout(200);
+const r6bRow = await p.locator('.regtable tbody tr').first().innerText();
+check('ronde 6b-A.1 (M7): registerscherm toont ecmo.cvp_drain_fraction als placeholder, zonder verzonnen bron', (await p.locator('.regtable tbody tr').count()) === 1 && /placeholder/.test(r6bRow) && /geen bron gecontroleerd/.test(r6bRow), r6bRow.replace(/\s+/g, ' ').slice(0, 160));
 
 // Round 3: results show data and the learner interprets them (C1–C4 in the browser)
 await p.goto(file + '#/ic');

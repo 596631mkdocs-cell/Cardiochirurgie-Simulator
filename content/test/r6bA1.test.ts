@@ -1,10 +1,12 @@
 // Round 6b-A.1: moving the model coefficients from the engine to the register leaves the behaviour exactly equal.
 // M1 the baseline is complete; M2 the outcome of every case, patient number and example run equals the baseline, and
-// the stored runlogs replay identically. See docs/rondes/ronde-6b-A.md.
+// the stored runlogs replay identically; M7 every new parameter has an assumption. See docs/rondes/ronde-6b-A.md.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { replay, type RunLog } from '@dsim/scenario';
 import { RUN_SCRIPTS, SCENARIOS, scenarioById } from '../index';
 import nulmeting from './reference/r6bA1-nulmeting.json';
+import { NEW_PARAMETERS } from '../../packages/physio-engine/test/r6bA1-parameters';
 import { baselineRuns, fingerprint, playBaselineRun, runKey, VARIANTS } from './r6bA1-runs';
 
 /**
@@ -52,4 +54,12 @@ describe('ronde 6b-A.1 · M2 uitkomst exact gelijk aan de nulmeting', () => {
       expect(fingerprint(rep.runner), k).toBe(stored.runs[k]?.fingerprint);
     });
   }
+});
+
+describe('ronde 6b-A.1 · M7 zichtbaar en uitlegbaar', () => {
+  it('elke nieuwe parameter wordt genoemd in een aanname A400–A599', () => {
+    const text = readFileSync(new URL('../../docs/assumptions.md', import.meta.url), 'utf8');
+    const own = text.split(/\n(?=- \*\*A)/).filter((b) => /^- \*\*A(4\d\d|5\d\d)\*\*/.test(b)).join('\n');
+    for (const id of Object.values(NEW_PARAMETERS).flat()) expect(own, id).toContain(`\`${id}\``);
+  });
 });
