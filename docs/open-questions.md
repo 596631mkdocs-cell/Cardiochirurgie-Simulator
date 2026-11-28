@@ -257,3 +257,12 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
 - **V100** Van welke kant en onder welke hoek komt de naaldvoerder in het geopende linker atrium (volgens de
   procedurekaart bij de laatste posterieure steken bijna recht van boven), en hoe laad je de naald dan?
 - **V101** Is er een VR-bril beschikbaar (bijvoorbeeld een Quest) om in ronde 10 met twee handen te testen?
+
+## Ronde 6b-A (IC-spoor): vragen aan de experts
+
+- **V300** Met welke frequentie beademt het team met de ballon tijdens een reanimatie zonder beveiligde luchtweg, bij een
+  volwassene en bij een kind? Het model gebruikt nu 10 per minuut voor elke leeftijd (A401).
+- **V301** Vanaf welke hartfrequentie gaat een kind na een ischemische stilstand eerder in asystolie dan in PEA? Het
+  model gebruikt nu 60 per minuut (A402).
+- **V302** Hoeveel daalt de CVD als de VA-ECMO aan staat, en welke perfusie-index toont de monitor zonder pols bij
+  reanimatie of ECMO (A400)?

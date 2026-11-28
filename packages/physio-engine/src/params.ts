@@ -53,7 +53,7 @@ export function readModelParams(v: Record<string, number>) {
       betaLv: r('hemo.beta_lv'), betaRv: r('hemo.beta_rv'), betaFailGain: r('hemo.beta_fail_gain'),
       afterloadFloor: r('hemo.afterload_floor'), tSys0: r('hemo.t_sys0'), tauFill: r('hemo.tau_fill'),
       tsysHrExponent: r('hemo.tsys_hr_exponent'), mapFormFactor: r('hemo.map_form_factor'),
-      pitTransmission: r('hemo.pit_transmission'), pitSpont: r('hemo.pit_spont'),
+      pitTransmission: r('hemo.pit_transmission'), pitSpont: r('hemo.pit_spont'), diaFracMin: r('hemo.dia_frac_min'),
     },
     pulm: { cPul: r('pulm.c_pul'), rvrPul: r('pulm.r_vr_pul'), bloodFraction: r('pulm.blood_fraction') },
     pvr: {

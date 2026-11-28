@@ -95,9 +95,17 @@ register, de vragen die bij deze coëfficiënten horen (V3xx):
 
 ### Eigen controle aan het eind
 
-(in te vullen bij de afronding, in `docs/verslag-ronde-6b-A.md`)
+In `docs/verslag-ronde-6b-A.md`: de nulmeting (93 kB voor de runs, 96 kB voor de engine; volledige eindsnapshots
+alleen op L5, een hash over elke stap van elke case), de 27 registerparameters, de inventaris van `scenario` en
+`scoring`, en wat nog niet klopt.
 
 ### Beslispunten
+
+Besloten op 28 november 2026: alle zes zoals voorgesteld. Twee aanvullingen van de gebruiker: (1) bij M5 geen
+verzonnen bron; waar geen gecontroleerde bron is, staat "eigen modelkeuze, geen bron gecontroleerd" met vertrouwen
+laag, en C4 en C6 staan niet op naam van ERC zolang ze niet nagelezen zijn; (2) de omvang van de nulmeting melden,
+met een kleinere set snapshots als het bestand te groot wordt, zolang M3 bewezen blijft.
+
 
 1. **Wat telt als "exact gelijk".** Voorstel: bit voor bit. Dezelfde uitkomsthash en snapshots met `toBe`, en daarom
    dezelfde rekenvorm (bijvoorbeeld `pp / r` met r = 3 in plaats van `pp * 0.333…`). Het alternatief is een kleine

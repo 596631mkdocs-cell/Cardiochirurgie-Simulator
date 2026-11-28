@@ -65,6 +65,7 @@ export function readMonitorParams(v: Record<string, number>) {
         actHigh: r('lab.ref_act_high'),
       },
       coagNoiseRel: r('lab.noise_coag_rel'),
+      noisePvo2Rel: r('lab.noise_pvo2_rel'),
     },
     alarm: {
       mapLow: r('alarm.map_low'), mapLowCrit: r('alarm.map_low_crit'), mapHigh: r('alarm.map_high'),
@@ -72,18 +73,21 @@ export function readMonitorParams(v: Record<string, number>) {
       spo2Low: r('alarm.spo2_low'), spo2LowCrit: r('alarm.spo2_low_crit'), cvpLow: r('alarm.cvp_low'), cvpHigh: r('alarm.cvp_high'),
       etco2Low: r('alarm.etco2_low'), etco2High: r('alarm.etco2_high'), papHigh: r('alarm.pap_mean_high'), papMapCrit: r('alarm.pap_map_ratio_crit'),
       rrLow: r('alarm.rr_low'), rrHigh: r('alarm.rr_high'), tempLow: r('alarm.temp_low'), tempHigh: r('alarm.temp_high'),
-      urineLowS: r('alarm.urine_low_s'), delayS: r('alarm.delay_s'), muteS: r('alarm.mute_s'), urineTarget: r('renal.target'),
+      urineLowS: r('alarm.urine_low_s'), delayS: r('alarm.delay_s'), muteS: r('alarm.mute_s'), urineTarget: r('renal.target'), apneaRr: r('alarm.apnea_rr'),
     },
     interp: {
       fillingLowRel: r('interp.filling_low_rel'), fillingHighRel: r('interp.filling_high_rel'), functionReduced: r('interp.function_reduced'),
       functionSevere: r('interp.function_severe'), papHighRel: r('interp.pap_high_rel'), svrLowRel: r('interp.svr_low_rel'),
       perfusionLow: r('interp.perfusion_low'), atelShunt: r('interp.atel_shunt'), congLap: r('o2.cong_lap_threshold'),
       periFluidMlKg: r('interp.peri_fluid_ml_kg'), tamponadePPeri: r('interp.tamponade_ppericard'), woundBleedingMlH: r('interp.wound_bleeding_ml_h'), drainStripVisible: r('interp.drain_strip_visible'),
-      borderlineSd: r('interp.borderline_sd'), borderlineRel: r('interp.borderline_rel'),
+      borderlineSd: r('interp.borderline_sd'), borderlineRel: r('interp.borderline_rel'), drainClottedPatency: r('interp.drain_clotted_patency'),
     },
     echo: {
       lveddRef: r('echo.lvedd_ref_mm'), lvefRef: r('echo.lvef_ref'), tapseRef: r('echo.tapse_ref_mm'), vciRef: r('echo.vci_ref_mm'),
       vciVarRef: r('echo.vci_var_ref'), effusionMmPerMlKg: r('echo.effusion_mm_per_ml_kg'),
+      fillMin: r('echo.fill_min'), fillMax: r('echo.fill_max'), efMin: r('echo.ef_min'), efMax: r('echo.ef_max'),
+      contractilityMin: r('echo.contractility_min'), contractilityMax: r('echo.contractility_max'), vciVarMin: r('echo.vci_var_min'),
+      vciVarMax: r('echo.vci_var_max'), effusionMaxMm: r('echo.effusion_max_mm'),
     },
     exam: {
       durationShort: r('exam.duration_short_s'), durationLong: r('exam.duration_long_s'), sedated: r('exam.sedated_level'), agitation: r('exam.agitation_stress'),
@@ -205,7 +209,7 @@ export const ALARMS: AlarmDef[] = [
   { id: 'asystole', priority: 'high', channel: 'ecg', label: 'Asystolie', check: (d) => ({ on: d.rhythm === 'asystole' }) },
   { id: 'vf_vt', priority: 'high', channel: 'ecg', label: 'VF/VT', check: (d) => ({ on: d.rhythm === 'vf' || d.rhythm === 'vt' }) },
   { id: 'no_pulse', priority: 'high', channel: 'abp', label: 'Geen arteriële pulsatie', check: (d) => ({ on: !d.pulse && d.rhythm !== 'vf' && d.rhythm !== 'asystole' }) },
-  { id: 'apnea', priority: 'high', label: 'Apneu', check: (d, _a, c) => ({ on: c.spontaneous && d.rr < 3, value: d.rr }) },
+  { id: 'apnea', priority: 'high', label: 'Apneu', check: (d, a, c) => ({ on: c.spontaneous && d.rr < a.apneaRr, value: d.rr }) },
   // A rhythm the pacemaker takes over (paced beats with capture) is no rhythm alarm on a monitor with pacer detection.
   { id: 'rhythm_change', priority: 'medium', channel: 'ecg', label: 'Ritmestoornis', check: (d) => ({ on: (d.rhythm === 'af' || d.rhythm === 'jet' || d.rhythm === 'avb3') && !d.paced }) },
   { id: 'map_low_crit', priority: 'high', channel: 'abp', label: 'MAP kritisch laag', check: (d, a) => ({ on: d.map < a.mapLowCrit, value: d.map, limit: a.mapLowCrit }) },
@@ -375,7 +379,7 @@ export function sampleLab(test: LabTest, s: Snapshot, patient: PatientState, mp:
       break;
     case 'vbg':
       values.svo2 = clamp(s.svo2 * 100 + n.sat * (z0 as number), 0, 100);
-      values.pvo2 = Math.max(1, s.pvo2 + n.po2 * 0.5 * (z1 as number));
+      values.pvo2 = Math.max(1, s.pvo2 + n.po2 * mp.lab.noisePvo2Rel * (z1 as number));
       values.lactate = Math.max(0, s.lactate + n.lactate * (z2 as number));
       key = vbgKey(values, mp);
       break;
@@ -438,17 +442,6 @@ export function sampleLab(test: LabTest, s: Snapshot, patient: PatientState, mp:
   return { result, rng: rng.state };
 }
 
-/** Display bounds for echo measurements (structural: keep numbers within a readable, physical range). */
-const FILL_MIN = 0.3;
-const FILL_MAX = 3;
-const EF_MIN = 0.1;
-const EF_MAX = 0.8;
-const CONTRACTILITY_MIN = 0.2;
-const CONTRACTILITY_MAX = 1.6;
-const VCI_VAR_MIN = 5;
-const VCI_VAR_MAX = 60;
-const EFFUSION_MAX_MM = 40;
-
 /**
  * Relative filling (1 = handover state). The ventricles see the pericardial pressure from outside (their size
  * follows the transmural pressure: small in tamponade); the inferior caval vein lies outside the pericardium and
@@ -473,12 +466,12 @@ export function echoReport(s: Snapshot, patient: PatientState, mp: MonitorParams
   const e = mp.echo;
   const f = fills(s, patient);
   const values: Record<string, number> = {
-    lvedd: e.lveddRef * Math.cbrt(clamp(f.lv, FILL_MIN, FILL_MAX)),
-    lvef: 100 * clamp(e.lvefRef * s.contractilityLV, EF_MIN, EF_MAX),
-    tapse: e.tapseRef * clamp(s.contractilityRV, CONTRACTILITY_MIN, CONTRACTILITY_MAX),
-    vci: e.vciRef * Math.sqrt(clamp(f.ivc, FILL_MIN, FILL_MAX)),
-    vciVar: clamp(e.vciVarRef / Math.max(f.ivc, FILL_MIN), VCI_VAR_MIN, VCI_VAR_MAX),
-    effusion: clamp((e.effusionMmPerMlKg * s.vPeri) / patient.weightKg, 0, EFFUSION_MAX_MM),
+    lvedd: e.lveddRef * Math.cbrt(clamp(f.lv, e.fillMin, e.fillMax)),
+    lvef: 100 * clamp(e.lvefRef * s.contractilityLV, e.efMin, e.efMax),
+    tapse: e.tapseRef * clamp(s.contractilityRV, e.contractilityMin, e.contractilityMax),
+    vci: e.vciRef * Math.sqrt(clamp(f.ivc, e.fillMin, e.fillMax)),
+    vciVar: clamp(e.vciVarRef / Math.max(f.ivc, e.fillMin), e.vciVarMin, e.vciVarMax),
+    effusion: clamp((e.effusionMmPerMlKg * s.vPeri) / patient.weightKg, 0, e.effusionMaxMm),
   };
   const obs = {
     arrest: s.arrest,
@@ -538,7 +531,7 @@ export function findings(s: Snapshot, patient: PatientState, mp: MonitorParams, 
     if (atel) out.push(`Auscultatie: verminderd ademgeruis ${hints.atelectasisSide ?? 'basaal'}.`);
     else if (congestion) out.push('Auscultatie: crepitaties beiderzijds basaal.');
     else out.push('Auscultatie: vesiculair ademgeruis beiderzijds.');
-    const clotted = patient.pert.drain_patency.to < 0.5 && patient.support.drainBoost < i.drainStripVisible;
+    const clotted = patient.pert.drain_patency.to < i.drainClottedPatency && patient.support.drainBoost < i.drainStripVisible;
     out.push(`Drains: ${Math.round(s.drainRate)} mL/u, ${clotted ? 'stolsels zichtbaar in de drainslangen, drains lijken verstopt' : 'geen stolsels'}; wondgebied ${s.bleedRate > i.woundBleedingMlH ? 'bloederig' : 'rustig'}.`);
     if (!s.pulse) out.push('Geen palpabele pulsaties; patiënt niet aanspreekbaar.');
     if (s.vent.mode === 'spontaneous') out.push(`Ademhaling: frequentie ${Math.round(s.rr)}/min${s.rr > mp.alarm.rrHigh ? ', gebruik van hulpademhalingsspieren' : ''}.`);

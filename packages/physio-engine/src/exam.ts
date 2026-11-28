@@ -54,7 +54,7 @@ export function appearance(s: Snapshot, patient: PatientState, mp: MonitorParams
     rr: s.rr,
     laboured: breathing === 'spontaan' && s.rr > mp.alarm.rrHigh,
     drainRed: s.bleedRate > e.drainRedMlKgH * patient.weightKg,
-    drainClotted: patient.pert.drain_patency.to < 0.5 && patient.support.drainBoost < i.drainStripVisible,
+    drainClotted: patient.pert.drain_patency.to < i.drainClottedPatency && patient.support.drainBoost < i.drainStripVisible,
     lowUrine: s.urine < mp.alarm.urineTarget,
   };
 }
