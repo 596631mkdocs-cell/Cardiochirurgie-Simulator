@@ -417,6 +417,11 @@ await rx.getByRole('radio', { name: 'Stolling en bloed' }).click();
 const nBlood = await rx.locator('tbody tr').count();
 await rx.getByRole('radio', { name: 'Alle' }).click();
 check('voorschrijven: categorieën filteren en elk gemodelleerd middel toont wat het model doet', nBlood > 0 && nBlood < nAll && (await rx.locator('tr[data-item="dobutamine"] details.rx-model').count()) === 1, `${nBlood} van ${nAll}`);
+// Round 6b-A.2 (N2): amiodarone says that its effect on AV conduction is not modelled.
+await rx.getByLabel('Zoek middel of product').fill('amiodaron');
+const amioText = (await rx.locator('tr[data-item="amiodaron"]').textContent()) ?? '';
+check('ronde 6b-A.2 (N2): amiodaron: AV-geleiding niet gemodelleerd, in "Wat het model doet"', /AV-geleiding[^.]*niet gemodelleerd/.test(amioText), amioText.replace(/\s+/g, ' ').slice(0, 200));
+await rx.getByLabel('Zoek middel of product').fill('');
 const dobu = rx.locator('tr[data-item="dobutamine"]');
 await dobu.getByLabel('Dosis Dobutamine in µg/kg/min').fill('50');
 await dobu.getByRole('button', { name: 'Opdragen' }).click();

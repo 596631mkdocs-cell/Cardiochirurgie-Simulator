@@ -418,7 +418,7 @@ export function sampleLab(test: LabTest, s: Snapshot, patient: PatientState, mp:
       // Ischaemia shows as ST depression on an organised rhythm.
       ecg = { rhythm: s.rhythm, hr: s.hr, paced: s.paced, pacing: patient.support.pacing.mode, cpr: s.cpr, ischemia: patient.ischemia > patient.p.adv.isch.onset && s.rhythm !== 'vf' && s.rhythm !== 'asystole', pacedAtria: s.pacedAtria, atrialRate: s.atrialRate };
       text = [NO_RATE.includes(s.rhythm) ? 'Automatische meting: geen frequentie te bepalen.' : `Automatische meting: frequentie ca. ${Math.round(s.hr)}/min.`];
-      key = ecgKey(s.rhythm, s.hr, s.paced, ecg.ischemia, s.cpr, mp);
+      key = ecgKey(s.rhythm, s.hr, s.paced, ecg.ischemia, s.cpr, mp, s.pacingBlock);
       break;
     case 'coag': {
       const c = patient.coag;

@@ -266,3 +266,10 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
   model gebruikt nu 60 per minuut (A402).
 - **V302** Hoeveel daalt de CVD als de VA-ECMO aan staat, en welke perfusie-index toont de monitor zonder pols bij
   reanimatie of ECMO (A400)?
+- **V303** Hoeveel verlaagt amiodaron intraveneus (5 mg/kg) de sinusfrequentie bij een kind na hartchirurgie, en hoe
+  snel? Het model geeft nu ongeveer 9 % na 15 minuten (A410).
+- **V304** Welke bovengrens en welke totale atriale refractaire periode stel je bij DDD na hartchirurgie per leeftijd
+  in (A411)?
+- **V305** Hoe snel warmt een volwassene na een lange pomptijd passief op op de IC, en tot welke temperatuur? Het model
+  gebruikt nu 0,5 °C per uur tot 36,8 °C (A412).
+

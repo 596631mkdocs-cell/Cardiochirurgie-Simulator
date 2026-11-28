@@ -86,6 +86,7 @@ export const STRUCTURAL_NUMBERS: StructuralNumber[] = [
   { file: 'model.ts', value: 60, context: '(adv.isch.arrestHazard * ((s.ischemia - adv.isch.onset) / (1 - adv.isch.onset)) * dt) / 60', reason: `${MIN}: kans per minuut naar kans per stap` },
   { file: 'model.ts', value: 3600, context: '(adv.arrest.lactateMmolH * Math.max(0, 1 - flowTotal / k.co0) * dt) / 3600', reason: HOUR },
   { file: 'model.ts', value: 60, context: '(adv.rhythm.amioConvPerMin * fx.antiarrhythmic * dt) / 60', reason: `${MIN}: kans per minuut naar kans per stap` },
+  { file: 'model.ts', value: 2, context: 'hrSinus / 2', reason: `${MATH}: bij 2:1-geleiding volgt de kamer elke tweede boezemslag` },
   { file: 'model.ts', value: 2, context: '(rate / r.afDeficitRefRate) ** 2', reason: `${MATH}: de vorm (kwadratisch) van het polsdeficit bij AF; zie verslag 6b-A, kandidaat voor het register` },
   // numerics.ts: numerical settings, unit conversions and one natural constant
   { file: 'numerics.ts', value: 1e-10, context: 'ROOT_TOL = 1e-10', reason: NUMERIC },
@@ -106,6 +107,8 @@ export const STRUCTURAL_NUMBERS: StructuralNumber[] = [
   { file: 'numerics.ts', value: 8.6, context: 'PH_SEARCH_MAX = 8.6', reason: NUMERIC },
   { file: 'numerics.ts', value: 3600, context: 'MOSTELLER_DIVISOR = 3600', reason: 'formule: de noemer van de Mosteller-formule voor het lichaamsoppervlak' },
   { file: 'numerics.ts', value: 0.01, context: 'PO2_SEARCH_MIN = 0.01', reason: NUMERIC },
+  { file: 'numerics.ts', value: 60000, context: 'MS_PER_MIN = 60000', reason: 'eenheid: milliseconden ↔ minuten' },
+  { file: 'numerics.ts', value: 3600, context: 'SECONDS_PER_HOUR = 3600', reason: HOUR },
   { file: 'numerics.ts', value: 0.21, context: 'ROOM_AIR_FIO2 = 0.21', reason: 'natuurconstante: zuurstoffractie van kamerlucht' },
   { file: 'numerics.ts', value: 0.1, context: 'MIN_PRESSURE_SPAN = 0.1', reason: 'numeriek: ondergrens van een drukverschil in een noemer (delen door nul)' },
   // rng.ts

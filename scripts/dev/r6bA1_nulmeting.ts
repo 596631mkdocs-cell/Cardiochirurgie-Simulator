@@ -1,12 +1,17 @@
 // Round 6b-A.1: write the baseline ("nulmeting") on the current code, before the coefficients move to the register.
-// Usage: npx vite-node scripts/dev/r6bA1_nulmeting.ts [--controle]   (--controle: compare, write nothing)
+// Usage: npx vite-node scripts/dev/r6bA1_nulmeting.ts [--naam r6bA2] [--controle]
+//   --naam: which baseline (default r6bA1, the one before 6b-A.1; r6bA2 is the one after 6b-A.2)
+//   --controle: compare, write nothing
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { baselineRuns, fingerprint, playBaselineRun, runKey } from '../../content/test/r6bA1-runs';
 import { baselineCases, runBaselineCase } from '../../packages/physio-engine/test/r6bA1-cases';
 
-const RUNS = 'content/test/reference/r6bA1-nulmeting.json';
-const ENGINE = 'packages/physio-engine/test/reference/r6bA1-nulmeting.json';
+const at = process.argv.indexOf('--naam');
+const naam = at > 0 ? (process.argv[at + 1] as string) : 'r6bA1';
+if (!/^r6bA\d$/.test(naam)) throw new Error(`onbekende nulmeting ${naam}`);
+const RUNS = `content/test/reference/${naam}-nulmeting.json`;
+const ENGINE = `packages/physio-engine/test/reference/${naam}-nulmeting.json`;
 const commit = execSync('git rev-parse HEAD').toString().trim();
 const check = process.argv.includes('--controle');
 
@@ -24,8 +29,8 @@ const cases: Record<string, ReturnType<typeof runBaselineCase>> = {};
 for (const c of baselineCases()) cases[c.id] = runBaselineCase(c);
 const t2 = Date.now();
 
-const runsDoc = { beschrijving: 'Nulmeting ronde 6b-A.1: uitkomst per casus, patiëntnummer en voorbeeldrun; runlogs van de standaardpatiënt', commit, runs, runlogs };
-const engineDoc = { beschrijving: 'Nulmeting ronde 6b-A.1: engine per laag en populatie (hash van het hele beloop en de volledige eindsnapshot)', commit, cases };
+const runsDoc = { beschrijving: `Nulmeting ${naam}: uitkomst per casus, patiëntnummer en voorbeeldrun; runlogs van de standaardpatiënt`, commit, runs, runlogs };
+const engineDoc = { beschrijving: `Nulmeting ${naam}: engine per laag en populatie (hash van het hele beloop en de volledige eindsnapshot)`, commit, cases };
 const a = JSON.stringify(runsDoc, null, 1) + '\n';
 const b = JSON.stringify(engineDoc, null, 1) + '\n';
 if (check) {

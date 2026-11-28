@@ -2,7 +2,7 @@
 // numbers of round 6, without treatment and with each example run: the outcome hash of the runner and a stronger
 // fingerprint over everything a learner sees (final snapshot, all results, the whole log with alarms and exam text).
 import { createHash } from 'node:crypto';
-import { playScript, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
+import { playScript, ScenarioRunner, type RunnerAction } from '@dsim/scenario';
 import { RUN_SCRIPTS, SCENARIOS } from '../index';
 
 export const VARIANTS = [0, 1, 98, 195, 292, 389, 486, 583, 680, 777, 874, 971, 1068];
@@ -25,11 +25,22 @@ export function baselineRuns(): BaselineRun[] {
 
 export const runKey = (b: BaselineRun) => `${b.scenario}#${b.variant}:${b.play}`;
 
-export function playBaselineRun(b: BaselineRun): ScenarioRunner {
+/** Play one run as playScript does; `watch` (round 6b-A.2) sees the runner after every step. */
+export function playBaselineRun(b: BaselineRun, watch?: (r: ScenarioRunner) => void): ScenarioRunner {
   const s = SCENARIOS.find((x) => x.id === b.scenario);
   if (!s) throw new Error(`onbekende casus ${b.scenario}`);
   const actions = b.play === 'geen' ? [] : ((RUN_SCRIPTS.find((x) => x.id === b.play) as { actions: { t: number; action: RunnerAction }[] }).actions);
-  return playScript(s, actions, { variant: b.variant });
+  if (!watch) return playScript(s, actions, { variant: b.variant });
+  // The same loop as playScript, with a look after every step.
+  const r = new ScenarioRunner(s, { variant: b.variant });
+  const max = s.end_conditions.time_limit_s + 3600;
+  while (r.status === 'running' && r.t < max) {
+    for (const a of actions) if (Math.abs(a.t - r.t) < r.runlog.dt / 2) r.act(a.action);
+    r.step();
+    watch(r);
+  }
+  if (r.status === 'running') r.finish('beëindigd');
+  return r;
 }
 
 export function fingerprint(r: ScenarioRunner): string {

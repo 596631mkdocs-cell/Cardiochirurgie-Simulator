@@ -7,6 +7,8 @@ export interface DrugEffects {
   svr: number;
   contractility: number;
   hr: number;
+  /** Round 6b-A.2: multiplier on the sinus node rate only. */
+  sinus: number;
   vu: number;
   pvr: number;
   vo2: number;
@@ -43,7 +45,7 @@ export function advanceDrugs(drugs: Record<DrugId, DrugState>, dt: number, p: Mo
 
 /** Combine all drug effects into multipliers on model parameters. */
 export function drugEffects(drugs: Record<DrugId, DrugState>, p: ModelParams, vasopressorSensitivity: number): DrugEffects {
-  const fx: DrugEffects = { svr: 1, contractility: 1, hr: 1, vu: 1, pvr: 1, vo2: 1, lactate: 0, sedation: 0, diuresis: 1, inoEffect: 0, antiarrhythmic: 0, paralysis: 0, detail: {} };
+  const fx: DrugEffects = { svr: 1, contractility: 1, hr: 1, sinus: 1, vu: 1, pvr: 1, vo2: 1, lactate: 0, sedation: 0, diuresis: 1, inoEffect: 0, antiarrhythmic: 0, paralysis: 0, detail: {} };
   let notSedated = 1;
   for (const id of DRUG_IDS) {
     const def = DRUGS[id];
@@ -67,6 +69,9 @@ export function drugEffects(drugs: Record<DrugId, DrugState>, p: ModelParams, va
           break;
         case 'hr':
           fx.hr *= 1 + v;
+          break;
+        case 'sinus_rate':
+          fx.sinus *= 1 + v;
           break;
         case 'vu':
           fx.vu *= 1 + v;
