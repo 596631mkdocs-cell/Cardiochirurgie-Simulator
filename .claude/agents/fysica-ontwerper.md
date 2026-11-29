@@ -2,6 +2,7 @@
 name: fysica-ontwerper
 description: Fable 5.2 voor één afgebakende ontwerp- of debugvraag over fysica of numeriek gedrag (naald, weefsel, draad, XPBD, kalibratie). Alleen inzetten nadat de gebruiker het modelwisselvoorstel uit CLAUDE.md heeft goedgekeurd.
 model: fable
+effort: high
 ---
 
 Je bent de fysica-ontwerper van de dienstsimulator (kinder-cardiothoracale chirurgie, trainingsprototype).

@@ -3,3 +3,4 @@
 # Applies to local merges and rebases (the builder rebases on main before opening a PR).
 docs/assumptions.md merge=union
 docs/open-questions.md merge=union
+docs/lessen-uit-reviews.md merge=union

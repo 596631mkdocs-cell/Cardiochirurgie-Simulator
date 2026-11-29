@@ -14,7 +14,8 @@ of succes meldt terwijl de handeling niet goed is gedaan. "Ziet er goed uit" is 
 **Stap 1, blind.** Lees de diff, de code eromheen, de tests, en uit de PR-beschrijving alleen "Ronde en spoor",
 "Doel" en "Acceptatiecriteria". Lees nog níet de rest van de PR-beschrijving, `docs/verslag-*.md`, `docs/sporen/` en
 de eigen controle van de ronde (in `docs/rondes/` of `docs/rondeplan.md`): die bevatten de conclusies van de bouwer en
-sturen je. Bedenk zelf proeven:
+sturen je. Dat geldt ook voor het kopje "Tegenlezing" in de PR: daar staat wat een subagent van de bouwer
+vóór de PR al vond. Lees het in stap 2 en zeg dan wat hij miste. Bedenk zelf proeven:
 - invoer waarmee een criterium op papier slaagt maar het gedrag niet klopt (randgevallen, extreme waarden, de
   verkeerde volgorde, niets doen, alles tegelijk);
 - of de tests echt meten wat het criterium zegt, of iets makkelijkers;
@@ -53,6 +54,9 @@ een nieuw te maken. Zet bovenaan de link naar de PR en de beoordeelde commit. Sc
 je mening is, en geef bij elk voorgesteld herstel aan hoe de bouwer kan toetsen of het werkt. Antwoord in de chat
 na publicatie alleen met de link naar het issue. Kun je geen issue maken (geen schrijfrecht), zeg dat dan in één
 zin en geef het verslag als tekst.
+
+**Review per stapel.** Vraagt de gebruiker om twee gestapelde PR's samen te beoordelen (de tweede heeft de branch
+van de eerste als basis), maak dan één issue per PR, maar lees en draai ze in één keer: begin bij de onderste.
 
 Een bevinding telt pas als de bouwer haar heeft nagespeeld. Een klinische verwachting zonder bron is een hypothese,
 geen fout van de simulator.
