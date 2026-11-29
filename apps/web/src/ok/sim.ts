@@ -197,7 +197,7 @@ export interface Stitch {
   tStart: number;
   tEnd: number | null;
   marker: { entry: Vec3; exit: Vec3 };
-  /** Round 9: how the needle was loaded when it went in (null without a needle holder). */
+  /** Round 9: how the needle was loaded when it went in, at its last entry (null without a needle holder). */
   load: Grip | null;
 }
 
@@ -1147,7 +1147,6 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
   }
 
   private newStitch(at: Vec3, angle: number, delta: number | null, f: number | null): Stitch {
-    if (this.grip) this.loads.push({ at: this.grip.at, angle: this.grip.angle });
     return {
       entry: [...at], exit: null, entryAngle: angle, depth: 0, passes: 1, peakForce: 0, punctureDepth: delta, punctureForce: f,
       exitForce: null, fault: null, tStart: this.t, tEnd: null, marker: this.marker(this.stitches.length),
@@ -1160,10 +1159,13 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     this.entryIdx = idx;
     this.exitIdx = -1;
     this.tooDeep = false;
+    // Review R10.0 (B6): every entry is recorded with its load, also a second entry of the same stitch after backing out.
+    if (this.grip) this.loads.push({ at: this.grip.at, angle: this.grip.angle });
     const s = this.current;
     if (!s) this.current = this.newStitch(at, angle, delta, f);
     else {
       s.passes++;
+      s.load = this.grip ? { at: this.grip.at, angle: this.grip.angle } : null;
       s.entry = [...at];
       s.exit = null;
       s.fault = null;
@@ -1346,9 +1348,9 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
         s.exit = null;
         this.exitIdx = -1;
         this.phase = 'in';
+        this.log('terug', 'De punt is door het uitsteekgat terug het weefsel in gedraaid: de uitsteek vervalt. Draai opnieuw naar voren om door hetzelfde gat uit te steken, of verder terug om de naald eruit te halen.');
         return;
       }
-        this.log('terug', 'De punt is door het uitsteekgat terug het weefsel in gedraaid: de uitsteek vervalt. Draai opnieuw naar voren om door hetzelfde gat uit te steken, of verder terug om de naald eruit te halen.');
       // Elsewhere the threaded needle can only press the surface.
       const f = indentForce(p, -tip[1]);
       this.note('punt', f);
@@ -1640,10 +1642,10 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
       this.theta = START_THETA;
     }
     if (this.opts.holder && this.gripPref) this.grip = { at: this.gripPref.at, angle: this.gripPref.angle };
-    this.lastArm = null;
-    this.jawsDown = false;
     // Review R10.0 (B4): the next frame starts from where the fresh needle is (for where the tip crosses the surface).
     this.lastPose = this.pose();
+    this.lastArm = null;
+    this.jawsDown = false;
     this.resets++;
     this.resetAt.push(this.input.length);
   }
@@ -1688,9 +1690,11 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     if (this.done) return false;
     this.input.push({ k: 'pull' });
     const s = this.current;
-    if (this.opts.holder && !this.grip && s && this.inTissue && !this.exited && !this.graspable()) {
+    if (this.opts.holder && !this.grip && s && this.inTissue && !this.graspable()) {
       // Round 9: a needle that cannot be grasped any more is taken out by the simulation; the bite does not count.
       // Round 10.0: wholly in the tissue, or a free part that these jaws cannot grasp: counted and named apart.
+      // Review R10.0 (B2): also after the tip came out. The shortcut stands for a motion the learner could make, and
+      // with nothing to grasp there is none; the message on letting go says the same.
       if (this.reach() === 'in_weefsel') {
         this.buried++;
         this.discard('De naald zat helemaal in het weefsel en was niet meer te pakken: de simulatie haalt hem eruit en de hap telt niet. Laad de naald zo dat er genoeg buiten het weefsel blijft, of neem een grotere naald.');
@@ -1790,6 +1794,8 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
       out.push({ id: 'padratio', label: 'Padratio (weg / rechte lijn)', value: straight > 0 ? path / straight : null, unit: '–', target: 'dicht bij 1' });
       out.push({ id: 'nauwkeurigheid', label: 'Gemiddelde afstand tot het doelmidden', value: this.hits.length ? this.hits.reduce((a, h) => a + h.error, 0) / this.hits.length : null, unit: 'mm', target: `< ${p.tolerance} mm` });
       out.push({ id: 'fouten', label: 'Fouten (naast het doel, door het oppervlak geprikt)', value: this.misses + this.pricks, unit: 'n', target: '0' });
+      // Review R10.0 (B7): what the panel showed in T0 (the tip pressing in, the needle body, the jaws) is in the debrief too.
+      out.push(this.loadMetric());
     } else {
       const s = this.stitches;
       const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
