@@ -1,41 +1,43 @@
 # Ronde 10 — Twee instrumenten tegelijk: het pincet
 
 Spoor: OK. Opgesteld 28 november 2026, op `main` na ronde 9 (R2.9, commit `a7719c7`). Bijgewerkt na jouw akkoord op
-10.1 en na de review van R2.9 (issue #4, `Review R2.9`), en daarna met de criteria van 10.2 en 10.3.
+10.1, na de review van R2.9 (issue #4, `Review R2.9`), met de criteria van 10.2 en 10.3, en op 29 november na het
+bouwen van 10.0.
 
-## Samenvatting (28 november 2026, derde versie)
+## Samenvatting (29 november 2026)
+
+**Wat er is**
+
+1. 10.0 is gebouwd: de vier kruisproeven uit de review van R2.9 slagen als test (M1–M7) en blijven als regressietest
+   staan. De pull request wacht op de volledige review (`Review R10.0`). Het verslag staat in
+   `docs/verslag-ronde-10.md`.
+2. De kaken van de naaldvoerder stuiten nu op hun grens; wie niet overpakt, komt niet verder.
 
 **Wat er komt**
 
-1. 10.2: het pincet vangt de naald achter de punt op; je laat de naaldvoerder los, draait de naald met het pincet uit
-   en geeft hem terug aan de naaldvoerder.
-2. Houdt buiten het weefsel niemand de naald vast, dan valt hij. Houden beide hem vast, dan loopt de kracht op tot het
-   pincet glipt of het weefsel scheurt; wat het eerst gebeurt, volgt uit de getallen.
-3. 10.3: druk je met het pincet net voorbij de uitsteek, dan komt de punt eerder, loodrechter en met minder kracht
-   door; druk je aan de verkeerde kant, dan glijdt hij weg.
-4. De debrief zegt per steek of je opving, overgaf en tegendruk gaf, en wat dezelfde steek zonder tegendruk had gedaan.
+3. 10.1 (het pincet op de desktop) begint als 10.0 is samengevoegd. Daarna jouw korte speelmoment.
+4. 10.2 (opvangen en overgeven) en 10.3 (tegendruk): de criteria hieronder zijn **voorlopig** tot na dat speelmoment.
 
 **Wat er voor jou verandert**
 
-5. Een steek gaat met twee handen zoals in het echt. De spatie blijft, en de debrief telt hoe vaak je hem gebruikte.
-6. Er komen twee korte metingen op het oefenkussen bij (keukenweegschaal): de dubbele greep en de tegendruk.
-7. De kleine keuzes heb ik zelf gemaakt, ook de open punten 10–13, 15 en 16 van 10.0; ze staan met reden onderaan.
+5. Een steek waarbij de kaken op het weefsel komen, vraagt nu echt loslaten en overpakken.
+6. De debrief toont de belasting per bron en het laden bij elke insteek, en telt "niet meer te pakken" apart.
+7. Een export noemt de versie van het model (`ok-10.0`); een oudere export speelt af met een melding.
 
-**Beslissingen die van jou zijn** (uitgewerkt onder "Beslispunten")
+**Van jou**
 
-8. 10.0 is niet gebouwd: op GitHub staat geen pull request of branch van 10.0 (alleen #5, van het IC-spoor). Mag ik
-   10.0 bouwen, en mag de export het veld `model` krijgen?
-9. Dubbele greep: wat geeft het eerst mee, de greep van het pincet of het weefsel? Voorstel: het pincet (2 N).
-10. Tegendruk: waar zet jij het pincet bij de uitsteek, en vanaf welke druk is het te hard? Voorstel: 1,5 N.
+8. De pull request van 10.0 beoordelen laten door Astra en samenvoegen.
+9. De releasenaam in de app staat nog op R2.9; die tekst delen beide sporen. Zeg het als ik hem mag aanpassen.
+10. De vragen V200–V203 in `docs/open-questions.md` (naald, aanraking van de kaken, laden, toegang) zijn voor jou.
 
-**Stand per subdoel:** nog niets gebouwd.
+**Stand per subdoel**
 
 | Subdoel | Criteria | Stand |
 | --- | --- | --- |
-| 10.0 herstel | M1–M7 | Nagespeeld en uitgewerkt; wacht op jouw "bouw 10.0" (beslispunt 17) |
+| 10.0 herstel | M1–M7 | Gebouwd, alle controles groen; wacht op review en samenvoegen |
 | 10.1 pincet | L1–L9 | Akkoord (28 november); bouwen na 10.0 |
-| 10.2 opvangen en overgeven | L10–L17 | Nieuw in deze versie |
-| 10.3 tegendruk | L18–L24 | Nieuw in deze versie |
+| 10.2 opvangen en overgeven | L10–L17 | Voorlopig, tot na het speelmoment van 10.1 |
+| 10.3 tegendruk | L18–L24 | Voorlopig, tot na het speelmoment van 10.1 |
 | 10.4 hand en richting | volgt na 10.3 | |
 
 ## Doel en subdoelen
@@ -87,14 +89,15 @@ Twee dingen die de review niet noemt en die uit het naspelen volgen:
 
 ## Acceptatiecriteria 10.0
 
-Unit: `apps/web/src/ok/ronde10-herstel.test.ts`. De tests worden eerst geschreven en moeten op `main` falen met de
-getallen uit "Nagespeeld"; daarna de code. Ze blijven daarna staan als regressietest.
+Unit: `apps/web/src/ok/ronde10-herstel.test.ts`. De tests zijn eerst geschreven en faalden op `main` met de getallen
+uit "Nagespeeld" (18 van de 19; de negentiende is de controle dat overpakken wel werkt); daarna de code. Ze blijven
+staan als regressietest. Uitkomst en eigen controle: `docs/verslag-ronde-10.md`.
 
 | | Acceptatiecriterium | Test (en wat `main` nu geeft) |
 | --- | --- | --- |
 | M1 | **De kaken stuiten (K5).** De kaken van de naaldvoerder kunnen niet dieper in het weefsel dan de grens uit het register. Een beweging die ze dieper zou brengen, wordt gevolgd tot de grens en niet verder: naald en naaldvoerder blijven daar staan tot de hand terug beweegt of de cursist loslaat. Eén fout per keer dat de grens wordt bereikt, met de melding dat loslaten en overpakken nodig is. Dat geldt voor draaien en voor verschuiven, met de naald in of boven het weefsel. Waar de naald stopt, hangt niet af van de stapgrootte | De kruisproef K5: de kaken zijn in geen enkel beeld dieper dan de grens (nu 2,43 mm); de naald blijft in het weefsel staan en spatie geeft geen steek (nu een voltooide steek); één kaakfout. Dezelfde hap met stappen van 0,25°, 1° en 5°: dezelfde eindstand binnen 0,05°. De naaldvoerder recht omlaag duwen stopt op de grens. Met de routine voor overpakken lukt dezelfde hap zonder kaakfout (zoals nu). Naspelen geeft dezelfde poging. E2E: doordraaien met het wiel brengt de kaken niet dieper, het paneel toont nooit meer dan de grens, en terugdraaien werkt meteen |
 | M2 | **Wat getoond wordt, telt mee (K8).** Elke belasting die het paneel als belasting van het weefsel toont, wordt in hetzelfde beeld bijgeschreven in het maximum van haar bron, op de plek waar ze wordt berekend: punt (indrukken), overkant (optillen), zijwaarts, draad op de weefselbrug, naaldlijf, kaken. De debrief toont die maxima per bron. Niets wordt achteraf herberekend | Voor vier vaste pogingen (de leerboeksteek, zijwaarts trekken tot een scheur, schuin doorhalen, en K5 met een ruime kaakgrens) geldt in elk beeld: de getoonde belasting is niet groter dan het bijgehouden maximum van haar bron; en na afloop is het grootste bijgehouden maximum bitgelijk aan de grootste belasting die in enig beeld is getoond (nu bij K5: 4,89 N getoond tegen 0,02 N in de debrief). De debrief noemt elke bron die boven 0 kwam |
-| M3 | **Drie toestanden na het loslaten (K6).** De simulator onderscheidt: te pakken; een vrij stuk dat met deze bek en deze laadhoek niet te pakken is; en helemaal in het weefsel. De melding noemt welke, en bij de tweede hoeveel millimeter vrij is. De debrief telt ze apart: "naald in het weefsel verdwenen" alleen als er niets uitsteekt, en een eigen regel voor "niet meer te pakken". In beide gevallen haalt spatie de naald eruit en telt de hap niet | Dezelfde naald en bek in drie standen. De kruisproef K6 (1,04 mm vrij): de toestand is "niet te pakken", de melding noemt het vrije stuk, verdwenen blijft 0 (nu: "helemaal in het weefsel" en verdwenen 1). Dezelfde naald in een hap van 2,8 mm diep, zo ver gedraaid dat de hele boog onder het oppervlak ligt: "helemaal in het weefsel", verdwenen 1. Dezelfde naald na de uitsteek met genoeg vrij: te pakken. De indeling volgt in elke stand de meetkunde: verdwenen dan en alleen dan als geen punt van de naald boven het oppervlak ligt. Zonder overpakken lukt de hap van K6 niet meer (M1) |
+| M3 | **Drie toestanden na het loslaten (K6).** De simulator onderscheidt: te pakken; een vrij stuk dat met deze bek en deze laadhoek niet te pakken is; en helemaal in het weefsel. De melding noemt welke, en bij de tweede hoeveel millimeter vrij is. De debrief telt ze apart: "naald in het weefsel verdwenen" alleen als er niets uitsteekt, en een eigen regel voor "niet meer te pakken". In beide gevallen haalt spatie de naald eruit en telt de hap niet | Dezelfde naald en bek in drie standen. De kruisproef K6 (1,04 mm vrij): de toestand is "niet te pakken", de melding noemt het vrije stuk, verdwenen blijft 0 (nu: "helemaal in het weefsel" en verdwenen 1). Dezelfde naald in een hap van 2,8 mm diep, zo ver gedraaid dat de hele boog onder het oppervlak ligt (met een ruime kaakgrens, omdat de kaken anders eerder stuiten): "helemaal in het weefsel", verdwenen 1. Dezelfde naald na de uitsteek met genoeg vrij: te pakken. De indeling volgt in elke stand de meetkunde: verdwenen dan en alleen dan als geen punt van de naald boven het oppervlak ligt. Zonder overpakken lukt de hap van K6 niet meer (M1) |
 | M4 | **Een gat is zo groot als het is (K2).** Een punt die op heel weefsel landt, moet prikken. Een bestaand gat wordt alleen hergebruikt als de naald de opening overlapt: de afstand tot het gat of de scheur is kleiner dan de helft van gatbreedte plus naalddikte. Terugtrekken langs het eigen kanaal blijft door het eigen gat gaan (ronde 7, H3). Zonder naald uit de set (de tests van rondes 7 tot en met 8b) blijft de zoekstraal van 1 mm | De kruisproef K2: op 0 mm hergebruik zonder prik (één gat); op 0,8 mm een tweede prik met eigen indrukking en kracht, twee gaten van 0,131 mm (nu één gat tot 0,99 mm). De omslag ligt bij 0,131 mm, getoetst op 0,10 en 0,16 mm. Met de omgekeerd snijdende naald ligt de omslag verder, volgens zijn bredere gat. Langs een scheur: hergebruik over de hele lengte, erbuiten niet. De tests van H3 slagen ongewijzigd |
 | M5 | **Dezelfde beweging, dezelfde schade (K7).** Bij het doorhalen hangen de eerste schade en de piek niet af van de beeldsnelheid. Maat, vooraf gekozen: ten opzichte van dezelfde beweging met 1000 stappen per seconde is de eerste schade gelijk, wijken de grootste trekkracht en de grootste belasting van de weefselbrug tot die schade hooguit 5 % af, en de doorgetrokken lengte hooguit 0,5 mm; bij 10, 30, 60 en 120 stappen per seconde en bij een onregelmatige reeks. Gaan beide grenzen binnen één beeld over, dan telt de schade die langs de beweging het eerst haar grens bereikt | De kruisproef K7 bij vijf tijdstappen: overal dezelfde eerste schade (nu draadbreuk bij 10 en 30, doorsnijden bij 60 en 120) en pieken binnen 5 % (nu 6,44 tot 4,07 N). Twee opgezette gevallen waarin beide grenzen binnen één stap van 0,1 s worden gepasseerd: één waarin de weefselbrug eerst is, één waarin de draad eerst is; de uitkomst volgt de volgorde, bij elke tijdstap. De proef meet ook de andere fasen (prikken, zijwaarts scheuren, kaken) bij dezelfde tijdstappen; die getallen komen in het verslag |
 | M7 | **Drie kleine punten uit de review.** De debrief toont het laden bij elke insteek, ook van afgebroken happen, in volgorde. De drie beoordelingsregels uit de code (het deel van de punt dat het weefsel mag raken, de richting waarbij doorsnijden de steek kost, het debriefdoel voor het laden) staan in het register, met dezelfde waarden, als placeholder. De melding bij terugveren zegt hoeveel de naald terugschoot en dat hij uit zijn boog was geduwd, zonder dat aan het laden toe te schrijven | Een poging met twee steken met dezelfde lading en één afgebroken hap met een andere: de debrief noemt drie ladingen in volgorde (nu één). De drie waarden komen uit het register en het gedrag van de bestaande tests is gelijk. De melding bevat het woord laden niet meer |
@@ -286,6 +289,8 @@ export) en schermafdrukken `ok-r10-*` (pincet open, dicht, op het weefsel, naast
 
 # Subdoel 10.2 — De naald opvangen en overgeven
 
+**Voorlopig.** Deze criteria worden na het speelmoment van 10.1 opnieuw bekeken en dan pas voorgelegd.
+
 Het pincet vangt de naald op waar de punt uit het weefsel komt, de naaldvoerder laat los, het pincet haalt de naald
 eruit en geeft hem terug aan de naaldvoerder. 10.2 bouwt op 10.0 (de kaken stuiten, M1; een naald die de naaldvoerder
 niet meer kan pakken, M3) en op 10.1 (het pincet met zijn stand en opening in de invoer).
@@ -367,6 +372,8 @@ Unit: `apps/web/src/ok/ronde10-2.test.ts`. End-to-end: `e2e/run.mjs`. De criteri
 
 # Subdoel 10.3 — Tegendruk
 
+**Voorlopig.** Deze criteria worden na het speelmoment van 10.1 opnieuw bekeken en dan pas voorgelegd.
+
 Het pincet drukt op het weefsel bij de uitsteek, zodat de punt er eerder en loodrechter doorheen komt. Op het weefsel
 van nu (hoogteveld); vastpakken en everteren van de rand volgen in ronde 11.
 
@@ -436,38 +443,22 @@ Daarna volgt het speelmoment van de ronde: een steek met twee handen voelt als h
 
 # Beslispunten
 
-## Open: van jou
+## Open
 
-17. **10.0 bouwen.**
-    Op GitHub staat geen pull request en geen branch van 10.0; de enige open pull request is #5 (IC, ronde 6b-A.1). In
-    deze repo is van 10.0 alleen dit bestand geschreven. De kleine keuzes van 10.0 heb ik nu zelf gemaakt (tabel
-    hieronder), zodat alleen jouw startsein nog ontbreekt.
-    Voorstel: ik bouw 10.0 op een eigen branch vanaf `main`, eerst de falende tests.
-    Zonder keuze: ik bouw niets. 10.1 tot en met 10.3 wachten op 10.0.
+Geen. De criteria van 10.2 en 10.3 komen na het speelmoment van 10.1 opnieuw langs.
 
-14. **De versie van het model in de export.**
-    Na 10.0, 10.2 en 10.3 kan een oudere export anders naspelen, en de app kan dat nu niet zien.
-    Voorstel: de export krijgt een veld `model` met de versie van de OK-fysica. De formaatnummers blijven: 4 en 5 met
-    één veld erbij, 6 voor een poging met pincet. Een export zonder dat veld, of met een oudere versie, speelt nog af
-    met de melding dat de uitkomst kan verschillen. Dit is een wijziging van het exportformaat en vraagt jouw akkoord.
-    Zonder keuze: geen veld. Het verslag zegt dan dat oude exports anders kunnen naspelen; de app meldt het niet.
+## Besloten door jou op 29 november 2026
 
-18. **Dubbele greep: wat geeft het eerst mee?**
-    Het model verdeelt een verschil tussen de handen over de twee handen en het weefsel (10.2, L13). Of het pincet
-    glipt of het weefsel scheurt, hangt af van hoe stevig een pincet een naald houdt. Daar heb ik geen bron voor; jij
-    weet het uit de praktijk.
-    Voorstel: houdkracht 2 N. Op het kussen glipt het pincet dan vóór het weefsel scheurt; de dubbele greep geeft
-    belasting en een naald die uit het pincet schiet, geen scheur. Het tijdpad zegt "zo nodig een scheur"; met deze
-    waarde komt die er op het kussen niet.
-    Alternatief: een hogere houdkracht (boven ongeveer 8 N scheurt het kussen eerst).
-    Zonder keuze: 2 N, placeholder, met de proef van L17 om het te meten.
+| | Punt | Besluit |
+| --- | --- | --- |
+| 17 | 10.0 bouwen | Ja; gebouwd op de branch `ronde-10-0-herstel` |
+| 14 | De versie van het model in de export | Akkoord: het veld `model`; de formaatnummers blijven 4 en 5, en 6 met pincet |
+| 16 | ESLint op de OK-logica | `eslint.config.js` blijft ongewijzigd |
+| 18 | Dubbele greep: houdkracht van het pincet | Het voorstel (2 N) als placeholder; meldingen en debrief zeggen dat het een modelgrens zonder bron is |
+| 19 | Tegendruk: waar, en wat te hard is | Het voorstel (de richting uit het model; te hard boven 1,5 N) als placeholder; meldingen en debrief zeggen dat het een modelgrens zonder bron is |
 
-19. **Tegendruk: waar, en wat is te hard?**
-    Het model zegt: drukken net voorbij de uitsteek helpt, aan de wondkant werkt het tegen (10.3, het rekenvoorbeeld).
-    Klopt die richting met hoe jij het doet? En vanaf welke druk beschadigt het pincet het weefsel?
-    Voorstel: de richting zoals het model hem geeft; te hard boven 1,5 N (ongeveer 1,1 mm indrukken op dit kussen).
-    Zonder keuze: het voorstel, placeholder. Klopt de richting volgens jou niet, dan is dat een bevinding tegen het
-    mechanisme en pas ik de criteria van 10.3 aan vóór het bouwen.
+Voor 10.2 en 10.3 betekent 18 en 19: elke melding en elke debriefregel die de houdkracht of de drukgrens noemt, zegt
+erbij dat het een modelgrens zonder bron is. Dat komt als eis in L13, L14, L16 en L22 als die criteria definitief worden.
 
 ## Kleine keuzes, door de bouwer gemaakt
 

@@ -307,7 +307,9 @@ describe('Ronde 9 (K6): loslaten en overpakken', () => {
   });
 
   it('pakken kan alleen op het vrije deel, niet op de punt en niet in het weefsel', () => {
-    const { sim, plan, holder } = setup();
+    // Round 10.0 (M1): loaded further back. Loaded in the middle, the jaws now stop at their limit before the tip is
+    // out; until R2.9 they went on through the tissue and this test relied on that.
+    const { sim, plan, holder } = setup(TASK_NEEDLES.T1.standard, { at: 0.2 });
     bite(sim, plan.c, plan.phiE - 8, plan.phiX + 8);
     expect(sim.phase).toBe('uitdraaien');
     sim.release();
@@ -336,7 +338,9 @@ describe('Ronde 9 (K6): loslaten en overpakken', () => {
     expect(sim.tears).toBe(0);
   });
 
-  it('een naald die helemaal in het weefsel verdwijnt, is niet meer te pakken; spatie haalt hem eruit en de hap telt niet', () => {
+  // Round 10.0 (M3): in this bite 0,84 mm of the 18,85 mm needle is still out of the tissue. Until R2.9 that counted as
+  // "wholly in the tissue"; it is a free part that these jaws cannot grasp, and it is named and counted as such.
+  it('een naald waarvan te weinig uitsteekt om te pakken, is niet meer te pakken; spatie haalt hem eruit en de hap telt niet', () => {
     const t = new AnnulusTask(mvParams(), undefined, 1, { needle: needleSpec(TASK_NEEDLES.MA.standard), holder: holderSpec() });
     t.skipLandmarks();
     for (let i = 0; i < 80; i++) t.update(FRAME, [0, 20, 0], 200);
@@ -344,13 +348,14 @@ describe('Ronde 9 (K6): loslaten en overpakken', () => {
     driveIdeal(t, { c: b.c, yaw: b.yaw, roll: b.roll }, b.phiE - 8, b.phiX + t.sim.p.needleArc + 8, FRAME);
     expect(t.sim.grip).toBeNull();
     expect(t.sim.inTissue).toBe(true);
-    expect(t.sim.events.some((e) => /geen deel van de naald meer vrij om te pakken/.test(e.text))).toBe(true);
+    expect(t.sim.events.some((e) => /steekt nog 0,8 mm van de naald uit het weefsel, maar met deze bek en deze laadhoek is hij daar niet te pakken/.test(e.text))).toBe(true);
     expect(t.pullThrough()).toBe(false);
-    expect(t.sim.buried).toBe(1);
+    expect(t.sim.unreachable).toBe(1);
+    expect(t.sim.buried).toBe(0);
     expect(t.stitches.length).toBe(0);
     expect(t.sim.inTissue).toBe(false);
     expect(t.sim.grip).not.toBeNull();
-    expect(Object.fromEntries(t.metrics().map((m) => [m.id, m])).fouten?.note).toMatch(/naald in het weefsel verdwenen 1/);
+    expect(Object.fromEntries(t.metrics().map((m) => [m.id, m])).fouten?.note).toMatch(/naald in het weefsel verdwenen 0 · naald niet meer te pakken 1/);
   });
 
   it('een uit zijn boog geduwde naald schiet na het loslaten terug naar zijn eigen spoor', () => {

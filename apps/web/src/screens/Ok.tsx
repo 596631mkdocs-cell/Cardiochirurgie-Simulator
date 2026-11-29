@@ -35,6 +35,8 @@ const HOOK_DT = 1 / 60;
 /** Round 9: how far Z, X or the wheel move the place where the needle holder will grasp (fraction of the arc). */
 const GRASP_STEP = 0.02;
 const GRASP_PER_WHEEL = 0.0005;
+/** Round 10.0: the jaws count as at their limit within this distance of it (mm; display only). */
+const JAW_SHOWN_EPS = 1e-6;
 /** Load sliders: place (% of the arc from the swage) and angle (°), with their steps. */
 const LOAD_MIN = 5;
 const LOAD_MAX = 95;
@@ -123,6 +125,9 @@ function NeedlePanel({ sim, task, needle, onChoose, onLoad, preview, sizes }: {
   const load = sim.gripPref ?? h?.grip ?? { at: 0.5, angle: 90 };
   const g = { r: sim.p.needleRadius, arc: sim.p.needleArc };
   const jaws = h && sim.grip ? jawLowest(sim.pose(), g, sim.grip, h).y : null;
+  // Round 10.0: the jaws stop at their limit; a needle that was let go may have no place left to grasp.
+  const atLimit = !!h && jaws !== null && -jaws >= h.contact - JAW_SHOWN_EPS;
+  const reach = h && !sim.grip && sim.inTissue ? sim.reach() : null;
   return (
     <Panel title="Naald en naaldvoerder">
       <label className="ok-field small">Naald en draad
@@ -144,10 +149,14 @@ function NeedlePanel({ sim, task, needle, onChoose, onLoad, preview, sizes }: {
           </div>
           <p className="small" role="status" data-testid="ok-holder">
             {sim.grip
-              ? <>Naaldvoerder: vast op {nl(100 * sim.grip.at, 0)} % van de draad naar de punt, {nl(sim.grip.angle, 0)}°{Math.abs(sim.grip.angle - 90) < 0.5 ? ' (loodrecht)' : ''}; kaken {jaws !== null && jaws < 0 ? `${nl(-jaws, 1)} mm in het weefsel` : `${nl(jaws ?? 0, 1)} mm boven het weefsel`}.</>
+              ? <>Naaldvoerder: vast op {nl(100 * sim.grip.at, 0)} % van de draad naar de punt, {nl(sim.grip.angle, 0)}°{Math.abs(sim.grip.angle - 90) < 0.5 ? ' (loodrecht)' : ''}; kaken {jaws !== null && jaws < 0 ? `${nl(-jaws, 1)} mm in het weefsel` : `${nl(jaws ?? 0, 1)} mm boven het weefsel`}{atLimit ? `: ze stuiten op de grens van ${nl(h.contact, 1)} mm en de naald kan zo niet verder. Laat los (G) en pak over` : ''}.</>
+              : reach === 'in_weefsel'
+              ? <>Naald losgelaten; hij zit helemaal in het weefsel en is niet meer te pakken. Spatie haalt hem eruit; de hap telt dan niet.</>
+              : reach === 'niet_te_pakken'
+              ? <>Naald losgelaten; er steekt nog {nl(sim.freeLength(), 1)} mm uit het weefsel, te weinig om met deze bek te pakken. Spatie haalt hem eruit; de hap telt dan niet.</>
               : <>Naald losgelaten. Pak met G op {nl(100 * (preview ?? 0.5), 0)} % van de draad naar de punt; kies de plek met Z en X of het wiel.</>}
           </p>
-          <p className="small muted">Laden (plek en hoek) kan als de naald vrij is; in het weefsel laat je los en pak je over. Standaard volgens de procedurekaart: midden, loodrecht. Overgepakt {sim.regrasps}×.</p>
+          <p className="small muted">Laden (plek en hoek) kan als de naald vrij is; in het weefsel laat je los en pak je over. De kaken kunnen niet dieper dan {nl(h.contact, 1)} mm in het weefsel (modelgrens, placeholder): daar blijft de naald staan. Standaard volgens de procedurekaart: midden, loodrecht. Overgepakt {sim.regrasps}×.</p>
         </>
       )}
     </Panel>
@@ -173,6 +182,8 @@ export function OkSim() {
   const turn = useRef(0);
   const resetsSeen = useRef(0);
   const movedSeen = useRef(0);
+  /** Round 10.0: frames in which the jaws stopped the needle; the hand follows, so that turning back works at once. */
+  const stoppedSeen = useRef(0);
   /** Round 9: where the needle holder will grasp while the needle is let go (fraction of the arc from the swage). */
   const graspAt = useRef<number | null>(null);
   const drag = useRef<{ from: Vec3; c0: Vec3 } | null>(null);
@@ -200,6 +211,7 @@ export function OkSim() {
     turn.current = 0;
     resetsSeen.current = s.resets;
     movedSeen.current = s.moved;
+    stoppedSeen.current = s.stopped;
     graspAt.current = null;
     viewRef.current?.setGraspPreview(null);
     setAttempt(a);
@@ -227,7 +239,7 @@ export function OkSim() {
   const follow = (s: OrSim) => {
     // A needle that is let go stays where the tissue holds it: the hand follows it, so that grasping does not move it.
     const letGo = !!s.opts.holder && !s.grip;
-    if (s.resets === resetsSeen.current && s.moved === movedSeen.current && !letGo) return;
+    if (s.resets === resetsSeen.current && s.moved === movedSeen.current && s.stopped === stoppedSeen.current && !letGo) return;
     if (s.resets !== resetsSeen.current && graspAt.current !== null) {
       // A fresh needle comes loaded: the place chosen for grasping the previous one is gone.
       graspAt.current = null;
@@ -235,6 +247,7 @@ export function OkSim() {
     }
     resetsSeen.current = s.resets;
     movedSeen.current = s.moved;
+    stoppedSeen.current = s.stopped;
     input.current = { c: [...s.c] as Vec3, theta: s.theta, yaw: s.yaw, roll: s.roll };
     turn.current = 0;
   };
@@ -521,7 +534,7 @@ export function OkSim() {
             <p className="warn small">Geen haptiek. De krachten zijn modelwaarden uit het register (placeholder), niet gemeten en niet gevalideerd. Desktopbediening is voor ontwikkeling en meekijken; de taken zijn bedoeld voor VR <P />.</p>
             <Segmented value={task} options={[['T0', 'T0 · punten raken'], ['T1', 'T1 · losse hechtingen'], ['MA', 'MA · mitralisannulus']]} onChange={(t) => { setTask(t); restart(t); }} label="Taak" />
             {task === 'T0' && <p className="small">Raak met de naaldpunt de gele doelen aan, één voor één. Aanraken deukt het kussen in; wie doordrukt tot de prikgrens, prikt erin.</p>}
-            {task === 'T1' && <p className="small">Zet {sim.p.t1Stitches} losse steken over de wond op de blauwe markeringen. Druk de punt zo loodrecht mogelijk in tot hij prikt en <strong>draai</strong> de naald langs zijn boog door het weefsel: schuiven of zijwaarts trekken belast het weefsel en scheurt het. Aan de overkant tilt de punt het oppervlak eerst op. Draai de naald daarna langs de boog eruit en trek de draad door in de richting van het steekkanaal; spatie is de snelkoppeling voor ideaal doortrekken. De naaldvoerder houdt de naald waar je hem laadde: komen de kaken op het weefsel, laat dan los (G) en pak over. De knoop legt de simulatie zelf.</p>}
+            {task === 'T1' && <p className="small">Zet {sim.p.t1Stitches} losse steken over de wond op de blauwe markeringen. Druk de punt zo loodrecht mogelijk in tot hij prikt en <strong>draai</strong> de naald langs zijn boog door het weefsel: schuiven of zijwaarts trekken belast het weefsel en scheurt het. Aan de overkant tilt de punt het oppervlak eerst op. Draai de naald daarna langs de boog eruit en trek de draad door in de richting van het steekkanaal; spatie is de snelkoppeling voor ideaal doortrekken. De naaldvoerder houdt de naald waar je hem laadde: komen de kaken op het weefsel, dan kan de naald niet verder; laat dan los (G) en pak over. De knoop legt de simulatie zelf.</p>}
             {ma && <MaIntro ma={ma} />}
             <dl className="ok-keys small">
               <dt>Slepen</dt><dd>naald bewegen over {ma ? 'de klep' : 'het kussen'} (muisknop ingedrukt){ma ? '; bij de landmarks: klikken' : ''}</dd>

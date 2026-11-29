@@ -7,10 +7,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { defaultRegister } from '@dsim/parameters';
 import { attemptOf, exportAttempt, fromExport, modelNote, replayAttempt } from './attempt';
-import { driveIdeal, jawLowest, padBite, type Grip, type HolderSpec } from './holder';
+import { driveIdeal, jawLowest, padBite, type Driven, type Grip, type HolderSpec } from './holder';
 import { holderSpec, needleSpec, withNeedle, type NeedleId } from './needles';
 import { orParams } from './params';
-import { indentForce, LOAD_SOURCES, needlePoint, OK_MODEL, OrSim, type OrParams, type Vec3 } from './sim';
+import { indentForce, LOAD_SHOWN_N, LOAD_SOURCES, needlePoint, OK_MODEL, OrSim, type OrParams, type Vec3 } from './sim';
 import { FRAME, move } from './test-helpers';
 
 const EVENTS = ['draadbreuk', 'doorgesneden'];
@@ -136,8 +136,14 @@ describe('Ronde 10.0 (M2): wat getoond wordt, telt mee (kruisproef K8)', () => {
     // The textbook stitch with regrasping.
     const a = setup('pp5_h13_rond');
     const wa = watched(a.sim, (step) => {
-      const upd = a.sim.update.bind(a.sim);
-      driveIdeal({ update: (dt, c, th, y, r) => { upd(dt, c, th, y, r); step(); }, release: () => a.sim.release(), grasp: (x, y) => a.sim.grasp(x, y), sim: a.sim } as never, { c: a.plan.c, yaw: 0, roll: 0 }, a.plan.phiE - 8, a.plan.phiX + a.p.needleArc + 8, FRAME);
+      // The physics itself, with a look at every frame (driveIdeal finds the sim behind the driver).
+      const driver: Driven & { sim: OrSim } = {
+        sim: a.sim,
+        update: (dt, c, th, y, r) => { a.sim.update(dt, c, th, y, r); step(); },
+        release: () => a.sim.release(),
+        grasp: (x, y) => a.sim.grasp(x, y),
+      };
+      driveIdeal(driver, { c: a.plan.c, yaw: 0, roll: 0 }, a.plan.phiE - 8, a.plan.phiX + a.p.needleArc + 8, FRAME);
     });
     // Pulling sideways until the tissue tears.
     const b = setup('pp5_h13_rond');
@@ -157,7 +163,8 @@ describe('Ronde 10.0 (M2): wat getoond wordt, telt mee (kruisproef K8)', () => {
       expect(w.shown).toBeGreaterThan(0);
       expect(Math.max(...Object.values(s.loadPeaks))).toBe(w.shown);
       const note = metric(s, 'belasting_bronnen')?.note ?? '';
-      for (const src of LOAD_SOURCES) if (s.loadPeaks[src] > 0) expect(note).toContain(`${s.loadPeaks[src].toFixed(2).replace('.', ',')} N`);
+      // Every source that came above what the debrief shows as zero is named with its maximum.
+      for (const src of LOAD_SOURCES) if (s.loadPeaks[src] >= LOAD_SHOWN_N) expect(note).toContain(`${s.loadPeaks[src].toFixed(2).replace('.', ',')} N`);
     }
     expect(a.sim.loadPeaks.punt).toBeGreaterThan(0);
     expect(a.sim.loadPeaks.overkant).toBeGreaterThan(0);
@@ -343,7 +350,8 @@ describe('Ronde 10.0 (M5): dezelfde beweging, dezelfde schade (kruisproef K7)', 
     expect(first.first).toBe('doorgesneden');
     expect(first.sim.threadBreaks).toBe(0);
     expect(p4.cutThroughForce).toBeLessThan(needleSpec('pe4_h17_rond').strength);
-    const back = (t: Vec3): Vec3 => [-t[0], -t[1] * 0.2, -t[2]];
+    // Straight back over the entry, level (as in the test of round 9 for a suture that breaks).
+    const back = (t: Vec3): Vec3 => [-t[0], 0, -t[2]];
     const d = sameAtEveryRate((dts) => pull('pp6_d13_rond', { at: 0.05 }, 1.6, back, 150, 30, dts), 'draadbreuk');
     expect(d.tension).toBeCloseTo(needleSpec('pp6_d13_rond').strength, 6);
     const coarse = pull('pp6_d13_rond', { at: 0.05 }, 1.6, back, 150, 30, () => 0.1);

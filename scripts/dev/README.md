@@ -38,3 +38,6 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
 - Ronde 9: `ok_r9_probe.ts` (per naald uit de set de maten en krachten, de leerboeksteek met en zonder overpakken,
   schuin laden en doortrekken); `shot9.mjs` (laden, loslaten en overpakken; `--loep`); `shot9_panel.mjs` (het paneel
   naald en naaldvoerder).
+- Ronde 10.0: `ok_r10_0_kruisproeven.ts` (de vier kruisproeven uit de review van R2.9 met hun getallen, en de andere
+  fasen bij vijf tijdstappen); `shot10_0.mjs` (de kaken op hun grens, een naald die niet meer te pakken is, de debrief
+  met de belasting per bron).

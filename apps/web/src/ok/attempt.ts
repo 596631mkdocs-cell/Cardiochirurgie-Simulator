@@ -9,7 +9,7 @@ import { AnnulusTask, clockHour, mvParams, MV_FAULT_NL, REGION_NL, RISK_CONSEQUE
 import { graspCheck, type HolderSpec } from './holder';
 import { holderSpec, needleSpec, withNeedle, type NeedleId, type NeedleSpec } from './needles';
 import { orParams } from './params';
-import { needleFrame, OrSim, type OkInput, type OrParams, type Stitch, type TaskId, type Vec3 } from './sim';
+import { needleFrame, OK_MODEL, OrSim, type OkInput, type OrParams, type Stitch, type TaskId, type Vec3 } from './sim';
 
 /** Round 9: which needle from the set the attempt uses (the needle holder always comes with it). */
 export interface OkSetup {
@@ -275,6 +275,8 @@ export function exportAttempt(a: Attempt) {
   const sim = a.sim;
   return {
     format: sim.opts.needle ? ('dsim-or-poses/5' as const) : ('dsim-or-poses/4' as const),
+    // Round 10.0: the version of the OK physics that made this attempt; a replay with another version may differ.
+    model: OK_MODEL,
     task: a.task,
     params: sim.p,
     seed: sim.seed,
@@ -290,9 +292,19 @@ export function exportAttempt(a: Attempt) {
   };
 }
 
-/** An attempt replayed from its export (format 4 or 5). */
-export function fromExport(json: { task: TaskId; params: OrParams; seed?: number; mv: MvParams | null; input: OkInput[]; setup?: { spec: NeedleSpec; holder: HolderSpec } | null }): Attempt {
-  const a = exactAttempt(json.task, json.params, json.seed, json.mv, json.setup?.spec, json.setup?.holder);
+/**
+ * Round 10.0: what to say about an export before replaying it: null if it was made with this version of the OK physics,
+ * otherwise that the outcome may differ (an export without a version was made before round 10.0).
+ */
+export function modelNote(json: { model?: string }): string | null {
+  if (json.model === OK_MODEL) return null;
+  if (json.model === undefined) return `Deze export is gemaakt met een ouder model van de OK-fysica (vóór ${OK_MODEL}, zonder versie): de uitkomst van het naspelen kan verschillen van de oorspronkelijke poging.`;
+  return `Deze export is gemaakt met een ander model van de OK-fysica (${json.model}; dit is ${OK_MODEL}): de uitkomst van het naspelen kan verschillen van de oorspronkelijke poging.`;
+}
+
+/** An attempt replayed from its export (format 4 or 5). Parameters the export does not have yet come from the register. */
+export function fromExport(json: { task: TaskId; params: OrParams; seed?: number; mv: MvParams | null; input: OkInput[]; setup?: { spec: NeedleSpec; holder: HolderSpec } | null; model?: string }): Attempt {
+  const a = exactAttempt(json.task, { ...orParams(), ...json.params }, json.seed, json.mv, json.setup?.spec, json.setup?.holder);
   feed(a, json.input);
   return a;
 }

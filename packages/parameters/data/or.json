@@ -583,6 +583,42 @@
      3.0
     ]
    ]
+  },
+  {
+   "id": "or.tip_zone_deg",
+   "description": "Deel van de naald bij de punt (in graden van de boog) dat het weefsel mag raken zonder dat het als schachtcontact telt",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 7; stond tot ronde 10.0 als vaste waarde in de code (review R2.9, A205).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     12,
+     6,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "or.cut_toward_wound_deg",
+   "description": "Doorsnijden kost de steek als de belasting van de weefselbrug binnen deze hoek naar de wond wijst; daarbuiten scheurt het uitsteekgat uit",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 7; stond tot ronde 10.0 als vaste waarde in de code (review R2.9, A205).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     30,
+     90
+    ]
+   ]
   }
  ]
 }

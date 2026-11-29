@@ -257,3 +257,21 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
 - **V100** Van welke kant en onder welke hoek komt de naaldvoerder in het geopende linker atrium (volgens de
   procedurekaart bij de laatste posterieure steken bijna recht van boven), en hoe laad je de naald dan?
 - **V101** Is er een VR-bril beschikbaar (bijvoorbeeld een Quest) om in ronde 10 met twee handen te testen?
+
+## Ronde 10.0 (herstel na de review van R2.9)
+
+De review (issue #4, §6) stelt voor V97–V100 zo te vragen dat een demonstratie, meting of afspraak het antwoord
+vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een VR-bril) vervalt zolang VR stilligt.
+
+- **V200** (bij V97) Welke combinatie leg je klaar voor het kussen en voor een kleine tegenover een grotere
+  mitralisannulus, met en zonder pledget? Graag gemeten: booglengte, deel van de cirkel, punt, dikte van het naaldlijf
+  en van de draad, materiaal en USP-maat. Welk verschil in weefsel, toegang of hap doet je van combinatie wisselen?
+- **V201** (bij V98) Laat op dezelfde plek een aanvaardbare lichte aanraking en een beschadigende aanraking van de
+  kaken zien: welk deel van het instrument raakt, hoe lang, en waaraan zie je schade? De simulator laat de kaken nu
+  stuiten op 0,5 mm indrukken; is dat een bruikbare grens? Markeer apart waar je een vrije naald mag opvangen en waar
+  je hem daarna mag vastklemmen.
+- **V202** (bij V99) Demonstreer dezelfde hap op het kussen en in beperkte werkruimte, en leg vast: laadplek, laadhoek
+  en het moment van overpakken, gefilmd van twee kanten. Wanneer kies je bewust een andere lading?
+- **V203** (bij V100) Laat voor een anterieure en een late posterieure steek zien van welke kant de schacht
+  binnenkomt, wat het zicht of de toegang begrenst en hoe je de naald richt. Graag de stand ten opzichte van het
+  annulusvlak, de kijkrichting, de hand waarmee je steekt en het type expositie.
