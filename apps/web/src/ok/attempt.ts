@@ -312,6 +312,21 @@ export interface OkExport {
   input: OkInput[];
   setup?: { spec: NeedleSpec; holder: HolderSpec } | null;
   model?: string;
+  /** The outcome as it was when the export was made (not used for the replay, only compared with it). */
+  stitches?: unknown[];
+  holes?: unknown[];
+  events?: unknown[];
+}
+
+/** What reading an export in gives: the replayed attempt, and what must be said about it. */
+export interface ReadExport {
+  attempt: Attempt;
+  /** `modelNote`: made with an older or another version of the OK physics, or null. */
+  note: string | null;
+  /** Whether the replay gives the stitches, holes and events the export recorded; null if the export has none. */
+  same: boolean | null;
+  /** In words, when the replay differs from what the export recorded. */
+  difference: string | null;
 }
 
 /** An attempt replayed from its export (format 4 or 5). Parameters the export does not have yet come from the register. */
@@ -327,10 +342,10 @@ const TASKS: TaskId[] = ['T0', 'T1', 'MA'];
 /**
  * Round 10.0 (review R10.0): reading an export, as text. The attempt comes back together with what must be said about
  * it (`modelNote`: made with an older or another version of the OK physics), so that whoever reads an export in cannot
- * replay it without that message. Text that is not an export of the OK simulator is refused with the reason (Dutch, for
- * the screen).
+ * replay it without that message; and with whether the replay gives the outcome the export recorded (an older model
+ * may not). Text that is not an export of the OK simulator is refused with the reason (Dutch, for the screen).
  */
-export function readExport(text: string): { attempt: Attempt; note: string | null } {
+export function readExport(text: string): ReadExport {
   let json: Partial<OkExport>;
   try {
     json = JSON.parse(text) as Partial<OkExport>;
@@ -345,5 +360,21 @@ export function readExport(text: string): { attempt: Attempt; note: string | nul
   if (!Array.isArray(json.input)) throw new Error('Deze export kan niet worden nagespeeld: de invoer ontbreekt (een export van vóór ronde 8b).');
   if (json.task === 'MA' && !json.mv) throw new Error('Deze export kan niet worden nagespeeld: de anatomie van de mitralisklep ontbreekt.');
   const exp = json as OkExport;
-  return { attempt: fromExport({ ...exp, mv: exp.mv ?? null }), note: modelNote(exp) };
+  const attempt = fromExport({ ...exp, mv: exp.mv ?? null });
+  const sim = attempt.sim;
+  let same: boolean | null = null;
+  let difference: string | null = null;
+  if (Array.isArray(exp.stitches) && Array.isArray(exp.holes) && Array.isArray(exp.events)) {
+    // The same text form on both sides: what the export wrote, and what this replay would write.
+    same = JSON.stringify([exp.stitches, exp.holes, exp.events]) === JSON.stringify([sim.stitches, sim.holes, sim.events]);
+    if (!same) {
+      const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+      const was = `${count(exp.stitches.length, 'steek', 'steken')}, ${count(exp.holes.length, 'gat', 'gaten')} en ${count(exp.events.length, 'gebeurtenis', 'gebeurtenissen')}`;
+      const now = `${count(sim.stitches.length, 'steek', 'steken')}, ${count(sim.holes.length, 'gat', 'gaten')} en ${count(sim.events.length, 'gebeurtenis', 'gebeurtenissen')}`;
+      difference = was === now
+        ? `Het naspelen geeft een andere uitkomst dan in de export staat: de aantallen zijn gelijk (${now}), maar plaatsen, krachten of meldingen verschillen.`
+        : `Het naspelen geeft een andere uitkomst dan in de export staat: daar ${was}, nu ${now}.`;
+    }
+  }
+  return { attempt, note: modelNote(exp), same, difference };
 }

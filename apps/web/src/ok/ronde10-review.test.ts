@@ -556,6 +556,23 @@ describe('Review R10.0: de melding over een ouder model komt mee bij het inlezen
     expect(older.note).toMatch(/ouder model van de OK-fysica/);
     expect(older.note).toContain(OK_MODEL);
     expect(readExport(JSON.stringify({ ...json, model: 'ok-42' })).note).toMatch(/ander model van de OK-fysica \(ok-42/);
+    expect(same.same).toBe(true);
+    expect(same.difference).toBeNull();
+  });
+
+  it('geeft het naspelen een andere uitkomst dan in de export staat, dan zegt het inlezen dat, met de aantallen', () => {
+    // An export of R2.9 in which the jaws went through the tissue: the same inputs now stop at the limit (no stitch).
+    const { json } = exported();
+    const stored = { ...json, stitches: [{}, {}], events: json.events.slice(0, -1) };
+    const r = readExport(JSON.stringify(stored));
+    expect(r.same).toBe(false);
+    expect(r.difference).toMatch(/andere uitkomst dan in de export staat: daar 2 steken, \d+ gat(en)? en \d+ gebeurtenis(sen)?, nu 0 steken/);
+    const moved = { ...json, holes: json.holes.map((h) => h.map((q) => [q[0] + 0.01, q[1], q[2]])) };
+    expect(readExport(JSON.stringify(moved)).difference).toMatch(/de aantallen zijn gelijk/);
+    const { stitches: _s, ...bare } = json;
+    const none = readExport(JSON.stringify(bare));
+    expect(none.same).toBeNull();
+    expect(none.difference).toBeNull();
   });
 
   it('wat geen export van de OK is, wordt geweigerd met een reden', () => {
