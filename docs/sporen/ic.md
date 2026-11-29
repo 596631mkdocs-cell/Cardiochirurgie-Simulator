@@ -1,6 +1,6 @@
 # Werkstand IC-spoor
 
-Bijgewerkt: 2026-11-28, na de bouw van subdoel 6b-A.1 (Opus 5.5).
+Bijgewerkt: 2026-11-29, na het verwerken van review R6b-A.1 (issue #7) op deze branch (Opus 5.5).
 
 ## Waar we zijn
 
@@ -16,6 +16,10 @@ Bijgewerkt: 2026-11-28, na de bouw van subdoel 6b-A.1 (Opus 5.5).
   - Het gedrag is bit voor bit gelijk: dezelfde uitkomsthash, vingerafdruk en replay voor elke casus, elk vast
     patiëntnummer en elke voorbeeldrun.
   - Verslag: `docs/verslag-ronde-6b-A.md`. Aannames A400–A408, vragen V300–V302.
+
+- **Review R6b-A.1 (issue #7) verwerkt:** B1–B7, elk eerst als falende test. De nulmeting is opnieuw gemaakt met
+  exacte getallen op `main` a7719c7; de branch haalt haar exact. Vier extra registerwaarden (C18–C21, A414–A417,
+  V306–V307). Overzicht per punt in `docs/verslag-ronde-6b-A.md` en in issue #7. Groen: 827 tests, e2e 241/241.
 
 ## Volgende stap
 
