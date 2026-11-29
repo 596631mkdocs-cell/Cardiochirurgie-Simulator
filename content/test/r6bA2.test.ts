@@ -2,7 +2,7 @@
 // N7 only the expected runs differ from the 6b-A.1 baseline; N9 every new value has an assumption.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ScenarioRunner, type Scenario } from '@dsim/scenario';
+import { ScenarioRunner, ScenarioSchema, type Scenario } from '@dsim/scenario';
 import { NEW_IDS_6BA2 } from '../../packages/physio-engine/test/r6bA2-ids';
 import { SCENARIOS, scenarioById } from '../index';
 import nulmeting from './reference/r6bA1-nulmeting.json';
@@ -73,5 +73,15 @@ describe('ronde 6b-A.2 · N9 elke nieuwe waarde in een aanname', () => {
     const text = readFileSync(new URL('../../docs/assumptions.md', import.meta.url), 'utf8');
     const own = text.split(/\n(?=- \*\*A)/).filter((b) => /^- \*\*A(409|41\d|4[2-9]\d|5\d\d)\*\*/.test(b)).join('\n');
     for (const id of NEW_IDS_6BA2) expect(own, id).toContain(`\`${id}\``);
+  });
+});
+
+describe('ronde 6b-A.2 · een nieuwe deler moet positief zijn (zoals review R6b-A.1, B1)', () => {
+  it('pacing.ddd_tarp_ms = 0 of negatief geeft bij de start een fout met het parameter-id', () => {
+    for (const v of [0, -270]) {
+      const c = JSON.parse(JSON.stringify(scenarioById('K6'))) as Scenario;
+      c.population_profile.parameter_overrides = { ...c.population_profile.parameter_overrides, 'pacing.ddd_tarp_ms': v };
+      expect(() => new ScenarioRunner(ScenarioSchema.parse(c)), `${v}`).toThrow(/pacing\.ddd_tarp_ms/);
+    }
   });
 });
