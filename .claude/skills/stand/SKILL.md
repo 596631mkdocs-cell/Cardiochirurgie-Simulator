@@ -13,7 +13,8 @@ Daarna, afhankelijk van wie het vraagt.
 **Een bouwsessie** (begin van een sessie, of na een pauze): lees `docs/sporen/<spoor>.md` op de branch van je spoor
 die het verst is, en ga daar verder. Staan er twee open pull requests van je spoor, dan alleen criteria en metingen.
 
-**Het overleg met de gebruiker** (hij meldt dat een spoor klaar is):
+**Het overleg met de gebruiker** (hij meldt dat een spoor klaar is). Een nieuwe overlegchat leest eerst
+`docs/sporen/overleg.md`: wat het overleg doet, wat op de gebruiker wacht en wat openstaat.
 1. Wat is er nieuw sinds de vorige keer: een branch met alleen een rondebestand (criteria), een pull request
    (gebouwd), een review-issue of een reactie daarin.
 2. Lees het nieuwe stuk zelf: het rondebestand
@@ -26,6 +27,8 @@ die het verst is, en ga daar verder. Staan er twee open pull requests van je spo
    - review verwerken: `/review-verwerken R<ronde>`
 4. Zeg wat op de gebruiker wacht (beslissen, spelen, de reviewer vragen, samenvoegen) en in welke volgorde
    samenvoegen: per stapel de onderste eerst, en alleen na een groene CI en een verwerkte review.
+
+Verandert wat op de gebruiker wacht, werk dan `docs/sporen/overleg.md` bij (pull request met alleen docs).
 
 Voor een speelmoment: bouw de branch van de pull request in een aparte worktree (`pnpm install --frozen-lockfile`,
 `pnpm build`) en geef de gebruiker `dist/dienstsimulator.html`, met de punten om te proberen uit de pull request.

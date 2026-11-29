@@ -1,0 +1,49 @@
+# Werkstand van het overleg
+
+De chat waarin de gebruiker de twee bouwsporen aanstuurt. Die chat bouwt geen modelcode. Een nieuwe overlegchat
+begint hier: lees dit bestand, draai `pnpm stand` (skill `stand`) en ga verder. Werk dit bestand bij als er iets
+verandert aan wat op de gebruiker wacht, via een pull request met alleen docs.
+
+Bijgewerkt: 29 november 2026.
+
+## Wat het overleg doet
+
+- Leest wat de bouwers opleveren (rondebestand, pull request, review-issue) en adviseert per beslispunt.
+- Geeft de gebruiker per bouwchat één korte opdracht, meestal een skill: `/ronde-criteria`, `/ronde-bouw`,
+  `/review-verwerken`.
+- Bouwt voor een speelmoment `dist/dienstsimulator.html` van de branch van de pull request en stuurt het bestand.
+- Onderhoudt de werkwijze (`CLAUDE.md`, `AGENTS.md`, skills, `scripts/werk/`) in eigen pull requests met alleen docs
+  en scripts.
+- Draait op Opus, effort medium. Fable is hier alleen nodig voor het ontwerp van de werkwijze zelf of een lastig
+  oordeel over fysica; de gebruiker kiest dat dan voor één vraag.
+
+## Wat op de gebruiker wacht
+
+1. **Reviews laten verwerken**, elk in een nieuwe bouwchat: `/review-verwerken R10.0` (issue #13, OK) en
+   `/review-verwerken R6b-A.2` (issue #14, IC). Bij de IC ook: uitleggen waarom de sterkte van de baroreflex bij
+   zuigelingen en neonaten is veranderd en niet de tijdconstante, zoals de criteria zeiden.
+2. **Speelmoment 10.1** (V206), na het herstel van 10.0: het overleg bouwt dan een nieuw bestand van de branch van
+   pull request #9. Wat te proberen staat in die pull request.
+3. **Astra**, als de bouwers klaar zijn: hercontrole van #8 samen met de review van #9 (één stapel), en hercontrole
+   van #6. Effort "zeer hoog", niet max: op max waren drie resets in een paar uur op.
+4. **Vragenlijst R6-1 (casussen V2 en V7)**: nog niet uitzetten. De modelvoorspelling is in 6b-A.2 opnieuw vastgelegd
+   en kan tot het einde van 6b-A nog veranderen. De reviewer vraagt de bevestiging dat niemand de lijst al zag.
+5. **Issue #10** (planning van de menselijke inbreng, 21 besliskaarten, een kussensessie van 20 minuten met een
+   chirurg): nog niet doorgenomen.
+
+## Staat open, zonder haast
+
+- `docs/tijdpad-R2.md` noemt de subdoelen 10.0 (herstel) en 10.4 (hand en richting) nog niet.
+- De releasenaam in de app, `README.md` en `docs/test-report.md` noemen nog R2.9; dat raakt beide sporen.
+- `docs/werkplan.md` beschrijft de werkwijze van vóór de skills en de modelroutering.
+- Bescherming van `main` op GitHub (vraagt GitHub Pro of het Student Developer Pack); tot dan bewaakt de hook.
+- K3 als extra casus; canulatie (ronde 13) wacht op een chirurg die de procedurekaart beoordeelt.
+- Procedurekaart voor knopen (MMCTS, tutorial 1671) vóór ronde 12.
+
+## Nog niet in het echt gezien
+
+- Of een nieuwe sessie op Opus start (`.claude/settings.json`), of de stand bij de start verschijnt (hook), of de
+  skills als commando werken, en wat de subagent `tegenlezer` vindt. De eerste nieuwe bouwchats laten dat zien;
+  noteer hier wat niet werkte.
+- Of een hele bouwsessie op Fable beter is dan Opus met `fysica-ontwerper`: uit de reviews van 10.0 (Fable) en
+  6b-A.2 (Opus) valt het niet af te leiden.
