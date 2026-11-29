@@ -92,3 +92,18 @@ describe('ronde 6b-A.2 · een nieuwe deler moet positief zijn (zoals review R6b-
     }
   });
 });
+
+describe('review R6b-A.2 · B5 de snelheid van passief opwarmen moet positief zijn', () => {
+  const v7With = (v: number) => {
+    const c = JSON.parse(JSON.stringify(scenarioById('V7'))) as Scenario;
+    c.population_profile.parameter_overrides = { ...c.population_profile.parameter_overrides, 'temp.passive_rewarm_c_per_h': v };
+    return ScenarioSchema.parse(c);
+  };
+  it('een negatieve snelheid of nul geeft bij de start een fout met het id (opwarmen uitzetten doet de casus door het doel weg te laten)', () => {
+    for (const v of [-0.5, 0]) expect(() => new ScenarioRunner(v7With(v)), `${v}`).toThrow(/temp\.passive_rewarm_c_per_h/);
+  });
+  it('met een positieve snelheid begint V7 op de aankomsttemperatuur', () => {
+    const r = new ScenarioRunner(v7With(0.25));
+    expect(r.patient.out.temp).toBeCloseTo(35.6, 9);
+  });
+});
