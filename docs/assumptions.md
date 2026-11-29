@@ -643,11 +643,12 @@ gecontroleerd", met vertrouwen laag.
   hooguit 1° en 0,25 mm en dan door halveren. Voor een naald die om een vast middelpunt draait, is dat de plek waar zijn
   eigen boog het oppervlak kruist.
 - **A215** (B5; vervangt in A203 de zin over terugtrekken en het uitsteekgat) Een gat waar de naald in steekt, gaat met de
-  naald mee: het ligt waar de naald het oppervlak kruist, het dichtst bij de eigen plek van het gat. Het weefsel draagt
-  daarvoor de zijwaartse belasting en scheurt boven de scheurgrens. De punt gaat door dat gat als hij het oppervlak
-  kruist binnen de overlap van naald en opening (halve gatbreedte plus halve naalddikte; zonder naald uit de set 1 mm).
-  Gaat de punt terug door het uitsteekgat, dan vervalt de uitsteek. Hoe ver echt weefsel een gat laat meetrekken
-  voordat de naald zich een nieuwe weg snijdt, is niet gemeten.
+  naald mee; het weefsel draagt daarvoor de zijwaartse belasting (stijfheid maal de afstand van het gat tot de naald) en
+  scheurt boven de scheurgrens. Een punt die achteruit beweegt, maakt geen gat: onder het oppervlak volgt hij zijn eigen
+  kanaal en komt hij door het insteekgat naar buiten, waar de naald dat gat ook houdt; boven het oppervlak gaat hij
+  alleen terug door het uitsteekgat als hij dat overlapt (halve gatbreedte plus halve naalddikte; zonder naald uit de
+  set 1 mm), en dan vervalt de uitsteek. Een punt die naar voren bovenkomt, is een uitsteek. Hoe ver echt weefsel een
+  gat laat meetrekken voordat de naald zich een nieuwe weg snijdt, is niet gemeten (V208).
 - **A216** (B2; aanvulling op A202) Spatie haalt een losgelaten naald die niet te pakken is ook na de uitsteek weg, zonder
   steek. De snelkoppeling staat voor een beweging die de cursist met dit instrument kan maken; een punt die te kort
   uitsteekt voor de bek van de naaldvoerder, vraagt een pincet (subdoel 10.2).
@@ -656,3 +657,8 @@ gecontroleerd", met vertrouwen laag.
 - **A218** Een export inlezen speelt de poging na uit de vastgelegde invoer, met de parameters uit de export. De uitkomst
   die in de export staat (steken, gaten, gebeurtenissen) wordt alleen vergeleken met de nagespeelde uitkomst en bij een
   verschil gemeld; de nagespeelde uitkomst is wat het scherm toont.
+- **A219** (aanvulling op A206) Verandert een herstel de uitkomst van dezelfde invoer, dan krijgt het model een nieuwe
+  versie, ook binnen een subdoel: de bouw van 10.0 zoals die naar de review ging, schreef `ok-10.0`; na het verwerken van
+  de review is het `ok-10.0.1`.
+- **A220** Een punt die bij het begin van de taak al onder het oppervlak zit (tijdens de ruisvloermeting ingedrukt),
+  drukt vanaf daar op het kussen en prikt of glijdt volgens de gewone regels.

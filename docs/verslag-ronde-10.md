@@ -6,7 +6,8 @@ Ronde 10 is opgeknipt in subdoelen (`docs/rondes/ronde-10.md`). Elk subdoel krij
 
 Doel: de vier afwijkingen herstellen die de reviewer in R2.9 kon opwekken terwijl alle tests groen waren (issue #4,
 `Review R2.9`, §3), en ze als regressietest bewaren. Ze bepalen welke techniek de cursist leert en wat de debrief
-eraan toeschrijft, en ronde 10 bouwt erop. Model van de OK-fysica na dit subdoel: `ok-10.0`.
+eraan toeschrijft, en ronde 10 bouwt erop. Model van de OK-fysica na dit subdoel: `ok-10.0`; na het
+verwerken van de review `ok-10.0.1` (zie "Na de review van R10.0").
 
 ## Eerst nagespeeld
 
@@ -59,7 +60,8 @@ werden. De twee beoordelingsregels uit de code staan in het register met dezelfd
 register. De melding bij terugveren zegt hoeveel de naald terugschoot en dat hij uit zijn boog was geduwd, zonder dat
 aan het laden toe te schrijven.
 
-**De versie van het model in de export (beslispunt 14).** Elke export krijgt het veld `model` (`ok-10.0`). De
+**De versie van het model in de export (beslispunt 14).** Elke export krijgt het veld `model` (`ok-10.0`, na de
+review `ok-10.0.1`). De
 formaatnummers blijven 4 en 5. `modelNote` zegt bij een export zonder dat veld, of met een andere versie, dat de
 uitkomst van het naspelen kan verschillen. Parameters die een oudere export nog niet heeft, komen uit het register.
 Na de review van R10.0 heeft het OK-scherm de knop "Export inlezen", die de melding bij de nagespeelde poging toont
@@ -126,7 +128,7 @@ Gevonden en opgelost tijdens het bouwen:
   komt het niet voor.
 - **De releasenaam in de app** staat nog op R2.9. Die tekst delen beide sporen; ik heb hem niet aangepast.
 
-Aannames A200–A206 en (na de review van R10.0) A213–A218 in `docs/assumptions.md`, vragen V200–V203 en V207–V208 in
+Aannames A200–A206 en (na de review van R10.0) A213–A220 in `docs/assumptions.md`, vragen V200–V203 en V207–V208 in
 `docs/open-questions.md`. De nummers A207–A212 en V204–V206 zijn van subdoel 10.1.
 
 ## Tests
@@ -150,8 +152,8 @@ Aannames A200–A206 en (na de review van R10.0) A213–A218 in `docs/assumption
 De reviewer speelde de vier oorspronkelijke kruisproeven blind na en bevestigde ze. In aanvullende proeven vond hij
 acht punten, drie blokkerend. Elk punt is eerst nagespeeld met zijn invoer (`scripts/dev/ok_r10_0_review.ts`) en gaf
 zijn getallen; daarna als test geschreven (19 van de 28 rood op de beoordeelde code), hersteld en opnieuw gedraaid.
-Geen bevinding is afgewezen. Het model heet nog `ok-10.0`: 10.0 was niet samengevoegd, dus er zijn geen exports van
-een eerder `ok-10.0` in gebruik.
+Geen bevinding is afgewezen. Het model heet na het herstel `ok-10.0.1`: dezelfde invoer loopt nu anders af (B1, B2,
+B4, B5), en een export van de beoordeelde bouw (`ok-10.0`) moet dus de melding krijgen.
 
 **B1 — de kaken in het beeld waarin de punt prikt.** De grens werd getoetst met de zijde waar de naaldvoerder vandaan
 komt zolang de naald vrij is, en het contact daarna met de zijde van het beeld ervoor. Prikte de punt in het beeld
@@ -180,12 +182,20 @@ voorheen. Dezelfde loodrechte prik hergebruikt het gat nu bij elke tijdstap.
 **B5 — terug door een gat.** De kruising werd gezocht langs de boog achter de punt, ook bij terugdraaien; daardoor werd
 "terug door het uitsteekgat" niet herkend en boekte spatie een steek met de punt 0,678 mm onder het oppervlak. Nu wordt
 de kruising langs de beweging gezocht (B4) en vervalt de uitsteek als de punt terug door het uitsteekgat gaat; draait
-de cursist opnieuw naar voren, dan komt de punt door hetzelfde gat. De vaste afstand van 1 mm is weg: de punt gaat
-door een gat waar dat gat nu is, binnen de overlap van naald en opening. Een gat waar de naald in steekt, gaat met de
-naald mee (het weefsel draagt daarvoor de zijwaartse belasting en scheurt boven de scheurgrens). In de tweede proef
-van de reviewer (0,8 mm opzij onder het oppervlak, daar terug) komt de naald dus nog steeds door zijn eigen gat, maar
-de melding zegt nu dat het gat 0,8 mm was meegetrokken, met 1,2 N zijwaarts. Hetzelfde geldt bij 1,5 mm, waar de punt
-zich voorheen een tweede gat moest prikken naast zijn eigen gat.
+de cursist opnieuw naar voren, dan komt de punt door hetzelfde gat. De vaste afstand van 1 mm is weg. Een gat waar de
+naald in steekt, gaat met de naald mee (het weefsel draagt daarvoor de zijwaartse belasting en scheurt boven de
+scheurgrens). Twee regels vervangen de millimeter:
+
+- *Door het insteekgat terug* gaat een punt die bij het kruisen van het oppervlak achteruit beweegt, tegen zijn eigen
+  punt in. Een naald snijdt niet achteruit: hij volgt het kanaal waar hij in zit en komt eruit waar hij het gat nu
+  houdt. Een punt die naar voren bovenkomt, is een uitsteek door heel weefsel, hoe dicht ook bij het insteekgat.
+- *Terug door het uitsteekgat* gaat de punt alleen als hij het oppervlak kruist binnen de overlap van naald en opening
+  van het gat waar de naald het nu houdt. Anders drukt hij op heel weefsel.
+
+In de tweede proef van de reviewer (0,8 mm opzij onder het oppervlak, daar terug) komt de naald dus nog steeds door
+zijn eigen gat, maar de melding zegt nu dat het gat 0,8 mm was meegetrokken, met 1,2 N zijwaarts; dat getal is de
+zijwaartse belasting van dat moment en staat ook in de debrief. Hetzelfde geldt bij 1,5 mm, waar de punt zich voorheen
+een tweede gat moest prikken naast zijn eigen gat.
 
 **B6 en B7 — de debrief.** Elke insteek legt zijn lading vast, ook een tweede insteek van dezelfde steek. De debrief
 van T0 heeft de rij met de belasting per bron.
@@ -209,3 +219,37 @@ export zonder naald uit de set (formaat 4) zegt dat in het naaldpaneel.
   eindigt de routine met een losgelaten naald waarvan 2,3 mm uitsteekt, te weinig voor deze bek; die hap telde alleen
   als steek door de fout van B2. Op 3,5 mm maakt de naaldvoerder de hap af, nog steeds door de sinus coronarius.
 - De tabel met de andere fasen bij vijf tijdstappen hierboven is opnieuw afgedrukt en gelijk gebleven.
+
+### Wat de tegenlezer vond
+
+De subagent `tegenlezer` las het herstel blind (commit `5f748a7` tegen de beoordeelde code) en deed mutatieproeven op
+B1, B2, B3, B6, B7 en het inlezen; die werden alle rood, zoals het hoort. Hij vond vijf punten. Alle vijf zijn
+nagespeeld met zijn proeven en verwerkt in commit `f6a510c`.
+
+| | Wat hij vond | Wat eraan gedaan is |
+| --- | --- | --- |
+| T1 (blokkerend) | Mijn eerste herstel van B5 toetste "overlap met het gat waar het nu is", maar die afstand is bij het kruisen altijd 0 of de koorde van de hap: de toets was leeg. Een punt die naar voren 2,6 mm naast het insteekgat bovenkwam (hap 1 mm, het middelpunt 3 mm verschoven), telde als "teruggetrokken door het insteekgat". De beoordeelde code gaf daar terecht "uittenten" | De twee regels hierboven: richting voor het insteekgat, echte overlap voor het uitsteekgat. Zijn proef geeft nu bij 10, 60 en 120 Hz "uittenten" en nul terugtrekkingen. Mutatieproef: zonder de richting wordt de nieuwe test rood |
+| T2 | Het herstel verandert de uitkomst, maar het model heette nog `ok-10.0`: een export van de beoordeelde bouw speelde anders na zonder melding | Het model heet `ok-10.0.1`; zo'n export krijgt de melding over een ander model (unit en end-to-end) |
+| T3 | De melding bij terugtrekken noemde K maal de verschuiving langs het oppervlak (2,6 N waar het paneel 2,36 N toonde; in het geval van T1 zelfs "3,9 N, onder de scheurgrens van 3,5 N") | De melding noemt de zijwaartse belasting van dat moment (de afstand van het gat tot de naald), en die wordt bijgeschreven in het maximum van haar bron. Test bij 0,5, 1, 1,5 en 2 mm scheef terugtrekken |
+| T4 | De tests van B4 prikten alleen recht omlaag; dan ligt elk punt van de weg op dezelfde plek en bleef een mutatie van de weg groen | Een schuine prik als test (omlaag en 2 mm opzij): het gat ligt bij elke tijdstap op −3,5 + 2/2,2 mm. Met zijn mutatie wordt die test rood |
+| T5 | Zit de punt tijdens de ruisvloermeting al in het kussen, dan bleef de fase "vrij" en veegde de naald door het weefsel zonder gat, scheur of melding (bestond al vóór het herstel) | Bij de start drukt zo'n punt daar in: loodrecht prikt hij meteen, vlak glijdt hij, met de indrukkracht in paneel en debrief |
+
+Ook uit zijn lezing: een export met beschadigde invoer wordt geweigerd met een Nederlandse reden.
+
+Eén geval dat hij noemde, blijft zoals het is en is als test vastgelegd. Wie na de uitsteek de naaldvoerder omlaag
+duwt (4-0, 20° voorbij de uitsteek, 2 mm omlaag), brengt de punt terug onder het oppervlak op 0,89 mm van de eigen plek
+van het uitsteekgat. De naald steekt dan nog door dat gat en heeft het 0,8 mm mee naar buiten geduwd; de punt kruist op
+0,35 mm van waar de naald het gat houdt, binnen de overlap van 0,38 mm. Dat telt dus als terug door het uitsteekgat. De
+melding zegt nu "gegaan" in plaats van "gedraaid" en noemt hoeveel het gat was meegetrokken. Voor de overlap aan de
+uitsteekkant heb ik geen beweging gevonden waarin de punt ernaast in het weefsel duikt: een starre naald die door zijn
+uitsteekgat steekt, komt met zijn punt vrijwel altijd neer waar hij het gat houdt (de kaken stuiten eerder). Een
+mutatie van die overlap blijft daarom groen; dat is een grens van wat hier te toetsen valt.
+
+### Tests na de review
+
+- `apps/web/src/ok/ronde10-review.test.ts`, 35 tests: B1 (vijf, waaronder willekeurige bewegingen en de start in het
+  kussen), B2 (drie), B3 (drie), B4 (vijf, waaronder de schuine prik), B5 (acht), B6 (twee), B7 (twee), B8 (één die
+  slaagt en twee bekende afwijkingen) en het inlezen (vier).
+- End-to-end: acht nieuwe controles voor het inlezen, via de echte bestandskiezer, en één aangepaste (de schuine hap
+  in de annulus, zie hierboven).
+- Stand: 881 tests in 28 bestanden, lint en typecheck zonder meldingen, build, 253 van 253 end-to-endcontroles.

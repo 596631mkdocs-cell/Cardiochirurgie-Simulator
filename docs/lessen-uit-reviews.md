@@ -61,3 +61,11 @@ waar het vandaan komt.
     draaiing. (R10.0, B4 en B5.)
 19. **Een melding is pas af als de gebruiker haar ziet.** Een functie die de melding kan geven maar door niets in de
     app wordt aangeroepen, telt niet; toets end-to-end dat de tekst op het scherm staat. (R10.0, melding bij inlezen.)
+20. **Een toets moet beide kanten op kunnen vallen.** Ga van elke vergelijking na welke waarden de vergeleken
+    grootheid kan aannemen; een afstand die door de meetkunde altijd 0 of heel groot is, toetst niets, hoe goed de
+    regel ook klinkt. Zoek het geval dat net aan de verkeerde kant moet vallen. (Tegenlezing R10.0, T1.)
+21. **Andere uitkomst, andere modelversie.** Verandert een herstel wat dezelfde invoer oplevert, dan krijgt het model
+    een nieuwe versie, ook binnen een subdoel; anders speelt een eerdere export anders na zonder melding.
+    (Tegenlezing R10.0, T2.)
+22. **Een getal in een melding komt uit dezelfde boekhouding als het paneel.** Reken een kracht voor een tekst niet
+    opnieuw uit met een andere maat; neem de waarde die is getoond en bijgeschreven. (Tegenlezing R10.0, T3.)

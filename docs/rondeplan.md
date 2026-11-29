@@ -25,7 +25,7 @@ staat in `docs/tijdpad-R2.md`. Nieuwe rondes staan elk in een eigen bestand in
 | 6b-A | IC | Wat van de kalibratie zonder vragenlijst kan | 6b-A.1 in review (PR); daarna 6b-A.2 | `docs/rondes/ronde-6b-A.md` |
 | 6b-B | IC | Kalibratie met de vragenlijst | wacht op de ingevulde vragenlijst | hieronder (ronde 6b) |
 | 8c | IC | Vrij oefenen in de IC: wat als | na 6b-A | hieronder |
-| 10 | OK | Twee instrumenten tegelijk: het pincet (desktop; VR ligt stil) | 10.0 (herstel na de review van R2.9) gebouwd, wacht op review; 10.1 daarna | `docs/rondes/ronde-10.md` |
+| 10 | OK | Twee instrumenten tegelijk: het pincet (desktop; VR ligt stil) | 10.0 (herstel na de review van R2.9) gebouwd, review R10.0 verwerkt, wacht op hertoets; 10.1 daarna | `docs/rondes/ronde-10.md` |
 | 11 | OK | Weefsel dat echt vervormt | na 10 | hieronder |
 | 12 | OK | Draad en knopen | na 11 | hieronder |
 | 13 | OK | Canulatie met tabaksbuidelhechting | wacht op de chirurg | hieronder |

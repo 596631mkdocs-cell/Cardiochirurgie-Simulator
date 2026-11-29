@@ -23,9 +23,9 @@ bouwen van 10.0, en dezelfde dag na het verwerken van de review van R10.0 (issue
 
 5. Een steek waarbij de kaken op het weefsel komen, vraagt nu echt loslaten en overpakken.
 6. De debrief toont de belasting per bron en het laden bij elke insteek, en telt "niet meer te pakken" apart.
-7. Een export noemt de versie van het model (`ok-10.0`); een oudere export speelt af met een melding. Het OK-scherm
-   heeft daarvoor de knop "Export inlezen": de melding staat bij de nagespeelde poging, met of de uitkomst gelijk is
-   aan die in de export.
+7. Een export noemt de versie van het model (na de review `ok-10.0.1`; de beoordeelde bouw schreef `ok-10.0`); een
+   oudere export speelt af met een melding. Het OK-scherm heeft daarvoor de knop "Export inlezen": de melding staat bij
+   de nagespeelde poging, met of de uitkomst gelijk is aan die in de export.
 7a. Na de review: spatie haalt een losgelaten naald die niet te pakken is ook ná de uitsteek weg, zonder steek. Een hap
    die zo eindigt (bijvoorbeeld de diepe, schuine hap in de annulus) telt dus niet meer; daar is in 10.2 het pincet voor.
 
@@ -166,7 +166,7 @@ invoer (`scripts/dev/ok_r10_0_review.ts`) en gaf zijn getallen. De proeven staan
 | --- | --- | --- | --- |
 | B1 (blokkerend) | Bij 10 Hz de kaken 1,363 mm diep in het beeld waarin de punt prikt; bij de start 2,538 mm diep als de hand de kaken tijdens de ruisvloermeting in het weefsel hield | De zijde van de naaldvoerder is in het prikbeeld die van de toegepaste stand, dezelfde als waarmee de grens is getoetst. De grens geldt ook tijdens de ruisvloermeting; de eerste stand van de hand wordt recht omhoog tot de grens gezet. Bij 10, 30, 60 en 120 Hz dezelfde eindstand | Vier tests, waaronder willekeurige bewegingen met willekeurige tijdstappen: in geen enkel beeld dieper dan de grens |
 | B2 (blokkerend) | Na de uitsteek: de melding belooft dat spatie de naald weghaalt, maar spatie boekte een steek | Spatie haalt een losgelaten naald die niet te pakken is weg, vóór en na de uitsteek; de hap telt niet, "niet meer te pakken" +1 | Drie tests: na de uitsteek, dezelfde vrijgave ervoor, en een naald die wel te pakken is |
-| B5 (blokkerend) | 20° terugdraaien door het uitsteekgat: de fase bleef "uitdraaien" en spatie boekte een steek. Terugtrekken werd getoetst op een vaste 1 mm | De punt gaat door een gat waar dat gat nu is (door de naald meegetrokken), binnen de overlap van naald en opening. Terug door het uitsteekgat laat de uitsteek vervallen. De melding bij terugtrekken noemt hoeveel het gat was meegetrokken | Vijf tests: bij vijf tijdstappen; opnieuw naar voren door hetzelfde gat; 0,8 mm, 1,5 mm en 0 mm opzij |
+| B5 (blokkerend) | 20° terugdraaien door het uitsteekgat: de fase bleef "uitdraaien" en spatie boekte een steek. Terugtrekken werd getoetst op een vaste 1 mm | Terug door het uitsteekgat laat de uitsteek vervallen; dat vraagt overlap met het gat waar de naald het nu houdt. Door het insteekgat terug gaat een punt die bij het kruisen van het oppervlak achteruit beweegt: een naald snijdt niet achteruit en volgt zijn eigen kanaal, ook als hij het gat heeft meegetrokken; de melding noemt hoeveel, met de zijwaartse belasting van dat moment. Naar voren bovenkomen is een uitsteek, hoe dicht ook bij het insteekgat | Acht tests: bij vijf tijdstappen; opnieuw naar voren door hetzelfde gat; 0,8 mm, 1,5 mm en 0 mm opzij; scheef achteruit; naar voren 2,6 mm naast het gat; omlaag duwen na de uitsteek |
 | B3 | "Niet te pakken" terwijl een greep op 5,5 % lukte: de zoeker liep in hele procenten | De zoeker is exact en gebruikt dezelfde controle als de greep | Drie tests, waaronder ruim duizend standen tegen een fijn raster |
 | B4 | Dezelfde loodrechte prik maakte bij 10 Hz een tweede gat (regressie) | Het raakpunt ligt waar de punt het oppervlak kruiste op de weg tussen twee beelden | Vier tests: hergebruik bij vijf tijdstappen, de eerste prik, 0,8 mm apart, twee bijna rakende gaten |
 | B6 | De debrief toonde alleen de lading van de eerste insteek van een steek | Elke insteek legt zijn lading vast | Twee tests |
@@ -174,7 +174,12 @@ invoer (`scripts/dev/ok_r10_0_review.ts`) en gaf zijn getallen. De proeven staan
 | B8 | Prikpiek en scheuren hangen af van de beeldsnelheid (bestond al op R2.9) | Niet hersteld in 10.0; zie hieronder | Twee tests als bekende afwijking (`it.fails`) |
 
 Ook verwerkt: de melding over een ouder model bereikt de gebruiker nu echt. Het OK-scherm heeft de knop "Export
-inlezen"; de nagespeelde poging toont de melding, en of het naspelen de uitkomst uit de export geeft.
+inlezen"; de nagespeelde poging toont de melding, en of het naspelen de uitkomst uit de export geeft. Omdat het herstel
+de uitkomst van dezelfde invoer verandert, heet het model nu `ok-10.0.1`; een export van de beoordeelde bouw
+(`ok-10.0`) krijgt de melding.
+
+De blinde tegenlezing vóór het pushen vond vijf punten (één blokkerend: de eerste versie van het herstel van B5 toetste
+in feite niets); alle vijf zijn verwerkt, zie het verslag.
 
 ### Voor ronde 11 (vaste tijdstap): B8
 
