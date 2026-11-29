@@ -14,7 +14,8 @@ een apart bestand dat de invuller pas na het invullen ziet.
 
 De eerste vastlegging rekende met het model van release R2.5b: engine 0.4.0, scenario's V2 en V7 versie 0.7.0,
 commit `9386fd1`. De geldende vastlegging (v2) rekent met engine 0.5.0, V2 versie 0.8.0 en V7 versie 0.9.0, commit
-`514dee0` (ronde 6b-A.2); waarom staat hieronder bij "Opnieuw vastgelegd". De voorspelling is opnieuw te berekenen met
+`514dee0` (ronde 6b-A.2; na de rebase op de herstelde 6b-A.1 bewaard op de branch
+`bewaar/R6-vastlegging-v2-basis`, met dezelfde voorspelling); waarom staat hieronder bij "Opnieuw vastgelegd". De voorspelling is opnieuw te berekenen met
 `npx vite-node scripts/dev/kalibratie_voorspel.ts`; dat script schrijft alleen nog v2. De test in
 `content/test/ronde6.test.ts` bewaakt dat de vragenlijst, de eerste vastlegging en v2 niet meer veranderen, dat de
 eerste vastlegging als vervangen staat gemarkeerd en dat het model nog v2 voorspelt.

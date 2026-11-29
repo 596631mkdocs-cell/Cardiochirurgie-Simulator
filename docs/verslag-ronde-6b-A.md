@@ -189,7 +189,7 @@ de code.
 | N4 | `packages/physio-engine/test/r6bA2.test.ts`; de test van ronde 4 "DDD volgt niet boven de bovengrens" is bewust aangepast (Wenckebach net boven de grens, 2:1 ver erboven) | groen |
 | N5 | `content/test/r6bA2.test.ts` | groen |
 | N6 | `content/test/ronde6.test.ts` (G5, uitgebreid) | groen |
-| N7 | `content/test/r6bA2.test.ts`, `packages/physio-engine/test/r6bA2.test.ts` | groen: 143 van de 429 runs veranderden (V5-goed 13, V7 39, K1 39, K6 13, K7 39), geen andere; 7 van de 84 enginecases (alle neonaat of zuigeling) |
+| N7 | `content/test/r6bA2.test.ts`, `packages/physio-engine/test/r6bA2.test.ts` | groen: 143 van de 429 runs veranderden (V5-goed 13, V7 39, K1 39, K6 13, K7 39), geen andere; 8 van de 86 enginecases (alle neonaat of zuigeling; na de rebase met de nieuwe ECMO-case bij behouden pols) |
 | N8 | `content/test/ronde6.test.ts` (G2) | groen |
 | N9 | `packages/physio-engine/test/r6bA2.test.ts`, `content/test/r6bA2.test.ts` | groen |
 | N10 | `pnpm test` (979 tests), lint, typecheck, build, e2e 242/242 | groen |
@@ -197,8 +197,26 @@ de code.
 ### Eigen controle
 
 - De nulmeting r6bA2 is twee keer gemaakt: de uitkomsten zijn gelijk. Bij het vergelijken viel op dat het veld
-  `created` van een runlog de klok van het moment is. De controle in het script slaat dat veld nu over; bij 6b-A.1 viel
-  het niet op, omdat de runlogs pas na de controle in de nulmeting kwamen.
+  `created` van een runlog de klok van het moment is. Dat was ook bevinding B2 van de review van 6b-A.1.
+
+### Na de review van 6b-A.1: rebase en nieuwe nulmeting
+
+- 6b-A.2 staat nu bovenop de herstelde branch van 6b-A.1 (01ed972). Conflicten zaten in het harnas, het script, de
+  allowlist en het parameterbestand. Zo zijn ze opgelost:
+  - het harnas en het script komen van 6b-A.1;
+  - van de allowlist vervalt de regel voor de AF-macht, die nu in het register staat (B4); `hrSinus / 2` blijft;
+  - het parameterbestand houdt beide reeksen toevoegingen; de bestaande parameters zijn niet veranderd.
+- `pacing.ddd_tarp_ms` is nu een gecontroleerde deler, zoals B1 (60000 wordt erdoor gedeeld). De test faalde eerst.
+- De nulmeting r6bA2 is opnieuw gemaakt met het exacte harnas (B2, B3) en twee keer gelijk bevonden.
+- **Wat verandert:**
+  - alle 429 uitkomsthashes van 6b-A.2 zijn gelijk aan die van vóór de rebase: de herstellingen van 6b-A.1 veranderen
+    het gedrag van 6b-A.2 niet;
+  - tegenover de nieuwe nulmeting van 6b-A.1 veranderen dezelfde 143 runs als eerst;
+  - bij de engine 8 van de 86 cases. De extra is de nieuwe ECMO-case bij behouden pols bij de zuigeling; die raakt de
+    reflex van de zuigeling.
+- De vastlegging v2 is niet veranderd (vingerafdruk `3e64c69d…`), en het model voorspelt haar na de rebase nog exact.
+  Haar `commit_basis` 514dee0 is de commit van vóór de rebase. Die blijft bereikbaar via de branch
+  `bewaar/R6-vastlegging-v2-basis`; een tag kon deze sessie niet zetten.
 - Bij de volwassene met de middendosis (7,5 µg/kg, een reanimatiedosis zonder stilstand) ligt de frequentie na 30 s
   maar net boven die zonder bolus. Dat gedrag is ongewijzigd ten opzichte van vóór 6b-A.2. De tests gebruiken voor de
   volwassene de lage dosis, en de bestaande test van ronde 4 (V1, gesedeerd) blijft groen.

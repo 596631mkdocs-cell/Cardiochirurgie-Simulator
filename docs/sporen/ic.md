@@ -1,6 +1,6 @@
 # Werkstand IC-spoor
 
-Bijgewerkt: 2026-11-28, na de bouw van subdoel 6b-A.2 (Opus 5.5).
+Bijgewerkt: 2026-11-29, na het verwerken van review R6b-A.1 (issue #7) en de rebase van 6b-A.2 (Opus 5.5).
 
 ## Waar we zijn
 
@@ -10,9 +10,15 @@ Bijgewerkt: 2026-11-28, na de bouw van subdoel 6b-A.2 (Opus 5.5).
 - **6b-A.1 (coëfficiënten naar het register):** gebouwd op `ronde-6b-A-coefficienten`, PR
   https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/5 (volledige review). Die wacht op Astra, die nu
   niet beschikbaar is. **Niet samenvoegen** zonder review.
+- **Review R6b-A.1 (issue #7) verwerkt** op `ronde-6b-A-coefficienten` (PR #5): B1–B7, elk eerst als falende test.
+  De nulmeting is opnieuw gemaakt met exacte getallen op `main` a7719c7; de branch haalt haar exact. Er zijn vier extra
+  registerwaarden (C18–C21, A414–A417, V306–V307). Per punt in `docs/verslag-ronde-6b-A.md` en als reactie in issue #7.
+  PR #5 wacht op een herbeoordeling.
 - **6b-A.2 (de vier afwijkende effecten):** gebouwd op `ronde-6b-A-effecten`, bovenop de branch van 6b-A.1. De PR heeft
   `ronde-6b-A-coefficienten` als basis, zodat 6b-A.2 niet vóór 6b-A.1 kan worden samengevoegd (eis van de gebruiker).
-  PR https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/6, volledige review. Alles groen: `pnpm test` (979), lint, typecheck, build, e2e 242/242.
+  PR https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/6, volledige review. Na de rebase op de
+  herstelde 6b-A.1 alles groen: `pnpm test` (1002), lint, typecheck, build, e2e 242/242. Nulmeting r6bA2 opnieuw
+  (exact); de uitkomsten van 6b-A.2 zijn gelijk aan die van vóór de rebase.
   - Besloten: 1a (V7 warmt passief op, de voorspelling is opnieuw vastgelegd; de vragenlijst was nog niet uitgezet),
     2a (DDD: Wenckebach en 2:1) en 3a (bouwen bovenop PR #5).
   - **Afwijking van het plan:** bij de adrenalinebolus werkte een tragere reflex (`baro.tau_hr`) niet. Nu heeft de
@@ -47,10 +53,16 @@ Bijgewerkt: 2026-11-28, na de bouw van subdoel 6b-A.2 (Opus 5.5).
 3. **Vragenlijst uitzetten.** Bij V2 en V7, twee of drie clinici. Geldend is v2; verandert het model in V2 of V7 vóór
    de antwoorden, dan eerst een nieuwe vastlegging.
 
+## Bewaarde verwijzing
+
+- `bewaar/R6-vastlegging-v2-basis` wijst naar 514dee0, de `commit_basis` van de vastlegging v2 van vóór de rebase. Niet
+  verwijderen zolang v2 geldt.
+
 ## Open escalaties
 
 (geen)
 
 ## Nummers
 
-Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A413, V305.
+Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A417, V307 (A414–A417 en V306–V307 bij de review van
+6b-A.1).
