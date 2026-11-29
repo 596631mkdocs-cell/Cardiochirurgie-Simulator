@@ -76,6 +76,9 @@ describe('ronde 6b-A.1 · M4 geen klinisch getal meer in de engine', () => {
     expect(unexplained(numbersIn('model.ts', 'const t = `${a * 7}`;'))).toHaveLength(1);
     // The same allowed expression once more than listed also fails.
     expect(unexplained(numbersIn('model.ts', 'const a = 60 / rr; const b = 60 / rr;'))).toHaveLength(1);
+    // Review R6b-A.1 (B5): the two files of the review each fail on their own.
+    expect(unexplained(numbersIn('model.ts', 'export function rate(x = 1 / (1 + 1)) { return x ** (1 + 1) }'))).toHaveLength(2);
+    expect(unexplained(numbersIn('kliniek/drempel.ts', 'export const flow = 7'))).toEqual(['kliniek/drempel.ts:1 7 in "flow = 7"']);
   });
 });
 
