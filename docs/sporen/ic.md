@@ -31,13 +31,10 @@ Bijgewerkt: 2026-11-29, na het verwerken van review R6b-A.1 (issue #7) en de reb
     van 6b-A.1.
   - Verslag: `docs/verslag-ronde-6b-A.md`. Aannames A409–A413, vragen V303–V305. `ENGINE_VERSION` 0.5.0.
 
-- **Review R6b-A.1 (issue #7) verwerkt:** B1–B7, elk eerst als falende test. De nulmeting is opnieuw gemaakt met
-  exacte getallen op `main` a7719c7; de branch haalt haar exact. Vier extra registerwaarden (C18–C21, A414–A417,
-  V306–V307). Overzicht per punt in `docs/verslag-ronde-6b-A.md` en in issue #7. Groen: 827 tests, e2e 241/241.
-
 ## Volgende stap
 
-1. Review van PR #5 en daarna van de PR van 6b-A.2 verwerken ("verwerk de review van R6b-A"; issue `Review R6b-A`).
+1. Herbeoordeling van PR #5 na de verwerking van issue #7 afwachten. Daarna de review van PR #6 (6b-A.2) verwerken
+   (issue `Review R6b-A.2`, zodra die er is).
    Verandert de review iets aan 6b-A.1, dan 6b-A.2 rebasen en de nulmeting r6bA2 en de vastlegging opnieuw nagaan.
    Zonder engine-wijziging in V7 blijft v2 gelijk; mét zo'n wijziging vóór de antwoorden een v3, met dezelfde werkwijze.
 2. Na het samenvoegen van PR #5 wordt de basis van de PR van 6b-A.2 vanzelf `main` (GitHub doet dat bij het
