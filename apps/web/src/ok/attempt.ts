@@ -302,10 +302,48 @@ export function modelNote(json: { model?: string }): string | null {
   return `Deze export is gemaakt met een ander model van de OK-fysica (${json.model}; dit is ${OK_MODEL}): de uitkomst van het naspelen kan verschillen van de oorspronkelijke poging.`;
 }
 
+/** What an export must have to be replayed. */
+export interface OkExport {
+  format?: string;
+  task: TaskId;
+  params: OrParams;
+  seed?: number;
+  mv: MvParams | null;
+  input: OkInput[];
+  setup?: { spec: NeedleSpec; holder: HolderSpec } | null;
+  model?: string;
+}
+
 /** An attempt replayed from its export (format 4 or 5). Parameters the export does not have yet come from the register. */
-export function fromExport(json: { task: TaskId; params: OrParams; seed?: number; mv: MvParams | null; input: OkInput[]; setup?: { spec: NeedleSpec; holder: HolderSpec } | null; model?: string }): Attempt {
+export function fromExport(json: OkExport): Attempt {
   const a = exactAttempt(json.task, { ...orParams(), ...json.params }, json.seed, json.mv, json.setup?.spec, json.setup?.holder);
   feed(a, json.input);
   return a;
 }
 
+const EXPORT_FORMAT = /^dsim-or-poses\/[45]$/;
+const TASKS: TaskId[] = ['T0', 'T1', 'MA'];
+
+/**
+ * Round 10.0 (review R10.0): reading an export, as text. The attempt comes back together with what must be said about
+ * it (`modelNote`: made with an older or another version of the OK physics), so that whoever reads an export in cannot
+ * replay it without that message. Text that is not an export of the OK simulator is refused with the reason (Dutch, for
+ * the screen).
+ */
+export function readExport(text: string): { attempt: Attempt; note: string | null } {
+  let json: Partial<OkExport>;
+  try {
+    json = JSON.parse(text) as Partial<OkExport>;
+  } catch {
+    throw new Error('Dit bestand is geen geldige JSON.');
+  }
+  if (!json || typeof json !== 'object' || typeof json.format !== 'string' || !EXPORT_FORMAT.test(json.format)) {
+    throw new Error('Dit bestand is geen export van de OK-simulator (verwacht: "format": "dsim-or-poses/4" of "dsim-or-poses/5").');
+  }
+  if (!json.task || !TASKS.includes(json.task)) throw new Error('Deze export noemt geen taak die de OK-simulator kent (T0, T1 of MA).');
+  if (!json.params || typeof json.params !== 'object') throw new Error('Deze export kan niet worden nagespeeld: de parameters ontbreken.');
+  if (!Array.isArray(json.input)) throw new Error('Deze export kan niet worden nagespeeld: de invoer ontbreekt (een export van vóór ronde 8b).');
+  if (json.task === 'MA' && !json.mv) throw new Error('Deze export kan niet worden nagespeeld: de anatomie van de mitralisklep ontbreekt.');
+  const exp = json as OkExport;
+  return { attempt: fromExport({ ...exp, mv: exp.mv ?? null }), note: modelNote(exp) };
+}

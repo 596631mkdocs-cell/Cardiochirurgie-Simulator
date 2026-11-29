@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { alignYaw, driveBite, needleRelation, planBite } from '../ok/annulus';
-import { exportAttempt, newAttempt, replayAttempt, restoreBefore, type Attempt } from '../ok/attempt';
+import { exportAttempt, newAttempt, readExport, replayAttempt, restoreBefore, type Attempt } from '../ok/attempt';
 import { angleOnNeedle } from '../ok/geometry';
 import { bestGrasp, driveIdeal, jawLowest, padBite, pronate } from '../ok/holder';
 import { needleSpec, TASK_NEEDLES, type NeedleId } from '../ok/needles';
@@ -121,6 +121,14 @@ function NeedlePanel({ sim, task, needle, onChoose, onLoad, preview, sizes }: {
 }) {
   const spec = sim.opts.needle ?? needleSpec(needle);
   const h = sim.opts.holder;
+  // Review R10.0: an export from before round 9 has no needle from the set; say so instead of showing the chosen one.
+  if (!sim.opts.needle) {
+    return (
+      <Panel title="Naald en naaldvoerder">
+        <p className="small muted" data-testid="ok-needle">Deze poging is gemaakt met de oefennaald van rondes 7 en 8, zonder naald uit de set en zonder naaldvoerder (een export in formaat 4). "Opnieuw beginnen" start een poging met een naald uit de set.</p>
+      </Panel>
+    );
+  }
   const free = !sim.inTissue && !sim.done;
   const load = sim.gripPref ?? h?.grip ?? { at: 0.5, angle: 90 };
   const g = { r: sim.p.needleRadius, arc: sim.p.needleArc };
@@ -177,6 +185,10 @@ export function OkSim() {
   const { sim, ma } = attempt;
   /** Round 8b: the attempt before stitches were done again, and from which stitch (for the comparison). */
   const [previous, setPrevious] = useState<{ attempt: Attempt; from: number } | null>(null);
+  /** Review R10.0: the attempt on screen was read in from an export (with what must be said about its model), or the
+   * reason a file could not be read in. */
+  const [imported, setImported] = useState<{ name: string; note: string | null } | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
   const input = useRef<Pose>({ c: [...sim.c] as Vec3, theta: sim.theta, yaw: 0, roll: 0 });
   /** How much the wheel and keys still want to turn the wrist (°); the needle follows at ROT_SPEED. */
   const turn = useRef(0);
@@ -220,7 +232,35 @@ export function OkSim() {
   };
   const restart = (t: TaskId = task, needle: NeedleId = needlesRef.current[t]) => {
     setPrevious(null);
+    setImported(null);
+    setImportError(null);
     show(newAttempt(t, { needle }));
+  };
+  /**
+   * Review R10.0: read an export in and show the replayed attempt. The message about an older or another model of the
+   * OK physics comes with the attempt (`readExport`) and stays on screen as long as that attempt does.
+   */
+  const importText = (text: string, name: string): boolean => {
+    try {
+      const r = readExport(text);
+      const a = r.attempt;
+      setTask(a.task);
+      if (a.setup) setNeedles((n) => ({ ...n, [a.task]: (a.setup as { needle: NeedleId }).needle }));
+      setPrevious(null);
+      setImportError(null);
+      setImported({ name, note: r.note });
+      show(a);
+      return true;
+    } catch (e) {
+      setImportError(`${name}: ${e instanceof Error ? e.message : 'het bestand kon niet worden ingelezen.'}`);
+      return false;
+    }
+  };
+  const importRef = useRef(importText);
+  importRef.current = importText;
+  const importFile = (file: File | undefined) => {
+    if (!file) return;
+    file.text().then((text) => importText(text, file.name)).catch(() => setImportError(`${file.name}: het bestand kon niet worden gelezen.`));
   };
   /** Round 9: another needle for this task starts the attempt again. */
   const chooseNeedle = (id: NeedleId) => {
@@ -354,6 +394,8 @@ export function OkSim() {
         return key(replayAttempt(a)) === key(a);
       },
       exportJson: () => JSON.stringify(exportAttempt(attemptRef.current)),
+      // Review R10.0: read an export in as the button does (the text of the file and its name).
+      importJson: (text: string, name = 'export.json') => importRef.current(text, name),
       /** End the attempt as the learner would (T1 has no button for it: it ends after the last marker). */
       finish: () => (maRef.current ? maRef.current.finish() : simRef.current.finish()),
       pose: (c: Vec3, theta: number, yaw = input.current.yaw, roll = input.current.roll) => {
@@ -555,8 +597,18 @@ export function OkSim() {
             <div className="scen-actions">
               <button className="btn" onClick={() => restart()}>Opnieuw beginnen</button>
               {ma && ma.stage === 'steken' && <button className="btn" onClick={() => { ma.finish(); setTick((x) => x + 1); }}>Rij afronden</button>}
+              <label className="btn ok-import">Export inlezen
+                <input type="file" accept=".json,application/json" className="sr-only" data-testid="ok-import-file" onChange={(e) => { importFile(e.target.files?.[0]); e.target.value = ''; }} />
+              </label>
             </div>
           </Panel>
+          {imported && (
+            <p className="ok-redo small" role="status" data-testid="ok-import">
+              Deze poging is nagespeeld uit een export ({imported.name}), met de invoer die daarin is vastgelegd.
+              {imported.note ? <> <strong className="warn">{imported.note}</strong></> : ' De export is gemaakt met dit model van de OK-fysica.'}
+            </p>
+          )}
+          {importError && <p className="ok-redo small warn" role="alert" data-testid="ok-import-error">Inlezen is niet gelukt. {importError}</p>}
           {previous && !sim.done && (
             <p className="ok-redo small" role="status">Je doet steek {previous.from + 1} opnieuw. De vorige poging staat na afloop ernaast.</p>
           )}

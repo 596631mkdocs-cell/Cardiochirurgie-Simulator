@@ -801,6 +801,35 @@ const r10Export = await p.evaluate(() => { const j = JSON.parse(window.dsimOk.ex
 check('OK ronde 10.0 (M2, M3, M7): de debrief toont de belasting per bron (ook de kaken), noemt het laden bij elke insteek en telt "niet meer te pakken" apart', /Grootste belasting van het weefsel per bron/.test(r10Result) && /kaken van de naaldvoerder 0,5\d N/.test(r10Result) && /zijwaartse belasting en draadbelasting/.test(r10Result) && /Laden bij elke insteek/.test(r10Result) && /1: 50 % van de draad naar de punt, 90° \(loodrecht\); 2: 50 %/.test(r10Result) && /naald niet meer te pakken 1/.test(r10Result) && /naaldvoerder in het weefsel 1/.test(r10Result), r10Result.match(/kaken van de naaldvoerder[^\n·]*/)?.[0] ?? r10Result.slice(0, 120));
 check('OK ronde 10.0 (beslispunt 14): de export noemt de versie van het model; het formaat blijft 5; de poging speelt exact na', r10Export.model === 'ok-10.0' && r10Export.format === 'dsim-or-poses/5' && r10Export.same === true, JSON.stringify(r10Export));
 
+// Review R10.0: reading an export in. The message about an older model of the OK physics reaches the learner, through
+// the real file input; the replayed attempt is the exported one; a file that is no export is refused with the reason.
+const r10Json = await p.evaluate(() => window.dsimOk.exportJson());
+const r10Key = () => p.evaluate(() => { const s = window.dsimOk.sim(); return JSON.stringify([s.stitches, s.holes, s.events, s.metrics()]); });
+const r10Before = await r10Key();
+const { model: r10Model, ...r10Old } = JSON.parse(r10Json);
+const importFile = p.locator('[data-testid="ok-import-file"]');
+await importFile.setInputFiles({ name: 'poging-r2-9.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(r10Old)) });
+await p.locator('[data-testid="ok-import"]').waitFor({ timeout: 5000 });
+const importOld = await p.locator('[data-testid="ok-import"]').innerText();
+check('OK review R10.0: een export zonder modelversie inlezen toont de melding over een ouder model, en speelt dezelfde poging na', /poging-r2-9\.json/.test(importOld) && /ouder model van de OK-fysica \(vóór ok-10\.0, zonder versie\)/.test(importOld) && /kan verschillen van de oorspronkelijke poging/.test(importOld) && (await r10Key()) === r10Before && r10Model === 'ok-10.0' && (await p.getByRole('dialog', { name: 'Resultaat' }).count()) === 1, importOld);
+await importFile.setInputFiles({ name: 'poging-nu.json', mimeType: 'application/json', buffer: Buffer.from(r10Json) });
+await p.getByText(/poging-nu\.json/).waitFor({ timeout: 5000 });
+const importNow = await p.locator('[data-testid="ok-import"]').innerText();
+check('OK review R10.0: een export van dit model inlezen geeft geen waarschuwing', /gemaakt met dit model van de OK-fysica/.test(importNow) && !/kan verschillen/.test(importNow) && (await r10Key()) === r10Before, importNow);
+await importFile.setInputFiles({ name: 'iets-anders.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"dsim-runlog/1"}') });
+await p.locator('[data-testid="ok-import-error"]').waitFor({ timeout: 5000 });
+const importBad = await p.locator('[data-testid="ok-import-error"]').innerText();
+check('OK review R10.0: een bestand dat geen OK-export is, wordt geweigerd met de reden; de poging op het scherm blijft', /Inlezen is niet gelukt/.test(importBad) && /geen export van de OK-simulator/.test(importBad) && (await r10Key()) === r10Before, importBad);
+const { setup: r10Setup, ...r10Four } = JSON.parse(r10Json);
+await importFile.setInputFiles({ name: 'formaat-4.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...r10Four, format: 'dsim-or-poses/4' })) });
+await p.getByText(/formaat-4\.json/).waitFor({ timeout: 5000 });
+await p.waitForTimeout(400);
+const importFour = await p.locator('[data-testid="ok-needle"]').innerText();
+check('OK review R10.0: een export zonder naald uit de set (formaat 4) zegt dat, in plaats van de gekozen naald te tonen', /oefennaald van rondes 7 en 8/.test(importFour) && !!r10Setup, importFour.slice(0, 80));
+await p.getByRole('button', { name: 'Opnieuw beginnen' }).click();
+await p.waitForTimeout(400);
+check('OK review R10.0: opnieuw beginnen haalt de melding van de ingelezen poging weg', (await p.locator('[data-testid="ok-import"]').count()) === 0 && (await p.locator('[data-testid="ok-import-error"]').count()) === 0 && /polypropyleen 7-0/.test(await p.locator('[data-testid="ok-needle"]').innerText()));
+
 // Round 8 (I1–I6): task MA. Landmarks by clicking the real canvas, one bite at the right trigone through the frame loop,
 // the rest of the row through the hook, the anatomy below the surface, and the debrief per stitch.
 await p.getByRole('radio', { name: /MA/ }).click();
@@ -846,7 +875,10 @@ maSide = await okSide();
 check('OK ronde 8 (I3): spatie trekt door; steek 1 telt en de draadeinden gaan naar de rand van het veld', /Steek 1 klaar; beide draadeinden/.test(maSide) && /Steek\s+2 van 8/.test(maSide), maSide.match(/Steek 1[^\n]*/)?.[0] ?? maSide.slice(0, 80));
 // Round 9: the deep, outward tilted bite that hits the coronary sinus is 4 mm deep instead of 5: with a real needle holder a
 // half circle of 18,8 mm cannot go 5 mm deep tilted 35° without disappearing into the tissue.
-for (const [u, r, d, t] of [['uLT', 1, 3, -10], [345, 1.5, 3, -10], [320, 2, 3, 0], [295, 2, 3, 0], [270, 2.5, 4, 35], [245, 2, 3, 0]]) {
+// Review R10.0 (B2): 3,5 mm instead of 4. At 4 mm, tilted 35°, the routine ends with the needle let go and 2,3 mm of the
+// point out, too little for these jaws; the spacebar then takes the needle out without a stitch, as the message says
+// (it used to count the stitch). At 3,5 mm the needle holder can finish the bite, still through the coronary sinus.
+for (const [u, r, d, t] of [['uLT', 1, 3, -10], [345, 1.5, 3, -10], [320, 2, 3, 0], [295, 2, 3, 0], [270, 2.5, 3.5, 35], [245, 2, 3, 0]]) {
   await p.evaluate(([u, r, d, t]) => { const m = window.dsimOk.ma(); return window.dsimOk.bite(u === 'uLT' ? m.annulus.uLT : u, r, d, t); }, [u, r, d, t]);
   await p.waitForTimeout(100);
 }
