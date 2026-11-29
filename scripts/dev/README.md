@@ -42,4 +42,5 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
   naald en naaldvoerder).
 - Ronde 10.0: `ok_r10_0_kruisproeven.ts` (de vier kruisproeven uit de review van R2.9 met hun getallen, en de andere
   fasen bij vijf tijdstappen); `shot10_0.mjs` (de kaken op hun grens, een naald die niet meer te pakken is, de debrief
-  met de belasting per bron).
+  met de belasting per bron); `ok_r10_0_review.ts` (de proeven B1–B8 uit Review R10.0, issue #13, met de invoer van de
+  reviewer en hun getallen).
