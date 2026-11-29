@@ -763,6 +763,44 @@ await p.waitForTimeout(400);
 const fine = await p.evaluate(() => { const s = window.dsimOk.sim(); return { id: s.opts.needle?.id, r: s.p.needleRadius, arc: s.p.needleArc, stitches: s.stitches.length, holes: s.holes.length }; });
 check('OK ronde 9 (K1, K2): een andere naald kiezen begint opnieuw met die naald: 7-0 op 3/8 cirkel van 9,4 mm (straal 4 mm, boog 135°)', fine.id === 'pp7_d9_rond' && Math.abs(fine.r - 4) < 1e-3 && fine.arc === 135 && fine.stitches === 0 && fine.holes === 0 && /polypropyleen 7-0 · 3\/8 cirkel, 9,4 mm · rond/.test(await p.locator('[data-testid="ok-needle"]').innerText()), JSON.stringify(fine));
 
+// Round 10.0 (M1–M7, repair after the review of R2.9), with the 7-0 needle on the pad through the real frame loop.
+await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});
+await p.waitForTimeout(400);
+// M3: the bite of cross-probe K6 with the routine for regrasping ends with a free part these jaws cannot grasp.
+await p.evaluate(() => window.dsimOk.bitePad(2.0));
+await p.waitForTimeout(500);
+const k6 = await p.evaluate(() => { const s = window.dsimOk.sim(); return { unreachable: s.unreachable, buried: s.buried, stitches: s.stitches.length, phase: s.phase }; });
+okNow = await okSide();
+check('OK ronde 10.0 (M3): een vrij stuk dat met deze bek niet te pakken is, heet zo en telt apart van een verdwenen naald', k6.unreachable === 1 && k6.buried === 0 && k6.stitches === 0 && /Er stak nog 1,0 mm van de naald uit het weefsel, te weinig om met deze bek te pakken/.test(okNow) && !/zat helemaal in het weefsel/.test(okNow), JSON.stringify(k6));
+// M1: loaded in the middle, turning on with the real wheel does not take the jaws deeper than their limit; turning back works at once.
+const r10Plan = await p.evaluate(() => window.dsimOk.planPad(2.0));
+await okPose([r10Plan.c[0], r10Plan.c[1] + 5, r10Plan.c[2]], r10Plan.phiE - 10); await p.waitForTimeout(300);
+await okPose(r10Plan.c, r10Plan.phiE - 10); await p.waitForTimeout(300);
+await okDrive(r10Plan.phiE - 10, r10Plan.phiE + 50, r10Plan.c, 3);
+const r10Box = await p.locator('canvas.ok-canvas').boundingBox();
+await p.mouse.move(r10Box.x + r10Box.width / 2, r10Box.y + r10Box.height / 2);
+const jawState = () => p.evaluate(() => {
+  const s = window.dsimOk.sim();
+  const txt = document.querySelector('[data-testid="ok-holder"]')?.textContent ?? '';
+  return { theta: s.theta, faults: s.jawFaults, phase: s.phase, stopped: s.stopped, limit: s.opts.holder.contact, shown: parseFloat((txt.match(/kaken (\d,\d) mm in het weefsel/)?.[1] ?? '0').replace(',', '.')), txt };
+});
+let jawMaxShown = 0;
+for (let i = 0; i < 8; i++) { await p.mouse.wheel(0, 100); await p.waitForTimeout(350); jawMaxShown = Math.max(jawMaxShown, (await jawState()).shown); }
+await p.waitForTimeout(400);
+const stuck = await jawState();
+await p.mouse.wheel(0, -100);
+await p.waitForTimeout(700);
+const backed = await jawState();
+check('OK ronde 10.0 (M1): doordraaien met het wiel brengt de kaken niet dieper dan de grens; de naald blijft in het weefsel staan, met de melding om over te pakken', stuck.stopped > 0 && stuck.faults === 1 && stuck.phase === 'in' && jawMaxShown <= stuck.limit + 1e-9 && stuck.theta < r10Plan.phiX - 20 && /stuiten op de grens van 0,5 mm/.test(stuck.txt) && /kan niet verder/.test(await okSide()), `θ ${stuck.theta.toFixed(1)}° (uitsteek ${r10Plan.phiX.toFixed(1)}°), getoond ${jawMaxShown} mm, ${stuck.txt.slice(0, 90)}`);
+check('OK ronde 10.0 (M1): terugdraaien werkt meteen (de hand volgt de stilstaande naald)', backed.theta < stuck.theta - 3 && backed.theta > stuck.theta - 9, `${stuck.theta.toFixed(2)}° → ${backed.theta.toFixed(2)}°`);
+// M2, M3, M7 in the debrief; the version of the model in the export; the attempt replays exactly.
+await p.evaluate(() => window.dsimOk.finish());
+await p.waitForTimeout(500);
+const r10Result = await p.getByRole('dialog', { name: 'Resultaat' }).innerText();
+const r10Export = await p.evaluate(() => { const j = JSON.parse(window.dsimOk.exportJson()); return { model: j.model, format: j.format, same: window.dsimOk.replaySame() }; });
+check('OK ronde 10.0 (M2, M3, M7): de debrief toont de belasting per bron (ook de kaken), noemt het laden bij elke insteek en telt "niet meer te pakken" apart', /Grootste belasting van het weefsel per bron/.test(r10Result) && /kaken van de naaldvoerder 0,5\d N/.test(r10Result) && /zijwaartse belasting en draadbelasting/.test(r10Result) && /Laden bij elke insteek/.test(r10Result) && /1: 50 % van de draad naar de punt, 90° \(loodrecht\); 2: 50 %/.test(r10Result) && /naald niet meer te pakken 1/.test(r10Result) && /naaldvoerder in het weefsel 1/.test(r10Result), r10Result.match(/kaken van de naaldvoerder[^\n·]*/)?.[0] ?? r10Result.slice(0, 120));
+check('OK ronde 10.0 (beslispunt 14): de export noemt de versie van het model; het formaat blijft 5; de poging speelt exact na', r10Export.model === 'ok-10.0' && r10Export.format === 'dsim-or-poses/5' && r10Export.same === true, JSON.stringify(r10Export));
+
 // Round 8 (I1–I6): task MA. Landmarks by clicking the real canvas, one bite at the right trigone through the frame loop,
 // the rest of the row through the hook, the anatomy below the surface, and the debrief per stitch.
 await p.getByRole('radio', { name: /MA/ }).click();

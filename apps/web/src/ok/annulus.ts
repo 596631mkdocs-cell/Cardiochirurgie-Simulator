@@ -675,6 +675,7 @@ export class AnnulusTask {
       { id: 'volgorde', label: 'Afwijkingen van de volgorde', value: this.orderDeviations(), unit: 'n', target: '0', note: 'eerst het rechter trigonum, dan het linker, dan posterieur tegen de klok in' },
       { id: 'steekafstand', label: 'Steekafstand posterieur (langs de annulus)', value: mean(sp), unit: 'mm', target: 'gelijkmatig', note: sp.length > 1 ? `variatiecoëfficiënt ${nl(cv(sp), 0)} %` : undefined },
       base.piekkracht,
+      base.belasting_bronnen,
       ...this.sim.needleMetrics(),
       this.needleFaults(),
     ].filter((m): m is NonNullable<typeof m> => !!m);
@@ -687,8 +688,8 @@ export class AnnulusTask {
     const r9 = !!sim.opts.holder;
     return {
       id: 'fouten', label: `Fouten met de naald (scheuren, teruggetrokken, te diep, schachtcontact, draad doorgesneden${r9 ? ', naaldvoerder in het weefsel, draad gebroken' : ''})`,
-      value: sim.tears + e.zelfde_gat + e.te_diep + e.schacht + sim.cutThroughs + sim.jawFaults + sim.threadBreaks + sim.buried, unit: 'n', target: '0',
-      note: `scheuren ${sim.tears} · teruggetrokken ${e.zelfde_gat} · te diep (meer dan ${nl(sim.p.thickness, 0)} mm) ${e.te_diep} · schacht ${e.schacht} · draad doorgesneden ${sim.cutThroughs} (steek verloren ${e.doorgesneden})${r9 ? ` · naaldvoerder in het weefsel ${sim.jawFaults} · draad gebroken ${sim.threadBreaks} · naald in het weefsel verdwenen ${sim.buried}` : ''} · weggegleden zonder te prikken ${sim.skids} (telt niet als fout)`,
+      value: sim.tears + e.zelfde_gat + e.te_diep + e.schacht + sim.cutThroughs + sim.jawFaults + sim.threadBreaks + sim.buried + sim.unreachable, unit: 'n', target: '0',
+      note: `scheuren ${sim.tears} · teruggetrokken ${e.zelfde_gat} · te diep (meer dan ${nl(sim.p.thickness, 0)} mm) ${e.te_diep} · schacht ${e.schacht} · draad doorgesneden ${sim.cutThroughs} (steek verloren ${e.doorgesneden})${r9 ? ` · naaldvoerder in het weefsel ${sim.jawFaults} · draad gebroken ${sim.threadBreaks} · naald in het weefsel verdwenen ${sim.buried} · naald niet meer te pakken ${sim.unreachable}` : ''} · weggegleden zonder te prikken ${sim.skids} (telt niet als fout)`,
     };
   }
 }

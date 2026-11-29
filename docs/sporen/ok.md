@@ -1,35 +1,36 @@
 # Werkstand OK-spoor
 
-Bijgewerkt: 2026-11-28, na het uitwerken van ronde 10 tot en met 10.3 (criteria, nog geen code). Branch: `ronde-10-pincet`.
+Bijgewerkt: 2026-11-29, na het bouwen van subdoel 10.0. Branch: `ronde-10-0-herstel` (pull request naar `main` open).
 
 ## Waar we zijn
 
 - Ronde 9 (naald en naaldvoerder, R2.9) is klaar en staat in `main`.
 - Ronde 10 is opgeknipt in 10.0 (herstel na de review van R2.9), 10.1 (pincet op de desktop), 10.2 (opvangen en
-  overgeven), 10.3 (tegendruk) en 10.4 (hand en richting). Alles staat in `docs/rondes/ronde-10.md`, met bovenaan een
-  samenvatting van tien regels.
-- **Er is nog niets gebouwd, ook 10.0 niet.** Op GitHub staat geen branch of pull request van 10.0 (nagekeken op 28
-  november; de enige open pull request is #5 van het IC-spoor). De gebruiker ging ervan uit dat 10.0 al op review
-  wachtte; dat staat als beslispunt 17 in het rondebestand.
-- **10.0:** de vier kruisproeven uit de review (issue #4) zijn nagespeeld op `main`. Criteria M1–M7 en de aanpak staan
-  klaar. De kleine keuzes (10–13, 15, 16) heeft de bouwer gemaakt, op verzoek van de gebruiker.
-- **10.1:** criteria L1–L9 zijn akkoord (28 november 2026).
-- **10.2 en 10.3:** criteria L10–L17 en L18–L24 zijn uitgewerkt, met rekenvoorbeelden; nog niet beoordeeld.
-- De proeven van deze sessie staan niet in de repo. Ze worden bij het bouwen de tests `ronde10-herstel.test.ts`,
-  `ronde10-2.test.ts`, `ronde10-3.test.ts` en de proef `scripts/dev/ok_r10_0_kruisproeven.ts`.
+  overgeven), 10.3 (tegendruk) en 10.4 (hand en richting). Alles staat in `docs/rondes/ronde-10.md`.
+- **10.0 is gebouwd** op de branch `ronde-10-0-herstel` (vanaf `ronde-10-pincet`, die alleen de criteria bevat). Eerst
+  de falende tests (commit `a53a97f`), dan de code. Lokaal groen: 540 tests, lint, typecheck, build, 245 van 245
+  end-to-endcontroles. Er staat een pull request naar `main` open, met "Review: volledig" (`Review R10.0`). Verslag:
+  `docs/verslag-ronde-10.md`. Model van de OK-fysica: `ok-10.0`.
+- **10.1:** criteria L1–L9 zijn akkoord (28 november 2026). Nog niet begonnen.
+- **10.2 en 10.3:** criteria L10–L24 zijn voorlopig tot na het speelmoment van 10.1. Besloten is al: houdkracht van het
+  pincet 2 N en drukgrens 1,5 N als placeholder, met in meldingen en debrief dat het modelgrenzen zonder bron zijn.
 
 ## Volgende stap
 
-1. Het startsein van de gebruiker voor 10.0 (beslispunt 17) en zijn antwoord op 14, 18 en 19.
-2. 10.0 bouwen op een eigen branch vanaf `main` (bijvoorbeeld `ronde-10-0-herstel`): eerst de kruisproeven als falende
-   tests, dan de code. Eigen pull request, volledige review (`Review R10.0`).
-3. Na het samenvoegen van 10.0: de referentie-exports voor L7 maken op die commit en de beeldsnelheid meten (L9). Dan
-   10.1; daarna een kort speelmoment van de gebruiker; dan 10.2 en 10.3, elk een eigen pull request.
+1. Wachten op de review van Astra op de pull request van 10.0 (issue `Review R10.0`). Zegt de gebruiker "verwerk de
+   review van R10.0": elke bevinding naspelen met een proef, verwerken of met reden afwijzen, en dat in het issue
+   melden.
+2. Na het samenvoegen van 10.0 (door de gebruiker): op die commit de referentie-exports voor L7 maken en de
+   beeldsnelheid meten (L9). Dan 10.1 bouwen op een nieuwe branch vanaf `main`.
+3. Na 10.1 een kort speelmoment van de gebruiker; daarna de criteria van 10.2 en 10.3 opnieuw voorleggen.
+
+Niet zelf samenvoegen en niet aan 10.1 beginnen vóór de gebruiker het zegt.
 
 ## Te beslissen door de gebruiker
 
-In `docs/rondes/ronde-10.md`, onder "Open: van jou": 17 (10.0 bouwen), 14 (veld `model` in de export; raakt het
-formaat), 18 (houdkracht van het pincet tegenover het weefsel), 19 (waar tegendruk, en wat te hard is).
+- De releasenaam in de app (`apps/web/src/i18n.ts`, "Release R2.9 · ronde 9") delen beide sporen; niet aangepast.
+  `README.md` en `docs/test-report.md` noemen ook nog R2.9.
+- De vragen V200–V203 in `docs/open-questions.md`.
 
 ## Voor de planner
 
@@ -43,4 +44,4 @@ formaat), 18 (houdkracht van het pincet tegenover het weefsel), 19 (waar tegendr
 
 ## Nummers
 
-Aannames A200–A399, vragen V200–V299. Laatst uitgedeeld: geen.
+Aannames A200–A399, vragen V200–V299. Laatst uitgedeeld: A206 en V203.

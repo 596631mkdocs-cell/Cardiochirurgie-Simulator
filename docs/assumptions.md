@@ -607,3 +607,30 @@ gecontroleerd", met vertrouwen laag.
   exponent 1 is de slagvolumefactor bij 150/min 0,68 in plaats van 0,62 (review B4). Dit vervangt de opmerking in
   A403 dat de kwadratische vorm in de code staat.
 
+## Ronde 10.0 (herstel na de review van R2.9)
+
+- **A200** De kaken van de naaldvoerder stuiten op de grens die tot R2.9 de foutgrens was (0,5 mm, `naaldvoerder.contact_mm`).
+  Een beweging die ze dieper zou brengen, wordt gevolgd tot de grens; de weg van de vorige naar de gevraagde stand wordt
+  afgelopen in stappen van hooguit 1° en 0,25 mm en de stuitstand door halveren gevonden. Het bereiken van de grens is
+  één fout per keer; een nieuwe keer begint pas als de kaken tot onder 80 % van de grens terug zijn. De kracht van de
+  kaken volgt de formule van het kussen onder de naaldpunt; een stompe bek is in het echt stijver.
+- **A201** De belasting van het weefsel wordt per bron bijgehouden (punt bij het indrukken, punt bij het uitsteken,
+  zijwaarts, draad, naaldlijf, kaken), in het beeld waarin ze ontstaat. "Grootste zijwaartse belasting en
+  draadbelasting" houdt de betekenis van de maat van ronde 7. De debrief noemt een bron vanaf 0,005 N.
+- **A202** Een losgelaten naald is te pakken, niet te pakken met deze bek en deze laadhoek (er steekt een stuk uit), of
+  helemaal in het weefsel (geen punt van de naald boven het oppervlak). De laatste twee tellen apart als fout; in beide
+  haalt spatie de naald eruit. Dit vervangt A168 voor het geval dat er nog een stuk uitsteekt.
+- **A203** Met een naald uit de set wordt een bestaand gat hergebruikt waar de naald de opening overlapt: dichterbij dan
+  de halve gatbreedte plus de halve naalddikte. Weefsel dat een punt naar een gat toe leidt, is niet gemodelleerd.
+  Terugtrekken langs het eigen kanaal en opnieuw insteken door het uitsteekgat houden de zoekstraal van ronde 7. Zonder
+  naald uit de set (gaten zonder breedte) geldt overal die zoekstraal. Gaten die elkaar bijna raken, vloeien niet samen.
+- **A204** Bij het doorhalen wordt de beweging tussen twee beelden gevolgd in deelstappen van hooguit 0,25 mm en 1/240 s,
+  met de draadaanzet in een rechte lijn. Van de twee grenzen (sterkte van de draad, doorsnijgrens) telt degene die langs
+  die lijn het eerst wordt bereikt, met de belasting van dat moment. Worden beide exact tegelijk bereikt, dan telt de
+  grens die aan het eind van de deelstap het verst is overschreden. Zolang de draadaanzet nog in het uitsteekgat zit,
+  ligt de draad in het kanaal, zonder bocht om de rand. Het paneel toont de grootste belasting van het beeld.
+- **A205** Twee beoordelingsregels die in de code stonden, staan met dezelfde waarde in het register: 12° van de boog bij
+  de punt mag het weefsel raken zonder schachtcontact, en doorsnijden kost de steek als de belasting binnen 60° naar de
+  wond wijst. Het debriefdoel voor het laden volgt de standaardlading uit het register. Alle placeholder.
+- **A206** Elke export noemt de versie van de OK-fysica (`ok-10.0`). Een export zonder versie of met een andere versie
+  speelt af met de melding dat de uitkomst kan verschillen; parameters die hij nog niet heeft, komen uit het register.

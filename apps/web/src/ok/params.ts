@@ -35,6 +35,8 @@ export const OR_PARAM_IDS: Record<keyof OrParams, string> = {
   cutStep: 'or.cut_through_step_mm',
   pullLength: 'or.pull_length_mm',
   tentSigma: 'or.tent_sigma_mm',
+  tipZoneDeg: 'or.tip_zone_deg',
+  cutTowardWoundDeg: 'or.cut_toward_wound_deg',
 };
 
 /** OK parameters from the register. */
