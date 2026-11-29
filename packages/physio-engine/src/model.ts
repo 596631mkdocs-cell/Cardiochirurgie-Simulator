@@ -1070,6 +1070,8 @@ function evaluate(s: PatientState, dt: number): void {
     // Round 6b-A.2: only present while DDD tracks above its upper rate, so other snapshots stay as they were.
     ...(pacingBlock ? { pacingBlock } : {}),
   });
+  // Review R6b-A.2 (B1): `o` carries the previous step's output, so a block that has ended must be removed here.
+  if (!pacingBlock) delete o.pacingBlock;
   s.t = t1;
   if (dt > 0) s.step += 1;
 }
