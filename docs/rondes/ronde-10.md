@@ -36,7 +36,7 @@ bouwen van 10.0 en 10.1.
 | Subdoel | Criteria | Stand |
 | --- | --- | --- |
 | 10.0 herstel | M1–M7 | Gebouwd, groen; pull request #8 wacht op review |
-| 10.1 pincet | L1–L9 | Gebouwd op de code van 10.0, groen; pull request op de branch van 10.0; wacht op review en speelmoment |
+| 10.1 pincet | L1–L9 | Gebouwd op de code van 10.0, groen; pull request #9 op de branch van 10.0; wacht op review en speelmoment |
 | 10.2 opvangen en overgeven | L10–L17 | Voorlopig, tot na het speelmoment van 10.1 |
 | 10.3 tegendruk | L18–L24 | Voorlopig, tot na het speelmoment van 10.1 |
 | 10.4 hand en richting | volgt na 10.3 | |

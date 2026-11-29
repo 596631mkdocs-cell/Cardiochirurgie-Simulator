@@ -1,7 +1,7 @@
 # Werkstand OK-spoor
 
 Bijgewerkt: 2026-11-29, na het bouwen van subdoel 10.1. Branches: `ronde-10-0-herstel` (pull request #8 naar `main`) en
-`ronde-10-1-pincet` (pull request naar `ronde-10-0-herstel`).
+`ronde-10-1-pincet` (pull request #9 naar `ronde-10-0-herstel`).
 
 ## Waar we zijn
 
@@ -11,7 +11,7 @@ Bijgewerkt: 2026-11-29, na het bouwen van subdoel 10.1. Branches: `ronde-10-0-he
   `docs/verslag-ronde-10.md`.
 - **10.0 is gebouwd** op de branch `ronde-10-0-herstel`: pull request #8 naar `main`, CI groen, wacht op de review van
   Astra (`Review R10.0`; Codex was op 29 november tijdelijk niet beschikbaar). Model van de OK-fysica: `ok-10.0`.
-- **10.1 is gebouwd** op de branch `ronde-10-1-pincet`, vanaf `ronde-10-0-herstel`. De pull request heeft
+- **10.1 is gebouwd** op de branch `ronde-10-1-pincet`, vanaf `ronde-10-0-herstel`. Pull request #9 heeft
   `ronde-10-0-herstel` als basis, niet `main`, zodat 10.1 niet vóór 10.0 kan worden samengevoegd. Volgorde van de
   commits: eerst de referenties op de code van 10.0 (`407f9d0`), dan de falende tests (`2f2f35e`), dan de code. Lokaal
   groen: 559 tests, lint, typecheck, build, 257 van 257 end-to-endcontroles. Review: volledig (`Review R10.1`).
@@ -20,7 +20,7 @@ Bijgewerkt: 2026-11-29, na het bouwen van subdoel 10.1. Branches: `ronde-10-0-he
 
 ## Volgende stap
 
-1. Wachten op de review van Astra op 10.0 (pull request #8) en op 10.1, en op het speelmoment van de gebruiker met
+1. Wachten op de review van Astra op 10.0 (pull request #8) en op 10.1 (pull request #9), en op het speelmoment van de gebruiker met
    10.1. Zegt de gebruiker "verwerk de review van R10.0" of "R10.1": elke bevinding naspelen met een proef, verwerken
    of met reden afwijzen, en dat in het issue melden.
 2. **Verandert 10.0 door de review:** `ronde-10-1-pincet` rebasen op de nieuwe `ronde-10-0-herstel`; de referenties
