@@ -91,48 +91,51 @@ ze aan met een korte opdracht, en jij gebruikt ze ook zelf als de situatie past.
 | Pull request openen | `node scripts/werk/pr.mjs --base <basis> --title "…" --body <bestand>` | `gh pr create` werkt in de cloudsessies niet |
 | Lessen uit reviews | `docs/lessen-uit-reviews.md` | Controlelijst bij criteria, eigen controle en tegenlezing |
 
-Subagents (`.claude/agents/`): `tegenlezer` (Opus, blind lezen vóór de pull request) en `uitvoerder` (Sonnet,
-mechanisch werk) zet je zonder vragen in. `fysica-ontwerper` (Fable) alleen na akkoord, zie hieronder. Geef een
-subagent wat hij nodig heeft in de opdracht zelf; hij kent dit gesprek niet.
+Subagents (`.claude/agents/`): `tegenlezer`, `uitvoerder` en `fysica-ontwerper`; wanneer je welke inzet, staat
+onder "Modelkeuze". Geef een subagent wat hij nodig heeft in de opdracht zelf; hij kent dit gesprek niet.
 
-## Modelkeuze en wisselen
+## Modelkeuze
 
-Standaard bouw je met **Opus 5.5**. Je kunt je eigen model niet wisselen en doet dat ook niet stilzwijgend: voor een
-duurder model (Fable) **vraag je de gebruiker eerst**. De goedkopere subagents `uitvoerder` en `tegenlezer` zet je
-zonder vragen in voor het werk in hun beschrijving; noem ze in de pull request onder "Modelwissels". Twee manieren om
-een ander model in te zetten:
+Het model volgt het werk; de gebruiker hoeft per chat niets in te stellen. Een sessie start op **Opus 5.5, effort
+medium** (`.claude/settings.json`). Zwaarder of lichter werk gaat naar een subagent met zijn eigen model, of naar een
+skill met een hogere effort:
 
-1. **Een subagent** uit `.claude/agents/` (heeft zijn eigen model): `fysica-ontwerper` (Fable 5.2) voor een
-   afgebakende ontwerp- of debugvraag, `uitvoerder` (Sonnet 5.5) voor mechanisch werk. Het resultaat komt terug in
-   deze sessie; jij blijft verantwoordelijk en controleert het met tests.
-2. **De gebruiker wisselt de hele sessie** met `/model` (bijvoorbeeld voor het ontwerp van een nieuwe fysicaronde).
-   Leg vóór het wisselen de stand vast in de werkstand, zodat het andere model verder kan.
+| Werk | Model en effort | Hoe het daar komt |
+| --- | --- | --- |
+| Bouwen volgens vastgelegde criteria, een review verwerken | Opus, medium | de sessie zelf |
+| Criteria en beslispunten schrijven | Opus, high | skill `ronde-criteria` |
+| Een fysisch of numeriek model ontwerpen; een vastgelopen fysicatest; numerieke instabiliteit | Fable, high | subagent `fysica-ontwerper`, één afgebakende vraag |
+| Blind tegenlezen vóór de pull request | Opus, high | subagent `tegenlezer` |
+| Schermafdrukken, probes over veel patiëntnummers, opmaak, herhalend testwerk | Sonnet, medium | subagent `uitvoerder` |
 
-**Opschalen naar Fable 5.2 voorstellen** als een van deze geldt (wisselt de gebruiker de hele sessie, dan op effort
-High, niet Max: Max kost een veelvoud voor nauwelijks betere uitkomsten):
+**Fable zonder vragen, met een grens.** Je zet `fysica-ontwerper` zelf in als een van deze geldt, hooguit **twee keer
+per subdoel**:
 - dezelfde fysica- of numerieke test faalt na twee echte pogingen met elk een andere verklaring;
 - de simulatie is numeriek instabiel (energie neemt toe, XPBD explodeert, trillen, tunneling) en één poging hielp niet;
-- je ontwerpt de acceptatiecriteria of het fysisch model van een nieuwe OK-ronde (10, 11, 12) of van de kalibratie;
+- je ontwerpt het fysisch model van een nieuw mechanisme in een OK-ronde (10, 11, 12) of van de kalibratie;
 - een wijziging raakt meer dan één package in hun API, of het runlog-, replay- of exportformaat.
 
-**Afschalen naar Sonnet 5.5, zonder vragen** (subagent `uitvoerder`) voor: schermafdrukken maken, probes over veel
-patiëntnummers draaien en samenvatten, nummering en opmaak van docs, herhalend testwerk naar een bestaand voorbeeld.
+Noem elke inzet in de pull request onder "Modelwissels", met de vraag en wat het opleverde. Het resultaat van een
+subagent is een voorstel: jij voert het uit en bewijst het met tests.
 
-**Nooit wisselen voor**: gewone implementatie volgens een vastgelegd plan, een enkele falende test, of uit gewoonte.
+**Nooit Fable voor**: gewone implementatie volgens een vastgelegd plan, een enkele falende test, of uit gewoonte.
 
-**Hoe je het vraagt.** Pauzeer en stuur één bericht in deze vorm, en wacht op "ja" of "nee":
+**Meer nodig dan de grens, of de hele sessie op een ander model?** Dat beslist de gebruiker. Je wisselt je eigen model
+niet. Pauzeer en stuur één bericht in deze vorm, en wacht op "ja" of "nee":
 
 ```
 Modelwissel voorstellen
 - Wat: <de afgebakende vraag of taak>
 - Waarom: <welke regel hierboven, met het bewijs: testnaam, foutmelding, aantal pogingen>
-- Hoe: subagent fysica-ontwerper / uitvoerder, of /model voor de hele sessie
+- Hoe: een derde keer fysica-ontwerper, of /model voor de hele sessie
 - Verwacht verbruik: klein / middel / groot (Fable verbruikt ongeveer 2 tot 5 keer zoveel als Opus)
 - Zonder wissel: <wat je anders doet>
 ```
 
-Geen antwoord, of de sessie draait zonder toezicht: werk door met Opus op wat zonder wissel kan, en zet het voorstel
-onder "Open escalaties" in de werkstand. Vraag nooit twee keer in dezelfde sessie om hetzelfde.
+Geen antwoord, of de sessie draait zonder toezicht: werk door op wat zonder wissel kan, en zet het voorstel onder
+"Open escalaties" in de werkstand. Vraag nooit twee keer in dezelfde sessie om hetzelfde. Zet de gebruiker de sessie
+zelf met `/model` op een ander model, dan geldt zijn keuze voor die sessie (Fable op effort High, niet Max: Max kost
+een veelvoud voor nauwelijks betere uitkomsten); leg vóór het wisselen de stand vast in de werkstand.
 
 **Wat je de fysica-ontwerper meegeeft.** Eén vraag, de testnaam of probe met de uitvoer, de bestanden die ertoe doen
 en wat je al geprobeerd hebt. Geen "kijk eens naar de OK". Zijn antwoord is een voorstel: jij voert het uit en bewijst
