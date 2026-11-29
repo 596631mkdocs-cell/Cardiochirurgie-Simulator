@@ -2766,6 +2766,62 @@
      3
     ]
    ]
+  },
+  {
+   "id": "pacing.ddd_tarp_ms",
+   "description": "DDD: totale atriale refractaire periode (AV-tijd plus PVARP); daaruit volgt het 2:1-punt (60000/TARP per minuut)",
+   "unit": "ms",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.2 (A411). V53: het 2:1-punt ligt boven de bovengrens (rhythm.ddd_upper_rate); tussen beide volgt pacemaker-Wenckebach.",
+   "rows": [
+    [
+     "neonaat",
+     250,
+     220,
+     300
+    ],
+    [
+     "zuigeling",
+     270,
+     230,
+     320
+    ],
+    [
+     "kind",
+     300,
+     250,
+     350
+    ],
+    [
+     "volwassene",
+     400,
+     325,
+     450
+    ]
+   ]
+  },
+  {
+   "id": "temp.passive_rewarm_c_per_h",
+   "description": "Snelheid van passief opwarmen tot het doel van de casus (alleen als de casus dat aanzet)",
+   "unit": "°C/u",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.2 (A412). V76: alleen V7 zet passief opwarmen aan.",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.2,
+     1
+    ]
+   ]
   }
  ]
 }

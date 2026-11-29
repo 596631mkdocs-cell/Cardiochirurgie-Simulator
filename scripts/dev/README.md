@@ -26,7 +26,9 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
   een reeks patiëntnummers, zonder behandeling, goed en schadelijk); `kalibratie_voorspel.ts` (de modelvoorspelling
   per vraag van de vragenlijst; `--schrijf` legt haar vast); `shot6.mjs` (patiëntkeuze, tabblad Patiënt en debrief).
 - Ronde 6b-A: `r6bA1_nulmeting.ts` (de nulmeting van 6b-A.1: uitkomst van elke casus, elk vast patiëntnummer en
-  elke voorbeeldrun, en het beloop van de engine per laag en populatie; `--controle` vergelijkt alleen).
+  elke voorbeeldrun, en het beloop van de engine per laag en populatie; `--naam r6bA2` voor de nulmeting na 6b-A.2;
+  `--controle` vergelijkt alleen). `kalibratie_voorspel.ts --schrijf` schrijft sinds 6b-A.2 alleen de geldende
+  vastlegging v2, nooit meer de eerste.
 
 ## OK
 

@@ -270,4 +270,10 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
   aangesloten is (A414)? Nu wacht elke herstart de volledige opzettijd.
 - **V307** Hoe groot is de piekinspiratoire flow van een neonaat, en verdunt een high-flowflow onder die piekvraag de
   zuurstof zoals het model aanneemt (A415)?
+- **V303** Hoeveel verlaagt amiodaron intraveneus (5 mg/kg) de sinusfrequentie bij een kind na hartchirurgie, en hoe
+  snel? Het model geeft nu ongeveer 9 % na 15 minuten (A410).
+- **V304** Welke bovengrens en welke totale atriale refractaire periode stel je bij DDD na hartchirurgie per leeftijd
+  in (A411)?
+- **V305** Hoe snel warmt een volwassene na een lange pomptijd passief op op de IC, en tot welke temperatuur? Het model
+  gebruikt nu 0,5 °C per uur tot 36,8 °C (A412).
 

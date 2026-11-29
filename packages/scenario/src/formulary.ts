@@ -93,6 +93,7 @@ const EFFECT_NL: Record<EffectTarget, string> = {
   svr_alpha: 'vaatvernauwing (alfa)',
   contractility: 'contractiliteit',
   hr: 'hartfrequentie',
+  sinus_rate: 'sinusfrequentie',
   vu: 'veneuze capaciteit (voorbelasting)',
   pvr: 'longvaatweerstand',
   lactate: 'lactaatproductie',
@@ -101,6 +102,10 @@ const EFFECT_NL: Record<EffectTarget, string> = {
   diuresis: 'diurese',
   antiarrhythmic: 'ritmecontrole',
   paralysis: 'spierverslapping',
+};
+/** Round 6b-A.2: what the model does not compute for a drug, shown with what it does. */
+export const MODEL_LIMITS: Partial<Record<DrugId, string[]>> = {
+  amiodaron: ['het effect op de AV-geleiding is niet gemodelleerd (het model kent geen PQ-tijd)'],
 };
 /** Effects the model computes outside the drug-effect table (acid-base, clotting, resuscitation). */
 const EXTRA_EFFECTS: Partial<Record<DrugId, string[]>> = {
@@ -119,6 +124,8 @@ export interface ModelInfo {
   modelMax: number;
   unit: string;
   effects: string[];
+  /** Round 6b-A.2: what the model leaves out for this drug (honest labelling). */
+  limits: string[];
 }
 
 /** What the model does with a drug, for the prescribing panel (null for fluids and unmodelled items). */
@@ -126,7 +133,7 @@ export function modelInfo(id: string, r: ScenarioRunner): ModelInfo | null {
   if (!(id in DRUGS)) return null;
   const d = id as DrugId;
   const p = r.patient.p.drugs[d];
-  return { usual: [p.doseLow, p.doseHigh], modelMax: p.doseWarn, unit: DRUGS[d].unit, effects: [...(EXTRA_EFFECTS[d] ?? []), ...DRUGS[d].effects.map((e) => EFFECT_NL[e])] };
+  return { usual: [p.doseLow, p.doseHigh], modelMax: p.doseWarn, unit: DRUGS[d].unit, effects: [...(EXTRA_EFFECTS[d] ?? []), ...DRUGS[d].effects.map((e) => EFFECT_NL[e])], limits: MODEL_LIMITS[d] ?? [] };
 }
 
 /** "0,15" (Dutch decimals, at most three). */

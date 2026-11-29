@@ -1,7 +1,20 @@
 # Ronde 6b-A — Wat van de kalibratie zonder vragenlijst kan (IC-spoor)
 
-Deze ronde bestaat uit vier subdoelen (`docs/tijdpad-R2.md`, stap 2). Dit bestand bevat nu alleen **6b-A.1**. De
-subdoelen 6b-A.2 tot en met 6b-A.4 komen hieronder als 6b-A.1 samengevoegd is.
+Deze ronde bestaat uit vier subdoelen (`docs/tijdpad-R2.md`, stap 2). Dit bestand bevat **6b-A.1** (gebouwd, PR #5
+wacht op review) en **6b-A.2** (gebouwd bovenop PR #5, eigen PR). 6b-A.3 en 6b-A.4 volgen.
+
+## Samenvatting 6b-A.2 (voor de gebruiker)
+
+1. Wat er komt: vier effecten die nu klinisch verkeerd uitvallen, gaan de goede kant op met een redelijke grootte.
+2. Amiodaron vertraagt in sinusritme de hartfrequentie (nu stijgt die met 1/min).
+3. Een adrenalinebolus versnelt bij een zuigeling het hart in de eerste minuut (nu vertraagt het met 4/min).
+4. Bij DDD boven de bovengrens volgt het pacemaker-Wenckebach en daarna 2:1 (nu blijft het netjes op de bovengrens).
+5. V7 warmt vanzelf op, zoals de casus vertelt (nu blijft hij op 35,6 °C).
+6. Voor jou verandert: K1, K6, K7, V5 en V7 spelen iets anders. Al het andere blijft bit voor bit gelijk (bewezen).
+7. Alle nieuwe waarden zijn placeholder; een grootte zonder door mij nagelezen bron heet "eigen modelkeuze".
+8. Beslissing 1: passief opwarmen in V7 verandert de vooraf vastgelegde voorspelling van de vragenlijst (B1–B5).
+9. Beslissing 2: DDD boven de bovengrens met Wenckebach en 2:1, of alleen begrenzen zoals nu.
+10. Beslissing 3: bouwen bovenop de branch van PR #5 (geen wachttijd), of pas na het samenvoegen. Zie onderaan.
 
 ## 6b-A.1 — Modelcoëfficiënten uit de engine naar het register
 
@@ -132,3 +145,108 @@ met een kleinere set snapshots als het bestand te groot wordt, zolang M3 bewezen
    subdoel groter en raakt het de scoring. *Niets gekozen:* alleen de engine; de andere twee alleen inventariseren.
 6. **Review.** Voorstel: volledige blinde review door Astra. De wijziging raakt modelcode, ook al blijft het gedrag
    gelijk. *Niets gekozen:* volledige review.
+
+## 6b-A.2 — De vier afwijkende effecten
+
+Doel: vier effecten die nu klinisch de verkeerde kant op vallen, krijgen de goede richting en een redelijke grootte.
+Wat niet verandert, blijft bit voor bit gelijk. Klaar als (tijdpad): richting en grootteorde passen bij de literatuur
+die erbij staat. Waar ik geen bron zelf kan nalezen, wordt dat eerlijk "eigen modelkeuze" en toetst de test alleen de
+richting en een bandbreedte die ik vastleg.
+
+### Eerst zelf gekeken (stand `main` a7719c7 plus PR #5)
+
+- **Amiodaron (V51).** Het middel heeft drie effecten: antiaritmisch, SVR en contractiliteit (`drugs.ts`). Het heeft
+  geen effect op de sinusfrequentie. In sinusritme stijgt de frequentie met 1/min via de baroreflex, omdat de MAP
+  daalt (verslag ronde 4). Bij AF en JET vertraagt amiodaron de frequentie al (`rhythm.amio_rate_reduction`). De
+  AV-geleiding zit helemaal niet in het model: er is geen PQ-tijd. De voorbeeldruns met amiodaron zijn V5-goed en
+  K7-goed.
+- **Adrenalinebolus bij de zuigeling (V52).** De bolus wordt omgerekend naar een plasmaconcentratie van de
+  adrenaline-infusie (`arrest.adrenaline_bolus_equiv`). Het directe effect op de frequentie is dus voor elke leeftijd
+  hetzelfde. De baroreflex reageert op de frequentie met `baro.a_hr` per populatie (zuigeling 0,4) en
+  `baro.tau_hr` = 7 s voor iedereen. Bij een zuigeling (K6, DDD 100) daalt de frequentie in de eerste minuut met
+  4/min, terwijl de MAP met 12 mmHg stijgt. Bij een volwassene stijgt ze wel. De vaste test van ronde 4 sluit
+  daarom de zuigeling uit (`ADULT_ONLY` in `content/test/ronde4.test.ts`).
+- **DDD bij de bovengrens (V53).** `model.ts` volgt een sinusfrequentie boven de ingestelde frequentie tot
+  `rhythm.ddd_upper_rate` (200, 190, 170 en 130/min; bron "aanname bouwer ronde 4"). Daarboven blijft de
+  kamerfrequentie op de bovengrens, met volledige AV-synchronie. Pacemaker-Wenckebach en 2:1-blok bestaan niet.
+- **Passief opwarmen in V7 (V76).** V7 start op 35,6 °C en het verhaal zegt "opwarmend". De temperatuur verandert
+  alleen door de handeling koelen of opwarmen. Die zet een helling naar het doel (`temp.target_ramp_s`). De
+  temperatuur werkt door op de stolling (`coag.temp_loss_per_c`) en dus op de nabloeding.
+- **Belangrijk voor de vragenlijst.** De vooraf vastgelegde modelvoorspelling (`docs/kalibratie/R6-modelvoorspelling.json`,
+  met vingerafdruk) rekent V7 door voor B1–B12. Passief opwarmen verandert die voorspellingen; amiodaron, de
+  adrenalinebolus en DDD komen er niet in voor. Dat is beslissing 1.
+- Ook V1 (36,0 °C) en V2 (36,4 °C) starten onder 37 °C. Passief opwarmen voor alle casussen zou ook V2 en dus de
+  tamponadevragen A1–A12 raken.
+
+### Kleine keuzes die ik zelf maak
+
+| Keuze | Waarom |
+| --- | --- |
+| Amiodaron krijgt een gewoon Emax-effect, maar op de sinusknoop alleen (`drug.amiodaron.sinus_rate.*`, nieuw effectdoel `sinus_rate`) | Hetzelfde mechanisme als de andere middelen. Een effect op de gewone frequentiefactor zou AF en JET extra vertragen, en N1 vraagt dat dat gelijk blijft. *Bij het bouwen verfijnd: in het plan stond `drug.amiodaron.hr.*`* |
+| De AV-geleiding modelleer ik niet; de app zegt dat bij amiodaron | Het model heeft geen PQ-tijd. Een nieuw geleidingsmodel is een eigen ronde. Eerlijk labelen volstaat nu |
+| Bij neonaat en zuigeling krijgt de reflex een eigen, kleinere grens voor vertragen (`baro.a_hr_down`); versnellen blijft gelijk. Bij kind en volwassene zijn beide grenzen gelijk | **Afwijking van het plan.** Gepland was een tragere reflex (`baro.tau_hr`). De proef in K6 liet zien dat dat de daling alleen in de tijd verschuift: met τ = 60 s ligt de frequentie na 30 en 60 s hoger, maar na 90–300 s weer gelijk of lager. De oorzaak is de grootte van de vertraging: de reflex mocht het hart met 40 % vertragen, terwijl de bolus bovenop de lopende adrenaline van K6 vooral de druk verhoogt. Een aparte grens voor vertragen raakt alleen die kant; de versnelling bij bloedverlies blijft gelijk |
+| Wenckebach als gemiddelde frequentie, zonder slag-voor-slagpatroon | De engine rekent met gemiddelden per stap. Het 2:1-punt volgt uit een nieuwe registerwaarde (de totale atriale refractaire periode) |
+| Passief opwarmen alleen in V7, als helling in de tijdlijn van de casus, niet als nieuw mechanisme in de engine | Alleen de casus waarover de vraag ging verandert, V2 en de tamponadevragen blijven buiten schot, en een actieve opwarm- of koelhandeling vervangt de helling vanzelf |
+| `ENGINE_VERSION` naar 0.5.0 | Het gedrag verandert bewust; oude runlogs zijn zo herkenbaar van een andere engine |
+| Na 6b-A.2 een nieuwe nulmeting (`r6bA2-nulmeting`) met hetzelfde script | Dan heeft 6b-A.3 weer een vangnet |
+| Grootte zonder nagelezen bron: een bandbreedte die ik vastleg als aanname, met bron "eigen modelkeuze, geen bron gecontroleerd" | Zoals afgesproken bij 6b-A.1. Vind ik bij het bouwen een bron die ik zelf kan nalezen (titel, jaar, tijdschrift, DOI), dan komt die in `docs/richtlijnen.md` en vervangt hij de bandbreedte |
+
+### Acceptatiecriteria
+
+| | Acceptatiecriterium | Test |
+| --- | --- | --- |
+| N1 | **Amiodaron vertraagt in sinusritme.** Bij de standaardpatiënt in sinusritme zonder pacing (volwassene en kind), na 5 mg/kg amiodaron. Na 15 minuten ligt de frequentie 5–15 % lager dan in dezelfde run zonder amiodaron (bandbreedte: eigen modelkeuze). De MAP daalt zoals nu. Bij AF en JET blijft het bestaande effect gelijk. | `packages/physio-engine/test/r6bA2.test.ts` "amiodaron vertraagt de sinusfrequentie"; in `content/test/ronde4.test.ts` krijgt amiodaron `hr: -1` |
+| N2 | **Eerlijk over de AV-geleiding.** Waar de app amiodaron aanbiedt (het voorschrijfpaneel en de reanimatiedialoog), staat dat het effect op de AV-geleiding niet gemodelleerd is. | e2e "amiodaron: AV-geleiding niet gemodelleerd" |
+| N3 | **Adrenalinebolus bij de zuigeling versnelt.** De frequentie ligt 10, 30, 60, 120 en 240 s na de bolus hoger dan zonder bolus. Dat geldt bij elke leeftijd met de lage dosis, bij neonaat en zuigeling ook met de middendosis van de proef uit ronde 4, en bij een zuigeling met AV-blok, DDD 100 en de infusies van K6. De versnellende reflex blijft gelijk: bij een zuigeling met 15 % bloedverlies wijkt de frequentie na 10 minuten minder dan 1 % af van de oude grens. Bij kind en volwassene is de grens voor vertragen gelijk aan die voor versnellen. | `packages/physio-engine/test/r6bA2.test.ts` (N3); in `content/test/ronde4.test.ts` vervalt `ADULT_ONLY` |
+| N4 | **DDD boven de bovengrens** (alleen bij keuze 2a). Sinus tot de bovengrens: 1:1 zoals nu. Tussen de bovengrens en het 2:1-punt (Wenckebach): de kamerfrequentie blijft gemiddeld op of onder de bovengrens en de AV-synchronie neemt af (kleinere atriumbijdrage). Vanaf het 2:1-punt is de kamerfrequentie de helft van de sinusfrequentie, met een zichtbare sprong omlaag. Het ritmeverslag noemt "pacemaker-Wenckebach" of "2:1". | `packages/physio-engine/test/r6bA2.test.ts` "DDD volgt tot de bovengrens, daarboven Wenckebach en 2:1" (via `rhythmEffect`); interpretatietekst in `content/test/r6bA2.test.ts` |
+| N5 | **V7 warmt passief op** (alleen bij keuze 1a). Zonder ingreep stijgt de temperatuur vanaf 35,6 °C met een snelheid uit het register (`temp.passive_rewarm_c_per_h`, placeholder) tot een doel uit de casus, en blijft daar. Een actieve opwarm- of koelhandeling vervangt de helling. Het verhaal van de casus en de temperatuur bij aankomst passen bij elkaar. | `content/test/r6bA2.test.ts` "V7 warmt passief op en een handeling neemt het over" |
+| N6 | **Vastlegging van de vragenlijst klopt.** Bij keuze 1a: een nieuwe vastlegging van de voorspelling, vóór er antwoorden zijn. Die komt naast de oude, met een eigen vingerafdruk, datum en reden. De oude blijft staan en is gemarkeerd als vervangen. Bij keuze 1b: de voorspelling is ongewijzigd en de bestaande test blijft groen. | `content/test/ronde6.test.ts` (bij 1a uitgebreid naar de nieuwe vastlegging) |
+| N7 | **Wat niet geraakt wordt, blijft bit voor bit gelijk.** Tegen de nulmeting van 6b-A.1 mogen alleen veranderen: de runs van K1, K6 en K7 (de reflex bij kinderen), V5-goed (amiodaron) en, bij 1a, de runs van V7. Bij keuze 2a ook de runs waarin het DDD-blok of amiodaron optreedt; die lijst maakt de test zelf. Alle andere runs, en alle enginecases buiten neonaat en zuigeling, hebben dezelfde vingerafdruk. Daarna is er een nieuwe nulmeting (r6bA2), waartegen de tests van 6b-A.1 (M2, M3) nu vergelijken. | `content/test/r6bA2.test.ts` "alleen de verwachte runs veranderen"; `packages/physio-engine/test/r6bA2.test.ts` (N7) |
+| N8 | **De casussen blijven speelbaar.** De robuustheidstests van ronde 6 slagen voor elke veranderde casus: zonder behandeling stabiliseert niemand, goed spel overleeft en scoort hoger dan niets doen en dan schadelijk spel. | bestaand `content/test/ronde6.test.ts` (G2) |
+| N9 | **Placeholder en geen verzonnen bron.** Elke nieuwe of gewijzigde registerwaarde is `placeholder`. De bron is een publicatie die ik zelf heb nagelezen (en die in `docs/richtlijnen.md` staat), of "eigen modelkeuze, geen bron gecontroleerd" met vertrouwen laag. Bij elke waarde staat een aanname A409 of hoger. | `packages/physio-engine/test/r6bA2.test.ts` "nieuwe waarden placeholder, bron nagelezen of eigen modelkeuze"; `content/test/r6bA2.test.ts` "elke waarde in een aanname" |
+| N10 | **Klaar volgens de werkafspraken.** `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build` en `node e2e/run.mjs` slagen. Er is een nieuwe nulmeting, `ENGINE_VERSION` is 0.5.0, en het verslag en de werkstand zijn bijgewerkt. | CI |
+
+### Vooraf door experts vast te leggen
+
+Niets houdt het bouwen tegen; alle waarden zijn placeholder. De vragen V51, V52, V53 en V76 blijven open tot een expert
+ze beantwoordt. Er komen bij (V303 en verder):
+- hoeveel amiodaron intraveneus de sinusfrequentie verlaagt bij een kind na hartchirurgie, en hoe snel;
+- de bovengrens en de refractaire periode die je bij DDD na hartchirurgie per leeftijd instelt;
+- hoe snel een volwassene na een lange pomptijd passief opwarmt op de IC, en tot welke temperatuur.
+
+### Speelmoment
+
+Na 6b-A.4, voor de hele stap (tijdpad): V2, V4 en K7 voelen klinisch geloofwaardiger dan nu. Voor 6b-A.2 vooral K6
+(adrenaline, DDD) en K7 (amiodaron bij JET en daarna sinus).
+
+### Eigen controle 6b-A.2
+
+In `docs/verslag-ronde-6b-A.md` (deel 6b-A.2): de afwijking bij de adrenalinebolus, de effectgroottes, welke runs
+veranderden, en de controle van de nieuwe vastlegging.
+
+### Beslispunten 6b-A.2
+
+Besloten op 28 november 2026: 1a (de vragenlijst is nog niet uitgezet), 2a en 3a. Eis bij 3a: de PR van 6b-A.2 heeft
+de branch van 6b-A.1 als basis, zodat 6b-A.2 niet vóór 6b-A.1 kan worden samengevoegd.
+
+1. **Passief opwarmen in V7 en de vastlegging van de vragenlijst.** Passief opwarmen verandert wat het model bij de
+   nabloedingsvragen B1–B5 voorspelt, en die voorspelling is vooraf vastgelegd met vingerafdruk.
+   - a. Nu bouwen en de voorspelling opnieuw vastleggen. Dat mag alleen als nog niemand de vragenlijst heeft ingevuld
+     of gezien.
+   - b. V76 uitstellen tot 6b-B. Dan blijft de vastlegging onaangeroerd.
+
+   *Voorstel:* a, als de vragenlijst nog niet is uitgezet. Clinici beantwoorden de vragen voor een patiënt die
+   opwarmt, dus het model hoort dat ook te doen. *Niets gekozen:* b, omdat ik niet kan weten of iemand al heeft
+   ingevuld.
+2. **DDD boven de bovengrens.**
+   - a. Wenckebach en 2:1, met een nieuwe registerwaarde voor het 2:1-punt.
+   - b. Alleen begrenzen zoals nu, en het ritmeverslag zegt dat het gedrag boven de bovengrens niet gemodelleerd is.
+
+   *Voorstel:* a. Een plotselinge halvering van de kamerfrequentie bij sinustachycardie is na kinderhartchirurgie iets
+   wat je moet herkennen, en V53 vraagt erom. *Niets gekozen:* a.
+3. **Wanneer bouwen.**
+   - a. Nu, bovenop de branch van PR #5. Ik rebase na het samenvoegen.
+   - b. Pas na het samenvoegen van PR #5.
+
+   N7 vraagt de nulmeting van 6b-A.1, die alleen in PR #5 staat. *Voorstel:* a, zodat er geen wachttijd is. Verandert
+   de review van Astra iets aan 6b-A.1, dan maak ik de nulmeting opnieuw en verwerk ik dat hier. *Niets gekozen:* a.

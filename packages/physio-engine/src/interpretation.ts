@@ -1,5 +1,5 @@
 import type { LabTest, MonitorParams } from './measurement';
-import type { RhythmKind } from './types';
+import type { PacingBlock, RhythmKind } from './types';
 
 /**
  * Round 3: results show data, the learner interprets. For every result type there is one fixed list of answer
@@ -199,7 +199,12 @@ const STRIP: Record<RhythmKind, string> = {
  * ECG: the rhythm at sampling. Sinus tachycardia and bradycardia use the monitor's alarm limits for this age group;
  * a strip during chest compressions cannot be read, so then only the underlying rhythm is defensible.
  */
-export function ecgKey(rhythm: RhythmKind, hr: number, paced: boolean, ischemia: boolean, cpr: boolean, mp: MonitorParams): InterpretationKey {
+const PACING_BLOCK: Record<PacingBlock, string> = {
+  wenckebach: 'pacemaker-Wenckebach: de boezems gaan sneller dan de bovengrens, af en toe valt een kamerslag weg',
+  '2:1': '2:1-geleiding van de pacemaker: alleen elke tweede P-top wordt gevolgd, de kamerfrequentie halveert',
+};
+
+export function ecgKey(rhythm: RhythmKind, hr: number, paced: boolean, ischemia: boolean, cpr: boolean, mp: MonitorParams, pacingBlock?: PacingBlock): InterpretationKey {
   const a = mp.alarm;
   const rel = mp.interp.borderlineRel;
   const k = new KeyBuilder();
@@ -223,7 +228,9 @@ export function ecgKey(rhythm: RhythmKind, hr: number, paced: boolean, ischemia:
   } else k.truth.push(UNDERLYING[rhythm]);
   if (ischemia) k.truth.push('st_afwijkingen');
   const rate = NO_RATE.includes(rhythm) ? 'geen frequentie te bepalen' : `frequentie ca. ${nl(hr)}/min`;
-  return k.done(`${rate.charAt(0).toUpperCase()}${rate.slice(1)}; ${paced ? 'pacingspikes gevolgd door complexen' : STRIP[rhythm]}${ischemia ? '; ST-segmentdepressie' : ''}.`);
+  // Round 6b-A.2: DDD above its upper rate. Only then is there text, so other readings stay as they were.
+  const block = paced && pacingBlock ? `; ${PACING_BLOCK[pacingBlock]}` : '';
+  return k.done(`${rate.charAt(0).toUpperCase()}${rate.slice(1)}; ${paced ? 'pacingspikes gevolgd door complexen' : STRIP[rhythm]}${block}${ischemia ? '; ST-segmentdepressie' : ''}.`);
 }
 
 /** Rhythms without countable complexes. */
