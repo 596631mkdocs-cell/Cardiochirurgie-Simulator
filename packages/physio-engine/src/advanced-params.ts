@@ -25,7 +25,7 @@ export function readAdvancedParams(r: (id: string) => number) {
     peri: { p0: r('peri.p0'), vrefMlKg: r('peri.vref_ml_kg'), stripGain: r('peri.drain_strip_gain'), stripTau: r('peri.drain_strip_tau_s'), evacTau: r('peri.evac_tau_s') },
     surgery: { reexplS: r('reexpl.duration_s'), reexplOpenS: r('reexpl.open_s'), resternotomyS: r('resternotomy.duration_s'), controlFraction: r('reexpl.control_fraction') },
     // Round 6: active cooling or warming has its own time (it used to borrow the duration of a re-exploration).
-    temp: { targetRampS: r('temp.target_ramp_s'), passiveRewarmCPerH: r('temp.passive_rewarm_c_per_h') },
+    temp: { targetRampS: r('temp.target_ramp_s'), passiveRewarmCPerH: divisor('temp.passive_rewarm_c_per_h') },
     rhythm: {
       afIrregularity: r('rhythm.af_irregularity'), energyAdequateFraction: r('rhythm.energy_adequate_fraction'), lowEnergyFactor: r('rhythm.low_energy_factor'), shockSuccessMax: r('rhythm.shock_success_max'), shockIschLoss: r('rhythm.shock_ischemia_loss'), shockMinJAdult: r('rhythm.shock_min_j_adult'), vtVfHazard: r('rhythm.vt_vf_hazard_per_min'),
       atrialKick: r('rhythm.atrial_kick'), avbEscape: r('rhythm.avb_escape_rate'), dddUpper: r('rhythm.ddd_upper_rate'), vtSvFactor: r('rhythm.vt_sv_factor'),

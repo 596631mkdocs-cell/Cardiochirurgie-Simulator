@@ -627,4 +627,11 @@ gecontroleerd", met vertrouwen laag.
 - **A413** De modelvoorspelling van de vragenlijst R6-1 is op 28 november 2026 opnieuw vastgelegd
   (`docs/kalibratie/R6-modelvoorspelling-v2.json`), omdat passief opwarmen in V7 het model veranderde voordat iemand
   de vragenlijst had ingevuld of gezien. De eerste vastlegging blijft ongewijzigd staan en is gemarkeerd als vervangen.
+- **A418** De kleinere grens voor vertragen bij neonaat en zuigeling (`baro.a_hr_down` 0,20 en 0,25; versnellen blijft
+  0,35 en 0,40, A409) werkt niet alleen na een adrenalinebolus, maar bij elke bloeddruk boven het instelpunt. Bij een
+  zuigeling met SVR ×1,5 ligt de frequentie 8/min hoger na 10 s en ook na 10 minuten nog 6/min (ongeveer 5 %) dan met
+  de oude grens; bij de neonaat 7/min. Bij bloedverlies (versnellen) verandert niets. Gekozen boven een tragere reflex
+  (`baro.tau_hr`, zoals de criteria eerst zeiden): die verschoof bij K6 de daling alleen in de tijd (τ 20–60 s: na 1–2
+  minuten weer gelijk of lager). Of jonge kinderen bij een drukstijging werkelijk minder reflexvertraging hebben, is niet
+  tegen een bron gelegd (V308). Review R6b-A.2.
 

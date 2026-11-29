@@ -28,7 +28,8 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
 - Ronde 6b-A: `r6bA1_nulmeting.ts` (de nulmeting van 6b-A.1: uitkomst van elke casus, elk vast patiëntnummer en
   elke voorbeeldrun, en het beloop van de engine per laag en populatie; `--naam r6bA2` voor de nulmeting na 6b-A.2;
   `--controle` vergelijkt alleen). `kalibratie_voorspel.ts --schrijf` schrijft sinds 6b-A.2 alleen de geldende
-  vastlegging v2, nooit meer de eerste.
+  vastlegging v2, nooit meer de eerste, en overschrijft een bestaande vastlegging nooit. `kalibratie_verschil.ts` maakt
+  de verschillentabel tussen twee vastleggingen uit de bestanden (onafgerond, met doel kalibratie of toets).
 
 ## OK
 

@@ -97,20 +97,24 @@ nieuwe vastlegging vóór de antwoorden houdt de regel van deze vastlegging inta
 - Met passief opwarmen uitgezet geeft het huidige model voor alle 24 vragen **exact** de eerste vastlegging. Passief
   opwarmen is dus de enige oorzaak van de verschillen; de andere veranderingen van 6b-A.2 (amiodaron, de reflex bij
   zuigelingen, DDD) komen in V2 en V7 niet voor.
-- A1–A12 (tamponade, V2) zijn gelijk. Van de nabloedingsvragen veranderen er zeven, alle klein:
+- A1–A12 (tamponade, V2) zijn gelijk. Van de nabloedingsvragen veranderen er **acht** (B1–B5, B7, B10, B11), alle
+  klein; drie daarvan zijn toetsvragen (B5, B10, B11). De tabel is gegenereerd uit de twee bestanden met
+  `npx vite-node scripts/dev/kalibratie_verschil.ts`. Een test eist dat ze precies de gewijzigde vragen bevat.
 
-| Vraag | Doel | Eerste vastlegging | v2 | Verschil |
-| --- | --- | --- | --- | --- |
-| B1 | kalibratie | 86,02 % van nu (maximaal na 33,8 min) | 85,48 % (maximaal na 38,3 min) | −0,53 procentpunt |
-| B2 | kalibratie | 68,44 % van nu | 67,91 % | −0,53 procentpunt |
-| B3 | kalibratie | 81,88 % van nu (begint na 3,3, maximaal na 29,4 min) | 81,31 % (3,4 en 31,3 min) | −0,57 procentpunt |
-| B4 | kalibratie | 95,29 % van nu | 95,31 % | +0,02 procentpunt |
-| B7 | kalibratie | 45,537 ×10⁹/L | 45,535 ×10⁹/L | −0,002 |
-| B10 | toets | 56,69 mmHg | 56,67 mmHg | −0,02 mmHg |
-| B11 | toets | 120,49 /min | 120,53 /min | +0,04 /min |
+| Vraag | Doel | Eerste vastlegging (onafgerond) | v2 (onafgerond) | Verschil (afgerond) | Ook veranderd |
+| --- | --- | --- | --- | --- | --- |
+| B1 | kalibratie | 86,01701599389563 | 85,48252140705324 | −0,53 % van nu | maximaal_min: 33,77 → 38,27 |
+| B2 | kalibratie | 68,43670604803775 | 67,9046905355644 | −0,53 % van nu | – |
+| B3 | kalibratie | 81,87896971948754 | 81,30718441966425 | −0,57 % van nu | begin_min: 3,30 → 3,38; maximaal_min: 29,42 → 31,25 |
+| B4 | kalibratie | 95,29019957134194 | 95,30658729128993 | +0,0164 % van nu | maximaal_min: 51,10 → 51,12 |
+| B5 | toets | 121,79060991776704 | 121,79061157786099 | +0,00000166 mL/u | – |
+| B7 | kalibratie | 45,53667254090732 | 45,53529879786909 | −0,0014 ×10⁹/L | – |
+| B10 | toets | 56,68884104161045 | 56,667610624730536 | −0,0212 mmHg | – |
+| B11 | toets | 120,49007609391226 | 120,52767342329518 | +0,0376 /min | – |
 
-B5, B6, B8, B9 en B12 zijn gelijk. B5 zet de temperatuur zelf op 36,8 °C; bij B8–B11 is de stolling normaal gezet,
-zodat warmte daar bijna niets uitmaakt.
+B6, B8, B9 en B12 zijn gelijk. B5 zet de temperatuur zelf op 36,8 °C en verandert pas in de zesde decimaal. Bij
+B8–B11 is de stolling normaal gezet, zodat warmte daar bijna niets uitmaakt. Een eerdere versie van deze tabel telde
+er zeven: B5 ontbrak, omdat het verschil wegviel in de afronding (review R6b-A.2, B6).
 
 **Wat er met de eerste vastlegging gebeurt.** Het bestand `R6-modelvoorspelling.json` blijft ongewijzigd staan, met
 zijn vingerafdruk. In de tabel "Wat vastligt" staat het als vervangen; v2 noemt in zijn velden `vervangt` en `reden`

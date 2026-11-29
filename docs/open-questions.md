@@ -276,4 +276,9 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
   in (A411)?
 - **V305** Hoe snel warmt een volwassene na een lange pomptijd passief op op de IC, en tot welke temperatuur? Het model
   gebruikt nu 0,5 °C per uur tot 36,8 °C (A412).
+- **V308** Voor de kinderintensivist: vertraagt bij een neonaat of zuigeling de hartfrequentie minder sterk bij een
+  stijging van de bloeddruk dan ze versnelt bij een daling? Het model neemt nu aan dat de reflex bij een drukstijging de
+  frequentie hoogstens 20 % (neonaat) of 25 % (zuigeling) kan verlagen, tegen 35 % en 40 % bij een daling. Bij een
+  vaatvernauwing ligt de frequentie daardoor ongeveer 5 % hoger dan met een symmetrische reflex (A418). Gepaarde reeksen
+  van frequentie en druk bij jonge patiënten, ook zonder adrenaline, zouden dit kunnen toetsen.
 

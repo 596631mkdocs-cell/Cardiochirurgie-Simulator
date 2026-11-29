@@ -43,7 +43,7 @@ export function stripSamples(ecg: NonNullable<LabResult['ecg']>, atrialRate: num
   const g = new SignalGenerator(0x2f6b + seed * 7919);
   g.inputs = {
     ...DEFAULT_INPUTS,
-    hr: ecg.hr, rhythm: ecg.rhythm, paced: ecg.paced, pacing: ecg.paced ? ecg.pacing : 'uit', pacedAtria: ecg.pacedAtria, cpr: ecg.cpr, atrialRate,
+    hr: ecg.hr, rhythm: ecg.rhythm, paced: ecg.paced, pacing: ecg.paced ? ecg.pacing : 'uit', pacedAtria: ecg.pacedAtria, pacingBlock: ecg.pacingBlock, cpr: ecg.cpr, atrialRate,
     st: ecg.ischemia ? ST_ISCHEMIA_MV : 0,
   };
   for (let t = 0; t < WARM_S; t += DT) g.advance(t);
@@ -76,6 +76,15 @@ export function EcgStrip({ ecg, atrialRate, seed, large }: { ecg: NonNullable<La
       <text x={STRIP_W - 2} y={STRIP_H - 1.5} className="scale" textAnchor="end">25 mm/s · 10 mm/mV</text>
     </svg>
   );
+}
+
+/**
+ * Round 6b-A.2 (review B2): what the strip of a DDD block does not show by itself; the learner reads it from the report.
+ */
+export function stripNote(ecg: NonNullable<LabResult['ecg']>): string | null {
+  if (ecg.pacingBlock === '2:1') return 'Bij 2:1 kan de niet-gevolgde P-top in of vlak na de T-top vallen; de boezemfrequentie staat in het verslag.';
+  if (ecg.pacingBlock === 'wenckebach') return 'Pacemaker-Wenckebach is als gemiddelde gemodelleerd: de strook tekent geen langer wordende AV-tijd met wegvallende slag; de boezemfrequentie staat in het verslag.';
+  return null;
 }
 
 const RIBS = [0, 1, 2, 3, 4, 5, 6, 7];

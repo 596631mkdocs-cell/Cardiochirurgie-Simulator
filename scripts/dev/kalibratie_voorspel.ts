@@ -2,9 +2,10 @@
 //   npx vite-node scripts/dev/kalibratie_voorspel.ts [--schrijf]
 // Ronde 6b-A.2: passief opwarmen in V7 veranderde het model vóór er antwoorden waren. De eerste vastlegging
 // (docs/kalibratie/R6-modelvoorspelling.json) is vervangen en wordt nooit meer geschreven; --schrijf schrijft de
-// geldende vastlegging docs/kalibratie/R6-modelvoorspelling-v2.json en drukt de SHA-256 af.
+// geldende vastlegging docs/kalibratie/R6-modelvoorspelling-v2.json en drukt de SHA-256 af. Bestaat dat bestand al,
+// dan schrijft het niets en meldt het of het model nog dezelfde waarden voorspelt (exitcode 1 als dat niet zo is).
 import { createHash } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { ENGINE_VERSION } from '../../packages/physio-engine/src';
 import { KALIBRATIE_R6, voorspelAlle } from '../../content/kalibratie';
@@ -38,6 +39,14 @@ if (process.argv.includes('--schrijf')) {
     voorspellingen: p,
   };
   const text = JSON.stringify(out, null, 1) + '\n';
+  // Review R6b-A.2 (B6): a registration is never overwritten. A model change before the answers gets a new file
+  // (v3, ...) with its own fingerprint; this script then needs a new VASTLEGGING block.
+  if (existsSync(VASTLEGGING.bestand)) {
+    const stored = JSON.parse(readFileSync(VASTLEGGING.bestand, 'utf8')) as { voorspellingen: unknown[] };
+    const same = JSON.stringify(stored.voorspellingen) === JSON.stringify(JSON.parse(JSON.stringify(p)));
+    console.error(`${VASTLEGGING.bestand} bestaat al en wordt niet overschreven; het model voorspelt ${same ? 'nog exact dezelfde waarden' : 'ANDERE waarden: leg een nieuwe versie vast'}.`);
+    process.exit(same ? 0 : 1);
+  }
   writeFileSync(VASTLEGGING.bestand, text);
   console.log(VASTLEGGING.bestand, 'sha256', createHash('sha256').update(text).digest('hex'));
 }

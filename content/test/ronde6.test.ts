@@ -8,7 +8,7 @@ import { playScript, replay, scaleSeverity, ScenarioRunner, severityScales, type
 import { buildDebrief, scoreRun } from '@dsim/scoring';
 import type { PerturbTarget } from '@dsim/physio-engine';
 import { RUN_SCRIPTS, SCENARIOS, scenarioById } from '../index';
-import { KALIBRATIE_R6, voorspelAlle } from '../kalibratie';
+import { KALIBRATIE_R6, verschillen, voorspelAlle, type Voorspelling } from '../kalibratie';
 
 /** Fixed patient numbers for the robustness tests. */
 const VARIANTS = [1, 98, 195, 292, 389, 486, 583, 680, 777, 874, 971, 1068];
@@ -316,6 +316,15 @@ describe('ronde 6 · G5 vragenlijst verwacht beloop, vooraf vastgelegd', () => {
       if (q.model.casus === 'V2') expect(nb[q.id], q.id).toEqual(ob[q.id]);
     }
     expect(KALIBRATIE_R6.vragen.filter((q) => q.model.casus === 'V7').some((q) => JSON.stringify(nb[q.id]) !== JSON.stringify(ob[q.id]))).toBe(true);
+  });
+
+  it('de verschillentabel in de vastlegging is uit de bestanden gegenereerd: elke gewijzigde vraag, met haar doel (review R6b-A.2, B6)', () => {
+    const changed = verschillen(load(OLD).voorspellingen as Voorspelling[], load(NEW).voorspellingen as Voorspelling[]);
+    const section = prereg.slice(prereg.indexOf('## Opnieuw vastgelegd'));
+    const rows = section.split('\n').filter((l) => /^\| [AB]\d+ \| (kalibratie|toets) \|/.test(l));
+    expect(rows.map((l) => l.split('|')[1]?.trim())).toEqual(changed.map((c) => c.id));
+    for (const c of changed) expect(rows.find((l) => l.startsWith(`| ${c.id} |`)), c.id).toContain(`| ${c.split} |`);
+    expect(changed.map((c) => c.id)).toContain('B5');
   });
 
   it('elke vraag heeft een berekenbare tegenhanger in het model, en die is nog dezelfde als bij de vastlegging', () => {
