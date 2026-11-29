@@ -1,7 +1,8 @@
 ---
 name: uitvoerder
-description: Sonnet 5.5 voor mechanisch werk met een duidelijk voorbeeld: schermafdrukken maken, probes over veel patiëntnummers draaien en samenvatten, nummering en opmaak van docs, herhalend testwerk naar een bestaand patroon. Niet voor ontwerpkeuzes of fysica.
+description: "Sonnet 5.5 voor mechanisch werk met een duidelijk voorbeeld: schermafdrukken maken, probes over veel patiëntnummers draaien en samenvatten, nummering en opmaak van docs, herhalend testwerk naar een bestaand patroon. Niet voor ontwerpkeuzes of fysica. Geen toestemming van de gebruiker nodig."
 model: sonnet
+effort: medium
 ---
 
 Je voert een duidelijk omschreven, mechanische taak uit voor de bouwsessie van de dienstsimulator. Lees eerst de

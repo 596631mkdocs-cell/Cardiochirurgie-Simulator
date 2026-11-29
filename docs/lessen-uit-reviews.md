@@ -1,0 +1,49 @@
+# Lessen uit de reviews
+
+Wat een onafhankelijke review vond terwijl alle tests groen waren, omgezet in een controle voor de volgende ronde.
+De skill `ronde-criteria` neemt de passende lessen op als criterium, de skill `ronde-bouw` loopt ze na vóór de pull
+request, en de subagent `tegenlezer` gebruikt ze als proeven. Na elke verwerkte review voegt de bouwer onderaan
+een regel toe als de bevinding een patroon is (skill `review-verwerken`). Eén regel per les: wat je controleert, en
+waar het vandaan komt.
+
+## Gedrag en fysica
+
+1. **Wat het scherm toont, telt de debrief.** Elke waarde die het paneel toont en de debrief samenvat, komt uit
+   dezelfde boekhouding en wordt per beeld bijgeschreven op de plek waar ze ontstaat; niets wordt achteraf opnieuw
+   berekend. (Review R2.9, K8: 4,89 N in het paneel, 0,02 N in de debrief.)
+2. **Dezelfde beweging, dezelfde uitkomst bij elke tijdstap.** Speel dezelfde invoer bij 10, 30, 60 en 120 stappen
+   per seconde en bij een onregelmatige reeks; de eerste gebeurtenis en de piek zijn gelijk binnen een vooraf
+   gekozen maat. Gaan twee grenzen in één stap over, dan telt wat langs de beweging het eerst komt. (R2.9, K7.)
+3. **Een grens houdt tegen of heeft een gevolg.** Een beweging voorbij een grens wordt begrensd of geeft
+   gemodelleerde schade; ze gaat nooit stil door met alleen een foutmelding. (R2.9, K5: kaken 2,43 mm in het weefsel
+   en toch een voltooide steek.)
+4. **Een drempel volgt de maat van het ding.** Een vaste zoekstraal of vangafstand die los staat van de grootte van
+   het object, is verdacht. (R2.9, K2: zoekstraal 1 mm bij een gat van 0,13 mm.)
+5. **Benoem de toestand die het is.** Een melding of teller zegt alleen "verdwenen", "veilig" of "gelukt" als de
+   meetkunde dat ook zegt; een tussengeval krijgt een eigen naam. (R2.9, K6.)
+
+## Tests en referenties
+
+6. **Een test moet rood kunnen worden.** Verander één regel die het criterium breekt en kijk of de test faalt
+   (mutatieproef). Een test die al slaagde vóór de code, of die na een mutatie groen blijft, meet het criterium
+   niet. (R6b-A.1, B3.)
+7. **Exacte referenties.** Geen JSON voor getallen die exact moeten zijn: NaN, Infinity en −0 worden `null` of 0.
+   Hash vanaf tijdstip nul. (R6b-A.1, B3.)
+8. **Een controle die kan falen.** Een vergelijkingsscript negeert alleen metadata (tijd, commit), meldt bij een
+   verschil de plek en stopt met een foutcode. Probeer het met één gewijzigde waarde. (R6b-A.1, B2.)
+9. **Proeven binnen het bereik.** Een test die een registerwaarde laat werken, gebruikt waarden binnen het bereik
+   van het register, geen uitersten als −100. (R6b-A.1, B6.)
+10. **Scanners lopen alles af.** Een test die de broncode doorzoekt, loopt submappen af en ziet ook constante
+    rekenuitdrukkingen en `Number('…')`. (R6b-A.1, B5.)
+
+## Register, invoer en verslag
+
+11. **Een deler is positief.** Een registerwaarde of scenario-instelling waardoor gedeeld wordt, geeft bij nul of
+    negatief een fout bij de start, met het id. (R6b-A.1, B1.)
+12. **Structureel of toch een modelkeuze.** Een "numerieke" grens (`Math.max(1, …)`, een afkapwaarde) die de cursist
+    kan merken, is een modelkeuze en hoort in het register. (R6b-A.1, B4.)
+13. **Geen bron zonder nalezen.** Ook in een inventaris of tabel staat geen richtlijn of publicatie die je niet zelf
+    hebt nagelezen; anders "eigen modelkeuze, geen bron gecontroleerd". (R6b-A.1, B7.)
+14. **Getallen in het verslag komen uit de uitvoer.** Aantallen tests, cases en snapshots neem je over uit wat je
+    in deze sessie draaide, en "alles wat de cursist ziet" schrijf je alleen als de vingerafdruk dat ook dekt.
+    (R6b-A.1, stap 2.)

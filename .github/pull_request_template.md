@@ -28,13 +28,19 @@
 
 <!-- Bestanden buiten je spoor (formaten, schema, CLAUDE.md, eslint). Leeg als niets. -->
 
+## Tegenlezing
+
+<!-- Wat de subagent `tegenlezer` vond (T1, T2, ...) en wat je ermee deed: verwerkt met een test, of afgewezen met
+     een proef. Welke criteria kregen een mutatieproef. De reviewer leest dit pas in stap 2. -->
+
 ## Modelwissels in deze ronde
 
-<!-- Welk model werd voor wat ingezet, met goedkeuring van de gebruiker. Leeg als niets. -->
+<!-- Welk model of welke subagent werd voor wat ingezet. Fable alleen met goedkeuring van de gebruiker. Leeg als niets. -->
 
 ## Checklist
 
-- [ ] `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `node e2e/run.mjs` groen (lokaal en in de CI)
+- [ ] `pnpm check` groen (test, lint, typecheck, build, end-to-end), lokaal en in de CI
+- [ ] `docs/lessen-uit-reviews.md` nagelopen; tegenlezing gedaan en verwerkt
 - [ ] De tests van eerdere rondes slagen ongewijzigd, of de wijziging staat hierboven met reden
 - [ ] Verslag, aannames (nummers uit de reeks van het spoor) en open vragen bijgewerkt
 - [ ] Werkstand `docs/sporen/<spoor>.md` bijgewerkt

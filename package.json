@@ -13,6 +13,8 @@
     "lint": "eslint . && tsc -p tsconfig.json --noEmit",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "e2e": "node e2e/run.mjs",
+    "check": "node scripts/werk/check.mjs",
+    "stand": "node scripts/werk/stand.mjs",
     "sensitivity": "vite-node scripts/sensitivity.ts",
     "reference": "vite-node scripts/make-reference.ts"
   },

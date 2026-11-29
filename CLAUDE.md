@@ -22,7 +22,8 @@ bestand aan het begin van elke ronde.
 
 1. Eén ronde heeft één doel. Het rondeplan staat in `docs/rondeplan.md`.
 2. Schrijf de acceptatiecriteria eerst als tests (Vitest of end-to-end), daarna de code.
-3. Een ronde is af als `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build` en `node e2e/run.mjs` slagen.
+3. Een ronde is af als `pnpm check` slaagt. Dat draait `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build` en
+   `node e2e/run.mjs` en toont alleen de samenvatting; de volledige uitvoer staat in `.werk/check/`.
 4. Werk op een branch per ronde (`ronde-N-korte-naam`) en push die naar GitHub
    (`596631mkdocs-cell/Cardiochirurgie-Simulator`, privé). Samenvoegen in `main` gaat via een pull request als de CI
    groen is en de review verwerkt is (zie "Twee sporen"). Nooit geheimen committen.
@@ -38,8 +39,10 @@ Er werken twee bouwsessies tegelijk, elk op een eigen spoor. Zie `docs/werkplan.
 | OK | 10, 11, 12, 13 | `apps/web/src/ok/`, `packages/parameters/data/needles.json` en nieuwe OK-registers | A200–A399 / V200–V299 |
 | IC | 6b (deel zonder vragenlijst), 8c | `packages/physio-engine`, `packages/scenario`, `packages/scoring`, `content/`, IC-registers | A400–A599 / V300–V399 |
 
-- **Begin elke sessie** met de werkstand `docs/sporen/<spoor>.md`. Staat er voor je spoor een branch die nog niet in
-  `main` zit (`git fetch` en `git branch -r`), werk dan verder op die branch: daar staat de nieuwste werkstand.
+- **Begin elke sessie** met `pnpm stand` en de werkstand `docs/sporen/<spoor>.md`. Staat er voor je spoor een branch
+  die nog niet in `main` zit, werk dan verder op die branch: daar staat de nieuwste werkstand. De clone haalt alleen
+  `main` op, dus `git branch -r` toont de andere branches niet; `pnpm stand` wel, en je haalt er één op met
+  `git fetch origin +refs/heads/<branch>:refs/remotes/origin/<branch>`.
   Eindig elke sessie met het bijwerken van de werkstand (waar je bent, de volgende stap, open escalaties, wat de
   gebruiker moet beslissen) en push hem. De werkstand is het enige geheugen tussen sessies en accounts; zet niets
   belangrijks alleen in een chat.
@@ -63,11 +66,41 @@ Er werken twee bouwsessies tegelijk, elk op een eigen spoor. Zie `docs/werkplan.
   `Review R<ronde>` en lees het issue met de reacties (`gh api repos/596631mkdocs-cell/Cardiochirurgie-Simulator/issues`).
   Meld daarna in datzelfde issue welke punten zijn verwerkt (B1, B2, ...), in welke commit, wat je hebt getest en welke
   vragen nog een oordeel van de chirurg vragen. Wijs een bevinding je niet toe, zeg dan waarom, met een proef.
+  De stappen staan in de skill `review-verwerken`.
+- **Tegenlezing vóór de pull request.** Laat een gebouwd subdoel eerst lezen door de subagent `tegenlezer` (blind,
+  in een eigen werkmap) en verwerk wat hij vindt. De reviewer heeft weinig berichten; wat de tegenlezer vangt, hoeft
+  Astra niet meer te vinden. De tegenlezing vervangt de review niet.
+- **Stapelen.** Wacht een pull request op review, bouw dan hooguit één subdoel verder: op een branch vanaf die
+  pull request, en met die branch als basis van de nieuwe. Staan er twee open pull requests van je spoor, schrijf dan
+  alleen criteria of doe metingen. De review mag per stapel; samenvoegen gaat van onder naar boven.
+- **`main` is afgesloten voor bouwsessies.** Een hook (`scripts/werk/bewaak-main.mjs`) blokkeert pushen naar `main`
+  en het samenvoegen van een pull request. Samenvoegen doet de gebruiker op GitHub.
+
+## Hulpmiddelen
+
+De stappen van het werk staan in skills (`.claude/skills/`); ze laden alleen als je ze gebruikt. De gebruiker roept
+ze aan met een korte opdracht, en jij gebruikt ze ook zelf als de situatie past.
+
+| Wat | Hoe | Waarvoor |
+| --- | --- | --- |
+| Criteria van één subdoel | skill `ronde-criteria`, `/ronde-criteria 10.2` | Rondebestand met samenvatting, criteria en beslispunten; bouwt niets |
+| Eén subdoel bouwen | skill `ronde-bouw`, `/ronde-bouw 10.2` | Referentie, tests eerst, code, controle, tegenlezing, pull request |
+| Een review verwerken | skill `review-verwerken`, `/review-verwerken R10.0` | Per bevinding naspelen, test, herstel, antwoord in het issue |
+| Waar staan we | skill `stand`, `pnpm stand` | Open pull requests, CI, reviews, stapels; ook bij het begin van elke sessie |
+| De vijf controles | `pnpm check` (`--snel` zonder build en end-to-end; `--alleen=test,lint` voor losse stappen) | Korte samenvatting; logs in `.werk/check/` |
+| Pull request openen | `node scripts/werk/pr.mjs --base <basis> --title "…" --body <bestand>` | `gh pr create` werkt in de cloudsessies niet |
+| Lessen uit reviews | `docs/lessen-uit-reviews.md` | Controlelijst bij criteria, eigen controle en tegenlezing |
+
+Subagents (`.claude/agents/`): `tegenlezer` (Opus, blind lezen vóór de pull request) en `uitvoerder` (Sonnet,
+mechanisch werk) zet je zonder vragen in. `fysica-ontwerper` (Fable) alleen na akkoord, zie hieronder. Geef een
+subagent wat hij nodig heeft in de opdracht zelf; hij kent dit gesprek niet.
 
 ## Modelkeuze en wisselen
 
-Standaard bouw je met **Opus 5.5**. Je kunt je eigen model niet wisselen en doet dat ook niet stilzwijgend: je
-**vraagt de gebruiker eerst**. Twee manieren om een ander model in te zetten:
+Standaard bouw je met **Opus 5.5**. Je kunt je eigen model niet wisselen en doet dat ook niet stilzwijgend: voor een
+duurder model (Fable) **vraag je de gebruiker eerst**. De goedkopere subagents `uitvoerder` en `tegenlezer` zet je
+zonder vragen in voor het werk in hun beschrijving; noem ze in de pull request onder "Modelwissels". Twee manieren om
+een ander model in te zetten:
 
 1. **Een subagent** uit `.claude/agents/` (heeft zijn eigen model): `fysica-ontwerper` (Fable 5.2) voor een
    afgebakende ontwerp- of debugvraag, `uitvoerder` (Sonnet 5.5) voor mechanisch werk. Het resultaat komt terug in
@@ -82,7 +115,7 @@ High, niet Max: Max kost een veelvoud voor nauwelijks betere uitkomsten):
 - je ontwerpt de acceptatiecriteria of het fysisch model van een nieuwe OK-ronde (10, 11, 12) of van de kalibratie;
 - een wijziging raakt meer dan één package in hun API, of het runlog-, replay- of exportformaat.
 
-**Afschalen naar Sonnet 5.5 voorstellen** (subagent `uitvoerder`) voor: schermafdrukken maken, probes over veel
+**Afschalen naar Sonnet 5.5, zonder vragen** (subagent `uitvoerder`) voor: schermafdrukken maken, probes over veel
 patiëntnummers draaien en samenvatten, nummering en opmaak van docs, herhalend testwerk naar een bestaand voorbeeld.
 
 **Nooit wisselen voor**: gewone implementatie volgens een vastgelegd plan, een enkele falende test, of uit gewoonte.
@@ -118,6 +151,8 @@ pnpm lint        # ESLint
 pnpm typecheck   # TypeScript strict
 pnpm build       # dist/dienstsimulator.html (één bestand)
 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node e2e/run.mjs   # end-to-end op de build
+pnpm check       # alle vijf hierboven, met een korte samenvatting (--snel: zonder build en end-to-end)
+pnpm stand       # open pull requests, CI, reviews en stapels van beide sporen
 ```
 
 Hulpscripts voor het afstellen staan in `scripts/dev/`, met een overzicht per ronde in `scripts/dev/README.md`.
