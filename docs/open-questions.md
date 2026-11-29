@@ -288,3 +288,10 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
 - **V203** (bij V100) Laat voor een anterieure en een late posterieure steek zien van welke kant de schacht
   binnenkomt, wat het zicht of de toegang begrenst en hoe je de naald richt. Graag de stand ten opzichte van het
   annulusvlak, de kijkrichting, de hand waarmee je steekt en het type expositie.
+- **V207** (review R10.0, B2 en B5) De naald is uitgestoken, maar er steekt te weinig punt uit om hem met de
+  naaldvoerder te pakken. Wat doe je dan: met het pincet opvangen, terugdraaien en dieper of verder opnieuw insteken,
+  of doorduwen? De simulator haalt de naald nu weg en telt de hap niet. En als je de punt terugdraait door het
+  uitsteekgat en opnieuw naar voren komt: is dat dezelfde steek, of telt het als een tweede passage?
+- **V208** (B5) Hoe ver trekt een naald die onder het oppervlak zijwaarts wordt verplaatst het insteekgat mee voordat
+  het weefsel scheurt of de naald zich een nieuwe weg snijdt? De simulator laat het gat meegaan tot de scheurgrens
+  (bij de registerwaarden ruim 2 mm). Graag een demonstratie op het oefenkussen, gefilmd van boven, met de afstand.

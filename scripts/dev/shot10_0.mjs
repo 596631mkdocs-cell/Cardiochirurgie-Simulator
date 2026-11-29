@@ -1,5 +1,6 @@
 // Ronde 10.0: schermafdrukken van het herstel: de kaken stuiten op hun grens (M1), een naald die niet meer te pakken is
-// (M3), en de debrief met de belasting per bron (M2). Gebruik: PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scripts/dev/shot10_0.mjs
+// (M3), de debrief met de belasting per bron (M2), en na de review van R10.0 een ingelezen export met de melding over
+// een ouder model. Gebruik: PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scripts/dev/shot10_0.mjs
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const file = 'file://' + new URL('../../dist/dienstsimulator.html', import.meta.url).pathname;
@@ -48,5 +49,13 @@ await shot('ok-r10-0-niet-te-pakken');
 await p.keyboard.press(' '); await p.waitForTimeout(400);
 await p.evaluate(() => window.dsimOk.finish());
 await shot('ok-r10-0-debrief');
+// Review R10.0: the same attempt read in as an export without a model version (as an export of R2.9 is): the message
+// about the older model stands with the replayed attempt.
+const { model, ...older } = JSON.parse(await p.evaluate(() => window.dsimOk.exportJson()));
+await p.locator('[data-testid="ok-import-file"]').setInputFiles({ name: 'ok-T1-poses-r2-9.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(older)) });
+await p.locator('[data-testid="ok-import"]').waitFor({ timeout: 5000 });
+await p.locator('[data-testid="ok-import"]').scrollIntoViewIfNeeded();
+console.log('ingelezen (model in de export was', model + '):', await p.locator('[data-testid="ok-import"]').innerText());
+await shot('ok-r10-0-export-ingelezen');
 console.log('fouten in de pagina:', errors.length ? errors.join(' | ') : 'geen');
 await b.close();

@@ -634,3 +634,25 @@ gecontroleerd", met vertrouwen laag.
   wond wijst. Het debriefdoel voor het laden volgt de standaardlading uit het register. Alle placeholder.
 - **A206** Elke export noemt de versie van de OK-fysica (`ok-10.0`). Een export zonder versie of met een andere versie
   speelt af met de melding dat de uitkomst kan verschillen; parameters die hij nog niet heeft, komen uit het register.
+- **A213** (review R10.0, B1) De kaakgrens geldt ook tijdens de ruisvloermeting. Van de eerste stand van de hand is niet
+  bekend waar ze vandaan komt: staan de kaken daarin dieper dan de grens, dan wordt de naald recht omhoog gezet tot ze
+  op de grens staan. In het beeld waarin de punt prikt, heeft de naaldvoerder de zijde van de toegepaste stand; daarna
+  blijft die zijde tot de naald uit het weefsel is.
+- **A214** (B4) Het raakpunt van de punt met het oppervlak ligt waar de punt het oppervlak kruiste op de weg van de stand
+  van het vorige beeld naar deze, met middelpunt en hoeken in een rechte lijn daartussen; gezocht in stappen van
+  hooguit 1° en 0,25 mm en dan door halveren. Voor een naald die om een vast middelpunt draait, is dat de plek waar zijn
+  eigen boog het oppervlak kruist.
+- **A215** (B5; vervangt in A203 de zin over terugtrekken en het uitsteekgat) Een gat waar de naald in steekt, gaat met de
+  naald mee: het ligt waar de naald het oppervlak kruist, het dichtst bij de eigen plek van het gat. Het weefsel draagt
+  daarvoor de zijwaartse belasting en scheurt boven de scheurgrens. De punt gaat door dat gat als hij het oppervlak
+  kruist binnen de overlap van naald en opening (halve gatbreedte plus halve naalddikte; zonder naald uit de set 1 mm).
+  Gaat de punt terug door het uitsteekgat, dan vervalt de uitsteek. Hoe ver echt weefsel een gat laat meetrekken
+  voordat de naald zich een nieuwe weg snijdt, is niet gemeten.
+- **A216** (B2; aanvulling op A202) Spatie haalt een losgelaten naald die niet te pakken is ook na de uitsteek weg, zonder
+  steek. De snelkoppeling staat voor een beweging die de cursist met dit instrument kan maken; een punt die te kort
+  uitsteekt voor de bek van de naaldvoerder, vraagt een pincet (subdoel 10.2).
+- **A217** (B3) De plek waar de naaldvoerder het best kan pakken, is de plek waar de laagste hoek van de bek het hoogst
+  boven het weefsel ligt, exact berekend. De routine voor overpakken en het voorstel op het scherm gebruiken die plek.
+- **A218** Een export inlezen speelt de poging na uit de vastgelegde invoer, met de parameters uit de export. De uitkomst
+  die in de export staat (steken, gaten, gebeurtenissen) wordt alleen vergeleken met de nagespeelde uitkomst en bij een
+  verschil gemeld; de nagespeelde uitkomst is wat het scherm toont.

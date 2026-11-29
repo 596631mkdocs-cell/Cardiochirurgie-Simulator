@@ -62,7 +62,8 @@ aan het laden toe te schrijven.
 **De versie van het model in de export (beslispunt 14).** Elke export krijgt het veld `model` (`ok-10.0`). De
 formaatnummers blijven 4 en 5. `modelNote` zegt bij een export zonder dat veld, of met een andere versie, dat de
 uitkomst van het naspelen kan verschillen. Parameters die een oudere export nog niet heeft, komen uit het register.
-De app heeft nog geen knop om een export in te lezen; de melding is er voor de plek waar dat komt.
+Na de review van R10.0 heeft het OK-scherm de knop "Export inlezen", die de melding bij de nagespeelde poging toont
+(zie "Na de review van R10.0").
 
 ## Wat er voor oude exports verandert
 
@@ -106,10 +107,12 @@ Gevonden en opgelost tijdens het bouwen:
 
 ## Wat nog niet klopt
 
-- **De andere fasen hangen licht van de tijdstap af.** De prikkracht verschilt 5 % tussen 10 en 240 stappen per
-  seconde, omdat de hoek van de insteek wordt genomen op het beeld waarin de punt het oppervlak raakt. Een scheur wordt
-  gemeld bij de belasting van het beeld waarin de grens werd gepasseerd (3,6 tegen 3,5 N). Alleen de doorhaalfase is
-  aangepakt; een vaste tijdstap voor alles hoort bij ronde 11.
+- **De andere fasen hangen van de tijdstap af**, bij een snelle beweging meer dan "licht" (review R10.0, B8). In mijn
+  langzame proef verschilt de prikkracht 5 % tussen 10 en 240 stappen per seconde, omdat de hoek van de insteek wordt
+  genomen op het beeld waarin de punt het oppervlak raakt, en wordt een scheur gemeld bij de belasting van het beeld
+  waarin de grens werd gepasseerd (3,6 tegen 3,5 N). In de snelle proef van de reviewer toont het paneel bij 10 Hz een
+  puntpiek van 1,300 N tegen 0,322 N bij 60 Hz, en geeft zijwaarts trekken twee scheuren tegen drie. Alleen de
+  doorhaalfase is aangepakt; dit hoort bij de vaste tijdstap van ronde 11 en staat daar als bekende afwijking klaar.
 - **Een naald helemaal in het weefsel komt met de standaardgrens niet meer voor.** De kaken stuiten voordat de
   draadaanzet onder het oppervlak verdwijnt. De toestand bestaat nog en is getest met een ruime kaakgrens; in 10.2 kan
   het pincet hem weer veroorzaken.
@@ -123,7 +126,8 @@ Gevonden en opgelost tijdens het bouwen:
   komt het niet voor.
 - **De releasenaam in de app** staat nog op R2.9. Die tekst delen beide sporen; ik heb hem niet aangepast.
 
-Aannames A200–A206 in `docs/assumptions.md`, vragen V200–V203 in `docs/open-questions.md`.
+Aannames A200–A206 en (na de review van R10.0) A213–A218 in `docs/assumptions.md`, vragen V200–V203 en V207–V208 in
+`docs/open-questions.md`. De nummers A207–A212 en V204–V206 zijn van subdoel 10.1.
 
 ## Tests
 
@@ -140,3 +144,68 @@ Aannames A200–A206 in `docs/assumptions.md`, vragen V200–V203 in `docs/open-
   met het echte muiswiel brengt de kaken niet dieper dan de grens; terugdraaien werkt meteen; de debrief toont de
   belasting per bron, het laden per insteek en de aparte telling; de export noemt het model en speelt exact na.
 - Stand: 540 tests in 23 bestanden, lint en typecheck zonder meldingen, build, 245 van 245 end-to-endcontroles.
+
+## Na de review van R10.0 (issue #13)
+
+De reviewer speelde de vier oorspronkelijke kruisproeven blind na en bevestigde ze. In aanvullende proeven vond hij
+acht punten, drie blokkerend. Elk punt is eerst nagespeeld met zijn invoer (`scripts/dev/ok_r10_0_review.ts`) en gaf
+zijn getallen; daarna als test geschreven (19 van de 28 rood op de beoordeelde code), hersteld en opnieuw gedraaid.
+Geen bevinding is afgewezen. Het model heet nog `ok-10.0`: 10.0 was niet samengevoegd, dus er zijn geen exports van
+een eerder `ok-10.0` in gebruik.
+
+**B1 — de kaken in het beeld waarin de punt prikt.** De grens werd getoetst met de zijde waar de naaldvoerder vandaan
+komt zolang de naald vrij is, en het contact daarna met de zijde van het beeld ervoor. Prikte de punt in het beeld
+waarin het naaldvlak omklapte, dan stonden de kaken 1,363 mm diep. Nu geldt in dat beeld de zijde van de toegepaste
+stand, dezelfde als bij het toetsen. Dezelfde beweging eindigt bij 10, 30, 60 en 120 Hz met de kaken 2,637 mm boven het
+weefsel, zonder fout. De grens geldt nu ook tijdens de ruisvloermeting: de eerste stand van de hand wordt recht omhoog
+tot de grens gezet (er is dan nog geen weg om te volgen), daarna stuit de naald zoals altijd. Wie de kaken bij de start
+in het weefsel houdt, begint op 0,500 mm met één fout en de melding (was 2,538 mm).
+
+**B2 — spatie na het loslaten.** Was de punt al uitgestoken, dan sloeg spatie het weghalen over en boekte een steek,
+terwijl de melding zei dat de hap niet zou tellen. Nu haalt spatie een losgelaten naald die niet te pakken is altijd
+weg, vóór en na de uitsteek. Een losgelaten naald die wel te pakken is, mag spatie nog doorhalen.
+
+**B3 — te pakken.** De zoeker liep de naald af in hele procenten en miste een geldige plek tussen 5 en 6 %. Hij is nu
+exact. Schuift de greep langs de naald, dan beweegt elke hoek van de bek over een cirkel; de laagste hoek ligt het
+hoogst aan een eind van het toegestane stuk, op de top van één hoek of waar twee hoeken even hoog liggen. Die plekken
+worden geprobeerd met dezelfde controle als de greep zelf. De routine voor overpakken en het voorstel op het scherm
+pakken daardoor op de exacte beste plek in plaats van op een heel procent.
+
+**B4 — het raakpunt.** Het raakpunt werd berekend op de naaldboog van de eindstand van het beeld. Bij een naald die
+verschuift in plaats van draait, lag het bij 10 Hz 0,18 mm naast de baan en ontstond een tweede gat. Nu is het raakpunt
+de plek waar de punt het oppervlak kruiste op de rechte weg van de vorige stand naar deze (afgelopen in stappen van
+hooguit 1° en 0,25 mm, dan halveren). Voor een naald die om een vast middelpunt draait is dat dezelfde plek als
+voorheen. Dezelfde loodrechte prik hergebruikt het gat nu bij elke tijdstap.
+
+**B5 — terug door een gat.** De kruising werd gezocht langs de boog achter de punt, ook bij terugdraaien; daardoor werd
+"terug door het uitsteekgat" niet herkend en boekte spatie een steek met de punt 0,678 mm onder het oppervlak. Nu wordt
+de kruising langs de beweging gezocht (B4) en vervalt de uitsteek als de punt terug door het uitsteekgat gaat; draait
+de cursist opnieuw naar voren, dan komt de punt door hetzelfde gat. De vaste afstand van 1 mm is weg: de punt gaat
+door een gat waar dat gat nu is, binnen de overlap van naald en opening. Een gat waar de naald in steekt, gaat met de
+naald mee (het weefsel draagt daarvoor de zijwaartse belasting en scheurt boven de scheurgrens). In de tweede proef
+van de reviewer (0,8 mm opzij onder het oppervlak, daar terug) komt de naald dus nog steeds door zijn eigen gat, maar
+de melding zegt nu dat het gat 0,8 mm was meegetrokken, met 1,2 N zijwaarts. Hetzelfde geldt bij 1,5 mm, waar de punt
+zich voorheen een tweede gat moest prikken naast zijn eigen gat.
+
+**B6 en B7 — de debrief.** Elke insteek legt zijn lading vast, ook een tweede insteek van dezelfde steek. De debrief
+van T0 heeft de rij met de belasting per bron.
+
+**B8 — niet hersteld, bewust.** Zie "Wat nog niet klopt" en `docs/rondes/ronde-10.md`, "Voor ronde 11".
+
+**De melding bij het inlezen.** `fromExport` las het veld `model` niet; de melding bestond alleen als losse functie.
+Nu geeft `readExport` de nagespeelde poging, de melding en een vergelijking met de uitkomst uit de export samen terug.
+Het OK-scherm heeft de knop "Export inlezen". Bij de nagespeelde poging staat uit welk bestand ze komt, de melding over
+een ouder of ander model, en of het naspelen dezelfde steken, gaten en gebeurtenissen geeft als in de export staan; bij
+een verschil met de aantallen van toen en nu. Een bestand dat geen OK-export is, wordt geweigerd met de reden. Een
+export zonder naald uit de set (formaat 4) zegt dat in het naaldpaneel.
+
+### Wat er door het herstel verandert in eerdere tests
+
+- `ronde9.test.ts`, de MA-proef met te weinig vrije naald: 0,7 mm vrij in plaats van 0,8 mm. De routine pakt op de
+  exacte beste plek en draait één graad verder voor ze moet loslaten (B3).
+- `ronde10-herstel.test.ts`, kruisproef K6: de draadaanzet eindigt op 0,90 mm in plaats van 0,96 mm (B3). De
+  toestand, de melding (1,0 mm vrij) en de tellers zijn gelijk.
+- End-to-end, de rij in de annulus: de schuine hap door de sinus coronarius is 3,5 mm diep in plaats van 4 mm. Op 4 mm
+  eindigt de routine met een losgelaten naald waarvan 2,3 mm uitsteekt, te weinig voor deze bek; die hap telde alleen
+  als steek door de fout van B2. Op 3,5 mm maakt de naaldvoerder de hap af, nog steeds door de sinus coronarius.
+- De tabel met de andere fasen bij vijf tijdstappen hierboven is opnieuw afgedrukt en gelijk gebleven.

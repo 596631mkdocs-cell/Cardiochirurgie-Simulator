@@ -47,3 +47,17 @@ waar het vandaan komt.
 14. **Getallen in het verslag komen uit de uitvoer.** Aantallen tests, cases en snapshots neem je over uit wat je
     in deze sessie draaide, en "alles wat de cursist ziet" schrijf je alleen als de vingerafdruk dat ook dekt.
     (R6b-A.1, stap 2.)
+15. **Een grens geldt in elk beeld, ook bij een overgang.** Toets een grens met dezelfde toestand als waarmee ze
+    daarna wordt toegepast, ook in het beeld waarin de fase wisselt en vóór de taak begint; en bewijs het met
+    willekeurige bewegingen bij willekeurige tijdstappen waarin de grens in geen enkel beeld wordt overschreden.
+    (R10.0, B1.)
+16. **Wat de melding belooft, doet de volgende handeling.** Test melding, retourwaarde, teller en steeknummer samen,
+    in elke fase waarin de handeling kan vallen (hier: vóór en na de uitsteek). (R10.0, B2.)
+17. **De zoeker gebruikt de controle van het instrument.** "Er is een plek" en "het instrument accepteert de plek"
+    komen uit dezelfde functie; een raster is nooit grover dan wat het zoekt. Vergelijk de zoeker met een fijn raster.
+    (R10.0, B3.)
+18. **Een gebeurtenis volgt de beweging, niet de eindstand.** Waar en of iets een grens of oppervlak kruist, bepaal je
+    langs de weg tussen twee beelden; de tijdstapproef bevat ook zuiver verschuiven en omkeren, niet alleen de nette
+    draaiing. (R10.0, B4 en B5.)
+19. **Een melding is pas af als de gebruiker haar ziet.** Een functie die de melding kan geven maar door niets in de
+    app wordt aangeroepen, telt niet; toets end-to-end dat de tekst op het scherm staat. (R10.0, melding bij inlezen.)

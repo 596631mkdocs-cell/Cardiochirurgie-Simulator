@@ -234,6 +234,8 @@ input[type='range'] { width: 100%; accent-color: #cfd6df; height: 22px; }
 .ok-whatif { background: var(--panel-2); border-radius: 6px; padding: 8px; }
 .ok-changed td { color: var(--text); font-weight: 600; }
 .ok-redo { padding: 8px 10px; background: var(--panel-2); border-radius: 6px; }
+/* Review R10.0: the file chooser for reading an export in looks like the buttons next to it. */
+.ok-import { display: inline-flex; align-items: center; cursor: pointer; }
 @media (max-width: 900px) { .ok-screen { grid-template-columns: 1fr; grid-template-rows: auto 60vh; } }
 
 /* Round 9: needle and needle holder (load sliders). */

@@ -1,15 +1,16 @@
 # Ronde 10 — Twee instrumenten tegelijk: het pincet
 
 Spoor: OK. Opgesteld 28 november 2026, op `main` na ronde 9 (R2.9, commit `a7719c7`). Bijgewerkt na jouw akkoord op
-10.1, na de review van R2.9 (issue #4, `Review R2.9`), met de criteria van 10.2 en 10.3, en op 29 november na het
-bouwen van 10.0.
+10.1, na de review van R2.9 (issue #4, `Review R2.9`), met de criteria van 10.2 en 10.3, op 29 november na het
+bouwen van 10.0, en dezelfde dag na het verwerken van de review van R10.0 (issue #13).
 
 ## Samenvatting (29 november 2026)
 
 **Wat er is**
 
 1. 10.0 is gebouwd: de vier kruisproeven uit de review van R2.9 slagen als test (M1–M7) en blijven als regressietest
-   staan. De pull request wacht op de volledige review (`Review R10.0`). Het verslag staat in
+   staan. De review van R10.0 (issue #13) is verwerkt: B1 tot en met B7 hersteld, elk met de proef van de reviewer als
+   test; B8 staat als bekende afwijking klaar voor ronde 11 (zie "Na de review van R10.0"). Het verslag staat in
    `docs/verslag-ronde-10.md`.
 2. De kaken van de naaldvoerder stuiten nu op hun grens; wie niet overpakt, komt niet verder.
 
@@ -22,11 +23,15 @@ bouwen van 10.0.
 
 5. Een steek waarbij de kaken op het weefsel komen, vraagt nu echt loslaten en overpakken.
 6. De debrief toont de belasting per bron en het laden bij elke insteek, en telt "niet meer te pakken" apart.
-7. Een export noemt de versie van het model (`ok-10.0`); een oudere export speelt af met een melding.
+7. Een export noemt de versie van het model (`ok-10.0`); een oudere export speelt af met een melding. Het OK-scherm
+   heeft daarvoor de knop "Export inlezen": de melding staat bij de nagespeelde poging, met of de uitkomst gelijk is
+   aan die in de export.
+7a. Na de review: spatie haalt een losgelaten naald die niet te pakken is ook ná de uitsteek weg, zonder steek. Een hap
+   die zo eindigt (bijvoorbeeld de diepe, schuine hap in de annulus) telt dus niet meer; daar is in 10.2 het pincet voor.
 
 **Van jou**
 
-8. De pull request van 10.0 beoordelen laten door Astra en samenvoegen.
+8. De pull request van 10.0 opnieuw laten bekijken door Astra (er waren blokkerende bevindingen) en samenvoegen.
 9. De releasenaam in de app staat nog op R2.9; die tekst delen beide sporen. Zeg het als ik hem mag aanpassen.
 10. De vragen V200–V203 in `docs/open-questions.md` (naald, aanraking van de kaken, laden, toegang) zijn voor jou.
 
@@ -34,7 +39,7 @@ bouwen van 10.0.
 
 | Subdoel | Criteria | Stand |
 | --- | --- | --- |
-| 10.0 herstel | M1–M7 | Gebouwd, alle controles groen; wacht op review en samenvoegen |
+| 10.0 herstel | M1–M7 | Gebouwd; review R10.0 verwerkt (B1–B7 hersteld, B8 naar ronde 11); wacht op hertoets en samenvoegen |
 | 10.1 pincet | L1–L9 | Akkoord (28 november); bouwen na 10.0 |
 | 10.2 opvangen en overgeven | L10–L17 | Voorlopig, tot na het speelmoment van 10.1 |
 | 10.3 tegendruk | L18–L24 | Voorlopig, tot na het speelmoment van 10.1 |
@@ -150,6 +155,42 @@ Vragen uit de review die jouw oordeel als chirurg vragen: welke naald bij welke 
 wat een aanvaardbare en wat een beschadigende aanraking van de kaken is, en waar je een naald mag opvangen en
 vastklemmen (V98); laden en overpakken in beperkte ruimte (V99); van welke kant de schacht in het linker atrium komt
 (V100).
+
+## Na de review van R10.0 (issue #13)
+
+De reviewer bevestigde de vier oorspronkelijke kruisproeven en vond acht nieuwe punten. Elk is nagespeeld met zijn
+invoer (`scripts/dev/ok_r10_0_review.ts`) en gaf zijn getallen. De proeven staan als tests in
+`apps/web/src/ok/ronde10-review.test.ts`; vóór het herstel faalden er 19 van de 28.
+
+| Bevinding | Wat er was | Wat er nu geldt | Test |
+| --- | --- | --- | --- |
+| B1 (blokkerend) | Bij 10 Hz de kaken 1,363 mm diep in het beeld waarin de punt prikt; bij de start 2,538 mm diep als de hand de kaken tijdens de ruisvloermeting in het weefsel hield | De zijde van de naaldvoerder is in het prikbeeld die van de toegepaste stand, dezelfde als waarmee de grens is getoetst. De grens geldt ook tijdens de ruisvloermeting; de eerste stand van de hand wordt recht omhoog tot de grens gezet. Bij 10, 30, 60 en 120 Hz dezelfde eindstand | Vier tests, waaronder willekeurige bewegingen met willekeurige tijdstappen: in geen enkel beeld dieper dan de grens |
+| B2 (blokkerend) | Na de uitsteek: de melding belooft dat spatie de naald weghaalt, maar spatie boekte een steek | Spatie haalt een losgelaten naald die niet te pakken is weg, vóór en na de uitsteek; de hap telt niet, "niet meer te pakken" +1 | Drie tests: na de uitsteek, dezelfde vrijgave ervoor, en een naald die wel te pakken is |
+| B5 (blokkerend) | 20° terugdraaien door het uitsteekgat: de fase bleef "uitdraaien" en spatie boekte een steek. Terugtrekken werd getoetst op een vaste 1 mm | De punt gaat door een gat waar dat gat nu is (door de naald meegetrokken), binnen de overlap van naald en opening. Terug door het uitsteekgat laat de uitsteek vervallen. De melding bij terugtrekken noemt hoeveel het gat was meegetrokken | Vijf tests: bij vijf tijdstappen; opnieuw naar voren door hetzelfde gat; 0,8 mm, 1,5 mm en 0 mm opzij |
+| B3 | "Niet te pakken" terwijl een greep op 5,5 % lukte: de zoeker liep in hele procenten | De zoeker is exact en gebruikt dezelfde controle als de greep | Drie tests, waaronder ruim duizend standen tegen een fijn raster |
+| B4 | Dezelfde loodrechte prik maakte bij 10 Hz een tweede gat (regressie) | Het raakpunt ligt waar de punt het oppervlak kruiste op de weg tussen twee beelden | Vier tests: hergebruik bij vijf tijdstappen, de eerste prik, 0,8 mm apart, twee bijna rakende gaten |
+| B6 | De debrief toonde alleen de lading van de eerste insteek van een steek | Elke insteek legt zijn lading vast | Twee tests |
+| B7 | T0 toonde een belasting die in de debrief ontbrak | De debrief van T0 heeft de rij per bron | Twee tests |
+| B8 | Prikpiek en scheuren hangen af van de beeldsnelheid (bestond al op R2.9) | Niet hersteld in 10.0; zie hieronder | Twee tests als bekende afwijking (`it.fails`) |
+
+Ook verwerkt: de melding over een ouder model bereikt de gebruiker nu echt. Het OK-scherm heeft de knop "Export
+inlezen"; de nagespeelde poging toont de melding, en of het naspelen de uitkomst uit de export geeft.
+
+### Voor ronde 11 (vaste tijdstap): B8
+
+Meenemen in de acceptatiecriteria van ronde 11, samen met het punt "een vaste fysicatijdstap" uit de review van R2.9
+(§5.3). De proef van de reviewer staat klaar in `ronde10-review.test.ts`, onder "B8 (bekende afwijking …)", als
+`it.fails`: de tests slagen zolang de afwijking bestaat en worden rood op de dag dat ze weg is. Haal dan `.fails` weg.
+
+| Proef (5-0, registerwaarden) | 10 Hz | 60 Hz | 1000 Hz |
+| --- | --- | --- | --- |
+| Loodrecht prikken (theta 180°, y van +1 naar −1 mm in 0,1 s): de puntpiek die het paneel toont; de geregistreerde prikdrempel is steeds 0,3003 N | 1,300 N | 0,322 N | 0,307 N |
+| Vaste hap van 2 mm, in stappen van 1° tot vlak voor de insteek + 25°, dan het middelpunt 7,2 mm zijwaarts in 0,2 s: aantal scheuren; de eerste scheur | 2; bij 3,60 mm en 5,4 N | 3; bij 2,40 mm en 3,6 N | 3; bij 2,34 mm en 3,5 N |
+
+Wat ronde 11 hiervoor moet waarmaken: het prikken en het zijwaarts scheuren worden, net als het doorhalen nu, gevolgd
+langs de beweging tussen twee beelden (of met een vaste fysicatijdstap), zodat piek, plaats en aantal bij 10, 30, 60
+en 120 Hz en bij een onregelmatige reeks gelijk zijn binnen een vooraf gekozen maat. De maat van M5 (5 % en 0,5 mm)
+gold alleen voor de doorhaalfase.
 
 ---
 
