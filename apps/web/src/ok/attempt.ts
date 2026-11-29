@@ -360,7 +360,12 @@ export function readExport(text: string): ReadExport {
   if (!Array.isArray(json.input)) throw new Error('Deze export kan niet worden nagespeeld: de invoer ontbreekt (een export van vóór ronde 8b).');
   if (json.task === 'MA' && !json.mv) throw new Error('Deze export kan niet worden nagespeeld: de anatomie van de mitralisklep ontbreekt.');
   const exp = json as OkExport;
-  const attempt = fromExport({ ...exp, mv: exp.mv ?? null });
+  let attempt: Attempt;
+  try {
+    attempt = fromExport({ ...exp, mv: exp.mv ?? null });
+  } catch {
+    throw new Error('Deze export kan niet worden nagespeeld: de parameters of de invoer zijn beschadigd.');
+  }
   const sim = attempt.sim;
   let same: boolean | null = null;
   let difference: string | null = null;

@@ -47,8 +47,10 @@
  * After the review of round 10.0 (issue #13):
  * - The jaw limit also holds in the frame in which the tip punctures and before the task starts (B1).
  * - A needle that was let go and cannot be grasped is taken out by the spacebar, also after the tip came out (B2).
- * - The tip passes through a hole it is in where that hole is now: dragged along by the needle, within the overlap of
- *   needle and opening. Turning the tip back through the exit hole undoes the exit (B5).
+ * - Backing out, the tip leaves through the entry hole it is in (it cannot cut backwards), wherever the needle has
+ *   dragged that hole; moving forward, a tip that comes up is an exit, also right next to the entry hole. The tip goes
+ *   back in through the exit hole only where it overlaps that hole as the needle now holds it, and that undoes the exit
+ *   (B5).
  * Known deviation, for the fixed time step of round 11 (B8): how far the tip overshoots the puncture threshold within
  * one frame, and where a hole tears when the needle is pulled sideways, still depend on the frame rate.
  */
@@ -113,8 +115,13 @@ export interface OrParams {
   cutTowardWoundDeg: number;
 }
 
-/** The version of the OK physics, written into every export: an older export may replay differently. */
-export const OK_MODEL = 'ok-10.0';
+/**
+ * The version of the OK physics, written into every export: an older export may replay differently. 'ok-10.0' was the
+ * build of round 10.0 as it went to review; the repairs after that review change the outcome of the same inputs (the
+ * jaws in the frame of the puncture, the spacebar after letting go, where the tip crosses the surface), so they have
+ * their own version.
+ */
+export const OK_MODEL = 'ok-10.0.1';
 
 /** Round 10.0: where a load on the tissue comes from. Each source keeps its own maximum. */
 export const LOAD_SOURCES = ['punt', 'overkant', 'zijwaarts', 'draad', 'naaldlijf', 'kaken'] as const;
@@ -452,6 +459,13 @@ export interface Metric {
   digits?: number;
 }
 
+/** Where the tip crossed the surface between two frames, the pose there, and whether it was backing out. */
+interface TipCrossing {
+  at: Vec3;
+  pose: NeedlePose;
+  back: boolean;
+}
+
 interface Press {
   p: Vec3;
   skid: boolean;
@@ -707,6 +721,13 @@ export class OrSim {
         this.log('ruisvloer', `Ruisvloer gemeten: ${nl(sd, 2)} mm`);
         this.started = true;
         this.tStart = this.t;
+        // Review R10.0: a tip that is already below the surface when the task starts presses on the pad from there
+        // (and punctures or slides by the rules of pressing); otherwise it would sweep through the tissue unnoticed.
+        const tip = this.tip();
+        if (this.task !== 'T0' && tip[1] < 0) {
+          this.press = { p: [tip[0], 0, tip[2]], skid: false, angle: surfaceAngle(needleTangent(this.theta, this.frame)) };
+          this.phase = 'indrukken';
+        }
       }
       this.remember();
       return;
@@ -1071,9 +1092,10 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
    * down, or coming up from below), and the pose the needle had there. The hand moves in a straight line between two
    * frames; the first crossing on that way is found by looking along it in short steps and then halving (a fixed number
    * of times, so that a replay gives the same). For a needle turned about a fixed centre this is where its own arc
-   * crosses the surface; for a needle that is moved it is where the tip went through, whatever the frame rate.
+   * crosses the surface; for a needle that is moved it is where the tip went through, whatever the frame rate. `back`
+   * says whether the tip was moving against its own point there (backing out) instead of with its point leading.
    */
-  private tipCrossing(down: boolean): { at: Vec3; pose: NeedlePose } {
+  private tipCrossing(down: boolean): TipCrossing {
     const from = this.lastPose;
     const to = this.pose();
     const r = this.p.needleRadius;
@@ -1089,6 +1111,9 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
       }
       lo = i / m;
     }
+    // Which way the tip moved in the short step in which it crossed: with its point leading, or backing out.
+    const a = tipAt(mixPose(from, to, lo));
+    const b = tipAt(mixPose(from, to, hi));
     for (let i = 0; i < JAW_STOP_STEPS; i++) {
       const mid = (lo + hi) / 2;
       if (beyond(mid)) hi = mid;
@@ -1096,23 +1121,49 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     }
     const pose = mixPose(from, to, hi);
     const tip = tipAt(pose);
-    return { at: [tip[0], 0, tip[2]], pose };
+    const t = needleTangent(pose.theta, needleFrame(pose.yaw, pose.roll));
+    return { at: [tip[0], 0, tip[2]], pose, back: dot([b[0] - a[0], b[1] - a[1], b[2] - a[2]], t) <= 0 };
   }
 
   /**
-   * Review R10.0 (B5): does the tip, crossing the surface at `x`, pass through hole `idx` of the current stitch? A hole
-   * the needle is in goes along with the needle: it lies where the needle passes through the surface nearest to the
-   * hole's own place (the tissue carries the lateral load for that, and tears above the tear force). The tip passes
-   * through it if it crosses the surface within the overlap of needle and opening (`capture`), not within a fixed
-   * distance. Returns how far the hole was dragged from its own place (mm), or null if the tip crossed elsewhere.
+   * A hole of the current stitch as the needle holds it at a pose: the point of the hole (or slit) nearest to the needle
+   * (`q`), where the needle has it (`on`, the nearest point of the needle circle), and how far the needle has dragged it
+   * from its own place (`d`, the distance the lateral load is reckoned with).
    */
-  private passesHole(idx: number, x: { at: Vec3; pose: NeedlePose }): number | null {
+  private holeOnNeedle(idx: number, pose: NeedlePose): { q: Vec3; on: Vec3; d: number; frame: NeedleFrame } | null {
     const hole = this.holes[idx];
     if (!hole) return null;
-    const f = needleFrame(x.pose.yaw, x.pose.roll);
-    const { q } = nearestOnSlit(hole, x.pose.c, this.p.needleRadius, f);
-    const now = this.surfaceOnCircle(q, x.pose.c, f);
-    return planar(x.at, now) < this.capture(idx) ? planar(q, now) : null;
+    const frame = needleFrame(pose.yaw, pose.roll);
+    const { q, d } = nearestOnSlit(hole, pose.c, this.p.needleRadius, frame);
+    return { q, on: nearestOnCircle(q, pose.c, this.p.needleRadius, frame), d, frame };
+  }
+
+  /**
+   * Review R10.0 (B5): the tip came up from below at `x`. Is the needle backing out through its entry hole? Yes if the
+   * tip moved against its own point when it crossed the surface (a needle cannot cut backwards: it leaves by the channel
+   * it is in) and it crossed where the needle passes the surface on the side of that hole. Not a matter of distance to
+   * the hole's own place: the needle may have dragged the hole along, for which the tissue carries the lateral load and
+   * tears above the tear force. A tip that comes up moving forward is an exit, however close to the entry hole. Returns
+   * how far the hole was dragged (mm), or null.
+   */
+  private backsOutOfEntry(x: TipCrossing): number | null {
+    if (!x.back) return null;
+    const h = this.holeOnNeedle(this.entryIdx, x.pose);
+    if (!h) return null;
+    // The needle circle crosses the surface twice; the tip is at the crossing on the hole's side (or the two crossings
+    // are closer together than needle and opening overlap).
+    return planar(x.at, this.surfaceOnCircle(h.q, x.pose.c, h.frame)) < this.capture(this.entryIdx) ? h.d : null;
+  }
+
+  /**
+   * Review R10.0 (B5): the tip went down through the surface at `x` after the exit. Did it go back in through the exit
+   * hole? Only if it crossed within the overlap of needle and opening (`capture`) of where the needle now holds that
+   * hole; a tip that dips into the surface further on, with the needle still through the hole, presses on whole tissue.
+   * Returns how far the needle had dragged the hole (mm), or null.
+   */
+  private reentersExit(x: TipCrossing): number | null {
+    const h = this.holeOnNeedle(this.exitIdx, x.pose);
+    return h && dist(x.at, h.on) < this.capture(this.exitIdx) ? h.d : null;
   }
 
   /**
@@ -1251,16 +1302,21 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     // The tip has reached the surface from below.
     const x = this.tipCrossing(false);
     const at = x.at;
-    const dragged = this.passesHole(this.entryIdx, x);
+    const dragged = this.backsOutOfEntry(x);
     if (dragged !== null) {
       this.retractions++;
       this.errors.zelfde_gat++;
       s.exit = null;
       this.track = [];
       this.phase = 'vrij';
-      // Review R10.0 (B5): back out through the entry hole where that hole is now; say so if the needle had dragged it along.
+      // Review R10.0 (B5): out through the entry hole where the needle has it; say so if the needle had dragged it along.
+      // The load named is the lateral load of that moment, recorded like every load that is shown.
+      const load = p.lateralK * dragged;
+      this.note('zijwaarts', load);
+      s.peakForce = Math.max(s.peakForce, load);
+      this.peakForce = Math.max(this.peakForce, load);
       this.log('terug', dragged > RELAX_SHOWN
-        ? `Naald teruggetrokken door het insteekgat, dat de naald ${nl(dragged, 1)} mm had meegetrokken (${nl(p.lateralK * dragged, 1)} N zijwaarts op dat moment, onder de scheurgrens van ${nl(p.tearForce, 1)} N): een gat zonder steek, en weefsel dat opzij is getrokken.`
+        ? `Naald teruggetrokken door het insteekgat, dat de naald ${nl(dragged, 1)} mm had meegetrokken (${nl(load, 1)} N zijwaarts op dat moment): een gat zonder steek, en weefsel dat opzij is getrokken.`
         : 'Naald langs de boog teruggetrokken door het insteekgat: geen nieuwe kracht, wel een gat zonder steek.');
       return;
     }
@@ -1342,13 +1398,18 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     this.force = { tissue: lat, needle: p.frictionPerMm * this.lengthInTissue() + lat, kind: lat > COMPRESSION_SHOWN * p.tearForce ? 'compressie' : 'wrijving' };
     this.tearCheck(lat);
     if (tip[1] < 0) {
-      if (this.lastY >= 0 && this.passesHole(this.exitIdx, this.tipCrossing(true)) !== null) {
+      const dragged = this.lastY >= 0 ? this.reentersExit(this.tipCrossing(true)) : null;
+      if (dragged !== null) {
         // Review R10.0 (B5): the tip went back in through the exit hole, so the exit is undone: the needle is in the
         // tissue again, and the spacebar has no exit to complete until the tip comes out again.
         s.exit = null;
         this.exitIdx = -1;
         this.phase = 'in';
-        this.log('terug', 'De punt is door het uitsteekgat terug het weefsel in gedraaid: de uitsteek vervalt. Draai opnieuw naar voren om door hetzelfde gat uit te steken, of verder terug om de naald eruit te halen.');
+        const load = p.lateralK * dragged;
+        this.note('zijwaarts', load);
+        s.peakForce = Math.max(s.peakForce, load);
+        this.peakForce = Math.max(this.peakForce, load);
+        this.log('terug', `De punt is door het uitsteekgat terug het weefsel in gegaan${dragged > RELAX_SHOWN ? `, dat de naald ${nl(dragged, 1)} mm had meegetrokken (${nl(load, 1)} N zijwaarts op dat moment)` : ''}: de uitsteek vervalt. Draai opnieuw naar voren om uit te steken, of verder terug om de naald eruit te halen.`);
         return;
       }
       // Elsewhere the threaded needle can only press the surface.

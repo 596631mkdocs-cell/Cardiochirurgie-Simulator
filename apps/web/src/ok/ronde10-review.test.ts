@@ -10,6 +10,9 @@ import { bestGrasp, graspCheck, jawLowest, padBite, type HolderSpec } from './ho
 import { holderSpec, needleSpec, withNeedle, type NeedleId } from './needles';
 import { orParams } from './params';
 import { OK_MODEL, OrSim, type OrParams, type TaskId, type Vec3 } from './sim';
+
+/** The lateral load named in a message ("1,2 N zijwaarts"), as a number. */
+const namedLoad = (text: string) => Number((text.match(/\(([\d,]+) N zijwaarts/)?.[1] ?? 'NaN').replace(',', '.'));
 import { FRAME } from './test-helpers';
 
 const RATES = [10, 30, 60, 120];
@@ -108,6 +111,22 @@ describe('Review R10.0 B1: de kaken blijven binnen de grens, ook in het beeld wa
     const again = new OrSim(sim.p, 'T1', 4242, sim.opts);
     for (const e of sim.input) if (e.k === 'u') again.update(e.dt, e.c, e.theta, e.yaw, e.roll);
     expect(JSON.stringify([again.poses, again.events, again.jawFaults])).toBe(JSON.stringify([sim.poses, sim.events, sim.jawFaults]));
+  });
+
+  it('een punt die bij de start al in het kussen zit, drukt daar in: loodrecht prikt hij, vlak glijdt hij (niet ongemerkt door het weefsel)', () => {
+    // Read-through before the pull request (T5): with the tip 1,5 mm deep during the noise floor the phase stayed "vrij"
+    // and the needle swept through the tissue without a hole, a tear or a name for it.
+    const steep = make('pp5_h13_rond', 0.2);
+    hold(steep.sim, [0, -0.5, steep.p.needleRadius - 3.5], 180);
+    expect(steep.sim.phase).toBe('in');
+    expect(steep.sim.holes.length).toBe(1);
+    const flat = make('pp5_h13_rond', 0.2);
+    hold(flat.sim, [0, flat.p.needleRadius - 1.5, 0], 270);
+    for (let i = 1; i <= 60; i++) flat.sim.update(FRAME, [(6 * i) / 60, flat.p.needleRadius - 1.5 - i / 60, 0], 270);
+    expect(flat.sim.phase).toBe('indrukken');
+    expect(flat.sim.skids).toBeGreaterThan(0);
+    expect(flat.sim.loadPeaks.punt).toBeGreaterThan(1);
+    expect(metric(flat.sim, 'belasting_bronnen')?.note).toMatch(/punt bij het indrukken/);
   });
 
   it('willekeurige bewegingen met willekeurige tijdstappen: in geen enkel beeld dieper dan de grens', () => {
@@ -312,6 +331,21 @@ describe('Review R10.0 B4: dezelfde loodrechte prik maakt bij elke tijdstap hetz
     }
   });
 
+  it('een schuine prik (omlaag en tegelijk 2 mm opzij): het gat ligt waar de punt het oppervlak kruiste, bij elke tijdstap', () => {
+    // Read-through before the pull request (T4): the straight pricks above cannot tell the way between two frames from its
+    // end or its middle, because every point of that way has the same x and z. This one can.
+    for (const hz of [...RATES, 1000]) {
+      const { sim, p } = make('pp7_d9_rond');
+      const z = p.needleRadius - 3.5;
+      hold(sim, [0, 1, z], 180);
+      const n = hz / 10;
+      for (let i = 1; i <= n; i++) sim.update(1 / hz, [0, 1 - (2.2 * i) / n, z + (2 * i) / n], 180);
+      expect(sim.holes.length, `${hz} Hz`).toBe(1);
+      // The tip crosses y = 0 after 1/2,2 of the way: z = −3,5 + 2/2,2.
+      expect((sim.holes[0] as Vec3[])[0]?.[2], `${hz} Hz`).toBeCloseTo(-3.5 + 2 / 2.2, 9);
+    }
+  });
+
   it('gescheiden prikken op 0,8 mm blijven twee gaten, bij elke tijdstap', () => {
     for (const hz of RATES) {
       const { sim, p, spec } = make('pp7_d9_rond');
@@ -368,7 +402,7 @@ describe('Review R10.0 B5: terug door een gat volgt de beweging en de maat van h
       expect(sim.phase, `${hz} Hz`).toBe('in');
       expect(sim.exited).toBe(false);
       expect(sim.current?.exit).toBeNull();
-      expect(sim.events.some((e) => e.kind === 'terug' && /door het uitsteekgat terug/.test(e.text)), `${hz} Hz`).toBe(true);
+      expect(sim.events.some((e) => e.kind === 'terug' && /door het uitsteekgat terug het weefsel in gegaan: de uitsteek vervalt/.test(e.text)), `${hz} Hz`).toBe(true);
       expect(sim.pullThrough(), `${hz} Hz`).toBe(false);
       expect(sim.stitches.length).toBe(0);
       expect(sim.tears).toBe(0);
@@ -411,6 +445,83 @@ describe('Review R10.0 B5: terug door een gat volgt de beweging en de maat van h
     expect(text).toMatch(/door het insteekgat/);
     expect(text).toMatch(/0,8 mm had meegetrokken/);
     expect(text).toContain(`${(p.lateralK * 0.8).toFixed(1).replace('.', ',')} N zijwaarts`);
+  });
+
+  it('achteruit en scheef terugtrekken: het eigen gat, en de kracht in de melding is de zijwaartse belasting die ook is bijgeschreven', () => {
+    // Read-through before the pull request (T3): the message named K × the shift along the surface (2,6 N at 2 mm, where the
+    // panel showed 2,36 N; in another case 3,9 N "below the tear force of 3,5 N").
+    for (const shift of [0.5, 1, 1.5, 2]) {
+      const { sim, plan, p } = bite('pp5_h13_rond', 2, 0.2);
+      const mid = (plan.phiE + plan.phiX) / 2;
+      let th = plan.phiE - 8;
+      for (; th <= mid; th += 1) sim.update(FRAME, plan.c, th);
+      const top = th - 1;
+      let shown = 0;
+      const out = () => (sim.phase as string) === 'vrij';
+      for (let i = 1; i <= 120 && !out(); i++) {
+        sim.update(FRAME, [plan.c[0], plan.c[1], plan.c[2] + (shift * i) / 120], top + ((plan.phiE - 8 - top) * i) / 120);
+        if (!out()) shown = Math.max(shown, sim.force.tissue);
+      }
+      expect(sim.retractions, `${shift} mm`).toBe(1);
+      expect(sim.tears).toBe(0);
+      expect(sim.holes.length).toBe(1);
+      const text = sim.events.filter((e) => e.kind === 'terug').at(-1)?.text ?? '';
+      expect(text).toMatch(/had meegetrokken/);
+      const named = namedLoad(text);
+      // What the message names is recorded in the maximum of its source, and lies within a frame's motion of what the panel showed.
+      expect(named).toBeLessThanOrEqual(sim.loadPeaks.zijwaarts + 0.05);
+      expect(named).toBeGreaterThan(shown - 0.05);
+      expect(sim.loadPeaks.zijwaarts).toBeLessThan(p.tearForce);
+      expect(metric(sim, 'piekkracht')?.value).toBe(sim.loadPeaks.zijwaarts);
+    }
+  });
+
+  it('naar voren en ver naast het insteekgat bovenkomen is een uitsteek door heel weefsel, geen terugtrekking', () => {
+    // Read-through before the pull request (T1): 7-0, bite 1 mm, turning forward while the centre shifts 3 mm towards the
+    // entry: the tip came up 2,6 mm from the entry hole and counted as "teruggetrokken door het insteekgat".
+    for (const hz of [10, 60, 120]) {
+      for (const shift of [-2.4, -3]) {
+        const { sim, plan } = bite('pp7_d9_rond', 1, 0.2);
+        const from = plan.phiE - 8;
+        const n = Math.round((200 * hz) / 60);
+        for (let i = 1; i <= n; i++) {
+          const f = i / n;
+          const before = sim.phase;
+          sim.update(1 / hz, [plan.c[0], plan.c[1], plan.c[2] + (f < 0.5 ? 0 : shift * (f - 0.5) * 2)], from + (plan.phiX + 5 - from) * f);
+          // Stop in the frame in which the tip came up.
+          if (before === 'in' && sim.phase !== 'in') break;
+        }
+        expect(sim.phase, `${hz} Hz, ${shift} mm`).toBe('uittenten');
+        expect(sim.retractions).toBe(0);
+        expect(sim.errors.zelfde_gat).toBe(0);
+        expect(Math.abs(sim.tip()[2] - (sim.holes[0] as Vec3[])[0]![2])).toBeGreaterThan(2);
+      }
+    }
+  });
+
+  it('na de uitsteek de naald omlaag duwen: de punt gaat alleen terug door het uitsteekgat waar hij het meegetrokken gat overlapt', () => {
+    /** 4-0, bite 2 mm, loaded at 20 %: turn to `extra` degrees past the exit, then push the centre 2 mm straight down. */
+    const pushed = (extra: number) => {
+      const m = bite('pp4_h17_rond', 2, 0.2);
+      let th = m.plan.phiE - 8;
+      for (; th <= m.plan.phiX + extra; th += 1) m.sim.update(FRAME, m.plan.c, th);
+      for (let i = 1; i <= 60; i++) m.sim.update(FRAME, [m.plan.c[0], m.plan.c[1] - (2 * i) / 60, m.plan.c[2]], th - 1);
+      return m;
+    };
+    // 20° past the exit the tip dips in 0,35 mm from where the needle holds the hole (overlap 0,38 mm): back in, and said so.
+    const near = pushed(20);
+    expect(near.sim.phase).toBe('in');
+    const text = near.sim.events.filter((e) => e.kind === 'terug').at(-1)?.text ?? '';
+    expect(text).toMatch(/door het uitsteekgat terug het weefsel in gegaan, dat de naald 0,8 mm had meegetrokken/);
+    expect(namedLoad(text)).toBeLessThanOrEqual(near.sim.loadPeaks.zijwaarts + 0.05);
+    expect(near.sim.pullThrough()).toBe(false);
+    // 30° past the exit the jaws reach their limit before the tip reaches the surface: the tip stays out and the exit stands.
+    const far = pushed(30);
+    expect(far.sim.tip()[1]).toBeGreaterThan(1);
+    expect(far.sim.jawFaults).toBe(1);
+    expect(far.sim.phase).toBe('uitdraaien');
+    expect(far.sim.current?.exit).not.toBeNull();
+    expect(far.sim.events.some((e) => e.kind === 'terug')).toBe(false);
   });
 
   it('dezelfde regel voorbij de oude vaste millimeter: 1,5 mm opzij is nog steeds het meegetrokken gat, geen tweede gat', () => {
@@ -560,6 +671,16 @@ describe('Review R10.0: de melding over een ouder model komt mee bij het inlezen
     expect(same.difference).toBeNull();
   });
 
+  it('het model na de review heeft een eigen versie: een export van de beoordeelde bouw (ok-10.0) krijgt de melding', () => {
+    // Read-through before the pull request (T2): the repairs change the outcome of the same inputs, but the version stayed
+    // 'ok-10.0', so an export of the reviewed build replayed differently without a word.
+    expect(OK_MODEL).not.toBe('ok-10.0');
+    const { json } = exported();
+    expect(json.model).toBe(OK_MODEL);
+    const r = readExport(JSON.stringify({ ...json, model: 'ok-10.0' }));
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-10\.0; dit is ok-10\.0\.1\)/);
+  });
+
   it('geeft het naspelen een andere uitkomst dan in de export staat, dan zegt het inlezen dat, met de aantallen', () => {
     // An export of R2.9 in which the jaws went through the tissue: the same inputs now stop at the limit (no stitch).
     const { json } = exported();
@@ -581,5 +702,6 @@ describe('Review R10.0: de melding over een ouder model komt mee bij het inlezen
     const { json } = exported();
     const { input: _input, ...noInput } = json;
     expect(() => readExport(JSON.stringify(noInput))).toThrow(/invoer ontbreekt/);
+    expect(() => readExport(JSON.stringify({ ...json, input: [{ k: 'u' }, null] }))).toThrow(/beschadigd/);
   });
 });
