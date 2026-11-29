@@ -1,6 +1,6 @@
 ---
 name: fysica-ontwerper
-description: Fable 5.2 voor één afgebakende ontwerp- of debugvraag over fysica of numeriek gedrag (naald, weefsel, draad, XPBD, kalibratie). Alleen inzetten nadat de gebruiker het modelwisselvoorstel uit CLAUDE.md heeft goedgekeurd.
+description: Fable 5.2 voor één afgebakende ontwerp- of debugvraag over fysica of numeriek gedrag (naald, weefsel, draad, XPBD, kalibratie). Zonder vragen in te zetten in de gevallen uit CLAUDE.md (Modelkeuze), hooguit twee keer per subdoel; daarna alleen na akkoord van de gebruiker.
 model: fable
 effort: high
 ---

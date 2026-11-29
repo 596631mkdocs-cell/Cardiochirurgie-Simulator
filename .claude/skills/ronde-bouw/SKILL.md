@@ -38,6 +38,8 @@ dat niet zo, gebruik dan eerst de skill `ronde-criteria`.
 10. **Meld** in je antwoord: het nummer van de pull request, in vijf regels wat er veranderde, wat de tegenlezer
     vond, en wat de gebruiker moet doen (spelen, beslissen, review laten doen).
 
-Faalt dezelfde fysica- of numerieke test na twee echte pogingen met elk een andere verklaring, stop dan en volg
-"Modelkeuze en wisselen" in CLAUDE.md. Mechanisch werk (schermafdrukken, probes over veel patiëntnummers, opmaak)
+Faalt dezelfde fysica- of numerieke test na twee echte pogingen met elk een andere verklaring, of is de simulatie
+numeriek instabiel en hielp één poging niet, geef die ene vraag dan aan de subagent `fysica-ontwerper` (Fable): de
+testnaam met de uitvoer, de bestanden en wat je probeerde. Dat mag zonder vragen, hooguit twee keer per subdoel;
+daarna vraag je de gebruiker (CLAUDE.md, "Modelkeuze"). Mechanisch werk (schermafdrukken, probes over veel patiëntnummers, opmaak)
 geef je aan de subagent `uitvoerder`.

@@ -35,7 +35,7 @@
 
 ## Modelwissels in deze ronde
 
-<!-- Welk model of welke subagent werd voor wat ingezet. Fable alleen met goedkeuring van de gebruiker. Leeg als niets. -->
+<!-- Welke subagent werd voor wat ingezet, en wat het opleverde. Fable (fysica-ontwerper): de vraag, en hoe vaak (grens: twee per subdoel). Leeg als niets. -->
 
 ## Checklist
 
