@@ -57,7 +57,6 @@ export const STRUCTURAL_NUMBERS: StructuralNumber[] = [
   { file: 'measurement.ts', value: 100, context: 'clamp(s.svo2 * 100 + n.sat * (z0 as number), 0, 100)', reason: `${PERCENT}: een saturatie ligt tussen 0 en 100 %` },
   { file: 'measurement.ts', value: 100, context: '100 * clamp(e.lvefRef * s.contractilityLV, e.efMin, e.efMax)', reason: PERCENT },
   // model.ts
-  { file: 'model.ts', value: 0.05, context: 'ECMO_OFF_LPM = 0.05', reason: 'numeriek: de ECMO-flow nadert bij afbouwen nul asymptotisch; hieronder telt hij als uit' },
   { file: 'model.ts', value: 0.5, context: 'TRIANGLE_MEAN = 0.5', reason: `${MATH}: gemiddelde van een lineaire drukstijging (oppervlakte van een driehoek)` },
   { file: 'model.ts', value: 0.5, context: 'PAO2_GUESS_FRACTION = 0.5', reason: NUMERIC },
   { file: 'model.ts', value: 1000, context: 'co0 * 1000', reason: LITRE },
@@ -86,7 +85,6 @@ export const STRUCTURAL_NUMBERS: StructuralNumber[] = [
   { file: 'model.ts', value: 60, context: '(adv.isch.arrestHazard * ((s.ischemia - adv.isch.onset) / (1 - adv.isch.onset)) * dt) / 60', reason: `${MIN}: kans per minuut naar kans per stap` },
   { file: 'model.ts', value: 3600, context: '(adv.arrest.lactateMmolH * Math.max(0, 1 - flowTotal / k.co0) * dt) / 3600', reason: HOUR },
   { file: 'model.ts', value: 60, context: '(adv.rhythm.amioConvPerMin * fx.antiarrhythmic * dt) / 60', reason: `${MIN}: kans per minuut naar kans per stap` },
-  { file: 'model.ts', value: 2, context: '(rate / r.afDeficitRefRate) ** 2', reason: `${MATH}: de vorm (kwadratisch) van het polsdeficit bij AF; zie verslag 6b-A, kandidaat voor het register` },
   // numerics.ts: numerical settings, unit conversions and one natural constant
   { file: 'numerics.ts', value: 1e-10, context: 'ROOT_TOL = 1e-10', reason: NUMERIC },
   { file: 'numerics.ts', value: 200, context: 'ROOT_MAX_ITER = 200', reason: NUMERIC },

@@ -89,7 +89,7 @@ export function readModelParams(v: Record<string, number>) {
     },
     o2dev: {
       nasalFio2PerLpm: r('o2dev.nasal_fio2_per_lpm'), nasalMaxFio2: r('o2dev.nasal_max_fio2'),
-      maskFio2: r('o2dev.mask_fio2'), hfncPeepPerLpm: r('o2dev.hfnc_peep_per_lpm'), pifPerVe: r('o2dev.pif_per_ve'), hfncVdWashoutMax: r('o2dev.hfnc_vd_washout_max'),
+      maskFio2: r('o2dev.mask_fio2'), hfncPeepPerLpm: r('o2dev.hfnc_peep_per_lpm'), pifPerVe: r('o2dev.pif_per_ve'), pifMinLpm: r('o2dev.pif_min_lpm'), hfncVdWashoutMax: r('o2dev.hfnc_vd_washout_max'),
     },
     ab: {
       sbe0: r('ab.sbe0'), pk: r('ab.pk'), sCo2: r('ab.s_co2'), vsHco3Ref: r('ab.vs_hco3_ref'), vsBeta: r('ab.vs_beta'),

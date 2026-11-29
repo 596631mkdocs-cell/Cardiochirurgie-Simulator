@@ -32,7 +32,7 @@ export function readAdvancedParams(r: (id: string) => number) {
       afCv: r('rhythm.af_cv_success'), vtCv: r('rhythm.vt_cv_success'), vfP0: r('rhythm.vf_shock_p0'), vfDecayMin: r('rhythm.vf_shock_decay_min'),
       amioShockBonus: r('rhythm.amio_shock_bonus'), unsyncVfRisk: r('rhythm.unsync_vf_risk'), amioRate: r('rhythm.amio_rate_reduction'),
       amioConvPerMin: r('rhythm.amio_conversion_per_min'), jetCoolPerC: r('rhythm.jet_cooling_per_c'), shockJPerKg: r('rhythm.shock_j_per_kg'),
-      peaRate: r('rhythm.pea_rate'), afDeficitRefRate: divisor('rhythm.af_deficit_ref_rate'), afDeficitMin: r('rhythm.af_deficit_min'), afDeficitMax: r('rhythm.af_deficit_max'),
+      peaRate: r('rhythm.pea_rate'), afDeficitRefRate: divisor('rhythm.af_deficit_ref_rate'), afDeficitMin: r('rhythm.af_deficit_min'), afDeficitMax: r('rhythm.af_deficit_max'), afDeficitExponent: r('rhythm.af_deficit_exponent'),
     },
     isch: {
       cppRelCrit: r('isch.cpp_rel_crit'), cppRelFloor: r('isch.cpp_rel_floor'), phCrit: r('isch.ph_crit'), phFloor: r('isch.ph_floor'), acidosisLoss: r('isch.acidosis_contractility_loss'), sao2Crit: r('isch.sao2_crit'), sao2Floor: r('isch.sao2_floor'), rvRatioCrit: r('isch.rv_ratio_crit'), rvRatioWidth: r('isch.rv_ratio_width'), tauOn: r('isch.tau_on'), tauOff: r('isch.tau_off'),
@@ -45,7 +45,7 @@ export function readAdvancedParams(r: (id: string) => number) {
       perfusionIndexRel: r('arrest.perfusion_index_rel'), cprPpSystemicToPa: divisor('arrest.cpr_pp_systemic_to_pa'), cprBagRr: r('arrest.cpr_bag_rr'),
       lowFillCvpDrop: r('arrest.lowfill_cvp_drop_mmhg'), childBradyHr: r('arrest.child_brady_hr'), apneaDefaultS: r('vent.apnea_default_s'),
     },
-    devices: { ecmoFlowMlKgMin: r('ecmo.flow_target_ml_kg_min'), defibAdultJMax: r('defib.adult_j_max'), defibAdultJDefault: r('defib.adult_j_default'), ecmoSetupS: r('ecmo.setup_s'), ecprSetupS: r('ecmo.ecpr_setup_s'), ecmoTau: r('ecmo.ramp_tau_s'), iabpAfterload: r('iabp.afterload_reduction'), iabpCpp: r('iabp.cpp_gain'), ecmoCvpDrain: r('ecmo.cvp_drain_fraction') },
+    devices: { ecmoFlowMlKgMin: r('ecmo.flow_target_ml_kg_min'), defibAdultJMax: r('defib.adult_j_max'), defibAdultJDefault: r('defib.adult_j_default'), ecmoSetupS: r('ecmo.setup_s'), ecprSetupS: r('ecmo.ecpr_setup_s'), ecmoTau: r('ecmo.ramp_tau_s'), iabpAfterload: r('iabp.afterload_reduction'), iabpCpp: r('iabp.cpp_gain'), ecmoCvpDrain: r('ecmo.cvp_drain_fraction'), ecmoOffLpm: r('ecmo.off_flow_lpm') },
     paralysis: { stressBlock: r('par.stress_block'), vo2Reduction: r('par.vo2_reduction'), apneaThreshold: r('par.apnea_threshold') },
   };
 }

@@ -155,6 +155,13 @@
       "rows": [["alle", 3.9, 3.0, 5.0]]
     },
     {
+      "id": "o2dev.pif_min_lpm", "description": "Ondergrens van de piekinspiratoire flow in de berekening van het meezuigen van kamerlucht bij high flow", "unit": "L/min",
+      "source": "Eigen modelkeuze, geen bron gecontroleerd", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "notes": "Review R6b-A.1 B4 (A415): uit de engine naar het register, gedrag gelijk. model.ts: was Math.max(1, ...). Bij een neonaat kan de eigen piekvraag lager zijn; de grens verdunt dan de ingeademde zuurstof.",
+      "rows": [["alle", 1, 0.2, 2]]
+    },
+    {
       "id": "o2dev.hfnc_vd_washout_max", "description": "Grootste deel van de anatomische dode ruimte dat high-flow uitspoelt (bij een flow boven de piekinspiratoire flow)", "unit": "–",
       "source": "Aanname bouwer ronde 1 (uitspoeling van de bovenste luchtweg; grootte niet gemeten)", "confidence": "low",
       "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",

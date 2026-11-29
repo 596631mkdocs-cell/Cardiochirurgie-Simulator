@@ -94,9 +94,9 @@ function valuesFor(population: Population, overrides?: Record<string, number>): 
 }
 
 describe('ronde 6b-A.1 · M5 C1–C17 staan in het register en de engine leest ze', () => {
-  it('C1–C17 staan in het register als placeholder, zonder verzonnen bron', () => {
+  it('C1–C21 staan in het register als placeholder, zonder verzonnen bron', () => {
     const reg = defaultRegister();
-    expect(ALL_NEW).toHaveLength(27);
+    expect(ALL_NEW).toHaveLength(31);
     for (const id of ALL_NEW) {
       const rows = reg.byId.get(id);
       expect(rows, id).toBeDefined();

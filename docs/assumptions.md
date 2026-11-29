@@ -596,3 +596,14 @@ gecontroleerd", met vertrouwen laag.
   ejectiefractie 10–80 % (`echo.ef_min`, `echo.ef_max`), contractiliteit voor de TAPSE 0,2–1,6
   (`echo.contractility_min`, `echo.contractility_max`), ademvariatie van de vena cava 5–60 % (`echo.vci_var_min`,
   `echo.vci_var_max`) en pericardvocht tot 40 mm (`echo.effusion_max_mm`). Het zijn weergavegrenzen, geen normaalwaarden.
+- **A414** Een afbouwende VA-ECMO telt onder 0,05 L/min als uit (`ecmo.off_flow_lpm`). Een nieuwe start wacht daarna
+  opnieuw de volledige opzettijd. Dat is een zichtbaar gevolg (review R6b-A.1, B4) en daarom een registerwaarde, geen
+  numerieke grens.
+- **A415** In het meezuigen van kamerlucht bij high flow is de piekinspiratoire flow ten minste 1 L/min
+  (`o2dev.pif_min_lpm`). Bij een neonaat met een lagere eigen piekvraag verdunt die grens de ingeademde zuurstof
+  (review B4: ingestelde fractie 1 bij 0,5 L/min geeft 0,605).
+- **A416** Een bloedgasuitslag toont geen pO2 onder 1 mmHg, arterieel en veneus (`lab.po2_report_min_mmhg`).
+- **A417** Het polsdeficit bij AF groeit met de kamerfrequentie tot de macht 2 (`rhythm.af_deficit_exponent`); bij
+  exponent 1 is de slagvolumefactor bij 150/min 0,68 in plaats van 0,62 (review B4). Dit vervangt de opmerking in
+  A403 dat de kwadratische vorm in de code staat.
+

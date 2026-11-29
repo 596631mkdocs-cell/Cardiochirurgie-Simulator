@@ -266,3 +266,8 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
   model gebruikt nu 60 per minuut (A402).
 - **V302** Hoeveel daalt de CVD als de VA-ECMO aan staat, en welke perfusie-index toont de monitor zonder pols bij
   reanimatie of ECMO (A400)?
+- **V306** Bij welke flow beschouw je een VA-ECMO als gestopt, en hoe lang duurt een herstart van een circuit dat nog
+  aangesloten is (A414)? Nu wacht elke herstart de volledige opzettijd.
+- **V307** Hoe groot is de piekinspiratoire flow van een neonaat, en verdunt een high-flowflow onder die piekvraag de
+  zuurstof zoals het model aanneemt (A415)?
+

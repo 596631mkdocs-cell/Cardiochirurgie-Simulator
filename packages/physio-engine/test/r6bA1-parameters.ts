@@ -17,4 +17,9 @@ export const NEW_PARAMETERS: Record<string, string[]> = {
   C15: ['lab.noise_pvo2_rel'],
   C16: ['interp.drain_clotted_patency'],
   C17: ['echo.fill_min', 'echo.fill_max', 'echo.ef_min', 'echo.ef_max', 'echo.contractility_min', 'echo.contractility_max', 'echo.vci_var_min', 'echo.vci_var_max', 'echo.effusion_max_mm'],
+  // Review R6b-A.1 (B4).
+  C18: ['ecmo.off_flow_lpm'],
+  C19: ['o2dev.pif_min_lpm'],
+  C20: ['lab.po2_report_min_mmhg'],
+  C21: ['rhythm.af_deficit_exponent'],
 };

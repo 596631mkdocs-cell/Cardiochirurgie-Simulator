@@ -2728,6 +2728,44 @@
      0.8
     ]
    ]
+  },
+  {
+   "id": "ecmo.off_flow_lpm",
+   "description": "Flow waaronder een afbouwende VA-ECMO als uit telt; een nieuwe start wacht daarna opnieuw de opzettijd",
+   "unit": "L/min",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Review R6b-A.1 B4 (A414): uit de engine naar het register, gedrag gelijk. model.ts: was ECMO_OFF_LPM = 0.05.",
+   "rows": [
+    [
+     "alle",
+     0.05,
+     0.01,
+     0.2
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.af_deficit_exponent",
+   "description": "Exponent van de kamerfrequentie in het polsdeficit bij AF (2 = kwadratisch)",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Review R6b-A.1 B4 (A417): uit de engine naar het register, gedrag gelijk. model.ts: was (rate / ref) ** 2.",
+   "rows": [
+    [
+     "alle",
+     2,
+     1,
+     3
+    ]
+   ]
   }
  ]
 }

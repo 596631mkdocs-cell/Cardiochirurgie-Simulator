@@ -66,6 +66,7 @@ export function readMonitorParams(v: Record<string, number>) {
       },
       coagNoiseRel: r('lab.noise_coag_rel'),
       noisePvo2Rel: r('lab.noise_pvo2_rel'),
+      po2ReportMin: r('lab.po2_report_min_mmhg'),
     },
     alarm: {
       mapLow: r('alarm.map_low'), mapLowCrit: r('alarm.map_low_crit'), mapHigh: r('alarm.map_high'),
@@ -369,7 +370,7 @@ export function sampleLab(test: LabTest, s: Snapshot, patient: PatientState, mp:
     case 'abg':
       values.ph = s.ph + n.ph * (z0 as number);
       values.pco2 = s.paco2 + n.pco2 * (z1 as number);
-      values.po2 = Math.max(1, s.pao2 + n.po2 * (z2 as number));
+      values.po2 = Math.max(mp.lab.po2ReportMin, s.pao2 + n.po2 * (z2 as number));
       values.hco3 = s.hco3 + n.hco3 * (z3 as number);
       values.be = s.sbe + n.hco3 * (z4 as number);
       values.lactate = Math.max(0, s.lactate + n.lactate * (z5 as number));
@@ -379,7 +380,7 @@ export function sampleLab(test: LabTest, s: Snapshot, patient: PatientState, mp:
       break;
     case 'vbg':
       values.svo2 = clamp(s.svo2 * 100 + n.sat * (z0 as number), 0, 100);
-      values.pvo2 = Math.max(1, s.pvo2 + n.po2 * mp.lab.noisePvo2Rel * (z1 as number));
+      values.pvo2 = Math.max(mp.lab.po2ReportMin, s.pvo2 + n.po2 * mp.lab.noisePvo2Rel * (z1 as number));
       values.lactate = Math.max(0, s.lactate + n.lactate * (z2 as number));
       key = vbgKey(values, mp);
       break;

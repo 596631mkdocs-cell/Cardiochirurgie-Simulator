@@ -26,8 +26,6 @@ import {
 } from './types';
 
 const FLUIDS: FluidId[] = FLUID_IDS;
-/** Numerical: the ECMO flow approaches zero asymptotically while it is weaned; below this (L/min) it counts as off. */
-const ECMO_OFF_LPM = 0.05;
 /** Structural: the mean of a linear rise from PEEP to the plateau (area of a triangle). */
 const TRIANGLE_MEAN = 0.5;
 /** Numerical: start of the alveolar PO2 search, half of the reference (the root does not depend on it). */
@@ -50,7 +48,7 @@ const constRamp = (v: number): Ramp => ({ from: v, to: v, t0: 0, t1: 0 });
 
 /** Peak inspiratory flow (L/min) for a minute ventilation in L/min. */
 function peakInspFlow(veLpm: number, p: ModelParams): number {
-  return Math.max(1, p.o2dev.pifPerVe * veLpm);
+  return Math.max(p.o2dev.pifMinLpm, p.o2dev.pifPerVe * veLpm);
 }
 
 /**
@@ -710,7 +708,7 @@ function evaluate(s: PatientState, dt: number): void {
       if (sp.ecmoAt !== null && t1 >= sp.ecmoAt) {
         if (sp.ecmoFlow === 0 && sp.ecmoTarget > 0) event(s, 'ecmo_loopt', 'VA-ECMO loopt');
         sp.ecmoFlow = relax(sp.ecmoFlow, sp.ecmoTarget, dt, adv.devices.ecmoTau);
-        if (sp.ecmoTarget === 0 && sp.ecmoFlow < ECMO_OFF_LPM) {
+        if (sp.ecmoTarget === 0 && sp.ecmoFlow < adv.devices.ecmoOffLpm) {
           sp.ecmoFlow = 0;
           sp.ecmoAt = null;
         }
@@ -1081,7 +1079,7 @@ export function rhythmEffect(s: PatientState, hrSinus: number, hrDrug: number, a
     case 'af': {
       // The faster the irregular ventricular response, the more beats eject little (pulse deficit).
       const rate = s.rhythm.rate * (hrDrug / (s.rhythm.drugRef ?? 1)) * (1 - r.amioRate * antiarrhythmic);
-      const irregular = r.afIrregularity * clamp((rate / r.afDeficitRefRate) ** 2, r.afDeficitMin, r.afDeficitMax);
+      const irregular = r.afIrregularity * clamp((rate / r.afDeficitRefRate) ** r.afDeficitExponent, r.afDeficitMin, r.afDeficitMax);
       return out(rate, kick * (1 - irregular));
     }
     case 'jet': {
