@@ -1,6 +1,6 @@
 # Werkstand OK-spoor
 
-Bijgewerkt: 2026-11-29, na het bouwen van subdoel 10.0. Branch: `ronde-10-0-herstel` (pull request naar `main` open).
+Bijgewerkt: 2026-11-29, na het bouwen van subdoel 10.0. Branch: `ronde-10-0-herstel` (pull request #8 naar `main`).
 
 ## Waar we zijn
 
@@ -9,7 +9,7 @@ Bijgewerkt: 2026-11-29, na het bouwen van subdoel 10.0. Branch: `ronde-10-0-hers
   overgeven), 10.3 (tegendruk) en 10.4 (hand en richting). Alles staat in `docs/rondes/ronde-10.md`.
 - **10.0 is gebouwd** op de branch `ronde-10-0-herstel` (vanaf `ronde-10-pincet`, die alleen de criteria bevat). Eerst
   de falende tests (commit `a53a97f`), dan de code. Lokaal groen: 540 tests, lint, typecheck, build, 245 van 245
-  end-to-endcontroles. Er staat een pull request naar `main` open, met "Review: volledig" (`Review R10.0`). Verslag:
+  end-to-endcontroles. Pull request #8 naar `main` staat open, met "Review: volledig" (`Review R10.0`). Verslag:
   `docs/verslag-ronde-10.md`. Model van de OK-fysica: `ok-10.0`.
 - **10.1:** criteria L1–L9 zijn akkoord (28 november 2026). Nog niet begonnen.
 - **10.2 en 10.3:** criteria L10–L24 zijn voorlopig tot na het speelmoment van 10.1. Besloten is al: houdkracht van het
@@ -17,7 +17,7 @@ Bijgewerkt: 2026-11-29, na het bouwen van subdoel 10.0. Branch: `ronde-10-0-hers
 
 ## Volgende stap
 
-1. Wachten op de review van Astra op de pull request van 10.0 (issue `Review R10.0`). Zegt de gebruiker "verwerk de
+1. Wachten op de review van Astra op pull request #8 (issue `Review R10.0`). Zegt de gebruiker "verwerk de
    review van R10.0": elke bevinding naspelen met een proef, verwerken of met reden afwijzen, en dat in het issue
    melden.
 2. Na het samenvoegen van 10.0 (door de gebruiker): op die commit de referentie-exports voor L7 maken en de
