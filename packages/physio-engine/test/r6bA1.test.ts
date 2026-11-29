@@ -169,17 +169,23 @@ describe('ronde 6b-A.1 · M6 elke nieuwe parameter heeft effect', () => {
     const rr = (f: number) => snapshot(runWith({ initial: SPONT, overrides: { 'arrest.cpr_bag_rr': f }, seconds: 120, actions: VF_CPR })).rr;
     expect(rr(10)).toBe(10);
     expect(rr(20)).toBe(20);
+    // Review R6b-A.1 (B6): the bag rate also reaches the gas exchange (41.8 against 31.2 mmHg after 120 s).
+    const paco2 = (f: number) => snapshot(runWith({ initial: SPONT, overrides: { 'arrest.cpr_bag_rr': f }, seconds: 120, actions: VF_CPR })).paco2;
+    expect(paco2(20)).toBeLessThan(paco2(10) - 5);
   });
 
   it('C5 arrest.lowfill_cvp_drop_mmhg: bij een volwassene bepaalt de drempel of de stilstand als lage vulling (PEA) telt', () => {
-    // Severe vasoplegia: an ischaemic arrest with a high CVP is VF; a threshold far above the CVP makes it 'low filling'.
-    expect(arrestKind('volwassene', {}, VASOPLEGIA)).toBe('vf');
-    expect(arrestKind('volwassene', { 'arrest.lowfill_cvp_drop_mmhg': -100 }, VASOPLEGIA)).toBe('pea');
+    // Review R6b-A.1 (B6): values within the register range (0–5 mmHg). Severe vasoplegia with volume loss: the CVP at
+    // the arrest lies between the two thresholds, so 0 mmHg counts as low filling (PEA) and 5 mmHg does not (VF).
+    const LOSS: (p: PatientState) => Act[] = (p) => [...VASOPLEGIA(p), { t: 0, a: { type: 'perturb', target: 'volume_loss_ml_min', value: 150, rampS: 0 } }];
+    expect(arrestKind('volwassene', { 'arrest.lowfill_cvp_drop_mmhg': 0 }, LOSS)).toBe('pea');
+    expect(arrestKind('volwassene', { 'arrest.lowfill_cvp_drop_mmhg': 5 }, LOSS)).toBe('vf');
   });
 
   it('C6 arrest.child_brady_hr: bij een kind bepaalt de frequentiegrens asystolie of PEA', () => {
-    expect(arrestKind('zuigeling', { 'arrest.child_brady_hr': 1000 })).toBe('asystole');
-    expect(arrestKind('zuigeling', { 'arrest.child_brady_hr': 0 })).not.toBe('asystole');
+    // Review R6b-A.1 (B6): values within the register range (40–80/min) already separate the two.
+    expect(arrestKind('zuigeling', { 'arrest.child_brady_hr': 40 })).toBe('pea');
+    expect(arrestKind('zuigeling', { 'arrest.child_brady_hr': 80 })).toBe('asystole');
   });
 
   it('C7 rhythm.af_deficit_*: een hogere referentiefrequentie of een lagere bovengrens geeft minder polsdeficit bij AF', () => {
