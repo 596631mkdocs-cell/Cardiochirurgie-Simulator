@@ -1076,6 +1076,16 @@ function evaluate(s: PatientState, dt: number): void {
   if (dt > 0) s.step += 1;
 }
 
+/**
+ * Hercontrole R6b-A.2 (B2, B3): in a DDD 2:1 block, does the pacemaker pace the ventricles at its set (lower) rate
+ * instead of following every second P wave? Read from the computed result of rhythmEffect: there the ventricular rate is
+ * the set rate exactly when that is above half the atrial rate, so this is an exact comparison, not a tolerance.
+ * Pass the engine's own rate (snapshot or stored ECG), never a displayed or measured one.
+ */
+export function dddPacesAtLowerRate(block: PacingBlock | undefined, hr: number, atrialRate: number): boolean {
+  return block === '2:1' && hr > atrialRate / 2;
+}
+
 /** Result of rhythmEffect; `pacingBlock` only while DDD tracks above its upper rate (round 6b-A.2). */
 export interface RhythmResult {
   hr: number;
@@ -1128,7 +1138,9 @@ export function rhythmEffect(s: PatientState, hrSinus: number, hrDrug: number, a
         // In a 2:1 block the ventricles follow every second P wave, but never slower than the set rate.
         if (hrSinus > pc.rate) {
           const twoToOne = MS_PER_MIN / r.dddTarpMs;
-          if (hrSinus >= twoToOne) return { ...out(Math.max(hrSinus / 2, pc.rate), 1, true), pacingBlock: '2:1' };
+          // Hercontrole R6b-A.2 (B3): the ventricles follow every second P wave unless that is slower than the set rate;
+          // dddPacesAtLowerRate reads that choice back from the result, so text and drawing follow this branch.
+          if (hrSinus >= twoToOne) return { ...out(pc.rate > hrSinus / 2 ? pc.rate : hrSinus / 2, 1, true), pacingBlock: '2:1' };
           if (hrSinus <= r.dddUpper) return out(hrSinus, 1, true);
           const lost = (hrSinus - r.dddUpper) / (twoToOne - r.dddUpper);
           return { ...out(r.dddUpper, 1 - r.atrialKick * lost, true), pacingBlock: 'wenckebach' };

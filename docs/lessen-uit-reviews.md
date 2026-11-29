@@ -58,3 +58,6 @@ waar het vandaan komt.
 19. **Een end-to-endtest racet niet tegen de klok.** Pauzeer een lopende simulatie vóór controles die tijd kosten; een
     trage CI-runner mag de uitkomst niet veranderen. (CI van PR #6.)
 
+20. **Een tolerantie in de tekst vervangt het mechanisme niet.** De tekst (en de tekening) volgt de berekende
+    toestand, via dezelfde beslissing als het model; geen marge rond een getal om te raden welke tak het model nam.
+    Toets net onder, op en net boven het omslagpunt. (R6b-A.2, hercontrole B2 en B3.)

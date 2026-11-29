@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { CxrScene, LabResult } from '@dsim/physio-engine';
+import { dddPacesAtLowerRate } from '@dsim/physio-engine';
 import { DEFAULT_INPUTS, SignalGenerator, ST_ISCHEMIA_MV, type Rhythm } from '../monitor/signals';
 
 /*
@@ -43,7 +44,7 @@ export function stripSamples(ecg: NonNullable<LabResult['ecg']>, atrialRate: num
   const g = new SignalGenerator(0x2f6b + seed * 7919);
   g.inputs = {
     ...DEFAULT_INPUTS,
-    hr: ecg.hr, rhythm: ecg.rhythm, paced: ecg.paced, pacing: ecg.paced ? ecg.pacing : 'uit', pacedAtria: ecg.pacedAtria, pacingBlock: ecg.pacingBlock, cpr: ecg.cpr, atrialRate,
+    hr: ecg.hr, rhythm: ecg.rhythm, paced: ecg.paced, pacing: ecg.paced ? ecg.pacing : 'uit', pacedAtria: ecg.pacedAtria, pacingBlock: ecg.pacingBlock, dddLowerRate: dddPacesAtLowerRate(ecg.pacingBlock, ecg.hr, ecg.atrialRate), cpr: ecg.cpr, atrialRate,
     st: ecg.ischemia ? ST_ISCHEMIA_MV : 0,
   };
   for (let t = 0; t < WARM_S; t += DT) g.advance(t);
@@ -82,6 +83,7 @@ export function EcgStrip({ ecg, atrialRate, seed, large }: { ecg: NonNullable<La
  * Round 6b-A.2 (review B2): what the strip of a DDD block does not show by itself; the learner reads it from the report.
  */
 export function stripNote(ecg: NonNullable<LabResult['ecg']>): string | null {
+  if (dddPacesAtLowerRate(ecg.pacingBlock, ecg.hr, ecg.atrialRate)) return 'Bij 2:1 met pacing op de ondergrens tekent de strook de P-toppen op de boezemfrequentie en de gepacete complexen op de ondergrens; hoe P-top en complex dan in werkelijkheid op elkaar volgen, is niet gemodelleerd.';
   if (ecg.pacingBlock === '2:1') return 'Bij 2:1 kan de niet-gevolgde P-top in of vlak na de T-top vallen; de boezemfrequentie staat in het verslag.';
   if (ecg.pacingBlock === 'wenckebach') return 'Pacemaker-Wenckebach is als gemiddelde gemodelleerd: de strook tekent geen langer wordende AV-tijd met wegvallende slag; de boezemfrequentie staat in het verslag.';
   return null;

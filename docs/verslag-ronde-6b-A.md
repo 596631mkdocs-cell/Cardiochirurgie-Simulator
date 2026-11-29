@@ -248,3 +248,17 @@ Elke bevinding is nagespeeld met de invoer van de reviewer en eerst als falende 
 
 De nulmeting r6bA2 is na het herstel ongewijzigd (`--controle`: gelijk, exit 0). Geen voorbeeldrun komt in een
 DDD-blok; de blokpaden worden in de unittests geraakt.
+
+### Hercontrole R6b-A.2: restpunten B2 en B3
+
+- **Eén beslissing voor model, tekst en tekening.** `dddPacesAtLowerRate` (engine) leest uit de berekende uitkomst
+  of de pacemaker in het 2:1-blok op de ondergrens pacet in plaats van elke tweede P-top te volgen. Dat is een exacte
+  vergelijking: de kamerfrequentie is dan precies de ondergrens. De oude marge van 1/min in de tekst is weg.
+- **B3.** Bij ondergrens 120 (TARP 270 ms): 238, 239 en 239,9/min geven "ondergrens", 240 en 241/min "halveert".
+- **B2.** Bij ondergrenspacing lopen de P-toppen op strook en monitor (dezelfde generator) op hun eigen klok op de
+  boezemfrequentie; de gepacete complexen staan op de ondergrens. 224/120 en 240/120 verschillen nu, en het aantal
+  getelde P-toppen over 10 s past bij de boezemfrequentie (224/6 en 239/6, op één na). Bij exacte 2:1 blijft de
+  tekening van 6b-A.2. Onder de strook staat dat de werkelijke koppeling tussen P-top en complex bij
+  ondergrenspacing niet gemodelleerd is.
+- Geen wijziging van het uitvoer- of exportformaat: de beslissing volgt uit `hr`, `atrialRate` en `pacingBlock`, die er
+  al waren. Geen nieuwe aannames of vragen; de instellingen blijven V304.

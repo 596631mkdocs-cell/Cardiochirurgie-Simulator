@@ -1,5 +1,6 @@
 import type { LabTest, MonitorParams } from './measurement';
 import type { PacingBlock, RhythmKind } from './types';
+import { dddPacesAtLowerRate } from './model';
 
 /**
  * Round 3: results show data, the learner interprets. For every result type there is one fixed list of answer
@@ -205,10 +206,10 @@ const STRIP: Record<RhythmKind, string> = {
  */
 function pacingBlockText(block: PacingBlock, hr: number, atrialRate: number): string {
   if (block === 'wenckebach') return 'pacemaker-Wenckebach: de boezems gaan sneller dan de bovengrens, af en toe valt een kamerslag weg';
-  const halved = Number.isFinite(atrialRate) && Math.abs(hr - atrialRate / 2) < 1;
-  return halved
-    ? `2:1-geleiding van de pacemaker: alleen elke tweede P-top wordt gevolgd, de kamerfrequentie halveert (boezems ca. ${nl(atrialRate)}/min)`
-    : `2:1-geleiding van de pacemaker: elke tweede P-top valt in de refractaire periode; de kamer wordt op de ingestelde ondergrens gepacet (boezems ca. ${nl(atrialRate)}/min)`;
+  // Hercontrole R6b-A.2 (B3): the computed pacing state decides, not a margin around half the atrial rate.
+  return dddPacesAtLowerRate(block, hr, atrialRate)
+    ? `2:1-geleiding van de pacemaker: elke tweede P-top valt in de refractaire periode; de kamer wordt op de ingestelde ondergrens gepacet (boezems ca. ${nl(atrialRate)}/min)`
+    : `2:1-geleiding van de pacemaker: alleen elke tweede P-top wordt gevolgd, de kamerfrequentie halveert (boezems ca. ${nl(atrialRate)}/min)`;
 }
 
 export function ecgKey(rhythm: RhythmKind, hr: number, paced: boolean, ischemia: boolean, cpr: boolean, mp: MonitorParams, pacingBlock?: PacingBlock, atrialRate = Number.NaN): InterpretationKey {
