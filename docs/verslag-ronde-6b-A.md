@@ -161,13 +161,15 @@ de code.
 
 - **Oorzaak gecontroleerd.** Met passief opwarmen uitgezet geeft het huidige model voor alle 24 vragen exact de eerste
   vastlegging. De verschillen komen dus alleen van passief opwarmen.
-- **Wat veranderde.** A1–A12 (V2) zijn gelijk. Van de nabloedingsvragen veranderen er zeven, alle klein:
+- **Wat veranderde.** A1–A12 (V2) zijn gelijk. Van de nabloedingsvragen veranderen er **acht**, alle klein (eerder
+  stond hier zeven; B5 viel weg in de afronding, review R6b-A.2, B6):
   - B1–B3 ongeveer −0,5 procentpunt;
   - B4 +0,02 procentpunt;
-  - B7 −0,002 ×10⁹/L;
-  - de toetsvragen B10 (−0,02 mmHg) en B11 (+0,04/min).
+  - B7 −0,001 ×10⁹/L;
+  - de toetsvragen B5 (+0,0000017 mL/u), B10 (−0,02 mmHg) en B11 (+0,04/min).
 
-  De tabel staat in `docs/kalibratie/R6-vooraf-vastgelegd.md`.
+  De tabel in `docs/kalibratie/R6-vooraf-vastgelegd.md` is nu gegenereerd uit de bestanden
+  (`scripts/dev/kalibratie_verschil.ts`), met de onafgeronde waarden en het afgeronde verschil apart.
 - **Het protocol is niet aangepast.** Het model draait de casus zoals de leerling die krijgt, dus passief opwarmen telt
   mee, ook bij "alleen protamine". De vragenlijst zelf (`R6-vragen.json`) is niet veranderd: zelfde vingerafdruk.
 - **Nieuw bestand.** `docs/kalibratie/R6-modelvoorspelling-v2.json`, vingerafdruk `3e64c69d…c242bd`, berekend op

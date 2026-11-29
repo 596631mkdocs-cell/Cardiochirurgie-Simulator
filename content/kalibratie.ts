@@ -247,3 +247,26 @@ export function voorspel(q: KalibratieVraag): Voorspelling {
 export function voorspelAlle(set: KalibratieSet = KALIBRATIE_R6): Voorspelling[] {
   return set.vragen.map((q) => voorspel(q));
 }
+
+/** Review R6b-A.2 (B6): one question whose prediction differs between two registrations, compared exactly. */
+export interface Verschil {
+  id: string;
+  split: KalibratieSplit;
+  /** The fields that differ (waarde, begin_min, maximaal_min, opmerking). */
+  velden: (keyof Omit<Voorspelling, 'id'>)[];
+  oud: Voorspelling;
+  nieuw: Voorspelling;
+}
+
+/** Every question whose stored prediction differs, unrounded, in the order of the questionnaire. */
+export function verschillen(oud: Voorspelling[], nieuw: Voorspelling[], set: KalibratieSet = KALIBRATIE_R6): Verschil[] {
+  const out: Verschil[] = [];
+  for (const q of set.vragen) {
+    const a = oud.find((v) => v.id === q.id);
+    const b = nieuw.find((v) => v.id === q.id);
+    if (!a || !b) throw new Error(`Kalibratie: vraag ${q.id} ontbreekt in een vastlegging`);
+    const velden = (['waarde', 'begin_min', 'maximaal_min', 'opmerking'] as const).filter((k) => !Object.is(a[k], b[k]));
+    if (velden.length) out.push({ id: q.id, split: q.split, velden: [...velden], oud: a, nieuw: b });
+  }
+  return out;
+}
