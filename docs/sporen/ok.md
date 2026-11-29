@@ -1,37 +1,43 @@
 # Werkstand OK-spoor
 
-Bijgewerkt: 2026-11-29, na het bouwen van subdoel 10.0. Branch: `ronde-10-0-herstel` (pull request #8 naar `main`).
+Bijgewerkt: 2026-11-29, na het bouwen van subdoel 10.1. Branches: `ronde-10-0-herstel` (pull request #8 naar `main`) en
+`ronde-10-1-pincet` (pull request naar `ronde-10-0-herstel`).
 
 ## Waar we zijn
 
 - Ronde 9 (naald en naaldvoerder, R2.9) is klaar en staat in `main`.
 - Ronde 10 is opgeknipt in 10.0 (herstel na de review van R2.9), 10.1 (pincet op de desktop), 10.2 (opvangen en
-  overgeven), 10.3 (tegendruk) en 10.4 (hand en richting). Alles staat in `docs/rondes/ronde-10.md`.
-- **10.0 is gebouwd** op de branch `ronde-10-0-herstel` (vanaf `ronde-10-pincet`, die alleen de criteria bevat). Eerst
-  de falende tests (commit `431620e`), dan de code. Op 29 november gerebased op `main` (`1a2e732`, de nieuwe
-  werkafspraken); `pnpm check` daarna groen. Lokaal groen: 540 tests, lint, typecheck, build, 245 van 245
-  end-to-endcontroles. Pull request #8 naar `main` staat open, met "Review: volledig" (`Review R10.0`). Verslag:
-  `docs/verslag-ronde-10.md`. Model van de OK-fysica: `ok-10.0`.
-- **10.1:** criteria L1–L9 zijn akkoord (28 november 2026). Nog niet begonnen.
+  overgeven), 10.3 (tegendruk) en 10.4 (hand en richting). Alles staat in `docs/rondes/ronde-10.md`; het verslag in
+  `docs/verslag-ronde-10.md`.
+- **10.0 is gebouwd** op de branch `ronde-10-0-herstel`: pull request #8 naar `main`, CI groen, wacht op de review van
+  Astra (`Review R10.0`; Codex was op 29 november tijdelijk niet beschikbaar). Model van de OK-fysica: `ok-10.0`.
+- **10.1 is gebouwd** op de branch `ronde-10-1-pincet`, vanaf `ronde-10-0-herstel`. De pull request heeft
+  `ronde-10-0-herstel` als basis, niet `main`, zodat 10.1 niet vóór 10.0 kan worden samengevoegd. Volgorde van de
+  commits: eerst de referenties op de code van 10.0 (`407f9d0`), dan de falende tests (`2f2f35e`), dan de code. Lokaal
+  groen: 559 tests, lint, typecheck, build, 257 van 257 end-to-endcontroles. Review: volledig (`Review R10.1`).
 - **10.2 en 10.3:** criteria L10–L24 zijn voorlopig tot na het speelmoment van 10.1. Besloten is al: houdkracht van het
   pincet 2 N en drukgrens 1,5 N als placeholder, met in meldingen en debrief dat het modelgrenzen zonder bron zijn.
 
 ## Volgende stap
 
-1. Wachten op de review van Astra op pull request #8 (issue `Review R10.0`). Zegt de gebruiker "verwerk de
-   review van R10.0": elke bevinding naspelen met een proef, verwerken of met reden afwijzen, en dat in het issue
-   melden.
-2. Na het samenvoegen van 10.0 (door de gebruiker): op die commit de referentie-exports voor L7 maken en de
-   beeldsnelheid meten (L9). Dan 10.1 bouwen op een nieuwe branch vanaf `main`.
-3. Na 10.1 een kort speelmoment van de gebruiker; daarna de criteria van 10.2 en 10.3 opnieuw voorleggen.
+1. Wachten op de review van Astra op 10.0 (pull request #8) en op 10.1, en op het speelmoment van de gebruiker met
+   10.1. Zegt de gebruiker "verwerk de review van R10.0" of "R10.1": elke bevinding naspelen met een proef, verwerken
+   of met reden afwijzen, en dat in het issue melden.
+2. **Verandert 10.0 door de review:** `ronde-10-1-pincet` rebasen op de nieuwe `ronde-10-0-herstel`; de referenties
+   opnieuw maken op de code van 10.0 (de branch van 10.0 uitchecken, `npx vite-node scripts/dev/ok_r10_referenties.ts
+   --schrijf`, en de beeldsnelheid meten met `scripts/dev/fps_ok.mjs`); alle controles opnieuw draaien; aan de gebruiker
+   melden wat er verschilt.
+3. Na het speelmoment: bevindingen worden een aanpassing van 10.1. Daarna de criteria van 10.2 en 10.3 opnieuw
+   voorleggen.
 
-Niet zelf samenvoegen en niet aan 10.1 beginnen vóór de gebruiker het zegt.
+Niet zelf samenvoegen en niet aan 10.2 of 10.3 beginnen vóór de gebruiker het zegt.
 
 ## Te beslissen door de gebruiker
 
 - De releasenaam in de app (`apps/web/src/i18n.ts`, "Release R2.9 · ronde 9") delen beide sporen; niet aangepast.
   `README.md` en `docs/test-report.md` noemen ook nog R2.9.
-- De vragen V200–V203 in `docs/open-questions.md`.
+- De vragen V200–V206 in `docs/open-questions.md`; V206 is de vraag van het speelmoment (werkt de actieve hand, is de
+  diepte te zien).
 
 ## Voor de planner
 
@@ -45,4 +51,4 @@ Niet zelf samenvoegen en niet aan 10.1 beginnen vóór de gebruiker het zegt.
 
 ## Nummers
 
-Aannames A200–A399, vragen V200–V299. Laatst uitgedeeld: A206 en V203.
+Aannames A200–A399, vragen V200–V299. Laatst uitgedeeld: A212 en V206.

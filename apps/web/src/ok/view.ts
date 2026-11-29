@@ -8,10 +8,13 @@
  * two ends of every annulus stitch laid out of the field in alternating colours. The needle turns and tilts with its
  * frame. Round 9: needle, needle holder and suture at their true size (scale.ts); the holder holds the needle where it
  * was loaded and hovers at the chosen place while the needle is let go; the suture is a tube of its own thickness.
+ * Round 10.1: the forceps as a second instrument, two legs at their true size that open as far as the model says; its
+ * points dent the pad; the instrument of the active hand is lit a little.
  */
 import * as THREE from 'three';
 import { RISK_ORDER, type AnnulusTask, type RiskId } from './annulus';
-import { dot, scale, sub, unit } from './geometry';
+import { forcepsAxis, forcepsTips } from './forceps';
+import { cross, dot, scale, sub, unit } from './geometry';
 import { holderAxis, type Grip } from './holder';
 import { drawSizes, type DrawSizes } from './scale';
 import { indentForce, needlePoint, type OrSim, type Vec3 } from './sim';
@@ -51,6 +54,11 @@ const SUTURE_PP = '#2d5bd6';
 const SUTURE_PE = '#2f8f5b';
 /** Lift of a thread lying on the surface, so that it does not flicker into the pad (mm). */
 const THREAD_LIFT = 0.12;
+/** Round 10.1: the instrument of the active hand glows a little in this colour. */
+const ACTIVE_GLOW = '#1f4f7a';
+const ACTIVE_GLOW_STRENGTH = 0.55;
+/** Round 10.1: the legs of the forceps widen from the points to the hand by this factor (drawing only). */
+const FORCEPS_FLARE = 2.2;
 /** Camera relative to what it looks at in the overview: close, from the near side and slightly to the left (mm). */
 const CAMERA_OFFSET: Vec3 = [-30, 53, -49];
 
@@ -115,6 +123,10 @@ export class OrView {
   private needle = new THREE.Group();
   private holder = new THREE.Group();
   private forceps = new THREE.Group();
+  /** Round 10.1: the two legs of the forceps, their material, and which hand is active. */
+  private legs: THREE.Mesh[] = [];
+  private forcepsMat = new THREE.MeshStandardMaterial({ color: '#b9c3cd', metalness: 0.55, roughness: 0.3 });
+  private activeHand: 'naaldvoerder' | 'pincet' = 'naaldvoerder';
   private suture: THREE.Mesh;
   private sutureKey = '';
   /** Round 9: where the holder will grasp while the needle is let go (fraction from the swage), set by the screen. */
@@ -196,14 +208,9 @@ export class OrView {
     this.needleSteel = steel;
     this.scene.add(this.needle);
     this.scene.add(this.holder);
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 60, 12), steel);
-    arm.rotation.z = Math.PI / 2 - 0.25;
-    arm.position.set(-30, 8, 0);
-    this.forceps.add(arm);
-    this.forceps.position.set(-6, 0.6, -3);
+    // Round 10.1: the forceps is a second instrument (its legs are built for the attempt in `buildForceps`); the still prop
+    // of the earlier rounds is gone.
     this.scene.add(this.forceps);
-    // Round 9: the forceps does nothing yet (round 10); a still prop next to true-size instruments would suggest a second
-    // hand that is not there, so it is not drawn with a needle from the set.
     this.forceps.visible = false;
     this.suture = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: '#4a78d4', roughness: 0.5 }));
     this.suture.frustumCulled = false;
@@ -330,11 +337,7 @@ export class OrView {
       this.buildRisks(ma);
     }
     this.setAnatomy(this.anatomy);
-    // Forceps: by the wound in T0/T1; for the annulus posterior on the right of the view (procedure card §4). Not drawn
-    // with a needle from the set (round 9) until it works (round 10).
-    if (ma) this.forceps.position.set(-10, 1, -12);
-    else this.forceps.position.set(-6, 0.6, -3);
-    this.forceps.visible = !sim.opts.needle;
+    this.buildForceps(sim);
     for (const m of this.needle.children) (m as THREE.Mesh).geometry.dispose();
     this.needle.clear();
     const r = sim.p.needleRadius;
@@ -397,6 +400,64 @@ export class OrView {
     shaft.rotation.z = -Math.PI / 2;
     shaft.position.x = h.jawLength + SHAFT_DRAWN / 2;
     this.holder.add(jaws, shaft);
+  }
+
+  /**
+   * Round 10.1: the two legs of the forceps at their true size, each in its own frame: x from the point towards the hand,
+   * y in the direction the legs open, z across. The legs are placed every frame from the pose (`placeForceps`).
+   */
+  private buildForceps(sim: OrSim) {
+    this.clearGroup(this.forceps);
+    this.legs = [];
+    const spec = sim.opts.forceps;
+    this.forceps.visible = !!spec;
+    if (!spec) return;
+    for (let i = 0; i < 2; i++) {
+      const geo = new THREE.BoxGeometry(1, spec.tipThickness, spec.tipWidth);
+      geo.translate(0.5, 0, 0);
+      // Wider towards the hand, as a forceps is; the point keeps its true size.
+      const pos = geo.attributes.position as THREE.BufferAttribute;
+      for (let v = 0; v < pos.count; v++) if (pos.getX(v) > 0.5) pos.setZ(v, pos.getZ(v) * FORCEPS_FLARE);
+      const leg = new THREE.Mesh(geo, this.forcepsMat);
+      this.legs.push(leg);
+      this.forceps.add(leg);
+    }
+  }
+
+  /** Round 10.1: which instrument the mouse and the movement keys go to; it glows a little. */
+  setActiveHand(hand: 'naaldvoerder' | 'pincet') {
+    this.activeHand = hand;
+  }
+
+  /** Round 10.1: the legs from the two points to where they meet at the hand, the opening as the model has it. */
+  private placeForceps(sim: OrSim) {
+    const spec = sim.opts.forceps;
+    const f = sim.forceps;
+    if (!spec || !f || this.legs.length < 2) return;
+    const { a, o } = forcepsAxis(f);
+    const heel: Vec3 = [f.p[0] + a[0] * spec.length, f.p[1] + a[1] * spec.length, f.p[2] + a[2] * spec.length];
+    const tips = forcepsTips(f);
+    tips.forEach((tip, i) => {
+      // The points lie against each other when closed: each leg is drawn half its thickness to its own side.
+      const s = i === 0 ? -1 : 1;
+      const from: Vec3 = [tip[0] + (o[0] * s * spec.tipThickness) / 2, tip[1] + (o[1] * s * spec.tipThickness) / 2, tip[2] + (o[2] * s * spec.tipThickness) / 2];
+      const along = sub(heel, from);
+      const len = Math.hypot(along[0], along[1], along[2]) || 1;
+      const x = unit(along);
+      const z = unit(cross(x, o));
+      const y = cross(z, x);
+      const leg = this.legs[i] as THREE.Mesh;
+      this.basis.makeBasis(new THREE.Vector3(...x), new THREE.Vector3(...y), new THREE.Vector3(...z));
+      leg.quaternion.setFromRotationMatrix(this.basis);
+      leg.position.set(from[0], from[1], from[2]);
+      leg.scale.set(len, 1, 1);
+    });
+    const glow = (m: THREE.MeshStandardMaterial, on: boolean) => {
+      m.emissive.set(on ? ACTIVE_GLOW : '#000000');
+      m.emissiveIntensity = on ? ACTIVE_GLOW_STRENGTH : 0;
+    };
+    glow(this.forcepsMat, this.activeHand === 'pincet');
+    for (const m of this.holderMat) glow(m, this.activeHand === 'naaldvoerder');
   }
 
   /** Round 9: every hole as a dark disc of the width the needle made (at least a pixel). */
@@ -508,6 +569,7 @@ export class OrView {
       d.tent && [d.tent.p.map(r2), r2(d.tent.depth)], d.drags.map((g) => [g.p.map(r2), g.d.map(r2)]), d.shaft.map((s) => r2(s.depth)),
       d.bridge && [r2(d.bridge.f), d.bridge.d.map(r2)], sim.holes.map((h) => h.length), sim.cutMarks.length, r2(sim.force.tissue),
       d.jaws && [d.jaws.p.map(r2), r2(d.jaws.depth)],
+      d.forceps.map((q) => [q.p.map(r2), r2(q.depth)]),
     ]);
     if (key === this.padKey) return;
     this.padKey = key;
@@ -525,7 +587,8 @@ export class OrView {
     for (const s of d.shaft) loads.push({ x: s.p[0], z: s.p[2], f: indentForce(p, s.depth) });
     if (d.bridge) loads.push({ x: d.bridge.p[0], z: d.bridge.p[2], f: d.bridge.f });
     if (d.jaws) loads.push({ x: d.jaws.p[0], z: d.jaws.p[2], f: indentForce(p, d.jaws.depth) });
-    const deformed = !!d.tent || d.drags.length > 0 || d.shaft.length > 0 || !!d.bridge || !!d.jaws;
+    for (const q of d.forceps) loads.push({ x: q.p[0], z: q.p[2], f: indentForce(p, q.depth) });
+    const deformed = !!d.tent || d.drags.length > 0 || d.shaft.length > 0 || !!d.bridge || !!d.jaws || d.forceps.length > 0;
     const holeR = sim.opts.needle ? drawSizes(sim, this.worldPerPx()).holeR : () => HOLE_R;
     const bridgeShift = d.bridge ? Math.min(BRIDGE_MAX, d.bridge.f / p.lateralK) : 0;
     const c = new THREE.Color();
@@ -547,6 +610,8 @@ export class OrView {
         let dent = 0;
         for (const s of d.shaft) dent = Math.min(dent, -s.depth * Math.exp(-((x - s.p[0]) ** 2 + (z - s.p[2]) ** 2) / shaft2));
         if (d.jaws) dent = Math.min(dent, -d.jaws.depth * Math.exp(-((x - d.jaws.p[0]) ** 2 + (z - d.jaws.p[2]) ** 2) / shaft2));
+        // Round 10.1: a dent under each point of the forceps, as deep as the point is (the points never show below the surface).
+        for (const q of d.forceps) dent = Math.min(dent, -q.depth * Math.exp(-((x - q.p[0]) ** 2 + (z - q.p[2]) ** 2) / shaft2));
         dy += dent;
         if (d.bridge) {
           const k = bridgeShift * Math.exp(-((x - d.bridge.p[0]) ** 2 + (z - d.bridge.p[2]) ** 2) / s2);
@@ -674,6 +739,7 @@ export class OrView {
       this.needle.position.set(sim.c[0], sim.c[1], sim.c[2]);
       this.needle.quaternion.copy(this.qFrame).multiply(this.qTheta);
       this.placeHolder(sim);
+      this.placeForceps(sim);
       this.drawHoles(sim);
       this.drawThread();
       this.drawPad();

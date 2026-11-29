@@ -140,3 +140,102 @@ Aannames A200–A206 in `docs/assumptions.md`, vragen V200–V203 in `docs/open-
   met het echte muiswiel brengt de kaken niet dieper dan de grens; terugdraaien werkt meteen; de debrief toont de
   belasting per bron, het laden per insteek en de aparte telling; de export noemt het model en speelt exact na.
 - Stand: 540 tests in 23 bestanden, lint en typecheck zonder meldingen, build, 245 van 245 end-to-endcontroles.
+
+# 10.1 — Een tweede hand op de desktop
+
+Doel: het pincet bewegen, openen en sluiten naast de naaldvoerder. Klaar als beide instrumenten onafhankelijk te
+bedienen zijn en een poging met beide exact opnieuw afspeelt (criteria L1–L9). Gebouwd op de code van subdoel 10.0,
+terwijl de review van 10.0 nog loopt; de pull request heeft de branch van 10.0 als basis.
+
+## Eerst de referenties en de tests
+
+- De referenties voor L7 en L9 zijn gemaakt op de code van 10.0 (commit `f25f7ed`), vóór enige wijziging van 10.1, in
+  een eigen commit: drie exports zonder pincet (`apps/web/src/ok/reference/r10-0-*.json`, formaat 4 en 5) en de
+  beeldsnelheid van de build van 10.0.
+- Daarna de tests van L1–L8 (`ronde10.test.ts`), die op de code van 10.0 faalden omdat het pincet niet bestond, in een
+  eigen commit. Daarna de code.
+
+## Wat er veranderde
+
+**Het pincet bestaat (L1).** Een tweede instrument met een eigen stand (`apps/web/src/ok/forceps.ts`): het werkpunt (het
+midden tussen de twee punten), de richting naar de hand (om de verticaal en omhoog), de draaiing om zijn eigen as en de
+opening in millimeters. De twee punten volgen uit die stand. De maten staan in het register (`pincet.*` in
+`needles.json`, placeholder, zonder bron): punt 1,5 × 0,8 mm, grootste opening 8 mm, 60 mm getekend. In beeld twee benen
+op ware maat; de opening in beeld is de opening van het model. Het staat in T0, T1 en de annulus en komt van rechts; de
+naaldvoerder blijft waar hij in ronde 9 staat.
+
+**Onafhankelijk (L2).** De fysica krijgt per beeld beide instrumenten: `update(dt, c, theta, yaw, roll, pincet)`. Het
+pincet wordt eerst en apart afgehandeld, en niets van de naald leest wat het pincet doet. Dezelfde steek met een
+stilstaand en met een bewegend, drukkend en sluitend pincet geeft dezelfde steken, gaten, krachten per beeld en maten.
+Een nieuwe naald na een steek verplaatst het pincet niet.
+
+**Twee handen op de desktop (L3).** Er is een actieve hand, te kiezen met 1 (naaldvoerder) en 2 (pincet) of met de knop
+"Actieve hand". Slepen, W/S of Shift+wiel, wiel of Q/E, A/D en R/F gaan naar de actieve hand. G, Z/X en spatie gaan
+altijd naar de naaldvoerder, C altijd naar het pincet. De andere hand blijft staan en blijft doen wat hij deed. Het
+instrument van de actieve hand licht een beetje op en het paneel noemt de hand. Bij de start is de naaldvoerder actief.
+
+**Openen en sluiten (L4).** C wisselt tussen open en dicht; de opening loopt met 30 mm/s, en C onderweg keert om.
+Sluiten pakt nog niets. Sluit het pincet zich om de naald of op het weefsel, dan zegt de simulator één keer per keer
+dat dat in subdoel 10.2 of in ronde 11 komt.
+
+**Niet door het weefsel (L5).** Waar een punt het oppervlak bereikt, deukt het weefsel in: één deuk bij een gesloten
+pincet, twee bij een open pincet. De kracht is die van het kussen bij de indrukking van de diepste punt en staat in
+een eigen regel in het paneel. De grootste druk wordt bijgewerkt in het beeld en op de plek waar de kracht wordt
+berekend, niet achteraf. Ze telt niet mee in de belasting door de naald en niet als fout.
+
+**Naspelen en formaat (L6, L7).** De stand van het pincet staat in dezelfde invoerregel als die van de naald, en in de
+poses. Een poging met pincet exporteert als `dsim-or-poses/6`, met de maten en de beginstand van het pincet als
+getallen. Een poging zonder pincet exporteert als formaat 4 of 5, bytegelijk aan 10.0. Het model blijft `ok-10.0`: de
+fysica van de naald is niet veranderd. Opnieuw vanaf een steek zet ook het pincet terug; een wat als laat de invoer van
+het pincet ongemoeid.
+
+**Eerlijk labelen en debrief (L8).** Het paneel "Pincet" zegt wat het pincet doet en wat nog niet, en dat de
+instrumenten nog door elkaar heen gaan. De zin dat de taken voor VR bedoeld zijn, is vervangen. De debrief heeft bij
+een poging met pincet drie regels ter informatie: weglengte van de pincetpunt, keren gesloten, grootste druk.
+
+## Eigen controle
+
+- **Referenties (L7).** `npx vite-node scripts/dev/ok_r10_referenties.ts`: de drie referenties van de code van 10.0
+  zijn op de code van 10.1 gelijk, ook als opnieuw gemaakte export, byte voor byte.
+- **Beeldsnelheid (L9).** `scripts/dev/fps_ok.mjs`, de builds van 10.0 en 10.1 om en om in dezelfde run, drie metingen
+  elk, tijdens een steek onder de loep (headless softwarerendering): 12,1 tegen 12,0 beelden per seconde, laagste 8,6
+  bij beide. Dat is 99 %.
+- **Schermafdrukken.** `scripts/dev/shot10_1.mjs`: `ok-r10-1-*` (beginstand, open, dicht, op het weefsel met twee
+  deuken, naast de naald bij de uitsteek).
+- **Bediening.** De end-to-endtest speelt de bediening met echte muis- en toetsgebeurtenissen: slepen van elke hand over
+  de verwachte afstand, wisselen zonder sprong, Shift+wiel, C en G tijdens het slepen van de andere hand.
+
+Gevonden en opgelost tijdens het bouwen:
+- Sommige browsers melden het wiel met Shift ingedrukt als zijwaarts scrollen. De hoogte met Shift+wiel leest nu beide
+  richtingen, voor het pincet en voor de naald. In de testbrowser kwam het als gewoon scrollen binnen; of het op jouw
+  computer anders was, heb ik niet kunnen nagaan.
+- Twee end-to-endcontroles eisten formaat 5 van een poging in de app. De app geeft elke poging nu een pincet, dus
+  formaat 6; die twee controles zijn aangepast. Formaat 5 zonder pincet wordt in de unit-tests bewaakt.
+
+## Wat nog niet klopt
+
+- **Het pincet pakt niets.** Niet de naald (10.2) en niet het weefsel (ronde 11). Drukken verandert de prikkracht nog
+  niet (10.3) en te hard drukken heeft nog geen gevolg.
+- **Instrumenten gaan door elkaar heen**, en alleen de punten van het pincet raken het weefsel; de benen niet.
+- **Diepte is lastig te zien.** Er is één camera en geen schaduw; het paneel noemt de hoogte van de punten boven het
+  weefsel. Of dat genoeg is, moet het speelmoment uitwijzen.
+- **De druk** volgt de formule van het kussen onder een naaldpunt; een stompe pincetpunt is in het echt stijver.
+- **De deuk** is op het rooster van het kussen (0,5 mm) getekend: tussen twee roosterpunten kan een punt van het
+  pincet een fractie onder het getekende oppervlak liggen.
+- **Niet echt tegelijk.** De muis stuurt één hand. De andere hand houdt zijn stand, en de vaste toetsen werken altijd,
+  maar twee handen tegelijk bewegen kan op de desktop niet.
+- **Opnieuw vanaf een steek** zet het pincet terug waar het was; was het toen half dicht, dan gaat het weer open.
+- **Tijdens de landmarks van de annulus** wacht het pincet net als de naald.
+
+Aannames A207–A212 in `docs/assumptions.md`, vragen V204–V206 in `docs/open-questions.md`.
+
+## Tests
+
+- `apps/web/src/ok/ronde10.test.ts`, 19 tests: L1 (de punten uit de stand; het register; de beginstand in drie taken),
+  L2 (stilstaand tegen bezig pincet; dezelfde pincetbeweging bij twee steken; elke fase en losgelaten), L4 (de opening
+  in de tijd en omkeren; sluiten om de naald en op het weefsel), L5 (kracht en deuken; per beeld bijgehouden), L6 (drie
+  steken met wisselende beeldduur naspelen, ook uit de export; terugzetten; wat als), L7 (formaat 6, formaat 4 en 5
+  zonder spoor van het pincet, de drie referenties) en L8 (de drie regels in de debrief).
+- De testbestanden van rondes 7 tot en met 9 en `ronde10-herstel.test.ts` zijn niet gewijzigd.
+- End-to-end, twaalf nieuwe controles (L1, L3, L4, L5, L6, L7, L8) en twee aangepaste (formaat 6 in de app).
+- Stand: 559 tests in 24 bestanden, lint en typecheck zonder meldingen, build, 257 van 257 end-to-endcontroles.

@@ -2,40 +2,41 @@
 
 Spoor: OK. Opgesteld 28 november 2026, op `main` na ronde 9 (R2.9, commit `a7719c7`). Bijgewerkt na jouw akkoord op
 10.1, na de review van R2.9 (issue #4, `Review R2.9`), met de criteria van 10.2 en 10.3, en op 29 november na het
-bouwen van 10.0.
+bouwen van 10.0 en 10.1.
 
-## Samenvatting (29 november 2026)
+## Samenvatting (29 november 2026, na het bouwen van 10.1)
 
 **Wat er is**
 
-1. 10.0 is gebouwd: de vier kruisproeven uit de review van R2.9 slagen als test (M1–M7) en blijven als regressietest
-   staan. De pull request wacht op de volledige review (`Review R10.0`). Het verslag staat in
-   `docs/verslag-ronde-10.md`.
-2. De kaken van de naaldvoerder stuiten nu op hun grens; wie niet overpakt, komt niet verder.
+1. 10.0 is gebouwd (pull request #8) en wacht op de review van Astra.
+2. 10.1 is gebouwd op de code van 10.0: het pincet als tweede hand, met criteria L1–L9 groen. De pull request heeft de
+   branch van 10.0 als basis, zodat 10.1 niet vóór 10.0 kan worden samengevoegd.
+3. Het verslag van beide staat in `docs/verslag-ronde-10.md`.
 
 **Wat er komt**
 
-3. 10.1 (het pincet op de desktop) begint als 10.0 is samengevoegd. Daarna jouw korte speelmoment.
-4. 10.2 (opvangen en overgeven) en 10.3 (tegendruk): de criteria hieronder zijn **voorlopig** tot na dat speelmoment.
+4. Jouw speelmoment met 10.1. Daarna de criteria van 10.2 en 10.3 opnieuw; die zijn tot dan **voorlopig**.
+5. Verandert de review van 10.0 iets, dan haal ik 10.1 daar bovenop, maak ik de referenties opnieuw en meld ik wat er
+   verschilt.
 
 **Wat er voor jou verandert**
 
-5. Een steek waarbij de kaken op het weefsel komen, vraagt nu echt loslaten en overpakken.
-6. De debrief toont de belasting per bron en het laden bij elke insteek, en telt "niet meer te pakken" apart.
-7. Een export noemt de versie van het model (`ok-10.0`); een oudere export speelt af met een melding.
+6. Er is een tweede hand: toets 2 maakt het pincet actief, toets 1 de naaldvoerder. De muis en de bewegingstoetsen
+   gaan naar de actieve hand; C opent en sluit het pincet, altijd.
+7. Het pincet pakt nog niets en verandert de steek nog niet; het drukt het weefsel wel in, met een kracht in beeld.
 
 **Van jou**
 
-8. De pull request van 10.0 beoordelen laten door Astra en samenvoegen.
-9. De releasenaam in de app staat nog op R2.9; die tekst delen beide sporen. Zeg het als ik hem mag aanpassen.
-10. De vragen V200–V203 in `docs/open-questions.md` (naald, aanraking van de kaken, laden, toegang) zijn voor jou.
+8. Het speelmoment: wat je moet proberen staat in de pull request van 10.1 en in V206.
+9. De review van 10.0 en 10.1 door Astra, en het samenvoegen, in die volgorde.
+10. De vragen V200–V206 in `docs/open-questions.md`.
 
 **Stand per subdoel**
 
 | Subdoel | Criteria | Stand |
 | --- | --- | --- |
-| 10.0 herstel | M1–M7 | Gebouwd, alle controles groen; wacht op review en samenvoegen |
-| 10.1 pincet | L1–L9 | Akkoord (28 november); bouwen na 10.0 |
+| 10.0 herstel | M1–M7 | Gebouwd, groen; pull request #8 wacht op review |
+| 10.1 pincet | L1–L9 | Gebouwd op de code van 10.0, groen; pull request op de branch van 10.0; wacht op review en speelmoment |
 | 10.2 opvangen en overgeven | L10–L17 | Voorlopig, tot na het speelmoment van 10.1 |
 | 10.3 tegendruk | L18–L24 | Voorlopig, tot na het speelmoment van 10.1 |
 | 10.4 hand en richting | volgt na 10.3 | |
@@ -262,6 +263,15 @@ heten L1–L9; 10.2 en 10.3 nummeren door.
 10.1 is af als L1–L9 slagen en `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build` en `node e2e/run.mjs` groen
 zijn, met een volledige blinde review (issue `Review R10.1`). Daarna volgt jouw korte speelmoment (besluit 9), vóór
 10.2 begint.
+
+**Gebouwd op 29 november 2026**, op de code van 10.0 (de review van 10.0 liep nog). Drie dingen wijken af van de letter
+van de criteria, met reden:
+- L7 en L9: de referenties zijn gemaakt op de branch van 10.0 (commit `f25f7ed`), niet op de commit waarmee 10.0 in
+  `main` komt, op jouw verzoek. Verandert 10.0 nog door de review, dan worden ze opnieuw gemaakt.
+- L3: twee end-to-endcontroles van na 10.0 eisten formaat 5 van een poging in de app. Elke poging in de app heeft nu
+  een pincet en dus formaat 6 (L7); die twee controles zijn aangepast. Alle andere slagen ongewijzigd.
+- L5 en L8: de grootste druk van het pincet staat in een eigen veld, niet tussen de bronnen van M2. Anders zou de
+  bestaande regel "belasting per bron" van waarde veranderen, en dat verbiedt L8.
 
 ## Vooraf door experts vast te leggen
 

@@ -589,3 +589,24 @@ Alle getallen hieronder staan in het register (`packages/parameters/data/advance
   wond wijst. Het debriefdoel voor het laden volgt de standaardlading uit het register. Alle placeholder.
 - **A206** Elke export noemt de versie van de OK-fysica (`ok-10.0`). Een export zonder versie of met een andere versie
   speelt af met de melding dat de uitkomst kan verschillen; parameters die hij nog niet heeft, komen uit het register.
+
+## Ronde 10.1 (het pincet op de desktop)
+
+- **A207** Het pincet: punt 1,5 mm breed, per been 0,8 mm dik, grootste opening tussen de punten 8 mm, 60 mm getekend.
+  Aannames zonder bron; welk pincet en welke maten kloppen, is vraag V204.
+- **A208** De stand van het pincet is het werkpunt (midden tussen de punten), de richting naar de hand (om de verticaal
+  en omhoog), de draaiing om zijn eigen as en de opening. De twee punten volgen daaruit; de benen lopen in beeld naar
+  één punt bij de hand en zijn daar breder getekend. Alleen de punten raken het weefsel, de benen niet.
+- **A209** Waar een punt van het pincet het oppervlak bereikt, drukt hij het in met de kracht van het kussen bij die
+  indrukking (dezelfde formule als voor de naaldpunt en de kaken; een stompe punt is in het echt stijver). De diepste
+  punt bepaalt de kracht; één deuk bij een gesloten pincet, twee bij een open. De kracht en haar maximum staan apart
+  van de belasting door de naald en tellen in 10.1 niet als fout.
+- **A210** Desktopbediening met een actieve hand: de muis en de bewegingstoetsen gaan naar één hand, de andere houdt
+  zijn stand. De opening loopt met 30 mm/s; de punten kunnen tot 2 mm onder het oppervlak; het pincet staat tussen 15°
+  en 90°. De beginstand per taak (rechts in beeld, boven het weefsel) is een keuze voor de scène. Geen klinische
+  waarden.
+- **A211** Het pincet sluit zich "om de naald" als het werkpunt bij het dichtgaan binnen een halve puntbreedte van de
+  naald ligt. In 10.1 gebeurt er dan niets, met een melding; in 10.2 wordt dit pakken.
+- **A212** De stand van het pincet staat in dezelfde invoerregel als die van de naald. Een beeld zonder pincetstand laat
+  het pincet staan. Een poging met pincet heeft formaat 6; het model blijft `ok-10.0`, omdat het pincet in 10.1 niets
+  aan de fysica van de naald verandert.
