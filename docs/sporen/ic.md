@@ -12,7 +12,7 @@ Bijgewerkt: 2026-11-28, na de bouw van subdoel 6b-A.2 (Opus 5.5).
   niet beschikbaar is. **Niet samenvoegen** zonder review.
 - **6b-A.2 (de vier afwijkende effecten):** gebouwd op `ronde-6b-A-effecten`, bovenop de branch van 6b-A.1. De PR heeft
   `ronde-6b-A-coefficienten` als basis, zodat 6b-A.2 niet vóór 6b-A.1 kan worden samengevoegd (eis van de gebruiker).
-  Volledige review. Alles groen: `pnpm test` (979), lint, typecheck, build, e2e 242/242.
+  PR https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/6, volledige review. Alles groen: `pnpm test` (979), lint, typecheck, build, e2e 242/242.
   - Besloten: 1a (V7 warmt passief op, de voorspelling is opnieuw vastgelegd; de vragenlijst was nog niet uitgezet),
     2a (DDD: Wenckebach en 2:1) en 3a (bouwen bovenop PR #5).
   - **Afwijking van het plan:** bij de adrenalinebolus werkte een tragere reflex (`baro.tau_hr`) niet. Nu heeft de
