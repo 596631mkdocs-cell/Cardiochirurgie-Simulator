@@ -8,6 +8,7 @@ import { numbersIn, numbersInDir } from './source-numbers';
 import { defaultRegister } from '@dsim/parameters';
 import { effectiveFio2, readMonitorParams, rhythmEffect, sampleLab, snapshot, step, type PatientState } from '../src';
 import { makePatient } from './helpers';
+import { diffPaths, exactJson, sha256Exact } from './exact';
 const values = (code: string) => numbersIn('x.ts', code).map((n) => n.value);
 
 describe('review R6b-A.1 · B5 de scanner vindt ook constante berekeningen en submappen', () => {
@@ -98,5 +99,46 @@ describe('review R6b-A.1 · B4 modelkeuzes buiten C1–C17 komen uit het registe
     };
     expect(sv()).toBeCloseTo(0.62, 2);
     expect(sv({ 'rhythm.af_deficit_exponent': 1 })).toBeCloseTo(0.68, 2);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// B2 and B3: an exact baseline. Numbers keep every bit (NaN, ±Infinity, -0 and +0 stay apart), the wall-clock time
+// of a runlog is no part of it, and a difference names its place.
+// ---------------------------------------------------------------------------------------------------------------
+
+describe('review R6b-A.1 · B3 exacte getallen in de nulmeting', () => {
+  it('NaN, ±Infinity, -0 en +0 blijven verschillend; gewone getallen behouden elke bit', () => {
+    const forms = [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, -0, 0].map((v) => exactJson({ vpul: v }));
+    expect(new Set(forms).size).toBe(5);
+    for (const v of [0.1 + 0.2, 1 / 3, Number.MIN_VALUE, Number.MAX_VALUE, -1e-300, 2 ** 53 + 2]) expect(JSON.parse(exactJson(v))).toBe(v);
+    expect(sha256Exact({ vpul: Number.NaN })).not.toBe(sha256Exact({ vpul: Number.POSITIVE_INFINITY }));
+  });
+});
+
+describe('review R6b-A.1 · B2 de controle wijst een verschil aan en negeert alleen de aanmaaktijd', () => {
+  const doc = { commit: 'a', runs: { 'V1#0:geen': { outcome_hash: 'h1', fingerprint: 'f1' } }, runlogs: { 'V1#0:geen': { created: '2026-11-28T10:00:00Z', actions: [{ t: 10, action: { type: 'exam' } }] } } };
+  const copy = () => JSON.parse(JSON.stringify(doc)) as typeof doc;
+
+  it('twee keer dezelfde inhoud met een andere aanmaaktijd en commit: geen verschil', () => {
+    const b = copy();
+    b.commit = 'b';
+    b.runlogs['V1#0:geen'].created = '2026-11-29T23:59:59Z';
+    expect(diffPaths(doc, b)).toEqual([]);
+  });
+
+  it('een gewijzigde actie of hash wordt met haar plek gemeld', () => {
+    const b = copy();
+    b.runlogs['V1#0:geen'].actions[0]!.t = 11;
+    expect(diffPaths(doc, b)).toEqual(['runlogs.V1#0:geen.actions.0.t']);
+    const c = copy();
+    c.runs['V1#0:geen'].fingerprint = 'f2';
+    expect(diffPaths(doc, c)).toEqual(['runs.V1#0:geen.fingerprint']);
+  });
+
+  it('een ontbrekende of extra run wordt ook gemeld', () => {
+    const b = copy() as { runs: Record<string, unknown> };
+    b.runs['V2#0:geen'] = { outcome_hash: 'x', fingerprint: 'y' };
+    expect(diffPaths(doc, b)).toEqual(['runs.V2#0:geen']);
   });
 });

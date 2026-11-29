@@ -7,7 +7,7 @@ import { replay, type RunLog } from '@dsim/scenario';
 import { RUN_SCRIPTS, SCENARIOS, scenarioById } from '../index';
 import nulmeting from './reference/r6bA1-nulmeting.json';
 import { NEW_PARAMETERS } from '../../packages/physio-engine/test/r6bA1-parameters';
-import { baselineRuns, fingerprint, playBaselineRun, runKey, VARIANTS } from './r6bA1-runs';
+import { baselineRuns, endFingerprint, fingerprint, playBaselineRun, runKey, VARIANTS } from './r6bA1-runs';
 
 /**
  * Give the Vitest worker a macrotask turn between the many synchronous tests. Without it the worker's RPC to the main
@@ -17,7 +17,7 @@ const yieldToWorker = () => new Promise((r) => setTimeout(r, 0));
 
 const stored = nulmeting as unknown as {
   commit: string;
-  runs: Record<string, { outcome_hash: string | null; fingerprint: string }>;
+  runs: Record<string, { outcome_hash: string | null; fingerprint: string; eind: string }>;
   runlogs: Record<string, RunLog>;
 };
 
@@ -42,6 +42,7 @@ describe('ronde 6b-A.1 · M2 uitkomst exact gelijk aan de nulmeting', () => {
         const k = runKey(b);
         expect(r.runlog.outcome_hash, k).toBe(stored.runs[k]?.outcome_hash);
         expect(fingerprint(r), k).toBe(stored.runs[k]?.fingerprint);
+        expect(endFingerprint(r), k).toBe(stored.runs[k]?.eind);
       }
     });
   }
@@ -51,7 +52,7 @@ describe('ronde 6b-A.1 · M2 uitkomst exact gelijk aan de nulmeting', () => {
       await yieldToWorker();
       const rep = replay(scenarioById(log.scenario_id) as NonNullable<ReturnType<typeof scenarioById>>, JSON.parse(JSON.stringify(log)) as RunLog);
       expect(rep.identical, k).toBe(true);
-      expect(fingerprint(rep.runner), k).toBe(stored.runs[k]?.fingerprint);
+      expect(endFingerprint(rep.runner), k).toBe(stored.runs[k]?.eind);
     });
   }
 });

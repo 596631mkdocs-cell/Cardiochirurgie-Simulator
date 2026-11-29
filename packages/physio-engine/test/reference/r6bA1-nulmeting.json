@@ -1,21 +1,21 @@
 {
- "beschrijving": "Nulmeting ronde 6b-A.1: engine per laag en populatie (hash van het hele beloop en de volledige eindsnapshot)",
- "commit": "ee554e4fb1fa16f877e23f7c7e71e75231020984",
+ "beschrijving": "Nulmeting r6bA1: engine per laag en populatie (hash over elke snapshot vanaf t = 0 en de volledige eindsnapshot op L5, exacte getallen)",
+ "commit": "a7719c7a9c31fb78ef9843659aa37381f02a50b0",
  "cases": {
   "baseline-volwassene@L1": {
-   "trajectory": "b210691bc07d4b81f6bdd97bd7d4cdfd2ab0a32ed6974dab26f09167d08e2e50"
+   "trajectory": "8d8c246c8fe33c4d4db477ae814a84f9350e5ef3386718cdba9e8881499f0d83"
   },
   "baseline-volwassene@L2": {
-   "trajectory": "3bcc8bc45d7a8e499748a6b7e99cd3740b32fa90998cc58cd5d2518c89785590"
+   "trajectory": "f8d47c43ced88c5c28ab68566bcc7e404a32288eaecbeabaa20e5d9e13fb1b62"
   },
   "baseline-volwassene@L3": {
-   "trajectory": "0a7a53392a5d18c2fb651255bfa2f8b0c4782a05685aa7b6e9a69447934d51f1"
+   "trajectory": "71279be458757cc77e907b66fa1f406eb47f668b0e89dd9393c2d632dd13ad76"
   },
   "baseline-volwassene@L4": {
-   "trajectory": "597362ea1767f94208b63d54aed336ff692e9807659d8f3b0c35b001df37eff6"
+   "trajectory": "2cbcb2de27547b1dacc9b41b6518c77fa031b5f39a542863302491e5d9bfa950"
   },
   "baseline-volwassene@L5": {
-   "trajectory": "1eec6df394a9605def3200bfb3863bbdd6c050dee5461eca9108e0367657a0a0",
+   "trajectory": "0c634d4d33de3cf316f8dcd5e21e04b4aa7442de1848fe3d4c1c21a1cb158c4c",
    "final": {
     "hr": 75.0000142627375,
     "sv": 76.37622251075088,
@@ -154,19 +154,19 @@
    }
   },
   "baseline-zuigeling@L1": {
-   "trajectory": "ffcd78ff20ce1476971f0caa0f71e71192ac263b80a54ff4b10b889b526fda95"
+   "trajectory": "f3779361349de6b26d604c98b6cd1b1c6f8f949b0cc05b781f5c73e2bc2fa7b5"
   },
   "baseline-zuigeling@L2": {
-   "trajectory": "ca53f11c360c481f3227263fdf5e0dd359adb8f2c97c0b7cc4d124d47b7d27c4"
+   "trajectory": "8aa6d9b484927a295caa38c00ed621e600a96838ea6819b8f816911f65ae7c38"
   },
   "baseline-zuigeling@L3": {
-   "trajectory": "3da7eb2c64209547389aee01a02f7716f94604369db7c4604afd6d85190f6163"
+   "trajectory": "8503a93e23872e819af14c065065ebbc18ac4fe7ddac4268532624706e357ee6"
   },
   "baseline-zuigeling@L4": {
-   "trajectory": "1a8b69b1aceb396cc71306dfa3bf105c0bc65a4926ac8402ec87b7a410d689f6"
+   "trajectory": "b5a39b77a29896d77a44752996fdab51964b89afbe05ce6b72509a173d2198c8"
   },
   "baseline-zuigeling@L5": {
-   "trajectory": "632b88f904725adaf79502e7785f6d5da898fd7dcea7e8a6329873180a34d087",
+   "trajectory": "17e4216cf5eb17c4aa4901877cee2f708d2a841f20f0012e871937730986c4d1",
    "final": {
     "hr": 130.00001369382665,
     "sv": 9.717615715936171,
@@ -305,19 +305,19 @@
    }
   },
   "volumeverlies-15pct@L1": {
-   "trajectory": "f89b3216ffc03a3ca841c96d415d3af25b029b309c634b97058f24d50d8a9b8d"
+   "trajectory": "7d518871b8049a5a22a98819ff88a5096a0b22a8336cd8b69bb0f86f4e36f6bd"
   },
   "volumeverlies-15pct@L2": {
-   "trajectory": "b87bed02f3a6d178c4f9a3d6a3dfdf326a75adb3d836b086c09ca5ce19776336"
+   "trajectory": "628ad86543816be4c054ed767991821410690a93d939e048376866457a19447a"
   },
   "volumeverlies-15pct@L3": {
-   "trajectory": "b134a82ea500681020490992716d69109e0103a0c29ab9e198e0ae893fa12911"
+   "trajectory": "9d9a973c170eec88aae24fb8a4729d7db48a03b0b63f7c4939f7c8f92297d900"
   },
   "volumeverlies-15pct@L4": {
-   "trajectory": "de68c39c673d8d0a8211babf154ac29408bfd1e3d20027013a66e3e533e84764"
+   "trajectory": "ea94619aa5fc4744c21b208f185ec6aafe247760c96e2140c5f837150ffa53e8"
   },
   "volumeverlies-15pct@L5": {
-   "trajectory": "91f36390f0d2ee514f2f1502b128d594e2bacc967240876b59286b88865d53e4",
+   "trajectory": "c2e16d0dbbde47b18bf9aa514094213969974fa75d1f565b84e720307b774809",
    "final": {
     "hr": 91.95672300098029,
     "sv": 47.27747378484833,
@@ -456,19 +456,19 @@
    }
   },
   "vochtbolus-10mlkg@L1": {
-   "trajectory": "8c420118b6b4f1e0b84adefd230a27a9865ae7c40ab5e1555ddc13cd464a2ad3"
+   "trajectory": "e56b397e02f2e6a815a76c46ccd614223297740910d2e5c3718be6206a4d6927"
   },
   "vochtbolus-10mlkg@L2": {
-   "trajectory": "f73b754e641d13f012bbc358f886832d3685eb9fc699f2714006403461fb3858"
+   "trajectory": "6187a3f18d197342296bf9bfff0fc3df8f8f4cfaeca288fa395f0d02032d22fe"
   },
   "vochtbolus-10mlkg@L3": {
-   "trajectory": "bd62b415cf10c0dcc5236dbcf001bbf866b866c2f03af8539642b9d929d77b50"
+   "trajectory": "10ef63618924259f7313e131f514a1e765d226eb97a17463e909a2b037cde130"
   },
   "vochtbolus-10mlkg@L4": {
-   "trajectory": "6550dcd1c8ce85f7551b68de49babbe1c0549d8bb880756f05516df745fe286e"
+   "trajectory": "7f99a8f14b7e8c69e5ac8631a5415d4b2186e1e2daca8d54222fa61c5b530a3e"
   },
   "vochtbolus-10mlkg@L5": {
-   "trajectory": "795aae192aaef4cde907cd4f9ed0a83341ef73cb841e32c7cd5398dcb7179f58",
+   "trajectory": "db5ef19c600db596a2a57789577d0f736ad56949f6e8bf5c5c9dc04111b32379",
    "final": {
     "hr": 67.60011418016616,
     "sv": 92.8900941567457,
@@ -607,19 +607,19 @@
    }
   },
   "svr-x1.5@L1": {
-   "trajectory": "fdc16b43d76bf5773977407d6b626b7dbc71cd7506684576cff2d93821d35ae5"
+   "trajectory": "3fd20051647ea06851be1fc8e9079e12c03c4d0c6a27d47dbf2e5ceb5a614abd"
   },
   "svr-x1.5@L2": {
-   "trajectory": "6d201b36ff7367344f709e1bb377d6fae71978e81cf23635ff77616c00b23901"
+   "trajectory": "ede468dd5b78aaf506e560fbc7cb7ff3eee318e024800c5a461f141e49d4715a"
   },
   "svr-x1.5@L3": {
-   "trajectory": "0cba9793f91a8afd35a2234017b20a41f55c89c03f2cc39241f834077507293a"
+   "trajectory": "bcd78a47917c2168ec7620086d28e618e462221d84d33352b731bf6127224367"
   },
   "svr-x1.5@L4": {
-   "trajectory": "b1ba5631f6458a4510f9fce61667784dff1d3913bf5892f20ca800ef4abc96e3"
+   "trajectory": "188039a18322f36cfdfe877ff838eee144bb9ea2d990f3b9b548d955342573f3"
   },
   "svr-x1.5@L5": {
-   "trajectory": "232cf6a7f955742f13bce235d2a3e5dafae559829a4fb4d37257eb09e5fd2256",
+   "trajectory": "fbc88dabdc877efb0e50a4681f8066a695cb4d95943928de3017f83222f19d4c",
    "final": {
     "hr": 62.85251043977017,
     "sv": 76.16506441983938,
@@ -758,19 +758,19 @@
    }
   },
   "contractiliteit-x0.6@L1": {
-   "trajectory": "bd84cae05a5aff5dbbd887bf18d42c854d5fab2f2d10eb181682c136a364079f"
+   "trajectory": "733ce562002e524cb835ddea14df30c2ac99759843a5aef96cc506a602fc4275"
   },
   "contractiliteit-x0.6@L2": {
-   "trajectory": "945be66f1254d10ce8a0b893815b894b40be19717ba34f24b58b6a1f474b6695"
+   "trajectory": "945a6ed009f7230c7bcef7f9650f4492f6a4c23ffa0f7b42a8c7f5d23696c77a"
   },
   "contractiliteit-x0.6@L3": {
-   "trajectory": "af0b3d091985a7b0f4deae90c573a6c038a89615f94ec5a4c9e822106f13caf9"
+   "trajectory": "9fad00e9643eb88864ed9ee7a79168883d39ed379184decc601318d668b5870c"
   },
   "contractiliteit-x0.6@L4": {
-   "trajectory": "d6cf6254abb81850e23bc4c05bc3ccaf5030204228618d107fccf6645d9813d6"
+   "trajectory": "f6162d66b20c30b24a6b2b4914dbfaf0cb1b994d2f43f801fda68ecfa0b6898c"
   },
   "contractiliteit-x0.6@L5": {
-   "trajectory": "f2fd1dfea549e2e1ad696fb0304696b562f2e9b9e93a97a7c209bb2e4e7116b7",
+   "trajectory": "190a73e1ce49512ee61d85c5589426547be3fdf8b80dac3f11c5c27aa0f9e635",
    "final": {
     "hr": 83.96724639569048,
     "sv": 56.24340421197435,
@@ -909,19 +909,19 @@
    }
   },
   "noradrenaline-0.1@L1": {
-   "trajectory": "4b0a940c6485ef18651d14fb41ae2a7fa66097499f82c9fd6e0d3123f835dc01"
+   "trajectory": "aefdcaafbf71b2ad6e8c7b7dde1e3c51466eb2725ad96cfd91a43c75bfb4ad67"
   },
   "noradrenaline-0.1@L2": {
-   "trajectory": "2a0a3d58735e0df67a29c5d5383cd79fec3b490bdf80a1860b0d331c841296cf"
+   "trajectory": "b007ba9cd2c420347c7e363734d83787c22140a18ec36e1c413e8579fa342988"
   },
   "noradrenaline-0.1@L3": {
-   "trajectory": "59e87da5a051f5b810b2b7826de85f13473ef364e5dded4cc75289476c3708e4"
+   "trajectory": "75a8feb75578c915e2e5bedc8c27dc21151eaaea84d81308089828fa3bbec55a"
   },
   "noradrenaline-0.1@L4": {
-   "trajectory": "0ea5809a3bc3320a36ba20948971694b9be79af99aa81b4ff5355b733a6e31a0"
+   "trajectory": "71ba6221e52bfb3ab167ac3b9a4f7af5da709be56a7da9b869be87ac27236319"
   },
   "noradrenaline-0.1@L5": {
-   "trajectory": "793e939b42f3456b23f17f838f8bcfa4fc6fafb301098b9e492618dd729cccd5",
+   "trajectory": "dd1c05a771be47d7c5d6fe446b79ed0f4ee7fdfeb4dac091ca8d2be9ca8a54d2",
    "final": {
     "hr": 64.79399898330736,
     "sv": 81.52967712326965,
@@ -1062,19 +1062,19 @@
    }
   },
   "dobutamine-5@L1": {
-   "trajectory": "905584a27deb628b6c1d65caa68a5e2c3c5542862b122db6dbb07afe1bfbaad7"
+   "trajectory": "8c7b1336e61cabff3f2eb60707120ac415d07c32bb7c3d2de8aa00269d04f3b5"
   },
   "dobutamine-5@L2": {
-   "trajectory": "1ec89fc87a60684be96b821df44ade74eeede45ef6306381ae073b92ee53b5fa"
+   "trajectory": "c9228dce69404531288c5df69ca68c8d15d91b54cb89f0e93b7bf6a16b4992ef"
   },
   "dobutamine-5@L3": {
-   "trajectory": "d057cbdd86b89fc8a5cb41d48e726d84986e3d17e8ca9b884434f31bd13cd47a"
+   "trajectory": "9828c8241d894b979120e93710fc98c56551d9cab055fb282bc0accddcbf067f"
   },
   "dobutamine-5@L4": {
-   "trajectory": "d2cd19f33775f7b54adc74a63f9156442438701ad2b084a60a84eaafd2917f50"
+   "trajectory": "38ca6a6634bc5c3d00fa3a1948e3c271893abedf8eb8a728b17b719c2da3bfdd"
   },
   "dobutamine-5@L5": {
-   "trajectory": "84bed5c940f715a0be18c14bda0dda24d630fee132b83a2013a225b43bbd55e6",
+   "trajectory": "812f9fe352bfd795ebc1b513a94efa6c2917f1a17c321fed37a0643cfdfd9f1b",
    "final": {
     "hr": 82.42847347200738,
     "sv": 79.57718963037338,
@@ -1215,19 +1215,19 @@
    }
   },
   "kind-volumeverlies-15pct@L1": {
-   "trajectory": "4a765324704a2cb506c1c6c88b5e59d3009f26ee47c63883b8624a7a075ffa99"
+   "trajectory": "c4529db1307f42ea22cd93fe63470cadbf2ce81abd9a1a414e3014f0040c457c"
   },
   "kind-volumeverlies-15pct@L2": {
-   "trajectory": "d0c3fdf4cd35910bc3b05f47a11547c5b336158359675e09f0543b180e89d569"
+   "trajectory": "9a024e5ac8a18f35bc109e2635416c3099375a456d27bb5581ca1027af724e51"
   },
   "kind-volumeverlies-15pct@L3": {
-   "trajectory": "ae98855ade4075dc69ca8c2094e8ad58b0c7bca622feb2f8901fe93ae0f1c3c4"
+   "trajectory": "218a7cd99e3bc44180ac010d498f4985c1afa36dd0c5f1c4df66ca307d257b6a"
   },
   "kind-volumeverlies-15pct@L4": {
-   "trajectory": "09f8e6c5d8b3bd801b98f756b03d998660cfd6af01b91cccd2e8c03a4a9eb568"
+   "trajectory": "9bb2875a6423b0bd04a4021ff2e2520d5b5f72ab5c34aa31644557b1e0ce9683"
   },
   "kind-volumeverlies-15pct@L5": {
-   "trajectory": "b6571cb03aa6b62f97762994be175106829e4062e28363319d35acc343638e48",
+   "trajectory": "f515239053057e6622e32a574d578f0c8929fa4970373c9ae92d9b59f7e0b13e",
    "final": {
     "hr": 116.38599962435826,
     "sv": 18.33107686156493,
@@ -1366,19 +1366,19 @@
    }
   },
   "rust-neonaat@L1": {
-   "trajectory": "6ccdb975bac7c597b8cf1d7365b958d6d256fa189de368a04af543dd3e174352"
+   "trajectory": "268f14adfe5624322ea3a7fa4046cb25f7daedd93f8a08f27485c252481a7c87"
   },
   "rust-neonaat@L2": {
-   "trajectory": "0c6cf789d4b62448bc77ce03580152bf372abaff9b56552e402b398d5e8b0a3a"
+   "trajectory": "ed78149b5077ac6775abcea835114132ea8d9339ad96da1729f92f35644d6056"
   },
   "rust-neonaat@L3": {
-   "trajectory": "c7b906bfb63b24eb26ae74d926fa22d907fdf0ccd5a3d9cbaf2726e6c5a9dcb6"
+   "trajectory": "2a47a9ee655223250eaae8b8f0604a191d4e6ec9fcdc342de58174392da012be"
   },
   "rust-neonaat@L4": {
-   "trajectory": "337e253e7fda1e1908c60f3713cbecd7b7e8d72a7629bb9d952019d0e90976a4"
+   "trajectory": "3770c0a6a2d1d9762a0d7beb30f6f7ec2691a72d5e921de91a2a7e87bcb765dc"
   },
   "rust-neonaat@L5": {
-   "trajectory": "b86de06994bab1774e4c4a36289582086cf68074fbc942e71038fb3cf1905c7c",
+   "trajectory": "5d4fc2fbab37dccbe51991d93025babc45eb4840e9cdd88ec3460dc1c010a27a",
    "final": {
     "hr": 140.00000000220265,
     "sv": 5.511981897750339,
@@ -1517,19 +1517,19 @@
    }
   },
   "rust-zuigeling@L1": {
-   "trajectory": "ffcd78ff20ce1476971f0caa0f71e71192ac263b80a54ff4b10b889b526fda95"
+   "trajectory": "f3779361349de6b26d604c98b6cd1b1c6f8f949b0cc05b781f5c73e2bc2fa7b5"
   },
   "rust-zuigeling@L2": {
-   "trajectory": "ca53f11c360c481f3227263fdf5e0dd359adb8f2c97c0b7cc4d124d47b7d27c4"
+   "trajectory": "8aa6d9b484927a295caa38c00ed621e600a96838ea6819b8f816911f65ae7c38"
   },
   "rust-zuigeling@L3": {
-   "trajectory": "3da7eb2c64209547389aee01a02f7716f94604369db7c4604afd6d85190f6163"
+   "trajectory": "8503a93e23872e819af14c065065ebbc18ac4fe7ddac4268532624706e357ee6"
   },
   "rust-zuigeling@L4": {
-   "trajectory": "1a8b69b1aceb396cc71306dfa3bf105c0bc65a4926ac8402ec87b7a410d689f6"
+   "trajectory": "b5a39b77a29896d77a44752996fdab51964b89afbe05ce6b72509a173d2198c8"
   },
   "rust-zuigeling@L5": {
-   "trajectory": "632b88f904725adaf79502e7785f6d5da898fd7dcea7e8a6329873180a34d087",
+   "trajectory": "17e4216cf5eb17c4aa4901877cee2f708d2a841f20f0012e871937730986c4d1",
    "final": {
     "hr": 130.00001369382665,
     "sv": 9.717615715936171,
@@ -1668,19 +1668,19 @@
    }
   },
   "rust-kind@L1": {
-   "trajectory": "cf1d67a1cb860c228c11d25661697fe9a34b1a69577b62f6552b5f0c65a2e332"
+   "trajectory": "7ad480eae071a639d4317af772e50c2214b1d151024272eeae5329e7ff7887ab"
   },
   "rust-kind@L2": {
-   "trajectory": "50d3cb10a3c03f3301f90eae52412b10d90fa215e2dcfed679c76c4e85d0f859"
+   "trajectory": "00bcfbc4a2406919b187fe99796c7b219373df5ab65a69d0276573d7944bc864"
   },
   "rust-kind@L3": {
-   "trajectory": "77ff2c07fc653b03e91fb1b2d2684ea06b9bf3ee807623a8c05c74935d0c2eb8"
+   "trajectory": "2d883d2b7781aeb4fca6b9b611be85dab9e96ceb100ff3f2570069b1f38b0508"
   },
   "rust-kind@L4": {
-   "trajectory": "1597b0313c261f3b69fe309868682c658ff4bf06fcabfbe86b56b97b4897f7fb"
+   "trajectory": "e57f2f521ac815536b58edd3efc41269361203420aecc8d7ef12169a92bc194b"
   },
   "rust-kind@L5": {
-   "trajectory": "866d59d713669a0ea3f96b9b69f8326369a50d5a4863044e1f65ce1e9d457109",
+   "trajectory": "126431a56eca8de4482380574ac36c15ef8623844e5fa076deb46dba3c683cd5",
    "final": {
     "hr": 95.00000271758066,
     "sv": 29.44808604607097,
@@ -1819,19 +1819,19 @@
    }
   },
   "rust-adolescent@L1": {
-   "trajectory": "c39dc2bf8d47f0929952d2e9c141aab3133bc4f101d61775c7c36950056523a5"
+   "trajectory": "80e4f73a7eeb960143f358cfd4df71d998128581b2290f1df3010d36fd10a0a5"
   },
   "rust-adolescent@L2": {
-   "trajectory": "9d28576ff992f047c6b3fd94fe932246356f05197b28fa00a932b397b45ca82a"
+   "trajectory": "a33e98763fa17e44caf119e70b56ea760aca102fc05643e5f2cb86cdac854648"
   },
   "rust-adolescent@L3": {
-   "trajectory": "052c5d7367201667e771787b267dd79fe8ff4f003fb26d738ed99d11feb1f907"
+   "trajectory": "b9c55bbb81747828c1d87edcbb571b2e64fad761888bda807705fe1e1a67229f"
   },
   "rust-adolescent@L4": {
-   "trajectory": "e6082b73620d46358e925182272bbf33891cb0cc620b4c45dfa0d93723631900"
+   "trajectory": "e33d0331c57b34d02218e79ba46c6eb3fabfedb2aa879a5e48d61163b70c0e2c"
   },
   "rust-adolescent@L5": {
-   "trajectory": "4ef0edc6fe82a1cebf6c149baca99680344f695caecf4ecd465a5dd0625e38e7",
+   "trajectory": "6ba6d62b96f97942014bdeafcc41a5c22d8263da432a78fa6aa12490bd9d0141",
    "final": {
     "hr": 85.00004522817363,
     "sv": 60.706596041428014,
@@ -1970,19 +1970,19 @@
    }
   },
   "rust-volwassene@L1": {
-   "trajectory": "b210691bc07d4b81f6bdd97bd7d4cdfd2ab0a32ed6974dab26f09167d08e2e50"
+   "trajectory": "8d8c246c8fe33c4d4db477ae814a84f9350e5ef3386718cdba9e8881499f0d83"
   },
   "rust-volwassene@L2": {
-   "trajectory": "3bcc8bc45d7a8e499748a6b7e99cd3740b32fa90998cc58cd5d2518c89785590"
+   "trajectory": "f8d47c43ced88c5c28ab68566bcc7e404a32288eaecbeabaa20e5d9e13fb1b62"
   },
   "rust-volwassene@L3": {
-   "trajectory": "0a7a53392a5d18c2fb651255bfa2f8b0c4782a05685aa7b6e9a69447934d51f1"
+   "trajectory": "71279be458757cc77e907b66fa1f406eb47f668b0e89dd9393c2d632dd13ad76"
   },
   "rust-volwassene@L4": {
-   "trajectory": "597362ea1767f94208b63d54aed336ff692e9807659d8f3b0c35b001df37eff6"
+   "trajectory": "2cbcb2de27547b1dacc9b41b6518c77fa031b5f39a542863302491e5d9bfa950"
   },
   "rust-volwassene@L5": {
-   "trajectory": "1eec6df394a9605def3200bfb3863bbdd6c050dee5461eca9108e0367657a0a0",
+   "trajectory": "0c634d4d33de3cf316f8dcd5e21e04b4aa7442de1848fe3d4c1c21a1cb158c4c",
    "final": {
     "hr": 75.0000142627375,
     "sv": 76.37622251075088,
@@ -2121,7 +2121,7 @@
    }
   },
   "vf-cpr-ecmo-volwassene@L5": {
-   "trajectory": "a3254ddf57939b4bdae9c75440ff7048dd86c1648a1b71581be6299774194af9",
+   "trajectory": "9401ef7e8c05a3f5597f919380e4657407c420e6ab93727275d22c823d0407d2",
    "final": {
     "hr": 0,
     "sv": 0,
@@ -2140,7 +2140,9 @@
     "msfp": 16.52926298049104,
     "vs": 2004.7634672052707,
     "vu": 2727.605850506898,
-    "vpul": null,
+    "vpul": {
+     "$getal": "NaN"
+    },
     "contractility": 0.8106069509340283,
     "contractilityRV": 0.8106069509340283,
     "contractilityLV": 0.8106069509340283,
@@ -2261,8 +2263,147 @@
     }
    }
   },
+  "ecmo-met-pols-volwassene@L5": {
+   "trajectory": "19bd58f2451c14f1fee389930458e5be4a6918344cf29656a2ca00d65ff57403",
+   "final": {
+    "hr": 63.82081531647743,
+    "sv": 79.2999385538567,
+    "co": 5.0609867330536975,
+    "ci": 2.650554833758381,
+    "map": 91.53325017559644,
+    "sbp": 127.87304727843596,
+    "dbp": 73.3905928513902,
+    "cvp": 3.1088843350759054,
+    "lap": 8.112309588709767,
+    "pap": 13.41350459453518,
+    "spap": 23.796303766775047,
+    "dpap": 8.229888216190538,
+    "svr": 12.300598896219112,
+    "pvr": 1.0474627351229546,
+    "msfp": 12.631647494093553,
+    "vs": 1508.1722544602064,
+    "vu": 3224.1970632519624,
+    "vpul": 127.71363546283938,
+    "contractility": 1,
+    "contractilityRV": 1,
+    "contractilityLV": 1,
+    "fill": 1.0046339175907246,
+    "ppv": 15.516718434434186,
+    "preloadIndex": 0.8808154867630957,
+    "perfusionIndex": 1.0382799172239867,
+    "fio2": 0.4,
+    "peep": 5,
+    "pit": 1.8655640500000001,
+    "pao2Alv": 230.92327035281366,
+    "pao2": 196.48103427809798,
+    "sao2": 0.9952475172678654,
+    "cao2": 19.279934630207265,
+    "cvo2": 15.562276889753523,
+    "svo2": 0.8216475860031083,
+    "pvo2": 47.796185907208596,
+    "do2": 1361.336409578067,
+    "vo2": 262.5,
+    "vo2Demand": 262.5,
+    "o2er": 0.1928252253837531,
+    "shunt": 0.035838126671372934,
+    "paco2": 43.42138371774907,
+    "etco2": 40.139534948384316,
+    "va": 4.17375,
+    "ve": 6825,
+    "rr": 14,
+    "vt": 487.5,
+    "ph": 7.378247454944455,
+    "hco3": 24.721360555966367,
+    "sbe": -0.0005367130957991684,
+    "lactate": 1.0005367130957992,
+    "hb": 14,
+    "p50": 27.144828152966653,
+    "ppeak": 16.571969696969695,
+    "pplat": 13.125,
+    "urine": 1.4841848823558568,
+    "temp": 37,
+    "sedation": 0,
+    "stressEff": 0,
+    "newtonIterations": 7,
+    "rhythm": "sinus",
+    "paced": false,
+    "pacedAtria": false,
+    "atrialRate": 63.82081531647743,
+    "pulse": true,
+    "arrest": false,
+    "cpr": false,
+    "ischemia": 0,
+    "pPeri": 0,
+    "vPeri": 0,
+    "bleedRate": 0,
+    "drainRate": 0,
+    "ecmoFlow": 1.999910700930146,
+    "cpp": 65.27828326268043,
+    "t": 3000,
+    "step": 3000,
+    "layer": "L5",
+    "vTotal": 5100,
+    "fluidInCum": 0,
+    "urineCum": 92.36545491218764,
+    "drainCum": 0,
+    "fluidBalance": -92.36545491218764,
+    "infusions": {},
+    "vent": {
+     "mode": "mechanical",
+     "fio2": 0.4,
+     "peep": 5,
+     "rr": 14,
+     "vtMl": 487.5
+    },
+    "warnings": 0,
+    "coag": {
+     "heparin": 0,
+     "fib": 3,
+     "plt": 250,
+     "factor": 1,
+     "txa": 0
+    },
+    "support": {
+     "wires": false,
+     "sternotomy": false,
+     "pacing": {
+      "mode": "uit",
+      "rate": 0,
+      "maxOutput": false
+     },
+     "ecmoTarget": 2,
+     "ecmoAt": 2400,
+     "ecmoFlow": 1.999910700930146,
+     "iabp": false,
+     "chestOpen": false,
+     "resternotomyAt": null,
+     "controlAt": null,
+     "openAt": null,
+     "orOpen": false,
+     "drainBoost": 0
+    },
+    "arrestInfo": {
+     "active": false,
+     "since": 0,
+     "cause": "",
+     "cpr": false,
+     "shocks": 0,
+     "noFlowS": 0,
+     "lastCheck": 0,
+     "stun": 0,
+     "dead": false,
+     "deathReason": ""
+    },
+    "rhythmInfo": {
+     "kind": "sinus",
+     "rate": 0,
+     "pulseless": false,
+     "since": 0
+    }
+   }
+  },
   "af-160-volwassene@L5": {
-   "trajectory": "c44a18a0528a6d45854b4a0de2ddca6cf694200d64406f4fb00f29125cb52ed0",
+   "trajectory": "fd69d8886a8afb5c510789715baf0312c18e127d464a5fe2a23c6766c6ad6c3a",
    "final": {
     "hr": 160,
     "sv": 36.309896459187264,
@@ -2403,7 +2544,7 @@
    }
   },
   "af-90-volwassene@L5": {
-   "trajectory": "a4a14788c4cca57cfa3d6d6801d6a4f7779816780d7174fffa65d338bba8e03d",
+   "trajectory": "52887f8f844a2020e3503d8de264bdee8ad6ca57d8314b73a3def6c9dc11663e",
    "final": {
     "hr": 90,
     "sv": 60.37464836070849,
@@ -2544,7 +2685,7 @@
    }
   },
   "rocuronium-spontaan-volwassene@L5": {
-   "trajectory": "3eb15be563616ee66b7f60519f45284686bfd1df1cb7dd85abe36c53b73e03d8",
+   "trajectory": "f702597679bec2cc249312ab226973819eafdacbc8ba444c8a64039f6c6d66c4",
    "final": {
     "hr": 40,
     "sv": 0,
@@ -2563,7 +2704,9 @@
     "msfp": 18.31276942663756,
     "vs": 2221.077320459327,
     "vu": 2511.2919972528416,
-    "vpul": null,
+    "vpul": {
+     "$getal": "NaN"
+    },
     "contractility": 0.17857679877274815,
     "contractilityRV": 0.17857679877274815,
     "contractilityLV": 0.17857679877274815,
@@ -2598,8 +2741,12 @@
     "lactate": 2.2932188665142155,
     "hb": 14,
     "p50": 43.78628636841292,
-    "ppeak": null,
-    "pplat": null,
+    "ppeak": {
+     "$getal": "NaN"
+    },
+    "pplat": {
+     "$getal": "NaN"
+    },
     "urine": 1.0789945137986419,
     "temp": 37,
     "sedation": 0,
@@ -2685,7 +2832,7 @@
    }
   },
   "pompfalen-stilstand-volwassene@L5": {
-   "trajectory": "c59f36d505e65676437819b6c4391bb037a6928c84101369efb043594ecd292f",
+   "trajectory": "3bb19fad5515b5a7c6ebc3ad0a3a52167cad9b36a3452f8b92c17f6e94a5965f",
    "final": {
     "hr": 107.00120970038832,
     "sv": 16.915256963963838,
@@ -2824,7 +2971,7 @@
    }
   },
   "nabloeding-resternotomie-volwassene@L5": {
-   "trajectory": "c3a5324760d7104a8bd5666f3c506c3b7527452e457c57417f25b153a17ef831",
+   "trajectory": "a55b66541a8efea7eb7a7c715193735d3bd8ddc1d566e84343e52f5b57ee366d",
    "final": {
     "hr": 80.4732875192126,
     "sv": 65.48742248714774,
@@ -2963,7 +3110,7 @@
    }
   },
   "nabloeding-reexploratie-volwassene@L5": {
-   "trajectory": "c6bed1c4c2edf2fb7d900338240a8959c7c87b47980fe8f541e07f0dacc4ef1d",
+   "trajectory": "595c5e444353893028cafb1b1770c4e4e2fec65e42476b23f612b0698b8549f6",
    "final": {
     "hr": 82.59633256727165,
     "sv": 61.70244396414608,
@@ -3102,7 +3249,7 @@
    }
   },
   "vf-cpr-ecmo-zuigeling@L5": {
-   "trajectory": "520a0c7edf7e6d9d0dd773fe40be11de8ef121c1eb56e42888c19b8342341786",
+   "trajectory": "8dcc293697d81840d5fbff56a491b0c787292008af05533a0d5f0ab13453977f",
    "final": {
     "hr": 0,
     "sv": 0,
@@ -3121,7 +3268,9 @@
     "msfp": 8.3664755499183,
     "vs": 133.95487944105554,
     "vu": 369.4746346923848,
-    "vpul": null,
+    "vpul": {
+     "$getal": "NaN"
+    },
     "contractility": 0.8053177632810609,
     "contractilityRV": 0.8053177632810609,
     "contractilityLV": 0.8053177632810609,
@@ -3242,8 +3391,147 @@
     }
    }
   },
+  "ecmo-met-pols-zuigeling@L5": {
+   "trajectory": "802e30814e8d63484eeb36a1c0a3e79b466e8f9e147cac01be73bc9c5da337c5",
+   "final": {
+    "hr": 82.93311432489149,
+    "sv": 10.046661291326739,
+    "co": 0.8332009094570625,
+    "ci": 2.3084185967103346,
+    "map": 85.24880739781793,
+    "sbp": 112.12917761421292,
+    "dbp": 71.82877249218144,
+    "cvp": 1.8959059,
+    "lap": 5.0708267712378765,
+    "pap": 10.347241379650022,
+    "spap": 19.65198491609444,
+    "dpap": 5.701844681545086,
+    "svr": 28.78443033074697,
+    "pvr": 6.332703851524127,
+    "msfp": 7.65659265232886,
+    "vs": 122.45613749768508,
+    "vu": 380.9733766357553,
+    "vpul": 8.44251236573352,
+    "contractility": 1,
+    "contractilityRV": 1,
+    "contractilityLV": 1,
+    "fill": 1.0175945523907302,
+    "ppv": 20,
+    "preloadIndex": 1,
+    "perfusionIndex": 1.033860392938269,
+    "fio2": 0.4,
+    "peep": 5,
+    "pit": 1.8959059,
+    "pao2Alv": 236.71685388050898,
+    "pao2": 230.3715825211055,
+    "sao2": 0.9976409565437004,
+    "cao2": 15.41937960526957,
+    "cvo2": 13.936910653251836,
+    "svo2": 0.9319181319211557,
+    "pvo2": 64.65722217223295,
+    "do2": 436.8482338465695,
+    "vo2": 42,
+    "vo2Demand": 42,
+    "o2er": 0.09614322949226185,
+    "shunt": 0.01470469617932185,
+    "paco2": 38.78651689559282,
+    "etco2": 35.95833337195584,
+    "va": 0.7475999999999999,
+    "ve": 1176,
+    "rr": 24,
+    "vt": 49,
+    "ph": 7.417066595372226,
+    "hco3": 24.147302960547925,
+    "sbe": -0.00010362798711049948,
+    "lactate": 1.0001036279871105,
+    "hb": 11,
+    "p50": 24.53285223954574,
+    "ppeak": 17.2673416039438,
+    "pplat": 13.75,
+    "urine": 2.979385444570675,
+    "temp": 37,
+    "sedation": 0,
+    "stressEff": 0,
+    "newtonIterations": 9,
+    "rhythm": "sinus",
+    "paced": false,
+    "pacedAtria": false,
+    "atrialRate": 82.93311432489149,
+    "pulse": true,
+    "arrest": false,
+    "cpr": false,
+    "ischemia": 0,
+    "pPeri": 0,
+    "vPeri": 0,
+    "bleedRate": 0,
+    "drainRate": 0,
+    "ecmoFlow": 1.999910700930146,
+    "cpp": 66.75794572094357,
+    "t": 3000,
+    "step": 3000,
+    "layer": "L5",
+    "vTotal": 546,
+    "fluidInCum": 0,
+    "urineCum": 17.28488183159081,
+    "drainCum": 0,
+    "fluidBalance": -17.28488183159081,
+    "infusions": {},
+    "vent": {
+     "mode": "mechanical",
+     "fio2": 0.4,
+     "peep": 5,
+     "rr": 24,
+     "vtMl": 49
+    },
+    "warnings": 0,
+    "coag": {
+     "heparin": 0,
+     "fib": 2,
+     "plt": 250,
+     "factor": 1,
+     "txa": 0
+    },
+    "support": {
+     "wires": false,
+     "sternotomy": false,
+     "pacing": {
+      "mode": "uit",
+      "rate": 0,
+      "maxOutput": false
+     },
+     "ecmoTarget": 2,
+     "ecmoAt": 2400,
+     "ecmoFlow": 1.999910700930146,
+     "iabp": false,
+     "chestOpen": false,
+     "resternotomyAt": null,
+     "controlAt": null,
+     "openAt": null,
+     "orOpen": false,
+     "drainBoost": 0
+    },
+    "arrestInfo": {
+     "active": false,
+     "since": 0,
+     "cause": "",
+     "cpr": false,
+     "shocks": 0,
+     "noFlowS": 0,
+     "lastCheck": 0,
+     "stun": 0,
+     "dead": false,
+     "deathReason": ""
+    },
+    "rhythmInfo": {
+     "kind": "sinus",
+     "rate": 0,
+     "pulseless": false,
+     "since": 0
+    }
+   }
+  },
   "af-160-zuigeling@L5": {
-   "trajectory": "fa04960ffb8895845f6cbd2857b0aa36155049c254d10d60b082c81bbd816e03",
+   "trajectory": "0e754dfe9be1e5b7210474f4124d7e10cce0bfc457f0f699fad73b3b28a233d0",
    "final": {
     "hr": 160,
     "sv": 6.62980458911984,
@@ -3384,7 +3672,7 @@
    }
   },
   "af-90-zuigeling@L5": {
-   "trajectory": "9126c2c2dee42ddadeae2ae2eae21991fa69b72d508993a86b4fcca62763e5bf",
+   "trajectory": "e8aa0620de63a0d81f51e77d7767c0528feb5f491624fd26f6a8aba5bdb586d6",
    "final": {
     "hr": 90,
     "sv": 9.572945120090703,
@@ -3525,7 +3813,7 @@
    }
   },
   "rocuronium-spontaan-zuigeling@L5": {
-   "trajectory": "c25eb58c2a484cf20a599db63fce3127159e6f66988b66aa45eaa86fac308c10",
+   "trajectory": "4074086bf60c6d7f4754455e47ce0238c39267987688fd24a50cb3bb78730bc8",
    "final": {
     "hr": 40,
     "sv": 0,
@@ -3544,7 +3832,9 @@
     "msfp": 14.648477091112586,
     "vs": 234.535435026068,
     "vu": 268.89407910737236,
-    "vpul": null,
+    "vpul": {
+     "$getal": "NaN"
+    },
     "contractility": 0.18250063292421406,
     "contractilityRV": 0.18250063292421406,
     "contractilityLV": 0.18250063292421406,
@@ -3579,8 +3869,12 @@
     "lactate": 2.3100670169757542,
     "hb": 11,
     "p50": 40.986747563401735,
-    "ppeak": null,
-    "pplat": null,
+    "ppeak": {
+     "$getal": "NaN"
+    },
+    "pplat": {
+     "$getal": "NaN"
+    },
     "urine": 2.1386702673807347,
     "temp": 37,
     "sedation": 0,
@@ -3666,7 +3960,7 @@
    }
   },
   "pompfalen-stilstand-zuigeling@L5": {
-   "trajectory": "347167dd1315564c0a67c4e3df42b327ff881739e5ed9cad05aa4ad04dfa5274",
+   "trajectory": "0bb11301ce468d201665dd27f33fa30e536aef20b2119665a231bc046bb58800",
    "final": {
     "hr": 140.78212905537958,
     "sv": 2.473079006410584,
@@ -3805,7 +4099,7 @@
    }
   },
   "nabloeding-resternotomie-zuigeling@L5": {
-   "trajectory": "25df64c4d53f15d975eede769d1e99677095843200eeae0195df95438d4b1adf",
+   "trajectory": "f90ea2171cf8c1c152852bea4cab10f4bde337c7c87e209cb33adc8af9b76186",
    "final": {
     "hr": 136.49328324504486,
     "sv": 8.64818617415688,
@@ -3944,7 +4238,7 @@
    }
   },
   "nabloeding-reexploratie-zuigeling@L5": {
-   "trajectory": "e7bd4c21760a24e5aaee0eb6561ce9e173d89540e0ae8c5c355a54e382a5a109",
+   "trajectory": "89017564e09535edc4d6c4ffbd2e3ca6896565ca498f52c8c93045d66726015b",
    "final": {
     "hr": 139.01718263349767,
     "sv": 8.259880423148847,

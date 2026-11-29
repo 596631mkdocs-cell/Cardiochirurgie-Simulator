@@ -1,6 +1,7 @@
 // Round 6b-A.1 (docs/rondes/ronde-6b-A.md), engine side.
 // M3 the engine is exactly equal to the baseline on every layer and population. Exact means bit for bit: the SHA-256
-// over every snapshot of every step, and the full final snapshot compared with toEqual (Object.is on numbers).
+// over every snapshot from t = 0 and after every step, and the full final snapshot on L5, both with exact numbers
+// (review R6b-A.1, B3: NaN, ±Infinity and -0 stay apart).
 // M4 no clinical number is left in the engine source. M5 the coefficients C1–C17 are placeholders in the register and
 // the engine reads them. M6 each register value really drives the model.
 import { dirname, join } from 'node:path';
@@ -26,7 +27,8 @@ describe('ronde 6b-A.1 · M3 engine exact gelijk aan de nulmeting', () => {
     it(`snapshots gelijk aan de nulmeting: ${c.id}`, () => {
       const now = runBaselineCase(c);
       const ref = stored.cases[c.id];
-      if (keepsSnapshot(c)) expect(now.final).toEqual(ref?.final);
+      // Exact numbers (review B3): compare the tagged JSON text, so NaN, ±Infinity and -0 stay apart.
+      if (keepsSnapshot(c)) expect(JSON.stringify(now.final)).toBe(JSON.stringify(ref?.final));
       expect(now.trajectory).toBe(ref?.trajectory);
     });
   }

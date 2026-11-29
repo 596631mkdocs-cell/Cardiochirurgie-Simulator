@@ -1,9 +1,11 @@
 // Round 6b-A.1: engine baseline ("nulmeting") before the model coefficients move to the register.
-// Every case is run step by step; we keep a SHA-256 of the whole trajectory (every snapshot, every step) and the
-// full final snapshot. Shared by the test and by scripts/dev/r6bA1_nulmeting.ts, so both compute the same thing.
+// Every case is run step by step; we keep a SHA-256 of the whole trajectory (every snapshot, from t = 0 and after every
+// step) and, for the L5 cases, the full final snapshot. Review R6b-A.1 (B3): both with exact numbers (NaN, ±Infinity
+// and -0 stay apart; see exact.ts). Shared by the test and by scripts/dev/r6bA1_nulmeting.ts.
 import { createHash } from 'node:crypto';
 import type { Population } from '@dsim/parameters';
 import { snapshot, step, type EngineAction, type InitialConditions, type Layer } from '../src';
+import { exact, exactJson } from './exact';
 import { makePatient } from './helpers';
 import { REF_CASES } from './reference-set';
 
@@ -31,6 +33,9 @@ const L5_CASES: Omit<BaselineCase, 'population' | 'layer'>[] = [
       { t: 30, a: { type: 'ecmo', flowLpm: 2 } },
     ],
   },
+  // Review R6b-A.1 (M3): VA-ECMO with a pulse, so the CVP formula of C1 is under the exact baseline too. The ECMO
+  // starts after its setup time.
+  { id: 'ecmo-met-pols', seconds: 3000, actions: () => [{ t: 0, a: { type: 'ecmo', flowLpm: 2 } }] },
   { id: 'af-160', seconds: 600, actions: () => [{ t: 0, a: { type: 'rhythm', kind: 'af', rate: 160 } }] },
   { id: 'af-90', seconds: 600, actions: () => [{ t: 0, a: { type: 'rhythm', kind: 'af', rate: 90 } }] },
   { id: 'rocuronium-spontaan', seconds: 600, initial: SPONTANEOUS, actions: () => [{ t: 60, a: { type: 'drug_bolus', drug: 'rocuronium', dose: 0.6 } }] },
@@ -60,9 +65,6 @@ export function baselineCases(): BaselineCase[] {
   return out;
 }
 
-/** JSON round trip: NaN becomes null, numbers keep their exact double value (shortest round-trip form). */
-const plain = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
-
 /**
  * Only the L5 cases keep their full final snapshot (to show where a difference lies); every case keeps the hash of its
  * whole trajectory, which already covers every field of every step exactly. This keeps the baseline file small.
@@ -73,11 +75,12 @@ export function runBaselineCase(c: BaselineCase): { trajectory: string; final?: 
   let s = makePatient({ population: c.population, layer: c.layer, initial: c.initial });
   const acts = c.actions(s.k.bv0, s.weightKg);
   const h = createHash('sha256');
+  h.update(exactJson(snapshot(s)));
   for (let i = 0; i < c.seconds; i++) {
     const due = acts.filter((x) => x.t === i).map((x) => x.a);
     s = step(s, 1, due);
-    h.update(JSON.stringify(snapshot(s)));
+    h.update(exactJson(snapshot(s)));
   }
   const trajectory = h.digest('hex');
-  return keepsSnapshot(c) ? { trajectory, final: plain(snapshot(s)) as unknown as Record<string, unknown> } : { trajectory };
+  return keepsSnapshot(c) ? { trajectory, final: exact(snapshot(s)) as Record<string, unknown> } : { trajectory };
 }
