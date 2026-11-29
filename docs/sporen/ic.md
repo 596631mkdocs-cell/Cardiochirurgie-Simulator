@@ -11,18 +11,9 @@ Bijgewerkt: 2026-11-30, na het verwerken van review R6b-A.2 (issue #14) en het h
 - **Review R6b-A.2 (issue #14) verwerkt:** B1–B6 hersteld, elk eerst als falende test; het bijeffect van de
   reflexgrens is vastgelegd (A418, V308). Rode CI van PR #6 hersteld: een race in de e2e-test, niet door 6b-A.2.
   `pnpm check` groen: 1033 tests, e2e 242/242. De nulmeting r6bA2 is ongewijzigd. Antwoord per punt in issue #14.
-- **6b-A.1 (coëfficiënten naar het register):** gebouwd op `ronde-6b-A-coefficienten`, PR
-  https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/5 (volledige review). Die wacht op Astra, die nu
-  niet beschikbaar is. **Niet samenvoegen** zonder review.
-- **Review R6b-A.1 (issue #7) verwerkt** op `ronde-6b-A-coefficienten` (PR #5): B1–B7, elk eerst als falende test.
-  De nulmeting is opnieuw gemaakt met exacte getallen op `main` a7719c7; de branch haalt haar exact. Er zijn vier extra
-  registerwaarden (C18–C21, A414–A417, V306–V307). Per punt in `docs/verslag-ronde-6b-A.md` en als reactie in issue #7.
-  PR #5 wacht op een herbeoordeling.
-- **6b-A.2 (de vier afwijkende effecten):** gebouwd op `ronde-6b-A-effecten`, bovenop de branch van 6b-A.1. De PR heeft
-  `ronde-6b-A-coefficienten` als basis, zodat 6b-A.2 niet vóór 6b-A.1 kan worden samengevoegd (eis van de gebruiker).
-  PR https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/6, volledige review. Na de rebase op de
-  herstelde 6b-A.1 alles groen: `pnpm test` (1002), lint, typecheck, build, e2e 242/242. Nulmeting r6bA2 opnieuw
-  (exact); de uitkomsten van 6b-A.2 zijn gelijk aan die van vóór de rebase.
+- **6b-A.1 (coëfficiënten naar het register):** samengevoegd (PR #5, na verwerking van review R6b-A.1, issue #7).
+- **6b-A.2 (de vier afwijkende effecten):** op `ronde-6b-A-effecten`, PR
+  https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/6 (basis `main`, volledige review).
   - Besloten: 1a (V7 warmt passief op, de voorspelling is opnieuw vastgelegd; de vragenlijst was nog niet uitgezet),
     2a (DDD: Wenckebach en 2:1) en 3a (bouwen bovenop PR #5).
   - **Afwijking van het plan:** bij de adrenalinebolus werkte een tragere reflex (`baro.tau_hr`) niet. Nu heeft de
