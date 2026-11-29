@@ -275,3 +275,12 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
 - **V203** (bij V100) Laat voor een anterieure en een late posterieure steek zien van welke kant de schacht
   binnenkomt, wat het zicht of de toegang begrenst en hoe je de naald richt. Graag de stand ten opzichte van het
   annulusvlak, de kijkrichting, de hand waarmee je steekt en het type expositie.
+
+## Ronde 10.1 (het pincet op de desktop)
+
+- **V204** Welk pincet gebruik je op het oefenkussen en in de mitralisannulus? Graag gemeten: breedte en dikte van de
+  punt, grootste opening, lengte. De simulator rekent nu met 1,5 × 0,8 mm en 8 mm opening, zonder bron.
+- **V205** Hoe houd je het pincet: van welke kant komt het, hoe steil staat het op het weefsel, en steunt je hand
+  ergens? In de simulator komt het van rechts, onder 50°.
+- **V206** Na het speelmoment van 10.1: werkt een actieve hand (1 en 2) voor jou, of wil je de muisknoppen per hand? Zie
+  je genoeg diepte om het pincet te plaatsen?

@@ -15,6 +15,7 @@
  * landmarks, the order of the stitches and the evaluation.
  */
 import { defaultRegister } from '@dsim/parameters';
+import type { ForcepsPose } from './forceps';
 import { driveIdeal } from './holder';
 import { withNeedle, type SimSetup } from './needles';
 import { orParams } from './params';
@@ -465,7 +466,7 @@ export class AnnulusTask {
       rule: (s, exit, track) => this.rule(s, exit, track),
       fresh: () => freshAnnulusNeedle(mv, radius),
       stitchesToFinish: 2 + mv.posteriorStitches,
-      ...(setup ? { needle: setup.needle, holder: setup.holder } : {}),
+      ...(setup ? { needle: setup.needle, holder: setup.holder, ...(setup.forceps ? { forceps: setup.forceps } : {}) } : {}),
     });
   }
 
@@ -525,12 +526,12 @@ export class AnnulusTask {
     return null;
   }
 
-  /** Advance the physics and check the needle against the risk structures. */
-  update(dt: number, c: Vec3, theta: number, yaw = 0, roll = 0) {
+  /** Advance the physics and check the needle against the risk structures. Round 10.1: with the pose of the forceps. */
+  update(dt: number, c: Vec3, theta: number, yaw = 0, roll = 0, f?: ForcepsPose) {
     if (this.stage !== 'steken') return;
     const sim = this.sim;
     if (sim.current) this.lastTrack = sim.trackPoints();
-    sim.update(dt, c, theta, yaw, roll);
+    sim.update(dt, c, theta, yaw, roll, f);
     if (sim.inTissue) {
       if (!this.wasIn && !sim.current?.exit) {
         // A new pass into the tissue.
@@ -678,6 +679,7 @@ export class AnnulusTask {
       base.belasting_bronnen,
       ...this.sim.needleMetrics(),
       this.needleFaults(),
+      ...this.sim.forcepsMetrics(),
     ].filter((m): m is NonNullable<typeof m> => !!m);
   }
 

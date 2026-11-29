@@ -192,7 +192,7 @@ input[type='range'] { width: 100%; accent-color: #cfd6df; height: 22px; }
 .ok-events { margin: 6px 0 0; padding-left: 16px; color: var(--text-2); }
 .ok-events .ev-scheur, .ok-events .ev-prik, .ok-events .ev-mis, .ok-events .ev-fout, .ok-events .ev-terug, .ok-events .ev-schacht { color: var(--alarm-mid); }
 .ok-events .ev-doorgesneden { color: var(--alarm-high); }
-.ok-events .ev-glijdt, .ok-events .ev-verwijderd { color: var(--muted); }
+.ok-events .ev-glijdt, .ok-events .ev-verwijderd, .ok-events .ev-pincet { color: var(--muted); }
 /* Round 7: load bar (to the tear or cut-through limit) with a mark at the blanching threshold. */
 .ok-bar { position: relative; display: inline-block; width: 72px; height: 8px; margin-left: 6px; vertical-align: middle; background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
 .ok-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: #4f9d74; }

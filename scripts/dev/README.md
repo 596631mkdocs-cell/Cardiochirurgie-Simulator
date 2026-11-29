@@ -41,3 +41,6 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
 - Ronde 10.0: `ok_r10_0_kruisproeven.ts` (de vier kruisproeven uit de review van R2.9 met hun getallen, en de andere
   fasen bij vijf tijdstappen); `shot10_0.mjs` (de kaken op hun grens, een naald die niet meer te pakken is, de debrief
   met de belasting per bron).
+- Ronde 10.1: `ok_r10_referenties.ts` (de referentie-exports zonder pincet van de code van 10.0: vergelijken, of met
+  `--schrijf` opnieuw vastleggen); `fps_ok.mjs` (beeldsnelheid van de OK tijdens een steek, meerdere builds om en om);
+  `shot10_1.mjs` (het pincet: beginstand, open, dicht, op het weefsel, naast de naald bij de uitsteek).
