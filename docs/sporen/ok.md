@@ -8,7 +8,8 @@ Bijgewerkt: 2026-11-29, na het bouwen van subdoel 10.0. Branch: `ronde-10-0-hers
 - Ronde 10 is opgeknipt in 10.0 (herstel na de review van R2.9), 10.1 (pincet op de desktop), 10.2 (opvangen en
   overgeven), 10.3 (tegendruk) en 10.4 (hand en richting). Alles staat in `docs/rondes/ronde-10.md`.
 - **10.0 is gebouwd** op de branch `ronde-10-0-herstel` (vanaf `ronde-10-pincet`, die alleen de criteria bevat). Eerst
-  de falende tests (commit `a53a97f`), dan de code. Lokaal groen: 540 tests, lint, typecheck, build, 245 van 245
+  de falende tests (commit `431620e`), dan de code. Op 29 november gerebased op `main` (`1a2e732`, de nieuwe
+  werkafspraken); `pnpm check` daarna groen. Lokaal groen: 540 tests, lint, typecheck, build, 245 van 245
   end-to-endcontroles. Pull request #8 naar `main` staat open, met "Review: volledig" (`Review R10.0`). Verslag:
   `docs/verslag-ronde-10.md`. Model van de OK-fysica: `ok-10.0`.
 - **10.1:** criteria L1–L9 zijn akkoord (28 november 2026). Nog niet begonnen.
