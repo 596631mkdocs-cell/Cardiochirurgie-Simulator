@@ -1,0 +1,25 @@
+// Round 6b-A.1: the register ids that replaced the coefficients C1–C17 in the engine (docs/rondes/ronde-6b-A.md).
+export const NEW_PARAMETERS: Record<string, string[]> = {
+  C1: ['ecmo.cvp_drain_fraction'],
+  C2: ['arrest.perfusion_index_rel'],
+  C3: ['arrest.cpr_pp_systemic_to_pa'],
+  C4: ['arrest.cpr_bag_rr'],
+  C5: ['arrest.lowfill_cvp_drop_mmhg'],
+  C6: ['arrest.child_brady_hr'],
+  C7: ['rhythm.af_deficit_ref_rate', 'rhythm.af_deficit_min', 'rhythm.af_deficit_max'],
+  C8: ['reexpl.control_fraction'],
+  C9: ['par.apnea_threshold'],
+  C10: ['vent.apnea_default_s'],
+  C11: ['coag.deficit_cap'],
+  C12: ['bleed.pressure_drive_cap'],
+  C13: ['hemo.dia_frac_min'],
+  C14: ['alarm.apnea_rr'],
+  C15: ['lab.noise_pvo2_rel'],
+  C16: ['interp.drain_clotted_patency'],
+  C17: ['echo.fill_min', 'echo.fill_max', 'echo.ef_min', 'echo.ef_max', 'echo.contractility_min', 'echo.contractility_max', 'echo.vci_var_min', 'echo.vci_var_max', 'echo.effusion_max_mm'],
+  // Review R6b-A.1 (B4).
+  C18: ['ecmo.off_flow_lpm'],
+  C19: ['o2dev.pif_min_lpm'],
+  C20: ['lab.po2_report_min_mmhg'],
+  C21: ['rhythm.af_deficit_exponent'],
+};

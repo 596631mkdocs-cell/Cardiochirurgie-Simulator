@@ -26,11 +26,10 @@ import {
 } from './types';
 
 const FLUIDS: FluidId[] = FLUID_IDS;
-/** Structural limits of the L4/L5 model (shape of the functions, not clinical values). */
-const DEFICIT_CAP = 1.5;
-const PRESSURE_DRIVE_CAP = 1.5;
-const ECMO_OFF_LPM = 0.05;
-const DIA_FRAC_MIN = 0.1;
+/** Structural: the mean of a linear rise from PEEP to the plateau (area of a triangle). */
+const TRIANGLE_MEAN = 0.5;
+/** Numerical: start of the alveolar PO2 search, half of the reference (the root does not depend on it). */
+const PAO2_GUESS_FRACTION = 0.5;
 
 const PULSELESS: RhythmKind[] = ['vf', 'asystole', 'pea'];
 
@@ -49,7 +48,7 @@ const constRamp = (v: number): Ramp => ({ from: v, to: v, t0: 0, t1: 0 });
 
 /** Peak inspiratory flow (L/min) for a minute ventilation in L/min. */
 function peakInspFlow(veLpm: number, p: ModelParams): number {
-  return Math.max(1, p.o2dev.pifPerVe * veLpm);
+  return Math.max(p.o2dev.pifMinLpm, p.o2dev.pifPerVe * veLpm);
 }
 
 /**
@@ -87,7 +86,7 @@ export function effectivePeep(v: VentSettings, p: ModelParams): number {
 /** Mean intrathoracic pressure (mmHg) transmitted from the mean airway pressure. */
 export function intrathoracicPressure(v: VentSettings, p: ModelParams, crs: number): number {
   if (v.mode === 'mechanical') {
-    const mpaw = v.peep + p.vent.tiFraction * 0.5 * (v.vtMl / crs);
+    const mpaw = v.peep + p.vent.tiFraction * TRIANGLE_MEAN * (v.vtMl / crs);
     return p.hemo.pitTransmission * mpaw * CMH2O_TO_MMHG;
   }
   return p.hemo.pitSpont + p.hemo.pitTransmission * effectivePeep(v, p) * CMH2O_TO_MMHG;
@@ -231,7 +230,7 @@ export function createPatient(cfg: PatientConfig): PatientState {
   out.lap = h.lap0;
   out.pao2Alv = k.pao2AlvRef;
   out.ph = ab0.ph;
-  out.pao2 = k.pao2AlvRef / 2;
+  out.pao2 = k.pao2AlvRef * PAO2_GUESS_FRACTION;
   out.vo2 = vo2Obs;
 
   const s: PatientState = {
@@ -608,12 +607,12 @@ function evaluate(s: PatientState, dt: number): void {
     // Deficits are zero above an 'adequate' level and one at the critical level (PBM 2024 thresholds).
     // Cold slows the coagulation enzymes: the effective factor activity falls below 37 °C.
     const factorEff = cg.factor * Math.max(0, 1 - c.tempLossPerC * Math.max(0, p.temp0 - pv('temperature')));
-    const dFib = clamp((c.fibAdequate - cg.fib) / Math.max(EPS, c.fibAdequate - c.fibCrit), 0, DEFICIT_CAP);
-    const dPlt = clamp((c.pltAdequate - cg.plt) / Math.max(EPS, c.pltAdequate - c.pltCrit), 0, DEFICIT_CAP);
-    const dFac = clamp((c.factorAdequate - factorEff) / Math.max(EPS, c.factorAdequate - c.factorCrit), 0, DEFICIT_CAP);
+    const dFib = clamp((c.fibAdequate - cg.fib) / Math.max(EPS, c.fibAdequate - c.fibCrit), 0, c.deficitCap);
+    const dPlt = clamp((c.pltAdequate - cg.plt) / Math.max(EPS, c.pltAdequate - c.pltCrit), 0, c.deficitCap);
+    const dFac = clamp((c.factorAdequate - factorEff) / Math.max(EPS, c.factorAdequate - c.factorCrit), 0, c.deficitCap);
     const index = c.wHeparin * cg.heparin + c.wFib * dFib + c.wPlt * dPlt + c.wFactor * dFac;
     // Bleeding is driven by the arterial pressure (previous step): it slows in shock and stops without flow.
-    const pressure = Number.isFinite(prevOut.map) ? clamp(prevOut.map / k.mapRef, 0, PRESSURE_DRIVE_CAP) : 1;
+    const pressure = Number.isFinite(prevOut.map) ? clamp(prevOut.map / k.mapRef, 0, adv.bleed.pressureDriveCap) : 1;
     bleedRate = (Math.max(0, pv('bleed_ml_h')) + adv.bleed.medMaxMlKgH * W * index * (1 - c.txaEmax * cg.txa)) * pressure;
   }
   const patency = L5 ? clamp(pv('drain_patency') + s.support.drainBoost, 0, 1) : 1;
@@ -682,7 +681,7 @@ function evaluate(s: PatientState, dt: number): void {
         s.cum.drain += s.vPeri;
         s.vPeri = 0;
         event(s, 'borstkas_open', 'Borstkas heropend: pericard ontlast, interne hartmassage mogelijk');
-        if (sp.controlAt === null) sp.controlAt = t1 + adv.surgery.reexplS / 2;
+        if (sp.controlAt === null) sp.controlAt = t1 + adv.surgery.reexplS * adv.surgery.controlFraction;
       }
       if (sp.openAt !== null && t1 >= sp.openAt) {
         sp.openAt = null;
@@ -709,7 +708,7 @@ function evaluate(s: PatientState, dt: number): void {
       if (sp.ecmoAt !== null && t1 >= sp.ecmoAt) {
         if (sp.ecmoFlow === 0 && sp.ecmoTarget > 0) event(s, 'ecmo_loopt', 'VA-ECMO loopt');
         sp.ecmoFlow = relax(sp.ecmoFlow, sp.ecmoTarget, dt, adv.devices.ecmoTau);
-        if (sp.ecmoTarget === 0 && sp.ecmoFlow < ECMO_OFF_LPM) {
+        if (sp.ecmoTarget === 0 && sp.ecmoFlow < adv.devices.ecmoOffLpm) {
           sp.ecmoFlow = 0;
           sp.ecmoAt = null;
         }
@@ -826,7 +825,7 @@ function evaluate(s: PatientState, dt: number): void {
     if (ecmo > 0) {
       // VA-ECMO returns oxygenated blood to the aorta and drains the right atrium.
       map += ecmo * svr;
-      cvp = Math.max(pit, cvp - 0.5 * ecmo * k.rvrSys);
+      cvp = Math.max(pit, cvp - adv.devices.ecmoCvpDrain * ecmo * k.rvrSys);
     }
     pp = sv / k.cArt;
     ppPa = sv / k.cPa;
@@ -847,7 +846,7 @@ function evaluate(s: PatientState, dt: number): void {
     co = cpr;
     sv = 0;
     pp = s.arrest.cpr ? adv.arrest.cprPpGain * (map - cvp) + adv.arrest.cprPpOffset : 0;
-    ppPa = pp / 3;
+    ppPa = pp / adv.arrest.cprPpSystemicToPa;
     hr = s.rhythm.kind === 'pea' ? adv.rhythm.peaRate : 0;
     if (ecmo > 0) co = cpr;
   }
@@ -858,7 +857,7 @@ function evaluate(s: PatientState, dt: number): void {
   const x = (cvp - pit) / p.hemo.kRv;
   const preloadIndex = x > EPS ? (x * Math.exp(-x)) / (1 - Math.exp(-x)) : 1;
   const ppv = vent.mode === 'mechanical' && !pulseless ? p.monitor.ppvMax * preloadIndex * preloadIndex * (vent.vtMl / k.vt0) : 0;
-  const perfusionIndex = pulseless ? (co / k.co0) * 0.5 : (sv / k.sv0) * Math.min(1, k.svr0Obs / svr);
+  const perfusionIndex = pulseless ? (co / k.co0) * adv.arrest.perfusionIndexRel : (sv / k.sv0) * Math.min(1, k.svr0Obs / svr);
 
   // L3: gas exchange, lactate and acid–base.
   const o = s.out;
@@ -891,9 +890,9 @@ function evaluate(s: PatientState, dt: number): void {
       rr = vent.rr;
       vt = vent.vtMl;
       ve = rr * vt;
-    } else if (L5 && (s.arrest.active || fx.paralysis > 0.5)) {
+    } else if (L5 && (s.arrest.active || fx.paralysis > adv.paralysis.apneaThreshold)) {
       // Apnoea: arrest or neuromuscular block without a secured airway; during CPR the team ventilates by bag.
-      rr = s.arrest.cpr ? 10 : 0;
+      rr = s.arrest.cpr ? adv.arrest.cprBagRr : 0;
       vt = s.arrest.cpr ? k.vt0 : 0;
       ve = rr * vt;
     } else {
@@ -921,8 +920,8 @@ function evaluate(s: PatientState, dt: number): void {
     const p50 = p50Effective(p.o2.p50, Number.isFinite(prevOut.ph) ? prevOut.ph : k.phRef, p);
     const hbEff = s.hb * pv('hb_mult');
     // Apnoea without ventilation: the alveolar oxygen falls towards the mixed-venous level (oxygen stores run out).
-    const fio2Eff = va > EPS || vent.mode === 'mechanical' ? fio2 : Math.max(adv.arrest.apneaFio2Floor, fio2 * Math.exp(-(s.arrest.active ? t1 - s.arrest.since : 60) / adv.arrest.apneaFio2Tau));
-    const ox = oxygen({ fio2: fio2Eff, paco2: s.paco2, hb: hbEff, p50, co: flowTotal, coFloor: sf.coFloorRel * k.co0, shunt, vo2Demand, pao2Guess: Number.isFinite(prevOut.pao2) ? prevOut.pao2 : k.pao2AlvRef / 2 }, p);
+    const fio2Eff = va > EPS || vent.mode === 'mechanical' ? fio2 : Math.max(adv.arrest.apneaFio2Floor, fio2 * Math.exp(-(s.arrest.active ? t1 - s.arrest.since : adv.arrest.apneaDefaultS) / adv.arrest.apneaFio2Tau));
+    const ox = oxygen({ fio2: fio2Eff, paco2: s.paco2, hb: hbEff, p50, co: flowTotal, coFloor: sf.coFloorRel * k.co0, shunt, vo2Demand, pao2Guess: Number.isFinite(prevOut.pao2) ? prevOut.pao2 : k.pao2AlvRef * PAO2_GUESS_FRACTION }, p);
     const ratio = vo2Demand > 0 ? ox.do2 / vo2Demand : Number.POSITIVE_INFINITY;
     const prod = p.lac.kClear * p.lac.l0 + p.lac.pMax * logistic((p.lac.ratioCrit - ratio) / p.lac.ratioWidth) + fx.lactate;
     if (dt > 0) {
@@ -955,7 +954,7 @@ function evaluate(s: PatientState, dt: number): void {
     // Supply side: perfusion pressure × the fraction of the cycle left for diastolic coronary flow.
     const diaFrac = (h: number): number => {
       const rr = 60 / Math.max(1, h);
-      return Math.max(DIA_FRAC_MIN, 1 - (p.hemo.tSys0 * Math.pow(rr / k.rr0Interval, p.hemo.tsysHrExponent)) / rr);
+      return Math.max(p.hemo.diaFracMin, 1 - (p.hemo.tSys0 * Math.pow(rr / k.rr0Interval, p.hemo.tsysHrExponent)) / rr);
     };
     const diaRel = pulseless ? 1 : Math.min(1, diaFrac(hr) / diaFrac(p.hemo.hr0));
     const supplyRel = ((cpp * iabpGain) / Math.max(EPS, k.cpp0)) * diaRel;
@@ -980,8 +979,8 @@ function evaluate(s: PatientState, dt: number): void {
       const sudden = hazard > 0 && draw(s) < hazard;
       if (!pulseless && (s.ischHighFor >= adv.isch.arrestHoldS || sudden)) {
         const child = s.population !== 'volwassene' && s.population !== 'adolescent';
-        const lowFill = pPeri > adv.arrest.lowFillPPeri || cvp < p.hemo.cvp0 - 2;
-        const kind: RhythmKind = child ? (dO > dC || hr < 60 ? 'asystole' : 'pea') : lowFill || dO > dC ? 'pea' : 'vf';
+        const lowFill = pPeri > adv.arrest.lowFillPPeri || cvp < p.hemo.cvp0 - adv.arrest.lowFillCvpDrop;
+        const kind: RhythmKind = child ? (dO > dC || hr < adv.arrest.childBradyHr ? 'asystole' : 'pea') : lowFill || dO > dC ? 'pea' : 'vf';
         setRhythm(s, kind, kind === 'pea' ? adv.rhythm.peaRate : 0, true);
         pulseless = true;
       }
@@ -1080,7 +1079,7 @@ export function rhythmEffect(s: PatientState, hrSinus: number, hrDrug: number, a
     case 'af': {
       // The faster the irregular ventricular response, the more beats eject little (pulse deficit).
       const rate = s.rhythm.rate * (hrDrug / (s.rhythm.drugRef ?? 1)) * (1 - r.amioRate * antiarrhythmic);
-      const irregular = r.afIrregularity * clamp((rate / 100) ** 2, 0.5, 3);
+      const irregular = r.afIrregularity * clamp((rate / r.afDeficitRefRate) ** r.afDeficitExponent, r.afDeficitMin, r.afDeficitMax);
       return out(rate, kick * (1 - irregular));
     }
     case 'jet': {

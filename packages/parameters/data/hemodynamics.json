@@ -140,6 +140,7 @@
       "source": "Aanname bouwer R1a (expert opinion nodig)", "confidence": "low",
       "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
       "rows": [["alle", -2, -5, 0]]
-    }
+    },
+    { "id": "hemo.dia_frac_min", "description": "Kleinste deel van de hartcyclus dat voor de diastole overblijft bij een hoge frequentie", "unit": "–", "source": "Eigen modelkeuze, geen bron gecontroleerd", "confidence": "low", "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder", "notes": "Ronde 6b-A.1 (A406): uit de engine naar het register, gedrag gelijk. model.ts: was DIA_FRAC_MIN = 0.1.", "rows": [["alle", 0.1, 0.05, 0.3]] }
   ]
 }

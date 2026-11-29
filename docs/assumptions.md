@@ -561,3 +561,49 @@ Alle getallen hieronder staan in het register (`packages/parameters/data/advance
   spatie haalt hem eruit, de hap telt niet en het telt als fout.
 - **A169** Het stilstaande pincet van eerdere rondes wordt met een naald uit de set niet getekend, tot het in ronde 10
   werkt.
+
+## Ronde 6b-A (IC-spoor: wat zonder vragenlijst kan)
+
+Subdoel 6b-A.1: modelcoëfficiënten die als getal in de engine stonden, staan nu in het register. De waarden zijn
+ongewijzigd (het gedrag is bit voor bit gelijk aan de nulmeting); de bron is overal "eigen modelkeuze, geen bron
+gecontroleerd", met vertrouwen laag.
+
+- **A400** VA-ECMO verlaagt de CVD met de helft van ECMO-flow maal veneuze weerstand (`ecmo.cvp_drain_fraction` 0,5).
+  Zonder pols is de perfusie-index de helft van de flow ten opzichte van de uitgangsoutput
+  (`arrest.perfusion_index_rel` 0,5). Tijdens borstcompressies is de polsdruk in de longslagader een derde van de
+  systemische (`arrest.cpr_pp_systemic_to_pa` 3). Alle drie vormkeuzes van het model, niet gemeten.
+- **A401** Tijdens reanimatie zonder beveiligde luchtweg beademt het team met de ballon met 10 per minuut, bij elke
+  leeftijd (`arrest.cpr_bag_rr`). Nog niet tegen de reanimatierichtlijnen nagelezen (V300).
+- **A402** Bij een ischemische stilstand telt een volwassene als "lage vulling" (PEA in plaats van VF) als de CVD meer
+  dan 2 mmHg onder de uitgangswaarde ligt (`arrest.lowfill_cvp_drop_mmhg`). Een kind gaat in asystolie in plaats van
+  PEA onder een frequentie van 60 per minuut (`arrest.child_brady_hr`); dat laatste is nog niet tegen de
+  kinderreanimatierichtlijn nagelezen (V301).
+- **A403** Het polsdeficit bij AF groeit met het kwadraat van de kamerfrequentie ten opzichte van 100 per minuut
+  (`rhythm.af_deficit_ref_rate`), begrensd tussen 0,5 en 3 keer de basiswaarde (`rhythm.af_deficit_min`,
+  `rhythm.af_deficit_max`). De kwadratische vorm staat nog in de code (zie het verslag).
+- **A404** Na een resternotomie op de IC is de bloeding onder controle na de helft van de duur van een re-exploratie
+  (`reexpl.control_fraction` 0,5).
+- **A405** Vanaf een spierverslapping van 0,5 ademt een patiënt zonder beademing niet meer zelf (`par.apnea_threshold`).
+  Loopt er geen stilstand, dan daalt de alveolaire zuurstof alsof de apneu 60 s duurt (`vent.apnea_default_s`): een
+  vaste waarde, geen tijd die meeloopt met de werkelijke duur van de apneu.
+- **A406** Het stollingstekort per bestanddeel is ten hoogste 1,5 keer het tekort bij de kritische waarde
+  (`coag.deficit_cap`); de bloeddruk versterkt de bloeding ten hoogste 1,5 keer (`bleed.pressure_drive_cap`). Bij een
+  hoge frequentie blijft ten minste een tiende van de hartcyclus over voor de diastole (`hemo.dia_frac_min`).
+- **A407** Het apneualarm gaat af onder een ademfrequentie van 3 per minuut (`alarm.apnea_rr`). De meetruis van de
+  veneuze pO2 is de helft van die van de arteriële (`lab.noise_pvo2_rel`). Onder een doorgankelijkheid van 0,5 ziet het
+  onderzoek stolsels in de drains (`interp.drain_clotted_patency`).
+- **A408** De echo toont waarden binnen vaste grenzen: relatieve vulling 0,3–3 (`echo.fill_min`, `echo.fill_max`),
+  ejectiefractie 10–80 % (`echo.ef_min`, `echo.ef_max`), contractiliteit voor de TAPSE 0,2–1,6
+  (`echo.contractility_min`, `echo.contractility_max`), ademvariatie van de vena cava 5–60 % (`echo.vci_var_min`,
+  `echo.vci_var_max`) en pericardvocht tot 40 mm (`echo.effusion_max_mm`). Het zijn weergavegrenzen, geen normaalwaarden.
+- **A414** Een afbouwende VA-ECMO telt onder 0,05 L/min als uit (`ecmo.off_flow_lpm`). Een nieuwe start wacht daarna
+  opnieuw de volledige opzettijd. Dat is een zichtbaar gevolg (review R6b-A.1, B4) en daarom een registerwaarde, geen
+  numerieke grens.
+- **A415** In het meezuigen van kamerlucht bij high flow is de piekinspiratoire flow ten minste 1 L/min
+  (`o2dev.pif_min_lpm`). Bij een neonaat met een lagere eigen piekvraag verdunt die grens de ingeademde zuurstof
+  (review B4: ingestelde fractie 1 bij 0,5 L/min geeft 0,605).
+- **A416** Een bloedgasuitslag toont geen pO2 onder 1 mmHg, arterieel en veneus (`lab.po2_report_min_mmhg`).
+- **A417** Het polsdeficit bij AF groeit met de kamerfrequentie tot de macht 2 (`rhythm.af_deficit_exponent`); bij
+  exponent 1 is de slagvolumefactor bij 150/min 0,68 in plaats van 0,62 (review B4). Dit vervangt de opmerking in
+  A403 dat de kwadratische vorm in de code staat.
+

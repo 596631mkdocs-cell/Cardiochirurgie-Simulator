@@ -2443,6 +2443,329 @@
      120
     ]
    ]
+  },
+  {
+   "id": "ecmo.cvp_drain_fraction",
+   "description": "Hoeveel VA-ECMO-drainage de CVD verlaagt, als deel van ECMO-flow maal veneuze weerstand",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A400): uit de engine naar het register, gedrag gelijk. model.ts: was 0.5 * ecmo * rvrSys.",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.2,
+     0.8
+    ]
+   ]
+  },
+  {
+   "id": "arrest.perfusion_index_rel",
+   "description": "Perfusie-index zonder pols, als deel van de flow (reanimatie, ECMO) ten opzichte van de uitgangsoutput",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A400): uit de engine naar het register, gedrag gelijk. model.ts: was (co / co0) * 0.5.",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.2,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "arrest.cpr_pp_systemic_to_pa",
+   "description": "Verhouding tussen systemische en pulmonale polsdruk tijdens borstcompressies",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A400): uit de engine naar het register, gedrag gelijk. model.ts: was pp / 3.",
+   "rows": [
+    [
+     "alle",
+     3,
+     2,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "arrest.cpr_bag_rr",
+   "description": "Beademingsfrequentie met de ballon tijdens reanimatie zonder beveiligde luchtweg",
+   "unit": "/min",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A401): uit de engine naar het register, gedrag gelijk. model.ts: was 10; nog niet tegen de reanimatierichtlijn nagelezen (V300).",
+   "rows": [
+    [
+     "alle",
+     10,
+     6,
+     30
+    ]
+   ]
+  },
+  {
+   "id": "arrest.lowfill_cvp_drop_mmhg",
+   "description": "Daling van de CVD onder de uitgangswaarde waarboven een stilstand als lage vulling telt (PEA in plaats van VF)",
+   "unit": "mmHg",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A402): uit de engine naar het register, gedrag gelijk. model.ts: was cvp0 - 2.",
+   "rows": [
+    [
+     "alle",
+     2,
+     0,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "arrest.child_brady_hr",
+   "description": "Hartfrequentie waaronder een kind bij een ischemische stilstand in asystolie gaat in plaats van PEA",
+   "unit": "/min",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A402): uit de engine naar het register, gedrag gelijk. model.ts: was hr < 60; nog niet tegen de kinderreanimatierichtlijn nagelezen (V301).",
+   "rows": [
+    [
+     "alle",
+     60,
+     40,
+     80
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.af_deficit_ref_rate",
+   "description": "Kamerfrequentie bij AF waarop het polsdeficit de basiswaarde heeft",
+   "unit": "/min",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A403): uit de engine naar het register, gedrag gelijk. model.ts: was (rate / 100) ** 2.",
+   "rows": [
+    [
+     "alle",
+     100,
+     60,
+     140
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.af_deficit_min",
+   "description": "Kleinste factor op het polsdeficit bij AF (lage kamerfrequentie)",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A403): uit de engine naar het register, gedrag gelijk. model.ts: was clamp(..., 0.5, 3).",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.af_deficit_max",
+   "description": "Grootste factor op het polsdeficit bij AF (hoge kamerfrequentie)",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A403): uit de engine naar het register, gedrag gelijk. model.ts: was clamp(..., 0.5, 3).",
+   "rows": [
+    [
+     "alle",
+     3,
+     1,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "reexpl.control_fraction",
+   "description": "Na een resternotomie op de IC: deel van de duur van een re-exploratie tot de bloeding onder controle is",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A404): uit de engine naar het register, gedrag gelijk. model.ts: was reexplS / 2.",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.2,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "par.apnea_threshold",
+   "description": "Spierverslapping (0–1) vanaf waar een patiënt zonder beademing niet meer zelf ademt",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A405): uit de engine naar het register, gedrag gelijk. model.ts: was paralysis > 0.5.",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.2,
+     0.9
+    ]
+   ]
+  },
+  {
+   "id": "vent.apnea_default_s",
+   "description": "Duur van de apneu waarmee de alveolaire zuurstof daalt als er geen stilstand loopt (bijvoorbeeld na een spierverslapper)",
+   "unit": "s",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A405): uit de engine naar het register, gedrag gelijk. model.ts: was 60.",
+   "rows": [
+    [
+     "alle",
+     60,
+     10,
+     300
+    ]
+   ]
+  },
+  {
+   "id": "coag.deficit_cap",
+   "description": "Grootste stollingstekort per bestanddeel (fibrinogeen, trombocyten, factoren), als veelvoud van het tekort bij de kritische waarde",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A406): uit de engine naar het register, gedrag gelijk. model.ts: was DEFICIT_CAP = 1.5.",
+   "rows": [
+    [
+     "alle",
+     1.5,
+     1,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "bleed.pressure_drive_cap",
+   "description": "Grootste effect van de bloeddruk op de bloeding, als veelvoud van de uitgangsdruk",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A406): uit de engine naar het register, gedrag gelijk. model.ts: was PRESSURE_DRIVE_CAP = 1.5.",
+   "rows": [
+    [
+     "alle",
+     1.5,
+     1,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "interp.drain_clotted_patency",
+   "description": "Doorgankelijkheid van de drain (0–1) waaronder het onderzoek stolsels in de drainslangen toont",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.1 (A407): uit de engine naar het register, gedrag gelijk. measurement.ts en exam.ts: was drain_patency < 0.5.",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.2,
+     0.8
+    ]
+   ]
+  },
+  {
+   "id": "ecmo.off_flow_lpm",
+   "description": "Flow waaronder een afbouwende VA-ECMO als uit telt; een nieuwe start wacht daarna opnieuw de opzettijd",
+   "unit": "L/min",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Review R6b-A.1 B4 (A414): uit de engine naar het register, gedrag gelijk. model.ts: was ECMO_OFF_LPM = 0.05.",
+   "rows": [
+    [
+     "alle",
+     0.05,
+     0.01,
+     0.2
+    ]
+   ]
+  },
+  {
+   "id": "rhythm.af_deficit_exponent",
+   "description": "Exponent van de kamerfrequentie in het polsdeficit bij AF (2 = kwadratisch)",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Review R6b-A.1 B4 (A417): uit de engine naar het register, gedrag gelijk. model.ts: was (rate / ref) ** 2.",
+   "rows": [
+    [
+     "alle",
+     2,
+     1,
+     3
+    ]
+   ]
   }
  ]
 }
