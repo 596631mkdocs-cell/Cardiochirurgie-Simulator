@@ -348,7 +348,9 @@ describe('Ronde 9 (K6): loslaten en overpakken', () => {
     driveIdeal(t, { c: b.c, yaw: b.yaw, roll: b.roll }, b.phiE - 8, b.phiX + t.sim.p.needleArc + 8, FRAME);
     expect(t.sim.grip).toBeNull();
     expect(t.sim.inTissue).toBe(true);
-    expect(t.sim.events.some((e) => /steekt nog 0,8 mm van de naald uit het weefsel, maar met deze bek en deze laadhoek is hij daar niet te pakken/.test(e.text))).toBe(true);
+    // Review R10.0 (B3): the routine now grasps at the exact best place instead of a whole percent, turns one degree
+    // further before it has to let go, and 0,7 mm is left free (0,8 mm before).
+    expect(t.sim.events.some((e) => /steekt nog 0,7 mm van de naald uit het weefsel, maar met deze bek en deze laadhoek is hij daar niet te pakken/.test(e.text))).toBe(true);
     expect(t.pullThrough()).toBe(false);
     expect(t.sim.unreachable).toBe(1);
     expect(t.sim.buried).toBe(0);

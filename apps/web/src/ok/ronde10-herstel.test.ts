@@ -181,7 +181,8 @@ describe('Ronde 10.0 (M3): drie toestanden na het loslaten (kruisproef K6)', () 
     expect(sim.grip).toBeNull();
     expect(sim.freeLength()).toBeGreaterThan(0.9);
     expect(sim.freeLength()).toBeLessThan(1.2);
-    expect(sim.swage()[1]).toBeGreaterThan(0.9);
+    // Review R10.0 (B3): the routine grasps at the exact best place, so the swage ends at 0,90 mm instead of 0,96 mm.
+    expect(sim.swage()[1]).toBeGreaterThan(0.85);
     expect(sim.reach()).toBe('niet_te_pakken');
     expect(sim.events.some((e) => /steekt nog 1,0 mm van de naald uit het weefsel/.test(e.text) && /niet te pakken/.test(e.text))).toBe(true);
     expect(sim.events.some((e) => /helemaal in het weefsel/.test(e.text))).toBe(false);
