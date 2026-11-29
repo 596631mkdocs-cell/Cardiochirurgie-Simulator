@@ -40,16 +40,26 @@ describe('hercontrole R6b-A.2 · B3 de tekst volgt de berekende pacingtoestand, 
     expect(basis).not.toMatch(/ondergrens/);
   });
 
-  it('ook via de echte stap en het ECG-labverslag: 239/min geeft ondergrenspacing', () => {
+  it('ook via de echte stap en het ECG-labverslag: boezems tussen het 2:1-punt en 240/min geven ondergrenspacing', () => {
+    // The baroreflex pulls the sinus rate down after the step (tegenlezing T4), so the check uses the rate it reaches,
+    // and asserts against the set rate itself, not against dddPacesAtLowerRate.
     let x = infant();
     const base = snapshot(x).atrialRate;
     x = step(x, 1, [{ type: 'perturb', target: 'hr_mult', value: 239 / base, rampS: 0 }]);
     while (x.t < 40) x = step(x, 1, []);
     const o = snapshot(x);
-    expect(o.pacingBlock).toBe('2:1');
+    expect(o.atrialRate).toBeGreaterThan(60000 / x.p.adv.rhythm.dddTarpMs);
+    expect(o.atrialRate).toBeLessThan(240);
+    expect(o).toMatchObject({ hr: 120, pacingBlock: '2:1' });
     const basis = sampleLab('ecg', o, x, mp, 1, 1).result.key?.basis ?? '';
-    expect(dddPacesAtLowerRate(o.pacingBlock, o.hr, o.atrialRate)).toBe(o.atrialRate / 2 < 120);
-    expect(basis).toMatch(o.atrialRate / 2 < 120 ? /ondergrens/ : /halveert/);
+    expect(basis).toMatch(/ondergrens/);
+    expect(basis).not.toMatch(/halveert/);
+  });
+
+  it('zonder bekende boezemfrequentie claimt de tekst geen halvering en geen ondergrens (tegenlezing T6)', () => {
+    const basis = ecgKey('avb3', 120, true, false, false, mp, '2:1').basis;
+    expect(basis).toMatch(/2:1/);
+    expect(basis).not.toMatch(/halveert|ondergrens/);
   });
 
   it('zonder 2:1-blok paceert DDD nooit "op de ondergrens" in deze zin', () => {

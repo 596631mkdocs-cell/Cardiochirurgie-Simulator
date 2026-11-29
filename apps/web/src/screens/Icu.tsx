@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { UnitProfile } from '@dsim/parameters';
 import type { AlarmStatus } from '@dsim/physio-engine';
-import { dddPacesAtLowerRate } from '@dsim/physio-engine';
 import { handoverText, publicCard, type MdoOption, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
 import { audio } from '../audio/audio';
 import { BedsideMonitor, monitorScales } from '../icu/Monitor';
@@ -9,12 +8,12 @@ import { DrainsPanel, LabPanel, Logbook, PatientPanel, PumpsPanel, SupportPanel,
 import { InterpretDialog } from '../icu/Interpret';
 import { OrderList, PrescribeDialog } from '../icu/Prescribe';
 import { TeamPanel } from '../icu/Team';
-import { atrialRateFor } from '../icu/Results';
+import { inputsFrom } from '../icu/monitor-inputs';
 import { CallDialog, Modal, PacingDialog, ProcDialog, RhythmDialog, TestDialog, VentDialog, type DialogId } from '../icu/Dialogs';
 import { MdoDialog } from '../icu/MdoMeeting';
 import { BedsideView } from '../icu/Bedside';
 import { fmt, gas, hms, PRIORITY_NL } from '../icu/format';
-import { MonitorRuntime, ST_ISCHEMIA_MV, type SignalInputs } from '../monitor/signals';
+import { MonitorRuntime } from '../monitor/signals';
 import { ParamsContext, RevealContext } from '../prov';
 import { navigate } from '../router';
 import { currentRunner, finalize, lastVariant, levelFor, newVariant, referenceRun, SCENARIOS, setLast, startScenario } from '../sim/session';
@@ -111,21 +110,6 @@ export function IcuList() {
       </main>
     </div>
   );
-}
-
-function inputsFrom(r: ScenarioRunner): SignalInputs {
-  const d = r.display;
-  const s = r.snap;
-  return {
-    hr: d.hr, sbp: d.sbp, dbp: d.dbp, cvp: d.cvp, spap: d.spap, dpap: d.dpap, spo2: d.spo2, perfusion: d.perfusionIndex,
-    etco2: d.etco2, rr: d.rr, mechanical: s.vent.mode === 'mechanical', ppv: d.ppv, vtMl: s.vent.mode === 'mechanical' ? s.vent.vtMl : 0,
-    peep: s.peep, ppeak: s.ppeak, pplat: s.pplat, tiFraction: r.patient.p.vent.tiFraction,
-    rhythm: d.rhythm, paced: d.paced, pacing: s.support.pacing.mode, pacedAtria: s.pacedAtria, pacingBlock: s.pacingBlock, dddLowerRate: dddPacesAtLowerRate(s.pacingBlock, s.hr, s.atrialRate), cpr: d.cpr, map: d.map,
-    // Dissociated atrial activity in AV block: the sinus node rate from the engine.
-    atrialRate: atrialRateFor(d.rhythm, d.hr, s.atrialRate),
-    // Ischaemia shows as ST depression, the same as on a printed strip.
-    st: r.patient.ischemia > r.patient.p.adv.isch.onset ? ST_ISCHEMIA_MV : 0,
-  };
 }
 
 const UNIT: Record<string, string> = { map: 'mmHg', hr: '/min', spo2: '%', cvp: 'mmHg', pap: 'mmHg', rr: '/min', temp: '°C', urine: 'mL/kg/u' };

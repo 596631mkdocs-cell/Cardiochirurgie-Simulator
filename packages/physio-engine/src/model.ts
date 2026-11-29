@@ -1140,7 +1140,10 @@ export function rhythmEffect(s: PatientState, hrSinus: number, hrDrug: number, a
           const twoToOne = MS_PER_MIN / r.dddTarpMs;
           // Hercontrole R6b-A.2 (B3): the ventricles follow every second P wave unless that is slower than the set rate;
           // dddPacesAtLowerRate reads that choice back from the result, so text and drawing follow this branch.
-          if (hrSinus >= twoToOne) return { ...out(pc.rate > hrSinus / 2 ? pc.rate : hrSinus / 2, 1, true), pacingBlock: '2:1' };
+          if (hrSinus >= twoToOne) {
+            const followed = hrSinus / 2;
+            return { ...out(pc.rate > followed ? pc.rate : followed, 1, true), pacingBlock: '2:1' };
+          }
           if (hrSinus <= r.dddUpper) return out(hrSinus, 1, true);
           const lost = (hrSinus - r.dddUpper) / (twoToOne - r.dddUpper);
           return { ...out(r.dddUpper, 1 - r.atrialKick * lost, true), pacingBlock: 'wenckebach' };

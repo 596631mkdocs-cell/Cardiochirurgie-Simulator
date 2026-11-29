@@ -206,7 +206,9 @@ const STRIP: Record<RhythmKind, string> = {
  */
 function pacingBlockText(block: PacingBlock, hr: number, atrialRate: number): string {
   if (block === 'wenckebach') return 'pacemaker-Wenckebach: de boezems gaan sneller dan de bovengrens, af en toe valt een kamerslag weg';
-  // Hercontrole R6b-A.2 (B3): the computed pacing state decides, not a margin around half the atrial rate.
+  // Hercontrole R6b-A.2 (B3): the computed pacing state decides, not a margin around half the atrial rate. Without a
+  // known atrial rate neither branch can be told apart, so the text claims neither (tegenlezing T6).
+  if (!Number.isFinite(atrialRate)) return '2:1-geleiding van de pacemaker: niet elke P-top wordt gevolgd';
   return dddPacesAtLowerRate(block, hr, atrialRate)
     ? `2:1-geleiding van de pacemaker: elke tweede P-top valt in de refractaire periode; de kamer wordt op de ingestelde ondergrens gepacet (boezems ca. ${nl(atrialRate)}/min)`
     : `2:1-geleiding van de pacemaker: alleen elke tweede P-top wordt gevolgd, de kamerfrequentie halveert (boezems ca. ${nl(atrialRate)}/min)`;

@@ -86,7 +86,7 @@ export const STRUCTURAL_NUMBERS: StructuralNumber[] = [
   { file: 'model.ts', value: 3600, context: '(adv.arrest.lactateMmolH * Math.max(0, 1 - flowTotal / k.co0) * dt) / 3600', reason: HOUR },
   { file: 'model.ts', value: 60, context: '(adv.rhythm.amioConvPerMin * fx.antiarrhythmic * dt) / 60', reason: `${MIN}: kans per minuut naar kans per stap` },
   { file: 'model.ts', value: 2, context: 'hrSinus / 2', reason: `${MATH}: bij 2:1-geleiding volgt de kamer elke tweede boezemslag` },
-  { file: 'interpretation.ts', value: 2, context: 'atrialRate / 2', reason: `${MATH}: bij 2:1-geleiding is de kamerfrequentie de helft van de boezemfrequentie (toets voor de tekst)` },
+  { file: 'model.ts', value: 2, context: 'atrialRate / 2', reason: `${MATH}: dddPacesAtLowerRate vergelijkt met dezelfde helft als rhythmEffect (hercontrole R6b-A.2)` },
   // numerics.ts: numerical settings, unit conversions and one natural constant
   { file: 'numerics.ts', value: 1e-10, context: 'ROOT_TOL = 1e-10', reason: NUMERIC },
   { file: 'numerics.ts', value: 200, context: 'ROOT_MAX_ITER = 200', reason: NUMERIC },

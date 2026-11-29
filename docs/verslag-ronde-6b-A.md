@@ -262,3 +262,13 @@ DDD-blok; de blokpaden worden in de unittests geraakt.
   ondergrenspacing niet gemodelleerd is.
 - Geen wijziging van het uitvoer- of exportformaat: de beslissing volgt uit `hr`, `atrialRate` en `pacingBlock`, die er
   al waren. Geen nieuwe aannames of vragen; de instellingen blijven V304.
+- **Tegenlezing** (subagent `tegenlezer`): de monitorkoppeling was niet getest. `inputsFrom` staat nu in
+  `apps/web/src/icu/monitor-inputs.ts` met een eigen test, die rood wordt als de monitor de ondergrenstoestand niet
+  krijgt. De P-teltest gebruikt 224 en 230/min (bij 239 viel de oude tekening binnen de marge). De staptest toetst tegen
+  de ondergrens zelf in plaats van tegen de functie. Zonder bekende boezemfrequentie claimt de tekst geen van beide.
+- **Wat nog niet klopt** (niet in deze restpunten, voorgelegd als V309 en V310): bij ondergrenspacing in het 2:1-blok
+  rekent het model met volledige boezembijdrage, terwijl die net daarvoor (Wenckebach) bijna weg is: een sprong van
+  de slagvolumefactor gaat op het 2:1-punt van ongeveer 0,80 naar 1. En een ondergrens boven de bovengrens wordt niet bewaakt; dan kan
+  Wenckebach onder de ondergrens pacen. Ook geeft de engine de ondergrenstoestand niet als veld door: tekst en tekening
+  leiden haar af uit `hr`, `atrialRate` en `pacingBlock` (exact zolang `hr` na `rhythmEffect` niet meer verandert); een
+  eigen veld raakt het uitvoerformaat.

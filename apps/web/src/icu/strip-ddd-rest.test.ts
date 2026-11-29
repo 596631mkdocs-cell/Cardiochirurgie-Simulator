@@ -27,8 +27,9 @@ describe('hercontrole R6b-A.2 · B2 de strook tekent de echte boezemfrequentie b
     expect(same(strip(ddd(120, 224)).v, strip(ddd(120, 240)).v)).toBe(false);
   });
 
-  it.each([224, 239])('bij %s/120 past het aantal getelde P-toppen bij de boezemfrequentie', (atrial) => {
-    // 10 s strip: atrial / 6 P waves, give or take one at the edges.
+  it.each([224, 230])('bij %s/120 past het aantal getelde P-toppen bij de boezemfrequentie', (atrial) => {
+    // 10 s strip: atrial / 6 P waves, give or take one at the edges. The old drawing (two per paced complex, 40) falls
+    // outside that margin for both rates; near 240 it would not (tegenlezing T5).
     expect(Math.abs(pCount(ddd(120, atrial)) - atrial / 6)).toBeLessThanOrEqual(1);
   });
 
