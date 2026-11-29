@@ -266,7 +266,7 @@ zijn, met een volledige blinde review (issue `Review R10.1`). Daarna volgt jouw 
 
 **Gebouwd op 29 november 2026**, op de code van 10.0 (de review van 10.0 liep nog). Drie dingen wijken af van de letter
 van de criteria, met reden:
-- L7 en L9: de referenties zijn gemaakt op de branch van 10.0 (commit `f25f7ed`), niet op de commit waarmee 10.0 in
+- L7 en L9: de referenties zijn gemaakt op de branch van 10.0 (nu commit `d1808b4`; vóór de rebase op `main` was dat `f25f7ed`), niet op de commit waarmee 10.0 in
   `main` komt, op jouw verzoek. Verandert 10.0 nog door de review, dan worden ze opnieuw gemaakt.
 - L3: twee end-to-endcontroles van na 10.0 eisten formaat 5 van een poging in de app. Elke poging in de app heeft nu
   een pincet en dus formaat 6 (L7); die twee controles zijn aangepast. Alle andere slagen ongewijzigd.

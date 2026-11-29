@@ -149,7 +149,8 @@ terwijl de review van 10.0 nog loopt; de pull request heeft de branch van 10.0 a
 
 ## Eerst de referenties en de tests
 
-- De referenties voor L7 en L9 zijn gemaakt op de code van 10.0 (commit `f25f7ed`), vóór enige wijziging van 10.1, in
+- De referenties voor L7 en L9 zijn gemaakt op de code van 10.0 (nu commit `d1808b4`; vóór de rebase op `main` was dat
+  `f25f7ed`), vóór enige wijziging van 10.1, in
   een eigen commit: drie exports zonder pincet (`apps/web/src/ok/reference/r10-0-*.json`, formaat 4 en 5) en de
   beeldsnelheid van de build van 10.0.
 - Daarna de tests van L1–L8 (`ronde10.test.ts`), die op de code van 10.0 faalden omdat het pincet niet bestond, in een
