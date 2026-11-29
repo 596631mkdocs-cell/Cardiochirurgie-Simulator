@@ -33,9 +33,9 @@ register krijgt.
 | C1 | `model.ts:829` | `0.5 * ecmo * k.rvrSys` | hoeveel VA-ECMO-drainage de CVD verlaagt | `ecmo.cvp_drain_fraction` | coëfficiënt |
 | C2 | `model.ts:861` | `(co / k.co0) * 0.5` | perfusie-index zonder pols (reanimatie, ECMO) | `arrest.perfusion_index_rel` | coëfficiënt |
 | C3 | `model.ts:850` | `ppPa = pp / 3` | polsdruk in de longslagader tijdens reanimatie | `arrest.cpr_pp_systemic_to_pa` | coëfficiënt |
-| C4 | `model.ts:896` | `rr = s.arrest.cpr ? 10 : 0` | beademingsfrequentie met de ballon tijdens reanimatie | `arrest.cpr_bag_rr` | klinisch (ERC) |
+| C4 | `model.ts:896` | `rr = s.arrest.cpr ? 10 : 0` | beademingsfrequentie met de ballon tijdens reanimatie | `arrest.cpr_bag_rr` | klinisch; bron nog niet nagelezen (V300) |
 | C5 | `model.ts:983` | `cvp < p.hemo.cvp0 - 2` | "lage vulling" bij het begin van een stilstand | `arrest.lowfill_cvp_drop_mmhg` | drempel |
-| C6 | `model.ts:984` | `hr < 60` | bradycardie: een kind gaat in asystolie in plaats van PEA | `arrest.child_brady_hr` | klinisch (ERC-PLS) |
+| C6 | `model.ts:984` | `hr < 60` | bradycardie: een kind gaat in asystolie in plaats van PEA | `arrest.child_brady_hr` | klinisch; bron nog niet nagelezen (V301) |
 | C7 | `model.ts:1083` | `clamp((rate / 100) ** 2, 0.5, 3)` | polsdeficit bij AF: referentiefrequentie, onder- en bovengrens | `rhythm.af_deficit_ref_rate`, `rhythm.af_deficit_min`, `rhythm.af_deficit_max` | coëfficiënt |
 | C8 | `model.ts:685` | `adv.surgery.reexplS / 2` | bloeding onder controle halverwege de re-exploratie | `reexpl.control_fraction` | coëfficiënt |
 | C9 | `model.ts:894` | `fx.paralysis > 0.5` | vanaf welke spierverslapping de patiënt niet meer zelf ademt | `par.apnea_threshold` | drempel |
@@ -47,14 +47,18 @@ register krijgt.
 | C15 | `measurement.ts:378` | `n.po2 * 0.5` | meetruis van de veneuze pO2 ten opzichte van de arteriële | `lab.noise_pvo2_rel` | coëfficiënt |
 | C16 | `measurement.ts:541`, `exam.ts:57` | `drain_patency.to < 0.5` | vanaf wanneer een drain in het onderzoek verstopt lijkt | `interp.drain_clotted_patency` | drempel |
 | C17 | `measurement.ts:442–450` | `FILL_*`, `EF_*`, `CONTRACTILITY_*`, `VCI_VAR_*`, `EFFUSION_MAX_MM` | onder- en bovengrenzen van de echometingen (EF 10–80 %, VCI-variatie 5–60 %, effusie tot 40 mm) | `echo.fill_min` … `echo.effusion_max_mm` (9 parameters) | weergavegrens met klinische eenheid |
+| C18 | `model.ts:713` | `ECMO_OFF_LPM = 0.05` | flow waaronder een afbouwende ECMO als uit telt; daarna wacht een herstart de opzettijd | `ecmo.off_flow_lpm` | modelkeuze met zichtbaar gevolg (review B4) |
+| C19 | `model.ts:52` | `Math.max(1, …)` | ondergrens van de piekinspiratoire flow bij high flow | `o2dev.pif_min_lpm` | modelkeuze met zichtbaar gevolg bij de neonaat (review B4) |
+| C20 | `measurement.ts:372, 382` | `Math.max(1, …)` | laagste pO2 op een bloedgasuitslag | `lab.po2_report_min_mmhg` | weergavegrens met klinische eenheid (review B4) |
+| C21 | `model.ts:1084` | `** 2` | vorm van het polsdeficit bij AF | `rhythm.af_deficit_exponent` | modelvorm (review B4) |
 
 Wat ik als structureel laat staan, als benoemde constante met uitleg:
 
 | Plek | Getal | Waarom structureel |
 | --- | --- | --- |
 | `model.ts:90` | `0,5` in `tiFraction * 0.5 * vt/crs` | de oppervlakte van een lineaire drukstijging (driehoek), geen klinische keuze |
-| `model.ts:52` | `Math.max(1, …)` | ondergrens tegen delen door nul |
-| `model.ts:32` | `ECMO_OFF_LPM = 0.05` | numeriek: de ECMO-flow nadert nul asymptotisch, hieronder telt hij als uit |
+| ~~`model.ts:52`~~ | ~~`Math.max(1, …)`~~ | naar het register als C19 (review B4) |
+| ~~`model.ts:32`~~ | ~~`ECMO_OFF_LPM = 0.05`~~ | naar het register als C18 (review B4) |
 | `model.ts:234`, `model.ts:925`, `gas.ts:90` | `/ 2` | startwaarde van een nulpuntzoeker; het antwoord hangt er niet van af |
 | `exam.ts:47` | `s.rr < 1` | minder dan één ademteug per minuut is geen ademhaling |
 | `guyton.ts:18` | `n = 60` | aantal punten van een grafiek |
