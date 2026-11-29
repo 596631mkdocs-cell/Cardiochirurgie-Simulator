@@ -230,3 +230,21 @@ de code.
 - Passief opwarmen is een rechte helling naar een vast doel, zonder afhankelijkheid van bijvoorbeeld de
   omgevingstemperatuur of een warmtedeken.
 - Alle groottes zijn eigen modelkeuze. De vragen V51–V53, V76 en V303–V305 blijven open.
+
+### Review R6b-A.2 verwerkt (issue #14)
+
+Elke bevinding is nagespeeld met de invoer van de reviewer en eerst als falende test geschreven.
+
+| | Bevinding | Herstel | Commit |
+| --- | --- | --- | --- |
+| B1 | Het ECG bleef na herstel een 2:1-blok melden | Het veld `pacingBlock` wordt weggehaald zodra het blok voorbij is; getest over 1:1 → 2:1 → 1:1 → VVI → uit | 8ffcf29 |
+| B2 | De strook tekende 1:1 en 2:1 gelijk | 2:1: een extra P-top per complex (halverwege); Wenckebach: P-toppen op hun eigen klok; onder de strook wat alleen het verslag geeft | 9e6006f |
+| B3 | TARP 320 ms gaf 1:1 boven het 2:1-punt; "halveert" bij pacing op de ondergrens | Eerst de refractaire periode, dan de bovengrens; de tekst volgt de berekende verhouding; het pacingvenster toont beide grenzen | d330453 |
+| B4 | N7 liet de output beslissen over vrijstelling | Vrijgestelde runs vooraf vast (K1, K7, V7, K6-goed, V5-goed), gelijk aan de lijst die verandert | 71f9cdc |
+| B5 | Negatieve opwarmsnelheid sprong op t = 0 naar 36,8 °C | `temp.passive_rewarm_c_per_h` is een gecontroleerde deler | 0241b7f |
+| B6 | Het verslag telde zeven gewijzigde voorspellingen | Acht (B5 ontbrak door afronding); tabel uit de bestanden gegenereerd; het schrijfscript overschrijft een vastlegging niet meer | d9e88ff |
+| Bijeffect | Kleinere reflexvertraging ook buiten de bolus | Nagespeeld en vastgelegd: A418, V308, test | eab6188 |
+| CI | `e2e` stopte op "scenario niet op t=0" | Race in de test (lay-outcontroles bij een lopende klok), niet door 6b-A.2 of de rebase; de test pauzeert nu meteen | 4f03471 |
+
+De nulmeting r6bA2 is na het herstel ongewijzigd (`--controle`: gelijk, exit 0). Geen voorbeeldrun komt in een
+DDD-blok; de blokpaden worden in de unittests geraakt.
