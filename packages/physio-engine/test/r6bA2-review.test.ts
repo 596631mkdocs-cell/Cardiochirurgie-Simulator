@@ -95,3 +95,24 @@ describe('review R6b-A.2 · B3 het omslagpunt volgt beide grenzen, ook als hun v
     expect(half.basis).toMatch(/halveert/);
   });
 });
+
+describe('review R6b-A.2 · bijeffect van de baroreflex bij zuigeling en neonaat (vastgelegd als A418, vraag V308)', () => {
+  // The smaller slowing limit (baro.a_hr_down) also acts without adrenaline, whenever the pressure rises above the set
+  // point. This pins the side effect the review measured, so a later change is visible. Child and adult: unchanged.
+  const hrAfterSvr = (population: Population, overrides?: Record<string, number>, seconds = 600) => {
+    let s = makePatient({ population, layer: 'L5', overrides });
+    for (let i = 0; i < seconds; i++) s = step(s, 1, i === 0 ? [{ type: 'perturb', target: 'svr_mult', value: 1.5, rampS: 0 }] : []);
+    return snapshot(s).hr;
+  };
+  it('zuigeling: SVR ×1,5 geeft een hogere frequentie dan met de oude grens 0,40, ook na 10 minuten', () => {
+    expect(hrAfterSvr('zuigeling', undefined, 10)).toBeCloseTo(113.21, 1);
+    expect(hrAfterSvr('zuigeling', { 'baro.a_hr_down': 0.4 }, 10)).toBeCloseTo(105.2, 1);
+    expect(hrAfterSvr('zuigeling') - hrAfterSvr('zuigeling', { 'baro.a_hr_down': 0.4 })).toBeCloseTo(5.9, 0);
+  });
+  it('neonaat: idem met de oude grens 0,35', () => {
+    expect(hrAfterSvr('neonaat') - hrAfterSvr('neonaat', { 'baro.a_hr_down': 0.35 })).toBeCloseTo(6.7, 0);
+  });
+  it('kind en volwassene: geen bijeffect (beide grenzen gelijk)', () => {
+    for (const p of ['kind', 'volwassene'] as Population[]) expect(hrAfterSvr(p), p).toBe(hrAfterSvr(p, { 'baro.a_hr_down': p === 'kind' ? 0.5 : 0.5 }));
+  });
+});
