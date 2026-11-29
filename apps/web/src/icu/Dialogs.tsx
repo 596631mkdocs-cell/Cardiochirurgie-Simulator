@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { type LabTest, type O2Device } from '@dsim/physio-engine';
 import { heardList, heardRequest, heardValues, MODEL_LIMITS, sbarQuality, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
 import { Prov } from '../prov';
+import { dddLimits } from './pacing';
 import { DEVICE_LABEL, doseText, fmt, NOT_MODELLED_TESTS, TEST_LABEL } from './format';
 
 export type DialogId = 'rx' | 'vent' | 'test' | 'call' | 'rhythm' | 'pacing' | 'proc' | 'mdo';
@@ -333,6 +334,7 @@ export function PacingDialog({ runner, onAct, onClose }: DlgProps) {
           kamer, AV-synchroon; volgt een snellere sinus tot{' '}
           <Prov ids={['rhythm.ddd_upper_rate']} label="bovengrens DDD">{fmt(runner.patient.p.adv.rhythm.dddUpper)}/min</Prov>.
         </p>
+        <p className="muted small">{dddLimits(runner.patient.p.adv.rhythm.dddUpper, runner.patient.p.adv.rhythm.dddTarpMs)}</p>
       </fieldset>
       <fieldset className="field">
         <legend>Frequentie</legend>
@@ -431,3 +433,4 @@ export function ProcDialog({ runner, onAct, onClose }: DlgProps) {
     </Modal>
   );
 }
+

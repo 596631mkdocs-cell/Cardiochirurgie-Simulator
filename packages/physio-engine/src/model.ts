@@ -1123,14 +1123,15 @@ export function rhythmEffect(s: PatientState, hrSinus: number, hrDrug: number, a
         // Below the set rate the pacemaker paces atria and ventricles, AV-sequentially. AV synchrony either way.
         // Round 6b-A.2: above the upper tracking rate pacemaker Wenckebach (the ventricles stay at the upper rate and AV
         // synchrony is lost step by step), from the 2:1 point (60000 / total atrial refractory period) a 2:1 block.
+        // Review R6b-A.2 (B3): the refractory period is tested first. When its 2:1 point lies below the upper rate
+        // (a long TARP), a P wave inside the refractory period is not followed, so 2:1 starts there without Wenckebach.
+        // In a 2:1 block the ventricles follow every second P wave, but never slower than the set rate.
         if (hrSinus > pc.rate) {
-          if (hrSinus <= r.dddUpper) return out(hrSinus, 1, true);
           const twoToOne = MS_PER_MIN / r.dddTarpMs;
-          if (hrSinus < twoToOne) {
-            const lost = (hrSinus - r.dddUpper) / (twoToOne - r.dddUpper);
-            return { ...out(r.dddUpper, 1 - r.atrialKick * lost, true), pacingBlock: 'wenckebach' };
-          }
-          return { ...out(Math.max(hrSinus / 2, pc.rate), 1, true), pacingBlock: '2:1' };
+          if (hrSinus >= twoToOne) return { ...out(Math.max(hrSinus / 2, pc.rate), 1, true), pacingBlock: '2:1' };
+          if (hrSinus <= r.dddUpper) return out(hrSinus, 1, true);
+          const lost = (hrSinus - r.dddUpper) / (twoToOne - r.dddUpper);
+          return { ...out(r.dddUpper, 1 - r.atrialKick * lost, true), pacingBlock: 'wenckebach' };
         }
         return out(pc.rate, 1, true, false, true);
       }
