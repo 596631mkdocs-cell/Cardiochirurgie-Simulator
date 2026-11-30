@@ -4,6 +4,12 @@ Bijgewerkt: 2026-11-30, na het verwerken van review R6b-A.2 (issue #14) en het h
 
 ## Waar we zijn
 
+- **6b-A.3 (ademprikkel bij hypoxemie): criteria klaar** op `ronde-6b-A-ademprikkel` (vanaf PR #19), in
+  `docs/rondes/ronde-6b-A.md`. Wacht op de beslispunten 1 (sterkte per leeftijd; voorstel b) en 2 (alleen door
+  zuurstoftekort; voorstel a). Ontwerp door `fysica-ontwerper` (één inzet): onder de PaO2-drempel krimpt het
+  teugvolume naar een vloer bij gelijk ademminuutvolume; proefpatch en probes stonden alleen in de sessie (niet
+  gecommit), de getallen staan in het rondebestand. Gereserveerd: V311, V312; aannames vanaf A419.
+
 - Rondes 1–6 zijn klaar. Ronde 6b-B (kalibratie met de vragenlijst) wacht op de ingevulde vragenlijst. De geldende
   vastlegging van de voorspelling is nu v2 (`docs/kalibratie/R6-modelvoorspelling-v2.json`, zie hieronder).
 - De gebruiker koos de inhoud van **ronde 6b-A**: alle vier subdoelen, in de volgorde van `docs/tijdpad-R2.md`.
