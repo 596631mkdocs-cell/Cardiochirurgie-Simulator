@@ -390,7 +390,7 @@ geeft (eerst normaal, niet laag); de teksten passen daarbij. Geen tweede ontwerp
 2. Het model verandert niet: elke run blijft bit voor bit gelijk (nulmeting r6bA3).
 3. Eerste proef (alle ~800 waarden, onder- en bovengrens, 11 casussen): per casus raken 2 tot 27 waarden het beloop met
    10 % of meer; 700 tot 796 doen niets. "Overleden of gestabiliseerd" is daarvoor te grof.
-4. Bij V2 staan de vijf sterkste al bij een vraag van de vragenlijst; voor negen casussen bestaat nog geen vraag.
+4. Bij V2 en V7 staan de sterkste al bij een vraag van de vragenlijst; voor negen casussen bestaat nog geen vraag.
 5. Bevinding: in V1, V4 en V6 stabiliseert de goede voorbeeldrun niet meer als één waarde aan de rand van haar bereik
    staat (5 tot 10 waarden per casus). Ook een veiligheidsgrens (K1) en de wachttijd voor zuurstof (V6) sturen het beloop.
 6. Beslissing 1: wat "het beloop" is: doorlopende maten in plaats van alleen de afloop.
@@ -418,8 +418,8 @@ geeft (eerst normaal, niet laag); de teksten passen daarbij. Geen tweede ontwerp
   dezelfde (gemeten met een proxy, `scripts/dev/_tmp/probe_a4_tijd.ts`, niet gecommit). Alleen rekenen laat zien wat
   telt.
 - **Rekentijd.** Eén run van de standaardpatiënt duurt 22 ms (V8 onbehandeld) tot 892 ms (V7 onbehandeld, 5867 s
-  simulatie). De proef hieronder (per casus ~800 waarden × onder- en bovengrens × onbehandeld en goed, 3200 runs) kostte
-  7 tot 23 minuten per casus op één kern (V8 425 s, K6 709 s, V2 1382 s, K7 1397 s).
+  simulatie). De proef hieronder (per casus ~800 waarden × onder- en bovengrens × onbehandeld en goed, ~3200 runs)
+  draaide met de 11 casussen tegelijk op 4 kernen: 425 s (V8) tot 2405 s (V7), in totaal 40 minuten.
 - **Proef** (`scripts/dev/_tmp/probe_a4_oat.ts`, niet gecommit): elke opgeloste waarde met een bereik op de onder- en
   bovengrens van het register voor de populatie van de casus, de rest gelijk, standaardpatiënt. Effect = grootste
   relatieve verschuiving van het moment van overlijden (onbehandeld) of stabiliseren (goed spel), plus 1 als de afloop
@@ -433,7 +433,7 @@ geeft (eerst normaal, niet laag); de teksten passen daarbij. Geen tweede ontwerp
 | V4 | 796 | 722 | 14 | 2 / 6 | 5 | `o2.vo2_per_kg`, `o2.shunt_base`, `drug.dobutamine.contractility.emax` en `.ec50` |
 | V5 | 797 | 791 | 6 | 6 / 1 | 4 | `hemo.tsys_hr_exponent`, `hemo.beta_lv`, `isch.cpp_rel_crit`, `hemo.beta_fail_gain`, `hemo.afterload_floor` |
 | V6 | 799 | 724 | 11 | 0 / 5 | 2 | `o2.shunt_base`, `o2.recruit_peep50`, `o2.atel_max_recruitable`, `co2.paco2_0`, `order.delay_oxygen_s` |
-| V7 | VUL7 |
+| V7 | 799 | 703 | 24 | 15 / 4 | 2 | `coag.plt_crit`, `coag.plt_adequate`, `coag.fib_crit`, `bleed.med_max_ml_kg_h`, `coag.w_fib`, `coag.fib_rise_per_mg_kg` |
 | V8 | 798 | 796 | 2 | 0 / 1 | 3 | `arrest.noflow_death_s` (en de startwaarde CVD) |
 | K1 | 799 | 700 | 27 | 2 / 1 | 2 | `drug.ino.pvr.emax`, `safety.res_rel_max`, `pvr.ph_sensitivity`, `sed.stress_block`, `pvr.stress_gain` |
 | K6 | 799 | 752 | 14 | 5 / 1 | 2 | `rhythm.avb_escape_rate`, `baro.a_svr`, `isch.tau_on`, `arrest.noflow_death_s`, `baro.gain` |
@@ -466,7 +466,12 @@ geeft (eerst normaal, niet laag); de teksten passen daarbij. Geen tweede ontwerp
   hoogste PVR) overleeft de onbehandelde patiënt; op 10 en 20 niet. V6: `order.delay_oxygen_s` verschuift het
   stabiliseren met goed spel van 808 naar 1397 s. V2: `reexpl.open_s` (in de vragenlijst als A12).
 - **Dekking van de vragenlijst bij V2.** De vijf sterkste waarden staan in `informeert` van A1, A3, A5 (pericard),
-  A9 (strippen, evacuatie) en A12 (re-exploratie). VUL-V7-DEKKING
+  A9 (strippen, evacuatie) en A12 (re-exploratie). Bij V7 ook: `bleed.med_max_ml_kg_h` (B1), `coag.fib_crit` en
+  `coag.w_fib` (B2), `coag.plt_crit` en `coag.plt_adequate` (B3), `coag.fib_rise_per_mg_kg` (B6). Andersom vraagt B4
+  naar `coag.temp_loss_per_c`, dat in de proef het beloop nauwelijks raakt (goed spel stabiliseert op 2095 en 2098 s
+  tegen 2096); die waarde staat wel in de variatielijst van V7. In V7 liggen goed spel en overlijden zonder behandeling
+  ver uit elkaar (2096 tegen 5867 s), maar de afloop kantelt bij 15 waarden zonder behandeling (dicht bij de limiet van
+  5400 s) en bij 4 met goed spel.
 - **Variatielijsten.** De lijsten van ronde 6 bevatten in elke casus `hemo.hr0`, `hemo.map0` en `baro.gain`, plus twee
   tot vier casuseigen waarden. Bij V2 staat `peri.vref_ml_kg` erin, `peri.p0` niet; bij V6 staat geen enkele
   `o2.*`-waarde in de lijst, terwijl die in de proef het sterkst zijn.
@@ -475,13 +480,13 @@ geeft (eerst normaal, niet laag); de teksten passen daarbij. Geen tweede ontwerp
 
 | Keuze | Waarom |
 | --- | --- |
-| Twee stappen: eerst screenen (elke waarde los, onder- en bovengrens, standaardpatiënt), dan de kandidaten bevestigen over de 13 vaste patiëntnummers en met gezamenlijke trekkingen | Een gezamenlijke methode over ~800 waarden kost per casus tienduizenden runs; de screening is in de proef 7–23 minuten per casus. De bevestiging vangt kans (V8) en samenspel |
+| Twee stappen: eerst screenen (elke waarde los, onder- en bovengrens, standaardpatiënt), dan de kandidaten bevestigen over de 13 vaste patiëntnummers en met gezamenlijke trekkingen | Een gezamenlijke methode over ~800 waarden kost per casus tienduizenden runs; de screening van alle 11 casussen kostte in de proef 40 minuten op 4 kernen. De bevestiging vangt kans (V8) en samenspel |
 | Bereik = registerbereik voor de populatie van de casus, ook als de casus zelf een waarde zet | Les 9; de vraag aan een clinicus gaat over dat bereik. Valt de waarde van de casus erbuiten, dan staat dat in het rapport |
 | Gemeten startwaarden (`patient.baseline`) niet in de rangschikking, wel apart vermeld | De clinicus leest ze uit de casus; ze zijn geen kalibratiedoel. Zo verdwijnen ook de fouten van startdrukken die los bewegen |
 | Elke bepalende waarde krijgt een soort: modelwaarde, proces- of teamtijd, veiligheids- of geldigheidsgrens | Wie de vraag kan beantwoorden verschilt; een veiligheidsgrens die het beloop stuurt is een bevinding, geen kalibratiedoel |
 | De ernst van het beloop telt mee als extra "waarde", in het bereik 1 ± `course.spread` | De tijdlijn van de casus bepaalt de bloeding en de atelectase |
 | Bepalend in de screening: effect ≥ 10 % op een meetmaat of een kantelende afloop; kandidaten hooguit 25 per casus; gekozen hooguit 6 | Proef: 2–27 waarden boven 10 %; zes is wat een vragenlijst per casus kan dragen |
-| Script `scripts/dev/r6bA4_gevoeligheid.ts` met `--controle`, verdeeld over de kernen (worker threads); uitvoer `docs/kalibratie/R6bA4-gevoeligheid.json` (exact) en `.md` (leesbaar, gegenereerd) | Zelfde opzet als de nulmeting; vier kernen maken er ongeveer een uur van |
+| Script `scripts/dev/r6bA4_gevoeligheid.ts` met `--controle`, verdeeld over de kernen (worker threads); uitvoer `docs/kalibratie/R6bA4-gevoeligheid.json` (exact) en `.md` (leesbaar, gegenereerd) | Zelfde opzet als de nulmeting; met de bevestiging erbij ongeveer een uur op vier kernen |
 | `pnpm sensitivity` en `docs/sensitivity.md` blijven; het oude rapport krijgt bovenaan een verwijzing naar het nieuwe | Ander doel (één uitdaging); `docs/open-questions.md` verwijst ernaar |
 | Review: CI plus tegenlezing, geen volledige review door Astra | Model, scoring en formaten veranderen niet (CLAUDE.md, "review naar gewicht"); het resultaat is een rapport |
 | Branch vanaf `main` | De open IC-PR #25 (8c.1) raakt dit niet |
