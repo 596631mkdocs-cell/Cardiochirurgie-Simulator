@@ -30,9 +30,28 @@ na `pnpm build`.
 
 ## Wat nog niet klopt
 
-- Op 1366 px breed loopt de alarmtekst nu over drie regels ("MAP laag: 62 mmHg (grens 65)"): leesbaar, maar krap. De
-  alarmbalk krijgt meer breedte in U3 (IC aan bed).
+- De alarmtekst breekt op woorden af, hooguit twee regels, en is minstens 8,5 em breed. Een heel lange alarmtekst wordt
+  na twee regels nog steeds afgekapt; de alarmbalk krijgt meer breedte in U3 (IC aan bed).
+- De nachtstand dimt de monitorwaarden en golven niet meer (vaste kleuren in `icu/Monitor.tsx` en canvas); vroeger
+  deed het filter dat wel, samen met de alarmen. Of de monitor 's nachts een eigen dimstand krijgt: in U3.
+- Rood voor HOOG staat nog op twee manieren: `--al-high` (#d42b24, alarmbalk en tegels) en het oude `--alarm-high`
+  (#ff4d4d, reanimatiebalk en -knop, OK-meldingen). Het oude rood wordt ook als tekstkleur gebruikt; #d42b24 haalt als
+  tekst op donker het contrast niet. Gelijktrekken in U3 en de OK-PR. Amber (MIDDEL) is wel gelijkgetrokken.
 - De casuslijst heeft per kaart een hoofdknop in accentkleur: meer dan één hoofdknop per scherm. Hoort bij de
   indeling van de casuslijst, niet bij de basis.
 - Het IC-scherm houdt 14 px (A600).
 - `pnpm stand` herkent het UI-spoor niet in zijn overzicht (het script is van de werkwijze, niet van dit spoor).
+
+## Tegenlezing
+
+Blind tegengelezen door de subagent `tegenlezer` (eigen werkmap). Wat hij vond en wat ermee gebeurde:
+
+| | Bevinding | Verwerkt |
+| --- | --- | --- |
+| T1 | De alarmtekst brak per letter af op smallere schermen (1024 px: kop 386 px, monitortegels 0 px hoog). | Afbreken op woorden, hooguit twee regels, minstens 8,5 em breed. Nieuwe e2e-controle bij 1280 en 1024 px; mutatieproef: de oude CSS faalt (tekst 0 px breed). |
+| T2 | De nachtstand dimde het IC-scherm nauwelijks: de oude tokennamen werden op `:root` uitgerekend en volgden de nachtwaarden niet. | De aliassen opnieuw gezet in de nachtstand, tekstkleur op het scherm. E2e controleert nu de berekende vlak- en tekstkleur; mutatieproef faalt. Monitorkleuren: zie "Wat nog niet klopt". |
+| T3 | De controle "balk boven een dialoog" kon niet falen (de overlay begint onder de balk). | Controle vraagt nu ook positie en z-index boven de hoogste overlay (herkomst-popover, 120). |
+| T4 | De herkomst-popover kon onder de balk beginnen. | `prov.tsx` houdt de onderkant van de balk als bovengrens. |
+| T5 | Op smallere schermen werd de uitleg van P in de balk afgekapt. | Onder 1180 px loopt de balk over twee regels (46 px). |
+| T6 | Twee roden en twee ambers voor dezelfde prioriteit. | Amber gelijkgetrokken; rood niet (contrast als tekst), zie hierboven. |
+| T7 | "Voor experts" zat in het landmark "Andere oefeningen". | Twee eigen secties met eigen kop; e2e-controle aangepast. |
