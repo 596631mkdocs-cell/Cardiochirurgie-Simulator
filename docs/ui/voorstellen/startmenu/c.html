@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Startmenu C · Dienstbord</title>
+<link rel="stylesheet" href="../../basis.css">
+<style>
+body { display: flex; flex-direction: column; min-height: 100vh; }
+.top { display: flex; align-items: center; gap: var(--s4); padding: var(--s3) var(--s5); border-bottom: 1px solid var(--line); }
+.top h1 { font-size: var(--fs-lg); }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--r-sm); overflow: hidden; }
+.seg span { padding: 6px 14px; font-size: var(--fs-sm); color: var(--text-2); }
+.seg span.on { background: var(--text); color: var(--bg); font-weight: 650; }
+.top .right { margin-left: auto; display: flex; gap: var(--s2); align-items: center; }
+main { flex: 1; padding: var(--s4) var(--s5); display: flex; flex-direction: column; gap: var(--s4); }
+.board { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.board h2 { display: flex; align-items: baseline; gap: var(--s3); padding: var(--s2) var(--s4); background: var(--surface-2); font-size: var(--fs); }
+.board h2 span { font-weight: 400; font-size: var(--fs-xs); color: var(--text-3); }
+.beds { display: grid; grid-template-columns: repeat(6, 1fr); }
+.bed { padding: var(--s3); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; min-height: 118px; }
+.bed:last-child { border-right: 0; }
+.bed .no { font: 600 13px var(--font); color: var(--text-3); }
+.bed b { font-size: var(--fs-sm); }
+.bed .sub { font-size: var(--fs-xs); color: var(--text-2); }
+.bed .tagc { margin-top: auto; display: flex; gap: 4px; }
+.cx { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 3px; background: var(--unknown-bg); color: var(--unknown); }
+.bed:hover { background: var(--surface); }
+.row3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--s4); }
+.list { padding: var(--s2) var(--s4); display: flex; flex-direction: column; }
+.list div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: var(--fs-sm); }
+.list div:last-child { border-bottom: 0; }
+</style></head><body>
+<div class="banner"><b>Trainingssimulatie, niet voor klinisch gebruik</b><span class="faint">Alle patiënten zijn fictief. Waarden met [P] zijn placeholders.</span></div>
+<header class="top"><h1>Dienstbord</h1><div class="seg" aria-label="Niveau"><span>Co-assistent</span><span class="on">AIOS / ANIOS</span><span>Specialist</span></div><div class="right"><span class="faint small">Release R2.9</span><button class="btn ghost">Instellingen</button></div></header>
+<main>
+  <section class="board"><h2>IC · kies een bed <span>11 scenario’s voor dit niveau, waarvan 3 complex · geen diagnose vooraf, net als nu · klik een bed voor de overdracht</span></h2>
+    <div class="beds">
+      <div class="bed"><span class="no">bed 4 · V1</span><b>68 jaar, CABG ×3 (on-pump), dag 0</b><span class="sub">Nachtdienst, 02:08</span></div>
+      <div class="bed"><span class="no">bed 3 · V2</span><b>71 jaar, Aortaklepvervanging + CABG ×2, dag 0</b><span class="sub">Avonddienst, 21:15</span></div>
+      <div class="bed"><span class="no">bed 2 · V3</span><b>72 jaar, Mitralisklepplastiek + CABG ×2</b><span class="sub">Avonddienst, 21:35</span></div>
+      <div class="bed"><span class="no">bed 6 · V4</span><b>65 jaar, Aortaklepvervanging + CABG ×1</b><span class="sub">Dagdienst, 15:20</span><span class="tagc"><span class="cx">COMPLEX · MDO</span></span></div>
+      <div class="bed"><span class="no">bed 5 · V8</span><b>58 jaar, CABG ×3, dag 0</b><span class="sub">Nachtdienst, 03:12</span></div>
+      <div class="bed"><span class="no">box 2 · K6</span><b>5 maanden, VSD-sluiting met patch</b><span class="sub">Avonddienst, 19:30</span><span class="tagc"><span class="cx">COMPLEX</span></span></div>
+    
+      <div class="bed"><span class="no">bed 2 · V5</span><b>69 jaar, Mitralisklepvervanging, dag 1 (nog beademd, trage ontwenning)</b><span class="sub">Dagdienst, 10:40</span></div>
+      <div class="bed"><span class="no">bed 1 · V6</span><b>70 jaar, CABG ×3, dag 1, twee uur geleden geëxtubeerd</b><span class="sub">Dagdienst, 10:45</span></div>
+      <div class="bed"><span class="no">bed 7 · V7</span><b>63 jaar, Redo-AVR met vervanging van de aorta ascendens, dag 0 (pomptijd 240 min)</b><span class="sub">Nachtdienst, 00:50</span><span class="tagc"><span class="cx">COMPLEX</span></span></div>
+      <div class="bed"><span class="no">bed 12 (kinder-IC) · K1</span><b>5 maanden, Patchsluiting VSD, dag 0</b><span class="sub">Nachtdienst, 03:10</span></div>
+      <div class="bed"><span class="no">box 4 · K7</span><b>7 maanden, Correctie van Fallot (VSD-patch, infundibulumresectie, transannulaire patch), dag 0</b><span class="sub">Avonddienst, 18:05</span></div>
+      <div class="bed" style="justify-content:center;align-items:center"><span class="faint small">Willekeurig bed</span></div>
+    </div>
+  </section>
+  <div class="row3">
+    <section class="board"><h2>OK · hechten <span>Geen haptiek; krachten zijn modelwaarden</span></h2>
+      <div class="beds" style="grid-template-columns:repeat(3,1fr)">
+        <div class="bed"><span class="no">T0</span><b>Punten raken</b><span class="sub">De naald leren besturen</span></div>
+        <div class="bed"><span class="no">T1</span><b>Losse hechtingen</b><span class="sub">3 steken over de wond</span></div>
+        <div class="bed"><span class="no">MA</span><b>Mitralisannulus</b><span class="sub">Een rij steken, met debrief per steek</span></div>
+      </div></section>
+    <section class="board"><h2>Hartteam</h2><div class="list"><div><span>M1 · neonaat met TGA</span><span class="faint">MDO</span></div><div><span>M2 · Fallot</span><span class="faint">MDO</span></div><div><span>M3 · aortaklepstenose</span><span class="faint">MDO</span></div></div></section>
+    <section class="board"><h2>Naslag</h2><div class="list"><div><span>Fysiologie-lab</span><span class="faint">L0–L3</span></div><div><span>Demopad</span><span class="faint">10 min</span></div><div><span>Reviewmodus</span><span class="faint">experts</span></div><div><span>Parameterregister</span><span class="faint">1069</span></div></div></section>
+  </div>
+</main>
+<div class="note"><b>C · Dienstbord</b>Het menu is een overzicht van bedden en taken: je start direct een casus, zonder tussenscherm met kaarten. De casuslijst (#/ic) gaat erin op.</div>
+</body></html>

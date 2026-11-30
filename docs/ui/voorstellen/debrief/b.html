@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debrief B · Verslag in lagen</title>
+<link rel="stylesheet" href="../../basis.css">
+<style>
+body { height: 100vh; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+.wrap { display: grid; grid-template-columns: 220px 1fr; min-height: 0; }
+.toc { border-right: 1px solid var(--line); padding: var(--s4); display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-sm); background: var(--surface); }
+.toc a { color: var(--text-2); text-decoration: none; padding: 6px 10px; border-radius: var(--r-sm); }
+.toc a.on { background: var(--surface-3); color: var(--text); font-weight: 650; }
+.toc .sep { margin: var(--s2) 0 2px; }
+.toc .lim { color: var(--unknown); }
+.doc { overflow: auto; padding: var(--s5) var(--s6); }
+.inner { max-width: 760px; display: flex; flex-direction: column; gap: var(--s5); }
+.sum { display: grid; grid-template-columns: auto 1fr; gap: var(--s5); align-items: center; padding: var(--s4) var(--s5); border-radius: 12px; background: linear-gradient(150deg, #142219, #10161c); border: 1px solid #2c5a3f; }
+.sum .o { font-size: 26px; font-weight: 700; color: var(--ok); }
+.sum ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.sec h2 { font-size: var(--fs-lg); margin-bottom: var(--s2); }
+.sec p { max-width: 68ch; }
+.wk { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); }
+.wk div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s3); }
+.wk b { display: block; font: 600 22px var(--font-num); }
+.wk span { font-size: 12px; color: var(--text-2); }
+details { border: 1px solid var(--line); border-radius: var(--r); padding: var(--s2) var(--s3); background: var(--surface); }
+summary { cursor: pointer; font-weight: 650; }
+</style></head><body>
+<div class="banner"><b>Trainingssimulatie, niet voor klinisch gebruik</b><span class="faint">Score en weging zijn placeholders [P].</span></div>
+<div class="wrap">
+  <nav class="toc" aria-label="Inhoud">
+    <span class="label">Debrief · V1</span>
+    <a class="on" href="#">In het kort</a><a href="#">Werkwijze</a><a href="#">Jouw beloop</a><a href="#">Beslismomenten (3)</a><a href="#">Tijdlijn</a><a href="#">Wat gebeurde er</a><a href="#">Opdrachten (2)</a><a href="#">Jouw interpretaties (1)</a>
+    <span class="label sep">Achtergrond</span>
+    <a href="#">Deze patiënt</a><a href="#">Algemene leerpunten</a><a href="#" class="lim">Beperkingen van het model</a><a href="#">Replay en export</a>
+  </nav>
+  <main class="doc">
+    <div class="inner">
+      <div><span class="label">Debrief</span><h1>V1 · Hypovolemie na CABG</h1><p class="faint">Voorbeeldrun (gescript), geen eigen poging. V1 voorbeeldrun: vullen in porties, bloedgas en onderzoek.</p></div>
+      <section class="sum" aria-label="In het kort">
+        <div><span class="label">Uitkomst</span><div class="o">gestabiliseerd</div><span class="faint small">na 16:49 simulatietijd</span><div style="margin-top:8px" class="small">Indicatieve score [P] <b class="num" style="font-size:20px">100</b></div></div>
+        <ul>
+          <li><b>Goed:</b> vochtbolus (≥ 3 mL/kg), 3:20 min na de start van het scenario.</li>
+          <li><b>Op tijd:</b> na evaluatie opnieuw vullen (totaal ≥ 8 mL/kg); bloedgas met lactaat; oorzaak zoeken (onderzoek, echo of drains).</li>
+          <li><b>Interpretaties:</b> 1 juist, 0 deels juist, 0 onjuist.</li>
+          <li><b>Herbeoordeling:</b> na 1 van 1 gestarte opdrachten heb je binnen het venster opnieuw onderzocht, een uitslag aangevraagd of geïnterpreteerd.</li>
+        </ul>
+      </section>
+      <section class="sec"><h2>Werkwijze</h2>
+        <div class="wk"><div><span>Herkennen</span><b>1/1</b><span>interpretaties juist</span></div><div><span>Opdragen</span><b>4/4</b><span>verwachte handelingen op tijd</span></div><div><span>Uitvoeren</span><b>2/2</b><span>gestart · mediaan 00:20</span></div><div><span>Herbeoordelen</span><b>1/1</b><span>opnieuw beoordeeld</span></div></div>
+        <p class="faint small" style="margin-top:6px">Deze vier tellen (nog) niet apart mee in de score; de weging is aan experts.</p></section>
+      <section class="sec"><h2>Wat gebeurde er</h2>
+        <p>De patiënt warmt op na een CABG. Door vaatverwijding en capillair lek daalt het stressed volume: de veneuze terugstroom neemt af, het slagvolume daalt en de baroreflex compenseert met tachycardie en vasoconstrictie tot die uitgeput raakt.</p></section>
+      <details><summary>Beslismomenten in jouw beloop (3)</summary></details>
+      <details><summary>Algemene leerpunten van dit scenario (4)</summary></details>
+    </div>
+  </main>
+</div>
+<div class="note"><b>B · Verslag in lagen</b>Eén leesbare kolom zoals een verslag: bovenaan in het kort (uitkomst en jouw beloop, bestaande zinnen), daarna de onderdelen in een vaste volgorde, met een inhoudsopgave links.</div>
+</body></html>

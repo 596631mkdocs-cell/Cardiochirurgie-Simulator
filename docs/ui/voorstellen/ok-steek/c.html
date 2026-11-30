@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OK-steek C · Fasen en steekkaart</title>
+<link rel="stylesheet" href="../../basis.css">
+<style>
+body { height: 100vh; overflow: hidden; display: grid; grid-template-rows: auto auto 1fr; }
+.phases { display: flex; align-items: stretch; padding: var(--s2) var(--s4); gap: 4px; border-bottom: 1px solid var(--line); }
+.phases .ph { flex: 1; padding: 6px 10px; border-radius: var(--r-sm); background: var(--surface); font-size: var(--fs-sm); color: var(--text-3); position: relative; }
+.phases .ph b { display: block; color: var(--text-2); }
+.phases .ph.done { background: #13241b; color: var(--ok); } .phases .ph.done b { color: var(--ok); }
+.phases .ph.cur { background: #172536; box-shadow: inset 0 0 0 2px var(--accent); color: var(--text-2); } .phases .ph.cur b { color: var(--text); }
+.wrap { display: grid; grid-template-columns: 1fr 330px; min-height: 0; }
+.view { position: relative; background: url(../../huidig/21-ok-steek.png) no-repeat; background-size: 1412px auto; background-position: -364px -97px; background-color: #9c4a45; }
+.tip { position: absolute; left: 16px; bottom: 16px; max-width: 520px; background: rgba(10,13,17,0.88); border-left: 3px solid var(--accent); padding: var(--s2) var(--s3); border-radius: var(--r-sm); font-size: var(--fs-sm); }
+.side { background: var(--surface); border-left: 1px solid var(--line); padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); overflow: hidden; }
+.map { background: #0c1116; border-radius: var(--r); padding: var(--s3); }
+.kv { display: grid; grid-template-columns: 1fr auto auto; gap: 4px var(--s3); font-size: var(--fs-sm); }
+.kv .h { color: var(--text-3); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.kv .v { font-family: var(--font-num); font-weight: 600; font-size: 16px; text-align: right; }
+.off { border: 1.5px dashed var(--unknown); background: var(--unknown-bg); color: var(--unknown); border-radius: var(--r-sm); padding: var(--s2) var(--s3); font-size: 12px; }
+.top { display: flex; align-items: center; gap: var(--s3); padding: 6px var(--s4); border-bottom: 1px solid var(--line); font-size: var(--fs-sm); }
+</style></head><body>
+<div class="banner"><b>Trainingssimulatie, niet voor klinisch gebruik</b><span class="faint">Geen haptiek; krachten zijn modelwaarden [P].</span></div>
+<div>
+  <div class="top"><b>T1 · losse hechtingen</b><span class="faint">steek 1 van 3 · 9,2 s</span><span style="margin-left:auto" class="faint">Loep ×2,5 · Overzicht · Opnieuw beginnen</span></div>
+  <nav class="phases" aria-label="Fasen van de steek">
+    <div class="ph done"><b>1 · Laden</b>50 % · 90°</div>
+    <div class="ph done"><b>2 · Inzetten</b>punt loodrecht</div>
+    <div class="ph cur"><b>3 · Door het weefsel</b>draai langs de boog</div>
+    <div class="ph"><b>4 · Uitsteek</b>overkant tilt op</div>
+    <div class="ph"><b>5 · Doortrekken</b>in de richting van het kanaal</div>
+  </nav>
+</div>
+<div class="wrap">
+  <main class="view" aria-label="Operatieveld">
+    <p class="tip"><b>Nu: draai de naald langs zijn boog door het weefsel.</b> Schuiven of zijwaarts trekken belast het weefsel en scheurt het. <span class="faint">Wiel of Q/E: pols draaien · G: loslaten</span></p>
+  </main>
+  <aside class="side">
+    <span class="label">Steekkaart</span>
+    <div class="map">
+      <svg viewBox="0 0 300 120" width="100%" aria-label="Wond met drie steekplaatsen">
+        <rect x="0" y="0" width="300" height="120" rx="6" fill="#5a2b2b"/>
+        <line x1="10" y1="62" x2="290" y2="56" stroke="#2a1010" stroke-width="5"/>
+        <g fill="none" stroke-width="3"><circle cx="80" cy="40" r="8" stroke="#59c7ea"/><circle cx="80" cy="80" r="8" stroke="#59c7ea"/>
+        <circle cx="150" cy="38" r="8" stroke="#8893a0"/><circle cx="150" cy="78" r="8" stroke="#8893a0"/>
+        <circle cx="220" cy="36" r="8" stroke="#8893a0"/><circle cx="220" cy="76" r="8" stroke="#8893a0"/></g>
+        <text x="80" y="110" fill="#dde3ea" font-size="11" text-anchor="middle">1 · bezig</text><text x="150" y="110" fill="#8893a0" font-size="11" text-anchor="middle">2</text><text x="220" y="110" fill="#8893a0" font-size="11" text-anchor="middle">3</text>
+      </svg>
+    </div>
+    <span class="label">Deze steek</span>
+    <div class="kv">
+      <span class="h">Maat</span><span class="h">Nu</span><span class="h">Doel [P]</span>
+      <span>Grootste belasting</span><span class="v" style="color:var(--al-mid)">2,40 N</span><span class="faint">&lt; 3,5 N</span>
+      <span>Insteekhoek</span><span class="v">–</span><span class="faint">≈ 80°</span>
+      <span>Steekdiepte</span><span class="v">–</span><span class="faint">&lt; 4 mm</span>
+      <span>Afstand tot wondrand</span><span class="v">–</span><span class="faint">≈ 3,5 mm</span>
+      <span>Naaldpassages</span><span class="v">1</span><span class="faint">1</span>
+    </div>
+    <div class="off"><b>Pincet:</b> tegentractie nog niet in main (PR #8).</div>
+  </aside>
+</div>
+<div class="note"><b>C · Fasen en steekkaart</b>Een steek is een reeks fasen; de balk bovenaan zegt waar je bent en geeft alleen de uitleg van nu. Rechts een kaart van de wond met de steken en de maten van deze steek naast hun doel.</div>
+</body></html>

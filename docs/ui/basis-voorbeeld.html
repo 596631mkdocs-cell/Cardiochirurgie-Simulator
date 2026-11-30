@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basis · voorbeeldpagina</title>
+<link rel="stylesheet" href="basis.css">
+<style>
+main { max-width: 1240px; margin: 0 auto; padding: var(--s5); display: flex; flex-direction: column; gap: var(--s5); }
+section { display: flex; flex-direction: column; gap: var(--s3); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s2); }
+.sw { border-radius: var(--r-sm); border: 1px solid var(--line); overflow: hidden; font-size: 12px; }
+.sw div { height: 44px; }
+.sw span { display: block; padding: 4px 8px; color: var(--text-2); }
+.row { display: flex; gap: var(--s3); flex-wrap: wrap; align-items: center; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); }
+.tiles .tile { height: 120px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+.type p { margin-bottom: 4px; }
+.cvd { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.cvd > div { padding: var(--s2); border: 1px solid var(--line); border-radius: var(--r-sm); display: flex; flex-direction: column; gap: 6px; }
+</style></head><body>
+<div class="banner"><b>Trainingssimulatie, niet voor klinisch gebruik</b><span class="faint">Golfvormen zijn synthetisch. Waarden met [P] rusten op placeholders die nog niet door een expert zijn beoordeeld.</span></div>
+<main>
+  <section><h1>Basis voor het uiterlijk</h1><p class="muted">Voorbeeld bij <code>docs/ui/basis.md</code>. Alle mockups in <code>docs/ui/voorstellen/</code> gebruiken dezelfde <code>basis.css</code>.</p></section>
+
+  <section><h2>Vlakken en tekst</h2>
+    <div class="grid">
+      <div class="sw"><div style="background:var(--bg)"></div><span>--bg #0c1015</span></div>
+      <div class="sw"><div style="background:var(--surface)"></div><span>--surface #141a21</span></div>
+      <div class="sw"><div style="background:var(--surface-2)"></div><span>--surface-2 #1c242d</span></div>
+      <div class="sw"><div style="background:var(--surface-3)"></div><span>--surface-3 #26303b</span></div>
+      <div class="sw"><div style="background:var(--text)"></div><span>--text #dde3ea</span></div>
+      <div class="sw"><div style="background:var(--text-2)"></div><span>--text-2 #b4bdc8</span></div>
+      <div class="sw"><div style="background:var(--text-3)"></div><span>--text-3 #8893a0</span></div>
+      <div class="sw"><div style="background:var(--accent)"></div><span>--accent #8fb8ff</span></div>
+    </div></section>
+
+  <section><h2>Alarmen: kleur, vorm, woord en beweging</h2>
+    <div class="row">
+      <span class="alarm high"><span class="sym">▲</span><span class="prio">HOOG</span>VF/VT</span>
+      <span class="alarm mid"><span class="sym">◆</span><span class="prio">MIDDEL</span>MAP laag: 62 mmHg</span>
+      <span class="alarm low"><span class="sym">●</span><span class="prio">LAAG</span>Signaal zwak</span>
+      <span class="alarm none">Geen actieve alarmen</span>
+    </div>
+    <p class="small muted">Alleen HOOG knippert (uit bij “minder beweging” in het systeem). Elke prioriteit heeft een eigen vorm en een eigen woord, zodat ze ook zonder kleur te onderscheiden zijn. Rood en geel verschillen sterk in helderheid; dat blijft zichtbaar bij rood-groenblindheid.</p>
+    <div class="tiles">
+      <div class="tile v-high"><div class="th c-ecg">HF /min<span class="lim">50–120</span></div><div class="tv c-ecg">–</div><div class="ts">▲ buiten grens</div></div>
+      <div class="tile v-mid"><div class="th c-abp">ABP mmHg<span class="lim">MAP &gt; 65</span></div><div class="tv c-abp">81/53</div><div class="ts c-abp">◆ (62) · PPV 15 %</div></div>
+      <div class="tile v-low"><div class="th c-spo2">SpO2 %<span class="lim">&gt; 92</span></div><div class="tv c-spo2">?</div><div class="ts">● Signaal zwak</div></div>
+      <div class="tile"><div class="th c-cvp">CVD mmHg<span class="lim">2–12</span></div><div class="tv c-cvp">3</div><div class="ts">binnen grenzen</div></div>
+    </div>
+    <div class="unknown"><b>Buiten het model sinds 02:42.</b> Het gevolg is onbekend: wat je nu ziet, is niet betrouwbaar.</div>
+    <p class="small muted">“Onbekend / niet gemodelleerd” heeft een eigen kleur (paars) en een stippelrand: nooit groen, nooit grijs, zodat het niet als “veilig” leest.</p></section>
+
+  <section><h2>Monitorkanalen</h2>
+    <div class="row small"><span class="c-ecg">■ ECG / HF</span><span class="c-abp">■ ABP</span><span class="c-cvp">■ CVD</span><span class="c-pap">■ PAP</span><span class="c-spo2">■ SpO2 / pleth</span><span class="c-co2">■ CO2</span><span class="c-temp">■ temperatuur</span></div>
+    <p class="small muted">De gangbare monitorkleuren blijven, maar elk kanaal heeft altijd zijn naam en een vaste plek. De kleur is een hulp, niet de enige drager.</p></section>
+
+  <div class="two">
+    <section class="type"><h2>Letters</h2>
+      <p style="font-size:var(--fs-xl);font-weight:650">Kop 24 · Waar wil je mee oefenen?</p>
+      <p style="font-size:var(--fs-lg);font-weight:650">Kop 18 · Voorschrijven</p>
+      <p>Tekst 15 · Een opdracht gaat naar de verpleegkundige: klaarmaken, controleren en toedienen.</p>
+      <p class="small">Klein 13 · start ca. 3 min na de opdracht</p>
+      <p class="label">Label 12 · Opdrachten</p>
+      <p><span class="num" style="font-size:var(--fs-num-xl)">107</span> <span class="num" style="font-size:var(--fs-num)">81/53</span> <span class="unit">monitorcijfers 64 / 40, smal, vaste breedte</span></p>
+    </section>
+    <section><h2>Knoppen en invoer</h2>
+      <div class="row"><button class="btn primary">Opdragen</button><button class="btn">Ritmecontrole</button><button class="btn ghost">Sluiten</button><button class="btn danger">Reanimatiesein</button></div>
+      <div class="row"><button class="btn big primary">Naar bed</button><button class="btn sm">1×</button><button class="btn sm" aria-pressed="true">Loep ×2,5</button></div>
+      <div class="row"><input value="5" style="width:90px"><span class="muted">µg/kg/min</span><span class="chip on">Alle</span><span class="chip">Vasoactief en inotroop</span></div>
+      <p class="small muted">Eén hoofdknop (blauw) per scherm of dialoog. Rood alleen voor de reanimatie en voor wat niet terug kan. Minimaal 40 px hoog.</p>
+    </section>
+  </div>
+
+  <section><h2>Zo ziet het eruit bij kleurenblindheid (nagebootst)</h2>
+    <div class="cvd">
+      <div><span class="label">Normaal</span><span class="alarm high"><span class="sym">▲</span><span class="prio">HOOG</span>VF/VT</span><span class="alarm mid"><span class="sym">◆</span><span class="prio">MIDDEL</span>MAP laag</span><span class="alarm low"><span class="sym">●</span><span class="prio">LAAG</span>Signaal zwak</span></div>
+      <div style="filter:url(#deut)"><span class="label">Deuteranopie (groen)</span><span class="alarm high"><span class="sym">▲</span><span class="prio">HOOG</span>VF/VT</span><span class="alarm mid"><span class="sym">◆</span><span class="prio">MIDDEL</span>MAP laag</span><span class="alarm low"><span class="sym">●</span><span class="prio">LAAG</span>Signaal zwak</span></div>
+      <div style="filter:url(#prot)"><span class="label">Protanopie (rood)</span><span class="alarm high"><span class="sym">▲</span><span class="prio">HOOG</span>VF/VT</span><span class="alarm mid"><span class="sym">◆</span><span class="prio">MIDDEL</span>MAP laag</span><span class="alarm low"><span class="sym">●</span><span class="prio">LAAG</span>Signaal zwak</span></div>
+    </div></section>
+
+  <section><h2>Nachtstand</h2>
+    <p class="small muted">De nachtstand verlaagt het licht van vlakken en tekst (klasse <code>nacht</code> op &lt;html&gt;), niet de alarmkleuren. Alarmen blijven even fel; de rest zakt.</p></section>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="deut"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0  0.7 0.3 0 0 0  0 0.3 0.7 0 0  0 0 0 1 0"/></filter>
+  <filter id="prot"><feColorMatrix type="matrix" values="0.567 0.433 0 0 0  0.558 0.442 0 0 0  0 0.242 0.758 0 0  0 0 0 1 0"/></filter>
+</svg>
+</body></html>
