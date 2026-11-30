@@ -53,7 +53,8 @@ leercurve, en het paneel in `apps/web/src/debrief/Rewind.tsx`.
   opnieuw terugzetten naar een eerder moment.
 - Vóór de code: `ronde8c.test.ts` faalde bij het laden (`rewind` ontbrak) en `rewind.test.ts` had 9 van 9 rood
   (commit "tests eerst").
-- `pnpm check --snel`: 36 testbestanden, 1101 tests groen; lint en typecheck groen. Build en end-to-end: 250/250.
+- `pnpm check` (na de tegenlezing en de rebase op `main` 6181267): 36 testbestanden, 1105 tests groen; lint, typecheck
+  en build groen; end-to-end 251/251.
 
 ### Mutatieproeven (W11b)
 
