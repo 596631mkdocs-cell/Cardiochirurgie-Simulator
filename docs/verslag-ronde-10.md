@@ -274,8 +274,10 @@ standen. Ze vond zeven punten; verwerkt in commit `21d61c7`.
 | T6 | Bij de start de punt omhoog en 2 mm onder het oppervlak (oefennaald): bleef "indrukken" en veegde door het weefsel | Vóór de taak begint kan de naald niet in het weefsel: tijdens de ruisvloermeting rust hij op het oppervlak. Dat vervangt het "indrukken bij de start" van de eerste tegenlezing |
 | T7 | De lessen 15–20 bestonden na het samenvoegen met `main` twee keer | De lessen van het OK-spoor zijn 21–29 geworden |
 
-Elf mutaties (de zeven van de tegenlezer die groen bleven of nieuw zijn, plus vier van mij) maken nu elk een test
-rood. Omdat de uitkomst van dezelfde invoer opnieuw kan veranderen, heet het model `ok-10.0.2`.
+Zeven mutaties op de eindvorm maken elk een test rood: de kant van het insteekgat genegeerd, de overlap aan de
+uitsteekkant genegeerd, uitsteken zonder punt voorop, geen vangnet voor de naald die eruit is, geen scheur bij het
+verlaten, de kracht niet bijgeschreven, en de naald in het weefsel tijdens de ruisvloermeting. Omdat de uitkomst van
+dezelfde invoer opnieuw kan veranderen, heet het model `ok-10.0.2`.
 
 Wat blijft: stuurt de hand in één beeld van 0,1 s een sprong, dan kan de uitkomst nog verschillen van dezelfde sprong
 in twaalf beelden (34 van 1710 paren in het raster van de tegenlezer: bij 10 Hz door het insteekgat eruit, bij 120 Hz
