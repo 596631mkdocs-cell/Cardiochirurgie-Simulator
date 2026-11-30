@@ -9,7 +9,7 @@ import { exportAttempt, attemptOf, readExport } from './attempt';
 import { bestGrasp, graspCheck, jawLowest, padBite, type HolderSpec } from './holder';
 import { holderSpec, needleSpec, withNeedle, type NeedleId } from './needles';
 import { orParams } from './params';
-import { OK_MODEL, OrSim, type OrParams, type TaskId, type Vec3 } from './sim';
+import { needlePoint, OK_MODEL, OrSim, type OrParams, type TaskId, type Vec3 } from './sim';
 
 /** The lateral load named in a message ("1,2 N zijwaarts"), as a number. */
 const namedLoad = (text: string) => Number((text.match(/\(([\d,]+) N zijwaarts/)?.[1] ?? 'NaN').replace(',', '.'));
@@ -113,20 +113,41 @@ describe('Review R10.0 B1: de kaken blijven binnen de grens, ook in het beeld wa
     expect(JSON.stringify([again.poses, again.events, again.jawFaults])).toBe(JSON.stringify([sim.poses, sim.events, sim.jawFaults]));
   });
 
-  it('een punt die bij de start al in het kussen zit, drukt daar in: loodrecht prikt hij, vlak glijdt hij (niet ongemerkt door het weefsel)', () => {
-    // Read-through before the pull request (T5): with the tip 1,5 mm deep during the noise floor the phase stayed "vrij"
-    // and the needle swept through the tissue without a hole, a tear or a name for it.
+  it('vóór de taak begint kan de naald niet in het weefsel: tijdens de ruisvloermeting rust hij op het oppervlak', () => {
+    // Read-throughs before the pull request: with the tip 1,5 mm deep during the noise floor the phase stayed "vrij" and the
+    // needle swept through the tissue without a hole, a tear or a name for it (also with the tip pointing up, 2 mm deep).
+    const lowest = (sim: OrSim) => {
+      let y = Infinity;
+      for (let i = 0; i <= 96; i++) y = Math.min(y, needlePoint(sim.c, sim.p.needleRadius, sim.theta - (sim.p.needleArc * i) / 96, sim.frame)[1]);
+      return y;
+    };
+    for (const [c, theta, roll] of [[[0, -0.5, 0.6], 180, 0], [[0, 2.6, 0], 270, 0], [[0, -1.3, 0], 350, 0], [[1, 0.5, -2], 250, 25]] as [Vec3, number, number][]) {
+      for (const id of ['pp5_h13_rond', null] as (NeedleId | null)[]) {
+        // With a needle from the set in the needle holder, and the practice needle of rounds 7 and 8 without one.
+        const sim = id ? make(id, 0.2).sim : new OrSim({ ...orParams(), noiseFloorS: 1 }, 'T1');
+        let worst = Infinity;
+        for (let i = 0; i < 59; i++) {
+          sim.update(FRAME, c, theta, 0, roll);
+          worst = Math.min(worst, lowest(sim));
+        }
+        expect(sim.noise.value, `${c} ${theta}`).toBeNull();
+        expect(worst, `${c} ${theta}`).toBeGreaterThanOrEqual(0);
+        // Resting on the surface (with a needle holder the jaws may hold it higher: their own limit).
+        if (!id) expect(lowest(sim)).toBeLessThan(1e-3);
+        sim.update(FRAME, [c[0], c[1] + 20, c[2]], theta, 0, roll);
+        sim.update(FRAME, [c[0], c[1] + 20, c[2]], theta, 0, roll);
+        expect(sim.noise.value).not.toBeNull();
+        expect(sim.phase).toBe('vrij');
+        expect(sim.holes.length).toBe(0);
+        expect(sim.c[1]).toBeCloseTo(c[1] + 20, 9);
+      }
+    }
+    // After the start the same tip pricks by the ordinary rules.
     const steep = make('pp5_h13_rond', 0.2);
     hold(steep.sim, [0, -0.5, steep.p.needleRadius - 3.5], 180);
     expect(steep.sim.phase).toBe('in');
     expect(steep.sim.holes.length).toBe(1);
-    const flat = make('pp5_h13_rond', 0.2);
-    hold(flat.sim, [0, flat.p.needleRadius - 1.5, 0], 270);
-    for (let i = 1; i <= 60; i++) flat.sim.update(FRAME, [(6 * i) / 60, flat.p.needleRadius - 1.5 - i / 60, 0], 270);
-    expect(flat.sim.phase).toBe('indrukken');
-    expect(flat.sim.skids).toBeGreaterThan(0);
-    expect(flat.sim.loadPeaks.punt).toBeGreaterThan(1);
-    expect(metric(flat.sim, 'belasting_bronnen')?.note).toMatch(/punt bij het indrukken/);
+    expect(punctures(steep.sim)).toBe(1);
   });
 
   it('willekeurige bewegingen met willekeurige tijdstappen: in geen enkel beeld dieper dan de grens', () => {
@@ -542,6 +563,180 @@ describe('Review R10.0 B5: terug door een gat volgt de beweging en de maat van h
   });
 });
 
+describe('Review R10.0 B5, tweede tegenlezing: een punt maakt alleen een gat met zijn punt voorop; de naald loopt nergens vast', () => {
+  /** A bite on the pad turned to `k` degrees past the entry, loaded at 20 %; a wide jaw limit where the tip is the question. */
+  function inTissue(id: NeedleId, depth: number, k: number, contact?: number) {
+    const spec = needleSpec(id);
+    const h0 = holderSpec();
+    const holder: HolderSpec = { ...h0, ...(contact ? { contact } : {}), grip: { ...h0.grip, at: 0.2 } };
+    const p: OrParams = { ...withNeedle(orParams(), spec), noiseFloorS: 1 };
+    const sim = new OrSim(p, 'T1', 4242, { needle: spec, holder });
+    const plan = padBite(p, sim.marker(0).entry[0], depth);
+    const park: Vec3 = [plan.c[0], plan.c[1] + 10, plan.c[2]];
+    hold(sim, park, plan.phiE - 8);
+    for (let i = 1; i <= 40; i++) sim.update(FRAME, [park[0], park[1] - (10 * i) / 40, park[2]], plan.phiE - 8);
+    let th = plan.phiE - 8;
+    for (; th <= plan.phiE + k; th += 0.5) sim.update(FRAME, plan.c, th);
+    return { sim, plan, p, th: th - 0.5 };
+  }
+  /** From there: the centre moved by `d` and the needle turned by `dth` degrees, in `n` frames of `dt`. */
+  function moveBy(m: ReturnType<typeof inTissue>, d: Vec3, dth: number, n: number, dt: number, each?: (i: number) => void) {
+    const c = m.plan.c;
+    for (let i = 1; i <= n; i++) {
+      m.sim.update(dt, [c[0] + (d[0] * i) / n, c[1] + (d[1] * i) / n, c[2] + (d[2] * i) / n], m.th + (dth * i) / n);
+      each?.(i);
+    }
+  }
+  const wholeAbove = (sim: OrSim) => {
+    for (let i = 0; i <= 48; i++) if (needlePoint(sim.c, sim.p.needleRadius, sim.theta - (sim.p.needleArc * i) / 48, sim.frame)[1] < 0) return false;
+    return true;
+  };
+
+  it('optillen vlak na de insteek: de naald verlaat het weefsel door het insteekgat en blijft niet hangen in "uittenten"', () => {
+    // Second read-through (T1): 5-0, bite 1,5 mm, 10° past the entry, the centre 1 mm up and 2 mm forward in 0,5 s. The tip
+    // points down and moves mostly sideways, a little forward: it counted as an exit and stayed "uittenten" with the whole
+    // needle 0,49 mm above the tissue, a load of 3,30 N on the panel for as long as it was held, and a spacebar that did nothing.
+    for (const [id, depth, k, d] of [['pp5_h13_rond', 1.5, 10, [0, 1, 2]], ['pp5_h13_rond', 2, 15, [0, 3, 0]], ['pp7_d9_rond', 1.5, 10, [0, 1, 1.5]], ['pp4_h17_rond', 2, 15, [0, 2, 2]]] as [NeedleId, number, number, Vec3][]) {
+      const m = inTissue(id, depth, k);
+      expect(m.sim.phase).toBe('in');
+      moveBy(m, d, 0, 30, FRAME);
+      for (let i = 0; i < 60; i++) m.sim.update(FRAME, m.sim.c, m.sim.theta);
+      expect(wholeAbove(m.sim), `${id} ${d}`).toBe(true);
+      expect(m.sim.phase, `${id} ${d}`).toBe('vrij');
+      expect(m.sim.inTissue).toBe(false);
+      expect(m.sim.force.tissue).toBe(0);
+      expect(m.sim.retractions).toBe(1);
+      expect(m.sim.holes.length).toBe(1);
+      const text = m.sim.events.filter((e) => e.kind === 'terug').at(-1)?.text ?? '';
+      expect(text).toMatch(/teruggetrokken door het insteekgat, dat de naald \d,\d mm had meegetrokken/);
+      expect(namedLoad(text)).toBeLessThanOrEqual(m.sim.loadPeaks.zijwaarts + 0.05);
+    }
+  });
+
+  it('na een sprong vanuit het weefsel is de naald nooit "in het weefsel" terwijl hij er helemaal boven ligt', () => {
+    // Second read-through: in a grid of jumps 602 of 3420 runs ended in the tissue with the whole needle above it.
+    let runs = 0;
+    for (const id of ['pp5_h13_rond', 'pp7_d9_rond'] as NeedleId[]) {
+      for (const k of [10, 40, 80, 120]) {
+        for (const dy of [1, 3, 6]) {
+          for (const dz of [-4, 0, 4]) {
+            for (const dth of [-30, 0, 30]) {
+              for (const n of [1, 12]) {
+                const m = inTissue(id, 2, k, 100);
+                if (m.sim.phase !== 'in') continue;
+                moveBy(m, [dz === 0 ? 2 : 0, dy, dz], dth, n, 0.1 / n);
+                for (let i = 0; i < 10; i++) m.sim.update(FRAME, m.sim.c, m.sim.theta);
+                runs++;
+                expect(m.sim.inTissue && wholeAbove(m.sim), `${id} k${k} dy${dy} dz${dz} dth${dth} n${n}: ${m.sim.phase}`).toBe(false);
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(runs).toBeGreaterThan(300);
+  });
+
+  it('terugtrekken met een zijwaartse belasting boven de scheurgrens scheurt het insteekgat, bij 10, 120 en 1000 Hz', () => {
+    // Second read-through (T2): 5-0, bite 2 mm, 30° past the entry, in 0,1 s the centre [8, 3, 0] and 40° back: at 10 Hz the
+    // message named 3,9 N (limit 3,5 N) and nothing tore; at 120 and 1000 Hz one tear.
+    for (const n of [1, 12, 100]) {
+      const m = inTissue('pp5_h13_rond', 2, 30);
+      let shown = 0;
+      moveBy(m, [8, 3, 0], -40, n, 0.1 / n, () => { shown = Math.max(shown, m.sim.force.tissue); });
+      expect(m.sim.phase, `${n} beelden`).toBe('vrij');
+      expect(m.sim.tears, `${n} beelden`).toBe(1);
+      expect((m.sim.holes[0] as Vec3[]).length, `${n} beelden`).toBe(2);
+      expect(m.sim.loadPeaks.zijwaarts).toBeGreaterThan(m.p.tearForce);
+      expect(m.sim.events.filter((e) => e.kind === 'scheur').length).toBe(1);
+      if (n === 1) {
+        // In one frame nothing was shown before the needle was out: the load named comes into the debrief from the message's own moment.
+        expect(shown).toBe(0);
+        const text = m.sim.events.filter((e) => e.kind === 'terug').at(-1)?.text ?? '';
+        expect(text).toMatch(/het insteekgat is daarbij \d,\d mm uitgescheurd \(3,9 N zijwaarts, grens 3,5 N\)/);
+        expect(m.sim.loadPeaks.zijwaarts).toBeCloseTo(3.91, 2);
+        expect(metric(m.sim, 'piekkracht')?.value).toBe(m.sim.loadPeaks.zijwaarts);
+      }
+    }
+    // Below the tear force the same kind of pull tears nothing, at any rate.
+    for (const n of [1, 12, 100]) {
+      const m = inTissue('pp5_h13_rond', 2, 40);
+      moveBy(m, [5, 3, 0], -40, n, 0.1 / n);
+      expect(m.sim.tears, `${n} beelden`).toBe(0);
+      expect(m.sim.loadPeaks.zijwaarts).toBeLessThan(m.p.tearForce);
+      expect(m.sim.retractions).toBe(1);
+    }
+  });
+
+  it('een punt die achteruit aan de uitsteekkant bovenkomt, tilt het weefsel op maar maakt geen uitsteekgat', () => {
+    // Second read-through (T4): 5-0, bite 2,5 mm, 120° past the entry, in 0,1 s the centre [0, 3, -4] and 30° back, in 12
+    // frames: the tip came up 3,9 mm from the entry hole moving against its own point, and punctured a second hole.
+    for (const d of [[0, 3, -4], [0, 3, 0]] as Vec3[]) {
+      const m = inTissue('pp5_h13_rond', 2.5, 120, 100);
+      let lifted = 0;
+      moveBy(m, d, -30, 12, 0.1 / 12, () => {
+        if (m.sim.phase === 'uittenten') {
+          lifted++;
+          // Not out through the entry hole at that moment: the tip is far from it.
+          expect(m.sim.retractions).toBe(0);
+          expect(Math.abs(m.sim.tip()[2] - (m.sim.holes[0] as Vec3[])[0]![2])).toBeGreaterThan(2);
+        }
+      });
+      for (let i = 0; i < 20; i++) m.sim.update(FRAME, m.sim.c, m.sim.theta);
+      expect(lifted, `${d}`).toBeGreaterThan(0);
+      expect(m.sim.loadPeaks.overkant).toBeGreaterThan(0);
+      expect(m.sim.holes.length, `${d}`).toBe(1);
+      expect(m.sim.events.some((e) => e.kind === 'uitsteek')).toBe(false);
+      expect(m.sim.errors.zijde).toBe(0);
+      // Pulled on, the needle ends above the tissue: out by its entry hole.
+      expect(m.sim.phase).toBe('vrij');
+      expect(m.sim.retractions).toBe(1);
+    }
+    // The same further on, where the lifted tissue is loaded above the exit threshold while the tip still moves against its
+    // point (110° past the entry, [0, 3, -3] and 10° back in 0,2 s): lifting alone does not make the tip come out.
+    const m = inTissue('pp5_h13_rond', 2.5, 110, 100);
+    let above = 0;
+    moveBy(m, [0, 3, -3], -10, 24, 0.2 / 24, () => {
+      if (m.sim.phase === 'uittenten' && m.sim.force.tissue >= m.p.exitFactor * m.p.punctureForce) above++;
+    });
+    expect(above).toBeGreaterThan(0);
+    expect(m.sim.holes.length).toBe(1);
+    expect(m.sim.events.some((e) => e.kind === 'uitsteek')).toBe(false);
+    expect(m.sim.phase).toBe('vrij');
+  });
+
+  it('na de uitsteek de punt naast het meegetrokken uitsteekgat in het weefsel duwen: de uitsteek blijft staan', () => {
+    // Second read-through (T3): no test watched the far side of the overlap at the exit hole. 4-0, a wide jaw limit, 30° past
+    // the exit: pushed [0, -3, 0] the tip goes back in through the hole the needle holds; pushed [0, -3,5, 1] it dips in beside it.
+    const pushed = (push: Vec3) => {
+      const spec = needleSpec('pp4_h17_rond');
+      const h0 = holderSpec();
+      const p: OrParams = { ...withNeedle(orParams(), spec), noiseFloorS: 1 };
+      const sim = new OrSim(p, 'T1', 4242, { needle: spec, holder: { ...h0, contact: 100, grip: { ...h0.grip, at: 0.2 } } });
+      const plan = padBite(p, sim.marker(0).entry[0], 2);
+      const park: Vec3 = [plan.c[0], plan.c[1] + 10, plan.c[2]];
+      hold(sim, park, plan.phiE - 8);
+      for (let i = 1; i <= 40; i++) sim.update(FRAME, [park[0], park[1] - (10 * i) / 40, park[2]], plan.phiE - 8);
+      let th = plan.phiE - 8;
+      for (; th <= plan.phiX + 30; th += 1) sim.update(FRAME, plan.c, th);
+      for (let i = 1; i <= 60; i++) sim.update(FRAME, [plan.c[0] + (push[0] * i) / 60, plan.c[1] + (push[1] * i) / 60, plan.c[2] + (push[2] * i) / 60], th - 1);
+      return sim;
+    };
+    const through = pushed([0, -3, 0]);
+    expect(through.tip()[1]).toBeLessThan(-0.4);
+    expect(through.phase).toBe('in');
+    expect(through.current?.exit).toBeNull();
+    expect(through.pullThrough()).toBe(false);
+    const beside = pushed([0, -3.5, 1]);
+    expect(beside.tip()[1]).toBeLessThan(-0.9);
+    expect(beside.phase).toBe('uitdraaien');
+    expect(beside.current?.exit).not.toBeNull();
+    expect(beside.events.some((e) => e.kind === 'terug')).toBe(false);
+    // It presses on whole tissue there, and that is shown and recorded.
+    expect(beside.loadPeaks.punt).toBeGreaterThan(0.5);
+  });
+});
+
 describe('Review R10.0 B6: de debrief toont de lading van elke insteek, ook van een herhaalde', () => {
   it('prikken op 50 %, terug, boven het kussen op 30 % laden en 0,8 mm verder opnieuw prikken: twee ladingen in volgorde', () => {
     // Reviewed commit: two entries in the log, two holes, passes 2, and only "50 %" in the debrief.
@@ -678,7 +873,7 @@ describe('Review R10.0: de melding over een ouder model komt mee bij het inlezen
     const { json } = exported();
     expect(json.model).toBe(OK_MODEL);
     const r = readExport(JSON.stringify({ ...json, model: 'ok-10.0' }));
-    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-10\.0; dit is ok-10\.0\.1\)/);
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-10\.0; dit is ok-10\.0\.2\)/);
   });
 
   it('geeft het naspelen een andere uitkomst dan in de export staat, dan zegt het inlezen dat, met de aantallen', () => {
