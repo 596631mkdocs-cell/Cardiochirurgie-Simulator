@@ -7,7 +7,8 @@ Bijgewerkt: 2026-11-30, na het bouwen van 6b-A.3 (Opus 5.5).
 - **6b-A.3 (ademprikkel bij hypoxemie): gebouwd** op `ronde-6b-A-ademprikkel` (basis `main` e572d7c), besluiten 1b
   en 2a. Snel en oppervlakkig ademen onder de PaO2-drempel bij gelijk ademminuutvolume; alleen V6 verandert (39 runs),
   nulmeting r6bA3, `ENGINE_VERSION` 0.6.0, A419–A421, V311–V312. Verslag: `docs/verslag-ronde-6b-A.md` (deel 6b-A.3).
-  Volledige review door Astra nodig (modelgedrag). Ontwerp door `fysica-ontwerper` (één inzet in dit subdoel).
+  PR https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/26 (volledige review door Astra). Ontwerp door
+  `fysica-ontwerper` (één inzet). Tegenlezing T1–T5 verwerkt (A422, V313).
 
 - Rondes 1–6 zijn klaar. Ronde 6b-B (kalibratie met de vragenlijst) wacht op de ingevulde vragenlijst. De geldende
   vastlegging van de voorspelling is nu v2 (`docs/kalibratie/R6-modelvoorspelling-v2.json`, zie hieronder).
@@ -41,6 +42,8 @@ Bijgewerkt: 2026-11-30, na het bouwen van 6b-A.3 (Opus 5.5).
 
 ## Te beslissen door de gebruiker
 
+0. **PaCO2 bij shunt in V6 (tegenlezing T1).** Het model geeft eerst een normale PaCO2, het klassieke leerbeeld is een lage.
+   a) zo laten, teksten passen nu (voorstel); b) extra ontwerpronde (tweede inzet fysica-ontwerper). Zonder keuze: a.
 1. **Getallen in `scenario` en `scoring`** (scoreweging, debriefvensters, teamgewichten; lijst in het verslag van
    6b-A.1). Zonder keuze: niet nu.
 2. **De vorm van het polsdeficit bij AF** (kwadraat) als exponent in het register? Zonder keuze: blijft in de code.
@@ -58,5 +61,5 @@ Bijgewerkt: 2026-11-30, na het bouwen van 6b-A.3 (Opus 5.5).
 
 ## Nummers
 
-Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A421, V312 (6b-A.3); daarvoor A418, V308 (A414–A417 en V306–V307 bij de review van
+Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A422, V313 (6b-A.3); daarvoor A418, V308 (A414–A417 en V306–V307 bij de review van
 6b-A.1).
