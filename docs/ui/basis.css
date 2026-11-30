@@ -25,9 +25,9 @@
   --ch-co2: #e9edf2;
   --ch-temp: #f0a35e;
   /* Alarm priorities: colour + shape + word + motion; lightness differs so they stay apart for red-green blindness. */
-  --al-high: #ff5148;
+  --al-high: #d42b24;
   --al-high-bg: #3a0f10;
-  --al-high-ink: #1d0202;
+  --al-high-ink: #ffffff;
   --al-mid: #f6c443;
   --al-mid-bg: #33280a;
   --al-mid-ink: #1c1400;
@@ -115,7 +115,7 @@ input, select, textarea { font: inherit; color: inherit; background: var(--surfa
 .alarm.mid { background: var(--al-mid); color: var(--al-mid-ink); }
 .alarm.low { background: var(--al-low-bg); color: var(--al-low); border: 1.5px solid var(--al-low); }
 .alarm.none { background: var(--surface-2); color: var(--text-3); font-weight: 500; }
-@keyframes flash { 50% { background: #a8241f; color: #ffe1de; } }
+@keyframes flash { 50% { background: #7a1410; color: #ffffff; } }
 @media (prefers-reduced-motion: reduce) { .alarm.high { animation: none; } }
 /* A value outside its limits: the frame says it, not only the colour. */
 .v-high { box-shadow: inset 0 0 0 2px var(--al-high); background: var(--al-high-bg); }

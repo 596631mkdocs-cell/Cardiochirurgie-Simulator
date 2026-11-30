@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IC aan bed B · Werkbalk met panelen</title>
+<link rel="stylesheet" href="../../basis.css">
+<style>
+body { height: 100vh; display: grid; grid-template-rows: auto auto 1fr; overflow: hidden; }
+.head { display: flex; align-items: center; gap: var(--s4); padding: var(--s2) var(--s4); border-bottom: 1px solid var(--line); }
+.head .pt b { display: block; } .head .pt span { font-size: var(--fs-xs); color: var(--text-3); }
+.head .alarm { flex: 1; }
+.head .clock b { font: 600 22px var(--font-num); display: block; line-height: 1; }
+.wrap { display: grid; grid-template-columns: 76px 360px 1fr; min-height: 0; }
+.rail { background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; padding: var(--s2) 6px; }
+.rail button { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px; border-radius: var(--r-sm); font-size: 10.5px; text-align: center; color: var(--text-2); line-height: 1.15; }
+.rail button i { font-style: normal; font-size: 16px; }
+.rail button.on { background: var(--surface-3); color: var(--text); box-shadow: inset 3px 0 0 var(--accent); }
+.rail .sep { height: 1px; background: var(--line); margin: 2px 4px; }
+.rail .rea { color: #ffb0aa; }
+.drawer { border-right: 1px solid var(--line); background: #10151b; padding: var(--s3) var(--s4); display: flex; flex-direction: column; gap: var(--s3); overflow: auto; }
+.drawer h2 { display: flex; justify-content: space-between; align-items: center; }
+.ex { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ex button { all: unset; cursor: pointer; padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface-2); border: 1px solid var(--line); font-size: var(--fs-sm); }
+.ex button small { display: block; color: var(--text-3); font-size: 11px; }
+.find { font-size: var(--fs-sm); border-left: 2px solid var(--line-strong); padding-left: var(--s2); }
+.mon .tile .tv { font-size: 34px; }
+.mon { background: #000; display: grid; grid-template-columns: 1fr 210px; grid-template-rows: repeat(5, minmax(0, 1fr)) auto; gap: 4px 10px; overflow: hidden; padding: var(--s2) var(--s3); min-height: 0; }
+.wv { position: relative; } .wv span { position: absolute; left: 0; top: 0; font-size: 12px; font-weight: 700; }
+.wv svg { position: absolute; inset: 18px 0 0 0; height: calc(100% - 18px); }
+.bottom { grid-column: 1 / 3; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; border-top: 1px solid #222; padding-top: 6px; }
+.bottom .tile .tv { font-size: 28px; }
+</style></head><body>
+<div class="banner"><b>Trainingssimulatie, niet voor klinisch gebruik</b><span class="faint">Golfvormen zijn synthetisch. Waarden met [P] rusten op placeholders.</span></div>
+<header class="head">
+  <div class="pt"><b>V1 · bed 4</b><span>68 jaar · 82 kg · CABG ×3 (on-pump), dag 0</span></div>
+  <div class="alarm mid"><span class="sym">◆</span><span class="prio">MIDDEL</span>MAP laag: 62 mmHg<button class="btn sm" style="margin-left:auto">Geluid pauzeren</button></div>
+  <div><span class="label">Nachtdienst</span><b class="num" style="font-size:22px;display:block">02:15</b></div>
+  <div><span class="label">Scenario</span><b class="num" style="font-size:22px;display:block">00:07:06</b></div>
+  <button class="btn sm">❚❚</button><button class="btn sm">1×</button><button class="btn sm ghost">Beëindigen</button>
+</header>
+<div class="wrap">
+  <nav class="rail" aria-label="Werkbalk">
+    <button class="on"><i>👁</i>Aan bed</button>
+    <button><i>℞</i>Voor&shy;schrijven</button>
+    <button><i>≋</i>Beademing</button>
+    <button><i>⚗</i>Onderzoek</button>
+    <button><i>⚡</i>Ritme</button>
+    <button><i>◎</i>Pacing</button>
+    <button><i>✂</i>Proce&shy;dures</button>
+    <button><i>☎</i>Collega</button>
+    <div class="sep"></div>
+    <button><i>▤</i>Pompen</button>
+    <button><i>⧉</i>Uitslagen (0)</button>
+    <button><i>☰</i>Logboek</button>
+    <button><i>ⓘ</i>Patiënt</button>
+    <div class="sep"></div>
+    <button class="rea"><i>✚</i>Reani&shy;matie&shy;sein</button>
+  </nav>
+  <section class="drawer" aria-label="Paneel: aan bed">
+    <h2>Aan bed <button class="btn sm ghost">Sluiten ✕</button></h2>
+    <p class="muted small">Kijk eerst naar de patiënt: wat zie, voel en hoor je?</p>
+    <p class="small"><span class="tab faint">02:08</span> De verpleegkundige meldt: patiënt warmt op, extremiteiten worden warmer.</p>
+    <div class="ex">
+      <button>Algemene indruk en bewustzijn<small>10 s</small></button><button>Huid en perifere circulatie<small>10 s</small></button>
+      <button>Centrale pols voelen<small>10 s</small></button><button>Perifere pols voelen<small>10 s</small></button>
+      <button>Halsvenen en lever<small>10 s</small></button><button>Auscultatie hart<small>30 s</small></button>
+      <button>Ademhaling en auscultatie longen<small>30 s</small></button><button>Drains en wond<small>10 s</small></button>
+      <button>Pupillen<small>10 s</small></button>
+    </div>
+    <span class="label">Bevindingen</span>
+    <p class="find faint">Nog geen onderzoek gedaan.</p>
+    <span class="label">Loopt nu</span>
+    <p class="small">Noradrenaline 3,0 mL/u · <b>0,06 µg/kg/min</b><br>Propofol 8,2 mL/u · 2,0 mg/kg/u<br>Onderhoud kristalloïd 80 mL/u</p>
+  </section>
+  <main class="mon" aria-label="Monitor">
+    <div class="wv c-ecg"><span>ECG II · 25 mm/s</span><svg class="wave" data-wave="ecg" data-beats="9"></svg></div>
+    <div class="tile"><div class="th c-ecg">HF /min<span class="lim">50–120</span></div><div class="tv c-ecg">107</div></div>
+    <div class="wv c-abp"><span>ABP · 0–150 mmHg</span><svg class="wave" data-wave="abp" data-beats="9"></svg></div>
+    <div class="tile v-mid"><div class="th c-abp">ABP mmHg<span class="lim">MAP &gt; 65</span></div><div class="tv c-abp">81/53</div><div class="ts c-abp">(62) · PPV 15 %</div></div>
+    <div class="wv c-cvp"><span>CVD · 0–20 mmHg</span><svg class="wave" data-wave="cvp" data-beats="9"></svg></div>
+    <div class="tile"><div class="th c-cvp">CVD mmHg<span class="lim">2–12</span></div><div class="tv c-cvp">3</div></div>
+    <div class="wv c-spo2"><span>Pleth</span><svg class="wave" data-wave="spo2" data-beats="9"></svg></div>
+    <div class="tile"><div class="th c-spo2">SpO2 %<span class="lim">&gt; 92</span></div><div class="tv c-spo2">96</div></div>
+    <div class="wv c-co2"><span>CO2 · 6,25 mm/s · 0–8 kPa</span><svg class="wave" data-wave="co2" data-beats="3"></svg></div>
+    <div class="tile"><div class="th c-co2">etCO2 kPa<span class="lim">4,0–6,0</span></div><div class="tv c-co2">5,5</div><div class="ts">AF 14</div></div>
+    <div class="bottom">
+      <div class="tile"><div class="th c-temp">Temp °C</div><div class="tv c-temp">36,2</div></div>
+      <div class="tile"><div class="th">Urine mL/kg/u</div><div class="tv">1,3</div></div>
+      <div class="tile"><div class="th">Drains mL/u</div><div class="tv">60</div><div class="ts">7 mL tot.</div></div>
+      <div class="tile"><div class="th">Vochtbalans mL</div><div class="tv">−11</div><div class="ts">sinds start</div></div>
+      <div class="tile"><div class="th">Lactaat mmol/L</div><div class="tv">–</div><div class="ts">nog niet bepaald</div></div>
+    </div>
+  </main>
+</div>
+<div class="note"><b>B · Werkbalk met panelen</b>Eén vaste werkbalk links; elke knop klapt één paneel open naast de monitor. De monitor blijft altijd groot en zichtbaar, ook tijdens voorschrijven.</div>
+<script src="../../golven.js"></script>
+</body></html>

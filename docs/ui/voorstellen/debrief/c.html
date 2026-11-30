@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debrief C · Bespreking per moment</title>
+<link rel="stylesheet" href="../../basis.css">
+<style>
+body { height: 100vh; overflow: hidden; display: grid; grid-template-rows: auto auto auto 1fr auto; }
+.head { display: flex; align-items: center; gap: var(--s4); padding: var(--s2) var(--s5); border-bottom: 1px solid var(--line); }
+.head .r { margin-left: auto; display: flex; gap: var(--s3); align-items: center; font-size: var(--fs-sm); color: var(--text-2); }
+.steps { display: flex; gap: 4px; padding: var(--s2) var(--s5); }
+.steps div { flex: 1; padding: 6px 10px; border-radius: var(--r-sm); background: var(--surface); font-size: 12px; color: var(--text-2); border-top: 3px solid var(--line-strong); }
+.steps div b { display: block; color: var(--text); font-size: var(--fs-sm); }
+.steps .cur { background: #142031; border-top-color: var(--accent); }
+.steps .g { border-top-color: var(--ok); }
+.slide { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--s4); padding: var(--s3) var(--s5); min-height: 0; }
+.col { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); overflow: hidden; }
+.col h2 { font-size: var(--fs); display: flex; gap: 8px; align-items: center; }
+.col h2 i { font-style: normal; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); font-size: 12px; }
+.vals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.vals div { background: #05070a; border-radius: var(--r-sm); padding: 6px 8px; }
+.vals b { display: block; font: 600 24px var(--font-num); }
+.vals span { font-size: 11px; font-weight: 700; }
+.did li { margin-bottom: 4px; }
+.q { font-size: var(--fs-lg); line-height: 1.4; border-left: 3px solid var(--accent); padding-left: var(--s3); }
+.foot { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s5); border-top: 1px solid var(--line); }
+.foot .r { margin-left: auto; display: flex; gap: var(--s2); }
+</style></head><body>
+<div class="banner"><b>Trainingssimulatie, niet voor klinisch gebruik</b><span class="faint">Score en weging zijn placeholders [P].</span></div>
+<header class="head"><h1 style="font-size:18px">Debrief · V1 · Hypovolemie na CABG</h1><span class="faint small">Voorbeeldrun (gescript)</span><div class="r"><span class="pill" style="color:var(--ok);font-weight:650">✓ gestabiliseerd na 16:49</span><span>score [P] <b class="num" style="font-size:18px;color:var(--text)">100</b></span></div></header>
+<nav class="steps" aria-label="Momenten">
+  <div class="g"><b>00:00 · Start</b>overdracht, eerste inschatting</div>
+  <div class="cur g"><b>03:20 · Vochtbolus</b>jouw handeling · op tijd</div>
+  <div><b>08:00 · Het signaal</b>het vochtverlies neemt toe</div>
+  <div class="g"><b>13:20 · Opnieuw vullen</b>op tijd</div>
+  <div><b>Samenvatting</b>werkwijze, leerpunten, beperkingen</div>
+</nav>
+<main class="slide">
+  <section class="col"><h2><i>1</i>De toestand toen</h2>
+    <div class="vals"><div><span class="c-abp">MAP</span><b class="c-abp">69</b></div><div><span class="c-ecg">HF</span><b class="c-ecg">97</b></div><div><span class="c-cvp">CVD</span><b class="c-cvp">4</b></div><div><span class="c-spo2">SaO2</span><b class="c-spo2">96</b></div><div><span class="c-pap">PAP</span><b class="c-pap">14</b></div><div><span>lactaat</span><b>1,6</b></div></div>
+    <p class="small muted">sinusritme · eenheden mmHg, /min, %, mmol/L</p>
+    <p class="small">Dalende MAP en CVD met een stijgende hartfrequentie passen bij ondervulling; een vochtbolus is de eerste stap.</p>
+  </section>
+  <section class="col"><h2><i>2</i>Wat jij deed</h2>
+    <ul class="did small"><li><b>03:20</b> Opdracht: Kristalloïd (gebalanceerd) 500 mL in 10 min · gestart 03:40</li><li><b>03:50</b> Aangevraagd: arterieel bloedgas</li><li><b>04:20</b> Onderzoek: huid en perifere circulatie</li><li><b>09:00</b> Interpretatie bloedgas · ✓ juist</li></ul>
+    <p class="small muted">Na de bolus stijgen CVD en slagvolume; de hartfrequentie daalt doordat de reflex minder hoeft te compenseren.</p>
+  </section>
+  <section class="col"><h2><i>3</i>Om op terug te kijken</h2>
+    <p class="q">Na je eerste vochtbolus: waarop beoordeelde je het effect, en wanneer besloot je opnieuw te vullen of te stoppen?</p>
+    <p class="small faint" style="margin-top:auto">Leerpunt: vul in porties en evalueer na elke portie.</p>
+  </section>
+</main>
+<footer class="foot"><button class="btn">‹ Vorig moment</button><span class="faint small">Moment 2 van 4 · <span class="kbd">←</span> <span class="kbd">→</span></span><div class="r"><button class="btn ghost">Hele verslag</button><button class="btn ghost">Replay en export</button><button class="btn primary">Volgend moment ›</button></div></footer>
+<div class="note"><b>C · Bespreking per moment</b>De debrief als een nabespreking met een supervisor: één moment per scherm, in drie kolommen (toestand, wat je deed, de vraag). De samenvatting is het laatste moment.</div>
+</body></html>
