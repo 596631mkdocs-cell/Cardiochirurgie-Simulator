@@ -232,6 +232,7 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
   await np.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
   await np.evaluate(() => window.dsim.fastForward(420));
   await np.locator('.ntile.alarm-medium, .ntile.alarm-high').first().waitFor({ timeout: 10000 });
+  await np.getByRole('button', { name: 'Simulatie pauzeren' }).click(); // measure a still state, not a race with the clock
   const look = await np.evaluate(() => ({
     panel: getComputedStyle(document.querySelector('.abtn')).backgroundColor, // var(--panel-2)
     ink: getComputedStyle(document.querySelector('.screen.icu')).color,
