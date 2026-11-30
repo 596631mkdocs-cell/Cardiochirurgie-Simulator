@@ -102,7 +102,9 @@ export function Prov({ ids, children, label, note }: { ids: string[]; children: 
           const width = Math.min(460, window.innerWidth - 16);
           const below = window.innerHeight - r.bottom - 12;
           const above = r.top - 12;
-          const top = below >= 220 || below >= above ? r.bottom + 4 : Math.max(8, r.top - 4 - Math.min(above, 420));
+          // Never above the bottom of the training banner (UI round U1), which stays on top of everything.
+          const floor = (document.querySelector('.training-banner')?.getBoundingClientRect().bottom ?? 0) + 8;
+          const top = below >= 220 || below >= above ? r.bottom + 4 : Math.max(floor, r.top - 4 - Math.min(above, 420));
           setOpen({ left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)), top, maxH: Math.max(160, Math.min(420, below >= 220 || below >= above ? below : above)) });
         }}
       >

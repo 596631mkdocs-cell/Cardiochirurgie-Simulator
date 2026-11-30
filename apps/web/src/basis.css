@@ -64,6 +64,7 @@
   --border: var(--line-strong);
   --muted: var(--text-3);
   --focus: var(--accent);
+  --alarm-mid: var(--al-mid);
   --ecg: #4fdc8a;
   --spo2: #4de0e0;
   --co2: #e9edf2;
@@ -82,7 +83,14 @@
   --text-2: #959fab;
   --text-3: #7a8592;
   --accent: #7ea6e6;
+  /* Aliases are resolved where they are declared, so they must be declared again here to follow the night values. */
+  --panel: var(--surface);
+  --panel-2: var(--surface-2);
+  --border: var(--line-strong);
+  --muted: var(--text-3);
+  --focus: var(--accent);
   background: var(--bg);
+  color: var(--text);
 }
 
 body { font-size: var(--fs); line-height: 1.45; }
@@ -106,6 +114,11 @@ a { color: var(--accent); }
 .training-banner .pmark { color: var(--banner-ink); }
 .screen { height: calc(100vh - var(--banner-h)); background: var(--bg); }
 .modal-back { top: var(--banner-h); }
+@media (max-width: 1180px) {
+  :root { --banner-h: 46px; }
+  .training-banner { white-space: normal; line-height: 1.25; flex-wrap: wrap; gap: 0 var(--s3); align-content: center; }
+  .training-banner .banner-extra { overflow: visible; }
+}
 
 /* Buttons: one primary per view; danger only for what cannot be taken back. */
 .btn { min-height: var(--tap); padding: 0 var(--s4); border-radius: var(--r-sm); border-color: var(--line-strong); background: var(--surface-2); font-size: var(--fs-sm); }
@@ -137,8 +150,9 @@ input[type='range'] { accent-color: var(--accent); }
 .alarmbar .alarm-more { background: rgba(0, 0, 0, 0.18); }
 .alarmbar.pr-low .alarm-more { background: rgba(255, 255, 255, 0.06); }
 .alarmbar .pr-chip { font-weight: 750; letter-spacing: 0.06em; }
-/* The alarm text is never cut off: it wraps to a second line instead of losing the value (docs/ui/README.md §4.1). */
-.alarmbar .alarm-main { white-space: normal; overflow: visible; text-overflow: clip; font-size: 14px; line-height: 1.15; min-width: 0; overflow-wrap: anywhere; }
+/* The alarm text wraps on words to a second line instead of losing the value (docs/ui/README.md §4.1); it keeps a
+   readable minimum width so it never breaks per letter on a narrow screen. */
+.alarmbar .alarm-main { white-space: normal; overflow: hidden; text-overflow: clip; font-size: 14px; line-height: 1.15; min-width: 8.5em; overflow-wrap: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .alarmbar.pr-high .pr-chip::before { content: '▲ ' / ''; }
 .alarmbar.pr-medium .pr-chip::before { content: '◆ ' / ''; }
 .alarmbar.pr-low .pr-chip::before { content: '● ' / ''; }

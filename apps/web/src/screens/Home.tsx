@@ -77,16 +77,16 @@ export function Home({ onStartDemo }: { onStartDemo: () => void }) {
             <span className="module-body">{t('home.demo.body')}</span>
           </button>
         </section>
-        <aside className="start-side" aria-label={t('home.other.title')}>
-          <h2 className="start-h">{t('home.other.title')}</h2>
-          <div className="start-list">
+        <div className="start-side">
+          <section aria-labelledby="other-h" className="start-list">
+            <h2 id="other-h" className="start-h">{t('home.other.title')}</h2>
             {practice.map((m) => <ModuleRow key={m.id} m={m} />)}
-          </div>
-          <h2 className="start-h grp">{t('home.experts.title')}</h2>
-          <div className="start-list">
+          </section>
+          <section aria-labelledby="experts-h" className="start-list">
+            <h2 id="experts-h" className="start-h grp">{t('home.experts.title')}</h2>
             {experts.map((m) => <ModuleRow key={m.id} m={m} />)}
-          </div>
-        </aside>
+          </section>
+        </div>
       </main>
     </div>
   );
