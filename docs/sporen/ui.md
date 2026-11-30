@@ -10,7 +10,8 @@ die branch; geen `ui-1-…`-naam) met een pull request naar `main`. Verslag: `do
 schermafdrukken voor en na in `docs/ui/u1/`.
 
 - De basis staat in `apps/web/src/basis.css`, geladen na `styles.css` en `icu.css`, omdat PR #8 (OK) en PR #25 (IC)
-  die twee bestanden open hebben (A601). Na hun samenvoeging kan hij in `styles.css` op.
+  die twee bestanden open hadden (A601). #25 is intussen samengevoegd en in deze branch binnengehaald; #8 heeft
+  `styles.css` nog open. Daarna kan de basis in `styles.css` op.
 - De trainingsbalk wordt één keer getekend in `App.tsx`; `Disclaimer` tekent niets meer, zodat OK-, IC- en
   debriefscherm niet zijn aangepast.
 - Het IC-scherm houdt 14 px tot U3 (A600).
@@ -19,14 +20,15 @@ schermafdrukken voor en na in `docs/ui/u1/`.
 
 1. Na de review (CI en het speelmoment van de gebruiker): U2 wordt nu het IC-scherm of de debrief, niet meer het
    startmenu (dat zit in U1). Volgorde zoals eerder voorgesteld:
-   - U3: IC aan bed (B) en voorschrijven (B), na PR #25 (raakt `Icu.tsx` en `icu.css`).
-   - U4: debrief (B), na PR #25.
+   - U3: IC aan bed (B) en voorschrijven (B); kan nu, #25 is samengevoegd.
+   - U4: debrief (B); kan nu.
    - OK (B) na PR #8.
-2. Als PR #8 en #25 zijn samengevoegd: `basis.css` in `styles.css` opnemen en de oude tokens opruimen (eigen kleine PR).
+2. Als PR #8 is samengevoegd: `basis.css` in `styles.css` opnemen en de oude tokens opruimen (eigen kleine PR).
 
 ## Open escalaties
 
-Geen.
+Geen. Open uit de tegenlezing (zie `docs/verslag-ui-1.md`): monitorkleuren dimmen 's nachts niet, twee roden voor
+HOOG; beide in U3.
 
 ## Te beslissen door de gebruiker
 
