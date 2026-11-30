@@ -216,6 +216,32 @@ p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 // Home and lab
 await p.goto(file + '#/');
 check('start: melding “niet voor klinisch gebruik” zichtbaar', await p.getByText('Trainingssimulatie, niet voor klinisch gebruik').first().isVisible());
+// UI round U1: the training banner is the first line of the screen; the ICU shift is the one main button.
+const u1Banner = await p.locator('.training-banner').boundingBox();
+check('U1: trainingsbalk staat bovenaan, één regel', u1Banner !== null && u1Banner.y === 0 && u1Banner.height <= 30, JSON.stringify(u1Banner));
+check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder "Voor experts"', (await p.locator('.start-main').count()) === 1 && (await p.locator('.start-main').innerText()).startsWith('IC-dienst') && (await p.getByRole('complementary', { name: 'Andere oefeningen' }).getByRole('button').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'OK-simulator|MDO|Fysiologie-lab|Reviewmodus|Parameterregister');
+{
+  // UI round U1, own context so the setting does not leak: night mode dims surfaces, not the alarms, and a tile
+  // outside its limits keeps its value still (frame and tint carry the alarm).
+  const nctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+  const np = await nctx.newPage();
+  await np.goto(file + '#/');
+  await np.evaluate(() => localStorage.setItem('dsim.r1a.settings', JSON.stringify({ night: true })));
+  await np.goto(file + '#/ic/V1');
+  await np.reload(); // a hash change keeps the page; the setting is read at start
+  await np.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+  await np.evaluate(() => window.dsim.fastForward(420));
+  await np.locator('.ntile.alarm-medium, .ntile.alarm-high').first().waitFor({ timeout: 10000 });
+  const look = await np.evaluate(() => ({
+    night: document.querySelector('.screen.icu')?.classList.contains('night'),
+    filter: getComputedStyle(document.querySelector('.screen.icu')).filter,
+    bar: getComputedStyle(document.querySelector('.alarmbar')).backgroundColor,
+    anim: getComputedStyle(document.querySelector('.ntile.alarm-medium .nval, .ntile.alarm-high .nval')).animationName,
+    cut: (() => { const m = document.querySelector('.alarmbar .alarm-main'); return m ? m.scrollWidth > m.clientWidth : null; })(),
+  }));
+  check('U1: nachtstand zonder filter, alarmbalk even fel, alarmwaarde knippert niet, alarmtekst niet afgekapt', look.night === true && look.filter === 'none' && /rgb\((246, 196, 67|212, 43, 36)\)/.test(look.bar) && look.anim === 'none' && look.cut === false, JSON.stringify(look));
+  await nctx.close();
+}
 check('startmenu: drie niveaus, geen MDO-niveau (ronde 5b)', (await p.getByRole('radiogroup', { name: 'Niveau' }).getByRole('radio').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'Co-assistent|AIOS / ANIOS|Specialist');
 await p.getByRole('radio', { name: /^Co-assistent/ }).click();
 await p.locator('.module-card').filter({ hasText: /^IC-dienst/ }).click();
@@ -413,6 +439,8 @@ await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
 await p.evaluate(() => { const r = window.dsim.runner(); r.runFor(100 - r.t); });
 await p.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Voorschrijven' }).click();
 const rx = p.getByRole('dialog', { name: 'Voorschrijven' });
+// UI round U1: an open dialog does not cover or dim the training banner.
+check('U1: trainingsbalk blijft boven een open dialoog', await p.evaluate(() => { const r = document.querySelector('.training-banner').getBoundingClientRect(); const el = document.elementFromPoint(r.left + 40, r.top + r.height / 2); return !!el && !!el.closest('.training-banner'); }));
 await rx.getByLabel('Zoek middel of product').fill('adenosine');
 const adeno = rx.locator('tr[data-item="adenosine"]');
 check('voorschrijven: één paneel, doorzoekbaar, met niet-gemodelleerde middelen gemarkeerd', (await rx.locator('tbody tr').count()) === 1 && (await adeno.getByText('niet gemodelleerd').count()) === 1);
