@@ -282,6 +282,17 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
   vaatvernauwing ligt de frequentie daardoor ongeveer 5 % hoger dan met een symmetrische reflex (A418). Gepaarde reeksen
   van frequentie en druk bij jonge patiënten, ook zonder adrenaline, zouden dit kunnen toetsen.
 
+
+## Ronde 11 (OK-spoor: het vervormbare kussen): vragen aan de experts
+
+- **V240** Is 0,8 N/mm (`or.indent_k1_n_mm`) de hele stijfheid onder de naaldpunt op het oefenkussen, of komt er een
+  lokaal kuiltje bij de vervorming van het kussen als geheel (A262)? Wat beslist: het protocol van ronde 7 op een
+  fysiek kussen, met de indrukking erbij gemeten.
+- **V241** Een naald die 7 mm zijwaarts door het weefsel wordt getrokken: telt dat voor de beoordeling als één scheur
+  met een lengte, of als meerdere scheuren? Het model kan beide; het bepaalt de fouttelling in de debrief.
+- **V242** Moet weefsel na loslaten zichtbaar naveren, of is direct terugstaan op deze schaal geloofwaardig (A261)?
+- **V243** Wat zijn de stijfheid, de dikte en de bevestiging van het fysieke oefenkussen? E en ν zijn nu zonder meting
+  gekozen (A260).
 - **V309** Voor de pacemakerdeskundige of kindercardioloog: wat doet een DDD-pacemaker bij totaal AV-blok als de
   boezems zo snel gaan dat elke tweede P-top in de refractaire periode valt, terwijl de helft daarvan onder de
   ingestelde ondergrens ligt? Het model pacet dan de kamer op de ondergrens en rekent met volledige boezembijdrage,
