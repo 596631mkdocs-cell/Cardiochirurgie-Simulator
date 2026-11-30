@@ -1,8 +1,14 @@
 # Werkstand IC-spoor
 
-Bijgewerkt: 2026-11-30, na het verwerken van review R6b-A.2 (issue #14) en het herstel van de rode CI (Opus 5.5).
+Bijgewerkt: 2026-11-30, na het bouwen van 8c.1 (eerder: review R6b-A.2, issue #14, en het herstel van de rode CI).
 
 ## Waar we zijn
+
+- **8c.1 (een run exact terugzetten naar een moment):** gebouwd op `ronde-8c-1-terugzetten` (basis `main`), pull
+  request open, volledige review door Astra (het runlog krijgt het optionele veld `teruggezet`). Besluiten 1a, 2, 3
+  en 4 zoals voorgesteld. Tegenlezing T1–T7 verwerkt. Verslag `docs/verslag-ronde-8c.md`; criteria en besluiten in
+  `docs/rondes/ronde-8c.md`. Raakt de engine niet; `ENGINE_VERSION` blijft 0.5.0. Gebouwd in een eigen chat, naast
+  6b-A.3.
 
 - Rondes 1–6 zijn klaar. Ronde 6b-B (kalibratie met de vragenlijst) wacht op de ingevulde vragenlijst. De geldende
   vastlegging van de voorspelling is nu v2 (`docs/kalibratie/R6-modelvoorspelling-v2.json`, zie hieronder).
@@ -40,6 +46,10 @@ Bijgewerkt: 2026-11-30, na het verwerken van review R6b-A.2 (issue #14) en het h
 5. Daarna **6b-A.3** uitwerken (de ademprikkel bij hypoxemie) in `docs/rondes/ronde-6b-A.md`, met criteria en
    beslispunten. Voorleggen vóór het bouwen.
 
+- **8c:** review van 8c.1 afwachten. Daarna de criteria van 8c.2 (één handeling anders), met als open ontwerpvraag of
+  beide takken hetzelfde toeval krijgen (kansuitkomsten worden per trekking genomen, `model.ts` `draw`). Een bewaard
+  of geïmporteerd runlog heeft in de app nog geen weg naar de debrief (tegenlezing T4).
+
 ## Te beslissen door de gebruiker
 
 1. **Getallen in `scenario` en `scoring`** (scoreweging, debriefvensters, teamgewichten; lijst in het verslag van
@@ -60,4 +70,5 @@ Bijgewerkt: 2026-11-30, na het verwerken van review R6b-A.2 (issue #14) en het h
 ## Nummers
 
 Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A418, V308 (A414–A417 en V306–V307 bij de review van
-6b-A.1).
+6b-A.1). Ronde 8c gebruikt een eigen blok, zodat het niet botst met 6b-A.3: A450–A469 en V350–V359; uitgedeeld A450–A454
+en V350–V351.
