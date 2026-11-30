@@ -1,5 +1,6 @@
 import type { LabTest, MonitorParams } from './measurement';
-import type { RhythmKind } from './types';
+import type { PacingBlock, RhythmKind } from './types';
+import { dddPacesAtLowerRate } from './model';
 
 /**
  * Round 3: results show data, the learner interprets. For every result type there is one fixed list of answer
@@ -199,7 +200,21 @@ const STRIP: Record<RhythmKind, string> = {
  * ECG: the rhythm at sampling. Sinus tachycardia and bradycardia use the monitor's alarm limits for this age group;
  * a strip during chest compressions cannot be read, so then only the underlying rhythm is defensible.
  */
-export function ecgKey(rhythm: RhythmKind, hr: number, paced: boolean, ischemia: boolean, cpr: boolean, mp: MonitorParams): InterpretationKey {
+/**
+ * Review R6b-A.2 (B3): the text follows the computed ratio. In a 2:1 block the ventricles follow every second P wave;
+ * when half the atrial rate is below the set rate, the pacemaker paces at its set (lower) rate instead.
+ */
+function pacingBlockText(block: PacingBlock, hr: number, atrialRate: number): string {
+  if (block === 'wenckebach') return 'pacemaker-Wenckebach: de boezems gaan sneller dan de bovengrens, af en toe valt een kamerslag weg';
+  // Hercontrole R6b-A.2 (B3): the computed pacing state decides, not a margin around half the atrial rate. Without a
+  // known atrial rate neither branch can be told apart, so the text claims neither (tegenlezing T6).
+  if (!Number.isFinite(atrialRate)) return '2:1-geleiding van de pacemaker: niet elke P-top wordt gevolgd';
+  return dddPacesAtLowerRate(block, hr, atrialRate)
+    ? `2:1-geleiding van de pacemaker: elke tweede P-top valt in de refractaire periode; de kamer wordt op de ingestelde ondergrens gepacet (boezems ca. ${nl(atrialRate)}/min)`
+    : `2:1-geleiding van de pacemaker: alleen elke tweede P-top wordt gevolgd, de kamerfrequentie halveert (boezems ca. ${nl(atrialRate)}/min)`;
+}
+
+export function ecgKey(rhythm: RhythmKind, hr: number, paced: boolean, ischemia: boolean, cpr: boolean, mp: MonitorParams, pacingBlock?: PacingBlock, atrialRate = Number.NaN): InterpretationKey {
   const a = mp.alarm;
   const rel = mp.interp.borderlineRel;
   const k = new KeyBuilder();
@@ -223,7 +238,9 @@ export function ecgKey(rhythm: RhythmKind, hr: number, paced: boolean, ischemia:
   } else k.truth.push(UNDERLYING[rhythm]);
   if (ischemia) k.truth.push('st_afwijkingen');
   const rate = NO_RATE.includes(rhythm) ? 'geen frequentie te bepalen' : `frequentie ca. ${nl(hr)}/min`;
-  return k.done(`${rate.charAt(0).toUpperCase()}${rate.slice(1)}; ${paced ? 'pacingspikes gevolgd door complexen' : STRIP[rhythm]}${ischemia ? '; ST-segmentdepressie' : ''}.`);
+  // Round 6b-A.2: DDD above its upper rate. Only then is there text, so other readings stay as they were.
+  const block = paced && pacingBlock ? `; ${pacingBlockText(pacingBlock, hr, atrialRate)}` : '';
+  return k.done(`${rate.charAt(0).toUpperCase()}${rate.slice(1)}; ${paced ? 'pacingspikes gevolgd door complexen' : STRIP[rhythm]}${block}${ischemia ? '; ST-segmentdepressie' : ''}.`);
 }
 
 /** Rhythms without countable complexes. */

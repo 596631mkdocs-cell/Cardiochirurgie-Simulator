@@ -1501,6 +1501,63 @@
      50
     ]
    ]
+  },
+  {
+   "id": "drug.amiodaron.sinus_rate.emax",
+   "description": "Amiodaron: maximale relatieve verandering van de sinusfrequentie (alleen de sinusknoop)",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.2 (A410). V51: richting vertragend; grootte nog niet tegen een nagelezen bron gelegd.",
+   "rows": [
+    [
+     "alle",
+     -0.3,
+     -0.4,
+     -0.15
+    ]
+   ]
+  },
+  {
+   "id": "drug.amiodaron.sinus_rate.ec50",
+   "description": "Amiodaron: concentratie (als dosis) voor het halve effect op de sinusfrequentie",
+   "unit": "mg/kg",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.2 (A410). Gelijk aan de EC50 voor de vaatweerstand.",
+   "rows": [
+    [
+     "alle",
+     4,
+     2,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "drug.amiodaron.sinus_rate.hill",
+   "description": "Amiodaron: Hill-coëfficiënt voor het effect op de sinusfrequentie",
+   "unit": "–",
+   "source": "Eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "notes": "Ronde 6b-A.2 (A410).",
+   "rows": [
+    [
+     "alle",
+     1,
+     1,
+     2
+    ]
+   ]
   }
  ]
 }

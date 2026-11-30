@@ -192,6 +192,8 @@ export interface InitialConditions {
   /** Blood already collected in the pericardium at the start (mL). */
   pericardialMl?: number;
   rhythm?: { kind: RhythmKind; rate?: number };
+  /** Round 6b-A.2: the patient rewarms passively towards this temperature (°C), at the register rate. */
+  passiveRewarmToC?: number;
   coag?: Partial<Pick<CoagState, 'heparin' | 'fib' | 'plt' | 'factor'>>;
 }
 
@@ -253,6 +255,9 @@ export interface Calibration {
   /** Coronary perfusion pressure at baseline (diastolic − CVP), mmHg. */
   cpp0: number;
 }
+
+/** Round 6b-A.2: how DDD follows a sinus rate above its upper tracking rate. */
+export type PacingBlock = 'wenckebach' | '2:1';
 
 export interface Outputs {
   hr: number;
@@ -333,6 +338,8 @@ export interface Outputs {
   drainRate: number;
   ecmoFlow: number;
   cpp: number;
+  /** Round 6b-A.2: DDD above its upper rate (pacemaker Wenckebach) or from its 2:1 point; absent otherwise. */
+  pacingBlock?: PacingBlock;
 }
 
 export interface PatientState {

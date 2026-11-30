@@ -606,6 +606,34 @@ gecontroleerd", met vertrouwen laag.
 - **A417** Het polsdeficit bij AF groeit met de kamerfrequentie tot de macht 2 (`rhythm.af_deficit_exponent`); bij
   exponent 1 is de slagvolumefactor bij 150/min 0,68 in plaats van 0,62 (review B4). Dit vervangt de opmerking in
   A403 dat de kwadratische vorm in de code staat.
+- **A409** Bij neonaat en zuigeling vertraagt de baroreflex het hart minder dan hij het versnelt: de grens voor
+  vertragen is 0,2 (neonaat) en 0,25 (zuigeling), voor versnellen blijft hij 0,35 en 0,4 (`baro.a_hr_down` naast
+  `baro.a_hr`). Bij kind en volwassene zijn beide grenzen gelijk, zodat hun gedrag niet verandert. Zo versnelt een
+  adrenalinebolus bovenop een lopende adrenaline-infusie (K6) het hart in de eerste minuten (V52), en blijft de
+  versnelling bij bloedverlies gelijk. Gepland was een tragere reflex (`baro.tau_hr`); dat verschoof de daling alleen
+  in de tijd (zie het verslag).
+- **A410** Amiodaron vertraagt de sinusknoop met een eigen effect (`drug.amiodaron.sinus_rate.emax` −0,3,
+  `drug.amiodaron.sinus_rate.ec50` 4 mg/kg, `drug.amiodaron.sinus_rate.hill` 1): na 5 mg/kg ongeveer 9 % lager na
+  15 minuten. Het effect raakt alleen de sinusknoop; bij AF en JET blijft het bestaande effect gelijk. De AV-geleiding
+  is niet gemodelleerd (V51).
+- **A411** DDD boven de bovengrens: tussen de bovengrens en het 2:1-punt blijft de kamerfrequentie op de bovengrens
+  (pacemaker-Wenckebach, als gemiddelde, zonder slag-voor-slagpatroon) en verdwijnt de atriumbijdrage geleidelijk. Vanaf
+  het 2:1-punt (60000 gedeeld door `pacing.ddd_tarp_ms`) is de kamerfrequentie de helft van de sinusfrequentie, niet
+  lager dan de ingestelde frequentie. TARP 250, 270, 300 en 400 ms (neonaat, zuigeling, kind, volwassene), dus 2:1
+  vanaf 240, 222, 200 en 150/min (V53).
+- **A412** V7 warmt passief op met 0,5 °C per uur (`temp.passive_rewarm_c_per_h`) tot 36,8 °C (in de casus:
+  `passiveRewarmToC`). Een opwarm- of koelhandeling vervangt dat. Alleen V7 zet dit aan; de andere casussen
+  veranderen niet (V76).
+- **A413** De modelvoorspelling van de vragenlijst R6-1 is op 28 november 2026 opnieuw vastgelegd
+  (`docs/kalibratie/R6-modelvoorspelling-v2.json`), omdat passief opwarmen in V7 het model veranderde voordat iemand
+  de vragenlijst had ingevuld of gezien. De eerste vastlegging blijft ongewijzigd staan en is gemarkeerd als vervangen.
+- **A418** De kleinere grens voor vertragen bij neonaat en zuigeling (`baro.a_hr_down` 0,20 en 0,25; versnellen blijft
+  0,35 en 0,40, A409) werkt niet alleen na een adrenalinebolus, maar bij elke bloeddruk boven het instelpunt. Bij een
+  zuigeling met SVR ×1,5 ligt de frequentie 8/min hoger na 10 s en ook na 10 minuten nog 6/min (ongeveer 5 %) dan met
+  de oude grens; bij de neonaat 7/min. Bij bloedverlies (versnellen) verandert niets. Gekozen boven een tragere reflex
+  (`baro.tau_hr`, zoals de criteria eerst zeiden): die verschoof bij K6 de daling alleen in de tijd (τ 20–60 s: na 1–2
+  minuten weer gelijk of lager). Of jonge kinderen bij een drukstijging werkelijk minder reflexvertraging hebben, is niet
+  tegen een bron gelegd (V308). Review R6b-A.2.
 
 ## Ronde 10.0 (herstel na de review van R2.9)
 

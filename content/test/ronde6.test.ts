@@ -8,7 +8,7 @@ import { playScript, replay, scaleSeverity, ScenarioRunner, severityScales, type
 import { buildDebrief, scoreRun } from '@dsim/scoring';
 import type { PerturbTarget } from '@dsim/physio-engine';
 import { RUN_SCRIPTS, SCENARIOS, scenarioById } from '../index';
-import { KALIBRATIE_R6, voorspelAlle } from '../kalibratie';
+import { KALIBRATIE_R6, verschillen, voorspelAlle, type Voorspelling } from '../kalibratie';
 
 /** Fixed patient numbers for the robustness tests. */
 const VARIANTS = [1, 98, 195, 292, 389, 486, 583, 680, 777, 874, 971, 1068];
@@ -282,16 +282,55 @@ describe('ronde 6 · G5 vragenlijst verwacht beloop, vooraf vastgelegd', () => {
     }
   });
 
+  // Round 6b-A.2 (N6): passive rewarming in V7 changed the model before anyone answered, so the prediction was
+  // registered again (v2). The first registration stays, unchanged and marked as replaced.
+  const OLD = '../../docs/kalibratie/R6-modelvoorspelling.json';
+  const NEW = '../../docs/kalibratie/R6-modelvoorspelling-v2.json';
+  const OLD_SHA = 'c26533fc6908f83782d8ce9ff652bed72502465094e81b4c7cbf4029b5394c27';
+  type Stored = { vastgelegd_op: string; engine: string; scenarioversies: Record<string, string>; vervangt?: string; reden?: string; voorspellingen: { id: string }[] };
+  const load = (p: string) => JSON.parse(read(p).toString()) as Stored;
+
   it('vingerafdrukken van vragenlijst en modelvoorspelling zijn die van de vastlegging', () => {
     expect(prereg).toContain(sha('../kalibratie/R6-vragen.json'));
-    expect(prereg).toContain(sha('../../docs/kalibratie/R6-modelvoorspelling.json'));
+    expect(prereg).toContain(sha(NEW));
+    // The first registration is unchanged, still listed, and marked as replaced on the same table row.
+    expect(sha(OLD)).toBe(OLD_SHA);
+    const oldRow = prereg.split('\n').find((l) => l.includes(OLD_SHA)) ?? '';
+    expect(oldRow).toMatch(/vervangen/i);
+    expect(prereg.split('\n').find((l) => l.includes(sha(NEW))) ?? '').not.toMatch(/vervangen/i);
+  });
+
+  it('de nieuwe vastlegging zegt wat ze vervangt en waarom; alleen de nabloedingsvragen (V7) verschillen', () => {
+    const o = load(OLD);
+    const n = load(NEW);
+    expect(n.vervangt).toBe('R6-modelvoorspelling.json');
+    expect(n.reden).toMatch(/opwarm/);
+    expect(n.vastgelegd_op > o.vastgelegd_op).toBe(true);
+    expect(n.scenarioversies.V2).toBe(scenarioById('V2')?.version);
+    expect(n.scenarioversies.V7).toBe(scenarioById('V7')?.version);
+    expect(n.scenarioversies.V7).not.toBe(o.scenarioversies.V7);
+    const byId = (x: Stored) => Object.fromEntries(x.voorspellingen.map((v) => [v.id, v]));
+    const ob = byId(o);
+    const nb = byId(n);
+    for (const q of KALIBRATIE_R6.vragen) {
+      if (q.model.casus === 'V2') expect(nb[q.id], q.id).toEqual(ob[q.id]);
+    }
+    expect(KALIBRATIE_R6.vragen.filter((q) => q.model.casus === 'V7').some((q) => JSON.stringify(nb[q.id]) !== JSON.stringify(ob[q.id]))).toBe(true);
+  });
+
+  it('de verschillentabel in de vastlegging is uit de bestanden gegenereerd: elke gewijzigde vraag, met haar doel (review R6b-A.2, B6)', () => {
+    const changed = verschillen(load(OLD).voorspellingen as Voorspelling[], load(NEW).voorspellingen as Voorspelling[]);
+    const section = prereg.slice(prereg.indexOf('## Opnieuw vastgelegd'));
+    const rows = section.split('\n').filter((l) => /^\| [AB]\d+ \| (kalibratie|toets) \|/.test(l));
+    expect(rows.map((l) => l.split('|')[1]?.trim())).toEqual(changed.map((c) => c.id));
+    for (const c of changed) expect(rows.find((l) => l.startsWith(`| ${c.id} |`)), c.id).toContain(`| ${c.split} |`);
+    expect(changed.map((c) => c.id)).toContain('B5');
   });
 
   it('elke vraag heeft een berekenbare tegenhanger in het model, en die is nog dezelfde als bij de vastlegging', () => {
-    const stored = JSON.parse(read('../../docs/kalibratie/R6-modelvoorspelling.json').toString()) as { voorspellingen: unknown[] };
     const now = voorspelAlle();
     for (const v of now) expect(Number.isFinite(v.waarde), v.id).toBe(true);
-    // The standard patient does not change in round 6: the predictions are reproducible (until the calibration of 6b).
-    expect(JSON.parse(JSON.stringify(now))).toEqual(stored.voorspellingen);
+    // The predictions are reproducible against the registration in force (v2, until the calibration of 6b-B).
+    expect(JSON.parse(JSON.stringify(now))).toEqual(load(NEW).voorspellingen);
   });
 });

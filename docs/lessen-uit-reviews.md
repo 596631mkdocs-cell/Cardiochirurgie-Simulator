@@ -69,3 +69,17 @@ waar het vandaan komt.
     (Tegenlezing R10.0, T2.)
 22. **Een getal in een melding komt uit dezelfde boekhouding als het paneel.** Reken een kracht voor een tekst niet
     opnieuw uit met een andere maat; neem de waarde die is getoond en bijgeschreven. (Tegenlezing R10.0, T3.)
+15. **Een toestand die eindigt, verdwijnt ook.** Een optioneel uitvoerveld dat alleen bij een toestand wordt gezet,
+    wordt ook weer weggehaald; speel heen en terug (1:1 → 2:1 → 1:1 → andere modus → uit). (R6b-A.2, B1.)
+16. **Twee grenzen, beide kanten en beide volgordes.** Bij twee drempels die samen gedrag bepalen: toets net onder en
+    boven elke grens, ook als hun volgorde omkeert binnen het registerbereik. (R6b-A.2, B3.)
+17. **Wat mag veranderen, ligt vooraf vast.** Een regressietest stelt runs vrij op casus en spel, nooit op wat de run
+    zelf uitvoert; en de vrijgestelde lijst is precies de lijst die verandert. (R6b-A.2, B4.)
+18. **Verschillen tellen op de onafgeronde waarden.** Een verschillentabel komt uit de bestanden, met het doel
+    (kalibratie of toets) erbij; afronding pas bij het tonen. (R6b-A.2, B6.)
+19. **Een end-to-endtest racet niet tegen de klok.** Pauzeer een lopende simulatie vóór controles die tijd kosten; een
+    trage CI-runner mag de uitkomst niet veranderen. (CI van PR #6.)
+
+20. **Een tolerantie in de tekst vervangt het mechanisme niet.** De tekst (en de tekening) volgt de berekende
+    toestand, via dezelfde beslissing als het model; geen marge rond een getal om te raden welke tak het model nam.
+    Toets net onder, op en net boven het omslagpunt. (R6b-A.2, hercontrole B2 en B3.)
