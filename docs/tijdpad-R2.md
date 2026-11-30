@@ -17,23 +17,31 @@ fysica eronder die klopt. Een stap begint als de stappen waar hij op bouwt klaar
 ## Wat van R2 al klaar is
 
 MDO als beslismoment (5b), ritmestoornissen (V5, V8, K6, K7), de losse hechting (T1), de mitralisannulus (8, 8b),
-naald en naaldvoerder (9).
+naald en naaldvoerder (9). Op 30 november 2026 ook: 6b-A.1 en 6b-A.2 (in `main`), 10.0 en 10.1 (gebouwd, PR #8).
 
 ## Het pad in één beeld
 
 ```
-OK:  10 pincet ──► 11 weefsel ──► 12 draad en knopen (T2, T3) ──┐
-IC:  6b-A kalibratie zonder vragenlijst ──► 8c wat als ─────────┼──► 14 leercurven (M5) ──► 15 dienstmodus (M6) ──► 16 gesprekken ──► R2 af
+OK:  10 pincet ──► 11 weefsel ──► 12 draad en knopen (T2, T3) ─────────────────┐
+IC:  6b-A kalibratie ──► 8c wat als ──► 14 leercurven (M5) ──► 16.1–16.2 gesprekken ┼──► 15 dienstmodus (M6) ──► 16.3 ──► R2 af
      6b-B kalibratie met vragenlijst (zodra die er is, los van de rest)
+UI:  U0 inventaris en voorstellen ──► per scherm een nieuwe indeling (los van de rest; een scherm wacht als een bouwspoor er werkt)
 ```
+
+**Volgorde (30 november 2026).** Het OK-spoor is de lange weg (ronde 11 en 12 zijn echte fysica). Leercurven (14) en de
+gesprekken met ouders (16.1 en 16.2) hangen niet af van de OK-fysica: het IC-spoor pakt ze op na 8c, terwijl het
+OK-spoor door 11 en 12 gaat. Alleen de dienstmodus (15) en het gesprek als taak in de dienst (16.3) wachten op beide
+sporen. Zo staat het IC-spoor niet stil.
 
 ## Stap 1 — Twee instrumenten (OK, ronde 10)
 
 | Subdoel | Inhoud | Klaar als |
 | --- | --- | --- |
+| 10.0 | Herstel na de review van R2.9: kaakcontact, bereikbaarheid van de naald, gaten, volgorde van schade | De kruisproeven van de review slagen als regressietest |
 | 10.1 | Een tweede hand op de desktop: het pincet bewegen, openen en sluiten naast de naaldvoerder | Beide instrumenten onafhankelijk te bedienen; een poging met beide speelt exact opnieuw af |
 | 10.2 | De naald bij de punt opvangen met het pincet en overgeven | Overgeven lukt zonder de naald te laten vallen; allebei tegelijk aan de naald geeft belasting en zo nodig een scheur |
 | 10.3 | Tegendruk met het pincet op het huidige weefsel | Tegendruk verandert indrukking en prikkracht zichtbaar en meetbaar; eversie volgt in stap 3 |
+| 10.4 | Hand en richting: voorkeurshand en spiegelen, een naderingszijde die niet omklapt, forehand en backhand, de hand van boven, het draaibereik van de pols | Criteria volgen na 10.3 |
 
 **Speelmoment:** een steek met twee handen voelt als hoe je het in het echt doet.
 
@@ -89,7 +97,7 @@ Na stap 3.
 
 ## Stap 6 — Leercurven en subscores (ronde 14, M5)
 
-Na stap 4 en 5.
+IC-spoor, na stap 4 (8c). Wat de OK-taken nodig hebben, komt erbij als ronde 12 af is.
 
 | Subdoel | Inhoud | Klaar als |
 | --- | --- | --- |
@@ -112,7 +120,7 @@ Na stap 6.
 
 ## Stap 8 — Gesprekken met ouders (ronde 16)
 
-Na 15.2.
+16.1 en 16.2 door het IC-spoor na stap 6; 16.3 na 15.2.
 
 | Subdoel | Inhoud | Klaar als |
 | --- | --- | --- |
