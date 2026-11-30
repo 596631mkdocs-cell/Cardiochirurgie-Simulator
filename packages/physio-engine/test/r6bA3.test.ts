@@ -24,15 +24,25 @@ const rrHigh = (population: Population) => readMonitorParams(valuesFor(populatio
 
 type Act = { t: number; a: EngineAction };
 /** Spontaneous patient with a step of atelectasis at t = 0; `watch` sees the state and the previous PaO2 after every step. */
-function breathe(o: { population: Population; atel: number; seconds: number; overrides?: Record<string, number>; initial?: InitialConditions; actions?: (s: PatientState) => Act[]; watch?: (s: PatientState, prevPao2: number) => void }): PatientState {
+function breathe(o: { population: Population; atel: number; rampS?: number; seconds: number; overrides?: Record<string, number>; initial?: InitialConditions; actions?: (s: PatientState) => Act[]; watch?: (s: PatientState, prevPao2: number) => void }): PatientState {
   let s = makePatient({ population: o.population, layer: 'L5', overrides: o.overrides, initial: o.initial ?? ROOM_AIR });
-  const acts: Act[] = [...(o.atel > 0 ? [{ t: 0, a: { type: 'perturb', target: 'shunt_atel', value: o.atel, rampS: 0 } as EngineAction }] : []), ...(o.actions?.(s) ?? [])];
+  const acts: Act[] = [...(o.atel > 0 ? [{ t: 0, a: { type: 'perturb', target: 'shunt_atel', value: o.atel, rampS: o.rampS ?? 0 } as EngineAction }] : []), ...(o.actions?.(s) ?? [])];
   for (let i = 0; i < o.seconds; i++) {
     const prev = s.out.pao2;
     s = step(s, 1, acts.filter((x) => x.t === i).map((x) => x.a));
     o.watch?.(s, prev);
   }
   return s;
+}
+
+/** The respiratory rate of the rule before this round, from the minute ventilation of the same step. */
+const oldRr = (s: PatientState) => s.k.spontRr0 * Math.pow(s.out.ve / s.k.ve0, s.p.spont.rrExponent);
+/** The tidal volume of the shift without any damping by sedation or opioids, from the same step. */
+function undampedVt(s: PatientState, prevPao2: number): number {
+  const h = s.p.spont.hypoxicThreshold - prevPao2;
+  const vt = s.out.ve / oldRr(s);
+  const floor = s.p.spont.hypoxicVtFloor * s.p.co2.vdAnatPerKg * s.weightKg;
+  return h > 0 && vt > floor ? floor + (vt - floor) * Math.exp(-h / s.p.spont.hypoxicPatternScale) : vt;
 }
 
 describe('ronde 6b-A.3 · H1 een lage saturatie geeft een duidelijke stijging van de ademfrequentie', () => {
@@ -51,14 +61,19 @@ describe('ronde 6b-A.3 · H1 een lage saturatie geeft een duidelijke stijging va
 describe('ronde 6b-A.3 · H2 geen verandering boven de drempel, geleidelijk eronder', () => {
   for (const population of ['neonaat', 'volwassene'] as Population[]) {
     it(`boven de drempel volgt de frequentie de oude regel exact, eronder sneller: ${population}`, () => {
-      let above = 0, below = 0;
+      // A slow atelectasis, so the PaO2 passes every value around the threshold (also the 5 mmHg just above it).
+      let above = 0, near = 0, below = 0, aboveNear = 0;
       breathe({
-        population, atel: 0.4, seconds: 900, watch: (s, prev) => {
-          const old = s.k.spontRr0 * Math.pow(s.out.ve / s.k.ve0, s.p.spont.rrExponent);
-          if (prev >= s.p.spont.hypoxicThreshold) { above++; expect(s.out.rr).toBe(old); }
-          else if (prev < s.p.spont.hypoxicThreshold - 1) { below++; expect(s.out.rr).toBeGreaterThan(old); }
+        population, atel: 0.4, rampS: 3600, seconds: 3600, watch: (s, prev) => {
+          const thr = s.p.spont.hypoxicThreshold;
+          const ratio = s.out.rr / oldRr(s);
+          if (prev >= thr) { above++; if (prev < thr + 5) aboveNear++; expect(s.out.rr).toBe(oldRr(s)); }
+          else if (prev > thr - 0.05) { near++; expect(ratio - 1, 'geen sprong net onder de drempel').toBeLessThan(0.01); }
+          else if (prev < thr - 1) { below++; expect(ratio).toBeGreaterThan(1); }
         },
       });
+      expect(aboveNear, 'stappen net boven de drempel').toBeGreaterThan(0);
+      expect(near, 'stappen net onder de drempel').toBeGreaterThan(0);
       expect(above).toBeGreaterThan(0);
       expect(below).toBeGreaterThan(0);
     });
@@ -126,6 +141,16 @@ describe('ronde 6b-A.3 · H4 zuurstof neemt de prikkel weg', () => {
 });
 
 describe('ronde 6b-A.3 · H5 een opioïd remt ook deze prikkel', () => {
+  it('zonder opioïd is de verschuiving ongedempt; met fentanyl kleiner (groter teugvolume dan ongedempt)', () => {
+    let plain = 0, damped = 0;
+    breathe({ population: 'volwassene', atel: 0.5, seconds: 900, watch: (s, prev) => { if (prev < s.p.spont.hypoxicThreshold - 1) { plain++; expect(s.out.vt / undampedVt(s, prev)).toBeCloseTo(1, 9); } } });
+    breathe({
+      population: 'volwassene', atel: 0.5, seconds: 900, actions: () => [{ t: 300, a: { type: 'drug_bolus', drug: 'fentanyl', dose: 2 } }],
+      watch: (s, prev) => { if (s.t > 400 && prev < s.p.spont.hypoxicThreshold - 1) { damped++; expect(s.out.vt / undampedVt(s, prev)).toBeGreaterThan(1.001); } },
+    });
+    expect(plain).toBeGreaterThan(0);
+    expect(damped).toBeGreaterThan(0);
+  });
   it('fentanyl bij atelectase 0,5 geeft een lagere frequentie dan zonder fentanyl, en niet boven de alarmgrens', () => {
     for (const population of ['kind', 'volwassene'] as Population[]) {
       const fent = breathe({ population, atel: 0.5, seconds: 900, actions: () => [{ t: 300, a: { type: 'drug_bolus', drug: 'fentanyl', dose: 2 } }] }).out;
