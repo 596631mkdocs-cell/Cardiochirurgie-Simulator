@@ -1,7 +1,7 @@
 # Ronde 6b-A — Wat van de kalibratie zonder vragenlijst kan (IC-spoor)
 
-Deze ronde bestaat uit vier subdoelen (`docs/tijdpad-R2.md`, stap 2). Dit bestand bevat **6b-A.1** (gebouwd, PR #5
-wacht op review) en **6b-A.2** (gebouwd bovenop PR #5, eigen PR). 6b-A.3 en 6b-A.4 volgen.
+Deze ronde bestaat uit vier subdoelen (`docs/tijdpad-R2.md`, stap 2). Dit bestand bevat **6b-A.1** en **6b-A.2**
+(samengevoegd; restpunten van de review in PR #19) en de criteria van **6b-A.3** (onderaan). 6b-A.4 volgt.
 
 ## Samenvatting 6b-A.2 (voor de gebruiker)
 
@@ -250,3 +250,129 @@ de branch van 6b-A.1 als basis, zodat 6b-A.2 niet vóór 6b-A.1 kan worden samen
 
    N7 vraagt de nulmeting van 6b-A.1, die alleen in PR #5 staat. *Voorstel:* a, zodat er geen wachttijd is. Verandert
    de review van Astra iets aan 6b-A.1, dan maak ik de nulmeting opnieuw en verwerk ik dat hier. *Niets gekozen:* a.
+
+## 6b-A.3 — De ademprikkel bij hypoxemie
+
+### Samenvatting 6b-A.3 (voor de gebruiker)
+
+1. Wat er komt: een spontaan ademende patiënt met een lage saturatie gaat duidelijk sneller en oppervlakkiger ademen.
+2. Nu blijft V6 bij een saturatie van 60 % op 16–18/min; straks zit hij rond 30–35/min, met "kortademig" en het alarm.
+3. Het ademminuutvolume blijft gelijk; alleen het patroon verandert, dus de PaCO2 zakt niet naar onwaarschijnlijke
+   waarden en de regeling slingert niet. Twee nieuwe registerwaarden, placeholder, eigen modelkeuze.
+4. Voor jou verandert: alleen V6 speelt anders (alle 39 runs). Al het andere blijft bit voor bit gelijk (bewezen met
+   de nulmeting). De vragenlijst gaat over V2 en V7 en blijft dus onaangeroerd.
+5. Een opioïd blijft de ademhaling remmen: onder fentanyl geen snelle ademhaling, wel een stijgende PaCO2.
+6. Beslissing 1: hoe sterk de reactie is per leeftijd (bij neonaat en zuigeling milder dan bij kind en volwassene).
+7. Beslissing 2: snelle ademhaling alleen door zuurstoftekort (met zuurstof verdwijnt ze), of ook door de stijve long.
+8. Ontwerp door de fysica-ontwerper (Fable, één inzet); de getallen hieronder heb ik zelf nagemeten.
+
+### Wat het subdoel wel en niet is
+
+- **Wel:** bij PaO2 onder `spont.hypoxic_threshold` verschuift het ademhalingspatroon naar snel en oppervlakkig, bij
+  hetzelfde ademminuutvolume. Het onderzoek, het alarm "AF hoog" en de monitor volgen vanzelf uit de frequentie.
+- **Niet:** tachypneu door de longmechanica zelf (stijfheid, J-receptoren), ademarbeid en het zuurstofverbruik
+  daarvan, uitputting of gaspen, de tweefasige reactie van de pasgeborene, tachycardie door hypoxemie (de
+  hartfrequentie in V6 blijft nu ook gelijk tot vlak voor de stilstand; dat is een eigen vraag, V312), en de bestaande
+  hypoxische prikkel op het ademminuutvolume (`spont.hypoxic_gain`, 0,03) blijft gelijk.
+
+### Eerst zelf gekeken (stand `ronde-6b-A-2-rest`, PR #19, gelijk aan `main` voor de ademhaling)
+
+- **De prikkel bestaat al, maar wordt opgeheven.** `model.ts` (spontane tak): ademminuutvolume = uitgang ×
+  (1 + `spont.co2_gain` · (PaCO2 − ref) + `spont.hypoxic_gain` · max(0, 60 − PaO2)), de frequentie volgt met exponent
+  `spont.rr_exponent` 0,6. De dalende PaCO2 heft de hypoxische term grotendeels op.
+- **Proef, kamerlucht, atelectase als stap, na 900 s** (`scripts/dev/_tmp_probe_drive.ts`, niet gecommit):
+  volwassene atel 0,3 SaO2 86 % RR 16,6; atel 0,5 SaO2 73 % RR 17,6 (uitgang 16), PaCO2 32,9. Kind atel 0,5 RR 26
+  (24), zuigeling 44 (40), neonaat 55 (50). Het teugvolume wordt groter, niet kleiner. L3 en L5 zijn gelijk.
+- **Alleen registerwaarden ophogen werkt niet.** `spont.hypoxic_gain` 0,1: volwassene RR 26 bij PaCO2 15; 0,15: RR 35 bij
+  PaCO2 10 en VT 11 ml/kg; bij de neonaat slingert de frequentie dan (2,2/min piek-piek). Meer ventilatie verbetert de
+  saturatie bij shunt nauwelijks.
+- **V6 onbehandeld:** t300 SaO2 86 % RR 16; t600 79 % RR 17; t900 61 % RR 18; HR 96 tot t750. Het verhaal zegt
+  "toenemende kortademigheid", maar het onderzoek zegt pas "kortademig" boven `alarm.rr_high` (volwassene 30), en dat
+  wordt nooit gehaald. Over de 13 vaste patiëntnummers: RR op t600 17,0–17,3; nooit boven 30.
+- **Wie wordt geraakt.** V6 is de enige spontaan ademende casus; er is geen extubatiehandeling. Alle 39 V6-runs
+  (13 nummers × geen, goed, schadelijk) komen onder PaO2 60 terwijl de patiënt ademt (goed min. 50–55, schadelijk
+  29–36; nr. 874 schadelijk 59,55 bij t210, dus ook die). De twee spontane enginecases (`rocuronium-spontaan`) komen niet
+  onder 145 mmHg. De vragenlijst (`content/kalibratie/R6-vragen.json`) heeft alleen V2 en V7.
+- **Ontwerp** (fysica-ontwerper): onder de drempel krimpt het teugvolume naar een ondergrens,
+  `vt = vloer + (vt − vloer) · exp(−h · dep / schaal)`, met h = 60 − PaO2, `dep` de bestaande opioïdfactor en
+  vloer = `spont.hypoxic_vt_floor` × anatomische dode ruimte; de frequentie is dan VE / VT. Het ademminuutvolume
+  verandert niet in dezelfde stap, dus de snelle lus via high flow (VE → piekflow → FiO2) wordt niet sterker. Gekozen
+  boven "hogere gain" (slingert al bij 0,06, de bovengrens van het bereik) en "meer frequentie bij gelijke alveolaire
+  ventilatie" (slingert bij high flow in 3 van 504 gevallen).
+- **Nagemeten met de proefpatch (schaal 14, vloer 1,6, het voorstel van de ontwerper):** V6 onbehandeld komt bij 7
+  van de 13 nummers pas tussen t611 en t632 boven 30. Met **schaal 10**: bij alle 13 tussen t355 en t406, RR op t600
+  32,4–35,8, PaCO2 nooit onder 33,8. Per populatie bij schaal 10, na 1200 s: volwassene atel 0,3 RR 25, atel 0,5 RR 41
+  (PaCO2 38,7); kind 33 en 56; zuigeling 57 en 81; neonaat 69 en 96 (bij SaO2 92 % en 84 %). V6 schadelijk: de
+  gebeurtenissen vallen op dezelfde tijd, RR 12–16 onder fentanyl, PaCO2-maximum gelijk (46,2).
+- **Stabiliteit, met de proefpatch:** rooster van 780 gevallen (4 populaties × 5 apparaten × 13 registerranden ×
+  atelectase 0,3/0,5/0,62, 1500 s): bij schaal 10 en bij 14 geen omkering van de RR na 600 s, late piek-piek hooguit
+  0,045/min, kleinste teugvolume 0,58 × de uitgang. Het slingeren bij `spont.hypoxic_gain` 0,06 zit in de fijnere
+  high-flowproef rond de piekflow en blijft met de verschuiving bestaan (die raakt het ademminuutvolume niet).
+- **Al bestaand, buiten de spontane tak:** met `spont.hypoxic_gain` op de bovengrens van het bereik (0,06) slingert de
+  high-flowlus nu al (24 van 504 gevallen, tot 11/min). Dat raakt 6b-A.4 (gevoeligheid over de bereiken).
+
+### Kleine keuzes, door de bouwer gemaakt
+
+| Keuze | Waarom |
+| --- | --- |
+| Patroonverschuiving bij gelijk ademminuutvolume, niet een sterkere prikkel | De metingen hierboven: geen onwaarschijnlijke PaCO2, kleiner teugvolume, geen slingeren |
+| De drempel blijft op PaO2 (`spont.hypoxic_threshold`), niet op SaO2 | Daaronder verandert niets, dus alle runs zonder hypoxemie blijven bit voor bit gelijk; SaO2 voegt via de pH een extra lus toe |
+| De opioïdfactor dempt ook de verschuiving | Onder fentanyl geen tachypneu; de schadelijke run blijft hypoventilatie tonen |
+| Bovengrens van het bereik van `spont.hypoxic_gain` zo ver omlaag dat het stabiliteitsrooster (H7) slaagt; de waarde zelf blijft 0,03 | Een bereik dat slingeren toelaat, maakt de gevoeligheidsanalyse van 6b-A.4 onbetrouwbaar (les 9); geen enkele run verandert erdoor |
+| `ENGINE_VERSION` 0.6.0 en een nieuwe nulmeting `r6bA3` | Gedrag verandert bewust; 6b-A.4 krijgt een vangnet |
+| Bouwen op de branch van PR #19 | Stapelregel: één open IC-PR, hooguit één subdoel erbovenop; PR #19 raakt de ademhaling niet |
+
+### Acceptatiecriteria
+
+Tests in `packages/physio-engine/test/r6bA3.test.ts` (engine) en `content/test/r6bA3.test.ts` (casussen). "Nu" is de
+stand van PR #19.
+
+| | Acceptatiecriterium | Test | Nu |
+| --- | --- | --- | --- |
+| H1 | **Een lage saturatie geeft een duidelijke stijging van de ademfrequentie.** Per populatie, kamerlucht, standaardpatiënt, atelectase 0,5, na 900 s: RR boven `alarm.rr_high`, ten minste 1,5 × de RR zonder atelectase, en het teugvolume kleiner dan zonder atelectase. | "lage saturatie: snel en oppervlakkig: <populatie>" | faalt (volwassene 17,6 tegen grens 30) |
+| H2 | **Geleidelijk en zonder sprong.** Boven de drempel (atelectase 0,15, PaO2 ≥ 60; *bij het bouwen 0,2 → 0,15, want 0,2 komt bij de volwassene op 60,0*) volgt de frequentie per stap exact de oude regel. Daaronder stijgt de RR monotoon met de atelectase (0,3 < 0,4 < 0,5). Geen sprong bij de drempel (les 16): net onder de drempel (binnen 0,05 mmHg) wijkt de RR minder dan 1 % af van de oude regel, en het verschil tussen een drempel net boven en net onder de PaO2 krimpt mee met de afstand. *Bij het bouwen bijgesteld: eerst stond er "PaO2 59 en 61 minder dan 1 %"; de verschuiving begint met een helling van ongeveer 2,6 % per mmHg (volwassene), dus dat meet een helling, geen sprong.* | "geen verandering boven de drempel, geleidelijk eronder" | eerste deel slaagt, tweede faalt |
+| H3 | **Plausibele bloedgassen.** Bij atelectase 0,5 ligt de PaCO2 tussen 32 en 41 mmHg, het ademminuutvolume gelijk aan frequentie × teugvolume en onder 2 × de uitgang (*bij het bouwen bijgesteld: "binnen 5 % van nu" klopt niet, want door de hogere PaCO2 stijgt het ademminuutvolume via de CO2-prikkel; de verschuiving zelf verandert het niet in dezelfde stap*), en het teugvolume nooit onder 1,3 × de anatomische dode ruimte. | "PaCO2 en teugvolume blijven plausibel" | slaagt (PaCO2 32,9; bewaakt) |
+| H4 | **Zuurstof neemt de prikkel weg.** Na high flow FiO2 0,6 bij atelectase 0,3: zodra de PaO2 boven de drempel is, is de RR binnen 5 minuten terug binnen 10 % van de uitgang. | "met zuurstof daalt de frequentie weer" | n.v.t. (stijgt nu nauwelijks) |
+| H5 | **Een opioïd remt ook deze prikkel.** V6-schadelijk bij alle 13 nummers: de RR blijft onder `alarm.rr_high`, het PaCO2-maximum ligt niet lager dan nu, en `sputumretentie_opiaat` vuurt op dezelfde tijd als nu. Engine: fentanyl 2 µg/kg bij atelectase 0,5 geeft een lagere RR dan zonder fentanyl. | `content/test/r6bA3.test.ts` "fentanyl: geen tachypneu, wel hypoventilatie" | slaagt (bewaakt) |
+| H6 | **V6 is kortademig.** Onbehandeld, standaard en alle 13 nummers: RR boven 30 vóór t480; het alarm "AF hoog" gaat af; het onderzoek van de longen noemt hulpademhalingsspieren; de gebeurtenissen `sputum` en `uitputting` vuren op dezelfde tijd als nu (± 15 s). | `content/test/r6bA3.test.ts` "V6 onbehandeld: kortademig vóór de sputumretentie" | faalt (nooit boven 30) |
+| H7 | **Stabiel.** Rooster in de test: 4 populaties × kamerlucht en high flow (3,5 × ademminuutvolume, FiO2 1, waar de lus het sterkst is) × elke `spont.*`- en `co2.tau`-waarde op onder- en bovengrens van het bereik × atelectase 0,5, 900 s: geen omkering na 450 s en piek-piek over de laatste 200 s onder 0,1/min. *Bij het bouwen versmald (looptijd); het volle rooster (5+ apparaten, atelectase 0,3/0,5/0,62, 1500 s) draaide de tegenlezer als proef: geen slingeren.* | `packages/physio-engine/test/r6bA3.test.ts` "geen slingeren binnen de registerbereiken" | faalt (`spont.hypoxic_gain` 0,06: tot 11/min) |
+| H8 | **Alleen V6 verandert.** Tegen de nulmeting r6bA2 (na PR #19): vrijgesteld zijn de 39 runs van V6, vastgelegd op casus, vóór het bouwen (les 17); elke andere run en elke enginecase heeft dezelfde vingerafdruk, en de vrijgestelde lijst is precies de lijst die verandert. Daarna een nieuwe nulmeting r6bA3. | `content/test/r6bA3.test.ts` "alleen V6 verandert"; `packages/physio-engine/test/r6bA3.test.ts` (enginecases) | n.v.t. |
+| H9 | **Speelbaar en goed gelezen.** De robuustheidstests van ronde 6 (G2) slagen voor V6; de lezingen van de goede V6-run (bloedgas "normaal zuur-base, hypoxemie") blijven juist bij alle 13 nummers. | bestaand `content/test/ronde6.test.ts`, `content/test/ronde3.test.ts`; in `r6bA3.test.ts` de lezing per nummer | slaagt (bewaakt) |
+| H10 | **Eerlijk labelen.** De beperkingen van V6 zeggen dat de snelle ademhaling alleen uit het zuurstoftekort komt (met zuurstof verdwijnt ze) en dat ademarbeid en uitputting niet gemodelleerd zijn. | `content/test/r6bA3.test.ts` "V6 noemt wat niet gemodelleerd is" | faalt (eerste deel ontbreekt) |
+| H11 | **Register.** `spont.hypoxic_pattern_scale` (mmHg) en `spont.hypoxic_vt_floor` (–) zijn placeholder, bron "eigen modelkeuze, geen bron gecontroleerd", vertrouwen laag, met een aanname A419 of hoger. De schaal is een deler: nul of negatief geeft bij de start een fout met het id; een vloer van 1 of lager ook (dan kan het teugvolume onder de dode ruimte komen) (les 11). Geen getal in de code (les 12). | `packages/physio-engine/test/r6bA3.test.ts` "nieuwe waarden placeholder, deler positief" | faalt (bestaan niet) |
+| H12 | **Klaar volgens de werkafspraken.** `pnpm check` groen; `ENGINE_VERSION` 0.6.0; nulmeting r6bA3; verslag, aannames, vragen en werkstand bijgewerkt; tegenlezing vóór de PR. | CI | – |
+
+Bij de eigen controle (les 6): mutatieproef op H1, H2, H6 en H7 (schaal ×10, vloer 1,0, de opioïdfactor eruit, de
+drempelvoorwaarde weg); elke test moet daarbij rood worden. Getallen in het verslag komen uit deze sessie (les 14).
+
+### Vooraf door experts vast te leggen
+
+Niets houdt het bouwen tegen; alle waarden zijn placeholder. Nieuwe vragen:
+- **V311** Hoe hoog is de ademfrequentie bij een spontaan ademende patiënt met een saturatie van 85 % en van 75 % door
+  atelectase, per leeftijd (pasgeborene, zuigeling, kind, volwassene na hartchirurgie)? En hoe klein wordt het
+  teugvolume?
+- **V312** Hoort bij zo'n hypoxemie ook een stijging van de hartfrequentie, en hoeveel? (Nu niet gemodelleerd.)
+- Bestaande V8 (ademprikkel op CO2 en hypoxie, opioïden) blijft open.
+
+### Beslispunten 6b-A.3
+
+Besloten op 30 november 2026: 1b en 2a. Basis: `main` e572d7c (PR #19 is samengevoegd).
+
+1. **Hoe sterk per leeftijd.** Met één schaal voor alle leeftijden (10) ademt een neonaat bij een saturatie van 92 %
+   al 69/min en bij 84 % 96/min; een zuigeling bij 75 % 81/min.
+   - a. Eén schaal, 10, voor iedereen.
+   - b. 10 voor kind en volwassene, 14 voor neonaat en zuigeling (milder: neonaat bij 84 % ongeveer 87/min, zuigeling
+     bij 75 % ongeveer 74/min, nog steeds boven hun alarmgrens).
+   - c. 14 voor iedereen, zoals de ontwerper voorstelde. Dan komt V6 bij 7 van de 13 patiëntnummers pas na 10 minuten
+     boven 30/min, en vervalt "vóór t480" in H6.
+
+   *Voorstel:* b. Bij jonge kinderen begint de prikkel al bij een hogere saturatie (de drempel staat op PaO2, en
+   foetaal hemoglobine bindt zuurstof sterker), dus een mildere schaal compenseert dat. *Niets gekozen:* b.
+2. **Waar de snelle ademhaling vandaan komt.**
+   - a. Alleen uit het zuurstoftekort. Geef je zuurstof, dan verdwijnt de tachypneu, ook als de atelectase blijft.
+     Eerlijk gelabeld (H10).
+   - b. Ook uit de stijve long, los van de zuurstof. Dat is een tweede mechanisme met eigen registerwaarden en een
+     koppeling aan de atelectase. Groter, en het raakt de lezing "met zuurstof is het beter".
+
+   *Voorstel:* a, nu. b past beter bij de chirurg aan het bed ("hij blijft snel ademen ondanks zuurstof") en kan na
+   antwoord op V311 als eigen subdoel. *Niets gekozen:* a.

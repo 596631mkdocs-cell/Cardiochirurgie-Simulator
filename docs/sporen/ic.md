@@ -1,14 +1,14 @@
 # Werkstand IC-spoor
 
-Bijgewerkt: 2026-11-30, na het bouwen van 8c.1 (eerder: review R6b-A.2, issue #14, en het herstel van de rode CI).
+Bijgewerkt: 2026-11-30, na het bouwen van 6b-A.3 (Opus 5.5).
 
 ## Waar we zijn
 
-- **8c.1 (een run exact terugzetten naar een moment):** gebouwd op `ronde-8c-1-terugzetten` (basis `main`), pull
-  request open, volledige review door Astra (het runlog krijgt het optionele veld `teruggezet`). Besluiten 1a, 2, 3
-  en 4 zoals voorgesteld. Tegenlezing T1–T7 verwerkt. Verslag `docs/verslag-ronde-8c.md`; criteria en besluiten in
-  `docs/rondes/ronde-8c.md`. Raakt de engine niet; `ENGINE_VERSION` blijft 0.5.0. Gebouwd in een eigen chat, naast
-  6b-A.3.
+- **6b-A.3 (ademprikkel bij hypoxemie): gebouwd** op `ronde-6b-A-ademprikkel` (basis `main` e572d7c), besluiten 1b
+  en 2a. Snel en oppervlakkig ademen onder de PaO2-drempel bij gelijk ademminuutvolume; alleen V6 verandert (39 runs),
+  nulmeting r6bA3, `ENGINE_VERSION` 0.6.0, A419–A421, V311–V312. Verslag: `docs/verslag-ronde-6b-A.md` (deel 6b-A.3).
+  PR https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/26 (volledige review door Astra). Ontwerp door
+  `fysica-ontwerper` (één inzet). Tegenlezing T1–T5 verwerkt (A422, V313).
 
 - Rondes 1–6 zijn klaar. Ronde 6b-B (kalibratie met de vragenlijst) wacht op de ingevulde vragenlijst. De geldende
   vastlegging van de voorspelling is nu v2 (`docs/kalibratie/R6-modelvoorspelling-v2.json`, zie hieronder).
@@ -34,17 +34,11 @@ Bijgewerkt: 2026-11-30, na het bouwen van 8c.1 (eerder: review R6b-A.2, issue #1
 
 ## Volgende stap
 
-1. Herbeoordeling van PR #6 door Astra afwachten (B1 was blokkerend). Daarna samenvoegen door de gebruiker.
-2. **Stapelen:** het IC-spoor heeft één open pull request (#6). Er mag hooguit één subdoel bovenop: 6b-A.3, eerst de
-   criteria met de skill `ronde-criteria`.
-3. Vanaf nu vóór elke pull request een tegenlezing door de subagent `tegenlezer`, en `docs/lessen-uit-reviews.md`
-   nalopen. PR #5 en #6 zijn van vóór deze afspraak.
-   Verandert de review iets aan 6b-A.1, dan 6b-A.2 rebasen en de nulmeting r6bA2 en de vastlegging opnieuw nagaan.
-   Zonder engine-wijziging in V7 blijft v2 gelijk; mét zo'n wijziging vóór de antwoorden een v3, met dezelfde werkwijze.
-4. Na het samenvoegen van PR #5 wordt de basis van de PR van 6b-A.2 vanzelf `main` (GitHub doet dat bij het
-   samenvoegen van de basisbranch, als die branch wordt verwijderd; anders de basis handmatig op `main` zetten).
-5. Daarna **6b-A.3** uitwerken (de ademprikkel bij hypoxemie) in `docs/rondes/ronde-6b-A.md`, met criteria en
-   beslispunten. Voorleggen vóór het bouwen.
+1. PR van 6b-A.3: review door Astra (issue "Review R6b-A.3"); daarna verwerken met de skill `review-verwerken`.
+2. Speelmoment: V6 onbehandeld en met high flow (de frequentie stijgt tot boven 30 rond minuut 6 en daalt met zuurstof).
+3. **Stapelen:** met één open IC-PR mag hooguit één subdoel erbovenop: 6b-A.4 (gevoeligheidsanalyse), eerst de
+   criteria met de skill `ronde-criteria`. Let daar op: de registerbereiken zijn nu stabiel per grens getoetst (H7),
+   combinaties alleen in een proef.
 
 - **8c:** review van 8c.1 afwachten. Daarna de criteria van 8c.2 (één handeling anders), met als open ontwerpvraag of
   beide takken hetzelfde toeval krijgen (kansuitkomsten worden per trekking genomen, `model.ts` `draw`). Een bewaard
@@ -52,6 +46,8 @@ Bijgewerkt: 2026-11-30, na het bouwen van 8c.1 (eerder: review R6b-A.2, issue #1
 
 ## Te beslissen door de gebruiker
 
+0. **PaCO2 bij shunt in V6 (tegenlezing T1).** Het model geeft eerst een normale PaCO2, het klassieke leerbeeld is een lage.
+   a) zo laten, teksten passen nu (voorstel); b) extra ontwerpronde (tweede inzet fysica-ontwerper). Zonder keuze: a.
 1. **Getallen in `scenario` en `scoring`** (scoreweging, debriefvensters, teamgewichten; lijst in het verslag van
    6b-A.1). Zonder keuze: niet nu.
 2. **De vorm van het polsdeficit bij AF** (kwadraat) als exponent in het register? Zonder keuze: blijft in de code.
@@ -69,6 +65,5 @@ Bijgewerkt: 2026-11-30, na het bouwen van 8c.1 (eerder: review R6b-A.2, issue #1
 
 ## Nummers
 
-Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A418, V308 (A414–A417 en V306–V307 bij de review van
-6b-A.1). Ronde 8c gebruikt een eigen blok, zodat het niet botst met 6b-A.3: A450–A469 en V350–V359; uitgedeeld A450–A454
-en V350–V351.
+Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A422, V313 (6b-A.3); daarvoor A418, V308 (A414–A417 en V306–V307 bij de review van
+6b-A.1).

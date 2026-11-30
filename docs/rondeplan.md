@@ -22,7 +22,7 @@ staat in `docs/tijdpad-R2.md`. Nieuwe rondes staan elk in een eigen bestand in
 | Ronde | Spoor | Doel | Stand | Details |
 | --- | --- | --- | --- | --- |
 | 1–9, 5b, 8b | IC en OK | Zie de secties hieronder | klaar | dit bestand |
-| 6b-A | IC | Wat van de kalibratie zonder vragenlijst kan | 6b-A.1 en 6b-A.2 in review (PR's, A.2 op A.1); daarna 6b-A.3 | `docs/rondes/ronde-6b-A.md` |
+| 6b-A | IC | Wat van de kalibratie zonder vragenlijst kan | 6b-A.1 en 6b-A.2 samengevoegd (restpunten in PR #19); 6b-A.3 criteria klaar, wacht op beslissingen | `docs/rondes/ronde-6b-A.md` |
 | 6b-B | IC | Kalibratie met de vragenlijst | wacht op de ingevulde vragenlijst | hieronder (ronde 6b) |
 | 8c | IC | Vrij oefenen in de IC: wat als | 8c.1 gebouwd, in review | `docs/rondes/ronde-8c.md` |
 | 10 | OK | Twee instrumenten tegelijk: het pincet (desktop; VR ligt stil) | criteria uitwerken | `docs/rondes/ronde-10.md` |
