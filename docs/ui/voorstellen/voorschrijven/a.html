@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorschrijven A · Catalogus en opdrachtbon</title>
+<link rel="stylesheet" href="../../basis.css">
+<style>
+body { height: 100vh; overflow: hidden; display: grid; grid-template-rows: auto auto 1fr; }
+.mini { display: flex; gap: var(--s4); align-items: center; padding: 6px var(--s4); background: #05070a; border-bottom: 1px solid var(--line); font-size: var(--fs-sm); }
+.mini .v { font: 600 20px var(--font-num); margin-left: 4px; }
+.mini .r { margin-left: auto; color: var(--text-3); }
+.dlg { display: grid; grid-template-columns: 1fr 380px; min-height: 0; margin: var(--s3) var(--s4); border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.cat { display: flex; flex-direction: column; min-height: 0; padding: var(--s4); gap: var(--s3); }
+.cat header { display: flex; align-items: center; gap: var(--s3); }
+.cat input { flex: 1; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.items { overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+.it { display: grid; grid-template-columns: 1fr 90px 26px; gap: var(--s3); align-items: center; padding: 8px 10px; border-radius: var(--r-sm); }
+.it:hover, .it.sel { background: var(--surface-2); }
+.it.sel { box-shadow: inset 3px 0 0 var(--accent); }
+.it b { display: block; } .it small { color: var(--text-3); font-size: 12px; }
+.it .now { font-size: 12px; color: var(--text-2); text-align: right; }
+.it .add { color: var(--accent); font-size: 20px; text-align: center; }
+.bon { background: #10161d; border-left: 1px solid var(--line); display: flex; flex-direction: column; padding: var(--s4); gap: var(--s3); }
+.edit { background: var(--surface-2); border: 1px solid var(--accent); border-radius: var(--r); padding: var(--s3); display: flex; flex-direction: column; gap: var(--s2); }
+.edit .dose { display: flex; align-items: center; gap: var(--s2); }
+.edit .dose input { width: 90px; font: 600 20px var(--font-num); }
+.ord { display: flex; flex-direction: column; gap: 6px; }
+.ord div { padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--line); font-size: var(--fs-sm); display: flex; justify-content: space-between; gap: 8px; }
+.bon .foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--s2); }
+</style></head><body>
+<div class="banner"><b>Trainingssimulatie, niet voor klinisch gebruik</b><span class="faint">Bereiken en tijden zijn placeholders [P].</span></div>
+<div class="mini" aria-label="Monitor, verkleind">
+  <span class="c-ecg">HF<span class="v">97</span></span><span class="c-abp">ABP<span class="v">102/57 (72)</span></span><span class="c-cvp">CVD<span class="v">9</span></span><span class="c-spo2">SpO2<span class="v">99</span></span><span class="c-co2">etCO2<span class="v">5,7</span></span>
+  <span class="alarm none" style="min-height:26px">Geen actieve alarmen</span>
+  <span class="r">V3 · bed 2 · 72 jaar · 78 kg · Avonddienst 21:35 · gepauzeerd</span>
+</div>
+<section class="dlg" role="dialog" aria-label="Voorschrijven">
+  <div class="cat">
+    <header><h2>Voorschrijven</h2><input type="search" value="" placeholder="Zoek middel of product"><button class="btn ghost">Sluiten</button></header>
+    <p class="faint small">Een opdracht gaat naar de verpleegkundige: klaarmaken, controleren en toedienen. Het effect begint bij de start, niet bij de opdracht. Doseringen per kg lichaamsgewicht (78 kg).</p>
+    <div class="chips"><span class="chip on">Alle</span><span class="chip">Vasoactief en inotroop</span><span class="chip">Sedatie, pijn en verslapping</span><span class="chip">Ritme en reanimatie</span><span class="chip">Stolling en bloed</span><span class="chip">Vocht</span><span class="chip">Overig</span></div>
+    <div class="items">
+      <div class="it"><div><b>Noradrenaline</b><small>gebruikelijk 0,02 – 0,5 µg/kg/min · gemodelleerd tot 1,0 · 100 µg/mL</small></div><span class="now">loopt 0,05 µg/kg/min</span><span class="add">›</span></div>
+      <div class="it"><div><b>Adrenaline</b><small>gebruikelijk 0,01 – 0,3 µg/kg/min · gemodelleerd tot 0,5 · 100 µg/mL</small></div><span class="now">uit</span><span class="add">›</span></div>
+      <div class="it"><div><b>Vasopressine</b><small>gebruikelijk 0,2 – 1,0 mIE/kg/min · gemodelleerd tot 2,0 · 400 mIE/mL</small></div><span class="now">uit</span><span class="add">›</span></div>
+      <div class="it sel"><div><b>Dobutamine</b><small>gebruikelijk 2,5 – 10 µg/kg/min · gemodelleerd tot 20 · 5000 µg/mL · intraveneus</small></div><span class="now">uit</span><span class="add">›</span></div>
+      <div class="it"><div><b>Milrinon</b><small>gebruikelijk 0,25 – 0,75 µg/kg/min · gemodelleerd tot 1,0 · 200 µg/mL</small></div><span class="now">uit</span><span class="add">›</span></div>
+      <div class="it"><div><b>Nitroglycerine</b><small>intraveneus</small></div><span class="now">uit</span><span class="add">›</span></div>
+    </div>
+  </div>
+  <aside class="bon" aria-label="Opdrachtbon">
+    <span class="label">Nieuwe opdracht</span>
+    <div class="edit">
+      <b>Dobutamine</b>
+      <div class="dose"><input value="5" aria-label="Dosis Dobutamine in µg/kg/min"><span class="muted">µg/kg/min</span><span class="faint">= 4,7 mL/u</span></div>
+      <span class="faint small">start ca. 3 min na de opdracht</span>
+      <details class="small"><summary>Wat het model doet</summary></details>
+      <button class="btn primary">Opdragen</button>
+    </div>
+    <span class="label">Opdrachten</span>
+    <div class="ord"><div><span>Dobutamine 5 µg/kg/min (nieuwe spuit)</span><button class="btn sm ghost">Intrekken</button></div><span class="faint small">opgedragen 21:35 · start 21:38</span></div>
+    <div class="foot"><span class="faint small">Eén verpleegkundige werkt de opdrachten na elkaar af.</span><button class="btn">Tweede verpleegkundige vragen</button><button class="btn big">Klaar</button></div>
+  </aside>
+</section>
+<div class="note"><b>A · Catalogus en opdrachtbon</b>Links een rustige lijst om te kiezen, rechts één invulvak en de opdrachten die al lopen. Een verkleinde monitorregel blijft bovenaan staan.</div>
+</body></html>

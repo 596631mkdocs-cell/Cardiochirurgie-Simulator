@@ -24,27 +24,32 @@ await build({
   build: { outDir: out, emptyOutDir: true, target: 'es2020', assetsInlineLimit: 100_000_000, chunkSizeWarningLimit: 5000, rollupOptions: { input: resolve(here, 'pagina.html') } },
 });
 
-// The configurations to measure: [label, cell (mm), fixed step (ms)]. The pad model is the one of proeven.ts.
-const { PAD, BROWSER_CASES } = await import('./kussen.mjs');
+// The configurations to measure are listed in kussen.mjs.
+const { PAD, QS, BROWSER_CASES } = await import('./kussen.mjs');
 const cases = short ? BROWSER_CASES.filter((c) => c.kort) : BROWSER_CASES;
 
+console.log('| Geval | Venster | CPU-rem | Knopen | Driehoeken | Beelden/s | Beeld mediaan (ms) | Beeld p95 (ms) | Fysica per beeld, met scherm (ms) | Fysica per 60 Hz-beeld, mediaan (ms) | Idem, p95 (ms) | Maas bijwerken (ms) | Tekenen (ms) | Beelden/s zonder tekenen | Beelden boven het plafond |');
+console.log('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
 const browser = await chromium.launch({ headless: !headed, args: realGpu ? ['--ignore-gpu-blocklist', '--enable-gpu'] : [] });
 const rows = [];
-for (const viewport of [{ width: 1366, height: 768 }]) {
-  for (const throttle of [1, 2, 4]) {
-    for (const c of cases) {
-      if (throttle > 1 && !c.rem) continue;
-      const page = await browser.newPage({ viewport });
-      page.on('pageerror', (e) => console.log('paginafout:', e.message));
-      await page.goto('file://' + resolve(out, 'pagina.html'));
-      const cdp = await page.context().newCDPSession(page);
-      await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });
-      const r = await page.evaluate((o) => window.r11.run(o), { cfg: { ...PAD, ...c.cfg }, h: c.hMs / 1000, maxSteps: c.maxSteps, seconds: short ? 3 : 5, workFrames: short ? 20 : 40 });
-      rows.push({ label: c.label, hMs: c.hMs, throttle, ...r });
-      const w = r.withDisplay, k = r.work;
-      console.log(`${c.label} | rem ${throttle}× | ${r.nodes} knopen ${r.tets} tets ${r.triangles} driehoeken | beeld: ${w.fps.toFixed(1)}/s (mediaan ${w.frameMsMedian.toFixed(1)} ms, p95 ${w.frameMsP95.toFixed(1)} ms, afgekapt ${w.cappedFrames}/${w.frames}, simulatiesnelheid ${w.simSpeed.toFixed(2)}×) | werk per 60 Hz-beeld: fysica ${k.physicsMs.toFixed(2)} ms (${k.stepsPerFrame} stappen), maas bijwerken ${k.updateMs.toFixed(2)} ms, tekenen ${k.drawMs.toFixed(2)} ms | ${r.gpu}`);
-      await page.close();
-    }
+const variants = [{ throttle: 1, viewport: { width: 1366, height: 768 } }, { throttle: 2, viewport: { width: 1366, height: 768 } }, { throttle: 4, viewport: { width: 1366, height: 768 } }, { throttle: 1, viewport: { width: 640, height: 360 } }];
+for (const v of variants) {
+  for (const c of cases) {
+    if (v.throttle > 1 && !c.rem) continue;
+    if (v.viewport.width < 1366 && !c.klein) continue;
+    const page = await browser.newPage({ viewport: v.viewport });
+    page.on('pageerror', (e) => console.log('paginafout:', e.message));
+    await page.goto('file://' + resolve(out, 'pagina.html'));
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: v.throttle });
+    const hMs = c.hMs ?? QS.hMs, maxSteps = c.maxSteps ?? QS.maxSteps;
+    const opts = { h: hMs / 1000, maxSteps, seconds: short ? 3 : 6, workFrames: short ? 24 : 48, ...(c.qs ? { qs: { mesh: c.qs, young: PAD.young, poisson: PAD.poisson, tearMode: 'glij' } } : { cfg: { ...PAD, ...c.cfg } }) };
+    const r = await page.evaluate((o) => window.r11.run(o), opts);
+    rows.push({ label: c.label, hMs, throttle: v.throttle, ...r });
+    const w = r.withDisplay, k = r.work;
+    console.log(`| ${c.label} | ${v.viewport.width}×${v.viewport.height} | ${v.throttle}× | ${r.nodes} | ${r.triangles} | ${w.fps.toFixed(1)} | ${w.frameMsMedian.toFixed(1)} | ${w.frameMsP95.toFixed(1)} | ${w.physicsMs.toFixed(1)} | ${k.physicsMs.toFixed(1)} | ${k.physicsMsP95.toFixed(1)} | ${k.updateMs.toFixed(1)} | ${k.drawMs.toFixed(1)} | ${(1000 / (k.physicsMs + k.updateMs)).toFixed(0)} | ${w.cappedFrames} van ${w.frames} |`);
+    if (rows.length === 1) console.log(`(tekenaar: ${r.gpu})`);
+    await page.close();
   }
 }
 await browser.close();

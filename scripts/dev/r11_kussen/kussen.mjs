@@ -18,13 +18,22 @@ export const PAD = {
 /** Mesh sizes of the timing and frame-rate runs (mm). */
 export const CELLS = [4, 2, 1.33, 1, 0.67, 0.5];
 
-/** Browser runs: cell, fixed step and the cap on steps per frame. `rem`: also with the CPU slowed down 2× and 4×. */
+/** The proposal (quasi-static pad, qs.ts): fixed step, cap on steps per frame, and the meshes in rising fineness. */
+export const QS = { hMs: 1000 / 120, maxSteps: 12 };
+
+/**
+ * Browser runs. `qs`: the proposal on that mesh, with the needle dragged to and fro (the kernel moves every step:
+ * the expensive case). `cfg`: the first model (XPBD) with that cell. `rem`: also with the CPU slowed down 2× and 4×.
+ * `klein`: also in a small window, to show how much of the frame is software drawing.
+ */
 export const BROWSER_CASES = [
-  { label: 'cel 4 mm, stap 1 ms', cfg: { cell: 4 }, hMs: 1, maxSteps: 40 },
-  { label: 'cel 2 mm, stap 1 ms', cfg: { cell: 2 }, hMs: 1, maxSteps: 40, rem: true, kort: true },
-  { label: 'cel 1,33 mm, stap 1 ms', cfg: { cell: 1.33 }, hMs: 1, maxSteps: 40, rem: true },
-  { label: 'cel 1 mm, stap 1 ms', cfg: { cell: 1 }, hMs: 1, maxSteps: 40, rem: true, kort: true },
-  { label: 'cel 1 mm, stap 4 ms', cfg: { cell: 1 }, hMs: 4, maxSteps: 10 },
-  { label: 'cel 0,67 mm, stap 4 ms', cfg: { cell: 0.67 }, hMs: 4, maxSteps: 10 },
-  { label: 'cel 0,5 mm, stap 4 ms', cfg: { cell: 0.5 }, hMs: 4, maxSteps: 10 },
+  { label: 'voorstel u2 (2 mm overal)', qs: 'u2', rem: true },
+  { label: 'voorstel g1.33 (1,33 mm bij de naald)', qs: 'g1.33', rem: true },
+  { label: 'voorstel g1 (1 mm bij de naald)', qs: 'g1', rem: true, klein: true, kort: true },
+  { label: 'voorstel g1h (1 mm, vier lagen)', qs: 'g1h' },
+  { label: 'voorstel g0.67 (0,67 mm bij de naald)', qs: 'g0.67', rem: true },
+  { label: 'voorstel g0.5 (0,5 mm bij de naald)', qs: 'g0.5' },
+  { label: 'voorstel u1 (1 mm overal)', qs: 'u1' },
+  { label: 'eerste model, cel 2 mm, stap 1 ms', cfg: { cell: 2 }, hMs: 1, maxSteps: 40, kort: true },
+  { label: 'eerste model, cel 1 mm, stap 1 ms', cfg: { cell: 1 }, hMs: 1, maxSteps: 40 },
 ];

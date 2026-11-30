@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OK-steek A · Groot beeld met HUD</title>
+<link rel="stylesheet" href="../../basis.css">
+<style>
+body { height: 100vh; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+.view { position: relative; background: url(../../huidig/21-ok-steek.png) no-repeat; background-size: 1862px auto; background-position: -480px -128px; background-color: #9c4a45; }
+.hud { position: absolute; background: rgba(10,13,17,0.82); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--r); padding: var(--s2) var(--s3); backdrop-filter: blur(4px); }
+.tl { left: 12px; top: 12px; display: flex; gap: var(--s3); align-items: center; }
+.tl .seg { display: flex; gap: 2px; } .tl .seg span { padding: 4px 10px; border-radius: 4px; font-size: var(--fs-sm); color: var(--text-2); } .tl .seg span.on { background: var(--text); color: var(--bg); font-weight: 650; }
+.tr { right: 12px; top: 12px; text-align: right; }
+.tr b { font: 600 26px var(--font-num); display: block; line-height: 1; }
+.gauge { left: 12px; top: 50%; transform: translateY(-50%); width: 190px; display: flex; flex-direction: column; gap: var(--s3); }
+.meter .bar { position: relative; height: 12px; border-radius: 6px; background: #222b35; overflow: hidden; margin-top: 4px; }
+.meter .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--al-mid); }
+.meter .bar s { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--al-high); }
+.meter .v { font: 600 22px var(--font-num); }
+.inst { right: 12px; top: 50%; transform: translateY(-50%); width: 200px; display: flex; flex-direction: column; gap: var(--s2); font-size: var(--fs-sm); }
+.inst .slot { padding: 6px 8px; border-radius: var(--r-sm); background: var(--surface-2); }
+.inst .slot.off { border: 1.5px dashed var(--unknown); background: var(--unknown-bg); color: var(--unknown); }
+.bl { left: 12px; bottom: 12px; right: 12px; display: flex; gap: var(--s4); align-items: center; font-size: var(--fs-sm); color: var(--text-2); }
+.bl b { color: var(--text); }
+.bl .k { display: flex; gap: var(--s3); flex-wrap: wrap; }
+.warn-ph { left: 50%; top: 12px; transform: translateX(-50%); color: #f3c9a0; font-size: 12px; }
+</style></head><body>
+<div class="banner"><b>Trainingssimulatie, niet voor klinisch gebruik</b><span class="faint">Geen haptiek. De krachten zijn modelwaarden uit het register (placeholder), niet gemeten en niet gevalideerd.</span></div>
+<main class="view" aria-label="Operatieveld">
+  <div class="hud tl"><div class="seg"><span>T0</span><span class="on">T1 · losse hechtingen</span><span>MA</span></div><span class="faint small">steek 1 van 3</span></div>
+  <div class="hud tr"><span class="label">Taaktijd</span><b>9,2 s</b><span class="faint small">Loep ×2,5 · <u>Overzicht</u></span></div>
+  <div class="hud gauge">
+    <div class="meter"><span class="label">Belasting weefsel</span><div class="v">2,40 <span class="unit">N</span></div><div class="bar"><i style="width:60%"></i><s style="left:87.5%"></s></div><span class="faint small">rood streepje: scheurgrens 3,5 N [P]</span></div>
+    <div class="meter"><span class="label">Insteekhoek</span><div class="v">– <span class="unit">doel ≈ 80°</span></div><span class="faint small">pas na de insteek</span></div>
+    <div class="meter"><span class="label">Steekdiepte</span><div class="v">– <span class="unit">&lt; 4 mm</span></div></div>
+  </div>
+  <div class="hud inst">
+    <span class="label">Rechterhand</span>
+    <div class="slot"><b>Naaldvoerder</b><br><span class="faint">geladen 50 % · 90°</span><br><span class="faint">polypropyleen 5-0 · halve cirkel 13 mm</span></div>
+    <span class="label">Linkerhand</span>
+    <div class="slot off"><b>Pincet</b><br>tegentractie nog niet in main (PR #8)</div>
+  </div>
+  <div class="hud bl"><b>Draai de naald langs zijn boog</b><span class="k"><span><span class="kbd">Slepen</span> bewegen</span><span><span class="kbd">Q/E</span> pols draaien</span><span><span class="kbd">W/S</span> omhoog/omlaag</span><span><span class="kbd">G</span> loslaten / pakken</span><span><span class="kbd">Spatie</span> ideaal doortrekken</span><span><span class="kbd">?</span> alle toetsen</span></span></div>
+</main>
+<div class="note"><b>A · Groot beeld met HUD</b>Het operatieveld vult het scherm; alles wat je tijdens de steek nodig hebt staat in halfdoorzichtige vakjes aan de rand, belasting links, instrumenten rechts. De uitleg zakt naar één regel.</div>
+</body></html>

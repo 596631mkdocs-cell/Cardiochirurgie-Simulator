@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OK-steek B · Cockpit: twee handen, één veld</title>
+<link rel="stylesheet" href="../../basis.css">
+<style>
+body { height: 100vh; overflow: hidden; display: grid; grid-template-rows: auto auto 1fr auto; }
+.top { display: flex; align-items: center; gap: var(--s4); padding: var(--s2) var(--s4); border-bottom: 1px solid var(--line); }
+.top .seg { display: flex; gap: 2px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 2px; } .top .seg span { padding: 4px 10px; font-size: var(--fs-sm); color: var(--text-2); border-radius: 3px; } .top .seg span.on { background: var(--text); color: var(--bg); font-weight: 650; }
+.top .r { margin-left: auto; display: flex; gap: var(--s2); }
+.wrap { display: grid; grid-template-columns: 230px 1fr 230px; min-height: 0; }
+.hand { background: var(--surface); padding: var(--s3); display: flex; flex-direction: column; gap: var(--s3); overflow: hidden; }
+.hand.l { border-right: 1px solid var(--line); } .hand.r { border-left: 1px solid var(--line); }
+.hand h2 { font-size: var(--fs); display: flex; justify-content: space-between; }
+.f { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-sm); }
+.f input[type=range] { width: 100%; min-height: 20px; padding: 0; accent-color: var(--accent); }
+.f .row { display: flex; justify-content: space-between; }
+.off { border: 1.5px dashed var(--unknown); background: var(--unknown-bg); color: var(--unknown); border-radius: var(--r-sm); padding: var(--s2) var(--s3); font-size: var(--fs-sm); }
+.view { background: url(../../huidig/21-ok-steek.png) no-repeat; background-size: 1366px auto; background-position: -400px -94px; background-color: #9c4a45; }
+.meter { display: flex; flex-direction: column; gap: 4px; }
+.meter .v { font: 600 30px var(--font-num); line-height: 1; }
+.meter .bar { position: relative; height: 10px; border-radius: 5px; background: #222b35; }
+.meter .bar i { position: absolute; inset: 0 40% 0 0; border-radius: 5px; background: var(--al-mid); }
+.meter .bar s { position: absolute; top: -3px; bottom: -3px; left: 87.5%; width: 2px; background: var(--al-high); }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.steps span { text-align: center; padding: 6px 0; border-radius: 4px; background: var(--surface-2); font-size: 12px; }
+.steps span.cur { box-shadow: inset 0 0 0 2px var(--accent); }
+.foot { display: flex; gap: var(--s4); align-items: center; padding: 6px var(--s4); border-top: 1px solid var(--line); font-size: 12px; color: var(--text-3); }
+</style></head><body>
+<div class="banner"><b>Trainingssimulatie, niet voor klinisch gebruik</b><span class="faint">Geen haptiek; krachten zijn modelwaarden [P], niet gemeten.</span></div>
+<header class="top"><b>OK-simulator</b><div class="seg"><span>T0 · punten raken</span><span class="on">T1 · losse hechtingen</span><span>MA · mitralisannulus</span></div><span class="faint small">Zet 3 losse steken over de wond op de blauwe markeringen.</span><div class="r"><button class="btn sm">Overzicht</button><button class="btn sm" aria-pressed="true">Loep ×2,5</button><button class="btn sm ghost">Opnieuw beginnen</button></div></header>
+<div class="wrap">
+  <aside class="hand l" aria-label="Linkerhand">
+    <h2>Linkerhand <span class="faint small">pincet</span></h2>
+    <div class="off"><b>Pincet</b><br>Tegentractie met het pincet zit nog niet in main (open PR #8). Hier komt: grip, trekkracht en richting.</div>
+    <span class="label">Steken</span>
+    <div class="steps"><span class="cur">1 · bezig</span><span>2</span><span>3</span></div>
+    <span class="label">Uitleg bij deze fase</span>
+    <p class="small muted">Druk de punt zo loodrecht mogelijk in tot hij prikt en <b>draai</b> de naald langs zijn boog door het weefsel: schuiven of zijwaarts trekken belast het weefsel en scheurt het.</p>
+  </aside>
+  <main class="view" aria-label="Operatieveld"></main>
+  <aside class="hand r" aria-label="Rechterhand">
+    <h2>Rechterhand <span class="faint small">naaldvoerder</span></h2>
+    <div class="f"><span class="row"><b>Naald en draad</b></span><select><option>polypropyleen 5-0 · halve cirkel, 13 mm · rond</option></select></div>
+    <div class="f"><span class="row"><span>Laadplek</span><span class="tab">50 %</span></span><input type="range" value="50" disabled><span class="faint">van de draad naar de punt · vergrendeld in het weefsel</span></div>
+    <div class="f"><span class="row"><span>Laadhoek</span><span class="tab">90°</span></span><input type="range" value="50" disabled></div>
+    <span class="label">Nu</span>
+    <div class="meter"><span class="small">Belasting weefsel</span><span class="v">2,40 <span class="unit">N</span></span><div class="bar"><i></i><s></s></div><span class="faint small">scheurgrens 3,5 N [P]</span></div>
+    <div class="meter"><span class="small">Insteekhoek <span class="faint">(doel ≈ 80°)</span></span><span class="v faint">–</span></div>
+  </aside>
+</div>
+<div class="foot"><span>Slepen: bewegen</span><span>Wiel of Q/E: pols draaien</span><span>W/S: omhoog/omlaag</span><span>A/D: draaien</span><span>R/F: kantelen</span><span>G: loslaten of pakken</span><span>Spatie: ideaal doortrekken</span></div>
+<div class="note"><b>B · Cockpit</b>Elke hand heeft een eigen paneel: links het pincet, rechts de naaldvoerder met de meters die bij die hand horen. Het veld blijft in het midden; de toetsen staan in één voetregel.</div>
+</body></html>

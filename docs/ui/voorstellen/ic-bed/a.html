@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IC aan bed A · Patiënt in het midden</title>
+<link rel="stylesheet" href="../../basis.css">
+<style>
+body { height: 100vh; display: grid; grid-template-rows: auto auto 1fr auto; overflow: hidden; }
+.head { display: flex; align-items: center; gap: var(--s4); padding: var(--s2) var(--s4); border-bottom: 1px solid var(--line); }
+.head .pt b { display: block; } .head .pt span { font-size: var(--fs-xs); color: var(--text-3); }
+.head .alarm { flex: 1; max-width: 520px; }
+.head .clock { text-align: right; } .head .clock b { font: 600 22px var(--font-num); display: block; line-height: 1; }
+.head .ctl { display: flex; gap: var(--s1); }
+.stage { display: grid; grid-template-columns: 220px 1fr 220px; grid-template-rows: 1fr auto; gap: var(--s3); padding: var(--s3) var(--s4); min-height: 0; }
+.col { display: flex; flex-direction: column; gap: var(--s2); min-height: 0; }
+.col .tile { flex: 1; }
+.center { position: relative; background: radial-gradient(ellipse at 50% 55%, #1a232d, #0f141a 70%); border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; padding: var(--s3); }
+.center .fig { flex: 1; display: grid; place-items: center; }
+.center .msg { font-size: var(--fs-sm); background: var(--surface-2); border-radius: var(--r-sm); padding: var(--s2) var(--s3); }
+.hot { position: absolute; padding: 4px 10px; border-radius: 999px; border: 1px dashed var(--line-strong); background: rgba(12,16,21,0.85); font-size: var(--fs-xs); color: var(--text-2); }
+.hot b { color: var(--text); }
+.strip { grid-column: 1 / 4; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); }
+.strip .wv { height: 54px; background: #05070a; border-radius: var(--r-sm); padding: 4px 8px; position: relative; }
+.strip .wv span { position: absolute; left: 8px; top: 2px; font-size: 11px; font-weight: 700; }
+.bar { display: flex; gap: var(--s2); padding: var(--s2) var(--s4); border-top: 1px solid var(--line); background: var(--surface); align-items: center; }
+.bar .btn { flex: 1; }
+.tile .tv.sm { font-size: 28px; }
+</style></head><body>
+<div class="banner"><b>Trainingssimulatie, niet voor klinisch gebruik</b><span class="faint">Golfvormen zijn synthetisch. Waarden met [P] rusten op placeholders.</span></div>
+<header class="head">
+  <div class="pt"><b>Virtuele patiënt V1 · bed 4</b><span>68 jaar · 82 kg · CABG ×3 (on-pump), dag 0 · niveau AIOS/ANIOS</span></div>
+  <div class="alarm mid"><span class="sym">◆</span><span class="prio">MIDDEL</span>MAP laag: 62 mmHg<button class="btn sm" style="margin-left:auto">Geluid pauzeren</button></div>
+  <div class="clock"><span class="label">Nachtdienst</span><b>02:15</b></div>
+  <div class="clock"><span class="label">Scenario</span><b>00:07:06</b></div>
+  <div class="ctl"><button class="btn sm">❚❚</button><button class="btn sm">1×</button><button class="btn sm danger">Reanimatiesein</button><button class="btn sm ghost">Beëindigen</button></div>
+</header>
+<main class="stage">
+  <div class="col">
+    <div class="tile"><div class="th c-ecg">HF /min<span class="lim">50–120</span></div><div class="tv c-ecg">107</div><div class="ts">sinusritme op de monitor</div></div>
+    <div class="tile v-mid"><div class="th c-abp">ABP mmHg<span class="lim">MAP &gt; 65</span></div><div class="tv c-abp">81/53</div><div class="ts c-abp">(62) · PPV 15 %</div></div>
+    <div class="tile"><div class="th c-cvp">CVD mmHg<span class="lim">2–12</span></div><div class="tv c-cvp">3</div></div>
+  </div>
+  <div class="center">
+    <span class="label">Aan bed · kijk eerst naar de patiënt</span>
+    <div class="fig">
+      <svg viewBox="0 0 420 200" width="80%" aria-hidden="true">
+        <rect x="40" y="120" width="340" height="14" rx="4" fill="#3a4654"/><rect x="60" y="134" width="8" height="50" fill="#2c3743"/><rect x="352" y="134" width="8" height="50" fill="#2c3743"/>
+        <rect x="120" y="96" width="250" height="28" rx="12" fill="#45607e"/><ellipse cx="120" cy="104" rx="38" ry="14" fill="#d9dde2"/><circle cx="92" cy="92" r="18" fill="#e6c7a6"/>
+        <path d="M60 70 L60 40 L30 40" stroke="#7fb3e0" stroke-width="5" fill="none"/>
+        <path d="M200 110 C 210 150 230 170 236 180" stroke="#c76a5a" stroke-width="4" fill="none"/><rect x="220" y="176" width="34" height="22" rx="3" fill="#2a2f36" stroke="#4a5462"/>
+      </svg>
+      <span class="hot" style="left:16%;top:34%"><b>Hoofd</b> · bewustzijn, pupillen</span>
+      <span class="hot" style="left:44%;top:30%"><b>Thorax</b> · auscultatie hart en longen</span>
+      <span class="hot" style="left:64%;top:50%"><b>Ledematen</b> · huid, perifere pols</span>
+      <span class="hot" style="left:24%;top:58%"><b>Hals</b> · halsvenen en lever</span>
+      <span class="hot" style="left:52%;top:70%"><b>Drains en wond</b> · 60 mL/u</span>
+    </div>
+    <p class="msg"><span class="tab faint">02:08</span> De verpleegkundige meldt: patiënt warmt op, extremiteiten worden warmer.</p>
+  </div>
+  <div class="col">
+    <div class="tile"><div class="th c-spo2">SpO2 %<span class="lim">&gt; 92</span></div><div class="tv c-spo2">96</div></div>
+    <div class="tile"><div class="th c-co2">etCO2 kPa<span class="lim">4,0–6,0</span></div><div class="tv c-co2">5,5</div><div class="ts">AF 14</div></div>
+    <div class="tile"><div class="th c-temp">Temp °C</div><div class="tv c-temp sm">36,2</div><div class="ts">urine 1,3 mL/kg/u · balans −11 mL · lactaat nog niet bepaald</div></div>
+  </div>
+  <div class="strip">
+    <div class="wv c-ecg"><span>ECG II</span><svg class="wave" data-wave="ecg" data-beats="8"></svg></div>
+    <div class="wv c-abp"><span>ABP</span><svg class="wave" data-wave="abp" data-beats="8"></svg></div>
+    <div class="wv c-spo2"><span>Pleth</span><svg class="wave" data-wave="spo2" data-beats="8"></svg></div>
+  </div>
+</main>
+<nav class="bar" aria-label="Acties">
+  <button class="btn">Voorschrijven</button><button class="btn">Beademing en zuurstof</button><button class="btn">Onderzoek</button><button class="btn">Ritme en reanimatie</button><button class="btn">Pacing</button><button class="btn">Procedures en besluiten</button><button class="btn">Collega bellen</button>
+  <button class="btn ghost" title="Pompen, beademing, uitslagen, logboek">Lade ▸</button>
+</nav>
+<div class="note"><b>A · Patiënt in het midden</b>Je kijkt naar de patiënt; de vitale waarden staan er als een ring omheen, onderzoek doe je door op het lichaamsdeel te klikken. Pompen, beademing en uitslagen schuiven in een lade.</div>
+<script src="../../golven.js"></script>
+</body></html>
