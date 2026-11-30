@@ -30,8 +30,9 @@ leercurve. 4: het paneel in `apps/web/src/debrief/Rewind.tsx`.
 Wel:
 - terugzetten van een afgeronde run naar een gekozen moment, vanuit de debrief;
 - daarna zelf verder spelen in de IC. Het resultaat is een nieuwe, volledige run met een eigen debrief;
-- dat geldt voor eigen runs, voorbeeldruns en runs die uit een bewaard of geïmporteerd runlog in de debrief staan,
-  zolang de versies kloppen;
+- dat geldt voor eigen runs en voorbeeldruns die in de debrief staan, zolang de versies kloppen. De logica werkt ook
+  op een bewaard of geïmporteerd runlog (W5), maar de app heeft voor zo'n run nog geen weg naar de debrief: een import
+  opent in de reviewmodus (tegenlezing T4). Een geïmporteerde teruggezette run houdt wel zijn herkomst en de melding;
 - weigeren met een reden als exact terugzetten niet kan.
 
 Niet:
@@ -152,6 +153,6 @@ V300–V399. De nummers deel ik nu niet uit, omdat een andere IC-sessie tegelijk
 | Tips op co-assistentniveau van vóór het moment gelden als al getoond | Ze kwamen in het origineel al |
 | Terugzetten alleen vanuit de debrief, niet midden in een run | Eén plek; midden in een run eerst beëindigen |
 | Ook 0:00 mag; dat is gelijk aan "opnieuw" met dezelfde patiënt, met overdracht | Geen uitzondering in de bediening |
-| Voor terugzetten wordt eerst gecontroleerd of de replay van de hele run de opgeslagen uitkomsthash geeft | Zo weigert de app een run die niet exact terug te zetten is (W4), ook bij een geïmporteerd runlog |
+| Voor terugzetten wordt eerst gecontroleerd of de replay van de hele run de opgeslagen uitkomsthash geeft | Vangt een andere engine of een ander beloop; de hash dekt niet de monitorruis, het niveau of het tijdstip van een onderzoek, dus een runlog dat daarin is veranderd gaat erdoor (A452, tegenlezing T3). Teruggezet wordt dan exact ten opzichte van de replay van dat runlog |
 | De golfvormen op de monitor beginnen opnieuw | Ze worden op de wandklok getekend en zijn geen simulatietoestand; in het verslag genoemd |
 | De oorspronkelijke run blijft in de sessie bewaard naast de nieuwe | Nodig voor 8c.3; geen formaatwijziging |

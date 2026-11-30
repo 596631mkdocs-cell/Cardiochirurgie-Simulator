@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { stepAt } from '@dsim/scenario';
 import { mmss } from '../charts/LineChart';
 import { navigate } from '../router';
-import { rewindChoices, rewindRun, rewoundNote, type FinishedRun } from '../sim/session';
+import { lastRewindStep, rewindChoices, rewindRun, rewoundNote, type FinishedRun } from '../sim/session';
 import { Panel } from '../ui';
 
 /** Round 8c.1, beslispunt 3: the note on the score of a rewound run (nothing for a run from the start). */
@@ -23,6 +23,7 @@ function parseTime(x: string): number | null {
 /** Round 8c.1 (docs/rondes/ronde-8c.md, W7): set this run back to a moment and play on in the IC. */
 export function RewindPanel({ run }: { run: FinishedRun }) {
   const choices = rewindChoices(run);
+  const lastStep = lastRewindStep(run);
   const [time, setTime] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -49,7 +50,9 @@ export function RewindPanel({ run }: { run: FinishedRun }) {
     <Panel title="Terugzetten" className="dpanel">
       <div data-testid="rewind">
         <p className="muted small">Zet deze run terug naar een moment en speel vanaf daar zelf verder. Tot dat moment is alles exact hetzelfde: dezelfde patiënt, meetruis en toeval. Wat je op en na dat moment deed, vervalt.</p>
-        {choices.length > 0 ? (
+        {lastStep === null ? (
+          <p className="small">Deze run eindigde op 0:00; er is geen moment om naar terug te gaan.</p>
+        ) : choices.length > 0 ? (
           <ol className="rewind-list">
             {choices.map((c) => (
               <li key={c.step}>
@@ -61,11 +64,12 @@ export function RewindPanel({ run }: { run: FinishedRun }) {
         ) : (
           <p className="small">Geen eigen handelingen in deze run; kies hieronder een tijd.</p>
         )}
-        <div className="rewind-time">
+        {lastStep !== null && <div className="rewind-time">
           <label className="small" htmlFor="rewind-time">Of naar een tijd (m:ss)</label>
           <input id="rewind-time" value={time} onChange={(e) => setTime(e.target.value)} placeholder="4:30" inputMode="numeric" disabled={busy} />
           <button className="btn small" onClick={goTime} disabled={busy} data-testid="rewind-time-go">Terugzetten</button>
-        </div>
+          <span className="muted small">tot uiterlijk {mmss(lastStep * run.runner.runlog.dt)}</span>
+        </div>}
         {busy && <p className="muted small" role="status">Bezig met terugzetten…</p>}
         {error && <p className="warn small" role="alert" data-testid="rewind-error">Terugzetten kan niet: {error}</p>}
       </div>

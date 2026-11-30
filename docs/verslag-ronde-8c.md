@@ -45,11 +45,12 @@ leercurve, en het paneel in `apps/web/src/debrief/Rewind.tsx`.
   dt 0,5 en dt 2, en de JSON-rondgang. De vergelijking staat in `content/test/bitdiff.ts`. Ze gebruikt `Object.is` per
   waarde en neemt Sets en Maps mee. Uitgezonderd zijn alleen het scenarioobject, `runlog.created` en
   `runlog.teruggezet`.
-- `apps/web/src/sim/rewind.test.ts` heeft 9 tests: W7–W9 en beslispunt 2 en 3.
-- `e2e/run.mjs`, sectie "Round 8c.1", heeft 8 controles: een eigen V2-run terugzetten vanuit de debrief. Gecontroleerd
+- `apps/web/src/sim/rewind.test.ts` heeft 13 tests: W7–W9, beslispunt 2 en 3, en T1, T5, T6 en T7 van de tegenlezing.
+- `e2e/run.mjs`, sectie "Round 8c.1", heeft 9 controles: een eigen V2-run terugzetten vanuit de debrief. Gecontroleerd
   worden de weigering na het einde, en de pauze (de klok staat na 1,5 s nog op het moment). De getoonde HF, MAP en SpO2
   en het aantal logregels en uitslagen zijn gelijk aan het origineel op dat moment. Verder: geen eindvenster, het label
-  en de uitleg, de herkomst en de melding na afronden, en een identieke replay.
+  en de uitleg, de herkomst en de melding na afronden, een identieke replay, en heen en terug: de teruggezette run
+  opnieuw terugzetten naar een eerder moment.
 - Vóór de code: `ronde8c.test.ts` faalde bij het laden (`rewind` ontbrak) en `rewind.test.ts` had 9 van 9 rood
   (commit "tests eerst").
 - `pnpm check --snel`: 36 testbestanden, 1101 tests groen; lint en typecheck groen. Build en end-to-end: 250/250.
@@ -67,9 +68,14 @@ leercurve, en het paneel in `apps/web/src/debrief/Rewind.tsx`.
 | Urimeter begint het uur op 0, of op het moment zelf | W8 urimeter (beide) |
 | Niet gepauzeerd na terugzetten | W7 "gepauzeerd en zonder overdracht" |
 
-Twee eerste mutaties bleven groen en zijn vervangen:
+| Lusgrens `r.stepIndex < step` wordt `≤` (tegenlezing) | W3 en meer, via de weigering "liep anders dan het origineel" |
+
+Twee eerste mutaties bleven groen en zijn vervangen (de tegenlezer vond hetzelfde, T2):
 - `<` naar `≤` bij het kiezen van de prefix is gelijkwaardig, omdat de lus vóór stap k stopt.
-- Alleen de kopie per handeling weghalen wordt al opgevangen door de kopie van het hele runlog in `prepareRewind`.
+- Alleen de kopie per handeling weghalen wordt al opgevangen door de kopie van het hele runlog in `prepareRewind`, en
+  omgekeerd. Elke kopie apart is dus niet als mutatie aan te tonen; pas beide samen maken W6 rood. Twee kopieën die
+  elkaar afdekken, zijn bewust: de eerste beschermt tegen latere wijzigingen in het runlog van de aanroeper, de tweede
+  tegen gedeelde handelingen tussen twee terugzettingen van dezelfde run.
 
 ### Eigen controle in de browser (build)
 
@@ -82,6 +88,23 @@ Twee eerste mutaties bleven groen en zijn vervangen:
 | V2-goed op co-assistentniveau terugzetten naar 4:10 | geen tip opnieuw; na verder spelen tot 8:10 komt de tip van 8:00 wel |
 
 In alle proeven waren er geen fouten in de console.
+
+### Tegenlezing
+
+De subagent `tegenlezer` las commit be6dff8 blind. Bevindingen en wat ermee gebeurde:
+
+| | Bevinding | Ernst | Verwerkt |
+| --- | --- | --- | --- |
+| T1 | Een geïmporteerde teruggezette run verloor `teruggezet` en de melding: `replay()` bouwt een schoon runlog | belangrijk | Hersteld: `replay()` neemt `teruggezet` over (geen invloed op beloop of hash); `rewoundNote` leest het veld als de sessie de herkomst niet kent. Test "T1" eerst rood |
+| T2 | Twee mutaties uit W11b konden niet rood worden | klein | Klopt; ze waren al vervangen. Lusgrensmutatie toegevoegd aan de tabel, de dubbele kopie uitgelegd |
+| T3 | De hashcontrole vooraf laat een runlog door met een andere seed, ander niveau of een verschoven onderzoek | klein | Eerlijk gelabeld in het rondebestand en A452; geen formaatwijziging |
+| T4 | Bewaarde of geïmporteerde runs kun je in de app niet terugzetten | klein | De tekst onder "Wel" aangepast: de logica kan het, de app heeft er nog geen weg voor |
+| T5 | "uit je run van" bij een voorbeeldrun | klein | Hersteld: "uit de voorbeeldrun …" en "uit de geïmporteerde run …". Test "T5" eerst rood |
+| T6 | Een run die op 0:00 eindigde, bood een tijd aan die altijd werd geweigerd | klein | Hersteld: dan zegt het paneel dat er geen moment is; anders staat de laatste toegestane tijd erbij. Test "T6" eerst rood |
+| T7 | Geen test voor een MDO dat openstaat; heen en terug alleen in Vitest | klein | Test "T7" toegevoegd (slaagde meteen: het gedrag klopte); heen en terug staat nu ook in de e2e |
+
+De tegenlezer vond geen fout waarbij de toestand na terugzetten niet exact is. W1 toetst patiëntnummers en niveaus op
+drie momenten per run, niet op alle; dat laat ik zo vanwege de testduur.
 
 ### Wat nog niet klopt
 

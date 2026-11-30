@@ -1562,6 +1562,8 @@ export interface ReplayResult {
 export function replay(scenario: Scenario, log: RunLog): ReplayResult {
   if (log.scenario_id !== scenario.id) throw new Error(`Runlog hoort bij ${log.scenario_id}, niet bij ${scenario.id}`);
   const r = new ScenarioRunner(scenario, { seed: log.seed, layer: log.layer, dt: log.dt, level: log.level, variant: log.variant ?? 0 });
+  // Round 8c.1: the origin of a rewound run travels with it (it does not change the course or the hash).
+  if (log.teruggezet) r.runlog.teruggezet = { outcome_hash: log.teruggezet.outcome_hash, stap: log.teruggezet.stap };
   const byStep = new Map<number, RunnerAction[]>();
   for (const a of log.actions) byStep.set(a.step, [...(byStep.get(a.step) ?? []), a.action]);
   const end = log.end_step ?? Number.POSITIVE_INFINITY;

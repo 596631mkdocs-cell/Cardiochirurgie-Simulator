@@ -198,8 +198,15 @@ export function icuStartState(runner: ScenarioRunner): { paused: boolean; handov
   return { paused: o !== null && runner.t > 0, handover, hintsShown, hour: o ? o.hour : null };
 }
 
+const FROM: Record<FinishedRun['source'], string> = { 'eigen run': 'je run van', voorbeeldrun: 'de voorbeeldrun', 'geïmporteerd': 'de geïmporteerde run' };
 export function rewindLabel(o: RewindOrigin): string {
-  return `Teruggezet vanaf ${mmss(o.t)} uit je run van ${o.parent.label}`;
+  return `Teruggezet vanaf ${mmss(o.t)} uit ${FROM[o.parent.source]} ${o.parent.label}`;
+}
+
+/** The last step a run can be set back to, or null when it has none (a run that ended at 0:00). */
+export function lastRewindStep(run: FinishedRun): number | null {
+  const end = run.runner.runlog.end_step;
+  return end !== null && end >= 1 ? end - 1 : null;
 }
 
 /** W9: what rewinding is, in the IC. */
@@ -211,8 +218,11 @@ export const REWIND_EXPLAIN =
 
 /** Beslispunt 3: the note on the score of a rewound run, or null for a run from the start. */
 export function rewoundNote(run: FinishedRun): string | null {
-  if (!run.rewound) return null;
-  return `Teruggezet vanaf ${mmss(run.rewound.t)}: niet vergelijkbaar met een poging van begin tot eind. Deze run telt niet mee in de leercurve.`;
+  // In this session the origin is known; an imported runlog carries it in `teruggezet` (beslispunt 2).
+  const log = run.runner.runlog;
+  const t = run.rewound ? run.rewound.t : log.teruggezet ? log.teruggezet.stap * log.dt : null;
+  if (t === null) return null;
+  return `Teruggezet vanaf ${mmss(t)}: niet vergelijkbaar met een poging van begin tot eind. Deze run telt niet mee in de leercurve.`;
 }
 
 // Saved runlogs (local only, §11).

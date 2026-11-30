@@ -922,6 +922,16 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
   await p.getByRole('button', { name: 'Replay controleren' }).click();
   await p.waitForTimeout(300);
   check('ronde 8c.1 (W6): de replay van de teruggezette run is identiek', (await p.getByRole('status').filter({ hasText: 'Replay' }).innerText()).startsWith('Replay identiek'));
+  // W8 there and back: set the new run back to an earlier moment; nothing of the first ending or of the second remains.
+  const first = p.locator('[data-testid="rewind-choice"]').first();
+  const k2 = Number(await first.getAttribute('data-step'));
+  await first.click();
+  await p.locator('[data-testid="rewound-label"]').waitFor({ timeout: 10000 });
+  await p.waitForTimeout(300);
+  const back = await p.evaluate(() => { const r = window.dsim.runner(); return { step: r.stepIndex, status: r.status, ends: r.log.filter((e) => e.text.startsWith('Einde scenario')).length, from: r.runlog.teruggezet }; });
+  const orig2 = await p.evaluate((kk) => window.dsim.lastDisplayAt(kk), k2);
+  const hr2 = await p.evaluate(() => document.querySelector('.bedside .nval.xl')?.textContent ?? '');
+  check('ronde 8c.1 (W8): heen en terug: de teruggezette run opnieuw terugzetten naar een eerder moment', k2 < k && back.step === k2 && back.status === 'running' && back.ends === 0 && back.from?.outcome_hash === child.runlog.outcome_hash && hr2 === String(Math.round(orig2.display.hr)) && (await p.getByRole('dialog', { name: /Scenario afgelopen|overleden/ }).count()) === 0, `stap ${k2}`);
 }
 
 check('geen fouten in de console', errors.length === 0, errors.slice(0, 3).join(' | '));
