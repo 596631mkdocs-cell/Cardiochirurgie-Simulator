@@ -7,7 +7,7 @@ import type { MonitorRuntime } from '../monitor/signals';
 import { Prov } from '../prov';
 import { P } from '../ui';
 import { COLORS } from './Monitor';
-import { atrialRateFor, CxrImage, EcgStrip } from './Results';
+import { atrialRateFor, CxrImage, EcgStrip, stripNote } from './Results';
 import { concText, DEVICE_LABEL, doseText, drugLabel, drugUnit, flag, fmt, FLUID_LABEL, gas, hb, pumpText, TEST_LABEL } from './format';
 
 function Section({ title, children, right, className }: { title: string; children: ReactNode; right?: ReactNode; className?: string }) {
@@ -240,6 +240,7 @@ export function LabResultCard({ l, runner, units, compact, large, onInterpret }:
         <span className="muted small">afgenomen {runner.clock(l.sampledAt)}{l.availableAt > l.sampledAt ? ` · uitslag ${runner.clock(l.availableAt)}` : ''}{l.method ? ` · ${l.method}` : ''}</span>
       </div>
       {l.ecg && <EcgStrip ecg={l.ecg} atrialRate={atrialRateFor(l.ecg.rhythm, l.ecg.hr, l.ecg.atrialRate)} seed={l.id} large={large} />}
+      {l.ecg && stripNote(l.ecg) && <p className="muted small">{stripNote(l.ecg)}</p>}
       {l.cxr && <CxrImage scene={l.cxr} uid={`cxr-${l.id}${large ? '-l' : ''}`} large={large} />}
       {rows.length > 0 && (
         <table className="labtable">

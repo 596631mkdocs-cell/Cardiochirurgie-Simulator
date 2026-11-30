@@ -2,7 +2,7 @@ import { clamp, relax } from './math';
 import { MIN_PRESSURE_SPAN } from './numerics';
 import { req } from './params';
 import { Rng } from './rng';
-import type { PacingMode, PatientState, RhythmKind, Snapshot } from './types';
+import type { PacingBlock, PacingMode, PatientState, RhythmKind, Snapshot } from './types';
 import type { ExamPart } from './exam';
 import { abgKey, coagKey, coKey, ecgKey, echoKey, NO_RATE, vbgKey, type InterpretationKey } from './interpretation';
 import { WOOD_TO_DYN } from './numerics';
@@ -323,7 +323,7 @@ export interface LabResult {
   /** Round 3: what the right interpretation is, from the state at sampling (not shown during play). */
   key?: InterpretationKey;
   /** ECG: what the strip shows (drawn by the app with the monitor's waveform generator). */
-  ecg?: { rhythm: RhythmKind; hr: number; paced: boolean; pacing: PacingMode; cpr: boolean; ischemia: boolean; pacedAtria: boolean; atrialRate: number };
+  ecg?: { rhythm: RhythmKind; hr: number; paced: boolean; pacing: PacingMode; cpr: boolean; ischemia: boolean; pacedAtria: boolean; atrialRate: number; /** Round 6b-A.2 (review B2): DDD above its limits; absent otherwise. */ pacingBlock?: PacingBlock };
   /** Chest X-ray: what the schematic image shows. */
   cxr?: CxrScene;
 }
@@ -417,9 +417,9 @@ export function sampleLab(test: LabTest, s: Snapshot, patient: PatientState, mp:
     case 'ecg':
       values.hr = s.hr;
       // Ischaemia shows as ST depression on an organised rhythm.
-      ecg = { rhythm: s.rhythm, hr: s.hr, paced: s.paced, pacing: patient.support.pacing.mode, cpr: s.cpr, ischemia: patient.ischemia > patient.p.adv.isch.onset && s.rhythm !== 'vf' && s.rhythm !== 'asystole', pacedAtria: s.pacedAtria, atrialRate: s.atrialRate };
+      ecg = { rhythm: s.rhythm, hr: s.hr, paced: s.paced, pacing: patient.support.pacing.mode, cpr: s.cpr, ischemia: patient.ischemia > patient.p.adv.isch.onset && s.rhythm !== 'vf' && s.rhythm !== 'asystole', pacedAtria: s.pacedAtria, atrialRate: s.atrialRate, ...(s.pacingBlock ? { pacingBlock: s.pacingBlock } : {}) };
       text = [NO_RATE.includes(s.rhythm) ? 'Automatische meting: geen frequentie te bepalen.' : `Automatische meting: frequentie ca. ${Math.round(s.hr)}/min.`];
-      key = ecgKey(s.rhythm, s.hr, s.paced, ecg.ischemia, s.cpr, mp);
+      key = ecgKey(s.rhythm, s.hr, s.paced, ecg.ischemia, s.cpr, mp, s.pacingBlock, s.atrialRate);
       break;
     case 'coag': {
       const c = patient.coag;

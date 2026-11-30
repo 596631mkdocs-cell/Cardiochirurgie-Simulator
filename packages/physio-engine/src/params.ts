@@ -61,7 +61,7 @@ export function readModelParams(v: Record<string, number>) {
       phSensitivity: r('pvr.ph_sensitivity'), stressGain: r('pvr.stress_gain'),
     },
     baro: {
-      gain: r('baro.gain'), aHr: r('baro.a_hr'), aSvr: r('baro.a_svr'), aV: r('baro.a_v'),
+      gain: r('baro.gain'), aHr: r('baro.a_hr'), aHrDown: r('baro.a_hr_down'), aSvr: r('baro.a_svr'), aV: r('baro.a_v'),
       tauHr: r('baro.tau_hr'), tauSvr: r('baro.tau_svr'), tauV: r('baro.tau_v'), sedDamping: r('baro.sed_damping'),
     },
     rampS: r('dyn.perturbation_ramp_s'),

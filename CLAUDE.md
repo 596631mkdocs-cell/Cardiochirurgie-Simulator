@@ -38,6 +38,7 @@ Er werken twee bouwsessies tegelijk, elk op een eigen spoor. Zie `docs/werkplan.
 | --- | --- | --- | --- |
 | OK | 10, 11, 12, 13 | `apps/web/src/ok/`, `packages/parameters/data/needles.json` en nieuwe OK-registers | A200–A399 / V200–V299 |
 | IC | 6b (deel zonder vragenlijst), 8c | `packages/physio-engine`, `packages/scenario`, `packages/scoring`, `content/`, IC-registers | A400–A599 / V300–V399 |
+| UI | indeling en uiterlijk (ronde U1 en verder) | `apps/web/src/screens/`, stijlen, `docs/ui/` | A600–A699 / V400–V499 |
 
 - **Begin elke sessie** met `pnpm stand` en de werkstand `docs/sporen/<spoor>.md`. Staat er voor je spoor een branch
   die nog niet in `main` zit, werk dan verder op die branch: daar staat de nieuwste werkstand. De clone haalt alleen
@@ -73,8 +74,20 @@ Er werken twee bouwsessies tegelijk, elk op een eigen spoor. Zie `docs/werkplan.
 - **Stapelen.** Wacht een pull request op review, bouw dan hooguit één subdoel verder: op een branch vanaf die
   pull request, en met die branch als basis van de nieuwe. Staan er twee open pull requests van je spoor, schrijf dan
   alleen criteria of doe metingen. De review mag per stapel; samenvoegen gaat van onder naar boven.
+- **UI-spoor.** Verandert waar en hoe iets op het scherm staat, niet wat de simulator berekent of zegt: geen wijziging
+  in engine, model, scoring of de inhoud van meldingen en debrief. Houd `data-testid`'s heel en pas de end-to-endcontroles
+  mee aan. Eén scherm per pull request. Review: de CI plus het speelmoment van de gebruiker, geen review door Astra.
+  Een scherm waar een bouwspoor nu in werkt (zie `pnpm stand`) wacht tot die pull request is samengevoegd.
 - **`main` is afgesloten voor bouwsessies.** Een hook (`scripts/werk/bewaak-main.mjs`) blokkeert pushen naar `main`
-  en het samenvoegen van een pull request. Samenvoegen doet de gebruiker op GitHub.
+  en elke andere manier van samenvoegen dan het script hieronder. Een bouwsessie voegt nooit samen, ook niet haar eigen
+  pull request.
+- **Samenvoegen** doet het overleg (de chat die de sporen aanstuurt, `docs/sporen/overleg.md`) met
+  `node scripts/werk/samenvoegen.mjs <nr>`, zonder het de gebruiker te melden. Het script eist een groene CI en een
+  pull request zonder conflicten naar `main`. Raakt de pull request meer dan docs, scripts en werkwijze, dan eist het
+  ook een reactie "Akkoord overleg: #<nr>" op de pull request of het review-issue, van na de laatste push. Die schrijft
+  het overleg pas als de review beantwoord is en het de blokkerende bevindingen zelf heeft nagespeeld. Zegt een review
+  "niet opgelost", of vraagt een subdoel een speelmoment, dan beslist de gebruiker. De gebruiker kan altijd zelf op
+  GitHub samenvoegen.
 
 ## Hulpmiddelen
 

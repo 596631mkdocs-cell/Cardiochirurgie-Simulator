@@ -2,7 +2,7 @@ import { DRUG_IDS, DRUGS, type DrugId } from './drugs';
 import { acidBase, alveolarPo2, hpvFactor, oxygen, p50Effective, phPvrFactor, recruitment } from './gas';
 import { afterload, fillFactor, solveL1, solveL2, type HemoInput } from './hemodynamics';
 import { clamp, logistic, relax } from './math';
-import { CMH2O_TO_MMHG, EPS, MOSTELLER_DIVISOR, ROOM_AIR_FIO2 } from './numerics';
+import { CMH2O_TO_MMHG, EPS, MOSTELLER_DIVISOR, MS_PER_MIN, ROOM_AIR_FIO2, SECONDS_PER_HOUR } from './numerics';
 import { readModelParams, type ModelParams } from './params';
 import { advanceDrugs, drugEffects } from './pharmacology';
 import { deriveSeed, nextUniform } from './rng';
@@ -16,6 +16,7 @@ import {
   type EngineAction,
   type FluidId,
   type Outputs,
+  type PacingBlock,
   type PatientConfig,
   type PatientState,
   type PerturbTarget,
@@ -189,7 +190,7 @@ export function createPatient(cfg: PatientConfig): PatientState {
 
   const k: Calibration = {
     bsa, co0, sv0,
-    hr0Intr: h.hr0 / (fx0.hr * (1 + p.stress.hrGain * stressEff0)),
+    hr0Intr: h.hr0 / (fx0.hr * fx0.sinus * (1 + p.stress.hrGain * stressEff0)),
     mapSet: h.map0,
     svr0Obs,
     svr0Intr: svr0Obs / (fx0.svr * (1 + p.stress.svrGain * stressEff0)),
@@ -219,6 +220,12 @@ export function createPatient(cfg: PatientConfig): PatientState {
   pert.volume_loss_ml_min = constRamp(0);
   pert.shunt_atel = constRamp(0);
   pert.temperature = constRamp(tempInit);
+  // Round 6b-A.2: passive rewarming towards the case's target at the register rate (°C per hour). An active cooling or
+  // warming action sets its own ramp and so takes over.
+  const rewarmTo = init.passiveRewarmToC;
+  if (rewarmTo !== undefined && rewarmTo > tempInit) {
+    pert.temperature = { from: tempInit, to: rewarmTo, t0: 0, t1: ((rewarmTo - tempInit) / p.adv.temp.passiveRewarmCPerH) * SECONDS_PER_HOUR };
+  }
   pert.drain_ml_h = constRamp(Math.max(0, init.drainMlH ?? 0));
   pert.bleed_ml_h = constRamp(0);
   pert.drain_patency = constRamp(1);
@@ -726,7 +733,8 @@ function evaluate(s: PatientState, dt: number): void {
       const e = (k.mapSet - prevOut.map) / k.mapSet;
       const g = p.baro.gain * (1 - p.baro.sedDamping * S);
       const sigma = Math.tanh(g * e);
-      tHR = p.baro.aHr * sigma;
+      // The slowing side has its own limit (in infants the reflex slowing is smaller than the speeding up).
+      tHR = (sigma < 0 ? p.baro.aHrDown : p.baro.aHr) * sigma;
       tSVR = p.baro.aSvr * sigma;
       tV = p.baro.aV * sigma;
     }
@@ -737,7 +745,7 @@ function evaluate(s: PatientState, dt: number): void {
 
   // Effective parameters.
   const sf = p.safety;
-  let hrSinus = guard(s, 'hartfrequentie', k.hr0Intr * (1 + s.rHR) * fx.hr * (1 + p.stress.hrGain * stressEff) * pv('hr_mult'), sf.hrMin, sf.hrMax);
+  let hrSinus = guard(s, 'hartfrequentie', k.hr0Intr * (1 + s.rHR) * fx.hr * fx.sinus * (1 + p.stress.hrGain * stressEff) * pv('hr_mult'), sf.hrMin, sf.hrMax);
   let cGlobal = fx.contractility * pv('contractility_mult');
   if (L5) {
     // Severe acidosis (previous step's pH) depresses contractility: the 'death spiral' of shock.
@@ -768,8 +776,10 @@ function evaluate(s: PatientState, dt: number): void {
   let paced = false;
   let pacedAtria = false;
   let pulseless = false;
+  let pacingBlock: PacingBlock | undefined;
   if (L5) {
     const r = rhythmEffect(s, hrSinus, fx.hr, fx.antiarrhythmic, temp);
+    pacingBlock = r.pacingBlock;
     hr = r.hr;
     svFactor = r.svFactor;
     paced = r.paced;
@@ -1057,20 +1067,44 @@ function evaluate(s: PatientState, dt: number): void {
     ischemia: s.ischemia, pPeri, vPeri: s.vPeri, bleedRate,
     drainRate: pv('drain_ml_h') + (L4 ? (s.support.chestOpen || !L5 ? bleedRate : bleedRate * patency) + evacRate : 0),
     ecmoFlow: ecmo, cpp,
+    // Round 6b-A.2: only present while DDD tracks above its upper rate, so other snapshots stay as they were.
+    ...(pacingBlock ? { pacingBlock } : {}),
   });
+  // Review R6b-A.2 (B1): `o` carries the previous step's output, so a block that has ended must be removed here.
+  if (!pacingBlock) delete o.pacingBlock;
   s.t = t1;
   if (dt > 0) s.step += 1;
 }
 
+/**
+ * Hercontrole R6b-A.2 (B2, B3): in a DDD 2:1 block, does the pacemaker pace the ventricles at its set (lower) rate
+ * instead of following every second P wave? Read from the computed result of rhythmEffect: there the ventricular rate is
+ * the set rate exactly when that is above half the atrial rate, so this is an exact comparison, not a tolerance.
+ * Pass the engine's own rate (snapshot or stored ECG), never a displayed or measured one.
+ */
+export function dddPacesAtLowerRate(block: PacingBlock | undefined, hr: number, atrialRate: number): boolean {
+  return block === '2:1' && hr > atrialRate / 2;
+}
+
+/** Result of rhythmEffect; `pacingBlock` only while DDD tracks above its upper rate (round 6b-A.2). */
+export interface RhythmResult {
+  hr: number;
+  svFactor: number;
+  paced: boolean;
+  pulseless: boolean;
+  pacedAtria: boolean;
+  pacingBlock?: PacingBlock;
+}
+
 /** Heart rate and atrial contribution for the current rhythm and pacing (L5). Exported for tests. */
-export function rhythmEffect(s: PatientState, hrSinus: number, hrDrug: number, antiarrhythmic: number, temp: number) {
+export function rhythmEffect(s: PatientState, hrSinus: number, hrDrug: number, antiarrhythmic: number, temp: number): RhythmResult {
   const r = s.p.adv.rhythm;
   const kick = 1 - r.atrialKick;
   const pc = s.support.pacing;
   const on = s.support.wires && pc.mode !== 'uit' && pc.rate > 0;
   const atrialPacing = on && (pc.mode === 'AAI' || pc.mode === 'DDD');
   const ventPacing = on && (pc.mode === 'VVI' || pc.mode === 'DDD');
-  const out = (hr: number, svFactor: number, paced = false, pulseless = false, pacedAtria = false) => ({ hr, svFactor, paced, pulseless, pacedAtria });
+  const out = (hr: number, svFactor: number, paced = false, pulseless = false, pacedAtria = false): RhythmResult => ({ hr, svFactor, paced, pulseless, pacedAtria });
   switch (s.rhythm.kind) {
     case 'sinus':
       if (atrialPacing && pc.rate > hrSinus) return out(pc.rate, 1, true, false, true);
@@ -1097,7 +1131,23 @@ export function rhythmEffect(s: PatientState, hrSinus: number, hrDrug: number, a
         // DDD senses the atria and paces the ventricles after each P wave: a sinus rate above the set (lower) rate is
         // followed up to the upper tracking rate, so chronotropes and the baroreflex act through the sinus node again.
         // Below the set rate the pacemaker paces atria and ventricles, AV-sequentially. AV synchrony either way.
-        if (hrSinus > pc.rate) return out(Math.min(hrSinus, r.dddUpper), 1, true);
+        // Round 6b-A.2: above the upper tracking rate pacemaker Wenckebach (the ventricles stay at the upper rate and AV
+        // synchrony is lost step by step), from the 2:1 point (60000 / total atrial refractory period) a 2:1 block.
+        // Review R6b-A.2 (B3): the refractory period is tested first. When its 2:1 point lies below the upper rate
+        // (a long TARP), a P wave inside the refractory period is not followed, so 2:1 starts there without Wenckebach.
+        // In a 2:1 block the ventricles follow every second P wave, but never slower than the set rate.
+        if (hrSinus > pc.rate) {
+          const twoToOne = MS_PER_MIN / r.dddTarpMs;
+          // Hercontrole R6b-A.2 (B3): the ventricles follow every second P wave unless that is slower than the set rate;
+          // dddPacesAtLowerRate reads that choice back from the result, so text and drawing follow this branch.
+          if (hrSinus >= twoToOne) {
+            const followed = hrSinus / 2;
+            return { ...out(pc.rate > followed ? pc.rate : followed, 1, true), pacingBlock: '2:1' };
+          }
+          if (hrSinus <= r.dddUpper) return out(hrSinus, 1, true);
+          const lost = (hrSinus - r.dddUpper) / (twoToOne - r.dddUpper);
+          return { ...out(r.dddUpper, 1 - r.atrialKick * lost, true), pacingBlock: 'wenckebach' };
+        }
         return out(pc.rate, 1, true, false, true);
       }
       // VVI paces the ventricles at the set rate; a faster escape rhythm inhibits it. No atrial contribution.

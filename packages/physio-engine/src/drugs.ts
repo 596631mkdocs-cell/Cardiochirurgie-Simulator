@@ -35,6 +35,8 @@ export type EffectTarget =
   | 'svr_alpha'
   | 'contractility'
   | 'hr'
+  /** Round 6b-A.2: the sinus node only (not AF, JET or escape rhythms), e.g. amiodarone in sinus rhythm. */
+  | 'sinus_rate'
   | 'vu'
   | 'pvr'
   | 'lactate'
@@ -119,7 +121,7 @@ export const DRUGS: Record<DrugId, DrugDef> = {
   },
   amiodaron: {
     mode: 'bolus', unit: 'mg/kg', rateBasis: 'none', concUnit: 'mg/mL',
-    effects: ['antiarrhythmic', 'svr', 'contractility'], label: { nl: 'Amiodaron (bolus)', en: 'Amiodarone (bolus)' },
+    effects: ['antiarrhythmic', 'svr', 'contractility', 'sinus_rate'], label: { nl: 'Amiodaron (bolus)', en: 'Amiodarone (bolus)' },
   },
   calcium: {
     mode: 'bolus', unit: 'mg/kg', rateBasis: 'none', concUnit: 'mg/mL',

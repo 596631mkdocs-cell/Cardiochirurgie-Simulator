@@ -266,8 +266,14 @@ describe('Eigen controle: pacing bij compleet AV-blok', () => {
   it('DDD volgt niet boven de bovengrens; VVI wordt geremd door een sneller escaperitme', () => {
     const r = freeRun('K6');
     const upper = r.patient.p.adv.rhythm.dddUpper;
+    // Round 6b-A.2 (decision 2a): just above the upper rate pacemaker Wenckebach (at most the upper rate, less AV
+    // synchrony); far above it (upper + 60, beyond the 2:1 point) a 2:1 block. Before 6b-A.2 both stayed at the upper rate.
+    const wenckebach = rhythmEffect(avb3(r, 'DDD', 100), upper + 1, 1, 0, 37);
+    expect(wenckebach.hr).toBe(upper);
+    expect(wenckebach.svFactor).toBeLessThan(1);
     const ddd = rhythmEffect(avb3(r, 'DDD', 100), upper + 60, 1, 0, 37);
-    expect(ddd.hr).toBe(upper);
+    expect(ddd.pacingBlock).toBe('2:1');
+    expect(ddd.hr).toBe((upper + 60) / 2);
     expect(ddd.svFactor).toBe(1);
     const escape = r.patient.p.adv.rhythm.avbEscape;
     const vviLow = rhythmEffect(avb3(r, 'VVI', escape - 20), 140, 1, 0, 37);
@@ -287,19 +293,18 @@ describe('Eigen controle: elk gemodelleerd middel geeft na de opdracht een effec
     const c = r.patient.coag;
     return { hr: o.hr, map: o.map, cvp: o.cvp, ci: o.ci, svr: o.svr, sedation: o.sedation, rr: o.rr, urine: r.patient.urineRate, ph: o.ph, hb: o.hb, fib: c.fib, plt: c.plt, factor: c.factor, heparin: c.heparin, txa: c.txa };
   };
-  // General pharmacological direction. Not included, with an open question for experts (docs/open-questions.md):
-  // amiodarone on the sinus rate, and the adrenaline bolus on the heart rate of the infant in the first minute.
+  // General pharmacological direction. Since round 6b-A.2 also amiodarone on the sinus rate (V51) and the adrenaline
+  // bolus on the heart rate at every age, the infant included (V52).
   const EXPECT: Record<string, Partial<Record<Key, 1 | -1>>> = {
     noradrenaline: { map: 1, svr: 1 }, adrenaline: { hr: 1, map: 1, ci: 1 }, vasopressine: { map: 1, svr: 1 }, dobutamine: { ci: 1, hr: 1 },
     milrinon: { ci: 1, svr: -1 }, nitroglycerine: { cvp: -1, map: -1 }, propofol: { map: -1, sedation: 1 }, midazolam: { sedation: 1 },
-    morfine: { sedation: 1 }, fentanyl: { sedation: 1 }, furosemide: { urine: 1 }, bicarbonaat: { ph: 1 }, adrenaline_bolus: { map: 1 },
-    amiodaron: { map: -1 }, calcium: { map: 1 }, metoprolol: { hr: -1 }, kristalloid: { cvp: 1, hb: -1 }, colloid: { cvp: 1 }, ery: { hb: 1 },
+    morfine: { sedation: 1 }, fentanyl: { sedation: 1 }, furosemide: { urine: 1 }, bicarbonaat: { ph: 1 }, adrenaline_bolus: { map: 1, hr: 1 },
+    amiodaron: { map: -1, hr: -1 }, calcium: { map: 1 }, metoprolol: { hr: -1 }, kristalloid: { cvp: 1, hb: -1 }, colloid: { cvp: 1 }, ery: { hb: 1 },
     protamine: { heparin: -1 }, tranexaminezuur: { txa: 1 }, fibrinogeen: { fib: 1 }, pcc: { factor: 1 }, ffp: { factor: 1 }, plt: { plt: 1 },
   };
   const SPONT: Record<string, Partial<Record<Key, 1 | -1>>> = { morfine: { rr: -1 }, fentanyl: { rr: -1 }, midazolam: { rr: -1 }, rocuronium: { rr: -1 } };
-  const ADULT_ONLY: Record<string, Partial<Record<Key, 1 | -1>>> = { adrenaline_bolus: { hr: 1 } };
   const T = 120;
-  function check(id: string, ids: string[], opts: { spont?: boolean; pre?: RunnerAction[]; adult?: boolean } = {}) {
+  function check(id: string, ids: string[], opts: { spont?: boolean; pre?: RunnerAction[] } = {}) {
     for (const item of ids) {
       const a = freeRun(id);
       const b = freeRun(id);
@@ -324,7 +329,7 @@ describe('Eigen controle: elk gemodelleerd middel geeft na de opdracht een effec
       expect(a.patient.arrest.active || b.patient.arrest.active, `${id} ${item}: geen arrest`).toBe(false);
       const va = read(a);
       const vb = read(b);
-      const exp = { ...EXPECT[item], ...(opts.spont ? SPONT[item] : {}), ...(opts.adult ? ADULT_ONLY[item] : {}) };
+      const exp = { ...EXPECT[item], ...(opts.spont ? SPONT[item] : {}) };
       for (const [k, sign] of Object.entries(exp) as [Key, 1 | -1][]) {
         const d = va[k] - vb[k];
         expect(Math.sign(d) === sign && Math.abs(d) > 1e-3, `${id} ${item}: ${k} ${sign > 0 ? 'omhoog' : 'omlaag'} verwacht, verschil ${d.toFixed(3)}`).toBe(true);
@@ -332,7 +337,7 @@ describe('Eigen controle: elk gemodelleerd middel geeft na de opdracht een effec
     }
   }
   const hemo = ['noradrenaline', 'adrenaline', 'vasopressine', 'dobutamine', 'milrinon', 'nitroglycerine', 'propofol', 'midazolam', 'morfine', 'fentanyl', 'furosemide', 'bicarbonaat', 'adrenaline_bolus', 'amiodaron', 'calcium', 'metoprolol', 'kristalloid', 'colloid', 'ery'];
-  it('volwassene, beademd (V1)', () => check('V1', hemo, { adult: true }), 60000);
+  it('volwassene, beademd (V1)', () => check('V1', hemo), 60000);
   it('zuigeling met AV-blok, DDD die de boezems volgt (K6)', () => check('K6', hemo, { pre: [{ type: 'pacing_set', mode: 'DDD', rate: 100 }] }), 60000);
   it('stolling en bloed (V7)', () => check('V7', ['protamine', 'tranexaminezuur', 'fibrinogeen', 'pcc', 'ffp', 'plt', 'ery', 'kristalloid']), 60000);
   it('spontaan ademend: opioïden, sedativa en spierverslapper remmen de ademhaling (V6)', () => check('V6', ['morfine', 'fentanyl', 'midazolam', 'rocuronium'], { spont: true }), 60000);

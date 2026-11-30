@@ -255,6 +255,12 @@ for (const sc of scripts) {
     check('aan bed: de overdracht staat open en de klok wacht', (await handover.isVisible()) && (await p.evaluate(() => window.dsim.runner().t)) === 0);
   }
   await handover.getByRole('button', { name: 'Naar bed' }).click();
+  // Pause at once: from here the clock runs in real time (one step per second of wall time), and the checks below must
+  // not depend on how fast this machine is. Before, the layout checks came first; on a slow CI runner they took over a
+  // second and the scenario had taken a step before the pause (round 6b-A.2, CI after the rebase on main). What remains
+  // is one click within a second of going to the bed (a probe with 8x CPU throttling stays at t = 0). The pause button
+  // cannot be used earlier: the handover is a modal dialog.
+  await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
   if (sc === scripts[0]) {
     const w = await p.evaluate(() => {
       const main = document.querySelector('.icu-main')?.getBoundingClientRect().width ?? 0;
@@ -267,7 +273,6 @@ for (const sc of scripts) {
     await p.getByRole('button', { name: 'Terug naar bed' }).click();
     check('aan bed: monitor vergroten en terug naar bed', big > 0.6 && (await p.locator('section.bedview').isVisible()), `${Math.round(big * 100)} %`);
   }
-  await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
   barLabels.add(JSON.stringify(await p.getByRole('navigation', { name: 'Acties' }).getByRole('button').allInnerTexts()));
   if (sc === scripts[0]) {
     await p.getByRole('button', { name: 'Geluid uit' }).click();
@@ -276,7 +281,7 @@ for (const sc of scripts) {
   }
   // restart cleanly at t = 0
   const t0 = await p.evaluate(() => window.dsim.runner().t);
-  if (t0 !== 0) throw new Error('scenario niet op t=0');
+  if (t0 !== 0) throw new Error(`scenario niet op t=0 (t=${t0}): de pauze kwam te laat`);
   if (sc.id === 'V8-goed') {
     // The resuscitation bar appears once the learner acts on the arrest, not when the arrest starts.
     await p.evaluate(() => { const r = window.dsim.runner(); r.runFor(42 - r.t); });
@@ -417,6 +422,11 @@ await rx.getByRole('radio', { name: 'Stolling en bloed' }).click();
 const nBlood = await rx.locator('tbody tr').count();
 await rx.getByRole('radio', { name: 'Alle' }).click();
 check('voorschrijven: categorieën filteren en elk gemodelleerd middel toont wat het model doet', nBlood > 0 && nBlood < nAll && (await rx.locator('tr[data-item="dobutamine"] details.rx-model').count()) === 1, `${nBlood} van ${nAll}`);
+// Round 6b-A.2 (N2): amiodarone says that its effect on AV conduction is not modelled.
+await rx.getByLabel('Zoek middel of product').fill('amiodaron');
+const amioText = (await rx.locator('tr[data-item="amiodaron"]').textContent()) ?? '';
+check('ronde 6b-A.2 (N2): amiodaron: AV-geleiding niet gemodelleerd, in "Wat het model doet"', /AV-geleiding[^.]*niet gemodelleerd/.test(amioText), amioText.replace(/\s+/g, ' ').slice(0, 200));
+await rx.getByLabel('Zoek middel of product').fill('');
 const dobu = rx.locator('tr[data-item="dobutamine"]');
 await dobu.getByLabel('Dosis Dobutamine in µg/kg/min').fill('50');
 await dobu.getByRole('button', { name: 'Opdragen' }).click();

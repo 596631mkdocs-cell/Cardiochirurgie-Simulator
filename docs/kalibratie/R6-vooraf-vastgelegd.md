@@ -9,11 +9,16 @@ een apart bestand dat de invuller pas na het invullen ziet.
 | Onderdeel | Bestand | SHA-256 |
 | --- | --- | --- |
 | Vragenlijst R6-1 | `content/kalibratie/R6-vragen.json` | `8703e05a731191eeae06221e0c018f39af23f60a6b8e8b8fc0843ed957eca98f` |
-| Modelvoorspelling | `docs/kalibratie/R6-modelvoorspelling.json` | `c26533fc6908f83782d8ce9ff652bed72502465094e81b4c7cbf4029b5394c27` |
+| Modelvoorspelling, eerste vastlegging (25 november 2026). **Vervangen** op 28 november 2026 door v2; ongewijzigd bewaard | `docs/kalibratie/R6-modelvoorspelling.json` | `c26533fc6908f83782d8ce9ff652bed72502465094e81b4c7cbf4029b5394c27` |
+| Modelvoorspelling v2 (geldend sinds 28 november 2026) | `docs/kalibratie/R6-modelvoorspelling-v2.json` | `3e64c69d6a4b54464a77ba4bcb5438c4d6c8d2ef4704e8e097acec1a64c242bd` |
 
-Het model is dat van release R2.5b: engine 0.4.0, scenario's V2 en V7 versie 0.7.0, commit `9386fd1`. De
-voorspelling is opnieuw te berekenen met `npx vite-node scripts/dev/kalibratie_voorspel.ts`; de test in
-`content/test/ronde6.test.ts` bewaakt dat beide bestanden niet meer veranderen.
+De eerste vastlegging rekende met het model van release R2.5b: engine 0.4.0, scenario's V2 en V7 versie 0.7.0,
+commit `9386fd1`. De geldende vastlegging (v2) rekent met engine 0.5.0, V2 versie 0.8.0 en V7 versie 0.9.0, commit
+`514dee0` (ronde 6b-A.2; na de rebase op de herstelde 6b-A.1 bewaard op de branch
+`bewaar/R6-vastlegging-v2-basis`, met dezelfde voorspelling); waarom staat hieronder bij "Opnieuw vastgelegd". De voorspelling is opnieuw te berekenen met
+`npx vite-node scripts/dev/kalibratie_voorspel.ts`; dat script schrijft alleen nog v2. De test in
+`content/test/ronde6.test.ts` bewaakt dat de vragenlijst, de eerste vastlegging en v2 niet meer veranderen, dat de
+eerste vastlegging als vervangen staat gemarkeerd en dat het model nog v2 voorspelt.
 
 ## Hoe het model een vraag beantwoordt
 
@@ -75,3 +80,43 @@ bloedverlies reageert. B11 toetst daarbij de baroreflex die met A4 is gekalibree
 5. Bij meer clinici telt per waarde de mediaan. Niemand ziet andermans antwoorden of de modelvoorspelling voor het
    eigen invullen af is.
 6. De grenzen laag en hoog bepalen in ronde 6b ook de spreiding tussen patiënten in V2 en V7.
+
+## Opnieuw vastgelegd op 28 november 2026 (v2)
+
+**Waarom.** In ronde 6b-A.2 warmt V7 passief op (0,5 °C per uur tot 36,8 °C, aanname A412), zoals het verhaal van de
+casus zegt ("opwarmend"). Daardoor verandert wat het model bij de nabloedingsvragen voorspelt. De gebruiker bevestigde
+op 28 november 2026 dat de vragenlijst nog niet is uitgezet: niemand heeft hem ingevuld of de voorspelling gezien. Een
+nieuwe vastlegging vóór de antwoorden houdt de regel van deze vastlegging intact: voorspellen vóór het invullen.
+
+**Wat er is gecontroleerd.**
+- De vragenlijst (`R6-vragen.json`) is niet veranderd: dezelfde vingerafdruk, dezelfde 24 vragen, dezelfde verdeling
+  over kalibratie en toets, dezelfde modelbeschrijving per vraag.
+- Het protocol is niet veranderd: het model draait de casus zoals de leerling die krijgt. Passief opwarmen telt dus
+  mee als deel van het natuurlijke beloop, ook bij een vraag als "alleen protamine". Zo beantwoordt ook een clinicus
+  de vraag voor een patiënt die opwarmt.
+- Met passief opwarmen uitgezet geeft het huidige model voor alle 24 vragen **exact** de eerste vastlegging. Passief
+  opwarmen is dus de enige oorzaak van de verschillen; de andere veranderingen van 6b-A.2 (amiodaron, de reflex bij
+  zuigelingen, DDD) komen in V2 en V7 niet voor.
+- A1–A12 (tamponade, V2) zijn gelijk. Van de nabloedingsvragen veranderen er **acht** (B1–B5, B7, B10, B11), alle
+  klein; drie daarvan zijn toetsvragen (B5, B10, B11). De tabel is gegenereerd uit de twee bestanden met
+  `npx vite-node scripts/dev/kalibratie_verschil.ts`. Een test eist dat ze precies de gewijzigde vragen bevat.
+
+| Vraag | Doel | Eerste vastlegging (onafgerond) | v2 (onafgerond) | Verschil (afgerond) | Ook veranderd |
+| --- | --- | --- | --- | --- | --- |
+| B1 | kalibratie | 86,01701599389563 | 85,48252140705324 | −0,53 % van nu | maximaal_min: 33,77 → 38,27 |
+| B2 | kalibratie | 68,43670604803775 | 67,9046905355644 | −0,53 % van nu | – |
+| B3 | kalibratie | 81,87896971948754 | 81,30718441966425 | −0,57 % van nu | begin_min: 3,30 → 3,38; maximaal_min: 29,42 → 31,25 |
+| B4 | kalibratie | 95,29019957134194 | 95,30658729128993 | +0,0164 % van nu | maximaal_min: 51,10 → 51,12 |
+| B5 | toets | 121,79060991776704 | 121,79061157786099 | +0,00000166 mL/u | – |
+| B7 | kalibratie | 45,53667254090732 | 45,53529879786909 | −0,0014 ×10⁹/L | – |
+| B10 | toets | 56,68884104161045 | 56,667610624730536 | −0,0212 mmHg | – |
+| B11 | toets | 120,49007609391226 | 120,52767342329518 | +0,0376 /min | – |
+
+B6, B8, B9 en B12 zijn gelijk. B5 zet de temperatuur zelf op 36,8 °C en verandert pas in de zesde decimaal. Bij
+B8–B11 is de stolling normaal gezet, zodat warmte daar bijna niets uitmaakt. Een eerdere versie van deze tabel telde
+er zeven: B5 ontbrak, omdat het verschil wegviel in de afronding (review R6b-A.2, B6).
+
+**Wat er met de eerste vastlegging gebeurt.** Het bestand `R6-modelvoorspelling.json` blijft ongewijzigd staan, met
+zijn vingerafdruk. In de tabel "Wat vastligt" staat het als vervangen; v2 noemt in zijn velden `vervangt` en `reden`
+welke vastlegging hij vervangt en waarom. De vergelijking straks gebruikt alleen v2.
+

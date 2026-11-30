@@ -270,6 +270,17 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
   aangesloten is (A414)? Nu wacht elke herstart de volledige opzettijd.
 - **V307** Hoe groot is de piekinspiratoire flow van een neonaat, en verdunt een high-flowflow onder die piekvraag de
   zuurstof zoals het model aanneemt (A415)?
+- **V303** Hoeveel verlaagt amiodaron intraveneus (5 mg/kg) de sinusfrequentie bij een kind na hartchirurgie, en hoe
+  snel? Het model geeft nu ongeveer 9 % na 15 minuten (A410).
+- **V304** Welke bovengrens en welke totale atriale refractaire periode stel je bij DDD na hartchirurgie per leeftijd
+  in (A411)?
+- **V305** Hoe snel warmt een volwassene na een lange pomptijd passief op op de IC, en tot welke temperatuur? Het model
+  gebruikt nu 0,5 °C per uur tot 36,8 °C (A412).
+- **V308** Voor de kinderintensivist: vertraagt bij een neonaat of zuigeling de hartfrequentie minder sterk bij een
+  stijging van de bloeddruk dan ze versnelt bij een daling? Het model neemt nu aan dat de reflex bij een drukstijging de
+  frequentie hoogstens 20 % (neonaat) of 25 % (zuigeling) kan verlagen, tegen 35 % en 40 % bij een daling. Bij een
+  vaatvernauwing ligt de frequentie daardoor ongeveer 5 % hoger dan met een symmetrische reflex (A418). Gepaarde reeksen
+  van frequentie en druk bij jonge patiënten, ook zonder adrenaline, zouden dit kunnen toetsen.
 
 
 ## Ronde 11 (OK-spoor: het vervormbare kussen): vragen aan de experts
@@ -282,3 +293,12 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
 - **V242** Moet weefsel na loslaten zichtbaar naveren, of is direct terugstaan op deze schaal geloofwaardig (A261)?
 - **V243** Wat zijn de stijfheid, de dikte en de bevestiging van het fysieke oefenkussen? E en ν zijn nu zonder meting
   gekozen (A260).
+- **V309** Voor de pacemakerdeskundige of kindercardioloog: wat doet een DDD-pacemaker bij totaal AV-blok als de
+  boezems zo snel gaan dat elke tweede P-top in de refractaire periode valt, terwijl de helft daarvan onder de
+  ingestelde ondergrens ligt? Het model pacet dan de kamer op de ondergrens en rekent met volledige boezembijdrage,
+  terwijl het in het Wenckebach-gebied daarvoor de boezembijdrage al bijna kwijt is; de strook tekent de P-toppen los
+  van de complexen. Wordt de boezem dan gepacet (A-spikes), is er AV-synchronie, en hoeveel boezembijdrage blijft er?
+  (Hercontrole R6b-A.2, tegenlezing T1.)
+- **V310** Voor de pacemakerdeskundige: hoe gaat een DDD-pacemaker om met een ingestelde ondergrens boven de
+  bovengrens (bijvoorbeeld 200 tegen 190)? Weigert het apparaat die instelling, of geldt een van beide? Het model laat
+  dat nu toe en kan in het Wenckebach-gebied onder de ondergrens pacen. (Hercontrole R6b-A.2, tegenlezing T3.)
