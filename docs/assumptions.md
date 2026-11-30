@@ -672,10 +672,12 @@ gecontroleerd", met vertrouwen laag.
   eigen boog het oppervlak kruist.
 - **A215** (B5; vervangt in A203 de zin over terugtrekken en het uitsteekgat) Een gat waar de naald in steekt, gaat met de
   naald mee; het weefsel draagt daarvoor de zijwaartse belasting (stijfheid maal de afstand van het gat tot de naald) en
-  scheurt boven de scheurgrens. Een punt die achteruit beweegt, maakt geen gat: onder het oppervlak volgt hij zijn eigen
-  kanaal en komt hij door het insteekgat naar buiten, waar de naald dat gat ook houdt; boven het oppervlak gaat hij
-  alleen terug door het uitsteekgat als hij dat overlapt (halve gatbreedte plus halve naalddikte; zonder naald uit de
-  set 1 mm), en dan vervalt de uitsteek. Een punt die naar voren bovenkomt, is een uitsteek. Hoe ver echt weefsel een
+  scheurt boven de scheurgrens. Een punt maakt alleen een gat met zijn punt voorop. Komt hij van onderen boven, dan is
+  dat een uitsteek als hij omhoog wijst en voorop gaat (ook het optillen van het weefsel loopt alleen dan uit op een
+  uitsteek). Anders verlaat de naald het weefsel door het insteekgat, waar hij dat gat ook houdt; zo ook als de hele naald
+  boven het weefsel ligt. Ligt de zijwaartse belasting op dat moment boven de scheurgrens, dan scheurt het gat uit. Boven
+  het oppervlak gaat de punt alleen terug door het uitsteekgat als hij het overlapt waar de naald het houdt (halve
+  gatbreedte plus halve naalddikte; zonder naald uit de set 1 mm), en dan vervalt de uitsteek. Hoe ver echt weefsel een
   gat laat meetrekken voordat de naald zich een nieuwe weg snijdt, is niet gemeten (V208).
 - **A216** (B2; aanvulling op A202) Spatie haalt een losgelaten naald die niet te pakken is ook na de uitsteek weg, zonder
   steek. De snelkoppeling staat voor een beweging die de cursist met dit instrument kan maken; een punt die te kort
@@ -708,6 +710,8 @@ gecontroleerd", met vertrouwen laag.
   aan de fysica van de naald verandert.
 - **A219** (aanvulling op A206) Verandert een herstel de uitkomst van dezelfde invoer, dan krijgt het model een nieuwe
   versie, ook binnen een subdoel: de bouw van 10.0 zoals die naar de review ging, schreef `ok-10.0`; na het verwerken van
-  de review is het `ok-10.0.1`.
-- **A220** Een punt die bij het begin van de taak al onder het oppervlak zit (tijdens de ruisvloermeting ingedrukt),
-  drukt vanaf daar op het kussen en prikt of glijdt volgens de gewone regels.
+  de review en twee tegenlezingen is het `ok-10.0.2` (`ok-10.0.1` was de tussenstand).
+- **A220** Vóór de taak begint, kan de naald niet in het weefsel: tijdens de ruisvloermeting wordt een naald die onder het
+  oppervlak zou liggen recht omhoog gezet tot hij op het oppervlak rust.
+- **A221** Het muiswiel boven het 3D-beeld van de OK draait de pols (of kiest de greepplek of de hoogte) en scrolt de
+  pagina niet.

@@ -7,7 +7,7 @@ Ronde 10 is opgeknipt in subdoelen (`docs/rondes/ronde-10.md`). Elk subdoel krij
 Doel: de vier afwijkingen herstellen die de reviewer in R2.9 kon opwekken terwijl alle tests groen waren (issue #4,
 `Review R2.9`, §3), en ze als regressietest bewaren. Ze bepalen welke techniek de cursist leert en wat de debrief
 eraan toeschrijft, en ronde 10 bouwt erop. Model van de OK-fysica na dit subdoel: `ok-10.0`; na het
-verwerken van de review `ok-10.0.1` (zie "Na de review van R10.0").
+verwerken van de review `ok-10.0.2` (zie "Na de review van R10.0").
 
 ## Eerst nagespeeld
 
@@ -61,7 +61,7 @@ register. De melding bij terugveren zegt hoeveel de naald terugschoot en dat hij
 aan het laden toe te schrijven.
 
 **De versie van het model in de export (beslispunt 14).** Elke export krijgt het veld `model` (`ok-10.0`, na de
-review `ok-10.0.1`). De
+review `ok-10.0.2`). De
 formaatnummers blijven 4 en 5. `modelNote` zegt bij een export zonder dat veld, of met een andere versie, dat de
 uitkomst van het naspelen kan verschillen. Parameters die een oudere export nog niet heeft, komen uit het register.
 Na de review van R10.0 heeft het OK-scherm de knop "Export inlezen", die de melding bij de nagespeelde poging toont
@@ -128,7 +128,7 @@ Gevonden en opgelost tijdens het bouwen:
   komt het niet voor.
 - **De releasenaam in de app** staat nog op R2.9. Die tekst delen beide sporen; ik heb hem niet aangepast.
 
-Aannames A200–A206 en (na de review van R10.0) A213–A220 in `docs/assumptions.md`, vragen V200–V203 en V207–V208 in
+Aannames A200–A206 en (na de review van R10.0) A213–A221 in `docs/assumptions.md`, vragen V200–V203 en V207–V208 in
 `docs/open-questions.md`. De nummers A207–A212 en V204–V206 zijn van subdoel 10.1.
 
 ## Tests
@@ -152,8 +152,9 @@ Aannames A200–A206 en (na de review van R10.0) A213–A220 in `docs/assumption
 De reviewer speelde de vier oorspronkelijke kruisproeven blind na en bevestigde ze. In aanvullende proeven vond hij
 acht punten, drie blokkerend. Elk punt is eerst nagespeeld met zijn invoer (`scripts/dev/ok_r10_0_review.ts`) en gaf
 zijn getallen; daarna als test geschreven (19 van de 28 rood op de beoordeelde code), hersteld en opnieuw gedraaid.
-Geen bevinding is afgewezen. Het model heet na het herstel `ok-10.0.1`: dezelfde invoer loopt nu anders af (B1, B2,
-B4, B5), en een export van de beoordeelde bouw (`ok-10.0`) moet dus de melding krijgen.
+Geen bevinding is afgewezen. Het model heet na het herstel `ok-10.0.2`: dezelfde invoer loopt nu anders af (B1, B2,
+B4, B5), en een export van de beoordeelde bouw (`ok-10.0`) moet dus de melding krijgen. (`ok-10.0.1` was de stand na de
+eerste tegenlezing; de tweede veranderde de regel van B5 nog een keer, zie "Tweede tegenlezing".)
 
 **B1 — de kaken in het beeld waarin de punt prikt.** De grens werd getoetst met de zijde waar de naaldvoerder vandaan
 komt zolang de naald vrij is, en het contact daarna met de zijde van het beeld ervoor. Prikte de punt in het beeld
@@ -184,13 +185,17 @@ voorheen. Dezelfde loodrechte prik hergebruikt het gat nu bij elke tijdstap.
 de kruising langs de beweging gezocht (B4) en vervalt de uitsteek als de punt terug door het uitsteekgat gaat; draait
 de cursist opnieuw naar voren, dan komt de punt door hetzelfde gat. De vaste afstand van 1 mm is weg. Een gat waar de
 naald in steekt, gaat met de naald mee (het weefsel draagt daarvoor de zijwaartse belasting en scheurt boven de
-scheurgrens). Twee regels vervangen de millimeter:
+scheurgrens). De regels die de millimeter vervangen, in hun eindvorm na twee tegenlezingen:
 
-- *Door het insteekgat terug* gaat een punt die bij het kruisen van het oppervlak achteruit beweegt, tegen zijn eigen
-  punt in. Een naald snijdt niet achteruit: hij volgt het kanaal waar hij in zit en komt eruit waar hij het gat nu
-  houdt. Een punt die naar voren bovenkomt, is een uitsteek door heel weefsel, hoe dicht ook bij het insteekgat.
+- *Een punt maakt alleen een gat met zijn punt voorop.* Komt de punt van onderen boven, dan is dat een uitsteek als hij
+  omhoog wijst en met zijn punt voorop beweegt; ook het optillen van het weefsel aan de overkant loopt alleen dan uit
+  op een uitsteek. Een punt die achteruit of opzij wordt bewogen, tilt het weefsel op maar komt er niet door.
+- *Anders verlaat de naald het weefsel door het insteekgat.* Komt de punt boven aan de kant van het insteekgat zonder
+  dat hij zich een weg snijdt (teruggedraaid, opgetild, schuin teruggetrokken), dan is dat door het insteekgat, waar de
+  naald dat gat nu houdt. Ligt de hele naald boven het weefsel, dan is hij er door het insteekgat uit. De zijwaartse
+  belasting van dat moment staat in de melding en de debrief; ligt ze boven de scheurgrens, dan scheurt het gat uit.
 - *Terug door het uitsteekgat* gaat de punt alleen als hij het oppervlak kruist binnen de overlap van naald en opening
-  van het gat waar de naald het nu houdt. Anders drukt hij op heel weefsel.
+  van het gat waar de naald het nu houdt. Anders drukt hij op heel weefsel en blijft de uitsteek staan.
 
 In de tweede proef van de reviewer (0,8 mm opzij onder het oppervlak, daar terug) komt de naald dus nog steeds door
 zijn eigen gat, maar de melding zegt nu dat het gat 0,8 mm was meegetrokken, met 1,2 N zijwaarts; dat getal is de
@@ -229,7 +234,7 @@ nagespeeld met zijn proeven en verwerkt in commit `f6a510c`.
 | | Wat hij vond | Wat eraan gedaan is |
 | --- | --- | --- |
 | T1 (blokkerend) | Mijn eerste herstel van B5 toetste "overlap met het gat waar het nu is", maar die afstand is bij het kruisen altijd 0 of de koorde van de hap: de toets was leeg. Een punt die naar voren 2,6 mm naast het insteekgat bovenkwam (hap 1 mm, het middelpunt 3 mm verschoven), telde als "teruggetrokken door het insteekgat". De beoordeelde code gaf daar terecht "uittenten" | De twee regels hierboven: richting voor het insteekgat, echte overlap voor het uitsteekgat. Zijn proef geeft nu bij 10, 60 en 120 Hz "uittenten" en nul terugtrekkingen. Mutatieproef: zonder de richting wordt de nieuwe test rood |
-| T2 | Het herstel verandert de uitkomst, maar het model heette nog `ok-10.0`: een export van de beoordeelde bouw speelde anders na zonder melding | Het model heet `ok-10.0.1`; zo'n export krijgt de melding over een ander model (unit en end-to-end) |
+| T2 | Het herstel verandert de uitkomst, maar het model heette nog `ok-10.0`: een export van de beoordeelde bouw speelde anders na zonder melding | Het model kreeg een nieuwe versie (toen `ok-10.0.1`, nu `ok-10.0.2`); zo'n export krijgt de melding over een ander model (unit en end-to-end) |
 | T3 | De melding bij terugtrekken noemde K maal de verschuiving langs het oppervlak (2,6 N waar het paneel 2,36 N toonde; in het geval van T1 zelfs "3,9 N, onder de scheurgrens van 3,5 N") | De melding noemt de zijwaartse belasting van dat moment (de afstand van het gat tot de naald), en die wordt bijgeschreven in het maximum van haar bron. Test bij 0,5, 1, 1,5 en 2 mm scheef terugtrekken |
 | T4 | De tests van B4 prikten alleen recht omlaag; dan ligt elk punt van de weg op dezelfde plek en bleef een mutatie van de weg groen | Een schuine prik als test (omlaag en 2 mm opzij): het gat ligt bij elke tijdstap op −3,5 + 2/2,2 mm. Met zijn mutatie wordt die test rood |
 | T5 | Zit de punt tijdens de ruisvloermeting al in het kussen, dan bleef de fase "vrij" en veegde de naald door het weefsel zonder gat, scheur of melding (bestond al vóór het herstel) | Bij de start drukt zo'n punt daar in: loodrecht prikt hij meteen, vlak glijdt hij, met de indrukkracht in paneel en debrief |
@@ -243,16 +248,50 @@ van het uitsteekgat. De naald steekt dan nog door dat gat en heeft het 0,8 mm me
 melding zegt nu "gegaan" in plaats van "gedraaid" en noemt hoeveel het gat was meegetrokken. Voor de overlap aan de
 uitsteekkant heb ik geen beweging gevonden waarin de punt ernaast in het weefsel duikt: een starre naald die door zijn
 uitsteekgat steekt, komt met zijn punt vrijwel altijd neer waar hij het gat houdt (de kaken stuiten eerder). Een
-mutatie van die overlap blijft daarom groen; dat is een grens van wat hier te toetsen valt.
+mutatie van die overlap blijft daarom groen; dat is een grens van wat hier te toetsen valt. (De tweede tegenlezing
+vond die beweging wel, met een ruime kaakgrens; zie hieronder.)
+
+### Samengevoegd met 10.1 en `main`
+
+Terwijl de review werd verwerkt, is pull request #9 (10.1) op GitHub samengevoegd in de branch van 10.0. Het herstel
+is daar zonder force-push bovenop gezet met een samenvoegcommit (`fb050b4`); daarna is `main` binnengehaald met een
+samenvoegcommit. Pull request #8 bevat sindsdien 10.0 en 10.1. Wat dat voor 10.1 betekende, staat bij 10.1 onder
+"Op de herstelde 10.0".
+
+### Tweede tegenlezing (op de combinatie)
+
+Een tweede blinde tegenlezing, op de combinatie van het herstel, 10.1 en `main` (commit `318c656`), bevestigde L2, L6
+en L7 met een bewegend pincet in de proeven van B1, B2 en B5 (alles bitgelijk), en de greepzoeker op 3000 willekeurige
+standen. Ze vond zeven punten; verwerkt in commit `21d61c7`.
+
+| | Wat hij vond | Wat eraan gedaan is |
+| --- | --- | --- |
+| T1 (blokkerend) | Vlak na de insteek de naald 1 mm optillen en 2 mm naar voren: de punt wijst omlaag en beweegt bijna dwars, met een kleine voorwaartse component. Dat telde als uitsteek: fase "uittenten" met de hele naald 0,49 mm boven het weefsel, 3,30 N op het paneel zolang hij stil werd gehouden, en een spatie die niets deed. In een raster van sprongen eindigden 602 van 3420 runs "in het weefsel" met de naald erboven | De regels hierboven: een uitsteek vraagt een punt die omhoog wijst én voorop gaat; anders door het insteekgat; en het vangnet "de hele naald is eruit". Zijn proeven geven nu "teruggetrokken door het insteekgat" met de belasting van dat moment; in zijn raster blijft geen run hangen (0 van 1710 paren) |
+| T2 | Terugtrekken met een zijwaartse belasting boven de scheurgrens: bij 10 Hz noemde de melding 3,9 N (grens 3,5 N) en scheurde er niets; bij 120 en 1000 Hz wel | Bij het verlaten wordt de belasting van dat moment aan de scheurgrens getoetst: één scheur bij 10, 120 en 1000 Hz, en de melding zegt dat het gat is uitgescheurd |
+| T3 | Geen test bewaakte de overlap aan de uitsteekkant | Test met een ruime kaakgrens: 30° voorbij de uitsteek, 3 mm omlaag gaat de punt terug door het gat; 3,5 mm omlaag en 1 mm naar voren duikt hij ernaast in het weefsel en blijft de uitsteek staan. Mutatie rood |
+| T4 | Een punt die achteruit beweegt en aan de uitsteekkant bovenkomt, prikte een tweede gat | Zo'n punt tilt het weefsel op maar komt er niet door; getrokken tot de naald eruit is, verlaat hij het weefsel door het insteekgat. Test, twee mutaties rood |
+| T5 | Twee details zonder test: de kracht uit de melding in de debrief bij 10 Hz, en de richting in het kruisstapje | De eerste is getest (bij 10 Hz komt de 3,9 N alleen via dit moment in de debrief). De tweede niet: ik vond geen beweging waarin de richting over het hele beeld en in het kruisstapje een andere uitkomst geven |
+| T6 | Bij de start de punt omhoog en 2 mm onder het oppervlak (oefennaald): bleef "indrukken" en veegde door het weefsel | Vóór de taak begint kan de naald niet in het weefsel: tijdens de ruisvloermeting rust hij op het oppervlak. Dat vervangt het "indrukken bij de start" van de eerste tegenlezing |
+| T7 | De lessen 15–20 bestonden na het samenvoegen met `main` twee keer | De lessen van het OK-spoor zijn 21–29 geworden |
+
+Elf mutaties (de zeven van de tegenlezer die groen bleven of nieuw zijn, plus vier van mij) maken nu elk een test
+rood. Omdat de uitkomst van dezelfde invoer opnieuw kan veranderen, heet het model `ok-10.0.2`.
+
+Wat blijft: stuurt de hand in één beeld van 0,1 s een sprong, dan kan de uitkomst nog verschillen van dezelfde sprong
+in twaalf beelden (34 van 1710 paren in het raster van de tegenlezer: bij 10 Hz door het insteekgat eruit, bij 120 Hz
+een tweede gat of een uitsteek). Dat is dezelfde familie als B8 en hoort bij de vaste tijdstap van ronde 11. En met de
+oefennaald zonder naaldvoerder kan een punt die omhoog wijst tijdens de taak in het kussen worden geduwd en daar
+blijven "indrukken" terwijl het naaldlijf door het weefsel schuift; het naaldlijf telt alleen in de fase "vrij".
 
 ### Tests na de review
 
-- `apps/web/src/ok/ronde10-review.test.ts`, 35 tests: B1 (vijf, waaronder willekeurige bewegingen en de start in het
-  kussen), B2 (drie), B3 (drie), B4 (vijf, waaronder de schuine prik), B5 (acht), B6 (twee), B7 (twee), B8 (één die
-  slaagt en twee bekende afwijkingen) en het inlezen (vier).
-- End-to-end: acht nieuwe controles voor het inlezen, via de echte bestandskiezer, en één aangepaste (de schuine hap
-  in de annulus, zie hierboven).
-- Stand: 881 tests in 28 bestanden, lint en typecheck zonder meldingen, build, 253 van 253 end-to-endcontroles.
+- `apps/web/src/ok/ronde10-review.test.ts`, 40 tests: B1 (vijf, waaronder willekeurige bewegingen en de naald die vóór
+  de taak niet in het weefsel kan), B2 (drie), B3 (drie), B4 (vijf, waaronder de schuine prik), B5 (dertien), B6
+  (twee), B7 (twee), B8 (één die slaagt en twee bekende afwijkingen) en het inlezen (vier).
+- End-to-end: negen nieuwe controles voor het inlezen, via de echte bestandskiezer; één voor het echte muiswiel boven
+  het 3D-beeld; en één aangepaste (de schuine hap in de annulus, zie hierboven).
+- Stand van de combinatie met 10.1 en `main`: 1126 tests in 37 bestanden, lint en typecheck zonder meldingen, build,
+  267 van 267 end-to-endcontroles.
 
 # 10.1 — Een tweede hand op de desktop
 
@@ -300,7 +339,7 @@ berekend, niet achteraf. Ze telt niet mee in de belasting door de naald en niet 
 **Naspelen en formaat (L6, L7).** De stand van het pincet staat in dezelfde invoerregel als die van de naald, en in de
 poses. Een poging met pincet exporteert als `dsim-or-poses/6`, met de maten en de beginstand van het pincet als
 getallen. Een poging zonder pincet exporteert als formaat 4 of 5, bytegelijk aan 10.0. Het model van 10.0 blijft (na de review
-`ok-10.0.1`): de fysica van de naald is niet veranderd. Opnieuw vanaf een steek zet ook het pincet terug; een wat als laat de invoer van
+`ok-10.0.2`): de fysica van de naald is niet veranderd. Opnieuw vanaf een steek zet ook het pincet terug; een wat als laat de invoer van
 het pincet ongemoeid.
 
 **Eerlijk labelen en debrief (L8).** Het paneel "Pincet" zegt wat het pincet doet en wat nog niet, en dat de
@@ -313,7 +352,7 @@ een poging met pincet drie regels ter informatie: weglengte van de pincetpunt, k
   zijn op de code van 10.1 gelijk, ook als opnieuw gemaakte export, byte voor byte.
 - **Beeldsnelheid (L9).** `scripts/dev/fps_ok.mjs`, de builds van 10.0 en 10.1 om en om in dezelfde run, drie metingen
   elk, tijdens een steek onder de loep (headless softwarerendering): 12,1 tegen 12,0 beelden per seconde, laagste 8,6
-  bij beide. Dat is 99 %.
+  bij beide. Dat is 99 %. Opnieuw gemeten na de review, zie "Op de herstelde 10.0".
 - **Schermafdrukken.** `scripts/dev/shot10_1.mjs`: `ok-r10-1-*` (beginstand, open, dicht, op het weefsel met twee
   deuken, naast de naald bij de uitsteek).
 - **Bediening.** De end-to-endtest speelt de bediening met echte muis- en toetsgebeurtenissen: slepen van elke hand over
@@ -343,6 +382,32 @@ Gevonden en opgelost tijdens het bouwen:
 
 Aannames A207–A212 in `docs/assumptions.md`, vragen V204–V206 in `docs/open-questions.md`.
 
+## Op de herstelde 10.0 (na de review van R10.0)
+
+10.1 staat nu op de code van 10.0 zoals die na de review is. Wat er voor 10.1 veranderde:
+
+- **Referenties (L7).** Opnieuw gemaakt op de code van 10.0 na de review (commit `e13e6b4`, zonder de wijzigingen van
+  10.1). Tegenover de vorige referenties: dezelfde steken, gaten, gebeurtenissen en aantallen invoerregels in alle drie.
+  Anders zijn: het modelveld; getallen in de laatste decimaal (het raakpunt wordt nu langs de beweging gezocht); in de
+  twee pogingen met overpakken de greepplek (de exacte beste plek in plaats van een heel procent, tot 0,6 procentpunt
+  verschil); in de annulus pakt de routine daardoor één beeld later over en staat er "95 %" in plaats van "94 %"; in
+  de debrief van het kussen de kaken 0,22 N in plaats van 0,23 N. Na de tweede tegenlezing zijn ze nog één keer
+  vastgelegd voor het modelveld (`ok-10.0.2`); verder bytegelijk. Op de code met het pincet spelen ze bytegelijk na.
+- **Beeldsnelheid (L9).** De build van 10.0 na de review en de samengevoegde build om en om, vijf metingen elk: 13,8
+  tegen 13,9 beelden per seconde, laagste 8,6 bij beide. Dat is 101 %; de eis is 90 %. (Een eerste meting terwijl een
+  andere taak op dezelfde machine rekende, gaf 15,0 tegen 13,1 en telt niet.)
+- **L2 en L6.** De tweede tegenlezing speelde de proeven van B1, B2 en B5 na zonder pincet, met een stilstaand en met
+  een bewegend, drukkend en sluitend pincet: naald, steken, gaten, meldingen, belastingen en maten bitgelijk, en
+  naspelen uit de export in formaat 6 gelijk.
+- **Het muiswiel.** Twee end-to-endcontroles van L3 faalden op de samengevoegde stand. Oorzaak: het wiel boven het
+  3D-beeld draaide de pols en scrolde ook de pagina, en de knop "Export inlezen" maakte het zijpaneel net een rij
+  hoger, zodat de pagina op een ander moment scrolde dan toen 10.1 werd gebouwd. Het wiel boven het beeld scrolt de
+  pagina nu niet meer (een niet-passieve luisteraar op het canvas), met een controle met het echte muiswiel op een
+  pagina die 321 px kan scrollen. De sleepstappen meten de plaats van het canvas op het moment zelf.
+- **Formaat 6 inlezen.** "Export inlezen" leest ook een poging met pincet in; het model van 10.1 is dat van 10.0
+  (`ok-10.0.2`).
+- De schuine hap in de annulus in de end-to-endtest is 3,5 mm (zie 10.0, "Wat er door het herstel verandert").
+
 ## Tests
 
 - `apps/web/src/ok/ronde10.test.ts`, 19 tests: L1 (de punten uit de stand; het register; de beginstand in drie taken),
@@ -352,4 +417,5 @@ Aannames A207–A212 in `docs/assumptions.md`, vragen V204–V206 in `docs/open-
   zonder spoor van het pincet, de drie referenties) en L8 (de drie regels in de debrief).
 - De testbestanden van rondes 7 tot en met 9 en `ronde10-herstel.test.ts` zijn niet gewijzigd.
 - End-to-end, twaalf nieuwe controles (L1, L3, L4, L5, L6, L7, L8) en twee aangepaste (formaat 6 in de app).
-- Stand: 559 tests in 24 bestanden, lint en typecheck zonder meldingen, build, 257 van 257 end-to-endcontroles.
+- Stand bij het bouwen van 10.1: 559 tests in 24 bestanden, lint en typecheck zonder meldingen, build, 257 van 257
+  end-to-endcontroles. Stand van de combinatie na de review: zie 10.0, "Tests na de review".

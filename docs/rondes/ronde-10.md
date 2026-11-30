@@ -4,23 +4,23 @@ Spoor: OK. Opgesteld 28 november 2026, op `main` na ronde 9 (R2.9, commit `a7719
 10.1, na de review van R2.9 (issue #4, `Review R2.9`), met de criteria van 10.2 en 10.3, op 29 november na het
 bouwen van 10.0 en 10.1, en dezelfde dag na het verwerken van de review van R10.0 (issue #13).
 
-## Samenvatting (29 november 2026, na het bouwen van 10.1)
+## Samenvatting (30 november 2026, na het verwerken van de review van R10.0)
 
 **Wat er is**
 
 1. 10.0 is gebouwd (pull request #8). De review van R10.0 (issue #13) is verwerkt: B1 tot en met B7 hersteld, elk met
    de proef van de reviewer als test; B8 staat als bekende afwijking klaar voor ronde 11 (zie "Na de review van
    R10.0"). Er waren blokkerende bevindingen, dus de reviewer kijkt opnieuw.
-2. 10.1 is gebouwd op de code van 10.0: het pincet als tweede hand, met criteria L1–L9 groen. De pull request heeft de
-   branch van 10.0 als basis, zodat 10.1 niet vóór 10.0 kan worden samengevoegd. Na het verwerken van de review is 10.1
-   opnieuw op 10.0 gezet en zijn de referenties van L7 en L9 opnieuw gemaakt.
+2. 10.1 is gebouwd op de code van 10.0: het pincet als tweede hand, met criteria L1–L9 groen. Pull request #9 (10.1) is
+   op 29 november op GitHub samengevoegd in de branch van 10.0, dus **pull request #8 bevat nu 10.0 en 10.1**. Het
+   herstel na de review staat daar bovenop (samenvoegcommits, geen force-push), `main` is binnengehaald, en de
+   referenties van L7 en de meting van L9 zijn opnieuw gemaakt. 10.1 heeft nog geen review gehad.
 3. Het verslag van beide staat in `docs/verslag-ronde-10.md`.
 
 **Wat er komt**
 
 4. Jouw speelmoment met 10.1. Daarna de criteria van 10.2 en 10.3 opnieuw; die zijn tot dan **voorlopig**.
-5. Verandert de review van 10.0 iets, dan haal ik 10.1 daar bovenop, maak ik de referenties opnieuw en meld ik wat er
-   verschilt.
+5. De hertoets van 10.0 en de eerste review van 10.1, allebei op pull request #8.
 
 **Wat er voor jou verandert**
 
@@ -29,13 +29,13 @@ bouwen van 10.0 en 10.1, en dezelfde dag na het verwerken van de review van R10.
 7. Het pincet pakt nog niets en verandert de steek nog niet; het drukt het weefsel wel in, met een kracht in beeld.
 7a. Uit de review van 10.0: spatie haalt een losgelaten naald die niet te pakken is ook ná de uitsteek weg, zonder steek
    (daar is in 10.2 het pincet voor). Het OK-scherm heeft de knop "Export inlezen", die bij een oudere export de melding
-   over het model toont en zegt of het naspelen dezelfde uitkomst geeft. Het model heet na de review `ok-10.0.1`; de
+   over het model toont en zegt of het naspelen dezelfde uitkomst geeft. Het model heet na de review `ok-10.0.2`; de
    beoordeelde bouw schreef `ok-10.0`.
 
 **Van jou**
 
-8. Het speelmoment: wat je moet proberen staat in de pull request van 10.1 en in V206.
-9. De hertoets van 10.0 en de review van 10.1 door Astra, en het samenvoegen, in die volgorde.
+8. Het speelmoment: wat je moet proberen staat in de beschrijving van pull request #9 en in V206.
+9. De hertoets van 10.0 en de review van 10.1 door Astra, nu op dezelfde pull request (#8), en daarna het samenvoegen.
 10. De vragen V200–V208 in `docs/open-questions.md`.
 
 **Stand per subdoel**
@@ -43,7 +43,7 @@ bouwen van 10.0 en 10.1, en dezelfde dag na het verwerken van de review van R10.
 | Subdoel | Criteria | Stand |
 | --- | --- | --- |
 | 10.0 herstel | M1–M7 | Gebouwd; review R10.0 verwerkt (B1–B7 hersteld, B8 naar ronde 11); pull request #8 wacht op hertoets en samenvoegen |
-| 10.1 pincet | L1–L9 | Gebouwd op de herstelde code van 10.0, groen; pull request #9 op de branch van 10.0; wacht op review en speelmoment |
+| 10.1 pincet | L1–L9 | Gebouwd op de herstelde code van 10.0, groen; samengevoegd in de branch van 10.0 (pull request #8); wacht op review en speelmoment |
 | 10.2 opvangen en overgeven | L10–L17 | Voorlopig, tot na het speelmoment van 10.1 |
 | 10.3 tegendruk | L18–L24 | Voorlopig, tot na het speelmoment van 10.1 |
 | 10.4 hand en richting | volgt na 10.3 | |
@@ -167,9 +167,9 @@ invoer (`scripts/dev/ok_r10_0_review.ts`) en gaf zijn getallen. De proeven staan
 
 | Bevinding | Wat er was | Wat er nu geldt | Test |
 | --- | --- | --- | --- |
-| B1 (blokkerend) | Bij 10 Hz de kaken 1,363 mm diep in het beeld waarin de punt prikt; bij de start 2,538 mm diep als de hand de kaken tijdens de ruisvloermeting in het weefsel hield | De zijde van de naaldvoerder is in het prikbeeld die van de toegepaste stand, dezelfde als waarmee de grens is getoetst. De grens geldt ook tijdens de ruisvloermeting; de eerste stand van de hand wordt recht omhoog tot de grens gezet. Bij 10, 30, 60 en 120 Hz dezelfde eindstand | Vier tests, waaronder willekeurige bewegingen met willekeurige tijdstappen: in geen enkel beeld dieper dan de grens |
+| B1 (blokkerend) | Bij 10 Hz de kaken 1,363 mm diep in het beeld waarin de punt prikt; bij de start 2,538 mm diep als de hand de kaken tijdens de ruisvloermeting in het weefsel hield | De zijde van de naaldvoerder is in het prikbeeld die van de toegepaste stand, dezelfde als waarmee de grens is getoetst. De grens geldt ook tijdens de ruisvloermeting; de eerste stand van de hand wordt recht omhoog tot de grens gezet, en de naald zelf kan vóór de taak begint niet in het weefsel. Bij 10, 30, 60 en 120 Hz dezelfde eindstand | Vijf tests, waaronder willekeurige bewegingen met willekeurige tijdstappen: in geen enkel beeld dieper dan de grens |
 | B2 (blokkerend) | Na de uitsteek: de melding belooft dat spatie de naald weghaalt, maar spatie boekte een steek | Spatie haalt een losgelaten naald die niet te pakken is weg, vóór en na de uitsteek; de hap telt niet, "niet meer te pakken" +1 | Drie tests: na de uitsteek, dezelfde vrijgave ervoor, en een naald die wel te pakken is |
-| B5 (blokkerend) | 20° terugdraaien door het uitsteekgat: de fase bleef "uitdraaien" en spatie boekte een steek. Terugtrekken werd getoetst op een vaste 1 mm | Terug door het uitsteekgat laat de uitsteek vervallen; dat vraagt overlap met het gat waar de naald het nu houdt. Door het insteekgat terug gaat een punt die bij het kruisen van het oppervlak achteruit beweegt: een naald snijdt niet achteruit en volgt zijn eigen kanaal, ook als hij het gat heeft meegetrokken; de melding noemt hoeveel, met de zijwaartse belasting van dat moment. Naar voren bovenkomen is een uitsteek, hoe dicht ook bij het insteekgat | Acht tests: bij vijf tijdstappen; opnieuw naar voren door hetzelfde gat; 0,8 mm, 1,5 mm en 0 mm opzij; scheef achteruit; naar voren 2,6 mm naast het gat; omlaag duwen na de uitsteek |
+| B5 (blokkerend) | 20° terugdraaien door het uitsteekgat: de fase bleef "uitdraaien" en spatie boekte een steek. Terugtrekken werd getoetst op een vaste 1 mm | Terug door het uitsteekgat laat de uitsteek vervallen; dat vraagt overlap met het gat waar de naald het nu houdt. Een punt maakt alleen een gat met zijn punt voorop: van onderen bovenkomen is een uitsteek als de punt omhoog wijst en voorop gaat; anders verlaat de naald het weefsel door het insteekgat, waar hij dat gat nu houdt (ook als de hele naald wordt opgetild). De melding noemt hoeveel het gat was meegetrokken, met de zijwaartse belasting van dat moment; boven de scheurgrens scheurt het gat uit | Dertien tests: bij vijf tijdstappen; opnieuw naar voren door hetzelfde gat; 0,8 mm, 1,5 mm en 0 mm opzij; scheef achteruit; naar voren 2,6 mm naast het gat; omlaag duwen na de uitsteek, in en naast het gat; optillen na de insteek; een raster van sprongen; scheuren bij het verlaten; achteruit aan de uitsteekkant |
 | B3 | "Niet te pakken" terwijl een greep op 5,5 % lukte: de zoeker liep in hele procenten | De zoeker is exact en gebruikt dezelfde controle als de greep | Drie tests, waaronder ruim duizend standen tegen een fijn raster |
 | B4 | Dezelfde loodrechte prik maakte bij 10 Hz een tweede gat (regressie) | Het raakpunt ligt waar de punt het oppervlak kruiste op de weg tussen twee beelden | Vier tests: hergebruik bij vijf tijdstappen, de eerste prik, 0,8 mm apart, twee bijna rakende gaten |
 | B6 | De debrief toonde alleen de lading van de eerste insteek van een steek | Elke insteek legt zijn lading vast | Twee tests |
@@ -178,11 +178,12 @@ invoer (`scripts/dev/ok_r10_0_review.ts`) en gaf zijn getallen. De proeven staan
 
 Ook verwerkt: de melding over een ouder model bereikt de gebruiker nu echt. Het OK-scherm heeft de knop "Export
 inlezen"; de nagespeelde poging toont de melding, en of het naspelen de uitkomst uit de export geeft. Omdat het herstel
-de uitkomst van dezelfde invoer verandert, heet het model nu `ok-10.0.1`; een export van de beoordeelde bouw
+de uitkomst van dezelfde invoer verandert, heet het model nu `ok-10.0.2`; een export van de beoordeelde bouw
 (`ok-10.0`) krijgt de melding.
 
-De blinde tegenlezing vóór het pushen vond vijf punten (één blokkerend: de eerste versie van het herstel van B5 toetste
-in feite niets); alle vijf zijn verwerkt, zie het verslag.
+Twee blinde tegenlezingen (de tweede op de combinatie met 10.1 en `main`) vonden samen twaalf punten, waarvan twee
+blokkerend, beide in het herstel van B5: de eerste versie toetste in feite niets, de tweede liet een opgetilde naald
+hangen in "uittenten". Alle twaalf zijn verwerkt, zie het verslag.
 
 ### Voor ronde 11 (vaste tijdstap): B8
 
