@@ -20,8 +20,8 @@ niets hiervan is klinisch gevalideerd.
    getallen.
 5. Voor jou verandert er in 11.1 zichtbaar weinig: het kussen vervormt als geheel, en dezelfde beweging geeft bij elke
    beeldsnelheid dezelfde schade. Randen die everteren komen in 11.2.
-6. Van jou: het model (quasi-statisch in plaats van XPBD), de scheurregel (drie scheuren of één scheur met een
-   lengte), en één meting op je eigen laptop. De beslispunten staan onderaan.
+6. Besloten op 30 november: quasi-statisch, scheurregel sprong, 1 mm bij de naald, en 11.1 begint pas als pull
+   request #8 is samengevoegd. Nog van jou: de meting op je eigen laptop.
 
 ---
 
@@ -394,6 +394,20 @@ Tot er een antwoord is, zijn het aannames en blijven de waarden placeholder.
 - **V242.** Moet weefsel na loslaten zichtbaar naveren, of is direct terugstaan geloofwaardig genoeg op deze schaal?
 - **V243.** Stijfheid, dikte en bevestiging van het fysieke oefenkussen. E en ν zijn nu gekozen zonder meting (A260).
 
+## Besloten door de gebruiker (30 november 2026)
+
+De gebruiker is akkoord met de vier beslispunten zoals voorgesteld:
+
+1. Het model is het quasi-statische kussen van A3, niet XPBD. Het rondeplan krijgt die wijziging bij de pull request
+   van 11.1.
+2. De scheurregel in 11.1 is sprong; V241 blijft open voor de chirurg.
+3. De fijnheid is 1 mm bij de naald (g1), met 1,33 mm als terugval. De meting op de laptop van de gebruiker volgt nog;
+   tot dan houdt N8 het voorbehoud dat het tekenen op een GPU niet gemeten is.
+4. **Er wordt nog niets gebouwd.** 11.1 begint als pull request #8 (10.0) is samengevoegd, op een branch vanaf dat
+   punt. Staat 10.1 (het pincet) dan nog niet in `main`, dan geldt het pincet-deel van N8 en N9 pas zodra het er is.
+
+De beslispunten zoals ze zijn voorgelegd, staan hieronder.
+
 ## Beslispunten
 
 1. **Het model: quasi-statisch in plaats van XPBD.** Het rondeplan en de specificatie (§10.7) noemen XPBD. De meting
@@ -444,5 +458,5 @@ Tot er een antwoord is, zijn het aannames en blijven de waarden placeholder.
   in `scripts/dev/README.md` en de twee bronnen in `docs/richtlijnen.md` zijn niet bijgewerkt: de branches van ronde 10
   wijzigen die bestanden en een tweede wijziging geeft een conflict bij het samenvoegen. De werkstand van deze meting
   staat in `docs/sporen/ok-ronde-11-meting.md`.
-- **Volgende stap:** jouw antwoord op de beslispunten. Daarna de lijst van N5 opstellen op de code van ronde 10, en
-  11.1 bouwen met de skill `ronde-bouw`.
+- **Volgende stap:** wachten tot pull request #8 is samengevoegd; niets bouwen tot dan. Daarna de lijst van N5
+  opstellen op die code en 11.1 bouwen met de skill `ronde-bouw`. De meting op de laptop van de gebruiker volgt.

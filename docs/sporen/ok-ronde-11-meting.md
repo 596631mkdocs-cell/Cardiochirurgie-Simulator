@@ -10,19 +10,27 @@ bestand samen met `ok.md` zodra ronde 10 in `main` staat.
 
 - De meting is af: `docs/rondes/ronde-11.md`, deel A, met de ruwe uitvoer in `docs/rondes/ronde-11-meting/` en de
   scripts in `scripts/dev/r11_kussen/` (zie de README daar).
-- De criteria van 11.1 staan in hetzelfde bestand, deel B (N1 tot en met N12). Ze zijn nog niet akkoord.
+- De criteria van 11.1 staan in hetzelfde bestand, deel B (N1 tot en met N12). De beslispunten zijn akkoord.
 - Er is geen productcode veranderd; `apps/web/src/ok/` is niet aangeraakt.
 
 ## Volgende stap
 
-1. Antwoord van de gebruiker op de vier beslispunten in `docs/rondes/ronde-11.md`.
-2. De meting op de laptop van de gebruiker: `pagina.html` openen en de regels terugsturen (beslispunt 3).
-3. Na het samenvoegen van 10.0 en 10.1: de lijst van N5 opstellen op die code, en 11.1 bouwen met `ronde-bouw`.
+**Niets bouwen** tot pull request #8 (10.0) is samengevoegd; dat heeft de gebruiker op 30 november zo besloten.
+
+1. Wachten op het samenvoegen van pull request #8.
+2. Komt de meting van de laptop van de gebruiker binnen (de regels uit `pagina.html`): in `docs/rondes/ronde-11.md`
+   onder A4 zetten, en het voorbehoud bij N8 aanpassen.
+3. Daarna, op een branch vanaf `main` met 10.0 erin: de lijst van N5 opstellen op die code, en 11.1 bouwen met
+   `ronde-bouw`. Staat 10.1 (het pincet) dan nog niet in `main`, dan wacht het pincet-deel van N8 en N9.
+
+## Besloten door de gebruiker (30 november 2026)
+
+Akkoord met de vier beslispunten zoals voorgesteld: quasi-statisch in plaats van XPBD; scheurregel sprong (V241 blijft
+open); 1 mm bij de naald met 1,33 mm als terugval; 11.1 begint als pull request #8 is samengevoegd.
 
 ## Te beslissen door de gebruiker
 
-De beslispunten 1 tot en met 4 in `docs/rondes/ronde-11.md`: het model (quasi-statisch in plaats van XPBD), de
-scheurregel, de fijnheid met de meting op de laptop, en wanneer 11.1 begint.
+(niets; de meting op de eigen laptop volgt nog)
 
 ## Nog bij te werken als ronde 10 is samengevoegd
 
