@@ -272,3 +272,79 @@ DDD-blok; de blokpaden worden in de unittests geraakt.
   Wenckebach onder de ondergrens pacen. Ook geeft de engine de ondergrenstoestand niet als veld door: tekst en tekening
   leiden haar af uit `hr`, `atrialRate` en `pacingBlock` (exact zolang `hr` na `rhythmEffect` niet meer verandert); een
   eigen veld raakt het uitvoerformaat.
+
+## 6b-A.3 — De ademprikkel bij hypoxemie
+
+Criteria: `docs/rondes/ronde-6b-A.md` (H1–H12). Besluiten 1b en 2a. Basis `main` e572d7c. Ontwerp door de subagent
+`fysica-ontwerper` (één inzet); de getallen hieronder komen uit deze sessie.
+
+### Wat er veranderde
+
+- **Engine** (`model.ts`, spontane tak): onder `spont.hypoxic_threshold` schuift het teugvolume naar
+  `spont.hypoxic_vt_floor` × de anatomische dode ruimte, met `exp(−h · demping / spont.hypoxic_pattern_scale)`; de
+  frequentie is ademminuutvolume / teugvolume. Het ademminuutvolume zelf verandert in die stap niet. Boven de drempel
+  wordt de tak niet genomen (H2 toetst dat per stap exact).
+- **Register**: `spont.hypoxic_pattern_scale` (14 mmHg neonaat en zuigeling, 10 kind en volwassene; bereik 8–25) en
+  `spont.hypoxic_vt_floor` (1,6; 1,3–2,2), placeholder, eigen modelkeuze. De schaal moet positief zijn, de vloer groter
+  dan 1, anders een fout bij de start met het id. Bereik van `spont.hypoxic_gain` 0,01–0,035 (was 0,06), waarde 0,03.
+- **V6**: een beperking erbij (de tachypneu komt alleen uit het zuurstoftekort). `ENGINE_VERSION` 0.6.0.
+- **Gemeten, kamerlucht, 15 minuten atelectase 0,5** (was → nu): volwassene RR 17,6 → 41,1 bij SaO2 72 %, PaCO2 32,9 →
+  38,7, teugvolume 3,9 mL/kg (uitgang 6,3); kind RR 26 → 56; zuigeling 44 → 74; neonaat 55 → 87 (SaO2 84 %).
+- **V6 onbehandeld, 13 patiëntnummers**: RR boven 30 tussen t355 en t406 (SaO2 dan 83 %), RR op t600 32,4–35,8, laagste
+  PaCO2 33,8–34,6, hoogste RR 60–62 vlak voor de stilstand. De gebeurtenissen van de casus vallen op dezelfde tijd als
+  vóór deze ronde (H6). Onder fentanyl geen tachypneu; het PaCO2-maximum en de opioïdgebeurtenis gelijk (H5).
+- **Alleen V6 verandert**: tegen r6bA2 veranderen precies de 39 V6-runs; alle andere runs en alle 86 enginecases zijn
+  bit voor bit gelijk (H8). Nieuwe nulmeting r6bA3; M2 en M3 (6b-A.1) vergelijken daarmee, N7 (6b-A.2) speelt V6 niet
+  meer na.
+
+### Stabiliteit
+
+- Testrooster H7: 4 populaties × kamerlucht en high flow (3,5 × ademminuutvolume, FiO2 1) × elke `spont.*`- en
+  `co2.tau`-grens apart, atelectase 0,5, 900 s: geen omkering na 450 s, piek-piek < 0,1/min. Op `main` faalde dit bij
+  neonaat, zuigeling en kind (`spont.hypoxic_gain` 0,06, kind: piek-piek 10,9/min).
+- Fijne high-flowproef (504 gevallen per variant, scripts niet gecommit): bij `spont.hypoxic_gain` 0,035 geen slingeren,
+  ook met schaal 8 en vloer 1,3; met `co2_gain` 0,15 één gedempte uitslinger (3 omkeringen, piek-piek 0,00); met
+  `co2_gain` 0,048 alleen trage monotone aanloop. Vóór de inperking: 0,045 → 12 gevallen, 0,06 → 75 (op `main` 24).
+
+### Tests
+
+`packages/physio-engine/test/r6bA3.test.ts` en `content/test/r6bA3.test.ts`. Op `main` faalden er 32 (H1, H2, H4, H6,
+H7, H8, H10, H11), de rest bewaakt (H3, H5, H9). Bij het bouwen bijgesteld (staat ook in het rondebestand): H2 "PaO2 59
+en 61 binnen 1 %" meet een helling, geen sprong; nu "binnen 0,05 mmHg onder de drempel binnen 1 % van de oude regel".
+H3 "ademminuutvolume binnen 5 % van nu" klopte niet (de CO2-prikkel verhoogt het via de hogere PaCO2); nu "gelijk aan
+RR × VT en onder 2 × de uitgang".
+
+### Eigen controle
+
+Mutatieproef (les 6): schaal ×10 → 19 rood (H1, H6); vloer 1 × dode ruimte → 5 rood (H3); opioïddemping weg → H5 rood;
+drempel 5 mmHg hoger → H2 rood; een sprong van 5 % → 2 rood (H2); geen verschuiving → 21 rood. De eerste versie van H2 en
+H5 ving de laatste drie niet; aangescherpt in 5a4401a. Per les:
+
+1. Scherm en debrief uit één boekhouding: niet van toepassing, geen nieuwe weergave.
+2. Elke tijdstap: alleen de stap van 1 s getoetst (de engine draait vast op 1 s); genoemd onder "Wat nog niet klopt".
+3. Grens houdt tegen: de vloer houdt het teugvolume boven de dode ruimte (H3, ≥ 1,3 ×).
+4. Drempel volgt de maat: de vloer schaalt met gewicht en dode ruimte per kg.
+5. Benoem de toestand: het onderzoek zegt "hulpademhalingsspieren" alleen boven de alarmgrens, ongewijzigd.
+6. Test kan rood worden: gedaan, zie boven.
+7. Exacte referenties: nulmeting r6bA3 met hetzelfde exacte harnas.
+8. Controle die kan falen: `r6bA1_nulmeting.ts --controle` stopt met code 1 bij een verschil (r6bA2 op `main` gelijk).
+9. Proeven binnen het bereik: H7 gebruikt de grenzen van het register; de proef met 0,06 was het oude bereik.
+10. Scanners: niet van toepassing.
+11. Deler positief: schaal > 0 en vloer > 1, fout met het id (H11).
+12. Structureel of modelkeuze: de vloer en de schaal staan in het register; alleen "groter dan 1 dode ruimte" is een
+    benoemde structurele constante.
+13. Geen bron zonder nalezen: beide waarden "eigen modelkeuze, geen bron gecontroleerd".
+14. Getallen uit de uitvoer: dit verslag komt uit de probes en tests van deze sessie.
+15. Toestand die eindigt: met zuurstof daalt de frequentie weer (H4).
+16. Twee grenzen, beide kanten: drempel en vloer apart getoetst; de combinatie van registergrenzen alleen in de fijne
+    high-flowproef (zes combinaties), niet in de test.
+17. Wat mag veranderen ligt vooraf vast: V6 op casus, vóór het bouwen (inclusief nr. 874 schadelijk, PaO2 59,55).
+18. Verschillen op onafgeronde waarden: niet van toepassing (geen vastlegging geraakt; V6 zit niet in de vragenlijst).
+19. End-to-end racet niet: geen e2e-wijziging.
+
+### Wat nog niet klopt
+
+- De grootte per leeftijd is een placeholder (V311); de neonaat reageert al bij SaO2 92 %, omdat de drempel op PaO2 staat.
+- Tachypneu door de stijve long, ademarbeid en uitputting, gaspen en de stijging van de hartfrequentie bij hypoxemie
+  ontbreken (A421, V312). Vlak voor de stilstand ademt V6 nog 60/min.
+- H7 toetst elke registergrens apart; combinaties alleen in een proef. Alleen de stap van 1 s.

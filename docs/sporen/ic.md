@@ -1,14 +1,13 @@
 # Werkstand IC-spoor
 
-Bijgewerkt: 2026-11-30, na het verwerken van review R6b-A.2 (issue #14) en het herstel van de rode CI (Opus 5.5).
+Bijgewerkt: 2026-11-30, na het bouwen van 6b-A.3 (Opus 5.5).
 
 ## Waar we zijn
 
-- **6b-A.3 (ademprikkel bij hypoxemie): criteria klaar** op `ronde-6b-A-ademprikkel` (vanaf PR #19), in
-  `docs/rondes/ronde-6b-A.md`. Wacht op de beslispunten 1 (sterkte per leeftijd; voorstel b) en 2 (alleen door
-  zuurstoftekort; voorstel a). Ontwerp door `fysica-ontwerper` (één inzet): onder de PaO2-drempel krimpt het
-  teugvolume naar een vloer bij gelijk ademminuutvolume; proefpatch en probes stonden alleen in de sessie (niet
-  gecommit), de getallen staan in het rondebestand. Gereserveerd: V311, V312; aannames vanaf A419.
+- **6b-A.3 (ademprikkel bij hypoxemie): gebouwd** op `ronde-6b-A-ademprikkel` (basis `main` e572d7c), besluiten 1b
+  en 2a. Snel en oppervlakkig ademen onder de PaO2-drempel bij gelijk ademminuutvolume; alleen V6 verandert (39 runs),
+  nulmeting r6bA3, `ENGINE_VERSION` 0.6.0, A419–A421, V311–V312. Verslag: `docs/verslag-ronde-6b-A.md` (deel 6b-A.3).
+  Volledige review door Astra nodig (modelgedrag). Ontwerp door `fysica-ontwerper` (één inzet in dit subdoel).
 
 - Rondes 1–6 zijn klaar. Ronde 6b-B (kalibratie met de vragenlijst) wacht op de ingevulde vragenlijst. De geldende
   vastlegging van de voorspelling is nu v2 (`docs/kalibratie/R6-modelvoorspelling-v2.json`, zie hieronder).
@@ -34,17 +33,11 @@ Bijgewerkt: 2026-11-30, na het verwerken van review R6b-A.2 (issue #14) en het h
 
 ## Volgende stap
 
-1. Herbeoordeling van PR #6 door Astra afwachten (B1 was blokkerend). Daarna samenvoegen door de gebruiker.
-2. **Stapelen:** het IC-spoor heeft één open pull request (#6). Er mag hooguit één subdoel bovenop: 6b-A.3, eerst de
-   criteria met de skill `ronde-criteria`.
-3. Vanaf nu vóór elke pull request een tegenlezing door de subagent `tegenlezer`, en `docs/lessen-uit-reviews.md`
-   nalopen. PR #5 en #6 zijn van vóór deze afspraak.
-   Verandert de review iets aan 6b-A.1, dan 6b-A.2 rebasen en de nulmeting r6bA2 en de vastlegging opnieuw nagaan.
-   Zonder engine-wijziging in V7 blijft v2 gelijk; mét zo'n wijziging vóór de antwoorden een v3, met dezelfde werkwijze.
-4. Na het samenvoegen van PR #5 wordt de basis van de PR van 6b-A.2 vanzelf `main` (GitHub doet dat bij het
-   samenvoegen van de basisbranch, als die branch wordt verwijderd; anders de basis handmatig op `main` zetten).
-5. Daarna **6b-A.3** uitwerken (de ademprikkel bij hypoxemie) in `docs/rondes/ronde-6b-A.md`, met criteria en
-   beslispunten. Voorleggen vóór het bouwen.
+1. PR van 6b-A.3: review door Astra (issue "Review R6b-A.3"); daarna verwerken met de skill `review-verwerken`.
+2. Speelmoment: V6 onbehandeld en met high flow (de frequentie stijgt tot boven 30 rond minuut 6 en daalt met zuurstof).
+3. **Stapelen:** met één open IC-PR mag hooguit één subdoel erbovenop: 6b-A.4 (gevoeligheidsanalyse), eerst de
+   criteria met de skill `ronde-criteria`. Let daar op: de registerbereiken zijn nu stabiel per grens getoetst (H7),
+   combinaties alleen in een proef.
 
 ## Te beslissen door de gebruiker
 
@@ -65,5 +58,5 @@ Bijgewerkt: 2026-11-30, na het verwerken van review R6b-A.2 (issue #14) en het h
 
 ## Nummers
 
-Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A418, V308 (A414–A417 en V306–V307 bij de review van
+Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A421, V312 (6b-A.3); daarvoor A418, V308 (A414–A417 en V306–V307 bij de review van
 6b-A.1).
