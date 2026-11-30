@@ -715,3 +715,49 @@ gecontroleerd", met vertrouwen laag.
   oppervlak zou liggen recht omhoog gezet tot hij op het oppervlak rust.
 - **A221** Het muiswiel boven het 3D-beeld van de OK draait de pols (of kiest de greepplek of de hoogte) en scrolt de
   pagina niet.
+- **A419** Onder de hypoxische drempel (`spont.hypoxic_threshold`, PaO2 60 mmHg) ademt een spontaan ademende patiënt
+  sneller en oppervlakkiger, bij hetzelfde ademminuutvolume: het teugvolume schuift naar een ondergrens van 1,6 × de
+  anatomische dode ruimte (`spont.hypoxic_vt_floor`), met per mmHg onder de drempel een factor exp(−1/schaal)
+  (`spont.hypoxic_pattern_scale`: 14 mmHg bij neonaat en zuigeling, bereik 10–20; 10 mmHg bij kind en volwassene, bereik 8–14;
+  besluit 1b; vloer bereik 1,5–1,9). Sedatie
+  en opioïden dempen dit net als de ademprikkel. Op kamerlucht na 15 minuten atelectase 0,5: volwassene SaO2 72 %,
+  RR 41 (was 18), PaCO2 38,7; kind 75 %, RR 56; zuigeling 75 %, RR 74; neonaat 84 %, RR 87. Boven de drempel verandert
+  niets. Eigen modelkeuze, geen bron gecontroleerd; ontwerp door de fysica-ontwerper, getallen nagemeten (V311).
+- **A420** Het bereik van `spont.hypoxic_gain` is ingeperkt van 0,01–0,06 tot 0,01–0,035; de waarde blijft 0,03. Bij high
+  flow rond 3,5 × het ademminuutvolume met FiO2 1 slingerde de ademfrequentie al vóór deze ronde vanaf 0,045 (neonaat
+  bij 0,06: piek-piek 11/min), en met de patroonverschuiving van A419 vaker (0,04: 2 van 504 gevallen licht, 0,045: 12).
+  Een bereik dat slingeren toelaat, maakt de gevoeligheidsanalyse (6b-A.4) onbetrouwbaar. Geen enkele run verandert
+  hierdoor. Getoetst is elke grens apart, niet elke combinatie.
+- **A421** In V6 komt de kortademigheid alleen uit het zuurstoftekort (besluit 2a): met zuurstof verdwijnt de snelle
+  ademhaling, ook als de atelectase blijft. Kortademigheid door de stijve long zelf, ademarbeid, uitputting en een
+  stijging van de hartfrequentie door hypoxemie zijn niet gemodelleerd; de casus zegt dat (V311, V312).
+- **A422** De bereiken van de vloer (1,5–1,9) en de schaal (10–20 en 8–14) zijn zo gekozen dat in elke hoek de frequentie
+  bij atelectase 0,5 minstens 1,3 × stijgt en de PaCO2 tussen 30 en 42 mmHg blijft (tegenlezing T2: met vloer 2,2 lag de
+  vloer boven het teugvolume in rust van neonaat en zuigeling, en verdween de verschuiving; met vloer 1,3 en schaal 8 ademde
+  een neonaat 154/min bij PaCO2 45). Getoetst per hoek, niet in combinatie met andere bereikgrenzen: met
+  `co2.vd_anat_per_kg` 3,0 en vloer 1,9 stijgt de frequentie van de neonaat nog maar 1,17 ×. Bij een shunt blijft de
+  PaCO2 in V6 eerst normaal (minder dan 3 mmHg van de uitgang op t600) en daalt pas later licht; de casus zegt nu "normale
+  of lage PaCO2" (tegenlezing T1, V313).
+
+## Ronde 11 (OK-spoor: meting voor het vervormbare kussen)
+
+Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is nog geen productcode. Zie
+`docs/rondes/ronde-11.md`.
+
+- **A260** Het kussen van de meting is 40 × 30 mm bij de registerdikte, met de onderkant vastgelijmd; E = 0,05 N/mm² en
+  ν = 0,45. Geen bron en geen meting: E is zo gekozen dat de ruwe stijfheid onder de naaldpunt (0,71 tot 0,80 N/mm) in
+  de orde van `or.indent_k1_n_mm` ligt.
+- **A261** Weefsel heeft op de tijdschaal van een hand geen traagheid: het model rekent per stap een evenwicht
+  (quasi-statisch). Er is dus geen naveren en geen kracht die van de snelheid van het weefsel afhangt. Eigen
+  modelkeuze, geen bron gecontroleerd.
+- **A262** De drempels van de naald (prikken, scheuren) komen uit de wet van ronde 7, uitgelezen op de reactie van de
+  maas gedeeld door de stijfheid van diezelfde maas in het midden van een heel kussen. `or.indent_k1_n_mm` is daarmee
+  de hele stijfheid onder de punt; E en ν tellen voor de naalddrempels niet mee, wel voor de vervorming en later voor
+  de draad (V240).
+- **A263** Bij de scheurregel "glijden" is een scheur voorbij als de zijwaartse kracht onder 0,8 keer de scheurkracht
+  zakt. Aanname zonder bron; alleen nodig als die regel gekozen wordt.
+- **A264** Het kussen is lineair elastisch gerekend (kleine rek), ook bij verplaatsingen van 2 tot 3 mm op een kussen
+  van 4 mm; het kleinste volume van een tetraëder was in de proef 0,46 keer het rustvolume. Optillen en omklappen
+  (pincet, wondrand) vallen buiten wat dit dekt.
+- **A265** De naald grijpt aan op een Gauss-gewogen vlekje met de breedte `or.tent_sigma_mm`, afgekapt op drie keer die
+  breedte; een gat houdt het weefsel vast tot de halve kussendikte. Vaste stap 1/120 s, hooguit 12 stappen per beeld.

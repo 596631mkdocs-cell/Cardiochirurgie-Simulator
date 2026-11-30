@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Startmenu B · Rol links, oefeningen per doel</title>
+<link rel="stylesheet" href="../../basis.css">
+<style>
+body { display: grid; grid-template-rows: auto 1fr; min-height: 100vh; }
+.wrap { display: grid; grid-template-columns: 280px 1fr; min-height: 0; }
+nav.rail { border-right: 1px solid var(--line); padding: var(--s5) var(--s4); display: flex; flex-direction: column; gap: var(--s3); background: var(--surface); }
+.brand b { display: block; font-size: var(--fs-sm); } .brand span { font-size: var(--fs-xs); color: var(--text-3); }
+.lvl { padding: var(--s3); border-radius: var(--r); border: 1px solid var(--line); cursor: pointer; }
+.lvl.on { border-color: var(--accent); background: #16202c; }
+.lvl b { display: block; } .lvl span { font-size: var(--fs-xs); color: var(--text-2); }
+.rail .foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--s1); }
+main { padding: var(--s5) var(--s6); overflow: auto; display: flex; flex-direction: column; gap: var(--s5); }
+.group h2 { margin-bottom: var(--s1); } .group > p { margin-bottom: var(--s3); }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s4); display: flex; flex-direction: column; gap: var(--s2); }
+.card.main { grid-column: span 2; background: linear-gradient(150deg, #17212c, #121920); border-color: #2c3e52; }
+.card b { font-size: var(--fs-lg); }
+.card .meta { margin-top: auto; font-size: var(--fs-xs); color: var(--text-3); }
+.card .acts { display: flex; gap: var(--s2); }
+</style></head><body>
+<div class="banner"><b>Trainingssimulatie, niet voor klinisch gebruik</b><span class="faint">Golfvormen zijn synthetisch. Waarden met [P] rusten op placeholders.</span></div>
+<div class="wrap">
+<nav class="rail">
+  <div class="brand"><b>Dienstsimulator</b><span>kinder-cardiothoracale chirurgie · R2.9</span></div>
+  <span class="label" style="margin-top:var(--s4)">Jouw rol</span>
+  <div class="lvl"><b>Co-assistent</b><span>Herkennen, ABCDE, SBAR, eerste maatregelen. Hints aan.</span></div>
+  <div class="lvl on"><b>AIOS / ANIOS</b><span>De dienst zelf draaien: diagnostiek, vasoactiva, beademing, ritme en reanimatie.</span></div>
+  <div class="lvl"><b>Specialist</b><span>Heroperatie, resternotomie, mechanische ondersteuning. Je stuurt het team.</span></div>
+  <div class="foot"><button class="btn ghost" style="justify-content:flex-start">Reviewmodus</button><button class="btn ghost" style="justify-content:flex-start">Parameterregister · 1069</button><button class="btn ghost" style="justify-content:flex-start">Instellingen</button></div>
+</nav>
+<main>
+  <section class="group"><h2>Oefenen</h2><p class="muted small">Beslissen onder tijdsdruk, met een debrief en een identieke replay achteraf.</p>
+    <div class="cards">
+      <div class="card main"><b>IC-dienst</b><span class="muted">Elf scenario’s (volwassenen en kinderen) met monitor, alarmen, pompen, beademing, ritme en reanimatie. Onbehandeld kan de patiënt overlijden.</span><div class="acts"><button class="btn primary">Casus kiezen</button><button class="btn">Willekeurige casus</button></div><span class="meta">11 scenario’s voor dit niveau, waarvan 3 complex (met MDO-moment)</span></div>
+      <div class="card"><b>OK-simulator</b><span class="muted">Hechten op een weefselpad met naald en naaldvoerder. Nauwkeurigheid, weefselschade en tijd.</span><span class="meta">T0 punten raken · T1 losse hechtingen · MA mitralisannulus</span></div>
+      <div class="card"><b>MDO</b><span class="muted">Voorbespreking in het hartteam: indicatie, timing en type ingreep afwegen.</span><span class="meta">3 voorbesprekingen</span></div>
+    </div></section>
+  <section class="group"><h2>Begrijpen</h2><p class="muted small">Zonder klok en zonder score: kijken wat het model doet.</p>
+    <div class="cards">
+      <div class="card"><b>Fysiologie-lab</b><span class="muted">Verken één concept tegelijk: vulling, SVR, contractiliteit, hartfrequentie, PVR. Met en zonder baroreflex.</span></div>
+      <div class="card"><b>Demopad van tien minuten</b><span class="muted">Lab (2 min) → scenario V1 hypovolemie (4 min) → debrief (2 min) → reviewmodus (2 min).</span></div>
+    </div></section>
+</main>
+</div>
+<div class="note"><b>B · Rol links, oefeningen per doel</b>De rol staat vast in een zijbalk; de modules zijn gegroepeerd naar wat je wilt (oefenen of begrijpen). Expertdingen zakken naar de voet.</div>
+</body></html>

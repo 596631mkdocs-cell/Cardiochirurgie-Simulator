@@ -315,6 +315,17 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   ergens? In de simulator komt het van rechts, onder 50°.
 - **V206** Na het speelmoment van 10.1: werkt een actieve hand (1 en 2) voor jou, of wil je de muisknoppen per hand? Zie
   je genoeg diepte om het pincet te plaatsen?
+
+## Ronde 11 (OK-spoor: het vervormbare kussen): vragen aan de experts
+
+- **V240** Is 0,8 N/mm (`or.indent_k1_n_mm`) de hele stijfheid onder de naaldpunt op het oefenkussen, of komt er een
+  lokaal kuiltje bij de vervorming van het kussen als geheel (A262)? Wat beslist: het protocol van ronde 7 op een
+  fysiek kussen, met de indrukking erbij gemeten.
+- **V241** Een naald die 7 mm zijwaarts door het weefsel wordt getrokken: telt dat voor de beoordeling als één scheur
+  met een lengte, of als meerdere scheuren? Het model kan beide; het bepaalt de fouttelling in de debrief.
+- **V242** Moet weefsel na loslaten zichtbaar naveren, of is direct terugstaan op deze schaal geloofwaardig (A261)?
+- **V243** Wat zijn de stijfheid, de dikte en de bevestiging van het fysieke oefenkussen? E en ν zijn nu zonder meting
+  gekozen (A260).
 - **V309** Voor de pacemakerdeskundige of kindercardioloog: wat doet een DDD-pacemaker bij totaal AV-blok als de
   boezems zo snel gaan dat elke tweede P-top in de refractaire periode valt, terwijl de helft daarvan onder de
   ingestelde ondergrens ligt? Het model pacet dan de kamer op de ondergrens en rekent met volledige boezembijdrage,
@@ -324,3 +335,13 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
 - **V310** Voor de pacemakerdeskundige: hoe gaat een DDD-pacemaker om met een ingestelde ondergrens boven de
   bovengrens (bijvoorbeeld 200 tegen 190)? Weigert het apparaat die instelling, of geldt een van beide? Het model laat
   dat nu toe en kan in het Wenckebach-gebied onder de ondergrens pacen. (Hercontrole R6b-A.2, tegenlezing T3.)
+- **V311** Hoe hoog is de ademfrequentie bij een spontaan ademende patiënt met een saturatie van 85 % en van 75 % door
+  atelectase, per leeftijd (pasgeborene, zuigeling, kind, volwassene na hartchirurgie), en hoe klein wordt het
+  teugvolume? Blijft die snelle ademhaling bestaan als je zuurstof geeft en de saturatie herstelt? Het model geeft nu bij
+  72 % saturatie 41/min (volwassene), 56/min (kind) en 74/min (zuigeling), en bij 84 % 87/min (neonaat); met zuurstof
+  verdwijnt het (A419, A421).
+- **V312** Hoort bij zo'n hypoxemie bij een spontaan ademende patiënt ook een stijging van de hartfrequentie, en hoeveel?
+  In V6 blijft de hartfrequentie nu gelijk tot vlak voor de stilstand (A421).
+- **V313** Bij atelectase met hypoxemie en tachypneu na extubatie: is de PaCO2 in de eerste tien minuten meestal laag
+  (hyperventilatie), of normaal? Het model houdt hem nu eerst normaal en laat hem pas later licht dalen, omdat het
+  snellere, oppervlakkigere ademen meer dode ruimte ventileert (A422). Het klassieke leerbeeld is een lage PaCO2.

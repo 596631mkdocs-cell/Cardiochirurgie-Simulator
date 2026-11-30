@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debrief A · Tijdlijn eerst</title>
+<link rel="stylesheet" href="../../basis.css">
+<style>
+body { height: 100vh; overflow: hidden; display: grid; grid-template-rows: auto auto auto 1fr; }
+.head { display: flex; align-items: center; gap: var(--s5); padding: var(--s3) var(--s5); border-bottom: 1px solid var(--line); }
+.head h1 { font-size: 20px; } .head .sub { font-size: var(--fs-sm); color: var(--text-3); }
+.pill { white-space: nowrap; display: inline-flex; gap: 6px; align-items: baseline; padding: 4px 12px; border-radius: 999px; background: #13241b; color: var(--ok); border: 1px solid #2c5a3f; font-weight: 650; }
+.score { display: flex; gap: var(--s3); margin-left: auto; white-space: nowrap; flex-wrap: wrap; max-width: 460px; font-size: var(--fs-sm); color: var(--text-2); align-items: baseline; }
+.score b { font: 600 18px var(--font-num); color: var(--text); }
+.tl { padding: var(--s3) var(--s5) 0; }
+.lane { display: grid; grid-template-columns: 210px 1fr 40px; align-items: center; gap: var(--s3); height: 46px; }
+.lane .nm { font-size: var(--fs-sm); color: var(--text-2); }
+.lane svg { width: 100%; height: 100%; }
+.lane .end { font: 600 16px var(--font-num); }
+.exp { display: grid; grid-template-columns: 210px 1fr 40px; gap: var(--s3); align-items: center; height: 22px; font-size: 12px; }
+.exp .track { position: relative; height: 8px; background: #1c242d; border-radius: 4px; }
+.exp .track i { position: absolute; top: 0; bottom: 0; background: #2f4d3b; border-radius: 4px; }
+.exp .track b { position: absolute; top: -3px; width: 14px; height: 14px; border-radius: 50%; background: var(--ok); border: 2px solid var(--bg); transform: translateX(-7px); }
+.axis { display: grid; grid-template-columns: 210px 1fr 40px; gap: var(--s3); font-size: 11px; color: var(--text-3); }
+.axis div { display: flex; justify-content: space-between; }
+.cursor { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); }
+.marks { position: relative; }
+.bottom { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--s4); padding: var(--s3) var(--s5) var(--s4); min-height: 0; }
+.moment { border: 1px solid var(--accent); border-radius: var(--r); padding: var(--s3) var(--s4); background: #111a24; display: flex; flex-direction: column; gap: var(--s2); overflow: hidden; }
+.moment .vals { font: 600 15px var(--font-num); color: var(--text-2); }
+.moment q { font-style: italic; color: var(--text); quotes: none; }
+.side { display: flex; flex-direction: column; gap: var(--s2); overflow: hidden; font-size: var(--fs-sm); }
+.side .panel { padding: var(--s2) var(--s3); }
+.more { display: flex; gap: 6px; flex-wrap: wrap; }
+</style></head><body>
+<div class="banner"><b>Trainingssimulatie, niet voor klinisch gebruik</b><span class="faint">Score en weging zijn placeholders [P], nog niet door experts vastgesteld.</span></div>
+<header class="head">
+  <div><h1>Debrief · V1 · Hypovolemie na CABG</h1><span class="sub">Voorbeeldrun (gescript), geen eigen poging · vullen in porties, bloedgas en onderzoek</span></div>
+  <span class="pill">✓ gestabiliseerd <span class="faint small">na 16:49</span></span>
+  <div class="score">Indicatieve score [P] <b>100</b> · handelingen <b>100 %</b> · veiligheid <b>100 %</b> · beloop <b>100 %</b></div>
+</header>
+<section class="tl" aria-label="Tijdlijn">
+  <div class="marks">
+    <div class="lane"><span class="nm c-abp">MAP mmHg</span><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="M0 8 L60 10 L180 18 L280 28 L330 33 L360 30 L500 25 L700 22 L1000 21" stroke="var(--ch-abp)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/></svg><span class="end c-abp">68</span></div>
+    <div class="lane"><span class="nm c-ecg">Hartfrequentie /min</span><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="M0 34 L120 30 L240 22 L340 12 L370 8 L500 12 L700 14 L1000 15" stroke="var(--ch-ecg)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/></svg><span class="end c-ecg">99</span></div>
+    <div class="lane"><span class="nm c-cvp">CVD mmHg</span><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="M0 6 L120 14 L240 24 L340 28 L500 27 L700 26 L1000 25" stroke="var(--ch-cvp)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/></svg><span class="end c-cvp">4</span></div>
+    <div class="exp"><span>Vochtbolus (≥ 3 mL/kg) · kritiek</span><div class="track"><i style="left:2%;width:56%"></i><b style="left:20%"></b></div><span class="ok">03:20</span></div>
+    <div class="exp"><span>Bloedgas met lactaat</span><div class="track"><i style="left:2%;width:68%"></i><b style="left:23%"></b></div><span class="ok">03:50</span></div>
+    <div class="exp"><span>Oorzaak zoeken</span><div class="track"><i style="left:2%;width:86%"></i><b style="left:26%"></b></div><span class="ok">04:20</span></div>
+    <div class="exp"><span>Opnieuw vullen (≥ 8 mL/kg)</span><div class="track"><i style="left:48%;width:50%"></i><b style="left:79%"></b></div><span class="ok">13:20</span></div>
+    <div class="cursor" style="left:calc(210px + 12px + (100% - 274px) * 0.2)"></div>
+  </div>
+  <div class="axis"><span></span><div><span>00:00</span><span>04:00</span><span>08:00</span><span>12:00</span><span>16:49</span></div><span></span></div>
+</section>
+<div class="bottom">
+  <article class="moment" aria-label="Gekozen moment">
+    <span class="label">03:20 · Jouw handeling: vochtbolus (≥ 3 mL/kg) · op tijd</span>
+    <span class="vals">MAP 69 mmHg · frequentie 97/min · CVD 4 mmHg · SaO2 96 % · PAP 14 mmHg · lactaat 1,6 mmol/L · sinusritme</span>
+    <p class="small muted">Jij deed: 03:20 Kristalloïd (gebalanceerd) 500 mL in 10 min · 03:50 Aangevraagd: abg · 04:20 Onderzoek: huid en perifere circulatie</p>
+    <p class="small">Na de bolus stijgen CVD en slagvolume; de hartfrequentie daalt doordat de reflex minder hoeft te compenseren.</p>
+    <q>Na je eerste vochtbolus: waarop beoordeelde je het effect, en wanneer besloot je opnieuw te vullen of te stoppen?</q>
+    <div class="more" style="margin-top:auto"><button class="btn sm">‹ 00:00 start</button><button class="btn sm">08:00 signaal ›</button></div>
+  </article>
+  <aside class="side">
+    <div class="panel"><span class="label">Werkwijze</span><br>Herkennen 1 van 1 juist · Opdragen 4 van 4 op tijd · Uitvoeren 2 van 2 gestart, mediaan 00:20 · Herbeoordelen 1 van 1</div>
+    <div class="panel"><span class="label">Leerpunt</span><br>Lage MAP + lage CVD + tachycardie + hoge polsdrukvariatie wijzen op ondervulling: vul in porties en evalueer na elke portie.</div>
+    <div class="more"><button class="btn sm">Wat gebeurde er</button><button class="btn sm">Opdrachten</button><button class="btn sm">Interpretaties</button><button class="btn sm">Deze patiënt</button><button class="btn sm">Beperkingen van het model</button><button class="btn sm">Replay en export</button></div>
+  </aside>
+</div>
+<div class="note"><b>A · Tijdlijn eerst</b>De tijdlijn over de volle breedte is de ingang: klik een moment en eronder staat wat er toen was, wat je deed en de vraag om op terug te kijken. De rest zit achter knoppen.</div>
+</body></html>

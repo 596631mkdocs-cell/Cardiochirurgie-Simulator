@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorschrijven C · Snelinvoer en pompenwand</title>
+<link rel="stylesheet" href="../../basis.css">
+<style>
+body { height: 100vh; overflow: hidden; display: grid; grid-template-rows: auto auto auto 1fr; }
+.mini { display: flex; gap: var(--s4); align-items: center; padding: 6px var(--s4); background: #05070a; border-bottom: 1px solid var(--line); font-size: var(--fs-sm); }
+.mini .v { font: 600 20px var(--font-num); margin-left: 4px; }
+.cmd { margin: var(--s4) auto 0; width: min(860px, 92%); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: 0 16px 40px rgba(0,0,0,0.5); overflow: hidden; }
+.cmd .in { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); }
+.cmd .in .p { color: var(--accent); font-weight: 700; }
+.cmd .in .t { flex: 1; font: 500 22px var(--font); }
+.cmd .in .t .cur { border-left: 2px solid var(--accent); margin-left: 1px; }
+.parse { padding: var(--s3) var(--s4); display: grid; grid-template-columns: auto 1fr auto; gap: var(--s3); align-items: center; background: #121a23; }
+.parse .drug { font-size: var(--fs-lg); font-weight: 650; }
+.parse .calc { font: 600 20px var(--font-num); }
+.parse small { grid-column: 1 / 4; color: var(--text-3); }
+.alt { padding: 6px var(--s4); font-size: var(--fs-sm); color: var(--text-3); border-top: 1px solid var(--line); }
+.alt kbd, .hint kbd { font: 600 11px var(--font); padding: 1px 5px; border: 1px solid var(--line-strong); border-radius: 3px; }
+.wall { margin: var(--s4) var(--s4) var(--s3); display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s3); align-content: start; }
+.pump { background: #0e1318; border: 1px solid var(--line); border-radius: var(--r); padding: var(--s3); display: flex; flex-direction: column; gap: 4px; min-height: 150px; }
+.pump .rate { font: 600 30px var(--font-num); }
+.pump.pend { border-style: dashed; border-color: var(--accent); }
+.pump.empty { display: grid; place-items: center; color: var(--text-3); font-size: var(--fs-sm); border-style: dashed; }
+.pump .st { margin-top: auto; font-size: 12px; }
+.hint { text-align: center; color: var(--text-3); font-size: var(--fs-sm); }
+</style></head><body>
+<div class="banner"><b>Trainingssimulatie, niet voor klinisch gebruik</b><span class="faint">Bereiken en tijden zijn placeholders [P].</span></div>
+<div class="mini"><b>V3 · bed 2</b><span class="c-ecg">HF<span class="v">97</span></span><span class="c-abp">ABP<span class="v">102/57 (72)</span></span><span class="c-cvp">CVD<span class="v">9</span></span><span class="c-spo2">SpO2<span class="v">99</span></span><span class="c-co2">etCO2<span class="v">5,7</span></span><span class="faint" style="margin-left:auto">Avonddienst 21:35 · 78 kg</span></div>
+<section class="cmd" role="dialog" aria-label="Voorschrijven">
+  <div class="in"><span class="p">℞</span><span class="t">dobu 5<span class="cur"></span></span><button class="btn sm ghost">Esc</button></div>
+  <div class="parse">
+    <span class="drug">Dobutamine</span><span class="calc">5 µg/kg/min <span class="faint" style="font-size:15px">= 4,7 mL/u · nieuwe spuit</span></span><button class="btn primary">Opdragen <kbd style="border-color:#07111f">↵</kbd></button>
+    <small>gebruikelijk 2,5 – 10 µg/kg/min · gemodelleerd tot 20 · 5000 µg/mL · intraveneus · start ca. 3 min na de opdracht</small>
+  </div>
+  <div class="alt">Je typte “dobu”: alleen dobutamine past. Getal zonder eenheid = de standaardeenheid van het middel. <kbd>Tab</kbd> volledige lijst met categorieën</div>
+</section>
+<div>
+  <div class="wall" aria-label="Pompen">
+    <div class="pump"><span class="label">Pomp 1</span><b>Noradrenaline</b><span class="faint small">100 µg/mL</span><span class="rate">2,3 <span class="unit">mL/u</span></span><span class="small">0,05 µg/kg/min</span><span class="st c-ecg">● loopt</span></div>
+    <div class="pump"><span class="label">Pomp 2</span><b>Propofol</b><span class="faint small">20 mg/mL</span><span class="rate">5,9 <span class="unit">mL/u</span></span><span class="small">1,5 mg/kg/u</span><span class="st c-ecg">● loopt</span></div>
+    <div class="pump"><span class="label">Pomp 3</span><b>Onderhoud kristalloïd</b><span class="faint small">&nbsp;</span><span class="rate">80 <span class="unit">mL/u</span></span><span class="small">onderhoud</span><span class="st c-ecg">● loopt</span></div>
+    <div class="pump pend"><span class="label">Pomp 4</span><b>Dobutamine</b><span class="faint small">5000 µg/mL</span><span class="rate">4,7 <span class="unit">mL/u</span></span><span class="small">5 µg/kg/min</span><span class="st" style="color:var(--accent)">◌ opgedragen 21:35 · start 21:38</span></div>
+    <div class="pump empty">vrij</div>
+  </div>
+  <p class="hint">Eén verpleegkundige werkt de opdrachten na elkaar af · klik een pomp om te wijzigen of te stoppen</p>
+</div>
+<div class="note"><b>C · Snelinvoer en pompenwand</b>Typ middel en dosis in één regel; de app rekent om en toont wat het wordt. Eronder de pompen zoals ze aan bed hangen. Geen voorstellen: alleen wat bij je eigen tekst past.</div>
+</body></html>

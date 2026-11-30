@@ -368,7 +368,7 @@
         "anchor": "atelectase"
       },
       "weight": 1,
-      "rationale": "Het bloedgas onderscheidt shunt (lage PaO2, lage PaCO2) van hypoventilatie (hoge PaCO2)."
+      "rationale": "Het bloedgas onderscheidt shunt (lage PaO2, normale of lage PaCO2) van hypoventilatie (hoge PaCO2)."
     },
     {
       "id": "oorzaak",
@@ -540,15 +540,15 @@
   },
   "known_limitations": [
     "De oorzaak is in deze versie altijd een atelectase; pneumothorax en longoedeem als oorzaak volgen later.",
-    "Ademarbeid, vermoeidheid en uitputting worden niet gemodelleerd.",
+    "Ademarbeid, vermoeidheid en uitputting worden niet gemodelleerd.", "De snelle, oppervlakkige ademhaling komt in dit model alleen uit het zuurstoftekort: met zuurstof verdwijnt ze, ook als de atelectase blijft. Kortademigheid door de stijve long zelf wordt niet gemodelleerd.",
     "De FiO2 van een neusbril of masker is een vaste schatting.",
     "Ademdepressie door een opioïd zie je in dit model vooral als lagere ademfrequentie en stijgende PaCO2; omdat sedatie ook het zuurstofverbruik verlaagt, daalt de saturatie nauwelijks. Een expert moet beoordelen of dat klopt.",
     "Golfvormen zijn synthetisch; er is geen capnografie bij spontane ademhaling."
   ],
   "debrief": {
-    "summary": "Twee uur na extubatie ontstaat een atelectase van de linker onderkwab. De shuntfractie stijgt; de saturatie daalt ondanks extra zuurstof en de patiënt gaat sneller ademen, waardoor de PaCO2 juist daalt.",
+    "summary": "Twee uur na extubatie ontstaat een atelectase van de linker onderkwab. De shuntfractie stijgt; de saturatie daalt ondanks extra zuurstof en de patiënt gaat sneller en oppervlakkiger ademen. De PaCO2 blijft daarbij eerst normaal en daalt later licht; een hoge PaCO2 past niet bij dit beeld.",
     "learning_points": [
-      "Lage PaO2 met een lage PaCO2 en tachypneu wijst op shunt of V/Q-mismatch, niet op hypoventilatie.",
+      "Lage PaO2 met tachypneu en een normale of lage PaCO2 wijst op shunt of V/Q-mismatch, niet op hypoventilatie (dan is de PaCO2 hoog).",
       "Bij een grote shunt helpt extra zuurstof maar beperkt; rekruteren met positieve druk werkt beter.",
       "Opioïden en sedativa bij een hypoxemische, spontaan ademende patiënt verergeren de situatie.",
       "Zoek de oorzaak: auscultatie, thoraxfoto en echo onderscheiden atelectase, pneumothorax en oedeem."
