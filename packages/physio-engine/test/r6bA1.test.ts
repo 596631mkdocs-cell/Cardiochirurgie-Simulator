@@ -15,11 +15,11 @@ import { STRUCTURAL_NUMBERS } from './structural-numbers';
 import { NEW_PARAMETERS } from './r6bA1-parameters';
 import { baselineCases, keepsSnapshot, runBaselineCase } from './r6bA1-cases';
 // Since 6b-A.2 the engine is compared with the latest baseline (after 6b-A.2).
-import nulmeting from './reference/r6bA2-nulmeting.json';
+import nulmeting from './reference/r6bA3-nulmeting.json';
 
 const stored = nulmeting as unknown as { commit: string; cases: Record<string, { trajectory: string; final?: Record<string, unknown> }> };
 
-describe('ronde 6b-A.1 · M3 engine exact gelijk aan de laatste nulmeting (na 6b-A.2)', () => {
+describe('ronde 6b-A.1 · M3 engine exact gelijk aan de laatste nulmeting (na 6b-A.3)', () => {
   it('de nulmeting bevat elke case', () => {
     expect(Object.keys(stored.cases).sort()).toEqual(baselineCases().map((c) => c.id).sort());
   });

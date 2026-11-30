@@ -7,7 +7,7 @@ import { replay, type RunLog } from '@dsim/scenario';
 import { RUN_SCRIPTS, SCENARIOS, scenarioById } from '../index';
 import nulmeting from './reference/r6bA1-nulmeting.json';
 // Since 6b-A.2 the outcome is compared with the latest baseline (after 6b-A.2); M1 still checks the first one.
-import laatste from './reference/r6bA2-nulmeting.json';
+import laatste from './reference/r6bA3-nulmeting.json';
 import { NEW_PARAMETERS } from '../../packages/physio-engine/test/r6bA1-parameters';
 import { baselineRuns, endFingerprint, fingerprint, playBaselineRun, runKey, VARIANTS } from './r6bA1-runs';
 
@@ -36,7 +36,7 @@ describe('ronde 6b-A.1 · M1 nulmeting', () => {
 
 const latest = laatste as unknown as typeof stored;
 
-describe('ronde 6b-A.1 · M2 uitkomst exact gelijk aan de laatste nulmeting (na 6b-A.2)', () => {
+describe('ronde 6b-A.1 · M2 uitkomst exact gelijk aan de laatste nulmeting (na 6b-A.3)', () => {
   // One test per case and patient number: short synchronous tests keep the Vitest worker responsive.
   for (const s of SCENARIOS) for (const v of VARIANTS) {
     it(`uitkomsthash gelijk aan de nulmeting: ${s.id} nr. ${v}`, async () => {

@@ -104,7 +104,19 @@
       "id": "spont.hypoxic_gain", "description": "Relatieve toename van de ventilatie per mmHg PaO2 onder de drempel", "unit": "/mmHg",
       "source": "Aanname bouwer R1a", "confidence": "low",
       "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
-      "rows": [["alle", 0.03, 0.01, 0.06]]
+      "rows": [["alle", 0.03, 0.01, 0.035]]
+    },
+    {
+      "id": "spont.hypoxic_pattern_scale", "description": "Hoeveel mmHg PaO2 onder de hypoxische drempel het teugvolume met een factor e dichter bij zijn ondergrens brengt (snel en oppervlakkig ademen bij gelijk ademminuutvolume); kleiner is een sterkere reactie", "unit": "mmHg",
+      "source": "Eigen modelkeuze, geen bron gecontroleerd", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["neonaat", 14, 10, 20], ["zuigeling", 14, 10, 20], ["kind", 10, 8, 14], ["volwassene", 10, 8, 14]]
+    },
+    {
+      "id": "spont.hypoxic_vt_floor", "description": "Kleinste teugvolume bij hypoxemie, als veelvoud van de anatomische dode ruimte", "unit": "–",
+      "source": "Eigen modelkeuze, geen bron gecontroleerd", "confidence": "low",
+      "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
+      "rows": [["alle", 1.6, 1.5, 1.9]]
     },
     {
       "id": "spont.resp_depression", "description": "Relatieve afname van de ademprikkel bij maximale sedatie of opioïden", "unit": "–",

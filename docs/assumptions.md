@@ -635,6 +635,29 @@ gecontroleerd", met vertrouwen laag.
   minuten weer gelijk of lager). Of jonge kinderen bij een drukstijging werkelijk minder reflexvertraging hebben, is niet
   tegen een bron gelegd (V308). Review R6b-A.2.
 
+- **A419** Onder de hypoxische drempel (`spont.hypoxic_threshold`, PaO2 60 mmHg) ademt een spontaan ademende patiënt
+  sneller en oppervlakkiger, bij hetzelfde ademminuutvolume: het teugvolume schuift naar een ondergrens van 1,6 × de
+  anatomische dode ruimte (`spont.hypoxic_vt_floor`), met per mmHg onder de drempel een factor exp(−1/schaal)
+  (`spont.hypoxic_pattern_scale`: 14 mmHg bij neonaat en zuigeling, bereik 10–20; 10 mmHg bij kind en volwassene, bereik 8–14;
+  besluit 1b; vloer bereik 1,5–1,9). Sedatie
+  en opioïden dempen dit net als de ademprikkel. Op kamerlucht na 15 minuten atelectase 0,5: volwassene SaO2 72 %,
+  RR 41 (was 18), PaCO2 38,7; kind 75 %, RR 56; zuigeling 75 %, RR 74; neonaat 84 %, RR 87. Boven de drempel verandert
+  niets. Eigen modelkeuze, geen bron gecontroleerd; ontwerp door de fysica-ontwerper, getallen nagemeten (V311).
+- **A420** Het bereik van `spont.hypoxic_gain` is ingeperkt van 0,01–0,06 tot 0,01–0,035; de waarde blijft 0,03. Bij high
+  flow rond 3,5 × het ademminuutvolume met FiO2 1 slingerde de ademfrequentie al vóór deze ronde vanaf 0,045 (neonaat
+  bij 0,06: piek-piek 11/min), en met de patroonverschuiving van A419 vaker (0,04: 2 van 504 gevallen licht, 0,045: 12).
+  Een bereik dat slingeren toelaat, maakt de gevoeligheidsanalyse (6b-A.4) onbetrouwbaar. Geen enkele run verandert
+  hierdoor. Getoetst is elke grens apart, niet elke combinatie.
+- **A421** In V6 komt de kortademigheid alleen uit het zuurstoftekort (besluit 2a): met zuurstof verdwijnt de snelle
+  ademhaling, ook als de atelectase blijft. Kortademigheid door de stijve long zelf, ademarbeid, uitputting en een
+  stijging van de hartfrequentie door hypoxemie zijn niet gemodelleerd; de casus zegt dat (V311, V312).
+- **A422** De bereiken van de vloer (1,5–1,9) en de schaal (10–20 en 8–14) zijn zo gekozen dat in elke hoek de frequentie
+  bij atelectase 0,5 minstens 1,3 × stijgt en de PaCO2 tussen 30 en 42 mmHg blijft (tegenlezing T2: met vloer 2,2 lag de
+  vloer boven het teugvolume in rust van neonaat en zuigeling, en verdween de verschuiving; met vloer 1,3 en schaal 8 ademde
+  een neonaat 154/min bij PaCO2 45). Getoetst per hoek, niet in combinatie met andere bereikgrenzen: met
+  `co2.vd_anat_per_kg` 3,0 en vloer 1,9 stijgt de frequentie van de neonaat nog maar 1,17 ×. Bij een shunt blijft de
+  PaCO2 in V6 eerst normaal (minder dan 3 mmHg van de uitgang op t600) en daalt pas later licht; de casus zegt nu "normale
+  of lage PaCO2" (tegenlezing T1, V313).
 
 ## Ronde 11 (OK-spoor: meting voor het vervormbare kussen)
 
