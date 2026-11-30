@@ -1,0 +1,139 @@
+/*
+ * Proposed visual base for the shift simulator (UI track, U0). Not product code: the mockups in
+ * docs/ui/voorstellen/ and the example page docs/ui/basis-voorbeeld.html load this file.
+ * Rationale and rules: docs/ui/basis.md.
+ */
+:root {
+  /* Surfaces: dark but not black, so text does not glare in a dimmed ICU room. */
+  --bg: #0c1015;
+  --surface: #141a21;
+  --surface-2: #1c242d;
+  --surface-3: #26303b;
+  --line: #2c3743;
+  --line-strong: #43505e;
+  /* Text: no pure white; three levels only. */
+  --text: #dde3ea;
+  --text-2: #b4bdc8;
+  --text-3: #8893a0;
+  --accent: #8fb8ff;
+  /* Monitor channels: the usual ICU convention, always with a text label and a fixed place. */
+  --ch-ecg: #4fdc8a;
+  --ch-abp: #ff6f6f;
+  --ch-cvp: #6fb3ff;
+  --ch-pap: #f2c744;
+  --ch-spo2: #4de0e0;
+  --ch-co2: #e9edf2;
+  --ch-temp: #f0a35e;
+  /* Alarm priorities: colour + shape + word + motion; lightness differs so they stay apart for red-green blindness. */
+  --al-high: #ff5148;
+  --al-high-bg: #3a0f10;
+  --al-high-ink: #1d0202;
+  --al-mid: #f6c443;
+  --al-mid-bg: #33280a;
+  --al-mid-ink: #1c1400;
+  --al-low: #59c7ea;
+  --al-low-bg: #0b2a35;
+  --al-low-ink: #021a22;
+  /* States that are not alarms. */
+  --ok: #7fd6a4;
+  --unknown: #c9a6ff;
+  --unknown-bg: #241a36;
+  /* Type: system fonts, so the single-file build needs no font download. */
+  --font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-num: 'Barlow Semi Condensed', 'Roboto Condensed', 'Arial Narrow', var(--font);
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 24px;
+  --fs-num: 40px;
+  --fs-num-xl: 64px;
+  /* Space: 4 px grid. */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --r: 8px;
+  --r-sm: 5px;
+  --tap: 40px;
+  color-scheme: dark;
+}
+/* Night: lower the light, not the contrast ratios (set on <html class="nacht">). */
+:root.nacht {
+  --bg: #07090c;
+  --surface: #0d1116;
+  --surface-2: #131920;
+  --surface-3: #1b222b;
+  --text: #b9c1cb;
+  --text-2: #959fab;
+  --text-3: #6f7a87;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: var(--fs)/1.45 var(--font); }
+h1, h2, h3, h4, p { margin: 0; }
+h1 { font-size: var(--fs-xl); font-weight: 650; }
+h2 { font-size: var(--fs-lg); font-weight: 650; }
+h3 { font-size: var(--fs); font-weight: 650; }
+.label { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
+.muted { color: var(--text-2); }
+.faint { color: var(--text-3); }
+.small { font-size: var(--fs-sm); }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; }
+.tab { font-variant-numeric: tabular-nums; }
+.unit { font-size: var(--fs-xs); color: var(--text-3); font-family: var(--font); font-weight: 400; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* The training banner: always the first line on every screen, never hidden. */
+.banner { display: flex; align-items: center; gap: var(--s3); min-height: 28px; padding: 0 var(--s3); background: #2a2414; color: #f3e3b3; font-size: var(--fs-sm); border-bottom: 1px solid #4a3f1d; }
+.banner b { font-weight: 700; }
+.banner .faint { color: #b8a978; }
+
+/* Buttons: one primary per view; danger only for actions that cannot be taken back. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--tap); padding: 0 var(--s4); border-radius: var(--r-sm); border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font: 600 var(--fs-sm) var(--font); cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--surface-3); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #07111f; }
+.btn.danger { background: var(--al-high-bg); border-color: var(--al-high); color: #ffd6d2; }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+.btn.big { min-height: 48px; font-size: var(--fs); padding: 0 var(--s5); }
+.btn.sm { min-height: 32px; padding: 0 var(--s3); }
+.btn[aria-pressed='true'] { background: var(--surface-3); border-color: var(--accent); }
+.kbd { font: 600 11px var(--font); padding: 1px 5px; border: 1px solid var(--line-strong); border-radius: 3px; color: var(--text-3); }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s3) var(--s4); }
+.chip { display: inline-flex; align-items: center; gap: var(--s1); padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line-strong); font-size: var(--fs-xs); color: var(--text-2); white-space: nowrap; }
+.chip.on { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+input, select, textarea { font: inherit; color: inherit; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--r-sm); min-height: var(--tap); padding: 0 var(--s3); }
+
+/* Alarm priority: shape + word + colour; only high flashes, and never with reduced motion. */
+.alarm { display: inline-flex; align-items: center; gap: var(--s2); padding: 0 var(--s3); min-height: 36px; border-radius: var(--r-sm); font-weight: 650; }
+.alarm .sym { font-size: 14px; line-height: 1; }
+.alarm .prio { font-size: var(--fs-xs); font-weight: 750; letter-spacing: 0.06em; padding: 1px 6px; border-radius: 3px; border: 1.5px solid currentColor; }
+.alarm.high { background: var(--al-high); color: var(--al-high-ink); animation: flash 1s steps(1) infinite; }
+.alarm.mid { background: var(--al-mid); color: var(--al-mid-ink); }
+.alarm.low { background: var(--al-low-bg); color: var(--al-low); border: 1.5px solid var(--al-low); }
+.alarm.none { background: var(--surface-2); color: var(--text-3); font-weight: 500; }
+@keyframes flash { 50% { background: #a8241f; color: #ffe1de; } }
+@media (prefers-reduced-motion: reduce) { .alarm.high { animation: none; } }
+/* A value outside its limits: the frame says it, not only the colour. */
+.v-high { box-shadow: inset 0 0 0 2px var(--al-high); background: var(--al-high-bg); }
+.v-mid { box-shadow: inset 0 0 0 2px var(--al-mid); background: var(--al-mid-bg); }
+.v-low { box-shadow: inset 0 0 0 2px var(--al-low); background: var(--al-low-bg); }
+/* Not modelled / unknown: its own colour and a dashed border, so it never reads as normal or safe. */
+.unknown { background: var(--unknown-bg); color: var(--unknown); border: 1.5px dashed var(--unknown); border-radius: var(--r-sm); padding: var(--s2) var(--s3); }
+
+/* Monitor tiles shared by the mockups. */
+.tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: var(--s2) var(--s3); border-radius: var(--r-sm); background: #05070a; min-width: 0; }
+.tile .th { display: flex; justify-content: space-between; font-size: var(--fs-xs); font-weight: 700; }
+.tile .th .lim { font-weight: 400; color: var(--text-3); }
+.tile .tv { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--fs-num); line-height: 1; }
+.tile .ts { font-size: var(--fs-xs); color: var(--text-3); }
+.c-ecg { color: var(--ch-ecg); } .c-abp { color: var(--ch-abp); } .c-cvp { color: var(--ch-cvp); }
+.c-pap { color: var(--ch-pap); } .c-spo2 { color: var(--ch-spo2); } .c-co2 { color: var(--ch-co2); } .c-temp { color: var(--ch-temp); }
+svg.wave { display: block; width: 100%; height: 100%; }
+
+/* Mockup-only annotation: grey notes that explain the idea, not part of the design. */
+.note { position: fixed; right: 10px; bottom: 10px; max-width: 360px; background: #fff8d6; color: #3a3000; font: 12px/1.4 var(--font); padding: 8px 10px; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.5); z-index: 99; }
+.note b { display: block; margin-bottom: 2px; }
