@@ -1,7 +1,11 @@
 # Ronde 8c — Vrij oefenen in de IC: wat als (IC-spoor)
 
-Deze ronde bestaat uit drie subdoelen (`docs/tijdpad-R2.md`, stap 4). Dit bestand bevat nu **8c.1** (criteria, nog
-niet gebouwd). 8c.2 (één handeling anders) en 8c.3 (beide beloops naast elkaar) volgen.
+Deze ronde bestaat uit drie subdoelen (`docs/tijdpad-R2.md`, stap 4). Dit bestand bevat nu **8c.1** (gebouwd op
+`ronde-8c-1-terugzetten`). 8c.2 (één handeling anders) en 8c.3 (beide beloops naast elkaar) volgen.
+
+**Besluiten van de gebruiker (30 november 2026):** akkoord met alle vier voorstellen. 1a: latere handelingen vervallen,
+je speelt zelf verder. 2: het optionele veld `teruggezet` in `dsim-runlog/1`. 3: de score met een melding, niet in de
+leercurve. 4: het paneel in `apps/web/src/debrief/Rewind.tsx`.
 
 ## Samenvatting 8c.1 (voor de gebruiker)
 
