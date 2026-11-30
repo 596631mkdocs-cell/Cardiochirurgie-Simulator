@@ -302,3 +302,7 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
 - **V310** Voor de pacemakerdeskundige: hoe gaat een DDD-pacemaker om met een ingestelde ondergrens boven de
   bovengrens (bijvoorbeeld 200 tegen 190)? Weigert het apparaat die instelling, of geldt een van beide? Het model laat
   dat nu toe en kan in het Wenckebach-gebied onder de ondergrens pacen. (Hercontrole R6b-A.2, tegenlezing T3.)
+- **V350** Voor een opleider: telt een teruggezette run als poging, en zijn tijdscores na terugzetten zinvol? Nu: score
+  met een melding, niet in de leercurve (A451). (Ronde 8c.1.)
+- **V351** Voor een opleider: naar welke momenten wil een cursist vooral terug (vlak vóór een eigen handeling, een
+  alarm, een uitslag)? Nu: vlak vóór een eigen handeling, of een vrije tijd. (Ronde 8c.1.)

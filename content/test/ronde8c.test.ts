@@ -3,8 +3,9 @@
 // boundary of the moment; W4 refusals with a reason; W5 from the stored runlog and at another dt; W6 a complete new
 // run, the original untouched; W11 the comparison helper itself can fail.
 import { describe, expect, it } from 'vitest';
+import { ENGINE_VERSION } from '@dsim/physio-engine';
 import {
-  ENGINE_VERSION, playScript, prepareRewind, replay, rewind, rewindTo, ScenarioRunner, stepAt,
+  playScript, prepareRewind, replay, rewind, rewindTo, ScenarioRunner, stepAt,
   type RunLog, type RunnerAction, type Scenario,
 } from '@dsim/scenario';
 import { buildDebrief, scoreRun } from '@dsim/scoring';
@@ -185,10 +186,9 @@ describe('ronde 8c.1 · W4 ongeldige momenten en runs', () => {
     expect(refused(rewind(s, { ...log, outcome_hash: null }, 10))).toMatch(/uitkomsthash/);
   });
   it('een runlog waarvan de replay afwijkt', () => {
-    const tampered: RunLog = structuredClone(log);
-    const first = tampered.actions[0]!;
-    first.step += 1;
-    first.t += 1;
+    // The same run without its actions: another course, so the stored outcome hash no longer fits. (Shifting one action
+    // by a step, or another seed, kept the hash of K1-goed: the hash covers the physiology and lab values, not all state.)
+    const tampered: RunLog = { ...structuredClone(log), actions: [] };
     expect(refused(rewind(s, tampered, 10))).toMatch(/replay wijkt af/i);
   });
   it('geweigerd geeft geen runner', () => {

@@ -167,6 +167,11 @@ export interface RunLog {
   end_step: number | null;
   end_reason: EndReason | null;
   outcome_hash: string | null;
+  /**
+   * Round 8c.1: this run was set back from an earlier finished run (its outcome hash) to the start of step `stap`, and
+   * played on from there. Absent in a run played from the start; older runlogs stay valid and replay unchanged.
+   */
+  teruggezet?: { outcome_hash: string; stap: number };
 }
 
 export type EndReason = 'gestabiliseerd' | 'verslechterd' | 'overleden' | 'tijd verstreken' | 'beëindigd';
@@ -222,7 +227,7 @@ const TREND_EVERY_S = 10; // §8.6: trends with one point per 10 s
 
 const fmtNum = (v: number, d = 0) => (Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '–');
 
-function describeAction(a: RunnerAction, s: Scenario, weightKg: number): string {
+export function describeAction(a: RunnerAction, s: Scenario, weightKg: number): string {
   switch (a.type) {
     case 'fluid_bolus':
       return `Vochtbolus ${a.fluid === 'ery' ? 'erytrocyten' : a.fluid} ${fmtNum(a.volumeMl)} mL (${fmtNum(a.volumeMl / weightKg, 1)} mL/kg) in ${fmtNum(a.durationS / 60)} min`;

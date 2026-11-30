@@ -658,3 +658,18 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   (pincet, wondrand) vallen buiten wat dit dekt.
 - **A265** De naald grijpt aan op een Gauss-gewogen vlekje met de breedte `or.tent_sigma_mm`, afgekapt op drie keer die
   breedte; een gat houdt het weefsel vast tot de halve kussendikte. Vaste stap 1/120 s, hooguit 12 stappen per beeld.
+- **A450** Terugzetten (ronde 8c.1) rekent de run opnieuw vanaf 0:00 met de eigen seed, patiënt, het niveau en dt uit
+  het runlog, en alleen de handelingen van vóór het moment. Het moment is het begin van een hele stap: wat de cursist
+  op die stap en later deed, vervalt (besluit 1a). Een tijd tussen twee stappen gaat naar de stap ervoor.
+- **A451** Een teruggezette run krijgt een score met de melding "niet vergelijkbaar met een poging van begin tot eind"
+  en telt in ronde 14 niet mee in de leercurve (besluit 3); het runlog draagt `teruggezet`. De hoogste snelheid van de
+  oorspronkelijke run telt mee in de snelheidsmelding, omdat de snelheid van het stuk vóór het moment niet in het
+  runlog staat.
+- **A452** De controle vóór terugzetten vergelijkt de uitkomsthash van de replay met die van de run. Die hash dekt de
+  fysiologie, de eindwaarden, het einde en de labwaarden, niet de monitorruis of het tijdstip van een onderzoek (proef:
+  K1-goed met één handeling een stap later of met een andere seed gaf dezelfde hash). Dat terugzetten exact is, steunt
+  daarom ook op dezelfde engine- en scenarioversie; de tests vergelijken de volledige toestand.
+- **A453** De urimeter van het lopende klokuur neemt na terugzetten de stand zoals het scherm hem op 1× had (bij de
+  eerste stap van het uur). Liep het origineel in dat uur sneller, dan kan het getal iets verschillen.
+- **A454** Na terugzetten beginnen de golfvormen op de monitor opnieuw: ze worden op de wandklok getekend en horen niet
+  bij de simulatietoestand.
