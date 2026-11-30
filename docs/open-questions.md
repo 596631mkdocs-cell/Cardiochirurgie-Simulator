@@ -282,3 +282,12 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
   vaatvernauwing ligt de frequentie daardoor ongeveer 5 % hoger dan met een symmetrische reflex (A418). Gepaarde reeksen
   van frequentie en druk bij jonge patiënten, ook zonder adrenaline, zouden dit kunnen toetsen.
 
+- **V309** Voor de pacemakerdeskundige of kindercardioloog: wat doet een DDD-pacemaker bij totaal AV-blok als de
+  boezems zo snel gaan dat elke tweede P-top in de refractaire periode valt, terwijl de helft daarvan onder de
+  ingestelde ondergrens ligt? Het model pacet dan de kamer op de ondergrens en rekent met volledige boezembijdrage,
+  terwijl het in het Wenckebach-gebied daarvoor de boezembijdrage al bijna kwijt is; de strook tekent de P-toppen los
+  van de complexen. Wordt de boezem dan gepacet (A-spikes), is er AV-synchronie, en hoeveel boezembijdrage blijft er?
+  (Hercontrole R6b-A.2, tegenlezing T1.)
+- **V310** Voor de pacemakerdeskundige: hoe gaat een DDD-pacemaker om met een ingestelde ondergrens boven de
+  bovengrens (bijvoorbeeld 200 tegen 190)? Weigert het apparaat die instelling, of geldt een van beide? Het model laat
+  dat nu toe en kan in het Wenckebach-gebied onder de ondergrens pacen. (Hercontrole R6b-A.2, tegenlezing T3.)

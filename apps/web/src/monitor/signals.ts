@@ -43,6 +43,11 @@ export interface SignalInputs {
   pacedAtria?: boolean;
   /** Round 6b-A.2 (review B2): DDD above its limits; the P waves it does not follow are drawn too. */
   pacingBlock?: 'wenckebach' | '2:1';
+  /**
+   * Hercontrole R6b-A.2 (B2): in the 2:1 block DDD paces the ventricles at its set (lower) rate instead of following
+   * every second P wave (engine: dddPacesAtLowerRate). The P waves then run on their own clock at the atrial rate.
+   */
+  dddLowerRate?: boolean;
   /** Chest compressions in progress (artefact on ECG, pulsations on ABP). */
   cpr?: boolean;
   /** Mean arterial pressure (flat line without pulsations). */
@@ -280,9 +285,10 @@ export class SignalGenerator {
       kind, ejects: rhythm !== 'pea',
       spikeA: atriaPaced, spikeV: pace === 'VVI' || (pace === 'DDD' && kind === 'wide'),
       // Pacemaker Wenckebach: the P waves run on their own clock (advanceAtria), the followed ones included.
-      pSensed: pace === 'DDD' && kind === 'wide' && !atriaPaced && i.pacingBlock !== 'wenckebach',
+      // Paced at the lower rate in a 2:1 block: no P wave belongs to the beat either (hercontrole R6b-A.2, B2).
+      pSensed: pace === 'DDD' && kind === 'wide' && !atriaPaced && i.pacingBlock !== 'wenckebach' && !i.dddLowerRate,
       // 2:1: the followed P wave opens the beat, the one that is not followed lies halfway (review B2).
-      ...(pace === 'DDD' && kind === 'wide' && !atriaPaced && i.pacingBlock === '2:1' ? { pBlockedAt: rr / 2 } : {}),
+      ...(pace === 'DDD' && kind === 'wide' && !atriaPaced && i.pacingBlock === '2:1' && !i.dddLowerRate ? { pBlockedAt: rr / 2 } : {}),
     });
     if (this.beats.length > 6) this.beats.shift();
     this.nextBeat = t0 + rr;
@@ -300,7 +306,8 @@ export class SignalGenerator {
     }
     // Atrial pacing captures the atria: no dissociated P waves of their own. DDD that only senses the atria and does
     // not follow every P wave (Wenckebach, 2:1; round 6b-A.2, review B2) shows them all at the atrial rate.
-    const dddBlock = i.pacing === 'DDD' && i.pacedAtria === false && i.pacingBlock === 'wenckebach';
+    // At the lower rate in a 2:1 block the P waves are not tied to the paced beats either (hercontrole R6b-A.2, B2).
+    const dddBlock = i.pacing === 'DDD' && i.pacedAtria === false && (i.pacingBlock === 'wenckebach' || (i.pacingBlock === '2:1' && i.dddLowerRate === true));
     if (i.paced && (i.pacing === 'AAI' || i.pacing === 'DDD') && !dddBlock) {
       this.pTimes = [];
       this.nextP = t;
