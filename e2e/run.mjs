@@ -812,7 +812,6 @@ await p.waitForTimeout(500);
 // Choosing the needle may have scrolled the page to the select; the mouse works on the canvas where it is measured here.
 await p.evaluate(() => window.scrollTo(0, 0));
 await p.waitForTimeout(150);
-const hBox = await p.locator('canvas.ok-canvas').boundingBox();
 const both = () => p.evaluate(() => {
   const s = window.dsimOk.sim();
   const f = s.forceps;
