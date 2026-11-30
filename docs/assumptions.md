@@ -635,3 +635,18 @@ gecontroleerd", met vertrouwen laag.
   minuten weer gelijk of lager). Of jonge kinderen bij een drukstijging werkelijk minder reflexvertraging hebben, is niet
   tegen een bron gelegd (V308). Review R6b-A.2.
 
+- **A419** Onder de hypoxische drempel (`spont.hypoxic_threshold`, PaO2 60 mmHg) ademt een spontaan ademende patiënt
+  sneller en oppervlakkiger, bij hetzelfde ademminuutvolume: het teugvolume schuift naar een ondergrens van 1,6 × de
+  anatomische dode ruimte (`spont.hypoxic_vt_floor`), met per mmHg onder de drempel een factor exp(−1/schaal)
+  (`spont.hypoxic_pattern_scale`: 14 mmHg bij neonaat en zuigeling, 10 mmHg bij kind en volwassene; besluit 1b). Sedatie
+  en opioïden dempen dit net als de ademprikkel. Op kamerlucht na 15 minuten atelectase 0,5: volwassene SaO2 72 %,
+  RR 41 (was 18), PaCO2 38,7; kind 75 %, RR 56; zuigeling 75 %, RR 74; neonaat 84 %, RR 87. Boven de drempel verandert
+  niets. Eigen modelkeuze, geen bron gecontroleerd; ontwerp door de fysica-ontwerper, getallen nagemeten (V311).
+- **A420** Het bereik van `spont.hypoxic_gain` is ingeperkt van 0,01–0,06 tot 0,01–0,035; de waarde blijft 0,03. Bij high
+  flow rond 3,5 × het ademminuutvolume met FiO2 1 slingerde de ademfrequentie al vóór deze ronde vanaf 0,045 (neonaat
+  bij 0,06: piek-piek 11/min), en met de patroonverschuiving van A419 vaker (0,04: 2 van 504 gevallen licht, 0,045: 12).
+  Een bereik dat slingeren toelaat, maakt de gevoeligheidsanalyse (6b-A.4) onbetrouwbaar. Geen enkele run verandert
+  hierdoor. Getoetst is elke grens apart, niet elke combinatie.
+- **A421** In V6 komt de kortademigheid alleen uit het zuurstoftekort (besluit 2a): met zuurstof verdwijnt de snelle
+  ademhaling, ook als de atelectase blijft. Kortademigheid door de stijve long zelf, ademarbeid, uitputting en een
+  stijging van de hartfrequentie door hypoxemie zijn niet gemodelleerd; de casus zegt dat (V311, V312).

@@ -23,8 +23,21 @@ export interface DrugParams {
  * Typed view of all register values the engine uses. This is the single place where code
  * refers to register ids; a test checks that every id exists for every profile.
  */
+/** Structural: a tidal-volume floor of one dead space or less would leave no alveolar ventilation. */
+const DEAD_SPACE_MULTIPLE_MIN = 1;
+
 export function readModelParams(v: Record<string, number>) {
   const r = (id: string) => req(v, id);
+  const positive = (id: string): number => {
+    const x = r(id);
+    if (!(x > 0)) throw new Error(`Parameter ${id} is een deler en moet positief zijn (nu ${x}); pas de casus of het register aan`);
+    return x;
+  };
+  const aboveDeadSpace = (id: string): number => {
+    const x = r(id);
+    if (!(x > DEAD_SPACE_MULTIPLE_MIN)) throw new Error(`Parameter ${id} moet groter zijn dan ${DEAD_SPACE_MULTIPLE_MIN} (nu ${x}): anders komt het teugvolume onder de dode ruimte`);
+    return x;
+  };
   const drugs = {} as Record<DrugId, DrugParams>;
   for (const id of DRUG_IDS) {
     const def = DRUGS[id];
@@ -86,6 +99,10 @@ export function readModelParams(v: Record<string, number>) {
       rr0: r('spont.rr0'), co2Gain: r('spont.co2_gain'), hypoxicThreshold: r('spont.hypoxic_threshold'),
       hypoxicGain: r('spont.hypoxic_gain'), respDepression: r('spont.resp_depression'), rrExponent: r('spont.rr_exponent'),
       driveMin: r('spont.drive_min'),
+      // Round 6b-A.3: the rapid shallow pattern below the hypoxic threshold. The scale divides; the floor must keep
+      // the tidal volume above the anatomical dead space.
+      hypoxicPatternScale: positive('spont.hypoxic_pattern_scale'),
+      hypoxicVtFloor: aboveDeadSpace('spont.hypoxic_vt_floor'),
     },
     o2dev: {
       nasalFio2PerLpm: r('o2dev.nasal_fio2_per_lpm'), nasalMaxFio2: r('o2dev.nasal_max_fio2'),

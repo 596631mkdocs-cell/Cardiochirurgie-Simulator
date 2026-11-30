@@ -906,12 +906,22 @@ function evaluate(s: PatientState, dt: number): void {
       vt = s.arrest.cpr ? k.vt0 : 0;
       ve = rr * vt;
     } else {
-      const drive =
-        Math.max(p.spont.driveMin, 1 + p.spont.co2Gain * (s.paco2 - k.paco2Ref) + p.spont.hypoxicGain * Math.max(0, p.spont.hypoxicThreshold - prevOut.pao2)) *
-        ((1 - p.spont.respDepression * S) / (1 - p.spont.respDepression * k.sed0));
+      const hypoxia = Math.max(0, p.spont.hypoxicThreshold - prevOut.pao2);
+      const depression = (1 - p.spont.respDepression * S) / (1 - p.spont.respDepression * k.sed0);
+      const drive = Math.max(p.spont.driveMin, 1 + p.spont.co2Gain * (s.paco2 - k.paco2Ref) + p.spont.hypoxicGain * hypoxia) * depression;
       ve = k.ve0 * drive;
       rr = k.spontRr0 * Math.pow(ve / k.ve0, p.spont.rrExponent);
       vt = ve / rr;
+      // Round 6b-A.3: below the hypoxic threshold the pattern shifts to rapid and shallow at the same minute
+      // ventilation: the tidal volume moves towards a floor (a multiple of the anatomical dead space), damped by
+      // sedation and opioids like the drive itself. Above the threshold this branch is not taken (bit for bit as before).
+      if (hypoxia > 0) {
+        const vtFloor = p.spont.hypoxicVtFloor * p.co2.vdAnatPerKg * W;
+        if (vt > vtFloor) {
+          vt = vtFloor + (vt - vtFloor) * Math.exp((-hypoxia * depression) / p.spont.hypoxicPatternScale);
+          rr = ve / vt;
+        }
+      }
     }
     // High flow washes CO2 out of the upper airway: less anatomical dead space, more so at a flow near the peak
     // inspiratory flow.

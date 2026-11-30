@@ -78,12 +78,15 @@ describe('ronde 6b-A.3 · H2 geen verandering boven de drempel, geleidelijk eron
       expect(rr[2]!, population).toBeGreaterThan(rr[1]!);
     }
   });
-  it('net onder en net boven de drempel verschilt de frequentie minder dan 1 % (geen sprong)', () => {
-    // Move the threshold around the steady PaO2 of one patient: just above and just below it (les 16).
+  it('geen sprong bij de drempel: het verschil net onder en net boven krimpt mee met de afstand', () => {
+    // Move the threshold around the steady PaO2 of one patient, just above and just below it (les 16). A jump would
+    // leave a difference that does not shrink with the distance; a continuous rise shrinks about in proportion.
     const s0 = breathe({ population: 'volwassene', atel: 0.25, seconds: 900 }).out;
     const at = (thr: number) => breathe({ population: 'volwassene', atel: 0.25, seconds: 900, overrides: { 'spont.hypoxic_threshold': thr } }).out.rr;
-    const lo = at(s0.pao2 - 0.5), hi = at(s0.pao2 + 0.5);
-    expect(Math.abs(hi - lo) / lo).toBeLessThan(0.01);
+    const rel = (d: number) => { const lo = at(s0.pao2 - d), hi = at(s0.pao2 + d); return Math.abs(hi - lo) / lo; };
+    const wide = rel(0.5), narrow = rel(0.05);
+    expect(narrow).toBeLessThan(0.01);
+    expect(wide / narrow).toBeGreaterThan(5);
   });
 });
 
@@ -162,7 +165,7 @@ describe('ronde 6b-A.3 · H7 geen slingeren binnen de registerbereiken', () => {
           }
           const late = rr.slice(700);
           const p2p = Math.max(...late) - Math.min(...late);
-          if (rev > 0 || p2p >= 0.1) bad.push(`${JSON.stringify(ov)} ${ventilation.device}: ${rev} omkeringen, piek-piek ${p2p.toFixed(2)}/min`);
+          if (rev > 0 || p2p >= 0.1) bad.push(`${JSON.stringify(ov)} ${ventilation.mode === 'spontaneous' ? ventilation.device : ventilation.mode}: ${rev} omkeringen, piek-piek ${p2p.toFixed(2)}/min`);
         }
       }
       expect(bad).toEqual([]);

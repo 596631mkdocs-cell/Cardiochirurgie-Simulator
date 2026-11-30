@@ -55,11 +55,14 @@ describe('ronde 6b-A.2 · N7 alleen de verwachte runs veranderen', () => {
   // set point), passive rewarming (V7: every run) and amiodarone in sinus rhythm (V5-goed). The run itself no longer
   // decides: before, a DDD block or amiodarone in the output exempted it.
   const MAY_CHANGE = (b: { scenario: string; play: string }) => ['K1', 'K7', 'V7'].includes(b.scenario) || b.play === 'K6-goed' || b.play === 'V5-goed';
+  // Round 6b-A.3 changes every V6 run (the hypoxic breathing pattern); its own test (H8) compares V6 with the r6bA2
+  // baseline. Here V6 is no longer replayed; the file comparison below still covers 6b-A.2.
+  const LATER = (b: { scenario: string }) => b.scenario === 'V6';
   for (const s of SCENARIOS) for (const v of VARIANTS) {
-    if (baselineRuns().filter((x) => x.scenario === s.id && x.variant === v).every(MAY_CHANGE)) continue;
+    if (baselineRuns().filter((x) => x.scenario === s.id && x.variant === v).every((x) => MAY_CHANGE(x) || LATER(x))) continue;
     it(`alleen de verwachte runs veranderen: ${s.id} nr. ${v}`, async () => {
       await yieldToWorker();
-      for (const b of baselineRuns().filter((x) => x.scenario === s.id && x.variant === v && !MAY_CHANGE(x))) {
+      for (const b of baselineRuns().filter((x) => x.scenario === s.id && x.variant === v && !MAY_CHANGE(x) && !LATER(x))) {
         const r = playBaselineRun(b);
         expect(fingerprint(r), runKey(b)).toBe(stored.runs[runKey(b)]?.fingerprint);
       }

@@ -291,3 +291,10 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
 - **V310** Voor de pacemakerdeskundige: hoe gaat een DDD-pacemaker om met een ingestelde ondergrens boven de
   bovengrens (bijvoorbeeld 200 tegen 190)? Weigert het apparaat die instelling, of geldt een van beide? Het model laat
   dat nu toe en kan in het Wenckebach-gebied onder de ondergrens pacen. (Hercontrole R6b-A.2, tegenlezing T3.)
+- **V311** Hoe hoog is de ademfrequentie bij een spontaan ademende patiënt met een saturatie van 85 % en van 75 % door
+  atelectase, per leeftijd (pasgeborene, zuigeling, kind, volwassene na hartchirurgie), en hoe klein wordt het
+  teugvolume? Blijft die snelle ademhaling bestaan als je zuurstof geeft en de saturatie herstelt? Het model geeft nu bij
+  75 % saturatie 41/min (volwassene), 56/min (kind) en 74/min (zuigeling), en bij 84 % 87/min (neonaat); met zuurstof
+  verdwijnt het (A419, A421).
+- **V312** Hoort bij zo'n hypoxemie bij een spontaan ademende patiënt ook een stijging van de hartfrequentie, en hoeveel?
+  In V6 blijft de hartfrequentie nu gelijk tot vlak voor de stilstand (A421).
