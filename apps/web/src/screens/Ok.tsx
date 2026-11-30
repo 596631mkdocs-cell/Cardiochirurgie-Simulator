@@ -390,6 +390,10 @@ export function OkSim() {
       view.resize(Math.max(200, r.width), Math.max(200, r.height));
     });
     ro.observe(box);
+    // The wheel over the scene turns the wrist (or moves the grasp, or the height): it must not scroll the page as well,
+    // or the scene slides away under the pointer while the learner works. React's wheel handler is passive, so here.
+    const keepPage = (e: WheelEvent) => e.preventDefault();
+    el.addEventListener('wheel', keepPage, { passive: false });
     let lastUi = 0;
     view.onFrame = (dt) => {
       const s = simRef.current;
@@ -518,6 +522,7 @@ export function OkSim() {
     };
     return () => {
       ro.disconnect();
+      el.removeEventListener('wheel', keepPage);
       view.dispose();
       viewRef.current = null;
       delete (window as unknown as { dsimOk?: unknown }).dsimOk;

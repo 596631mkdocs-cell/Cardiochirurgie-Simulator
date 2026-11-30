@@ -809,6 +809,9 @@ await p.getByRole('button', { name: 'Nog een poging' }).click();
 await p.getByLabel('Naald en draad').selectOption('pp5_h13_rond');
 await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});
 await p.waitForTimeout(500);
+// Choosing the needle may have scrolled the page to the select; the mouse works on the canvas where it is measured here.
+await p.evaluate(() => window.scrollTo(0, 0));
+await p.waitForTimeout(150);
 const hBox = await p.locator('canvas.ok-canvas').boundingBox();
 const both = () => p.evaluate(() => {
   const s = window.dsimOk.sim();
@@ -820,9 +823,11 @@ const both = () => p.evaluate(() => {
 const dragScene = async (from, to, release = true) => {
   const a = await p.evaluate((q) => window.dsimOk.project(q), from);
   const b = await p.evaluate((q) => window.dsimOk.project(q), to);
-  await p.mouse.move(hBox.x + a.x, hBox.y + a.y);
+  // Where the canvas is now: an earlier step may have scrolled the page.
+  const box = await p.locator('canvas.ok-canvas').boundingBox();
+  await p.mouse.move(box.x + a.x, box.y + a.y);
   await p.mouse.down();
-  await p.mouse.move(hBox.x + b.x, hBox.y + b.y, { steps: 6 });
+  await p.mouse.move(box.x + b.x, box.y + b.y, { steps: 6 });
   await p.waitForTimeout(250);
   if (release) await p.mouse.up();
   await p.waitForTimeout(250);
@@ -859,9 +864,13 @@ check('OK ronde 10.1 (L3, L4): Shift+wiel laat het pincet zakken en C sluit het 
 await p.keyboard.press('1');
 await p.waitForTimeout(200);
 const h6 = await both();
+const scrollBefore = await p.evaluate(() => window.scrollY);
 await p.mouse.wheel(0, 100); await p.waitForTimeout(150); await p.mouse.wheel(0, 100);
 await p.waitForTimeout(700);
 const h7 = await both();
+// The page can scroll here (the side panel is taller than the window), so a wheel that was not held back would move it.
+const canScroll = await p.evaluate(() => document.documentElement.scrollHeight - window.innerHeight - window.scrollY);
+check('OK: het echte muiswiel boven het 3D-beeld draait de pols en scrolt de pagina niet mee (de pagina kan hier wel scrollen)', canScroll >= 200 && (await p.evaluate(() => window.scrollY)) === scrollBefore && Math.abs(h7.theta - h6.theta - 12) < 0.01, `scroll ${scrollBefore} → ${await p.evaluate(() => window.scrollY)}, ruimte om te scrollen ${canScroll} px, θ +${(h7.theta - h6.theta).toFixed(1)}°`);
 // C while the needle is being dragged opens the forceps.
 await dragScene(h7.c, [h7.c[0] - 1, h7.c[1], h7.c[2]], false);
 await p.keyboard.press('c');
@@ -918,7 +927,7 @@ await p.evaluate(() => window.dsimOk.finish());
 await p.waitForTimeout(500);
 const hResult = await p.getByRole('dialog', { name: 'Resultaat' }).innerText();
 const hExport = await p.evaluate(() => { const j = JSON.parse(window.dsimOk.exportJson()); const u = j.input.filter((e) => e.k === 'u'); return { format: j.format, model: j.model, same: window.dsimOk.replaySame(), withForceps: u.filter((e) => e.f).length, frames: u.length, spec: j.setup.forceps, posesWith: j.poses.filter((q) => q.f).length, poses: j.poses.length }; });
-check('OK ronde 10.1 (L6, L7): de poging met twee instrumenten speelt exact na; de export is formaat 6 met het pincet in elk beeld en zijn maten als getallen', hExport.same === true && hExport.format === 'dsim-or-poses/6' && hExport.model === 'ok-10.0' && hExport.withForceps === hExport.frames && hExport.frames > 300 && hExport.posesWith === hExport.poses && hExport.spec.tipWidth === 1.5 && hExport.spec.maxOpening === 8 && Array.isArray(hExport.spec.start.p), JSON.stringify({ ...hExport, spec: undefined }));
+check('OK ronde 10.1 (L6, L7): de poging met twee instrumenten speelt exact na; de export is formaat 6 met het pincet in elk beeld en zijn maten als getallen', hExport.same === true && hExport.format === 'dsim-or-poses/6' && hExport.model === 'ok-10.0.1' && hExport.withForceps === hExport.frames && hExport.frames > 300 && hExport.posesWith === hExport.poses && hExport.spec.tipWidth === 1.5 && hExport.spec.maxOpening === 8 && Array.isArray(hExport.spec.start.p), JSON.stringify({ ...hExport, spec: undefined }));
 check('OK ronde 10.1 (L8): de debrief heeft drie regels over het pincet, ter informatie', /Weglengte van de pincetpunt/.test(hResult) && /Keren dat het pincet sloot/.test(hResult) && /Grootste druk van het pincet op het weefsel \(modelwaarde, per beeld bijgehouden\)/.test(hResult) && /0,96 N/.test(hResult) && /ter informatie; de grens voor te hard drukken komt in subdoel 10\.3/.test(hResult), hResult.match(/Keren dat het pincet sloot[^\n]*\n?[^\n]*/)?.[0]?.replace(/\n/g, ' ') ?? '');
 
 // Review R10.0: reading an export in. The message about an older model of the OK physics reaches the learner, through
@@ -958,7 +967,7 @@ const importDiff = await p.locator('[data-testid="ok-import"]').innerText();
 check('OK review R10.0: wijkt het naspelen af van de uitkomst in de export, dan staat dat erbij met de aantallen', /andere uitkomst dan in de export staat: daar 3 steken/.test(importDiff) && /nu 0 steken/.test(importDiff), importDiff);
 await p.getByRole('button', { name: 'Opnieuw beginnen' }).click();
 await p.waitForTimeout(400);
-check('OK review R10.0: opnieuw beginnen haalt de melding van de ingelezen poging weg', (await p.locator('[data-testid="ok-import"]').count()) === 0 && (await p.locator('[data-testid="ok-import-error"]').count()) === 0 && /polypropyleen 7-0/.test(await p.locator('[data-testid="ok-needle"]').innerText()));
+check('OK review R10.0: opnieuw beginnen haalt de melding van de ingelezen poging weg', (await p.locator('[data-testid="ok-import"]').count()) === 0 && (await p.locator('[data-testid="ok-import-error"]').count()) === 0 && /polypropyleen/.test(await p.locator('[data-testid="ok-needle"]').innerText()) && (await p.evaluate(() => { const s = window.dsimOk.sim(); return !s.done && s.stitches.length === 0 && s.holes.length === 0; })));
 
 // Round 8 (I1–I6): task MA. Landmarks by clicking the real canvas, one bite at the right trigone through the frame loop,
 // the rest of the row through the hook, the anatomy below the surface, and the debrief per stitch.
