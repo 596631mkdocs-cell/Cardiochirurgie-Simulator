@@ -431,7 +431,7 @@ geeft (eerst normaal, niet laag); de teksten passen daarbij. Geen tweede ontwerp
 | V2 | 798 | 723 | 8 | 1 / 0 | 3 | `peri.vref_ml_kg`, `reexpl.open_s`, `peri.p0`, `peri.evac_tau_s`, `peri.drain_strip_gain` |
 | V3 | 798 | 714 | 19 | 11 / 1 | 3 | `baro.gain`, `isch.cpp_rel_floor`, `isch.contractility_loss`, `drug.noradrenaline.svr.hill`, `drug.vasopressine.svr.ec50` |
 | V4 | 796 | 722 | 14 | 2 / 6 | 5 | `o2.vo2_per_kg`, `o2.shunt_base`, `drug.dobutamine.contractility.emax` en `.ec50` |
-| V5 | VUL5 |
+| V5 | 797 | 791 | 6 | 6 / 1 | 4 | `hemo.tsys_hr_exponent`, `hemo.beta_lv`, `isch.cpp_rel_crit`, `hemo.beta_fail_gain`, `hemo.afterload_floor` |
 | V6 | 799 | 724 | 11 | 0 / 5 | 2 | `o2.shunt_base`, `o2.recruit_peep50`, `o2.atel_max_recruitable`, `co2.paco2_0`, `order.delay_oxygen_s` |
 | V7 | VUL7 |
 | V8 | 798 | 796 | 2 | 0 / 1 | 3 | `arrest.noflow_death_s` (en de startwaarde CVD) |
@@ -454,6 +454,11 @@ geeft (eerst normaal, niet laag); de teksten passen daarbij. Geen tweede ontwerp
 - **Kans telt niet bij één patiënt.** In V8 hebben `rhythm.vf_shock_p0` (0,5–0,9) en `rhythm.vf_shock_decay_min`
   exact geen effect bij de standaardpatiënt: de trekking van de eerste schok valt bij elke waarde in het bereik
   hetzelfde uit. Een kansparameter is alleen over meerdere patiëntnummers (eigen trekkingen) te beoordelen.
+- **V5: de casuseigen waarden van de variatielijst doen niets bij de standaardpatiënt.** `rhythm.atrial_kick`,
+  `rhythm.amio_rate_reduction`, `rhythm.amio_conversion_per_min` en `rhythm.af_cv_success` hebben op beide grenzen
+  exact geen effect: de goede run cardioverteert op t = 150 en 200 s (de trekking slaagt bij elke kans in het bereik)
+  en geeft amiodaron pas daarna; zonder behandeling blijft de patiënt tot de tijdslimiet in AF. Het beloop van V5 hangt
+  in de proef aan de vulling en ischemie bij hoge frequentie (`hemo.tsys_hr_exponent`, `hemo.beta_lv`).
 - **Wat niet in het register staat, telt ook.** De grootte van de gebeurtenissen in de tijdlijn (de bloeding in V2,
   de atelectase in V6) is data van de casus. Ronde 6 schaalt die met de ernst van het beloop
   (`variability.course.spread`); die ernst hoort in de analyse.
