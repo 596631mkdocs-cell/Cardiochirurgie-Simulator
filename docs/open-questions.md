@@ -295,3 +295,12 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
 - **V208** (B5) Hoe ver trekt een naald die onder het oppervlak zijwaarts wordt verplaatst het insteekgat mee voordat
   het weefsel scheurt of de naald zich een nieuwe weg snijdt? De simulator laat het gat meegaan tot de scheurgrens
   (bij de registerwaarden ruim 2 mm). Graag een demonstratie op het oefenkussen, gefilmd van boven, met de afstand.
+
+## Ronde 10.1 (het pincet op de desktop)
+
+- **V204** Welk pincet gebruik je op het oefenkussen en in de mitralisannulus? Graag gemeten: breedte en dikte van de
+  punt, grootste opening, lengte. De simulator rekent nu met 1,5 × 0,8 mm en 8 mm opening, zonder bron.
+- **V205** Hoe houd je het pincet: van welke kant komt het, hoe steil staat het op het weefsel, en steunt je hand
+  ergens? In de simulator komt het van rechts, onder 50°.
+- **V206** Na het speelmoment van 10.1: werkt een actieve hand (1 en 2) voor jou, of wil je de muisknoppen per hand? Zie
+  je genoeg diepte om het pincet te plaatsen?

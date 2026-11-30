@@ -53,9 +53,15 @@
  *   (B5).
  * Known deviation, for the fixed time step of round 11 (B8): how far the tip overshoots the puncture threshold within
  * one frame, and where a hole tears when the needle is pulled sideways, still depend on the frame rate.
+ *
+ * Round 10.1 (optional, with a forceps in the options): a second instrument with its own pose and opening (forceps.ts),
+ * given with every frame next to the needle. Its points press the tissue in with the force of the pad; that force is
+ * kept apart from the needle's loads. It grasps nothing yet and changes nothing of the needle's physics: whatever the
+ * forceps does, the needle, the stitches and their loads are the same.
  */
 
-import { BASE_FRAME, deg, dist, distanceToCircle, dot, inFrame, nearestOnCircle, needleFrame, needlePoint, needleTangent, planar, rad, surfaceAngle, type NeedleFrame, type Vec3 } from './geometry';
+import { copyPose, forcepsTips, type ForcepsPose, type ForcepsSpec } from './forceps';
+import { angleOnNeedle, BASE_FRAME, deg, dist, distanceToCircle, dot, inFrame, nearestOnCircle, needleFrame, needlePoint, needleTangent, planar, rad, surfaceAngle, type NeedleFrame, type Vec3 } from './geometry';
 import { armAxis, bestGrasp, graspCheck, jawLowest, risingSide, type Grip, type HolderSpec, type NeedleGeom, type NeedlePose } from './holder';
 import type { NeedleSpec } from './needles';
 
@@ -148,7 +154,7 @@ export type TaskId = 'T0' | 'T1' | 'MA';
  * learner ending the task, 'mark' and 'skip' the landmarks of task MA.
  */
 export type OkInput =
-  | { k: 'u'; dt: number; c: Vec3; theta: number; yaw: number; roll: number }
+  | { k: 'u'; dt: number; c: Vec3; theta: number; yaw: number; roll: number; f?: ForcepsPose }
   | { k: 'pull' }
   | { k: 'finish' }
   | { k: 'mark'; at: Vec3 }
@@ -170,6 +176,8 @@ export interface OrOptions {
   needle?: NeedleSpec;
   /** Round 9: the needle holder; without it the needle has no holder (rounds 7 and 8). */
   holder?: HolderSpec;
+  /** Round 10.1: the forceps; without it there is no second instrument (rounds 7 to 9 and subgoal 10.0). */
+  forceps?: ForcepsSpec;
 }
 
 /** Where the needle is in a stitch. */
@@ -210,7 +218,7 @@ export interface Stitch {
 
 export interface OrEvent {
   t: number;
-  kind: 'doel' | 'mis' | 'insteek' | 'uitsteek' | 'steek_klaar' | 'scheur' | 'prik' | 'klaar' | 'ruisvloer' | 'fout' | 'schacht' | 'glijdt' | 'terug' | 'doorgesneden' | 'uitgedraaid' | 'verwijderd' | 'risico' | 'landmark' | 'naaldvoerder' | 'draadbreuk';
+  kind: 'doel' | 'mis' | 'insteek' | 'uitsteek' | 'steek_klaar' | 'scheur' | 'prik' | 'klaar' | 'ruisvloer' | 'fout' | 'schacht' | 'glijdt' | 'terug' | 'doorgesneden' | 'uitgedraaid' | 'verwijderd' | 'risico' | 'landmark' | 'naaldvoerder' | 'draadbreuk' | 'pincet';
   text: string;
 }
 
@@ -222,6 +230,8 @@ export interface Pose {
   yaw: number;
   roll: number;
   tip: Vec3;
+  /** Round 10.1: the forceps in this frame (only in an attempt with a forceps). */
+  f?: ForcepsPose;
 }
 
 /** The loads of this moment. */
@@ -245,6 +255,8 @@ export interface Deformation {
   bridge: { p: Vec3; d: Vec3; f: number } | null;
   /** Round 9: the jaws of the needle holder pressing into the surface. */
   jaws: { p: Vec3; depth: number } | null;
+  /** Round 10.1: the points of the forceps pressing into the surface (one when it is closed, two when it is open). */
+  forceps: { p: Vec3; depth: number }[];
 }
 
 /** Comparison with a physical pad: what the model predicts for the same needle. */
@@ -517,7 +529,7 @@ export class OrSim {
   current: Stitch | null = null;
   phase: Phase = 'vrij';
   force: ForceState = { tissue: 0, needle: 0, kind: 'geen' };
-  deform: Deformation = { tent: null, drags: [], shaft: [], bridge: null, jaws: null };
+  deform: Deformation = { tent: null, drags: [], shaft: [], bridge: null, jaws: null, forceps: [] };
   /** Every hole made in the pad during this attempt; a torn hole is a slit (a polyline along the surface). */
   holes: Vec3[][] = [];
   /** Round 9: the width of each hole as the needle made it (mm; 0 without a needle from the set). */
@@ -561,6 +573,14 @@ export class OrSim {
   stopped = 0;
   /** Round 10.0: how the needle was loaded at every entry, in order (also of bites that did not become a stitch). */
   loads: Grip[] = [];
+  /** Round 10.1: the forceps now (null without one), and the force with which its points press on the tissue (N). */
+  forceps: ForcepsPose | null = null;
+  forcepsForce = 0;
+  /** Round 10.1: the largest of that force, updated in the frame and at the place where it is computed; the path of the
+   * working point since the task started (mm); the times the forceps closed. */
+  forcepsPeak = 0;
+  forcepsPath = 0;
+  forcepsClosures = 0;
   /** Faults of a task's own rule (round 8), by name. */
   faults: Record<string, number> = {};
   /** Counts the times the simulation itself moved the needle (a fresh needle); the input must follow. */
@@ -617,6 +637,7 @@ export class OrSim {
       this.grip = { at: opts.holder.grip.at, angle: opts.holder.grip.angle };
       this.gripPref = { at: opts.holder.grip.at, angle: opts.holder.grip.angle };
     }
+    if (opts.forceps) this.forceps = copyPose(opts.forceps.start);
   }
 
   /** The needle is in the tissue: punctured and not yet out. */
@@ -677,11 +698,17 @@ export class OrSim {
     this.log(kind, text);
   }
 
-  /** Advance by dt with the new needle centre, rotation and orientation (from mouse, keys or a VR controller). */
-  update(dt: number, c: Vec3, theta: number, yaw = 0, roll = 0) {
+  /**
+   * Advance by dt with the new needle centre, rotation and orientation (from mouse, keys or a VR controller). Round 10.1:
+   * and with the pose of the forceps, if there is one; without it the forceps stays where it was.
+   */
+  update(dt: number, c: Vec3, theta: number, yaw = 0, roll = 0, f?: ForcepsPose) {
     if (this.done) return;
-    this.input.push({ k: 'u', dt, c: [c[0], c[1], c[2]], theta, yaw, roll });
+    const withForceps = !!this.opts.forceps && f !== undefined;
+    this.input.push(withForceps ? { k: 'u', dt, c: [c[0], c[1], c[2]], theta, yaw, roll, f: copyPose(f as ForcepsPose) } : { k: 'u', dt, c: [c[0], c[1], c[2]], theta, yaw, roll });
     this.t += dt;
+    // The forceps first, and apart: nothing below reads what it does.
+    const dents = this.stepForceps(withForceps ? (f as ForcepsPose) : undefined);
     // Round 9: a needle that was let go stays where the tissue holds it, whatever the hand does.
     if (this.opts.holder && !this.grip) {
       c = this.c;
@@ -729,23 +756,77 @@ export class OrSim {
           this.phase = 'indrukken';
         }
       }
+      this.deform.forceps = dents;
       this.remember();
       return;
     }
     this.c = c;
     this.theta = theta;
     const tip = this.tip();
-    this.poses.push({ t: this.t, c: [...c], theta, yaw: this.yaw, roll: this.roll, tip });
+    this.poses.push(this.forceps ? { t: this.t, c: [...c], theta, yaw: this.yaw, roll: this.roll, tip, f: copyPose(this.forceps) } : { t: this.t, c: [...c], theta, yaw: this.yaw, roll: this.roll, tip });
     if (this.lastTip) this.speeds.push(dist(tip, this.lastTip) / Math.max(1e-3, dt));
     this.tipPath.push(tip);
     this.force = { tissue: 0, needle: 0, kind: 'geen' };
-    this.deform = { tent: null, drags: [], shaft: [], bridge: null, jaws: null };
+    this.deform = { tent: null, drags: [], shaft: [], bridge: null, jaws: null, forceps: dents };
     if (this.task === 'T0') this.updateT0(tip);
     else this.updateT1(tip, dt);
     this.checkShaft();
     this.checkJaws();
     this.trackArm();
     this.remember();
+  }
+
+  /**
+   * Round 10.1: one frame of the forceps. It takes the pose that is asked (the opening within its range), counts its
+   * path and its closures, and presses the tissue in where its points are below the surface: one dent when it is closed,
+   * two when it is open, with the force of the pad at the depth of the deepest point. That force and its maximum are
+   * kept here, apart from the needle's loads. Closing grasps nothing yet; the simulation says so, once per closure.
+   * Returns the dents for the view.
+   */
+  private stepForceps(f: ForcepsPose | undefined): { p: Vec3; depth: number }[] {
+    const spec = this.opts.forceps;
+    const prev = this.forceps;
+    if (!spec || !prev) return [];
+    const next = f ? { ...copyPose(f), open: Math.max(0, Math.min(spec.maxOpening, f.open)) } : prev;
+    if (this.started) this.forcepsPath += dist(prev.p, next.p);
+    this.forceps = next;
+    const tips = next.open > 0 ? forcepsTips(next) : [next.p];
+    const dents: { p: Vec3; depth: number }[] = [];
+    let deepest = 0;
+    for (const tip of tips) {
+      if (tip[1] >= 0) continue;
+      dents.push({ p: [tip[0], 0, tip[2]], depth: -tip[1] });
+      deepest = Math.max(deepest, -tip[1]);
+    }
+    this.forcepsForce = indentForce(this.p, deepest);
+    if (this.forcepsForce > this.forcepsPeak) this.forcepsPeak = this.forcepsForce;
+    if (prev.open > 0 && next.open === 0) {
+      this.forcepsClosures++;
+      // Round the needle: the working point within half a point's width of the needle.
+      if (this.forcepsToNeedle(next.p) <= spec.tipWidth / 2) this.log('pincet', 'Het pincet sluit zich om de naald, maar pakt de naald nog niet: opvangen en overgeven komen in subdoel 10.2.');
+      if (deepest > 0) this.log('pincet', 'Het pincet sluit op het weefsel, maar pakt het weefsel nog niet vast: vastpakken en everteren komen in ronde 11.');
+    }
+    return dents;
+  }
+
+  /** Round 10.1: distance from a point to the needle (the part of its circle that the needle occupies), mm. */
+  private forcepsToNeedle(q: Vec3): number {
+    const p = this.p;
+    const phi = angleOnNeedle(q, this.c, this.frame);
+    // The angle behind the tip, kept within the needle.
+    const behind = (((this.theta - phi) % 360) + 360) % 360;
+    const on = behind <= p.needleArc ? behind : behind - p.needleArc < 360 - behind ? p.needleArc : 0;
+    return dist(q, needlePoint(this.c, p.needleRadius, this.theta - on, this.frame));
+  }
+
+  /** Round 10.1: the forceps in the debrief, for information only (not in the count of faults). Empty without a forceps. */
+  forcepsMetrics(): Metric[] {
+    if (!this.opts.forceps) return [];
+    return [
+      { id: 'pincet_weg', label: 'Weglengte van de pincetpunt', value: this.forcepsPath, unit: 'mm', target: 'ter informatie' },
+      { id: 'pincet_gesloten', label: 'Keren dat het pincet sloot', value: this.forcepsClosures, unit: 'n', target: 'ter informatie; het pincet pakt nog niets vast (subdoel 10.2)' },
+      { id: 'pincet_druk', label: 'Grootste druk van het pincet op het weefsel (modelwaarde, per beeld bijgehouden)', value: this.forcepsPeak, unit: 'N', digits: 2, target: 'ter informatie; de grens voor te hard drukken komt in subdoel 10.3', note: 'de kracht van het kussen bij de indrukking van de diepste punt; telt niet mee in de belasting door de naald' },
+    ];
   }
 
   /** The needle's pose now. */
@@ -1883,6 +1964,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
         note: `scheuren ${this.tears} · teruggetrokken ${e.zelfde_gat} · wondrand niet gevat ${e.zijde} · te oppervlakkig ${e.oppervlakkig} · door het kussen ${e.te_diep} · schacht ${e.schacht} · draad doorgesneden ${this.cutThroughs} (steek verloren ${e.doorgesneden})${r9 ? ` · naaldvoerder in het weefsel ${this.jawFaults} · draad gebroken ${this.threadBreaks} · naald in het weefsel verdwenen ${this.buried} · naald niet meer te pakken ${this.unreachable}` : ''} · weggegleden zonder te prikken ${this.skids} (telt niet als fout)`,
       });
     }
+    out.push(...this.forcepsMetrics());
     out.push({
       id: 'ruisvloer', label: 'Ruisvloer van de invoer', value: noise, unit: 'mm', target: 'informatief',
       note: 'Muis op een desktop: geen trackingruis. Maten die niet duidelijk boven de ruisvloer uitkomen (zoals tremor) worden niet getoond.',

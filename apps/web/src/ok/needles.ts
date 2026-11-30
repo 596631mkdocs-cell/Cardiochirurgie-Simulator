@@ -13,6 +13,7 @@
  *   braided suture drags more; the suture breaks above its USP knot-pull strength (in sim.ts).
  */
 import { defaultRegister } from '@dsim/parameters';
+import { forcepsStart, type ForcepsSpec } from './forceps';
 import type { HolderSpec } from './holder';
 import type { OrParams, TaskId } from './sim';
 
@@ -84,10 +85,11 @@ export interface NeedleSpec {
   hole: number;
 }
 
-/** What the physics gets for round 9: the needle with its suture, and the needle holder. */
+/** What the physics gets for round 9: the needle with its suture, and the needle holder; round 10.1: the forceps. */
 export interface SimSetup {
   needle: NeedleSpec;
   holder: HolderSpec;
+  forceps?: ForcepsSpec;
 }
 
 /** How a needle changes the physics of the pad (all from the register). */
@@ -203,5 +205,17 @@ export function holderSpec(): HolderSpec {
     contact: reg('naaldvoerder.contact_mm'),
     pointGuard: reg('naald.punt_vrij_mm'),
     grip: { at: reg('naaldvoerder.laadpositie'), angle: reg('naaldvoerder.laadhoek_deg') },
+  };
+}
+
+/** Round 10.1: the forceps (the size of a point, the largest opening, the length drawn) and where it waits in this task. */
+export function forcepsSpec(task: TaskId): ForcepsSpec {
+  const maxOpening = reg('pincet.opening_max_mm');
+  return {
+    tipWidth: reg('pincet.punt_breedte_mm'),
+    tipThickness: reg('pincet.punt_dikte_mm'),
+    maxOpening,
+    length: reg('pincet.lengte_mm'),
+    start: forcepsStart(task, maxOpening),
   };
 }

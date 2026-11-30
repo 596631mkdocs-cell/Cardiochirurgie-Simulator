@@ -657,6 +657,27 @@ gecontroleerd", met vertrouwen laag.
 - **A218** Een export inlezen speelt de poging na uit de vastgelegde invoer, met de parameters uit de export. De uitkomst
   die in de export staat (steken, gaten, gebeurtenissen) wordt alleen vergeleken met de nagespeelde uitkomst en bij een
   verschil gemeld; de nagespeelde uitkomst is wat het scherm toont.
+
+## Ronde 10.1 (het pincet op de desktop)
+
+- **A207** Het pincet: punt 1,5 mm breed, per been 0,8 mm dik, grootste opening tussen de punten 8 mm, 60 mm getekend.
+  Aannames zonder bron; welk pincet en welke maten kloppen, is vraag V204.
+- **A208** De stand van het pincet is het werkpunt (midden tussen de punten), de richting naar de hand (om de verticaal
+  en omhoog), de draaiing om zijn eigen as en de opening. De twee punten volgen daaruit; de benen lopen in beeld naar
+  één punt bij de hand en zijn daar breder getekend. Alleen de punten raken het weefsel, de benen niet.
+- **A209** Waar een punt van het pincet het oppervlak bereikt, drukt hij het in met de kracht van het kussen bij die
+  indrukking (dezelfde formule als voor de naaldpunt en de kaken; een stompe punt is in het echt stijver). De diepste
+  punt bepaalt de kracht; één deuk bij een gesloten pincet, twee bij een open. De kracht en haar maximum staan apart
+  van de belasting door de naald en tellen in 10.1 niet als fout.
+- **A210** Desktopbediening met een actieve hand: de muis en de bewegingstoetsen gaan naar één hand, de andere houdt
+  zijn stand. De opening loopt met 30 mm/s; de punten kunnen tot 2 mm onder het oppervlak; het pincet staat tussen 15°
+  en 90°. De beginstand per taak (rechts in beeld, boven het weefsel) is een keuze voor de scène. Geen klinische
+  waarden.
+- **A211** Het pincet sluit zich "om de naald" als het werkpunt bij het dichtgaan binnen een halve puntbreedte van de
+  naald ligt. In 10.1 gebeurt er dan niets, met een melding; in 10.2 wordt dit pakken.
+- **A212** De stand van het pincet staat in dezelfde invoerregel als die van de naald. Een beeld zonder pincetstand laat
+  het pincet staan. Een poging met pincet heeft formaat 6; het model blijft `ok-10.0`, omdat het pincet in 10.1 niets
+  aan de fysica van de naald verandert.
 - **A219** (aanvulling op A206) Verandert een herstel de uitkomst van dezelfde invoer, dan krijgt het model een nieuwe
   versie, ook binnen een subdoel: de bouw van 10.0 zoals die naar de review ging, schreef `ok-10.0`; na het verwerken van
   de review is het `ok-10.0.1`.

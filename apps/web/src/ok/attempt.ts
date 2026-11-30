@@ -6,14 +6,17 @@
  * movement of one stitch replayed with one change (shifted or tilted), with everything before it the same.
  */
 import { AnnulusTask, clockHour, mvParams, MV_FAULT_NL, REGION_NL, RISK_CONSEQUENCE, RISK_NL, needleRelation, type MvParams, type MvStitch, type RiskId } from './annulus';
+import type { ForcepsSpec } from './forceps';
 import { graspCheck, type HolderSpec } from './holder';
-import { holderSpec, needleSpec, withNeedle, type NeedleId, type NeedleSpec } from './needles';
+import { forcepsSpec, holderSpec, needleSpec, withNeedle, type NeedleId, type NeedleSpec } from './needles';
 import { orParams } from './params';
 import { needleFrame, OK_MODEL, OrSim, type OkInput, type OrParams, type Stitch, type TaskId, type Vec3 } from './sim';
 
-/** Round 9: which needle from the set the attempt uses (the needle holder always comes with it). */
+/** Round 9: which needle from the set the attempt uses (the needle holder always comes with it). Round 10.1: with the
+ * forceps as a second instrument or without it (the attempts of rounds 7 to 9 and subgoal 10.0). */
 export interface OkSetup {
   needle: NeedleId;
+  forceps?: boolean;
 }
 
 export interface Attempt {
@@ -27,7 +30,7 @@ export interface Attempt {
 
 export function attemptOf(x: OrSim | AnnulusTask): Attempt {
   const sim = x instanceof AnnulusTask ? x.sim : x;
-  const setup = sim.opts.needle ? { needle: sim.opts.needle.id } : null;
+  const setup: OkSetup | null = sim.opts.needle ? { needle: sim.opts.needle.id, ...(sim.opts.forceps ? { forceps: true } : {}) } : null;
   return x instanceof AnnulusTask ? { task: 'MA', sim: x.sim, ma: x, setup } : { task: x.task, sim: x, ma: null, setup };
 }
 
@@ -40,20 +43,21 @@ export function newAttempt(task: TaskId, setup?: OkSetup | null): Attempt {
   if (!setup) return task === 'MA' ? attemptOf(new AnnulusTask(mvParams())) : attemptOf(new OrSim(orParams(), task));
   const needle = needleSpec(setup.needle);
   const holder = holderSpec();
-  if (task === 'MA') return attemptOf(new AnnulusTask(mvParams(), undefined, undefined, { needle, holder }));
-  return attemptOf(new OrSim(withNeedle(orParams(), needle), task, undefined, { needle, holder }));
+  const forceps = setup.forceps ? { forceps: forcepsSpec(task) } : {};
+  if (task === 'MA') return attemptOf(new AnnulusTask(mvParams(), undefined, undefined, { needle, holder, ...forceps }));
+  return attemptOf(new OrSim(withNeedle(orParams(), needle), task, undefined, { needle, holder, ...forceps }));
 }
 
 /** An attempt from exact parameters (and, from round 9, the exact needle and holder): for replays and exports. */
-function exactAttempt(task: TaskId, p: OrParams, seed: number | undefined, mv: MvParams | null, needle?: NeedleSpec, holder?: HolderSpec): Attempt {
-  const setup = needle && holder ? { needle, holder } : null;
+function exactAttempt(task: TaskId, p: OrParams, seed: number | undefined, mv: MvParams | null, needle?: NeedleSpec, holder?: HolderSpec, forceps?: ForcepsSpec): Attempt {
+  const setup = needle && holder ? { needle, holder, ...(forceps ? { forceps } : {}) } : null;
   if (task === 'MA' && mv) return attemptOf(setup ? new AnnulusTask(mv, undefined, undefined, setup, p) : new AnnulusTask(mv, p));
   return attemptOf(new OrSim(p, task, seed, setup ?? {}));
 }
 
 /** A new, empty attempt with the same parameters (and the same anatomy for MA). */
 export function freshLike(a: Attempt): Attempt {
-  return exactAttempt(a.task, a.sim.p, a.sim.seed, a.ma ? a.ma.mv : null, a.sim.opts.needle, a.sim.opts.holder);
+  return exactAttempt(a.task, a.sim.p, a.sim.seed, a.ma ? a.ma.mv : null, a.sim.opts.needle, a.sim.opts.holder, a.sim.opts.forceps);
 }
 
 /**
@@ -86,8 +90,8 @@ export function feed(a: Attempt, events: readonly OkInput[], lenientGrasp = fals
       else a.sim.release();
     } else if (e.k === 'u') {
       const c: Vec3 = [e.c[0], e.c[1], e.c[2]];
-      if (ma) ma.update(e.dt, c, e.theta, e.yaw, e.roll);
-      else a.sim.update(e.dt, c, e.theta, e.yaw, e.roll);
+      if (ma) ma.update(e.dt, c, e.theta, e.yaw, e.roll, e.f);
+      else a.sim.update(e.dt, c, e.theta, e.yaw, e.roll, e.f);
     } else if (e.k === 'pull') {
       if (ma) ma.pullThrough();
       else a.sim.pullThrough();
@@ -190,6 +194,16 @@ function changed(a: Attempt, k: number, span: OkInput[], change: StitchChange): 
   return span.map((e) => (e.k === 'u' ? { ...e, roll: e.roll + d } : e));
 }
 
+/**
+ * The inputs of stitch k as the learner made them, and with one change (for the what-if). Only the needle changes: the
+ * forceps of every frame stays as it was (round 10.1).
+ */
+export function changedStitchInputs(a: Attempt, k: number, change: StitchChange): { original: OkInput[]; changed: OkInput[] } {
+  const { start, end } = stitchSpan(a, k);
+  const original = a.sim.input.slice(start, end);
+  return { original, changed: changed(a, k, original, change) };
+}
+
 /** One stitch in words, for the comparison and the what-if. */
 export function stitchVerdict(s: MvStitch): string {
   if (s.hits.length) return `geraakt: ${s.hits.map((id) => `${RISK_NL[id]} (${RISK_CONSEQUENCE[id]})`).join(', ')}`;
@@ -274,14 +288,16 @@ export function compareAttempts(prev: Attempt, now: Attempt, from: number): Comp
 export function exportAttempt(a: Attempt) {
   const sim = a.sim;
   return {
-    format: sim.opts.needle ? ('dsim-or-poses/5' as const) : ('dsim-or-poses/4' as const),
+    // Round 10.1: format 6 is format 5 with the forceps: its sizes and waiting pose in the setup, its pose in the inputs
+    // and the poses. An attempt without a forceps keeps format 4 or 5, byte for byte.
+    format: sim.opts.forceps ? ('dsim-or-poses/6' as const) : sim.opts.needle ? ('dsim-or-poses/5' as const) : ('dsim-or-poses/4' as const),
     // Round 10.0: the version of the OK physics that made this attempt; a replay with another version may differ.
     model: OK_MODEL,
     task: a.task,
     params: sim.p,
     seed: sim.seed,
     mv: a.ma ? a.ma.mv : null,
-    setup: sim.opts.needle && sim.opts.holder ? { needle: sim.opts.needle.id, spec: sim.opts.needle, holder: sim.opts.holder } : null,
+    setup: sim.opts.needle && sim.opts.holder ? { needle: sim.opts.needle.id, spec: sim.opts.needle, holder: sim.opts.holder, ...(sim.opts.forceps ? { forceps: sim.opts.forceps } : {}) } : null,
     noise_floor_mm: sim.noise.value,
     events: sim.events,
     stitches: sim.stitches,
@@ -310,7 +326,7 @@ export interface OkExport {
   seed?: number;
   mv: MvParams | null;
   input: OkInput[];
-  setup?: { spec: NeedleSpec; holder: HolderSpec } | null;
+  setup?: { spec: NeedleSpec; holder: HolderSpec; forceps?: ForcepsSpec } | null;
   model?: string;
   /** The outcome as it was when the export was made (not used for the replay, only compared with it). */
   stitches?: unknown[];
@@ -329,14 +345,14 @@ export interface ReadExport {
   difference: string | null;
 }
 
-/** An attempt replayed from its export (format 4 or 5). Parameters the export does not have yet come from the register. */
+/** An attempt replayed from its export (format 4, 5 or 6). Parameters the export does not have yet come from the register. */
 export function fromExport(json: OkExport): Attempt {
-  const a = exactAttempt(json.task, { ...orParams(), ...json.params }, json.seed, json.mv, json.setup?.spec, json.setup?.holder);
+  const a = exactAttempt(json.task, { ...orParams(), ...json.params }, json.seed, json.mv, json.setup?.spec, json.setup?.holder, json.setup?.forceps);
   feed(a, json.input);
   return a;
 }
 
-const EXPORT_FORMAT = /^dsim-or-poses\/[45]$/;
+const EXPORT_FORMAT = /^dsim-or-poses\/[456]$/;
 const TASKS: TaskId[] = ['T0', 'T1', 'MA'];
 
 /**
@@ -353,7 +369,7 @@ export function readExport(text: string): ReadExport {
     throw new Error('Dit bestand is geen geldige JSON.');
   }
   if (!json || typeof json !== 'object' || typeof json.format !== 'string' || !EXPORT_FORMAT.test(json.format)) {
-    throw new Error('Dit bestand is geen export van de OK-simulator (verwacht: "format": "dsim-or-poses/4" of "dsim-or-poses/5").');
+    throw new Error('Dit bestand is geen export van de OK-simulator (verwacht: "format": "dsim-or-poses/4", "/5" of "/6").');
   }
   if (!json.task || !TASKS.includes(json.task)) throw new Error('Deze export noemt geen taak die de OK-simulator kent (T0, T1 of MA).');
   if (!json.params || typeof json.params !== 'object') throw new Error('Deze export kan niet worden nagespeeld: de parameters ontbreken.');
