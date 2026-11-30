@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 
 const BLOCK = 2;
 const deny = (why) => {
-  console.error(`Geblokkeerd door scripts/werk/bewaak-main.mjs: ${why} Samenvoegen in main doet de gebruiker op GitHub, via een pull request (CLAUDE.md).`);
+  console.error(`Geblokkeerd door scripts/werk/bewaak-main.mjs: ${why} Samenvoegen gaat alleen via scripts/werk/samenvoegen.mjs, door het overleg (CLAUDE.md, "Samenvoegen").`);
   process.exit(BLOCK);
 };
 
@@ -24,6 +24,7 @@ try {
 const command = String(input?.tool_input?.command ?? '');
 if (!command) process.exit(0);
 
+// The overleg merges only through scripts/werk/samenvoegen.mjs, which checks the conditions itself.
 if (/\bgh\s+pr\s+merge\b/.test(command) || /pulls\/\d+\/merge\b/.test(command)) {
   deny('een pull request samenvoegen.');
 }

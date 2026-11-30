@@ -25,7 +25,11 @@ die het verst is, en ga daar verder. Staan er twee open pull requests van je spo
    - criteria laten schrijven: `/ronde-criteria <subdoel>`
    - bouwen na akkoord: `Akkoord met <nummers>; afwijkend: <...>. /ronde-bouw <subdoel>`
    - review verwerken: `/review-verwerken R<ronde>`
-4. Zeg wat op de gebruiker wacht (beslissen, spelen, de reviewer vragen, samenvoegen) en in welke volgorde
+4. **Samenvoegen** doet het overleg zelf, zonder te melden (CLAUDE.md, "Samenvoegen"): docs- en werkwijze-PR's na een
+   groene CI; een PR met modelgedrag pas nadat je de beantwoorde review hebt nagespeeld en
+   "Akkoord overleg: #<nr>" op de PR hebt gezet. Dan `node scripts/werk/samenvoegen.mjs <nr>`. Per stapel de onderste
+   eerst. Speelmomenten en een review die "niet opgelost" zegt, blijven bij de gebruiker.
+5. Zeg wat op de gebruiker wacht (beslissen, spelen, de reviewer vragen, samenvoegen) en in welke volgorde
    samenvoegen: per stapel de onderste eerst, en alleen na een groene CI en een verwerkte review.
 
 Verandert wat op de gebruiker wacht, werk dan `docs/sporen/overleg.md` bij (pull request met alleen docs).
