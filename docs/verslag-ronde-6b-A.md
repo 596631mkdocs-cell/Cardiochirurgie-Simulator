@@ -284,8 +284,8 @@ Criteria: `docs/rondes/ronde-6b-A.md` (H1–H12). Besluiten 1b en 2a. Basis `mai
   `spont.hypoxic_vt_floor` × de anatomische dode ruimte, met `exp(−h · demping / spont.hypoxic_pattern_scale)`; de
   frequentie is ademminuutvolume / teugvolume. Het ademminuutvolume zelf verandert in die stap niet. Boven de drempel
   wordt de tak niet genomen (H2 toetst dat per stap exact).
-- **Register**: `spont.hypoxic_pattern_scale` (14 mmHg neonaat en zuigeling, 10 kind en volwassene; bereik 8–25) en
-  `spont.hypoxic_vt_floor` (1,6; 1,3–2,2), placeholder, eigen modelkeuze. De schaal moet positief zijn, de vloer groter
+- **Register**: `spont.hypoxic_pattern_scale` (14 mmHg neonaat en zuigeling, bereik 10–20; 10 kind en volwassene, bereik
+  8–14) en `spont.hypoxic_vt_floor` (1,6; 1,5–1,9; bereiken versmald na tegenlezing T2), placeholder, eigen modelkeuze. De schaal moet positief zijn, de vloer groter
   dan 1, anders een fout bij de start met het id. Bereik van `spont.hypoxic_gain` 0,01–0,035 (was 0,06), waarde 0,03.
 - **V6**: een beperking erbij (de tachypneu komt alleen uit het zuurstoftekort). `ENGINE_VERSION` 0.6.0.
 - **Gemeten, kamerlucht, 15 minuten atelectase 0,5** (was → nu): volwassene RR 17,6 → 41,1 bij SaO2 72 %, PaCO2 32,9 →
@@ -348,3 +348,21 @@ H5 ving de laatste drie niet; aangescherpt in 5a4401a. Per les:
 - Tachypneu door de stijve long, ademarbeid en uitputting, gaspen en de stijging van de hartfrequentie bij hypoxemie
   ontbreken (A421, V312). Vlak voor de stilstand ademt V6 nog 60/min.
 - H7 toetst elke registergrens apart; combinaties alleen in een proef. Alleen de stap van 1 s.
+
+### Tegenlezing (subagent `tegenlezer`, op 4b1b69b)
+
+- **T1 (belangrijk) verwerkt.** De debrief van V6 zei dat de PaCO2 daalt en noemde "lage PaO2 met een lage PaCO2"; het
+  model houdt de PaCO2 nu eerst normaal (op t600 binnen 3 mmHg van de uitgang, laagste vóór de stilstand 33,8–34,6).
+  De drie teksten (samenvatting, leerpunt, uitleg bij het bloedgas) zeggen nu "normale of lage PaCO2"; test
+  "wat V6 over de PaCO2 zegt, past bij het model" (tekst en gedrag, 13 nummers). Of het model juist een lage PaCO2 moet
+  geven, is een klinische vraag (V313) en een beslispunt voor de gebruiker.
+- **T2 (belangrijk) verwerkt.** In de bereiken verdween het mechanisme (vloer 2,2 boven het teugvolume in rust van
+  neonaat en zuigeling) of werd het extreem (vloer 1,3 en schaal 8: neonaat 154/min, PaCO2 45). Bereiken versmald;
+  test "het mechanisme blijft werken binnen de registerbereiken" (elke hoek: RR ≥ 1,3 ×, PaCO2 30–42), eerst rood (4).
+  Combinatie met `co2.vd_anat_per_kg` 3,0 blijft zwakker (neonaat 1,17 ×): A422.
+- **T3 (klein) verwerkt.** De H7-test is smaller dan de tekst van het criterium; het rondebestand zegt dat nu. Het volle
+  rooster van de tegenlezer (5+ apparaten, drie atelectasegraden, 1500 s) gaf geen slingeren.
+- **T4 (klein) verwerkt.** Het onderzoek wordt nu bij alle 13 nummers getoetst; H2 noemt atelectase 0,15.
+- **T5 (klein) verwerkt.** V311 zei 75 % bij 41/min; gemeten 72 %.
+- Mutatieproeven van de tegenlezer (H1, H2 twee, H5, H7, H11 twee): alle rood. Tijdstap 0,25–2 s: zelfde eindtoestand.
+

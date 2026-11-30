@@ -161,6 +161,29 @@ describe('ronde 6b-A.3 · H5 een opioïd remt ook deze prikkel', () => {
   });
 });
 
+describe('tegenlezing T2 · het mechanisme blijft werken binnen de registerbereiken', () => {
+  // Every corner of the ranges of spont.hypoxic_vt_floor × spont.hypoxic_pattern_scale (les 9 and 16): the rate still
+  // rises clearly and the PaCO2 stays plausible. Before, a floor of 2,2 lay above the resting tidal volume of the
+  // neonate and the infant (2,21 and 2,29 dead spaces), so the shift disappeared there.
+  const reg = defaultRegister();
+  const rowFor = (id: string, population: Population) => { const rows = reg.byId.get(id) ?? []; return rows.find((r) => r.population === population) ?? rows.find((r) => r.population === 'alle'); };
+  for (const population of ['neonaat', 'zuigeling', 'kind', 'volwassene'] as Population[]) {
+    it(`snel en oppervlakkig in elke hoek van het bereik: ${population}`, () => {
+      const floor = rowFor('spont.hypoxic_vt_floor', population), scale = rowFor('spont.hypoxic_pattern_scale', population);
+      expect(floor && scale).toBeTruthy();
+      const base = breathe({ population, atel: 0, seconds: 900 }).out;
+      expect(floor!.range_high, 'vloer onder het teugvolume in rust').toBeLessThan(base.vt / (valuesFor(population)['co2.vd_anat_per_kg']! * makePatient({ population }).weightKg));
+      for (const f of [floor!.range_low, floor!.range_high]) for (const sc of [scale!.range_low, scale!.range_high]) {
+        const o = breathe({ population, atel: 0.5, seconds: 900, overrides: { 'spont.hypoxic_vt_floor': f, 'spont.hypoxic_pattern_scale': sc } }).out;
+        const tag = `vloer ${f} schaal ${sc}`;
+        expect(o.rr / base.rr, tag).toBeGreaterThanOrEqual(1.3);
+        expect(o.paco2, tag).toBeGreaterThanOrEqual(30);
+        expect(o.paco2, tag).toBeLessThanOrEqual(42);
+      }
+    });
+  }
+});
+
 describe('ronde 6b-A.3 · H7 geen slingeren binnen de registerbereiken', () => {
   // Every spont.* value and co2.tau at the low and high end of its register range, on room air and on high flow at
   // 3,5 × the minute ventilation with FiO2 1 (where the entrainment loop is strongest: before this round the

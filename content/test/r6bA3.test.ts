@@ -33,11 +33,14 @@ describe('ronde 6b-A.3 · H6 V6 onbehandeld is kortademig vóór de sputumretent
     });
   }
 
-  it('het onderzoek van de longen noemt de hulpademhalingsspieren', () => {
-    const r = playBaselineRun({ scenario: 'V6', variant: 0, play: 'geen' }, (x) => { if (Math.abs(x.t - 500) < 1e-9) x.act({ type: 'exam', part: 'longen' }); });
-    const finding = r.log.find((l) => l.kind === 'bevinding' && l.t > 500);
-    expect(finding?.text).toMatch(/hulpademhalingsspieren/);
-  });
+  for (const v of VARIANTS) {
+    it(`het onderzoek van de longen noemt de hulpademhalingsspieren: nr. ${v}`, async () => {
+      await yieldToWorker();
+      const r = playBaselineRun({ scenario: 'V6', variant: v, play: 'geen' }, (x) => { if (Math.abs(x.t - 500) < 1e-9) x.act({ type: 'exam', part: 'longen' }); });
+      const finding = r.log.find((l) => l.kind === 'bevinding' && l.t > 500);
+      expect(finding?.text).toMatch(/hulpademhalingsspieren/);
+    });
+  }
 });
 
 describe('ronde 6b-A.3 · H5 fentanyl: geen tachypneu, wel hypoventilatie', () => {
@@ -97,6 +100,30 @@ describe('ronde 6b-A.3 · H10 V6 noemt wat niet gemodelleerd is', () => {
     expect(text).toMatch(/met zuurstof/i);
     expect(text).toMatch(/[Aa]demarbeid, vermoeidheid en uitputting worden niet gemodelleerd/);
   });
+});
+
+describe('tegenlezing T1 · wat V6 over de PaCO2 zegt, past bij het model', () => {
+  it('de casus belooft geen dalende of lage PaCO2 bij shunt, maar een normale of lage', () => {
+    const s = scenarioById('V6') as NonNullable<ReturnType<typeof scenarioById>>;
+    const text = JSON.stringify([s.debrief, s.expected_actions, s.learning_objectives]);
+    expect(text).not.toMatch(/PaCO2 juist daalt/);
+    expect(text).not.toMatch(/lage PaO2, lage PaCO2/);
+    expect(text).not.toMatch(/Lage PaO2 met een lage PaCO2/);
+    expect(text).toMatch(/normale of lage PaCO2/);
+  });
+  for (const v of VARIANTS) {
+    it(`V6 onbehandeld: eerst een normale PaCO2, later licht lager: nr. ${v}`, async () => {
+      await yieldToWorker();
+      let at600 = Number.NaN, min = Infinity, ref = Number.NaN;
+      playBaselineRun({ scenario: 'V6', variant: v, play: 'geen' }, (x) => {
+        ref = x.patient.k.paco2Ref;
+        if (Math.abs(x.t - 600) < 1e-9) at600 = x.snap.paco2;
+        if (x.snap.rr > 1) min = Math.min(min, x.snap.paco2);
+      });
+      expect(Math.abs(at600 - ref), 'normaal op t600').toBeLessThan(3);
+      expect(min, 'later lager').toBeLessThan(ref - 3);
+    });
+  }
 });
 
 describe('ronde 6b-A.3 · H11 elke nieuwe waarde in een aanname', () => {
