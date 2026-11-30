@@ -532,10 +532,10 @@ Niets houdt het bouwen tegen: de analyse verandert geen waarde. Nieuwe vragen:
 2. **De vragenlijst.** De tijdpadregel zegt "de vragenlijst gaat alleen daarover", maar R6-1 is vooraf vastgelegd
    (vingerafdruk, v2) en je koos "nu niet uitzetten".
    - a. R6-1 blijft zoals hij is. 6b-A.4 levert een dekkingstabel voor V2 en V7 en een conceptlijst voor de andere
-     casussen. Een volgende vragenlijst (en het aanpassen van R6-1 als V7 slecht gedekt is) wordt een eigen subdoel.
+     casussen. Een volgende vragenlijst voor de andere casussen wordt een eigen subdoel.
    - b. R6-1 nu aanpassen aan de uitkomst, met een nieuwe vastlegging v3.
 
-   *Voorstel:* a. V2 is in de proef al goed gedekt, en een derde vastlegging hoort pas als de analyse af is. *Niets
+   *Voorstel:* a. V2 en V7 zijn in de proef al goed gedekt, en een derde vastlegging hoort pas als de analyse af is. *Niets
    gekozen:* a.
 3. **Variatielijsten van ronde 6.**
    - a. Nu niet aanpassen; alleen het verschil melden (S10).
