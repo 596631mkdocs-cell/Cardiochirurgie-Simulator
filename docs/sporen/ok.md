@@ -1,6 +1,6 @@
 # Werkstand OK-spoor
 
-Bijgewerkt: 2026-11-30, na het verwerken van de review van R10.0 (issue #13) en het samenvoegen met 10.1 en `main`.
+Bijgewerkt: 2026-11-30 (overleg: speelmoment 10.1 en volgorde), daarvoor na het verwerken van de review van R10.0 (issue #13) en het samenvoegen met 10.1 en `main`.
 Branch: `ronde-10-0-herstel` (pull request #8 naar `main`). Dit is de enige branch van het spoor waar werk op staat;
 er is één bouwsessie eigenaar van.
 
@@ -32,14 +32,25 @@ er is één bouwsessie eigenaar van.
 - 10.1 heeft nog **geen review** door Astra gehad. Samenvoegen van #8 brengt 10.1 dus ongereviewd in `main`, tenzij de
   reviewer het in de hertoets meeneemt.
 
+## Speelmoment 10.1 (gebruiker, 30 november 2026)
+
+- De bediening van het pincet is prima.
+- **De huid reageert nog onvoldoende realistisch op de naald.** Dat is het weefselmodel (hoogteveld), niet het pincet.
+
+Besluit van de gebruiker: het OK-spoor doet **eerst ronde 11 (weefsel dat echt vervormt)**, daarna pas 10.2
+(opvangen en overgeven) en 10.3 (tegendruk). 10.4 blijft na 10.3.
+
 ## Volgende stap
 
-1. De reviewer kijkt opnieuw naar pull request #8: de hertoets van 10.0 (blokkerend waren B1, B2 en B5; B3 en B4
-   kregen een andere rekenwijze) en de eerste review van 10.1 (L1–L9).
-2. Daarna het speelmoment van de gebruiker met 10.1 (wat te proberen: V206), en dan de criteria van 10.2 en 10.3
-   opnieuw voorleggen; die zijn tot dan voorlopig.
+1. Pull request #8 wordt door het overleg samengevoegd zodra de CI groen is (hertoets gedaan, akkoord staat erop).
+2. Daarna 11.1 bouwen op een branch vanaf `main`, volgens `docs/rondes/ronde-11.md` deel B (N1–N12) en de meting in
+   `docs/sporen/ok-ronde-11-meting.md`. Neem in 11.1 mee: B8 (vaste tijdstap ook voor prikken en scheuren) en de
+   end-to-endcontrole van 10.1 L6/L7 die meer dan 300 beelden eist; die hangt af van de snelheid van de runner (op de
+   CI van `a5eda57` 275 beelden) en moet op iets vasts toetsen.
+3. Voeg bij het eerste werk na #8 `ok-ronde-11-meting.md` samen met dit bestand.
+4. De criteria van 10.2 en 10.3 blijven voorlopig tot ronde 11 klaar is; leg ze dan opnieuw voor, op het nieuwe weefsel.
 
-Niet zelf samenvoegen. Niet aan 10.2 of 10.3 beginnen vóór de gebruiker het zegt.
+Niet zelf samenvoegen.
 
 ## Te beslissen door de gebruiker
 
