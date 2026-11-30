@@ -27,6 +27,8 @@ const IRREGULAR_MS = [4, 31, 12, 50, 8]; // the irregular frame sequence of revi
 if (on('tijd')) {
   console.log('## Rekentijd per substap (Node, één draad)\n');
   const rows: (string | number)[][] = [];
+  // Warm up the JIT on a small pad first, or the first rows of the table measure the compiler.
+  for (const model of ['neo', 'veren'] as const) { const warm = new Pad({ ...base, cell: 2, model }); for (let i = 0; i < 1500; i++) warm.substep(1e-3); }
   for (const model of ['neo', 'veren'] as const) for (const cell of CELLS as number[]) {
     const pad = new Pad({ ...base, cell, model });
     const batch = Math.max(3, Math.min(300, Math.round(1.5e6 / pad.nt)));
