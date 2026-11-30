@@ -1,6 +1,6 @@
 // Inventory of screenshots of the current app (1366x768). Run from the repo root: node docs/ui/huidig/maak.mjs [nr ...]
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 const file = 'file://' + resolve('dist/dienstsimulator.html');
 const out = resolve('docs/ui/huidig') + '/';
@@ -43,7 +43,7 @@ const shots = [
   [14, 'dialoog-pacing', '#/ic/K6', async (p) => { await bed(p); await p.waitForTimeout(800); await p.getByRole('button', { name: 'Pacing', exact: true }).click(); await p.waitForTimeout(400); }],
   [15, 'scenario-afgelopen', '#/ic/V1', async (p) => { await bed(p); await p.evaluate(() => window.dsim.fastForward(window.dsim.runner().scenario.end_conditions.time_limit_s + 3600)); await p.getByRole('dialog', { name: /Scenario afgelopen|overleden/ }).waitFor({ timeout: 8000 }); await p.waitForTimeout(500); }],
   [16, 'debrief-bovenaan', '#/ic', debrief],
-  [17, 'debrief-volledig', '#/ic', debrief, { fullPage: true }],
+  [17, 'debrief-volledig', '#/ic', async (p) => { await debrief(p); const h = await p.evaluate(() => document.querySelector('main.debrief').scrollHeight); await p.setViewportSize({ width: 1366, height: h + 120 }); await p.waitForTimeout(800); }], // the debrief scrolls in an inner <main>, so fullPage does not work: grow the viewport instead
   [18, 'mdo-scherm', '#/mdo/M4', async (p) => { await p.waitForTimeout(600); }],
   [19, 'mdo-dialoog-aan-bed', '#/ic/V4', async (p) => {
     await bed(p); await p.evaluate(() => window.dsim.fastForward(600));
@@ -83,4 +83,4 @@ for (const [nr, name, hash, act, opts = {}] of shots) {
   console.log(fname, ok ? 'ok' : 'MISLUKT: ' + last, JSON.stringify(report.filter((r) => r.nr === nr).flatMap((r) => r.console)));
 }
 await plain.close(); await gl.close();
-writeFileSync(out + 'maak-uitvoer.json', JSON.stringify(report, null, 1));
+
