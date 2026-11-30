@@ -1,6 +1,6 @@
 import { EXAM_LABEL, type ExamPart, optionLabel, type InterpretableTest } from '@dsim/physio-engine';
 import { RUN_SCRIPTS, scenarioById, SCENARIOS } from '@dsim/content';
-import { playScript, replay, ScenarioRunner, type Level, type RunLog, type Scenario, formularyItem, MDO_LABEL, type MdoOption } from '@dsim/scenario';
+import { describeAction, playScript, prepareRewind, replay, rewindTo, ScenarioRunner, type Level, type RewindSource, type RunLog, type Scenario, formularyItem, MDO_LABEL, type MdoOption } from '@dsim/scenario';
 import { buildDebrief, scoreRun, type Debrief, type ScoreReport } from '@dsim/scoring';
 import { load, save } from '../storage';
 
@@ -14,6 +14,8 @@ export interface FinishedRun {
   label: string;
   /** Highest simulation speed used during an own run (time scores are less comparable above 1×). */
   maxSpeed?: number;
+  /** Round 8c.1: this run was set back from `parent` to step `step` (time `t`) and played on from there. */
+  rewound?: { parent: FinishedRun; parentLabel: string; step: number; t: number };
 }
 
 let current: ScenarioRunner | null = null;
@@ -67,14 +69,19 @@ export function currentRunner(id?: string): ScenarioRunner | null {
 
 export function finalize(runner: ScenarioRunner, source: FinishedRun['source'] = 'eigen run', label?: string, opts: { maxSpeed?: number } = {}): FinishedRun {
   const score = scoreRun(runner.scenario, runner);
+  const origin = rewindOrigin(runner);
+  const back = origin ? ` · teruggezet vanaf ${mmss(origin.t)}` : '';
+  // How fast the part before the moment ran is not in the runlog: the highest speed of the original counts as well.
+  const speeds = [opts.maxSpeed, origin?.parent.maxSpeed].filter((x): x is number => x !== undefined);
   const run: FinishedRun = {
     scenario: runner.scenario,
     runner,
     score,
     debrief: buildDebrief(runner.scenario, runner, score),
     source,
-    label: label ?? `${runner.scenario.id} · ${source} · ${new Date().toLocaleString('nl-NL')}`,
-    maxSpeed: opts.maxSpeed,
+    label: label ?? `${runner.scenario.id} · ${source}${back} · ${new Date().toLocaleString('nl-NL')}`,
+    maxSpeed: speeds.length ? Math.max(...speeds) : undefined,
+    ...(origin ? { rewound: { parent: origin.parent, parentLabel: origin.parent.label, step: origin.step, t: origin.t } } : {}),
   };
   last = run;
   if (source === 'eigen run') storeRunlog(runner.runlog, run.label);
@@ -107,6 +114,115 @@ export function runFromLog(log: RunLog, label: string): FinishedRun {
 export function setLast(run: FinishedRun) {
   last = run;
   emit();
+}
+
+// Round 8c.1: set a finished run back to a moment (docs/rondes/ronde-8c.md).
+
+const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const HOUR_S = 3600;
+
+/** The hour of the ward clock at simulation time t (the urimeter counts per clock hour). */
+export function hourIndex(s: Scenario, t: number): number {
+  const [hh, mm] = s.patient.clock_start.split(':').map(Number);
+  return Math.floor((((hh ?? 0) * 60 + (mm ?? 0)) * 60 + t) / HOUR_S);
+}
+
+/** Where a rewound runner came from, and the screen state the original had at that moment. */
+export interface RewindOrigin {
+  parent: FinishedRun;
+  step: number;
+  t: number;
+  /** The urimeter's start of the current clock hour, as the IC screen took it at 1× (first step of the hour). */
+  hour: { idx: number; cum: number };
+}
+const origins = new WeakMap<ScenarioRunner, RewindOrigin>();
+const sources = new WeakMap<RunLog, RewindSource>();
+
+export function rewindOrigin(runner: ScenarioRunner): RewindOrigin | null {
+  return origins.get(runner) ?? null;
+}
+
+/** One choice per step with own actions before the end: "just before" those actions. */
+export interface RewindChoice {
+  step: number;
+  t: number;
+  text: string;
+}
+export function rewindChoices(run: FinishedRun): RewindChoice[] {
+  const log = run.runner.runlog;
+  const end = log.end_step ?? 0;
+  const out: RewindChoice[] = [];
+  for (const a of log.actions) {
+    if (a.step >= end) continue;
+    const text = describeAction(a.action, run.scenario, run.scenario.patient.weight_kg);
+    const last = out[out.length - 1];
+    if (last && last.step === a.step) last.text = `${last.text}; ${text}`;
+    else out.push({ step: a.step, t: a.step * log.dt, text });
+  }
+  return out;
+}
+
+/** Set a finished run back to step `step`: the IC continues with the returned runner (beslispunt 1a). */
+export function rewindRun(run: FinishedRun, step: number): { ok: true; runner: ScenarioRunner } | { ok: false; reason: string } {
+  const log = run.runner.runlog;
+  let source = sources.get(log);
+  if (!source) {
+    const prep = prepareRewind(run.scenario, log);
+    if (!prep.ok) return prep;
+    source = prep.source;
+    sources.set(log, source);
+  }
+  const s = run.scenario;
+  // As the IC screen at 1×: the urine at its first render (0:00), and again at the first step of each new clock hour.
+  let hour: { idx: number; cum: number } | null = null;
+  const res = rewindTo(source, step, {
+    onStep: (r) => {
+      const h = hourIndex(s, r.t);
+      if (!hour || h !== hour.idx) hour = { idx: h, cum: r.snap.urineCum };
+    },
+  });
+  if (!res.ok) return res;
+  if (!hour) throw new Error('terugzetten zonder begintoestand');
+  origins.set(res.runner, { parent: run, step, t: res.runner.t, hour });
+  current = res.runner;
+  emit();
+  return res;
+}
+
+/** How the IC screen starts for a runner: paused after a rewind (except at 0:00), the tips already given, the urimeter. */
+export function icuStartState(runner: ScenarioRunner): { paused: boolean; handover: boolean; hintsShown: Set<number>; hour: { idx: number; cum: number } | null } {
+  const o = rewindOrigin(runner);
+  const handover = runner.t === 0 && runner.status === 'running';
+  const hintsShown = new Set<number>();
+  if (o) runner.scenario.hints.forEach((h, k) => { if (h.t_s <= runner.t) hintsShown.add(k); });
+  return { paused: o !== null && runner.t > 0, handover, hintsShown, hour: o ? o.hour : null };
+}
+
+const FROM: Record<FinishedRun['source'], string> = { 'eigen run': 'je run van', voorbeeldrun: 'de voorbeeldrun', 'geïmporteerd': 'de geïmporteerde run' };
+export function rewindLabel(o: RewindOrigin): string {
+  return `Teruggezet vanaf ${mmss(o.t)} uit ${FROM[o.parent.source]} ${o.parent.label}`;
+}
+
+/** The last step a run can be set back to, or null when it has none (a run that ended at 0:00). */
+export function lastRewindStep(run: FinishedRun): number | null {
+  const end = run.runner.runlog.end_step;
+  return end !== null && end >= 1 ? end - 1 : null;
+}
+
+/** W9: what rewinding is, in the IC. */
+export const REWIND_EXPLAIN =
+  'Terugzetten speelt je run opnieuw af tot dit moment, met dezelfde patiënt, dezelfde meetruis en hetzelfde toeval. ' +
+  'Wat je op en na dit moment deed, is vervallen: vanaf hier speel je zelf verder. Doe je iets anders dan eerst, dan ' +
+  'kan ook een kansuitkomst (slaagt een schok, ontstaat een ritmestoornis) anders uitvallen. Ook dit is een ' +
+  'modelberekening met placeholderwaarden, geen voorspelling voor een patiënt.';
+
+/** Beslispunt 3: the note on the score of a rewound run, or null for a run from the start. */
+export function rewoundNote(run: FinishedRun): string | null {
+  // In this session the origin is known; an imported runlog carries it in `teruggezet` (beslispunt 2).
+  const log = run.runner.runlog;
+  const t = run.rewound ? run.rewound.t : log.teruggezet ? log.teruggezet.stap * log.dt : null;
+  if (t === null) return null;
+  return `Teruggezet vanaf ${mmss(t)}: niet vergelijkbaar met een poging van begin tot eind. Deze run telt niet mee in de leercurve.`;
 }
 
 // Saved runlogs (local only, §11).
@@ -145,5 +261,21 @@ if (typeof window !== 'undefined') {
     optionLabel: (test: InterpretableTest, id: string) => optionLabel(test, id),
     formulary: (id: string) => formularyItem(id),
     mdoLabel: (o: MdoOption) => MDO_LABEL[o],
+    /** Round 8c.1: the last finished run (label, origin, runlog). */
+    last: () => (last ? { label: last.label, rewound: last.rewound ? { step: last.rewound.step, t: last.rewound.t, parentLabel: last.rewound.parentLabel } : null, runlog: last.runner.runlog, maxSpeed: last.maxSpeed ?? null } : null),
+    /**
+     * Round 8c.1: what the monitor of the last finished run showed at the start of step k, played again from 0:00 with
+     * its own actions, independent of the rewind code (end-to-end comparison).
+     */
+    lastDisplayAt: (k: number) => {
+      if (!last) return null;
+      const log = last.runner.runlog;
+      const r = new ScenarioRunner(last.scenario, { seed: log.seed, layer: log.layer, dt: log.dt, level: log.level, variant: log.variant ?? 0 });
+      while (r.stepIndex < k && r.status === 'running') {
+        for (const a of log.actions) if (a.step === r.stepIndex) r.act(a.action);
+        r.step();
+      }
+      return { t: r.t, display: r.display, logLength: r.log.length, labs: r.labs.length };
+    },
   };
 }

@@ -428,3 +428,10 @@ blockquote.handover { margin: 6px 0; padding: 8px 12px; border-left: 3px solid #
 .list-filters.patients-choice .seg { justify-content: flex-start; }
 .list-filters.patients-choice > .muted:last-child { flex: 1 1 320px; }
 .pt-nr { font-size: 13px; }
+/* Round 8c.1: a run set back to a moment says so (IC) and offers the moments (debrief). */
+.rewound-bar { flex: none; padding: 6px 12px; border: 1px solid #2f5a7a; border-radius: 6px; background: rgba(120, 180, 230, 0.08); color: #b8dcf5; font-size: 13px; }
+.rewound-bar p { margin: 6px 0 0; }
+.rewind-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 220px; overflow-y: auto; }
+.rewind-list li { display: flex; gap: 8px; align-items: baseline; }
+.rewind-time { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.rewind-time input { width: 80px; min-height: 32px; background: #0b0e12; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; color: var(--text); }

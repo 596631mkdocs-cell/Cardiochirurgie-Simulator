@@ -915,6 +915,75 @@ await p.waitForTimeout(400);
 const cmp = await p.locator('[data-testid="ok-compare"]').innerText();
 check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, nu goed; de kernmaten ernaast', /Vorige poging/.test(cmp) && /krap langs de circumflexa/.test(cmp) && /goed: vrij van de risicostructuren/.test(cmp) && /Steken krap langs een risicostructuur\s+1 n\s+0 n/.test(cmp), cmp.replace(/\s+/g, ' ').slice(0, 200));
 
+// Round 8c.1 (W7–W9): a finished own run set back to a moment from the debrief, and played on from there.
+{
+  const sc = scripts.find((x) => x.id === 'V2-goed') ?? (await p.evaluate(() => window.dsim.scripts())).find((x) => x.id === 'V2-goed');
+  await p.goto(file + '#/ic');
+  await p.evaluate(() => window.dsim.start('V2', 0));
+  await p.goto(file + '#/ic/V2');
+  await p.waitForTimeout(300);
+  await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+  await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+  // The actions straight on the runner at their script times (the dialogs are checked above); then to the end.
+  for (const step of sc.actions) await p.evaluate(([t, a]) => { const r = window.dsim.runner(); r.runFor(t - r.t); r.act(a); }, [step.t, step.action]);
+  await p.evaluate(() => window.dsim.fastForward(window.dsim.runner().scenario.end_conditions.time_limit_s + 3600));
+  await p.waitForTimeout(400);
+  await p.getByRole('dialog', { name: /Scenario afgelopen|overleden/ }).getByRole('button', { name: 'Naar debrief' }).click();
+  await p.waitForTimeout(300);
+  const parent = await p.evaluate(() => window.dsim.last());
+  check('ronde 8c.1 (W7): de debrief heeft een paneel Terugzetten met de eigen handelingen; geen melding van terugzetten', await p.locator('[data-testid="rewind"]').isVisible() && (await p.locator('[data-testid="rewind-choice"]').count()) > 1 && (await p.locator('[data-testid="rewound-note"]').count()) === 0);
+  // Refused: a time after the end gives a reason, and stays on the debrief.
+  await p.getByLabel('Of naar een tijd (m:ss)').fill('999:00');
+  await p.locator('[data-testid="rewind-time-go"]').click();
+  await p.locator('[data-testid="rewind-error"]').waitFor({ timeout: 5000 });
+  check('ronde 8c.1 (W4, W9): een moment na het einde wordt geweigerd met een reden', /Terugzetten kan niet: .*einde/.test(await p.locator('[data-testid="rewind-error"]').innerText()) && (await p.locator('[data-testid="rewind"]').isVisible()));
+  const choice = p.locator('[data-testid="rewind-choice"]').nth(2);
+  const k = Number(await choice.getAttribute('data-step'));
+  const t0 = Date.now();
+  await choice.click();
+  await p.locator('[data-testid="rewound-label"]').waitFor({ timeout: 10000 });
+  const ms = Date.now() - t0;
+  // Paused at the moment: wait more than a step of wall time and check the clock did not move (lesson 19: paused first).
+  await p.waitForTimeout(1500);
+  const st = await p.evaluate(() => { const r = window.dsim.runner(); return { t: r.t, step: r.stepIndex, status: r.status, queued: r.queued().length, log: r.log.length, labs: r.labs.length, actions: r.runlog.actions.length, hr: r.display.hr, map: r.display.map, spo2: r.display.spo2 }; });
+  const orig = await p.evaluate((kk) => window.dsim.lastDisplayAt(kk), k);
+  const shown = await p.evaluate(() => ({ hr: document.querySelector('.bedside .nval.xl')?.textContent ?? '', paused: !!document.querySelector('.paused-tag'), handover: !!document.querySelector('[role="dialog"]') }));
+  const fmt0 = (x) => String(Math.round(x));
+  check('ronde 8c.1 (W7): de IC staat gepauzeerd op het gekozen moment, zonder overdracht, met de waarden van het origineel', st.step === k && st.status === 'running' && shown.paused && !shown.handover && st.hr === orig.display.hr && st.map === orig.display.map && st.spo2 === orig.display.spo2 && shown.hr === fmt0(orig.display.hr) && st.log === orig.logLength && st.labs === orig.labs && st.queued === 0, `stap ${k}, HF ${shown.hr} (origineel ${fmt0(orig.display.hr)}), ${ms} ms`);
+  check('ronde 8c.1 (W6): alleen de handelingen van vóór het moment staan in de nieuwe run', st.actions === parent.runlog.actions.filter((a) => a.step < k).length, `${st.actions} van ${parent.runlog.actions.length}`);
+  await p.getByRole('tab', { name: 'Logboek' }).click();
+  await p.waitForTimeout(150);
+  const logText = await p.locator('.side-body').innerText();
+  await p.getByRole('tab', { name: 'Overzicht' }).click();
+  check('ronde 8c.1 (W8): niets van na het moment in beeld (geen einde, geen eindvenster)', !/Einde scenario/.test(logText) && (await p.getByRole('dialog', { name: /Scenario afgelopen|overleden/ }).count()) === 0);
+  const label = await p.locator('[data-testid="rewound-label"]').innerText();
+  await p.getByRole('button', { name: 'Wat is terugzetten?' }).click();
+  const explain = await p.locator('[data-testid="rewind-explain"]').innerText();
+  check('ronde 8c.1 (W9): het label en de uitleg (zelfde toeval tot het moment, daarna kan een kansuitkomst anders vallen)', /^Teruggezet vanaf \d+:\d\d uit je run van /.test(label) && /kansuitkomst/.test(explain) && /vervallen/.test(explain) && /geen voorspelling/.test(explain) && /trainingssimulatie/i.test(await p.locator('body').innerText()), label);
+  // Play on and end: the debrief says it was rewound; the runlog keeps the origin.
+  await p.getByRole('button', { name: 'Simulatie hervatten' }).click();
+  await p.evaluate(() => window.dsim.fastForward(60));
+  await p.getByRole('button', { name: 'Beëindigen', exact: true }).click();
+  await p.getByRole('button', { name: 'Beëindigen en naar debrief' }).click();
+  await p.waitForTimeout(400);
+  const child = await p.evaluate(() => window.dsim.last());
+  const note = await p.locator('[data-testid="rewound-note"]').innerText().catch(() => '');
+  check('ronde 8c.1 (beslispunt 2, 3): de nieuwe run heeft de herkomst in het runlog en een melding bij de score', child.runlog.teruggezet?.stap === k && child.runlog.teruggezet?.outcome_hash === parent.runlog.outcome_hash && /niet vergelijkbaar met een poging van begin tot eind/.test(note) && /teruggezet vanaf/.test(child.label), note);
+  await p.getByRole('button', { name: 'Replay controleren' }).click();
+  await p.waitForTimeout(300);
+  check('ronde 8c.1 (W6): de replay van de teruggezette run is identiek', (await p.getByRole('status').filter({ hasText: 'Replay' }).innerText()).startsWith('Replay identiek'));
+  // W8 there and back: set the new run back to an earlier moment; nothing of the first ending or of the second remains.
+  const first = p.locator('[data-testid="rewind-choice"]').first();
+  const k2 = Number(await first.getAttribute('data-step'));
+  await first.click();
+  await p.locator('[data-testid="rewound-label"]').waitFor({ timeout: 10000 });
+  await p.waitForTimeout(300);
+  const back = await p.evaluate(() => { const r = window.dsim.runner(); return { step: r.stepIndex, status: r.status, ends: r.log.filter((e) => e.text.startsWith('Einde scenario')).length, from: r.runlog.teruggezet }; });
+  const orig2 = await p.evaluate((kk) => window.dsim.lastDisplayAt(kk), k2);
+  const hr2 = await p.evaluate(() => document.querySelector('.bedside .nval.xl')?.textContent ?? '');
+  check('ronde 8c.1 (W8): heen en terug: de teruggezette run opnieuw terugzetten naar een eerder moment', k2 < k && back.step === k2 && back.status === 'running' && back.ends === 0 && back.from?.outcome_hash === child.runlog.outcome_hash && hr2 === String(Math.round(orig2.display.hr)) && (await p.getByRole('dialog', { name: /Scenario afgelopen|overleden/ }).count()) === 0, `stap ${k2}`);
+}
+
 check('geen fouten in de console', errors.length === 0, errors.slice(0, 3).join(' | '));
 await b.close();
 const failed = results.filter((r) => !r.ok);
