@@ -16,7 +16,7 @@ import { fmt, gas, hms, PRIORITY_NL } from '../icu/format';
 import { MonitorRuntime } from '../monitor/signals';
 import { ParamsContext, RevealContext } from '../prov';
 import { navigate } from '../router';
-import { currentRunner, finalize, lastVariant, levelFor, newVariant, referenceRun, SCENARIOS, setLast, startScenario } from '../sim/session';
+import { currentRunner, finalize, hourIndex, icuStartState, lastVariant, levelFor, newVariant, referenceRun, REWIND_EXPLAIN, rewindLabel, rewindOrigin, SCENARIOS, setLast, startScenario } from '../sim/session';
 import { useApp } from '../store';
 import { AppHeader, Disclaimer, P, Panel } from '../ui';
 import { DemoBar } from '../demo/DemoBar';
@@ -147,20 +147,23 @@ export function IcuRun({ id }: { id: string }) {
   });
   const finalized = useRef<ScenarioRunner | null>(null);
   const runtime = useMemo(() => new MonitorRuntime(), []);
-  const [paused, setPaused] = useState(false);
+  // Round 8c.1: a rewound run starts paused at its moment, with the tips and the urimeter of the original then.
+  const [start] = useState(() => icuStartState(runner));
+  const [paused, setPaused] = useState(start.paused);
   const [speed, setSpeed] = useState(demo.active ? 4 : 1);
   const [, setTick] = useState(0);
   const [dialog, setDialog] = useState<DialogId | null>(null);
   // Round 3: interpreting one result (by lab id).
   const [interpretLab, setInterpretLab] = useState<number | null>(null);
   // Round 2: the shift starts with the nurse's call; the clock runs once the learner goes to the bed.
-  const [handover, setHandover] = useState(() => runner.t === 0 && runner.status === 'running');
+  const [handover, setHandover] = useState(start.handover);
   const [monitorLarge, setMonitorLarge] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [soundOn, setSoundOn] = useState(audio.enabled);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [sideTab, setSideTab] = useState<'overview' | 'lab' | 'log' | 'patient'>('overview');
-  const shownHints = useRef(new Set<number>());
+  const shownHints = useRef(start.hintsShown);
+  const [explainRewind, setExplainRewind] = useState(false);
   const pausedRef = useRef(paused);
   const speedRef = useRef(speed);
   pausedRef.current = paused;
@@ -176,7 +179,7 @@ export function IcuRun({ id }: { id: string }) {
   maxSpeedRef.current = Math.max(maxSpeedRef.current, speed);
   runtime.paused = paused || runner.status !== 'running';
   const scales = useMemo(() => monitorScales(runner), [runner]);
-  const hourRef = useRef<{ idx: number; cum: number }>({ idx: -1, cum: 0 });
+  const hourRef = useRef<{ idx: number; cum: number }>(start.hour ?? { idx: -1, cum: 0 });
 
   useEffect(() => {
     audio.setVolume(settings.volume);
@@ -310,13 +313,12 @@ export function IcuRun({ id }: { id: string }) {
   const muted = runner.muted();
   const muteLeft = Math.max(0, runner.alarms.mutedUntil - runner.t);
   // Urimeter: volume collected in the current ward-clock hour.
-  const [hh, mm] = s.patient.clock_start.split(':').map(Number);
-  const clockSec = ((hh ?? 0) * 60 + (mm ?? 0)) * 60 + runner.t;
-  const hourIdx = Math.floor(clockSec / 3600);
+  const hourIdx = hourIndex(s, runner.t);
   if (hourRef.current.idx !== hourIdx) hourRef.current = { idx: hourIdx, cum: runner.snap.urineCum };
   const urineThisHour = runner.snap.urineCum - hourRef.current.cum;
   const dlgProps = { runner, onAct: act, onClose: () => setDialog(null) };
   const ended = runner.status !== 'running';
+  const rewound = rewindOrigin(runner);
   // Results tab: physical examination findings are at the bed, not counted here.
   const nLabs = runner.labs.filter((l) => l.test !== 'exam').length;
   const nPending = runner.labsPending.filter((l) => l.test !== 'exam').length;
@@ -369,6 +371,13 @@ export function IcuRun({ id }: { id: string }) {
           </div>
         </header>
         <Disclaimer />
+        {rewound && (
+          <div className="rewound-bar" data-testid="rewound-label" role="status">
+            <strong>{rewindLabel(rewound)}.</strong>{' '}
+            <button className="btn small" onClick={() => setExplainRewind((x) => !x)} aria-expanded={explainRewind}>Wat is terugzetten?</button>
+            {explainRewind && <p className="small" data-testid="rewind-explain">{REWIND_EXPLAIN}</p>}
+          </div>
+        )}
         {runner.outOfModel.length > 0 && (
           <div className="out-of-model" role="alert">
             <strong>Buiten het model sinds {runner.clock(runner.outOfModel[0]!.t)}.</strong> {runner.outOfModel[0]!.reason}. Het gevolg is onbekend: wat je nu ziet, is niet betrouwbaar.

@@ -40,6 +40,10 @@ Bijgewerkt: 2026-11-30, na het bouwen van 6b-A.3 (Opus 5.5).
    criteria met de skill `ronde-criteria`. Let daar op: de registerbereiken zijn nu stabiel per grens getoetst (H7),
    combinaties alleen in een proef.
 
+- **8c:** review van 8c.1 afwachten. Daarna de criteria van 8c.2 (één handeling anders), met als open ontwerpvraag of
+  beide takken hetzelfde toeval krijgen (kansuitkomsten worden per trekking genomen, `model.ts` `draw`). Een bewaard
+  of geïmporteerd runlog heeft in de app nog geen weg naar de debrief (tegenlezing T4).
+
 ## Te beslissen door de gebruiker
 
 0. **PaCO2 bij shunt in V6 (tegenlezing T1).** Het model geeft eerst een normale PaCO2, het klassieke leerbeeld is een lage.

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { replay } from '@dsim/scenario';
 import { mmss } from '../charts/LineChart';
 import { debriefMarkdown } from '../debrief/report';
+import { RewindPanel, RewoundNote } from '../debrief/Rewind';
 import { ExpectedLane, markersFor, TrendStack, trendDefs } from '../debrief/timeline';
 import { DemoBar } from '../demo/DemoBar';
 import { fmt } from '../icu/format';
@@ -69,6 +70,7 @@ function DebriefView({ run }: { run: FinishedRun }) {
               <div title={sub.beloop === null ? 'Het beloop ging buiten het model; het telt niet mee.' : undefined}><span>Beloop</span><strong className="tab">{sub.beloop === null ? 'n.v.t.' : `${fmt(sub.beloop)} %`}</strong></div>
             </div>
             <div className="muted small">{score.weightsNote}</div>
+            <RewoundNote run={run} />
             {(run.maxSpeed ?? 1) > 1 && <div className="muted small">Deze run liep (deels) op {run.maxSpeed}× snelheid. Tijdsscores zijn dan minder goed vergelijkbaar; oefen tijdkritische stappen op 1×.</div>}
             {score.criticalMissed.length > 0 && <div className="warn small">Kritieke stap gemist of te laat: {score.criticalMissed.map((e) => `${e.label} (${e.status})`).join('; ')}.</div>}
           </div>
@@ -258,6 +260,7 @@ function DebriefView({ run }: { run: FinishedRun }) {
                 <p className="muted">Nog geen achtergrondmateriaal. Alleen door de gebruiker aangeleverde of door de bouwer zelf gecontroleerde links worden hier getoond (§18); er zijn geen titels of links verzonnen.</p>
               )}
             </Panel>
+            <RewindPanel run={run} />
             <Panel title="Replay en export" className="dpanel">
               <p className="muted small">Een replay speelt hetzelfde runlog (engine {r.runlog.engine_version}, scenario {s.version}, patiënt {r.variant ? `nr. ${r.variant}` : 'standaard'}, seed {r.runlog.seed}, {r.runlog.actions.length} acties) opnieuw af.</p>
               <div className="btnrow">
