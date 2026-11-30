@@ -419,5 +419,15 @@ Aannames A207–A212 in `docs/assumptions.md`, vragen V204–V206 in `docs/open-
   zonder spoor van het pincet, de drie referenties) en L8 (de drie regels in de debrief).
 - De testbestanden van rondes 7 tot en met 9 en `ronde10-herstel.test.ts` zijn niet gewijzigd.
 - End-to-end, twaalf nieuwe controles (L1, L3, L4, L5, L6, L7, L8) en twee aangepaste (formaat 6 in de app).
+- **De controle van L6 en L7 hangt niet meer af van de snelheid van de machine (1 december).** Ze eiste meer dan 300
+  beelden in de invoer. Dat aantal is de beeldsnelheid maal de duur van de stappen: op de CI 275 tot 390 beelden bij 4
+  tot 8 beelden per seconde. Ze faalde daar op drie van de zeven runs (290, 275 en 289 beelden, alle drie op een runner
+  van 4 beelden per seconde) terwijl naspelen, formaat en pincet goed waren. Ze toetst nu de tijd die de beelden samen
+  beslaan: meer dan 10 s, waar de vaste wachttijden van de stappen samen 14 s zijn. Gemeten met de oude controle en elk
+  beeld 0, 150, 180 en 320 ms vertraagd (een wachtlus vóór elke beeldcallback, in een tijdelijke kopie van het OK-deel
+  van `e2e/run.mjs` die niet in de repo staat): 548, 307, 297 en 271 beelden over 38, 67, 73 en 68 s; ze faalt bij de
+  laatste twee, net als op de CI. De nieuwe controle slaagt bij 0, 180 en 320 ms (566, 292 en 270 beelden over 37, 72
+  en 68 s) en faalt nog steeds bij een beeld of een pose zonder pincet, een beeld zonder beeldduur, en een invoer van
+  alleen de laatste 5 s.
 - Stand bij het bouwen van 10.1: 559 tests in 24 bestanden, lint en typecheck zonder meldingen, build, 257 van 257
   end-to-endcontroles. Stand van de combinatie na de review: zie 10.0, "Tests na de review".
