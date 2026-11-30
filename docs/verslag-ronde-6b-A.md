@@ -248,3 +248,27 @@ Elke bevinding is nagespeeld met de invoer van de reviewer en eerst als falende 
 
 De nulmeting r6bA2 is na het herstel ongewijzigd (`--controle`: gelijk, exit 0). Geen voorbeeldrun komt in een
 DDD-blok; de blokpaden worden in de unittests geraakt.
+
+### Hercontrole R6b-A.2: restpunten B2 en B3
+
+- **Eén beslissing voor model, tekst en tekening.** `dddPacesAtLowerRate` (engine) leest uit de berekende uitkomst
+  of de pacemaker in het 2:1-blok op de ondergrens pacet in plaats van elke tweede P-top te volgen. Dat is een exacte
+  vergelijking: de kamerfrequentie is dan precies de ondergrens. De oude marge van 1/min in de tekst is weg.
+- **B3.** Bij ondergrens 120 (TARP 270 ms): 238, 239 en 239,9/min geven "ondergrens", 240 en 241/min "halveert".
+- **B2.** Bij ondergrenspacing lopen de P-toppen op strook en monitor (dezelfde generator) op hun eigen klok op de
+  boezemfrequentie; de gepacete complexen staan op de ondergrens. 224/120 en 240/120 verschillen nu, en het aantal
+  getelde P-toppen over 10 s past bij de boezemfrequentie (224/6 en 239/6, op één na). Bij exacte 2:1 blijft de
+  tekening van 6b-A.2. Onder de strook staat dat de werkelijke koppeling tussen P-top en complex bij
+  ondergrenspacing niet gemodelleerd is.
+- Geen wijziging van het uitvoer- of exportformaat: de beslissing volgt uit `hr`, `atrialRate` en `pacingBlock`, die er
+  al waren. Geen nieuwe aannames of vragen; de instellingen blijven V304.
+- **Tegenlezing** (subagent `tegenlezer`): de monitorkoppeling was niet getest. `inputsFrom` staat nu in
+  `apps/web/src/icu/monitor-inputs.ts` met een eigen test, die rood wordt als de monitor de ondergrenstoestand niet
+  krijgt. De P-teltest gebruikt 224 en 230/min (bij 239 viel de oude tekening binnen de marge). De staptest toetst tegen
+  de ondergrens zelf in plaats van tegen de functie. Zonder bekende boezemfrequentie claimt de tekst geen van beide.
+- **Wat nog niet klopt** (niet in deze restpunten, voorgelegd als V309 en V310): bij ondergrenspacing in het 2:1-blok
+  rekent het model met volledige boezembijdrage, terwijl die net daarvoor (Wenckebach) bijna weg is: een sprong van
+  de slagvolumefactor gaat op het 2:1-punt van ongeveer 0,80 naar 1. En een ondergrens boven de bovengrens wordt niet bewaakt; dan kan
+  Wenckebach onder de ondergrens pacen. Ook geeft de engine de ondergrenstoestand niet als veld door: tekst en tekening
+  leiden haar af uit `hr`, `atrialRate` en `pacingBlock` (exact zolang `hr` na `rhythmEffect` niet meer verandert); een
+  eigen veld raakt het uitvoerformaat.

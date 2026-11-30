@@ -12,6 +12,7 @@ Bijgewerkt: 29 november 2026.
 - Geeft de gebruiker per bouwchat één korte opdracht, meestal een skill: `/ronde-criteria`, `/ronde-bouw`,
   `/review-verwerken`.
 - Bouwt voor een speelmoment `dist/dienstsimulator.html` van de branch van de pull request en stuurt het bestand.
+- Voegt pull requests samen met `scripts/werk/samenvoegen.mjs` (CLAUDE.md, "Samenvoegen"), zonder het te melden.
 - Onderhoudt de werkwijze (`CLAUDE.md`, `AGENTS.md`, skills, `scripts/werk/`) in eigen pull requests met alleen docs
   en scripts.
 - Draait op Opus, effort medium. Fable is hier alleen nodig voor het ontwerp van de werkwijze zelf of een lastig
@@ -47,3 +48,14 @@ Bijgewerkt: 29 november 2026.
   noteer hier wat niet werkte.
 - Of een hele bouwsessie op Fable beter is dan Opus met `fysica-ontwerper`: uit de reviews van 10.0 (Fable) en
   6b-A.2 (Opus) valt het niet af te leiden.
+
+## Na R2
+
+De gebruiker wil R2 zo snel mogelijk af hebben en daarna de hele werkwijze doorlichten: waar zit winst. Verzamel
+daarvoor onderweg in dit bestand wat stroef liep (korte regels, met datum), zodat die doorlichting op feiten rust.
+
+- 29 nov: twee OK-chats werkten zonder het te weten op dezelfde branch; GitHub weigerde de tweede push.
+- 29 nov: PR's werden samengevoegd voordat hun review was verwerkt (#6, #9); daarna samenvoegen door het overleg.
+- 29 nov: Codex-limiet drie keer op in een paar uur door reviews op effort max.
+- 29–30 nov: een bouwchat bleef uren stil zonder push; nieuwe berichten wachten tot de huidige stap klaar is.
+- 30 nov: een bouwchat draaide op Haiku voor meetkundig zwaar werk.
