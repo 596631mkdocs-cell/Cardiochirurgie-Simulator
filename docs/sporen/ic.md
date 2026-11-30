@@ -1,8 +1,12 @@
 # Werkstand IC-spoor
 
-Bijgewerkt: 2026-11-30, na het bouwen van 6b-A.3 (Opus 5.5).
+Bijgewerkt: 2026-11-30, na de criteria van 6b-A.4 (Opus 5.5).
 
 ## Waar we zijn
+
+- **6b-A.4 (gevoeligheidsanalyse per casus): criteria klaar** op `ronde-6b-A-gevoeligheid` (basis `main` 584b0ba),
+  in `docs/rondes/ronde-6b-A.md`; wacht op de beslispunten 1–4 daar. De proef (alle ~800 waarden, 11 casussen) staat in
+  "Eerst zelf gekeken". 6b-A.3 is samengevoegd (PR #26).
 
 - **6b-A.3 (ademprikkel bij hypoxemie): gebouwd** op `ronde-6b-A-ademprikkel` (basis `main` e572d7c), besluiten 1b
   en 2a. Snel en oppervlakkig ademen onder de PaO2-drempel bij gelijk ademminuutvolume; alleen V6 verandert (39 runs),
@@ -34,20 +38,22 @@ Bijgewerkt: 2026-11-30, na het bouwen van 6b-A.3 (Opus 5.5).
 
 ## Volgende stap
 
-1. PR van 6b-A.3: review door Astra (issue "Review R6b-A.3"); daarna verwerken met de skill `review-verwerken`.
+1. **6b-A.4 bouwen** met de skill `ronde-bouw` zodra de beslispunten er zijn. Begin met S1 (meetmaten als data,
+   gecommit vóór de eerste volledige run) en S11 (nulmeting r6bA3 blijft identiek). De volledige analyse duurt op vier
+   kernen ongeveer een uur; draai hem op de achtergrond.
 2. Speelmoment: V6 onbehandeld en met high flow (de frequentie stijgt tot boven 30 rond minuut 6 en daalt met zuurstof).
-3. **Stapelen:** met één open IC-PR mag hooguit één subdoel erbovenop: 6b-A.4 (gevoeligheidsanalyse), eerst de
-   criteria met de skill `ronde-criteria`. Let daar op: de registerbereiken zijn nu stabiel per grens getoetst (H7),
-   combinaties alleen in een proef.
+3. PR #25 (8c.1) wacht op review; 6b-A.4 raakt 8c.1 niet en staat daarom op een branch vanaf `main`.
+4. PaCO2 bij shunt in V6 (tegenlezing T1 van 6b-A.3): besloten 30 november 2026, blijft zo (0a).
 
 ## Te beslissen door de gebruiker
 
-0. **PaCO2 bij shunt in V6 (tegenlezing T1).** Het model geeft eerst een normale PaCO2, het klassieke leerbeeld is een lage.
-   a) zo laten, teksten passen nu (voorstel); b) extra ontwerpronde (tweede inzet fysica-ontwerper). Zonder keuze: a.
+0. **6b-A.4, beslispunten 1–4** in `docs/rondes/ronde-6b-A.md` (meetmaten, vragenlijst, variatielijsten,
+   bevindingen aan de rand). Zonder keuze: alle voorstellen (a).
 1. **Getallen in `scenario` en `scoring`** (scoreweging, debriefvensters, teamgewichten; lijst in het verslag van
-   6b-A.1). Zonder keuze: niet nu.
-2. **De vorm van het polsdeficit bij AF** (kwadraat) als exponent in het register? Zonder keuze: blijft in de code.
-3. **Vragenlijst uitzetten.** Bij V2 en V7, twee of drie clinici. Geldend is v2; verandert het model in V2 of V7 vóór
+   6b-A.1). Besloten 30 november 2026: niet nu.
+2. **De vorm van het polsdeficit bij AF** (kwadraat) als exponent in het register? Besloten 30 november 2026: niet
+   nu, blijft in de code.
+3. **Vragenlijst uitzetten.** Besloten 30 november 2026: niet nu. Bij V2 en V7, twee of drie clinici. Geldend is v2; verandert het model in V2 of V7 vóór
    de antwoorden, dan eerst een nieuwe vastlegging.
 
 ## Bewaarde verwijzing
@@ -61,5 +67,5 @@ Bijgewerkt: 2026-11-30, na het bouwen van 6b-A.3 (Opus 5.5).
 
 ## Nummers
 
-Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A422, V313 (6b-A.3); daarvoor A418, V308 (A414–A417 en V306–V307 bij de review van
+Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A422, V313 (6b-A.3); 6b-A.4 neemt A423 en V314 en verder (gereserveerd in de criteria: V314–V316); daarvoor A418, V308 (A414–A417 en V306–V307 bij de review van
 6b-A.1).
