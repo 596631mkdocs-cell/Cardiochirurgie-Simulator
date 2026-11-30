@@ -356,6 +356,8 @@ Niets houdt het bouwen tegen; alle waarden zijn placeholder. Nieuwe vragen:
 
 ### Beslispunten 6b-A.3
 
+Besloten op 30 november 2026: 1b en 2a. Basis: `main` e572d7c (PR #19 is samengevoegd).
+
 1. **Hoe sterk per leeftijd.** Met één schaal voor alle leeftijden (10) ademt een neonaat bij een saturatie van 92 %
    al 69/min en bij 84 % 96/min; een zuigeling bij 75 % 81/min.
    - a. Eén schaal, 10, voor iedereen.
