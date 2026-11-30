@@ -271,3 +271,14 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
 - **V307** Hoe groot is de piekinspiratoire flow van een neonaat, en verdunt een high-flowflow onder die piekvraag de
   zuurstof zoals het model aanneemt (A415)?
 
+
+## Ronde 11 (OK-spoor: het vervormbare kussen): vragen aan de experts
+
+- **V240** Is 0,8 N/mm (`or.indent_k1_n_mm`) de hele stijfheid onder de naaldpunt op het oefenkussen, of komt er een
+  lokaal kuiltje bij de vervorming van het kussen als geheel (A262)? Wat beslist: het protocol van ronde 7 op een
+  fysiek kussen, met de indrukking erbij gemeten.
+- **V241** Een naald die 7 mm zijwaarts door het weefsel wordt getrokken: telt dat voor de beoordeling als één scheur
+  met een lengte, of als meerdere scheuren? Het model kan beide; het bepaalt de fouttelling in de debrief.
+- **V242** Moet weefsel na loslaten zichtbaar naveren, of is direct terugstaan op deze schaal geloofwaardig (A261)?
+- **V243** Wat zijn de stijfheid, de dikte en de bevestiging van het fysieke oefenkussen? E en ν zijn nu zonder meting
+  gekozen (A260).

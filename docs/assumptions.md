@@ -607,3 +607,26 @@ gecontroleerd", met vertrouwen laag.
   exponent 1 is de slagvolumefactor bij 150/min 0,68 in plaats van 0,62 (review B4). Dit vervangt de opmerking in
   A403 dat de kwadratische vorm in de code staat.
 
+
+## Ronde 11 (OK-spoor: meting voor het vervormbare kussen)
+
+Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is nog geen productcode. Zie
+`docs/rondes/ronde-11.md`.
+
+- **A260** Het kussen van de meting is 40 × 30 mm bij de registerdikte, met de onderkant vastgelijmd; E = 0,05 N/mm² en
+  ν = 0,45. Geen bron en geen meting: E is zo gekozen dat de ruwe stijfheid onder de naaldpunt (0,71 tot 0,80 N/mm) in
+  de orde van `or.indent_k1_n_mm` ligt.
+- **A261** Weefsel heeft op de tijdschaal van een hand geen traagheid: het model rekent per stap een evenwicht
+  (quasi-statisch). Er is dus geen naveren en geen kracht die van de snelheid van het weefsel afhangt. Eigen
+  modelkeuze, geen bron gecontroleerd.
+- **A262** De drempels van de naald (prikken, scheuren) komen uit de wet van ronde 7, uitgelezen op de reactie van de
+  maas gedeeld door de stijfheid van diezelfde maas in het midden van een heel kussen. `or.indent_k1_n_mm` is daarmee
+  de hele stijfheid onder de punt; E en ν tellen voor de naalddrempels niet mee, wel voor de vervorming en later voor
+  de draad (V240).
+- **A263** Bij de scheurregel "glijden" is een scheur voorbij als de zijwaartse kracht onder 0,8 keer de scheurkracht
+  zakt. Aanname zonder bron; alleen nodig als die regel gekozen wordt.
+- **A264** Het kussen is lineair elastisch gerekend (kleine rek), ook bij verplaatsingen van 2 tot 3 mm op een kussen
+  van 4 mm; het kleinste volume van een tetraëder was in de proef 0,46 keer het rustvolume. Optillen en omklappen
+  (pincet, wondrand) vallen buiten wat dit dekt.
+- **A265** De naald grijpt aan op een Gauss-gewogen vlekje met de breedte `or.tent_sigma_mm`, afgekapt op drie keer die
+  breedte; een gat houdt het weefsel vast tot de halve kussendikte. Vaste stap 1/120 s, hooguit 12 stappen per beeld.
