@@ -7,6 +7,7 @@ import '@fontsource/barlow-semi-condensed/latin-500.css';
 import '@fontsource/barlow-semi-condensed/latin-600.css';
 import './styles.css';
 import './icu.css';
+import './basis.css';
 import { App } from './App';
 
 const root = document.getElementById('root');

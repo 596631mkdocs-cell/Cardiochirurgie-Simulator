@@ -3,19 +3,28 @@ import { navigate, useRoute } from './router';
 import { useApp } from './store';
 import { copyText } from './storage';
 
-/** "Trainingssimulatie, niet voor klinisch gebruik" — fixed on every screen (§1, §17.5). */
-export function Disclaimer({ extra = true }: { extra?: boolean }) {
+/**
+ * "Trainingssimulatie, niet voor klinisch gebruik" (§1, §17.5): one fixed banner above every screen and every
+ * dialog, rendered once by App (UI round U1, docs/ui/basis.md). It cannot be closed.
+ */
+export function TrainingBanner() {
   const { t } = useApp();
   return (
-    <div className="disclaimer" role="note">
+    <div className="training-banner" role="note">
       <strong>{t('disclaimer.main')}</strong>
-      {extra && (
-        <span>
-          {t('disclaimer.waves')} <PlaceholderText />
-        </span>
-      )}
+      <span className="banner-extra">
+        {t('disclaimer.waves')} <PlaceholderText />
+      </span>
     </div>
   );
+}
+
+/**
+ * Former per-screen disclaimer line. The text now lives in TrainingBanner, which is always on screen, so the
+ * screens that still place this component render nothing here (no second copy of the warning).
+ */
+export function Disclaimer(_props: { extra?: boolean }) {
+  return null;
 }
 
 function PlaceholderText() {
@@ -68,9 +77,9 @@ export function AppHeader({ right }: { right?: ReactNode }) {
       </nav>
       <div className="appbar-right">
         {right}
-        <button className="level-chip" onClick={() => navigate('home')} title={t(`level.${settings.level}.body`)}>
+        {route.name !== 'home' && <button className="level-chip" onClick={() => navigate('home')} title={t(`level.${settings.level}.body`)}>
           {t('level.label')}: <strong>{t(`level.${settings.level}`)}</strong>
-        </button>
+        </button>}
         <button className="navbtn" aria-expanded={open} onClick={() => setOpen((o) => !o)}>{t('nav.settings')}</button>
         {open && (
           <div className="settings-pop" role="dialog" aria-label={t('nav.settings')}>

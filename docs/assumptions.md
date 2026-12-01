@@ -761,6 +761,14 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   (pincet, wondrand) vallen buiten wat dit dekt.
 - **A265** De naald grijpt aan op een Gauss-gewogen vlekje met de breedte `or.tent_sigma_mm`, afgekapt op drie keer die
   breedte; een gat houdt het weefsel vast tot de halve kussendikte. Vaste stap 1/120 s, hooguit 12 stappen per beeld.
+- **A600** (UI, U1) *Vervallen na U1.1:* het IC-scherm volgt nu ook de basis (15 px). De knoppen in de dichte rasters
+  (onderzoek) houden 12 px zijruimte, zodat ze op 1366 px passen.
+- **A601** (UI, U1) De basis staat in een eigen bestand (`apps/web/src/basis.css`, na `styles.css` en `icu.css`
+  geladen) zolang het OK-spoor (#8) en het IC-spoor (#25) die twee bestanden open hebben. Na hun samenvoeging kan hij
+  in `styles.css` op.
+- **A602** (UI, U1, aangevuld in U1.1) De nachtstand dimt vlakken, tekst en de monitor (golven en tegels die niet in
+  alarm zijn, helderheid 0,78); alarmbalk en alarmtegels blijven even fel. Een alarm
+  hoort 's nachts niet zachter te zijn (docs/ui/basis.md, "Nachtstand").
 - **A450** Terugzetten (ronde 8c.1) rekent de run opnieuw vanaf 0:00 met de eigen seed, patiënt, het niveau en dt uit
   het runlog, en alleen de handelingen van vóór het moment. Het moment is het begin van een hele stap: wat de cursist
   op die stap en later deed, vervalt (besluit 1a). Een tijd tussen twee stappen gaat naar de stap ervoor.
@@ -776,28 +784,6 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   eerste stap van het uur). Liep het origineel in dat uur sneller, dan kan het getal iets verschillen.
 - **A454** Na terugzetten beginnen de golfvormen op de monitor opnieuw: ze worden op de wandklok getekend en horen niet
   bij de simulatietoestand.
-- **A455** Wat als (ronde 8c.2) rekent een variant vanaf 0:00 met de seed, de patiënt, het niveau en dt van de run. De
-  andere handelingen gebeuren op hun eigen stap en in hun eigen volgorde. Een verplaatste handeling komt in haar nieuwe
-  stap ná wat daar al stond. Er is één wijziging per variant, altijd ten opzichte van de eigen run.
-- **A456** Het toeval van de patiënt wordt per stap vastgehouden: aan het begin van elke stap krijgt de variant de
-  toevalsstand die de run op die stap had (besluit 1a). Valt binnen één stap een trekking meer of minder, dan krijgt een
-  latere trekking in die stap een ander getal. De monitorruis loopt vanzelf gelijk (vast aantal trekkingen per stap). De
-  engine verandert hiervoor niet.
-- **A457** Een uitslag, onderzoek of opdracht houdt in de variant het nummer dat dezelfde handeling in de run kreeg, en
-  een aanvraag dezelfde ruistrekking. Een opdracht die de run niet had (dezelfde handeling werd pas in de variant een
-  opdracht), krijgt een nieuw nummer boven alle nummers van de run.
-- **A458** Een variant rekent niet verder dan de laatste stap van de run (besluit 2a). Staat de variant daar nog niet
-  stil, dan heet dat "niet verder doorgerekend dan je run"; daarna is het toeval niet meer vast te houden.
-- **A459** Latere handelingen gebeuren op dezelfde seconde, ook als ze in de variant niet meer passen (besluit 3a).
-  "Anders uitgepakt" betekent: andere log- of enginemeldingen bij het uitvoeren, of een ander ritme of wel of geen
-  stilstand op dat moment. De enginemeldingen van een stap horen bij alle handelingen in die stap die de engine iets
-  gaven. Wat een opdracht later doet (de start door de verpleegkundige) wordt niet per handeling vergeleken, wel de
-  geplande starttijd.
-- **A460** Als kansuitkomst noemt de app de uitkomst van een schok, een cardioversie en het omslaan van AF door
-  amiodaron. Een plotselinge stilstand bij ischemie en VT die naar VF gaat, zijn ook trekkingen, maar de engine meldt
-  ze niet als gebeurtenis; de app zegt dan alleen "ritme of circulatie anders vanaf mm:ss".
-- **A461** Een variant is een berekening, geen run (besluit 4a): geen score, geen debrief, niet bewaard en geen eigen
-  export. De sessie houdt per run alleen de laatste variant (voor 8c.3).
-- **A462** Een andere dosis volgt de regels van het bestelscherm: een bolus, vochtvolume of schokenergie groter dan 0,
-  een infuus 0 (stoppen) of meer. Boven de modelgrens mag, met de bestaande melding "gevolg onbekend" in de variant en
-  in de uitkomst.
+- **A603** (UI, U1.1) Rood voor HOOG is één tint: `--al-high` (#d42b24) voor vlakken, randen en knoppen; als tekst op
+  donker dezelfde tint lichter, `--al-high-text` (#ff6a5f, 6,2 : 1), omdat #d42b24 als tekst het contrast niet haalt.
+  Het oude `--alarm-high` wijst naar die teksttint.

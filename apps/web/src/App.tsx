@@ -9,6 +9,7 @@ import { Register } from './screens/Register';
 import { Mdo } from './screens/Mdo';
 import { OkSim } from './screens/Ok';
 import { scenarioById } from '@dsim/content';
+import { TrainingBanner } from './ui';
 
 function Router() {
   const route = useRoute();
@@ -43,6 +44,7 @@ function Router() {
 export function App() {
   return (
     <AppProvider>
+      <TrainingBanner />
       <Router />
     </AppProvider>
   );
