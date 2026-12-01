@@ -1,8 +1,8 @@
 # Werkstand OK-spoor
 
-Bijgewerkt: 2026-11-30 (overleg: speelmoment 10.1 en volgorde), daarvoor na het verwerken van de review van R10.0 (issue #13) en het samenvoegen met 10.1 en `main`.
-Branch: `ronde-10-0-herstel` (pull request #8 naar `main`). Dit is de enige branch van het spoor waar werk op staat;
-er is één bouwsessie eigenaar van.
+Bijgewerkt: 2026-12-01 (overleg: 10.0 en 10.1 in `main`, de end-to-endcontrole van L6/L7 hersteld), daarvoor 2026-11-30 (overleg: speelmoment 10.1 en volgorde) en na het verwerken van de review van R10.0 (issue #13) en het samenvoegen met 10.1 en `main`.
+Branch: geen. `ronde-10-0-herstel` (pull request #8) staat sinds 1 december in `main`; er staat geen werk van het spoor
+meer op een branch. 11.1 begint op een nieuwe branch vanaf `main`.
 
 ## Waar we zijn
 
@@ -42,11 +42,13 @@ Besluit van de gebruiker: het OK-spoor doet **eerst ronde 11 (weefsel dat echt v
 
 ## Volgende stap
 
-1. Pull request #8 wordt door het overleg samengevoegd zodra de CI groen is (hertoets gedaan, akkoord staat erop).
-2. Daarna 11.1 bouwen op een branch vanaf `main`, volgens `docs/rondes/ronde-11.md` deel B (N1–N12) en de meting in
-   `docs/sporen/ok-ronde-11-meting.md`. Neem in 11.1 mee: B8 (vaste tijdstap ook voor prikken en scheuren) en de
-   end-to-endcontrole van 10.1 L6/L7 die meer dan 300 beelden eist; die hangt af van de snelheid van de runner (op de
-   CI van `a5eda57` 275 beelden) en moet op iets vasts toetsen.
+1. Pull request #8 (10.0 en 10.1) staat sinds 1 december in `main`: de branch van #27 was erop gebouwd, en met het
+   samenvoegen van #27 kwam #8 mee.
+2. 11.1 bouwen op een branch vanaf `main`, volgens `docs/rondes/ronde-11.md` deel B (N1–N12) en de meting in
+   `docs/sporen/ok-ronde-11-meting.md`. Neem in 11.1 mee: B8 (vaste tijdstap ook voor prikken en scheuren). De
+   end-to-endcontrole van 10.1 L6/L7 die meer dan 300 beelden eiste, hoeft niet meer mee: ze toetst sinds 1 december
+   de tijd die de beelden beslaan en hangt niet meer af van de snelheid van de runner (`docs/verslag-ronde-10.md`,
+   onder "Tests" van 10.1).
 3. Voeg bij het eerste werk na #8 `ok-ronde-11-meting.md` samen met dit bestand.
 4. De criteria van 10.2 en 10.3 blijven voorlopig tot ronde 11 klaar is; leg ze dan opnieuw voor, op het nieuwe weefsel.
 

@@ -4,7 +4,8 @@ De chat waarin de gebruiker de twee bouwsporen aanstuurt. Die chat bouwt geen mo
 begint hier: lees dit bestand, draai `pnpm stand` (skill `stand`) en ga verder. Werk dit bestand bij als er iets
 verandert aan wat op de gebruiker wacht, via een pull request met alleen docs.
 
-Bijgewerkt: 30 november 2026, 23:15.
+Bijgewerkt: 1 december 2026 (10.0 en 10.1 in `main`; de end-to-endcontrole van L6/L7 hersteld), daarvoor 30 november
+2026, 23:15.
 
 ## Wat het overleg doet
 
@@ -20,7 +21,7 @@ Bijgewerkt: 30 november 2026, 23:15.
 
 ## Stand van de sporen
 
-- **OK:** PR #8 (10.0 en 10.1) heeft hertoets en akkoord; samenvoegen zodra de CI groen is. **Speelmoment 10.1
+- **OK:** 10.0 en 10.1 (#8, met hertoets en akkoord) staan sinds 1 december in `main`. **Speelmoment 10.1
   (30 nov):** de bediening is prima, maar de huid reageert nog onvoldoende realistisch op de naald. Besluit van de
   gebruiker: eerst ronde 11 (weefsel), daarna 10.2 en 10.3. Volgende: 11.1.
 - **IC:** 6b-A.3 (#26) en 8c.1 (#25) staan in `main`, allebei zonder review door Astra. Volgende: 6b-A.4 (criteria),
@@ -67,3 +68,8 @@ daarvoor onderweg in dit bestand wat stroef liep (korte regels, met datum), zoda
 - 30 nov: een merge van `main` in #8 na het akkoord maakte het akkoord ongeldig; het moest opnieuw.
 - 30 nov: end-to-endcontrole 10.1 L6/L7 eist meer dan 300 beelden en faalt op een tragere runner (275).
 - 30 nov: `pnpm stand` zegt nog "Samenvoegen doet de gebruiker op GitHub"; dat is het overleg.
+- 1 dec: #8 kwam in `main` terwijl de CI op #8 rood stond (twee keer, 275 en 289 beelden). De branch van #27 (alleen
+  docs) was op #8 gebouwd en was op een snellere runner groen (390 beelden); met #27 kwamen 10.0 en 10.1 mee.
+- 1 dec: de drempel van 300 beelden is weg: de controle toetst de tijd die de beelden beslaan (les 30). Ze viel drie
+  keer rood (30 nov, 06:45, 21:45 en 22:09 UTC) voordat ze werd hersteld; de eerste keer werd ze na een nieuwe push
+  vanzelf groen.
