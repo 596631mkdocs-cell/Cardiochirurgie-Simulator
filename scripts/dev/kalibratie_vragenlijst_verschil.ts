@@ -5,11 +5,8 @@ import { readFileSync } from 'node:fs';
 import { KALIBRATIE_R6, KALIBRATIE_R6_2, verschillenVragenlijst, type Voorspelling } from '../../content/kalibratie';
 
 const v3 = (JSON.parse(readFileSync('docs/kalibratie/R6-modelvoorspelling-v3.json', 'utf8')) as { voorspellingen: Voorspelling[] }).voorspellingen;
-/** Why a question was dropped, where the plain reason is not the whole story (measured in round 6b-A.4). */
-const VERVALLEN: Record<string, string> = {
-  A8: 'gaat over noradrenaline, in V2 niet bepalend; reageert 11 % op `peri.vref_ml_kg`, dat A1, A4, A5 en A9 sterker dekken',
-  B1: 'reageert 8 % op `bleed.med_max_ml_kg_h`, dat B2, B3 en B13 sterker dekken',
-};
+/** Why a question was dropped, where the plain reason is not the whole story (none since the tegenlezing of 6b-A.4). */
+const VERVALLEN: Record<string, string> = {};
 const nl = (x: number | null | undefined) => (x === null || x === undefined ? '–' : String(x).replace('.', ','));
 const wat = (id: string, status: string): string => {
   const a = KALIBRATIE_R6.vragen.find((q) => q.id === id);

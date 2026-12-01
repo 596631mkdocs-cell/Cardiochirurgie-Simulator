@@ -2,13 +2,13 @@
   "versie": "R6-2",
   "vastgelegd_op": "2026-12-01",
   "vervangt": "R6-vragen.json",
-  "reden": "Ronde 6b-A.4: de kalibratievragen gaan alleen over de waarden die in de gevoeligheidsanalyse het beloop van V2 en V7 bepalen (docs/kalibratie/R6bA4-gevoeligheid.md); een vraag telt pas als haar modelantwoord verschuift tussen de onder- en bovengrens van zo'n waarde. Vervallen: A10, A12, B4, B7, B8, B9 en B12 (hun antwoord reageert op geen bepalende waarde), B1 (reageert 8 % op de bloedingssnelheid, die B2, B3 en B13 sterker dekken) en A8 (gaat over noradrenaline, dat in V2 niet bepalend is; reageert 11 % op peri.vref_ml_kg, dat A1, A4, A5 en A9 sterker dekken). Nieuw: B13 (trombocyten als de andere tekorten zijn opgeheven). De toetsvragen zijn gelijk aan R6-1. Vastgesteld voordat iemand de vragenlijst heeft ingevuld of gezien.",
+  "reden": "Ronde 6b-A.4: de kalibratievragen gaan alleen over de waarden die in de gevoeligheidsanalyse het beloop van V2 en V7 bepalen (docs/kalibratie/R6bA4-gevoeligheid.md). Een vraag telt pas als haar modelantwoord ten minste 10 % verschuift aan een grens van zo'n waarde waarbij de casus niet al voorbij het moment van de vraag begint. Vervallen: A4, A8, A10, B1, B4, B7, B8, B9 en B12 (hun antwoord reageert zo op geen bepalende waarde). Nieuw: B13 (trombocyten als heparine en fibrinogeen al gecorrigeerd zijn). De toetsvragen zijn gelijk aan R6-1. Vastgesteld voordat iemand de vragenlijst heeft ingevuld of gezien.",
   "titel": "Verwacht beloop bij tamponade en nabloeding",
   "uitleg": [
     "Deze vragenlijst legt vast hoe jij het beloop verwacht, voordat je ziet wat het model doet. Met jouw antwoorden kalibreren we het model op een deel van de vragen en toetsen we het op de rest. Welke vragen waarvoor zijn, ligt al vast.",
     "Vul de lijst alleen in, zonder de simulator of andere antwoorden te bekijken. Een tweede clinicus vult een eigen kopie in.",
     "Typisch: wat je bij een gewone patiënt in deze situatie verwacht. Laag en hoog: de grenzen waarbinnen 8 van de 10 patiënten vallen (1 op 10 lager, 1 op 10 hoger). Laat laag en hoog leeg als je het niet weet.",
-    "Tijden tellen vanaf het moment dat de ingreep loopt (de bolus of pomp start, het pericard opengaat), niet vanaf de opdracht.",
+    "Tijden tellen vanaf het moment dat de ingreep loopt (de bolus of pomp start, het pericard opengaat), niet vanaf de opdracht. Alleen bij de vragen over de route naar de OK of de resternotomie telt de tijd vanaf het besluit.",
     "Begint na: wanneer je de eerste verandering ziet. Maximaal na: wanneer het grootste deel van het effect er is.",
     "Het gaat om virtuele patiënten. Gebruik geen gegevens van echte patiënten."
   ],
@@ -35,8 +35,7 @@
       "informeert": [
         "V2: bloeding in het pericard (bleed_ml_h)",
         "peri.vref_ml_kg",
-        "peri.p0",
-        "baro.gain"
+        "peri.p0"
       ],
       "model": {
         "casus": "V2",
@@ -84,8 +83,7 @@
       "vraag": "Op het moment dat de MAP 60 mmHg is: de CVD.",
       "informeert": [
         "peri.p0",
-        "peri.vref_ml_kg",
-        "baro.gain"
+        "peri.vref_ml_kg"
       ],
       "model": {
         "casus": "V2",
@@ -103,33 +101,6 @@
       }
     },
     {
-      "id": "A4",
-      "deel": "A",
-      "split": "kalibratie",
-      "eenheid": "/min",
-      "tijden": false,
-      "vraag": "Op dat moment: de hartfrequentie.",
-      "informeert": [
-        "baro.gain (volwassene, gesedeerd)",
-        "peri.vref_ml_kg",
-        "peri.p0"
-      ],
-      "model": {
-        "casus": "V2",
-        "moment": {
-          "wanneer": {
-            "variable": "map",
-            "op": "<",
-            "value": 60
-          }
-        },
-        "meting": {
-          "soort": "waarde",
-          "variabele": "hr"
-        }
-      }
-    },
-    {
       "id": "A5",
       "deel": "A",
       "split": "kalibratie",
@@ -139,8 +110,7 @@
       "informeert": [
         "peri.vref_ml_kg",
         "peri.p0",
-        "V2: pericardvolume bij de start",
-        "baro.gain"
+        "V2: pericardvolume bij de start"
       ],
       "model": {
         "casus": "V2",
@@ -241,8 +211,7 @@
         "peri.drain_strip_tau_s",
         "peri.evac_tau_s",
         "peri.vref_ml_kg",
-        "peri.p0",
-        "baro.gain"
+        "peri.p0"
       ],
       "model": {
         "casus": "V2",
@@ -299,6 +268,36 @@
       }
     },
     {
+      "id": "A12",
+      "deel": "A",
+      "split": "kalibratie",
+      "eenheid": "min",
+      "tijden": false,
+      "vraag": "Re-exploratie op de OK: hoeveel minuten van het besluit tot de borstkas daar open is (transport, inleiding, openen)?",
+      "informeert": [
+        "reexpl.open_s"
+      ],
+      "model": {
+        "casus": "V2",
+        "moment": {
+          "wanneer": {
+            "variable": "map",
+            "op": "<",
+            "value": 60
+          }
+        },
+        "ingreep": [
+          {
+            "type": "reexploration"
+          }
+        ],
+        "meting": {
+          "soort": "tijd_tot",
+          "tot": "borstkas_open"
+        }
+      }
+    },
+    {
       "id": "B2",
       "deel": "B",
       "split": "kalibratie",
@@ -348,7 +347,7 @@
         "coag.plt_adequate",
         "coag.plt_crit",
         "blood.plt_conc",
-        "bleed.med_max_ml_kg_h"
+        "coag.w_fib"
       ],
       "model": {
         "casus": "V7",
