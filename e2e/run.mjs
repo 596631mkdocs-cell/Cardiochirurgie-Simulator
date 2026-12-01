@@ -238,11 +238,16 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
     ink: getComputedStyle(document.querySelector('.screen.icu')).color,
     night: document.querySelector('.screen.icu')?.classList.contains('night'),
     filter: getComputedStyle(document.querySelector('.screen.icu')).filter,
+    size: getComputedStyle(document.querySelector('.screen.icu')).fontSize,
+    wave: getComputedStyle(document.querySelector('.screen.icu canvas')).filter,
+    calm: getComputedStyle(document.querySelector('.ntile:not(.alarm-high):not(.alarm-medium):not(.alarm-low)')).filter,
+    loud: getComputedStyle(document.querySelector('.ntile.alarm-medium, .ntile.alarm-high')).filter,
+    rea: getComputedStyle(document.querySelector('.rea-btn')).borderColor,
     bar: getComputedStyle(document.querySelector('.alarmbar')).backgroundColor,
     anim: getComputedStyle(document.querySelector('.ntile.alarm-medium .nval, .ntile.alarm-high .nval')).animationName,
     cut: (() => { const m = document.querySelector('.alarmbar .alarm-main'); return m ? m.scrollWidth > m.clientWidth + 1 || m.scrollHeight > m.clientHeight + 1 : null; })(),
   }));
-  check('U1: nachtstand zonder filter maar met donkerder vlakken en tekst, alarmbalk even fel, alarmwaarde knippert niet, alarmtekst niet afgekapt', look.night === true && look.filter === 'none' && look.panel === 'rgb(19, 25, 32)' && look.ink === 'rgb(185, 193, 203)' && /rgb\((246, 196, 67|212, 43, 36)\)/.test(look.bar) && look.anim === 'none' && look.cut === false, JSON.stringify(look));
+  check('U1: nachtstand zonder filter maar met donkerder vlakken, tekst en monitor (alarmtegel niet), 15 px, één rood voor HOOG, alarmbalk even fel, alarmwaarde knippert niet, alarmtekst niet afgekapt', look.night === true && look.filter === 'none' && look.size === '15px' && /brightness/.test(look.wave) && /brightness/.test(look.calm) && look.loud === 'none' && look.rea === 'rgb(212, 43, 36)' && look.panel === 'rgb(19, 25, 32)' && look.ink === 'rgb(185, 193, 203)' && /rgb\((246, 196, 67|212, 43, 36)\)/.test(look.bar) && look.anim === 'none' && look.cut === false, JSON.stringify(look));
   // On a narrower screen the alarm text wraps on words, not per letter, and the header keeps its height.
   const narrow = [];
   for (const [w, h] of [[1280, 720], [1024, 700]]) {
@@ -262,6 +267,9 @@ await p.getByRole('radio', { name: /^Co-assistent/ }).click();
 await p.locator('.module-card').filter({ hasText: /^IC-dienst/ }).click();
 await p.waitForTimeout(300);
 const coList = await p.locator('.scen-card').count();
+// UI round U1: one main action per screen, so the start buttons on the case cards are not in the accent colour.
+const cardBtn = await p.locator('.scen-card .btn').first().evaluate((e) => getComputedStyle(e).backgroundColor);
+check('U1: casuslijst zonder hoofdknop per kaart', cardBtn !== 'rgb(143, 184, 255)', cardBtn);
 check('startmenu: co-assistent ziet alleen de scenario’s van zijn niveau', coList > 0 && coList < 11, `${coList} scenario’s`);
 await p.goto(file + '#/');
 await p.getByRole('radio', { name: /^AIOS/ }).click();

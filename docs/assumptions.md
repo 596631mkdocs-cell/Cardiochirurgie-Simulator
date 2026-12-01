@@ -761,13 +761,13 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   (pincet, wondrand) vallen buiten wat dit dekt.
 - **A265** De naald grijpt aan op een Gauss-gewogen vlekje met de breedte `or.tent_sigma_mm`, afgekapt op drie keer die
   breedte; een gat houdt het weefsel vast tot de halve kussendikte. Vaste stap 1/120 s, hooguit 12 stappen per beeld.
-- **A600** (UI, U1) Het IC-scherm houdt tekstmaat 14 px en de oude knopruimte tot zijn eigen indelingsronde (U3): de
-  drie kolommen zijn daarop gemaakt, en met 15 px liepen de onderzoeksknoppen naar drie regels. De rest van de app
-  volgt de basis (15 px).
+- **A600** (UI, U1) *Vervallen na U1.1:* het IC-scherm volgt nu ook de basis (15 px). De knoppen in de dichte rasters
+  (onderzoek) houden 12 px zijruimte, zodat ze op 1366 px passen.
 - **A601** (UI, U1) De basis staat in een eigen bestand (`apps/web/src/basis.css`, na `styles.css` en `icu.css`
   geladen) zolang het OK-spoor (#8) en het IC-spoor (#25) die twee bestanden open hebben. Na hun samenvoeging kan hij
   in `styles.css` op.
-- **A602** (UI, U1) De nachtstand dimt alleen vlakken en tekst; alarmbalk en alarmtegels blijven even fel. Een alarm
+- **A602** (UI, U1, aangevuld in U1.1) De nachtstand dimt vlakken, tekst en de monitor (golven en tegels die niet in
+  alarm zijn, helderheid 0,78); alarmbalk en alarmtegels blijven even fel. Een alarm
   hoort 's nachts niet zachter te zijn (docs/ui/basis.md, "Nachtstand").
 - **A450** Terugzetten (ronde 8c.1) rekent de run opnieuw vanaf 0:00 met de eigen seed, patiënt, het niveau en dt uit
   het runlog, en alleen de handelingen van vóór het moment. Het moment is het begin van een hele stap: wat de cursist
@@ -784,3 +784,6 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   eerste stap van het uur). Liep het origineel in dat uur sneller, dan kan het getal iets verschillen.
 - **A454** Na terugzetten beginnen de golfvormen op de monitor opnieuw: ze worden op de wandklok getekend en horen niet
   bij de simulatietoestand.
+- **A603** (UI, U1.1) Rood voor HOOG is één tint: `--al-high` (#d42b24) voor vlakken, randen en knoppen; als tekst op
+  donker dezelfde tint lichter, `--al-high-text` (#ff6a5f, 6,2 : 1), omdat #d42b24 als tekst het contrast niet haalt.
+  Het oude `--alarm-high` wijst naar die teksttint.
