@@ -262,6 +262,142 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
   check('U1: smaller scherm: alarmtekst niet afgekapt, minstens 100 px breed, hooguit drie regels, niets over de klok, kop ≤ 80 px (1280) en ≤ 130 px (1024)', narrow.every((x, i) => !x.cut && !x.overlap && x.text >= 100 && x.lines <= 3 && x.head <= (i === 0 ? 80 : 130)), JSON.stringify(narrow));
   await nctx.close();
 }
+{
+  // UI round U3: one toolbar on the left, one panel at a time beside a monitor that stays large (proposal B).
+  const uctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+  const up = await uctx.newPage();
+  up.setDefaultTimeout(8000);
+  const errs = [];
+  try {
+  up.on('pageerror', (e) => errs.push(String(e)));
+  await up.goto(file + '#/ic/V1');
+  await up.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+  await up.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+  const rail = up.getByRole('navigation', { name: 'Werkbalk' });
+  const railTexts = (await rail.locator('button').allInnerTexts().catch(() => [])).map((x) => x.split('\n')[0].trim());
+  const want = ['Voorschrijven', 'Beademing en zuurstof', 'Onderzoek', 'Ritme en reanimatie', 'Pacing', 'Procedures en besluiten', 'Collega bellen', 'Aan bed', 'Overzicht', 'Uitslagen', 'Logboek', 'Patiënt', 'Reanimatiesein'];
+  const inHead = await up.locator('.icu-head').getByRole('button', { name: 'Reanimatiesein geven' }).count();
+  check('U3: één werkbalk links met handelingen, weergaven en onderaan de reanimatieknop; geen reanimatieknop in de kop', railTexts.length === want.length && want.every((w, i) => railTexts[i] === w || (w === 'Uitslagen' && railTexts[i].startsWith(w))) && inHead === 0 && (await rail.getByRole('button', { name: 'Reanimatiesein geven' }).count()) === 1, railTexts.join(' | '));
+  // Geometry: the monitor beside the panel, not covered, no horizontal scrolling.
+  const geo = () => up.evaluate(() => {
+    const main = document.querySelector('.icu-main')?.getBoundingClientRect();
+    const mon = document.querySelector('section.bedside')?.getBoundingClientRect();
+    const pe = document.querySelector('.ic-panel');
+    const panel = pe?.getBoundingClientRect() ?? null;
+    if (!main || !mon) return { share: 0, covered: 5, hscroll: true, beside: false, overflow: true, panel: false };
+    const pts = [[0.2, 0.2], [0.8, 0.2], [0.5, 0.5], [0.2, 0.85], [0.8, 0.85]];
+    const covered = pts.filter(([x, y]) => { const el = document.elementFromPoint(mon.left + x * mon.width, mon.top + y * mon.height); return !el || !el.closest('section.bedside'); }).length;
+    const wide = [...(pe?.querySelectorAll('*') ?? [])].filter((e) => e.getBoundingClientRect().right > (panel?.right ?? 0) + 1 && getComputedStyle(e).position !== 'fixed').length;
+    return { share: Math.round((mon.width / main.width) * 100) / 100, covered, hscroll: document.documentElement.scrollWidth > innerWidth + 1, beside: panel ? panel.right <= mon.left + 1 : null, overflow: wide > 0, panel: !!pe };
+  });
+  const panels = [
+    ['Voorschrijven', 'Voorschrijven'], ['Beademing en zuurstof', /^(Beademing|Ademhaling en zuurstof)$/], ['Onderzoek', 'Onderzoek aanvragen'], ['Ritme en reanimatie', 'Ritme en reanimatie'],
+    ['Pacing', /^(Pacing|Tijdelijke pacemaker)/], ['Procedures en besluiten', 'Procedures en besluiten'], ['Collega bellen', 'Collega bellen (SBAR)'],
+  ];
+  const seen = [];
+  let allOk = true;
+  for (const [btn, name] of panels) {
+    await rail.getByRole('button', { name: btn, exact: true }).click();
+    await up.waitForTimeout(120);
+    const g = await geo();
+    const dlg = await up.getByRole('dialog', { name }).isVisible().catch(() => false);
+    const modal = await up.locator('.modal-back').count();
+    const nDlg = await up.getByRole('dialog').count();
+    const ok = dlg && modal === 0 && nDlg === 1 && g.share >= 0.5 && g.covered === 0 && g.beside === true && !g.overflow && !g.hscroll;
+    allOk &&= ok;
+    seen.push(`${btn} ${Math.round(g.share * 100)} %${ok ? '' : ` FOUT ${JSON.stringify({ dlg, modal, nDlg, ...g })}`}`);
+  }
+  for (const v of ['Aan bed', 'Overzicht', 'Uitslagen', 'Logboek', 'Patiënt']) {
+    await rail.getByRole('tab', { name: new RegExp(`^${v}`) }).click();
+    await up.waitForTimeout(120);
+    const g = await geo();
+    const ok = (await rail.getByRole('tab', { name: new RegExp(`^${v}`) }).getAttribute('aria-selected')) === 'true' && g.share >= 0.5 && g.covered === 0 && g.beside === true && !g.overflow && !g.hscroll;
+    allOk &&= ok;
+    seen.push(`${v} ${Math.round(g.share * 100)} %${ok ? '' : ` FOUT ${JSON.stringify(g)}`}`);
+  }
+  check('U3: monitor naast elk paneel (ook voorschrijven), niet bedekt, ≥ 50 % van het werkvlak, paneel zonder horizontaal schuiven', allOk, seen.join(' · '));
+  // A panel is not modal: the monitor's controls work while it is open; closing returns to the view you had.
+  await rail.getByRole('tab', { name: 'Overzicht' }).click();
+  await rail.getByRole('button', { name: 'Voorschrijven', exact: true }).click();
+  const rx = up.getByRole('dialog', { name: 'Voorschrijven' });
+  await up.getByRole('button', { name: 'Simulatie hervatten' }).click();
+  const running = await up.evaluate(() => !document.querySelector('section.bedside')?.classList.contains('paused'));
+  await up.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+  const rxStill = await rx.isVisible();
+  await rx.getByRole('button', { name: 'Klaar' }).click();
+  const backOverview = (await rail.getByRole('tab', { name: 'Overzicht' }).getAttribute('aria-selected')) === 'true' && (await up.getByRole('dialog').count()) === 0;
+  await rail.getByRole('tab', { name: 'Aan bed' }).click();
+  await rail.getByRole('button', { name: 'Onderzoek', exact: true }).click();
+  await up.keyboard.press('Escape');
+  const backBed = (await rail.getByRole('tab', { name: 'Aan bed' }).getAttribute('aria-selected')) === 'true' && (await up.getByRole('dialog').count()) === 0 && (await up.getByRole('group', { name: 'Lichamelijk onderzoek' }).isVisible());
+  check('U3: handeling als paneel, niet modaal: pauze bedienbaar met het paneel open; sluiten (knop of Escape) brengt je terug naar de weergave die je had', running && rxStill && backOverview && backBed, JSON.stringify({ running, rxStill, backOverview, backBed }));
+  // Closing the panel gives the monitor the whole working area; the toolbar brings it back. No "Monitor vergroten".
+  await up.getByRole('button', { name: 'Paneel sluiten' }).click();
+  await up.waitForTimeout(150);
+  const shut = await geo();
+  await rail.getByRole('tab', { name: 'Aan bed' }).click();
+  const reopened = await up.getByRole('group', { name: 'Lichamelijk onderzoek' }).isVisible();
+  check('U3: paneel sluiten geeft de monitor het hele werkvlak (≥ 85 %), de werkbalk brengt het terug; geen knop "Monitor vergroten"', shut.share >= 0.85 && !shut.panel && reopened && (await up.getByRole('button', { name: 'Monitor vergroten' }).count()) === 0, `${Math.round(shut.share * 100)} %`);
+  // Prescribing as a drawer: what runs first, marked, with "Wijzigen" and "Stop"; the orders stay in view; one close button.
+  await rail.getByRole('button', { name: 'Voorschrijven', exact: true }).click();
+  const rows = await up.evaluate(() => [...document.querySelectorAll('.ic-panel tbody tr[data-item]')].map((tr) => ({ id: tr.dataset.item, run: tr.classList.contains('running'), tag: /loopt/.test(tr.querySelector('th')?.textContent ?? ''), btns: [...tr.querySelectorAll('button')].map((x) => x.textContent.trim()) })));
+  const runIds = await up.evaluate(() => Object.entries(window.dsim.runner().snap.infusions).filter(([k, v]) => k !== 'ino' && (v ?? 0) > 0).map(([k]) => k).sort());
+  const firstRun = rows.filter((r) => r.run).map((r) => r.id).sort();
+  const nRun = firstRun.length;
+  const ordered = rows.slice(0, nRun).every((r) => r.run) && rows.slice(nRun).every((r) => !r.run);
+  const marked = rows.filter((r) => r.run).every((r) => r.tag && r.btns.includes('Wijzigen') && r.btns.includes('Stop') && !r.btns.includes('Opdragen'));
+  const queue = await up.evaluate(() => {
+    const s = document.querySelector('.ic-panel section[aria-label="Opdrachten"]');
+    const body = document.querySelector('.ic-panel .modal-body');
+    if (!s || !body) return null;
+    const r = s.getBoundingClientRect();
+    return { inView: r.top >= 0 && r.bottom <= innerHeight + 1 && r.height > 0, outsideList: !body.contains(s), bodyScrolls: body.scrollHeight > body.clientHeight };
+  });
+  const closers = await rx.getByRole('button', { name: /^(Sluiten|Klaar)$/ }).count();
+  check('U3: voorschrijven als lade: wat loopt staat bovenaan met "loopt", "Wijzigen" en "Stop"; opdrachten onderaan in beeld; één sluitknop', nRun > 0 && JSON.stringify(firstRun) === JSON.stringify(runIds) && ordered && marked && queue?.inView === true && queue?.outsideList === true && closers === 1, JSON.stringify({ firstRun, runIds, ordered, marked, queue, closers }));
+  await rx.getByRole('button', { name: 'Klaar' }).click();
+  // Smaller screens: toolbar and panel without horizontal scrolling, the monitor still in view, the alarm text not cut.
+  const small = [];
+  for (const [w, h] of [[1280, 720], [1024, 700]]) {
+    await up.setViewportSize({ width: w, height: h });
+    for (const open of [null, 'Voorschrijven']) {
+      if (open) await rail.getByRole('button', { name: open, exact: true }).click();
+      else await rail.getByRole('tab', { name: 'Aan bed' }).click();
+      await up.waitForTimeout(200);
+      const g = await geo();
+      const railFit = await up.evaluate(() => {
+        const n = document.querySelector('nav.rail');
+        const rea = n?.querySelector('.rea-btn')?.getBoundingClientRect();
+        const cut = [...(n?.querySelectorAll('button') ?? [])].filter((x) => x.scrollWidth > x.clientWidth + 1).length;
+        return !!n && !!rea && rea.bottom <= innerHeight + 1 && rea.height > 0 && cut === 0 && n.scrollWidth <= n.clientWidth + 1;
+      });
+      small.push({ w, open, share: g.share, ok: !g.hscroll && !g.overflow && g.covered === 0 && g.share >= 0.4 && railFit });
+      if (open) await up.getByRole('dialog', { name: open }).getByRole('button', { name: 'Klaar' }).click();
+    }
+  }
+  check('U3: smallere schermen (1280, 1024): werkbalk en paneel zonder horizontaal schuiven, reanimatieknop in beeld, monitor ≥ 40 % en niet bedekt', small.every((x) => x.ok), JSON.stringify(small));
+  await up.setViewportSize({ width: 1366, height: 768 });
+  // At an arrest the resuscitation bar sits above the monitor, and the rhythm stays in view with the panel open.
+  await up.goto(file + '#/ic/V8');
+  await up.reload();
+  await up.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+  await up.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+  await up.evaluate(() => window.dsim.fastForward(70));
+  await up.getByRole('button', { name: 'Reanimatiesein geven' }).click();
+  await up.waitForTimeout(300);
+  await up.getByRole('navigation', { name: 'Werkbalk' }).getByRole('button', { name: 'Ritme en reanimatie', exact: true }).click();
+  await up.waitForTimeout(200);
+  const ar = await up.evaluate(() => {
+    const bar = document.querySelector('.resus-bar')?.getBoundingClientRect();
+    const mon = document.querySelector('section.bedside')?.getBoundingClientRect();
+    return { arrest: window.dsim.runner().snap.arrestInfo.active, bar: !!bar && !!mon && bar.bottom <= mon.top + 1 && bar.height > 0 };
+  });
+  const g8 = await geo();
+  check('U3: bij een stilstand staat de reanimatiebalk boven de monitor en blijft het ritme in beeld naast "Ritme en reanimatie"', ar.arrest && ar.bar && g8.covered === 0 && g8.share >= 0.5 && (await up.getByRole('dialog', { name: 'Ritme en reanimatie' }).isVisible()), JSON.stringify({ ...ar, share: g8.share, covered: g8.covered }));
+  check('U3: geen fouten op de pagina', errs.length === 0, errs.slice(0, 2).join(' | '));
+  } catch (e) { check('U3: de controles liepen zonder vastlopen door', false, String(e.message).split('\n')[0]); }
+  await uctx.close();
+}
 check('startmenu: drie niveaus, geen MDO-niveau (ronde 5b)', (await p.getByRole('radiogroup', { name: 'Niveau' }).getByRole('radio').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'Co-assistent|AIOS / ANIOS|Specialist');
 await p.getByRole('radio', { name: /^Co-assistent/ }).click();
 await p.locator('.module-card').filter({ hasText: /^IC-dienst/ }).click();
