@@ -1,0 +1,415 @@
+# Gevoeligheidsanalyse per casus (ronde 6b-A.4)
+
+Gegenereerd door `npx vite-node scripts/dev/r6bA4_gevoeligheid.ts` uit `R6bA4-gevoeligheid.json`; niet met de hand bewerken.
+
+Model: engine 0.6.0, commit `5cdc536`.
+
+**Wat dit is.** Dit rapport toont de gevoeligheid van het model binnen de bereiken van het register. Alle waarden en bereiken zijn placeholder; het is geen klinische waarheid. Het zegt welke waarden het beloop van een casus in het model bepalen, en dus waar het oordeel van een clinicus het meeste uitmaakt.
+
+**Hoe gemeten.** Per casus drie stappen.
+
+1. Screening: elke registerwaarde met een bereik, en de ernst van het beloop, los op de onder- en bovengrens van het bereik voor de populatie van de casus, bij de standaardpatiënt, zonder behandeling en met de goede voorbeeldrun.
+2. Bevestiging: de kandidaten (bepalend in de screening, plus de variatielijst van de casus, hooguit 25) bij de 13 vaste patiëntnummers. Bepalend: mediaan effect ten minste 10 %, of de afloop kantelt bij ten minste 3 van de 13. Rangorde: het mediaan effect, waarbij een kantelende afloop telt als ten minste 100 %. Gemeten startwaarden (in de casus gezet en in het register meetbaar) doen niet mee.
+3. Samenspel: 200 gezamenlijke trekkingen van alle kandidaten; een lineair model op de gekozen waarden moet ten minste 70 % van de variantie van B1 en B2 verklaren.
+
+Meetmaten, uit de stabilisatievoorwaarden van de casus zelf: **B1** de eerste kernwaarde zonder behandeling, gemiddeld na 5, 10, 15 minuten; **B2** de gemiddelde relatieve afstand tot alle kernvoorwaarden met goed spel, over de tijdslimiet van de casus; **B3** de afloop. Effect = de grootste relatieve verschuiving van B1, of van B2 gedeeld door de B2 zonder behandeling.
+
+## Overzicht
+
+| Casus | Gescreend | Exact geen effect | Kandidaten | Bepalend | Gekozen | R² B1 / B2 (gekozen) | R² B1 / B2 (alle kandidaten) | Klein aantal bepaalt het beloop |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| V1 | 808 | 714 | 10 | 8 | 6 | 0,911 / 0,761 | 0,946 / 0,811 | ja |
+| V2 | 808 | 708 | 5 | 3 | 3 | 0,755 / 0,57 | 0,758 / 0,775 | nee |
+| V3 | 808 | 700 | 14 | 13 | 6 | 0,737 / 0,417 | 0,837 / 0,488 | nee |
+| V4 | 808 | 709 | 10 | 8 | 6 | 0,175 / 0,954 | 0,413 / 0,956 | nee |
+| V5 | 808 | 720 | 11 | 8 | 6 | 0,586 / 0,279 | 0,604 / 0,303 | nee |
+| V6 | 808 | 721 | 11 | 6 | 6 | 0,857 / 0,913 | 0,861 / 0,915 | ja |
+| V7 | 808 | 690 | 18 | 12 | 6 | 0,507 / 0,243 | 0,898 / 0,308 | nee |
+| V8 | 807 | 735 | 5 | 4 | 4 | 0,946 / 0,359 | 0,946 / 0,39 | nee |
+| K1 | 808 | 689 | 8 | 4 | 4 | 0,232 / 0,387 | 0,322 / 0,705 | nee |
+| K6 | 807 | 703 | 16 | 14 | 6 | 0,743 / 0,93 | 0,8 / 0,99 | ja |
+| K7 | 808 | 684 | 14 | 12 | 6 | 0,334 / 0,121 | 0,448 / 0,169 | nee |
+
+## V1: Hypovolemie na CABG
+
+Kernvoorwaarden: map >= 65, hr <= 105, cvp >= 4. Standaardpatiënt zonder behandeling: overleden op 2044 s, B1 = 56,1; met goed spel: gestabiliseerd op 1009 s, B2 = 0,0182.
+
+| Waarde | Soort | Bereik | Mediaan effect | Kantelt bij | Ondergrens (standaardpatiënt) | Bovengrens (standaardpatiënt) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ernst` | ernst van het beloop | 0,8–1,2 | 24 % | 13 van 13 | map zonder behandeling +12 %; afstand tot stabiel bij goed spel −2 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden | map zonder behandeling −18 %; afstand tot stabiel bij goed spel +22 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd |
+| `baro.a_v` | modelwaarde | 0,05–0,25 | 25 % | 12 van 13 | map zonder behandeling −25 %; afstand tot stabiel bij goed spel +15 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd | map zonder behandeling +7 %; afstand tot stabiel bij goed spel −2 % (van de afstand zonder behandeling) |
+| `hemo.stressed_fraction` | modelwaarde | 0,2–0,35 | 18 % | 11 van 13 | map zonder behandeling −18 %; afstand tot stabiel bij goed spel +12 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd | map zonder behandeling +5 %; afstand tot stabiel bij goed spel −2 % (van de afstand zonder behandeling) |
+| `hemo.msfp0` | modelwaarde | 8–25 | 6 % | 9 van 13 | map zonder behandeling +6 %; afstand tot stabiel bij goed spel −2 % (van de afstand zonder behandeling) | map zonder behandeling −3 %; afstand tot stabiel bij goed spel +6 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd |
+| `baro.gain` | modelwaarde | 1–6 | 28 % | 8 van 13 | map zonder behandeling −28 %; afstand tot stabiel bij goed spel +18 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd | map zonder behandeling +7 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling) |
+| `hemo.beta_rv` | modelwaarde | 0,5–2 | 12 % | 8 van 13 | map zonder behandeling −2 %; afstand tot stabiel bij goed spel −2 % (van de afstand zonder behandeling) | map zonder behandeling +3 %; afstand tot stabiel bij goed spel +13 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd |
+
+Samenspel: 200 trekkingen, 0 door het model geweigerd.
+
+## V2: Tamponade na hartchirurgie
+
+Kernvoorwaarden: map >= 65, hr <= 110, pPeri <= 2. Standaardpatiënt zonder behandeling: overleden op 2014 s, B1 = 62,2; met goed spel: gestabiliseerd op 1119 s, B2 = 0,325.
+
+**Geen klein aantal waarden bepaalt dit beloop**: de gekozen waarden verklaren 75,5 % (B1) en 57 % (B2) van de variantie; alle 5 kandidaten samen 75,8 % en 77,5 %. Met alle kandidaten wel: er zijn meer dan zes waarden nodig.
+
+| Waarde | Soort | Bereik | Mediaan effect | Kantelt bij | Ondergrens (standaardpatiënt) | Bovengrens (standaardpatiënt) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `peri.vref_ml_kg` | modelwaarde | 1,2–2,5 | 16 % | 13 van 13 | map zonder behandeling −14 %; afstand tot stabiel bij goed spel +6 % (van de afstand zonder behandeling) | map zonder behandeling +12 %; afstand tot stabiel bij goed spel −7 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden |
+| `peri.p0` | modelwaarde | 0,5–2 | 40 % | 5 van 13 | map zonder behandeling +9 %; afstand tot stabiel bij goed spel −7 % (van de afstand zonder behandeling) | map zonder behandeling −36 %; afstand tot stabiel bij goed spel +16 % (van de afstand zonder behandeling) |
+| `baro.gain` | modelwaarde | 1–6 | 13 % | 0 van 13 | map zonder behandeling −12 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) | map zonder behandeling +3 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) |
+
+Samenspel: 200 trekkingen, 0 door het model geweigerd.
+
+## V3: Vasoplegie na langdurige bypass
+
+Kernvoorwaarden: map >= 65. Standaardpatiënt zonder behandeling: overleden op 1271 s, B1 = 36,4; met goed spel: gestabiliseerd op 964 s, B2 = 0,03.
+
+**Geen klein aantal waarden bepaalt dit beloop**: de gekozen waarden verklaren 73,7 % (B1) en 41,7 % (B2) van de variantie; alle 14 kandidaten samen 83,7 % en 48,8 %. Ook alle kandidaten samen halen de grens niet lineair: het beloop hangt niet-lineair af van deze waarden (drempels, kantelpunten).
+
+| Waarde | Soort | Bereik | Mediaan effect | Kantelt bij | Ondergrens (standaardpatiënt) | Bovengrens (standaardpatiënt) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `baro.gain` | modelwaarde | 1–6 | 93 % | 13 van 13 | map zonder behandeling −34 %; afstand tot stabiel bij goed spel +96 % (van de afstand zonder behandeling); goed spel: overleden in plaats van gestabiliseerd | map zonder behandeling +41 %; afstand tot stabiel bij goed spel −3 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden |
+| `ernst` | ernst van het beloop | 0,85–1,15 | 51 % | 13 van 13 | map zonder behandeling +51 %; afstand tot stabiel bij goed spel −4 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden | map zonder behandeling −24 %; afstand tot stabiel bij goed spel +9 % (van de afstand zonder behandeling) |
+| `isch.cpp_rel_crit` | modelwaarde | 0,45–0,75 | 44 % | 13 van 13 | map zonder behandeling +44 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden | map zonder behandeling −22 %; afstand tot stabiel bij goed spel +4 % (van de afstand zonder behandeling) |
+| `baro.a_svr` | modelwaarde | 0,2–0,6 | 33 % | 10 van 13 | map zonder behandeling −24 %; afstand tot stabiel bij goed spel +5 % (van de afstand zonder behandeling) | map zonder behandeling +47 %; afstand tot stabiel bij goed spel −2 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden |
+| `hemo.t_sys0` | modelwaarde | 0,25–0,35 | 20 % | 10 van 13 | map zonder behandeling +38 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden | map zonder behandeling −5 %; afstand tot stabiel bij goed spel +2 % (van de afstand zonder behandeling) |
+| `hemo.tsys_hr_exponent` | modelwaarde | 0,3–0,7 | 18 % | 9 van 13 | map zonder behandeling −4 %; afstand tot stabiel bij goed spel +2 % (van de afstand zonder behandeling) | map zonder behandeling +39 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden |
+
+Samenspel: 200 trekkingen, 0 door het model geweigerd.
+
+## V4: Laag-outputsyndroom na klepvervanging
+
+Kernvoorwaarden: ci >= 2,2, map >= 65, svo2 >= 0,55. Standaardpatiënt zonder behandeling: overleden op 2026 s, B1 = 1,77; met goed spel: gestabiliseerd op 855 s, B2 = 0,0393.
+
+**Geen klein aantal waarden bepaalt dit beloop**: de gekozen waarden verklaren 17,5 % (B1) en 95,4 % (B2) van de variantie; alle 10 kandidaten samen 41,3 % en 95,6 %. Ook alle kandidaten samen halen de grens niet lineair: het beloop hangt niet-lineair af van deze waarden (drempels, kantelpunten).
+
+| Waarde | Soort | Bereik | Mediaan effect | Kantelt bij | Ondergrens (standaardpatiënt) | Bovengrens (standaardpatiënt) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `drug.dobutamine.contractility.ec50` | modelwaarde | 2–10 | 4 % | 13 van 13 | ci zonder behandeling +0 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling) | ci zonder behandeling +0 %; afstand tot stabiel bij goed spel +4 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd |
+| `drug.dobutamine.contractility.emax` | modelwaarde | 0,4–1,2 | 6 % | 13 van 13 | ci zonder behandeling +0 %; afstand tot stabiel bij goed spel +6 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd | ci zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) |
+| `o2.vo2_per_kg` | modelwaarde | 3–4 | 21 % | 13 van 13 | ci zonder behandeling +0 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling) | ci zonder behandeling +0 %; afstand tot stabiel bij goed spel +21 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd |
+| `o2.shunt_base` | modelwaarde | 0,02–0,3 | 21 % | 12 van 13 | ci zonder behandeling +0 %; afstand tot stabiel bij goed spel −2 % (van de afstand zonder behandeling) | ci zonder behandeling −0 %; afstand tot stabiel bij goed spel +21 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd |
+| `drug.dobutamine.hr.emax` | modelwaarde | 0,1–0,6 | 1 % | 9 van 13 | ci zonder behandeling +0 %; afstand tot stabiel bij goed spel +1 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd | ci zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) |
+| `drug.dobutamine.svr.emax` | modelwaarde | -0,35–0 | 1 % | 9 van 13 | ci zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) | ci zonder behandeling +0 %; afstand tot stabiel bij goed spel +1 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd |
+
+Samenspel: 200 trekkingen, 0 door het model geweigerd.
+
+## V5: Boezemfibrilleren met hypotensie na klepchirurgie
+
+Kernvoorwaarden: map >= 65, hr <= 110. Standaardpatiënt zonder behandeling: tijd verstreken op 2700 s, B1 = 63,2; met goed spel: gestabiliseerd op 479 s, B2 = 0,0374.
+
+**Geen klein aantal waarden bepaalt dit beloop**: de gekozen waarden verklaren 58,6 % (B1) en 27,9 % (B2) van de variantie; alle 11 kandidaten samen 60,4 % en 30,3 %. Ook alle kandidaten samen halen de grens niet lineair: het beloop hangt niet-lineair af van deze waarden (drempels, kantelpunten).
+
+| Waarde | Soort | Bereik | Mediaan effect | Kantelt bij | Ondergrens (standaardpatiënt) | Bovengrens (standaardpatiënt) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `hemo.beta_fail_gain` | modelwaarde | 0–3 | 0 % | 13 van 13 | map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken | map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) |
+| `hemo.t_sys0` | modelwaarde | 0,25–0,35 | 11 % | 13 van 13 | map zonder behandeling +3 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) | map zonder behandeling −10 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken |
+| `hemo.tsys_hr_exponent` | modelwaarde | 0,3–0,7 | 32 % | 13 van 13 | map zonder behandeling −14 %; afstand tot stabiel bij goed spel +75 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken; goed spel: overleden in plaats van gestabiliseerd | map zonder behandeling +3 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) |
+| `hemo.beta_lv` | modelwaarde | 0,2–1 | 2 % | 11 van 13 | map zonder behandeling −2 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken | map zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) |
+| `isch.cpp_rel_crit` | modelwaarde | 0,45–0,75 | 3 % | 10 van 13 | map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) | map zonder behandeling −3 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken |
+| `hemo.afterload_floor` | modelwaarde | 0,1–0,5 | 0 % | 9 van 13 | map zonder behandeling −0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) | map zonder behandeling −0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken |
+
+Samenspel: 200 trekkingen, 0 door het model geweigerd.
+
+## V6: Acute hypoxemie na extubatie
+
+Kernvoorwaarden: sao2 >= 0,92, rr <= 26, paco2 <= 50. Standaardpatiënt zonder behandeling: overleden op 1740 s, B1 = 0,751; met goed spel: gestabiliseerd op 833 s, B2 = 0,00606.
+
+| Waarde | Soort | Bereik | Mediaan effect | Kantelt bij | Ondergrens (standaardpatiënt) | Bovengrens (standaardpatiënt) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ernst` | ernst van het beloop | 0,85–1,15 | 7 % | 13 van 13 | sao2 zonder behandeling +5 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden | sao2 zonder behandeling −5 %; afstand tot stabiel bij goed spel +4 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd |
+| `o2.atel_tau_recruit` | modelwaarde | 120–900 | 29 % | 13 van 13 | sao2 zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) | sao2 zonder behandeling +0 %; afstand tot stabiel bij goed spel +31 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd |
+| `o2.shunt_base` | modelwaarde | 0,02–0,3 | 55 % | 13 van 13 | sao2 zonder behandeling +8 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling) | sao2 zonder behandeling −40 %; afstand tot stabiel bij goed spel +57 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd |
+| `o2.vo2_per_kg` | modelwaarde | 3–4 | 16 % | 13 van 13 | sao2 zonder behandeling +2 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) | sao2 zonder behandeling −3 %; afstand tot stabiel bij goed spel +18 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd |
+| `o2.atel_max_recruitable` | modelwaarde | 0,4–0,9 | 28 % | 12 van 13 | sao2 zonder behandeling +0 %; afstand tot stabiel bij goed spel +31 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd | sao2 zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) |
+| `o2.recruit_peep50` | modelwaarde | 3–10 | 18 % | 10 van 13 | sao2 zonder behandeling +0 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling) | sao2 zonder behandeling +0 %; afstand tot stabiel bij goed spel +20 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd |
+
+Samenspel: 200 trekkingen, 0 door het model geweigerd.
+
+## V7: Nabloeding met stollingsstoornis
+
+Kernvoorwaarden: map >= 65, drainRate <= 150, hb >= 7,5. Standaardpatiënt zonder behandeling: overleden op 5867 s, B1 = 67,5; met goed spel: gestabiliseerd op 2096 s, B2 = 0,0946.
+
+**Geen klein aantal waarden bepaalt dit beloop**: de gekozen waarden verklaren 50,7 % (B1) en 24,3 % (B2) van de variantie; alle 18 kandidaten samen 89,8 % en 30,8 %. Ook alle kandidaten samen halen de grens niet lineair: het beloop hangt niet-lineair af van deze waarden (drempels, kantelpunten).
+
+| Waarde | Soort | Bereik | Mediaan effect | Kantelt bij | Ondergrens (standaardpatiënt) | Bovengrens (standaardpatiënt) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `bleed.med_max_ml_kg_h` | modelwaarde | 1–8 | 5 % | 13 van 13 | map zonder behandeling +0 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden | map zonder behandeling −1 %; afstand tot stabiel bij goed spel +5 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd |
+| `coag.plt_crit` | modelwaarde | 30–100 | 4 % | 13 van 13 | map zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) | map zonder behandeling −0 %; afstand tot stabiel bij goed spel +4 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd |
+| `ernst` | ernst van het beloop | 0,8–1,2 | 0 % | 13 van 13 | map zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden | map zonder behandeling −0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) |
+| `coag.fib_crit` | modelwaarde | 1–2 | 5 % | 12 van 13 | map zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) | map zonder behandeling +0 %; afstand tot stabiel bij goed spel +5 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd |
+| `baro.a_v` | modelwaarde | 0,05–0,25 | 0 % | 9 van 13 | map zonder behandeling −0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) | map zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden |
+| `coag.fib_rise_per_mg_kg` | modelwaarde | 0,01–0,025 | 51 % | 8 van 13 | map zonder behandeling +0 %; afstand tot stabiel bij goed spel +49 % (van de afstand zonder behandeling) | map zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) |
+
+Samenspel: 200 trekkingen, 0 door het model geweigerd.
+
+## V8: Ventrikelfibrilleren na hartchirurgie
+
+Kernvoorwaarden: map >= 60, hr >= 50. Standaardpatiënt zonder behandeling: overleden op 640 s, B1 = 18,5; met goed spel: gestabiliseerd op 419 s, B2 = 0,037.
+
+**Geen klein aantal waarden bepaalt dit beloop**: de gekozen waarden verklaren 94,6 % (B1) en 35,9 % (B2) van de variantie; alle 5 kandidaten samen 94,6 % en 39 %. Ook alle kandidaten samen halen de grens niet lineair: het beloop hangt niet-lineair af van deze waarden (drempels, kantelpunten).
+
+| Waarde | Soort | Bereik | Mediaan effect | Kantelt bij | Ondergrens (standaardpatiënt) | Bovengrens (standaardpatiënt) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `baro.a_v` | modelwaarde | 0,05–0,25 | 18 % | 0 van 13 | map zonder behandeling −18 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) | map zonder behandeling +9 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) |
+| `hemo.stressed_fraction` | modelwaarde | 0,2–0,35 | 16 % | 0 van 13 | map zonder behandeling +16 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) | map zonder behandeling −5 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) |
+| `baro.gain` | modelwaarde | 1–6 | 11 % | 0 van 13 | map zonder behandeling −11 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) | map zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) |
+| `rhythm.vf_shock_p0` | modelwaarde | 0,5–0,9 | 0 % | 3 van 13 | map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) | map zonder behandeling +0 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling) |
+
+Samenspel: 200 trekkingen, 0 door het model geweigerd.
+
+## K1: Pulmonale hypertensieve crisis na VSD-sluiting
+
+Kernvoorwaarden: pap_map_ratio < 0,6, sao2 >= 0,92, map >= 45. Standaardpatiënt zonder behandeling: overleden op 1132 s, B1 = 1,01; met goed spel: gestabiliseerd op 488 s, B2 = 0,0786.
+
+**Geen klein aantal waarden bepaalt dit beloop**: de gekozen waarden verklaren 23,2 % (B1) en 38,7 % (B2) van de variantie; alle 8 kandidaten samen 32,2 % en 70,5 %. Ook alle kandidaten samen halen de grens niet lineair: het beloop hangt niet-lineair af van deze waarden (drempels, kantelpunten).
+
+| Waarde | Soort | Bereik | Mediaan effect | Kantelt bij | Ondergrens (standaardpatiënt) | Bovengrens (standaardpatiënt) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `drug.ino.pvr.emax` | modelwaarde | -0,7–-0,1 | 6 % | 9 van 13 | pap_map_ratio zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) | pap_map_ratio zonder behandeling +0 %; afstand tot stabiel bij goed spel +5 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd |
+| `pvr.ph_sensitivity` | modelwaarde | 1–6 | 3 % | 7 van 13 | pap_map_ratio zonder behandeling +1 %; afstand tot stabiel bij goed spel +2 % (van de afstand zonder behandeling) | pap_map_ratio zonder behandeling −2 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) |
+| `isch.rv_ratio_crit` | modelwaarde | 0,75–1 | 8 % | 4 van 13 | pap_map_ratio zonder behandeling −14 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) | pap_map_ratio zonder behandeling +4 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) |
+| `safety.res_rel_max` | geldigheidsgrens | 5–20 | 3 % | 4 van 13 | pap_map_ratio zonder behandeling +5 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden | pap_map_ratio zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) |
+
+Samenspel: 200 trekkingen, 0 door het model geweigerd.
+
+## K6: Totaal AV-blok na VSD-sluiting
+
+Kernvoorwaarden: map >= 50, hr >= 110. Standaardpatiënt zonder behandeling: overleden op 1059 s, B1 = 23,1; met goed spel: gestabiliseerd op 431 s, B2 = 0,0121.
+
+| Waarde | Soort | Bereik | Mediaan effect | Kantelt bij | Ondergrens (standaardpatiënt) | Bovengrens (standaardpatiënt) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `rhythm.avb_escape_rate` | modelwaarde | 50–85 | 109 % | 13 van 13 | map zonder behandeling −37 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) | map zonder behandeling +111 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden |
+| `baro.a_svr` | modelwaarde | 0,2–0,6 | 92 % | 8 van 13 | map zonder behandeling −25 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) | map zonder behandeling +97 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden |
+| `baro.gain` | modelwaarde | 1–6 | 45 % | 6 van 13 | map zonder behandeling −44 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) | map zonder behandeling +6 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) |
+| `isch.tau_on` | modelwaarde | 45–240 | 37 % | 0 van 13 | map zonder behandeling −37 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) | map zonder behandeling +19 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) |
+| `isch.cpp_rel_crit` | modelwaarde | 0,45–0,75 | 31 % | 3 van 13 | map zonder behandeling +6 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) | map zonder behandeling −23 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) |
+| `hemo.map_form_factor` | modelwaarde | 0,3–0,42 | 24 % | 3 van 13 | map zonder behandeling +2 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) | map zonder behandeling −37 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) |
+
+Samenspel: 200 trekkingen, 0 door het model geweigerd.
+
+## K7: JET na correctie van Fallot
+
+Kernvoorwaarden: map >= 54, ci >= 2,7, hr <= 190. Standaardpatiënt zonder behandeling: overleden op 2360 s, B1 = 56,6; met goed spel: gestabiliseerd op 779 s, B2 = 0,0292.
+
+**Geen klein aantal waarden bepaalt dit beloop**: de gekozen waarden verklaren 33,4 % (B1) en 12,1 % (B2) van de variantie; alle 14 kandidaten samen 44,8 % en 16,9 %. Ook alle kandidaten samen halen de grens niet lineair: het beloop hangt niet-lineair af van deze waarden (drempels, kantelpunten).
+
+| Waarde | Soort | Bereik | Mediaan effect | Kantelt bij | Ondergrens (standaardpatiënt) | Bovengrens (standaardpatiënt) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `hemo.t_sys0` | modelwaarde | 0,17–0,27 | 13 % | 13 van 13 | map zonder behandeling +2 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden | map zonder behandeling −12 %; afstand tot stabiel bij goed spel +4 % (van de afstand zonder behandeling) |
+| `hemo.tsys_hr_exponent` | modelwaarde | 0,3–0,7 | 3 % | 13 van 13 | map zonder behandeling −3 %; afstand tot stabiel bij goed spel +1 % (van de afstand zonder behandeling) | map zonder behandeling +2 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden |
+| `isch.cpp_rel_floor` | modelwaarde | 0,1–0,35 | 0 % | 12 van 13 | map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden | map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) |
+| `isch.cpp_rel_crit` | modelwaarde | 0,45–0,75 | 0 % | 11 van 13 | map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden | map zonder behandeling −0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) |
+| `baro.a_svr` | modelwaarde | 0,2–0,6 | 1 % | 9 van 13 | map zonder behandeling −1 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) | map zonder behandeling +1 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden |
+| `hemo.beta_lv` | modelwaarde | 0,2–1 | 1 % | 9 van 13 | map zonder behandeling −0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) | map zonder behandeling +0 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden |
+
+Samenspel: 200 trekkingen, 0 door het model geweigerd.
+
+## Dekking van de vragenlijst
+
+Welke kalibratievraag van R6-1 noemt een gekozen waarde in `informeert`? Uit `content/kalibratie/R6-vragen.json`.
+
+| Casus | Gekozen waarde | Soort | Gedekt door |
+| --- | --- | --- | --- |
+| V2 | `peri.vref_ml_kg` | modelwaarde | A1, A3, A5 |
+| V2 | `peri.p0` | modelwaarde | A1, A3, A5 |
+| V2 | `baro.gain` | modelwaarde | A4 |
+| V7 | `bleed.med_max_ml_kg_h` | modelwaarde | B1 |
+| V7 | `coag.plt_crit` | modelwaarde | B3 |
+| V7 | `ernst` | ernst van het beloop | geen |
+| V7 | `coag.fib_crit` | modelwaarde | B2 |
+| V7 | `baro.a_v` | modelwaarde | geen |
+| V7 | `coag.fib_rise_per_mg_kg` | modelwaarde | B2, B6 |
+
+| Kalibratievraag | Casus | Noemt een gekozen waarde |
+| --- | --- | --- |
+| A1 | V2 | `peri.vref_ml_kg`, `peri.p0` |
+| A3 | V2 | `peri.vref_ml_kg`, `peri.p0` |
+| A4 | V2 | `baro.gain` |
+| A5 | V2 | `peri.vref_ml_kg`, `peri.p0` |
+| A8 | V2 | nee |
+| A9 | V2 | nee |
+| A10 | V2 | nee |
+| A12 | V2 | nee |
+| B1 | V7 | `bleed.med_max_ml_kg_h` |
+| B2 | V7 | `coag.fib_crit`, `coag.fib_rise_per_mg_kg` |
+| B3 | V7 | `coag.plt_crit` |
+| B4 | V7 | nee |
+| B6 | V7 | `coag.fib_rise_per_mg_kg` |
+| B7 | V7 | nee |
+| B8 | V7 | nee |
+| B9 | V7 | nee |
+| B12 | V7 | nee |
+
+### Concept voor de andere casussen
+
+Wat een clinicus per gekozen waarde kan inschatten: de richting en grootteorde van het gevolg dat de meting laat zien. Alleen een concept; deze vragen staan niet in de vragenlijst.
+
+- V1, `ernst` (ernst van het beloop): bij de ondergrens map zonder behandeling +12 %; afstand tot stabiel bij goed spel −2 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden; bij de bovengrens map zonder behandeling −18 %; afstand tot stabiel bij goed spel +22 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd.
+- V1, `baro.a_v` (modelwaarde): bij de ondergrens map zonder behandeling −25 %; afstand tot stabiel bij goed spel +15 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd; bij de bovengrens map zonder behandeling +7 %; afstand tot stabiel bij goed spel −2 % (van de afstand zonder behandeling).
+- V1, `hemo.stressed_fraction` (modelwaarde): bij de ondergrens map zonder behandeling −18 %; afstand tot stabiel bij goed spel +12 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd; bij de bovengrens map zonder behandeling +5 %; afstand tot stabiel bij goed spel −2 % (van de afstand zonder behandeling).
+- V1, `hemo.msfp0` (modelwaarde): bij de ondergrens map zonder behandeling +6 %; afstand tot stabiel bij goed spel −2 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling −3 %; afstand tot stabiel bij goed spel +6 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd.
+- V1, `baro.gain` (modelwaarde): bij de ondergrens map zonder behandeling −28 %; afstand tot stabiel bij goed spel +18 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd; bij de bovengrens map zonder behandeling +7 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling).
+- V1, `hemo.beta_rv` (modelwaarde): bij de ondergrens map zonder behandeling −2 %; afstand tot stabiel bij goed spel −2 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling +3 %; afstand tot stabiel bij goed spel +13 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd.
+- V3, `baro.gain` (modelwaarde): bij de ondergrens map zonder behandeling −34 %; afstand tot stabiel bij goed spel +96 % (van de afstand zonder behandeling); goed spel: overleden in plaats van gestabiliseerd; bij de bovengrens map zonder behandeling +41 %; afstand tot stabiel bij goed spel −3 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden.
+- V3, `ernst` (ernst van het beloop): bij de ondergrens map zonder behandeling +51 %; afstand tot stabiel bij goed spel −4 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden; bij de bovengrens map zonder behandeling −24 %; afstand tot stabiel bij goed spel +9 % (van de afstand zonder behandeling).
+- V3, `isch.cpp_rel_crit` (modelwaarde): bij de ondergrens map zonder behandeling +44 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden; bij de bovengrens map zonder behandeling −22 %; afstand tot stabiel bij goed spel +4 % (van de afstand zonder behandeling).
+- V3, `baro.a_svr` (modelwaarde): bij de ondergrens map zonder behandeling −24 %; afstand tot stabiel bij goed spel +5 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling +47 %; afstand tot stabiel bij goed spel −2 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden.
+- V3, `hemo.t_sys0` (modelwaarde): bij de ondergrens map zonder behandeling +38 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden; bij de bovengrens map zonder behandeling −5 %; afstand tot stabiel bij goed spel +2 % (van de afstand zonder behandeling).
+- V3, `hemo.tsys_hr_exponent` (modelwaarde): bij de ondergrens map zonder behandeling −4 %; afstand tot stabiel bij goed spel +2 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling +39 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden.
+- V4, `drug.dobutamine.contractility.ec50` (modelwaarde): bij de ondergrens ci zonder behandeling +0 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); bij de bovengrens ci zonder behandeling +0 %; afstand tot stabiel bij goed spel +4 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd.
+- V4, `drug.dobutamine.contractility.emax` (modelwaarde): bij de ondergrens ci zonder behandeling +0 %; afstand tot stabiel bij goed spel +6 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd; bij de bovengrens ci zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling).
+- V4, `o2.vo2_per_kg` (modelwaarde): bij de ondergrens ci zonder behandeling +0 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); bij de bovengrens ci zonder behandeling +0 %; afstand tot stabiel bij goed spel +21 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd.
+- V4, `o2.shunt_base` (modelwaarde): bij de ondergrens ci zonder behandeling +0 %; afstand tot stabiel bij goed spel −2 % (van de afstand zonder behandeling); bij de bovengrens ci zonder behandeling −0 %; afstand tot stabiel bij goed spel +21 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd.
+- V4, `drug.dobutamine.hr.emax` (modelwaarde): bij de ondergrens ci zonder behandeling +0 %; afstand tot stabiel bij goed spel +1 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd; bij de bovengrens ci zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling).
+- V4, `drug.dobutamine.svr.emax` (modelwaarde): bij de ondergrens ci zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); bij de bovengrens ci zonder behandeling +0 %; afstand tot stabiel bij goed spel +1 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd.
+- V5, `hemo.beta_fail_gain` (modelwaarde): bij de ondergrens map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken; bij de bovengrens map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling).
+- V5, `hemo.t_sys0` (modelwaarde): bij de ondergrens map zonder behandeling +3 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling −10 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken.
+- V5, `hemo.tsys_hr_exponent` (modelwaarde): bij de ondergrens map zonder behandeling −14 %; afstand tot stabiel bij goed spel +75 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken; goed spel: overleden in plaats van gestabiliseerd; bij de bovengrens map zonder behandeling +3 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling).
+- V5, `hemo.beta_lv` (modelwaarde): bij de ondergrens map zonder behandeling −2 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken; bij de bovengrens map zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling).
+- V5, `isch.cpp_rel_crit` (modelwaarde): bij de ondergrens map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling −3 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken.
+- V5, `hemo.afterload_floor` (modelwaarde): bij de ondergrens map zonder behandeling −0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling −0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken.
+- V6, `ernst` (ernst van het beloop): bij de ondergrens sao2 zonder behandeling +5 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden; bij de bovengrens sao2 zonder behandeling −5 %; afstand tot stabiel bij goed spel +4 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd.
+- V6, `o2.atel_tau_recruit` (modelwaarde): bij de ondergrens sao2 zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); bij de bovengrens sao2 zonder behandeling +0 %; afstand tot stabiel bij goed spel +31 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd.
+- V6, `o2.shunt_base` (modelwaarde): bij de ondergrens sao2 zonder behandeling +8 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); bij de bovengrens sao2 zonder behandeling −40 %; afstand tot stabiel bij goed spel +57 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd.
+- V6, `o2.vo2_per_kg` (modelwaarde): bij de ondergrens sao2 zonder behandeling +2 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); bij de bovengrens sao2 zonder behandeling −3 %; afstand tot stabiel bij goed spel +18 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd.
+- V6, `o2.atel_max_recruitable` (modelwaarde): bij de ondergrens sao2 zonder behandeling +0 %; afstand tot stabiel bij goed spel +31 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd; bij de bovengrens sao2 zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling).
+- V6, `o2.recruit_peep50` (modelwaarde): bij de ondergrens sao2 zonder behandeling +0 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); bij de bovengrens sao2 zonder behandeling +0 %; afstand tot stabiel bij goed spel +20 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd.
+- V8, `baro.a_v` (modelwaarde): bij de ondergrens map zonder behandeling −18 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling +9 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling).
+- V8, `hemo.stressed_fraction` (modelwaarde): bij de ondergrens map zonder behandeling +16 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling −5 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling).
+- V8, `baro.gain` (modelwaarde): bij de ondergrens map zonder behandeling −11 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling).
+- V8, `rhythm.vf_shock_p0` (modelwaarde): bij de ondergrens map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling +0 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling).
+- K1, `drug.ino.pvr.emax` (modelwaarde): bij de ondergrens pap_map_ratio zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); bij de bovengrens pap_map_ratio zonder behandeling +0 %; afstand tot stabiel bij goed spel +5 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd.
+- K1, `pvr.ph_sensitivity` (modelwaarde): bij de ondergrens pap_map_ratio zonder behandeling +1 %; afstand tot stabiel bij goed spel +2 % (van de afstand zonder behandeling); bij de bovengrens pap_map_ratio zonder behandeling −2 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling).
+- K1, `isch.rv_ratio_crit` (modelwaarde): bij de ondergrens pap_map_ratio zonder behandeling −14 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); bij de bovengrens pap_map_ratio zonder behandeling +4 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling).
+- K1, `safety.res_rel_max` (geldigheidsgrens): bij de ondergrens pap_map_ratio zonder behandeling +5 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden; bij de bovengrens pap_map_ratio zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling).
+- K6, `rhythm.avb_escape_rate` (modelwaarde): bij de ondergrens map zonder behandeling −37 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling +111 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden.
+- K6, `baro.a_svr` (modelwaarde): bij de ondergrens map zonder behandeling −25 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling +97 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden.
+- K6, `baro.gain` (modelwaarde): bij de ondergrens map zonder behandeling −44 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling +6 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling).
+- K6, `isch.tau_on` (modelwaarde): bij de ondergrens map zonder behandeling −37 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling +19 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling).
+- K6, `isch.cpp_rel_crit` (modelwaarde): bij de ondergrens map zonder behandeling +6 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling −23 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling).
+- K6, `hemo.map_form_factor` (modelwaarde): bij de ondergrens map zonder behandeling +2 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling −37 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling).
+- K7, `hemo.t_sys0` (modelwaarde): bij de ondergrens map zonder behandeling +2 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden; bij de bovengrens map zonder behandeling −12 %; afstand tot stabiel bij goed spel +4 % (van de afstand zonder behandeling).
+- K7, `hemo.tsys_hr_exponent` (modelwaarde): bij de ondergrens map zonder behandeling −3 %; afstand tot stabiel bij goed spel +1 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling +2 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden.
+- K7, `isch.cpp_rel_floor` (modelwaarde): bij de ondergrens map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden; bij de bovengrens map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling).
+- K7, `isch.cpp_rel_crit` (modelwaarde): bij de ondergrens map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden; bij de bovengrens map zonder behandeling −0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling).
+- K7, `baro.a_svr` (modelwaarde): bij de ondergrens map zonder behandeling −1 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling +1 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden.
+- K7, `hemo.beta_lv` (modelwaarde): bij de ondergrens map zonder behandeling −0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); bij de bovengrens map zonder behandeling +0 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden.
+
+## Variatielijsten
+
+Ronde 6 trekt per patiëntnummer de waarden van de variatielijst. Vergelijking met de bepalende waarden (gemeten startwaarden niet meegeteld). De lijsten veranderen in 6b-A.4 niet.
+
+| Casus | Bepalend en in de lijst | Alleen in de lijst | Alleen bepalend (gekozen) |
+| --- | --- | --- | --- |
+| V1 | `baro.gain`, `hemo.stressed_fraction` | `hemo.k_lv`, `fluid.kristalloid.f_loss` | `ernst`, `baro.a_v`, `hemo.msfp0`, `hemo.beta_rv` |
+| V2 | `baro.gain`, `peri.vref_ml_kg` | `hemo.k_rv` | `peri.p0` |
+| V3 | `baro.gain`, `drug.noradrenaline.svr.ec50`, `drug.vasopressine.svr.ec50` | `fluid.kristalloid.f_loss` | `ernst`, `isch.cpp_rel_crit`, `baro.a_svr`, `hemo.t_sys0`, `hemo.tsys_hr_exponent` |
+| V4 | `baro.gain`, `drug.dobutamine.contractility.ec50`, `hemo.k_lv` | `drug.adrenaline.contractility.ec50`, `drug.milrinon.contractility.ec50` | `drug.dobutamine.contractility.emax`, `o2.vo2_per_kg`, `o2.shunt_base`, `drug.dobutamine.hr.emax`, `drug.dobutamine.svr.emax` |
+| V5 | `baro.gain`, `rhythm.atrial_kick` | `rhythm.amio_rate_reduction`, `rhythm.amio_conversion_per_min`, `rhythm.af_cv_success` | `hemo.beta_fail_gain`, `hemo.t_sys0`, `hemo.tsys_hr_exponent`, `hemo.beta_lv`, `isch.cpp_rel_crit`, `hemo.afterload_floor` |
+| V6 | – | `baro.gain`, `vent.compliance_per_kg`, `spont.co2_gain`, `spont.resp_depression`, `pvr.hpv_gain` | `ernst`, `o2.atel_tau_recruit`, `o2.shunt_base`, `o2.vo2_per_kg`, `o2.atel_max_recruitable`, `o2.recruit_peep50` |
+| V7 | `bleed.med_max_ml_kg_h`, `hemo.stressed_fraction` | `baro.gain`, `coag.temp_loss_per_c` | `coag.plt_crit`, `ernst`, `coag.fib_crit`, `baro.a_v`, `coag.fib_rise_per_mg_kg` |
+| V8 | `baro.gain`, `rhythm.vf_shock_p0` | `rhythm.vf_shock_decay_min` | `baro.a_v`, `hemo.stressed_fraction` |
+| K1 | `pvr.ph_sensitivity` | `baro.gain`, `pvr.stress_gain`, `drug.ino.pvr.ec50` | `drug.ino.pvr.emax`, `isch.rv_ratio_crit`, `safety.res_rel_max` |
+| K6 | `baro.gain`, `rhythm.avb_escape_rate`, `hemo.k_lv` | – | `baro.a_svr`, `isch.tau_on`, `isch.cpp_rel_crit`, `hemo.map_form_factor` |
+| K7 | `baro.gain`, `rhythm.atrial_kick` | `rhythm.jet_cooling_per_c`, `rhythm.amio_rate_reduction` | `hemo.t_sys0`, `hemo.tsys_hr_exponent`, `isch.cpp_rel_floor`, `isch.cpp_rel_crit`, `baro.a_svr`, `hemo.beta_lv` |
+
+## Bevindingen aan de rand (voor 6b-A.5)
+
+Uit de screening van de standaardpatiënt. Hier verandert in 6b-A.4 niets aan; dit is de invoer voor 6b-A.5.
+
+### V1
+
+- Goed spel kantelt: `hemo.hr0` (gemeten startwaarde), bovengrens 100: tijd verstreken.
+- Goed spel kantelt: `hemo.map0` (gemeten startwaarde), ondergrens 70: tijd verstreken.
+- Goed spel kantelt: `hemo.cvp0` (gemeten startwaarde), ondergrens 2: tijd verstreken.
+- Goed spel kantelt: `hemo.stressed_fraction`, ondergrens 0,2: tijd verstreken.
+- Goed spel kantelt: `hemo.msfp0`, bovengrens 25: tijd verstreken.
+- Goed spel kantelt: `hemo.k_rv`, ondergrens 3: tijd verstreken.
+- Goed spel kantelt: `hemo.beta_rv`, bovengrens 2: tijd verstreken.
+- Goed spel kantelt: `hemo.pit_transmission`, ondergrens 0,2: tijd verstreken.
+- Goed spel kantelt: `baro.gain`, ondergrens 1: tijd verstreken.
+- Goed spel kantelt: `baro.a_v`, ondergrens 0,05: tijd verstreken.
+- Goed spel kantelt: `ernst`, bovengrens 1,2: tijd verstreken.
+- Het model weigert: `hemo.mpap0` (gemeten startwaarde): Kalibratie mislukt: PVR (mPAP > LAP) = 0 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.spap0` (gemeten startwaarde): Kalibratie mislukt: pulmonale polsdruk (sPAP > mPAP) = 0 (controleer de uitgangswaarden).
+
+### V2
+
+- Het model weigert: `hemo.mpap0` (gemeten startwaarde): Kalibratie mislukt: PVR (mPAP > LAP) = -0.4316765723187317 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.spap0` (gemeten startwaarde): Kalibratie mislukt: pulmonale polsdruk (sPAP > mPAP) = -5.997001499250374 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.msfp0`: Kalibratie mislukt: Rvr (MSFP > CVD) = -0.4316765723187317 (controleer de uitgangswaarden).
+
+### V3
+
+- Goed spel kantelt: `baro.gain`, ondergrens 1: overleden.
+- Het model weigert: `hemo.mpap0` (gemeten startwaarde): Kalibratie mislukt: PVR (mPAP > LAP) = -0.16282815803715817 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.spap0` (gemeten startwaarde): Kalibratie mislukt: pulmonale polsdruk (sPAP > mPAP) = -1.4992503748125936 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.msfp0`: Kalibratie mislukt: Rvr (MSFP > CVD) = -0.16282815803715817 (controleer de uitgangswaarden).
+
+### V4
+
+- Goed spel kantelt: `o2.vo2_per_kg`, bovengrens 4: tijd verstreken.
+- Goed spel kantelt: `o2.shunt_base`, bovengrens 0,3: tijd verstreken.
+- Goed spel kantelt: `drug.dobutamine.contractility.emax`, ondergrens 0,4: tijd verstreken.
+- Goed spel kantelt: `drug.dobutamine.contractility.ec50`, bovengrens 10: tijd verstreken.
+- Goed spel kantelt: `drug.dobutamine.hr.emax`, ondergrens 0,1: tijd verstreken.
+- Goed spel kantelt: `drug.dobutamine.svr.emax`, bovengrens 0: tijd verstreken.
+- Het model weigert: `hemo.map0` (gemeten startwaarde): Kalibratie mislukt: polsdruk (SBP > MAP) = -11.994002998500749 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.cvp0` (gemeten startwaarde): Kalibratie mislukt: transmurale CVD (CVD > intrathoracale druk) = -0.13658545882352957 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.mpap0` (gemeten startwaarde): Kalibratie mislukt: PVR (mPAP > LAP) = -1.6259625244346283 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.spap0` (gemeten startwaarde): Kalibratie mislukt: pulmonale polsdruk (sPAP > mPAP) = -14.992503748125936 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.msfp0`: Kalibratie mislukt: Rvr (MSFP > CVD) = -0.9291214425340734 (controleer de uitgangswaarden).
+
+### V5
+
+- Goed spel kantelt: `hemo.tsys_hr_exponent`, ondergrens 0,3: overleden.
+- Het model weigert: `hemo.cvp0` (gemeten startwaarde): Kalibratie mislukt: transmurale CVD (CVD > intrathoracale druk) = -0.12655649999999996 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.mpap0` (gemeten startwaarde): Kalibratie mislukt: PVR (mPAP > LAP) = -0.8557701414002139 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.spap0` (gemeten startwaarde): Kalibratie mislukt: pulmonale polsdruk (sPAP > mPAP) = -11.994002998500749 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.msfp0`: Kalibratie mislukt: Rvr (MSFP > CVD) = -0.42788507070010695 (controleer de uitgangswaarden).
+
+### V6
+
+- Goed spel kantelt: `o2.vo2_per_kg`, bovengrens 4: tijd verstreken.
+- Goed spel kantelt: `o2.shunt_base`, bovengrens 0,3: tijd verstreken.
+- Goed spel kantelt: `o2.recruit_peep50`, bovengrens 10: tijd verstreken.
+- Goed spel kantelt: `o2.atel_max_recruitable`, ondergrens 0,4: tijd verstreken.
+- Goed spel kantelt: `o2.atel_tau_recruit`, bovengrens 900: tijd verstreken.
+- Goed spel kantelt: `ernst`, bovengrens 1,15: tijd verstreken.
+- Het model weigert: `hemo.mpap0` (gemeten startwaarde): Kalibratie mislukt: PVR (mPAP > LAP) = 0 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.spap0` (gemeten startwaarde): Kalibratie mislukt: pulmonale polsdruk (sPAP > mPAP) = -2.998500749625187 (controleer de uitgangswaarden).
+
+### V7
+
+- Goed spel kantelt: `bleed.med_max_ml_kg_h`, bovengrens 8: tijd verstreken.
+- Goed spel kantelt: `coag.fib_crit`, bovengrens 2: tijd verstreken.
+- Goed spel kantelt: `coag.plt_adequate`, bovengrens 150: tijd verstreken.
+- Goed spel kantelt: `coag.plt_crit`, bovengrens 100: tijd verstreken.
+- Het model weigert: `hemo.map0` (gemeten startwaarde): Kalibratie mislukt: polsdruk (SBP > MAP) = -2.998500749625187 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.spap0` (gemeten startwaarde): Kalibratie mislukt: pulmonale polsdruk (sPAP > mPAP) = -2.998500749625187 (controleer de uitgangswaarden).
+
+### V8
+
+- Goed spel kantelt: `hemo.cvp0` (gemeten startwaarde), ondergrens 2: overleden.
+- Het model weigert: `hemo.mpap0` (gemeten startwaarde): Kalibratie mislukt: PVR (mPAP > LAP) = -0.18598505205213783 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.spap0` (gemeten startwaarde): Kalibratie mislukt: pulmonale polsdruk (sPAP > mPAP) = -2.998500749625187 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.msfp0`: Kalibratie mislukt: Rvr (MSFP > CVD) = 0 (controleer de uitgangswaarden).
+
+### K1
+
+- Goed spel kantelt: `drug.ino.pvr.emax`, bovengrens -0,1: tijd verstreken.
+- Geldigheidsgrens stuurt het beloop: `safety.res_rel_max`; ondergrens: pap_map_ratio zonder behandeling +5 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden; bovengrens: pap_map_ratio zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling).
+- Het model weigert: `hemo.spap0` (gemeten startwaarde): Kalibratie mislukt: pulmonale polsdruk (sPAP > mPAP) = -8.995502248875562 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.msfp0`: Kalibratie mislukt: Rvr (MSFP > CVD) = -0.9076667644828936 (controleer de uitgangswaarden).
+
+### K6
+
+- Goed spel kantelt: `hemo.map0` (gemeten startwaarde), ondergrens 50: tijd verstreken.
+- Het model weigert: `hemo.spap0` (gemeten startwaarde): Kalibratie mislukt: pulmonale polsdruk (sPAP > mPAP) = 0 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.msfp0`: Kalibratie mislukt: Rvr (MSFP > CVD) = -0.9643959372630746 (controleer de uitgangswaarden).
+
+### K7
+
+- Goed spel kantelt: `hemo.map0` (gemeten startwaarde), ondergrens 50: tijd verstreken.
+- Het model weigert: `hemo.spap0` (gemeten startwaarde): Kalibratie mislukt: pulmonale polsdruk (sPAP > mPAP) = 0 (controleer de uitgangswaarden).
+- Het model weigert: `hemo.msfp0`: Kalibratie mislukt: Rvr (MSFP > CVD) = -2.676598420472823 (controleer de uitgangswaarden).

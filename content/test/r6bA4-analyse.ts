@@ -232,9 +232,12 @@ function rel(x: number, ref: number): number {
  */
 export function effect(ref: Paar, x: Paar): { effect: number; kantelt: boolean } {
   const b2 = x.goed.b2 === ref.goed.b2 ? 0 : ref.geen.b2 > 0 ? Math.abs(x.goed.b2 - ref.goed.b2) / ref.geen.b2 : Number.POSITIVE_INFINITY;
+  // Without treatment, another outcome only counts when the end also moves: an arrest that starts just before or just
+  // after the time limit ("overleden" against "tijd verstreken") is the edge of the clock, not another course.
+  const geenKantelt = x.geen.afloop !== ref.geen.afloop && rel(x.geen.t, ref.geen.t) >= DREMPEL;
   return {
     effect: Math.max(rel(x.geen.b1, ref.geen.b1), b2),
-    kantelt: x.geen.afloop !== ref.geen.afloop || x.goed.afloop !== ref.goed.afloop,
+    kantelt: geenKantelt || x.goed.afloop !== ref.goed.afloop,
   };
 }
 
@@ -531,7 +534,7 @@ export function rapport(doc: Resultaat): string {
     const s = sc(id);
     L.push(`## ${id}: ${s.title}`, '');
     L.push(`Kernvoorwaarden: ${c.meetmaten.kern.map((k) => `${k.variable} ${k.op} ${getal(k.value)}`).join(', ')}. Standaardpatiënt zonder behandeling: ${c.referentie.geen.afloop} op ${c.referentie.geen.t} s, B1 = ${getal(c.referentie.geen.b1)}; met goed spel: ${c.referentie.goed.afloop} op ${c.referentie.goed.t} s, B2 = ${getal(c.referentie.goed.b2)}.`, '');
-    if (!c.samenspel.klein_aantal) L.push(`**Geen klein aantal waarden bepaalt dit beloop**: de gekozen waarden verklaren ${getal(c.samenspel.r2_b1 * 100)} % (B1) en ${getal(c.samenspel.r2_b2 * 100)} % (B2) van de variantie; alle ${c.kandidaten.length} kandidaten samen ${getal(c.samenspel.r2_alle_b1 * 100)} % en ${getal(c.samenspel.r2_alle_b2 * 100)} %. ${Math.min(c.samenspel.r2_alle_b1, c.samenspel.r2_alle_b2) < R2_MIN ? 'Ook alle kandidaten samen halen de grens niet lineair: het beloop hangt niet-lineair af van deze waarden (drempels, kantelpunten).' : 'Met alle kandidaten wel: er zijn meer dan zes waarden nodig.'}`, '');
+    if (!c.samenspel.klein_aantal) L.push(`**Geen klein aantal waarden bepaalt dit beloop**: de gekozen waarden verklaren ${getal(c.samenspel.r2_b1 * 100)} % (B1) en ${getal(c.samenspel.r2_b2 * 100)} % (B2) van de variantie; alle ${c.kandidaten.length} kandidaten samen ${getal(c.samenspel.r2_alle_b1 * 100)} % en ${getal(c.samenspel.r2_alle_b2 * 100)} %. ${Math.min(c.samenspel.r2_alle_b1, c.samenspel.r2_alle_b2) < R2_MIN ? 'Ook alle kandidaten samen halen de grens niet lineair: het beloop hangt niet-lineair af van deze waarden (drempels, kantelpunten).' : 'Met alle kandidaten samen wel: ook waarden onder de drempel tellen samen mee.'}`, '');
     L.push('| Waarde | Soort | Bereik | Mediaan effect | Kantelt bij | Ondergrens (standaardpatiënt) | Bovengrens (standaardpatiënt) |', '| --- | --- | --- | --- | --- | --- | --- |');
     for (const g of c.gekozen) L.push(`| \`${g.id}\` | ${soortKort(g.soort)} | ${getal(g.bereik[0])}–${getal(g.bereik[1])} | ${pct(g.mediaan_effect).replace('+', '')} | ${g.kantelingen} van 13 | ${g.lager} | ${g.hoger} |`);
     if (!c.gekozen.length) L.push('| (geen) | | | | | | |');

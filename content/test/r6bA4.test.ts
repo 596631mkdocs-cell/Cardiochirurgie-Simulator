@@ -101,6 +101,9 @@ describe('S4: de analyse ziet een effect en ziet geen effect', () => {
     // B2 is scaled by the untreated B2 (0.2): 0.05 / 0.2.
     expect(effect(ref, { geen: ref.geen, goed: { ...ref.goed, b2: 0.15 } }).effect).toBeCloseTo(0.25, 12);
     expect(effect(ref, { geen: ref.geen, goed: { ...ref.goed, afloop: 'tijd verstreken' } }).kantelt).toBe(true);
+    // Without treatment: another outcome counts only when the end moves at least DREMPEL (not at the edge of the clock).
+    expect(effect(ref, { geen: { ...ref.geen, afloop: 'tijd verstreken', t: 960 }, goed: ref.goed }).kantelt).toBe(false);
+    expect(effect(ref, { geen: { ...ref.geen, afloop: 'tijd verstreken', t: 1200 }, goed: ref.goed }).kantelt).toBe(true);
   });
 });
 
