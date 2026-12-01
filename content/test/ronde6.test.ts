@@ -321,7 +321,8 @@ describe('ronde 6 · G5 vragenlijst verwacht beloop, vooraf vastgelegd', () => {
 
   it('de verschillentabel in de vastlegging is uit de bestanden gegenereerd: elke gewijzigde vraag, met haar doel (review R6b-A.2, B6)', () => {
     const changed = verschillen(load(OLD).voorspellingen as Voorspelling[], load(NEW).voorspellingen as Voorspelling[]);
-    const section = prereg.slice(prereg.indexOf('## Opnieuw vastgelegd'));
+    // Only the section of v2 (round 6b-A.4 added the section of v3 after it).
+    const section = prereg.slice(prereg.indexOf('## Opnieuw vastgelegd op 28 november'), prereg.indexOf('## Opnieuw vastgelegd op 1 december'));
     const rows = section.split('\n').filter((l) => /^\| [AB]\d+ \| (kalibratie|toets) \|/.test(l));
     expect(rows.map((l) => l.split('|')[1]?.trim())).toEqual(changed.map((c) => c.id));
     for (const c of changed) expect(rows.find((l) => l.startsWith(`| ${c.id} |`)), c.id).toContain(`| ${c.split} |`);
