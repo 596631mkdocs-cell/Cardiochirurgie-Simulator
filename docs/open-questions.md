@@ -350,7 +350,7 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   `o2.shunt_base`, `rhythm.avb_escape_rate`, `coag.plt_adequate` 80–150 ×10⁹/L)? Lijst per casus in
   `docs/kalibratie/R6bA4-gevoeligheid.md` (A424).
 - **V315** Proces- en teamtijden (`order.delay_oxygen_s`, `reexpl.open_s`, `resternotomy.duration_s`): wie op de
-  afdeling kan ze inschatten, en horen ze in de vragenlijst? In R6-2 vervielen A10 en A12, omdat hun antwoord op geen
-  bepalende waarde reageert.
+  afdeling kan ze inschatten, en horen ze in de vragenlijst? In V2 bepaalt `reexpl.open_s` het beloop met goed spel; A12
+  vraagt ernaar. A10 (resternotomie) verviel in R6-2.
 - **V316** Een geldigheidsgrens die het beloop stuurt (`safety.res_rel_max` in K1): hoe hoog kan de PVR bij een
   pulmonale hypertensieve crisis worden ten opzichte van de uitgangswaarde? Invoer voor 6b-A.5.

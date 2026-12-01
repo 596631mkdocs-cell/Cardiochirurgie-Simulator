@@ -787,7 +787,8 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A423** Gevoeligheidsanalyse per casus (ronde 6b-A.4): het beloop is gemeten met drie maten uit de
   stabilisatievoorwaarden van de casus zelf: B1 de eerste kernwaarde zonder behandeling (gemiddeld na 5, 10 en 15
   minuten), B2 de gemiddelde relatieve afstand tot alle kernvoorwaarden met de goede voorbeeldrun (over de tijdslimiet),
-  B3 de afloop. Het effect op B2 is gedeeld door de B2 zonder behandeling van dezelfde patiënt. Eigen keuze, geen bron
+  B3 de afloop en het eindmoment van beide runs (overlijden, stabiliseren). Het effect op B2 is gedeeld door de B2 zonder
+  behandeling van dezelfde patiënt; het eindmoment telt als relatieve verschuiving. Eigen keuze, geen bron
   gecontroleerd; een andere maat (bijvoorbeeld de tijd tot een drempel) kan een andere rangorde geven.
 - **A424** De analyse neemt het registerbereik voor de populatie van de casus als onzekerheid van elke waarde. Die
   bereiken zijn placeholder; de uitkomst zegt dus welke waarden het model binnen die bereiken laat sturen, niet welke
@@ -807,7 +808,7 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   9,8 %. Eigen keuze, geen bron gecontroleerd.
 - **A428** De lineaire R² van 6b-A.4 onderschat de verklaring als het beloop via een kantelpunt van een waarde afhangt.
   Daarom staat naast de R² van de gekozen waarden die van alle kandidaten samen: is die ook laag, dan is het beloop
-  niet-lineair in deze waarden (V3, V5, V7, K7), niet dat er waarden ontbreken.
+  niet-lineair in deze waarden (V3, V5, V7, K7 en andere), niet dat er waarden ontbreken.
 - **A603** (UI, U1.1) Rood voor HOOG is één tint: `--al-high` (#d42b24) voor vlakken, randen en knoppen; als tekst op
   donker dezelfde tint lichter, `--al-high-text` (#ff6a5f, 6,2 : 1), omdat #d42b24 als tekst het contrast niet haalt.
   Het oude `--alarm-high` wijst naar die teksttint.
