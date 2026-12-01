@@ -67,6 +67,17 @@ maten van de naalden zelf zijn generieke aannames.
 | Jeong 2026 | Jeong D, Badran S, Schanbacher JM, Potter CT, Maloney ME, Montilla RD, Sacks J, Fudem G, Schanbacher CF. The Impact of Needle Geometry on Tissue Damage and Anastomotic Leakage: A Combined Analysis of Human Skin and Porcine Cardiovascular Models. *J Reconstr Microsurg* 2026;42(9):795–802. doi:10.1055/a-2737-5529 | Omgekeerd snijdend: twee keer zoveel schade in de dermis en 4,0–8,7 keer zoveel lekkage in een varkensaorta, toenemend met de naalddikte (lekkage volgt in ronde 11) |
 | Paneitz 2023 (via de procedurekaart basissteek) | Paneitz, van Kampen, Brownlee, Sundt. How to suture like a heart surgeon with Thor Sundt, MD. *Multimed Man Cardiothorac Surg* 2023. doi:10.1510/mmcts.2023.033. Geïnterpreteerd volgens §18 in `claude/procedurekaart-basissteek.md`; niets overgenomen | Laden in het midden van de naald en loodrecht op de naaldvoerder [T 1:23; G 1:27–1:49; B 1:47]; een naald die na het loslaten verschuift, was niet goed geladen [T 3:57] |
 
+## OK-simulator: een vervormbaar kussen (ronde 11)
+
+Geen richtlijnen: twee publicaties over de rekenmethode van het eerste model van de meting (XPBD). Titel, jaar, congres
+en DOI zijn gecontroleerd en de samenvatting is gelezen, niet de volledige tekst. De getallen in
+`docs/rondes/ronde-11.md` zijn eigen metingen; het quasi-statische voorstel is een eigen modelkeuze zonder bron.
+
+| Afkorting | Publicatie | Gebruikt voor |
+| --- | --- | --- |
+| Macklin 2016 | Macklin M, Müller M, Chentanez N. XPBD: Position-Based Simulation of Compliant Constrained Dynamics. *Motion in Games (MIG '16)*, 2016, p. 49–54. doi:10.1145/2994258.2994272 | De methode van het eerste model (`scripts/dev/r11_kussen/model.ts`) |
+| Macklin 2019 | Macklin M, Storey K, Lu M, Terdiman P, Chentanez N, Jeschke S, Müller M. Small Steps in Physics Simulation. *ACM SIGGRAPH/Eurographics Symposium on Computer Animation (SCA '19)*, 2019. doi:10.1145/3309486.3340247 | Kleine substappen met één slag per stap in het eerste model |
+
 ## Wat niet uit een richtlijn komt
 
 Modelconstanten (tijdconstanten, Emax, EC50, de kans dat een schok een ritme beëindigt, de snelheid waarmee
