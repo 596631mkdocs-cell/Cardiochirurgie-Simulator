@@ -10,6 +10,7 @@ const repo = repoSlug();
 
 const trackOf = (pr) => {
   const s = `${pr.head.ref} ${pr.title}`;
+  if (/^ui-|^UI\b|\bUI U\d/.test(s)) return 'UI';
   if (/ronde-1[0-3]\b|^OK\b|\bOK \d/.test(s)) return 'OK';
   if (/6b|8c|^IC\b|\bIC \d/.test(s)) return 'IC';
   return '-';
