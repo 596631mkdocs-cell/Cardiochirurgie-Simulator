@@ -635,6 +635,86 @@ gecontroleerd", met vertrouwen laag.
   minuten weer gelijk of lager). Of jonge kinderen bij een drukstijging werkelijk minder reflexvertraging hebben, is niet
   tegen een bron gelegd (V308). Review R6b-A.2.
 
+## Ronde 10.0 (herstel na de review van R2.9)
+
+- **A200** De kaken van de naaldvoerder stuiten op de grens die tot R2.9 de foutgrens was (0,5 mm, `naaldvoerder.contact_mm`).
+  Een beweging die ze dieper zou brengen, wordt gevolgd tot de grens; de weg van de vorige naar de gevraagde stand wordt
+  afgelopen in stappen van hooguit 1° en 0,25 mm en de stuitstand door halveren gevonden. Het bereiken van de grens is
+  één fout per keer; een nieuwe keer begint pas als de kaken tot onder 80 % van de grens terug zijn. De kracht van de
+  kaken volgt de formule van het kussen onder de naaldpunt; een stompe bek is in het echt stijver.
+- **A201** De belasting van het weefsel wordt per bron bijgehouden (punt bij het indrukken, punt bij het uitsteken,
+  zijwaarts, draad, naaldlijf, kaken), in het beeld waarin ze ontstaat. "Grootste zijwaartse belasting en
+  draadbelasting" houdt de betekenis van de maat van ronde 7. De debrief noemt een bron vanaf 0,005 N.
+- **A202** Een losgelaten naald is te pakken, niet te pakken met deze bek en deze laadhoek (er steekt een stuk uit), of
+  helemaal in het weefsel (geen punt van de naald boven het oppervlak). De laatste twee tellen apart als fout; in beide
+  haalt spatie de naald eruit. Dit vervangt A168 voor het geval dat er nog een stuk uitsteekt.
+- **A203** Met een naald uit de set wordt een bestaand gat hergebruikt waar de naald de opening overlapt: dichterbij dan
+  de halve gatbreedte plus de halve naalddikte. Weefsel dat een punt naar een gat toe leidt, is niet gemodelleerd.
+  Terugtrekken langs het eigen kanaal en opnieuw insteken door het uitsteekgat houden de zoekstraal van ronde 7. Zonder
+  naald uit de set (gaten zonder breedte) geldt overal die zoekstraal. Gaten die elkaar bijna raken, vloeien niet samen.
+- **A204** Bij het doorhalen wordt de beweging tussen twee beelden gevolgd in deelstappen van hooguit 0,25 mm en 1/240 s,
+  met de draadaanzet in een rechte lijn. Van de twee grenzen (sterkte van de draad, doorsnijgrens) telt degene die langs
+  die lijn het eerst wordt bereikt, met de belasting van dat moment. Worden beide exact tegelijk bereikt, dan telt de
+  grens die aan het eind van de deelstap het verst is overschreden. Zolang de draadaanzet nog in het uitsteekgat zit,
+  ligt de draad in het kanaal, zonder bocht om de rand. Het paneel toont de grootste belasting van het beeld.
+- **A205** Twee beoordelingsregels die in de code stonden, staan met dezelfde waarde in het register: 12° van de boog bij
+  de punt mag het weefsel raken zonder schachtcontact, en doorsnijden kost de steek als de belasting binnen 60° naar de
+  wond wijst. Het debriefdoel voor het laden volgt de standaardlading uit het register. Alle placeholder.
+- **A206** Elke export noemt de versie van de OK-fysica (`ok-10.0`). Een export zonder versie of met een andere versie
+  speelt af met de melding dat de uitkomst kan verschillen; parameters die hij nog niet heeft, komen uit het register.
+- **A213** (review R10.0, B1) De kaakgrens geldt ook tijdens de ruisvloermeting. Van de eerste stand van de hand is niet
+  bekend waar ze vandaan komt: staan de kaken daarin dieper dan de grens, dan wordt de naald recht omhoog gezet tot ze
+  op de grens staan. In het beeld waarin de punt prikt, heeft de naaldvoerder de zijde van de toegepaste stand; daarna
+  blijft die zijde tot de naald uit het weefsel is.
+- **A214** (B4) Het raakpunt van de punt met het oppervlak ligt waar de punt het oppervlak kruiste op de weg van de stand
+  van het vorige beeld naar deze, met middelpunt en hoeken in een rechte lijn daartussen; gezocht in stappen van
+  hooguit 1° en 0,25 mm en dan door halveren. Voor een naald die om een vast middelpunt draait, is dat de plek waar zijn
+  eigen boog het oppervlak kruist.
+- **A215** (B5; vervangt in A203 de zin over terugtrekken en het uitsteekgat) Een gat waar de naald in steekt, gaat met de
+  naald mee; het weefsel draagt daarvoor de zijwaartse belasting (stijfheid maal de afstand van het gat tot de naald) en
+  scheurt boven de scheurgrens. Een punt maakt alleen een gat met zijn punt voorop. Komt hij van onderen boven, dan is
+  dat een uitsteek als hij omhoog wijst en voorop gaat (ook het optillen van het weefsel loopt alleen dan uit op een
+  uitsteek). Anders verlaat de naald het weefsel door het insteekgat, waar hij dat gat ook houdt; zo ook als de hele naald
+  boven het weefsel ligt. Ligt de zijwaartse belasting op dat moment boven de scheurgrens, dan scheurt het gat uit. Boven
+  het oppervlak gaat de punt alleen terug door het uitsteekgat als hij het overlapt waar de naald het houdt (halve
+  gatbreedte plus halve naalddikte; zonder naald uit de set 1 mm), en dan vervalt de uitsteek. Hoe ver echt weefsel een
+  gat laat meetrekken voordat de naald zich een nieuwe weg snijdt, is niet gemeten (V208).
+- **A216** (B2; aanvulling op A202) Spatie haalt een losgelaten naald die niet te pakken is ook na de uitsteek weg, zonder
+  steek. De snelkoppeling staat voor een beweging die de cursist met dit instrument kan maken; een punt die te kort
+  uitsteekt voor de bek van de naaldvoerder, vraagt een pincet (subdoel 10.2).
+- **A217** (B3) De plek waar de naaldvoerder het best kan pakken, is de plek waar de laagste hoek van de bek het hoogst
+  boven het weefsel ligt, exact berekend. De routine voor overpakken en het voorstel op het scherm gebruiken die plek.
+- **A218** Een export inlezen speelt de poging na uit de vastgelegde invoer, met de parameters uit de export. De uitkomst
+  die in de export staat (steken, gaten, gebeurtenissen) wordt alleen vergeleken met de nagespeelde uitkomst en bij een
+  verschil gemeld; de nagespeelde uitkomst is wat het scherm toont.
+
+## Ronde 10.1 (het pincet op de desktop)
+
+- **A207** Het pincet: punt 1,5 mm breed, per been 0,8 mm dik, grootste opening tussen de punten 8 mm, 60 mm getekend.
+  Aannames zonder bron; welk pincet en welke maten kloppen, is vraag V204.
+- **A208** De stand van het pincet is het werkpunt (midden tussen de punten), de richting naar de hand (om de verticaal
+  en omhoog), de draaiing om zijn eigen as en de opening. De twee punten volgen daaruit; de benen lopen in beeld naar
+  één punt bij de hand en zijn daar breder getekend. Alleen de punten raken het weefsel, de benen niet.
+- **A209** Waar een punt van het pincet het oppervlak bereikt, drukt hij het in met de kracht van het kussen bij die
+  indrukking (dezelfde formule als voor de naaldpunt en de kaken; een stompe punt is in het echt stijver). De diepste
+  punt bepaalt de kracht; één deuk bij een gesloten pincet, twee bij een open. De kracht en haar maximum staan apart
+  van de belasting door de naald en tellen in 10.1 niet als fout.
+- **A210** Desktopbediening met een actieve hand: de muis en de bewegingstoetsen gaan naar één hand, de andere houdt
+  zijn stand. De opening loopt met 30 mm/s; de punten kunnen tot 2 mm onder het oppervlak; het pincet staat tussen 15°
+  en 90°. De beginstand per taak (rechts in beeld, boven het weefsel) is een keuze voor de scène. Geen klinische
+  waarden.
+- **A211** Het pincet sluit zich "om de naald" als het werkpunt bij het dichtgaan binnen een halve puntbreedte van de
+  naald ligt. In 10.1 gebeurt er dan niets, met een melding; in 10.2 wordt dit pakken.
+- **A212** De stand van het pincet staat in dezelfde invoerregel als die van de naald. Een beeld zonder pincetstand laat
+  het pincet staan. Een poging met pincet heeft formaat 6; het model blijft `ok-10.0`, omdat het pincet in 10.1 niets
+  aan de fysica van de naald verandert.
+- **A219** (aanvulling op A206) Verandert een herstel de uitkomst van dezelfde invoer, dan krijgt het model een nieuwe
+  versie, ook binnen een subdoel: de bouw van 10.0 zoals die naar de review ging, schreef `ok-10.0`; na het verwerken van
+  de review en twee tegenlezingen is het `ok-10.0.2` (`ok-10.0.1` was de tussenstand).
+- **A220** Vóór de taak begint, kan de naald niet in het weefsel: tijdens de ruisvloermeting wordt een naald die onder het
+  oppervlak zou liggen recht omhoog gezet tot hij op het oppervlak rust.
+- **A221** Het muiswiel boven het 3D-beeld van de OK draait de pols (of kiest de greepplek of de hoogte) en scrolt de
+  pagina niet.
 - **A419** Onder de hypoxische drempel (`spont.hypoxic_threshold`, PaO2 60 mmHg) ademt een spontaan ademende patiënt
   sneller en oppervlakkiger, bij hetzelfde ademminuutvolume: het teugvolume schuift naar een ondergrens van 1,6 × de
   anatomische dode ruimte (`spont.hypoxic_vt_floor`), met per mmHg onder de drempel een factor exp(−1/schaal)

@@ -47,8 +47,10 @@ export interface NeedleGeom {
 
 /** Structural: a tie in which side the holder rises towards (mm of height per mm of shaft). */
 const SIDE_TIE = 1e-9;
-/** Steps when searching the needle for a place to grasp (fraction of the arc). */
-const GRASP_STEP = 0.01;
+/** Structural: how far inside the two ends of the graspable part the search stays (fraction of the arc; rounding). */
+const GRASP_EDGE = 1e-9;
+/** Structural: two corners of the jaws whose heights differ by less than this along the whole needle never cross (mm). */
+const SAME_HEIGHT = 1e-12;
 
 /** Angle on the needle where the jaws hold it. */
 export function gripPhi(theta: number, g: NeedleGeom, at: number): number {
@@ -81,19 +83,25 @@ export function risingSide(pose: NeedlePose, g: NeedleGeom, grip: Grip): 1 | -1 
   return holderAxis(pose, g, { at: grip.at, angle: grip.angle }).side;
 }
 
-/** Lowest point of the jaws (y < 0 is in the tissue), and where it is. */
-export function jawLowest(pose: NeedlePose, g: NeedleGeom, grip: Grip, h: Pick<HolderSpec, 'jawWidth' | 'jawThickness' | 'jawLength'>): { y: number; at: Vec3 } {
+type JawBox = Pick<HolderSpec, 'jawWidth' | 'jawThickness' | 'jawLength'>;
+
+/** The eight corners of the jaws (a box from the needle back along the holder), always in the same order. */
+function jawCorners(pose: NeedlePose, g: NeedleGeom, grip: Grip, h: JawBox): Vec3[] {
   const { P, w, rho, a } = holderAxis(pose, g, grip);
   const wa = unit(sub(w, scale(a, dot(w, a))));
-  let best: { y: number; at: Vec3 } = { y: Infinity, at: P };
+  const out: Vec3[] = [];
   for (const t of [0, h.jawLength]) {
     for (const i of [-1, 1]) {
-      for (const j of [-1, 1]) {
-        const q = add(add(add(P, scale(a, t)), scale(wa, (i * h.jawWidth) / 2)), scale(rho, (j * h.jawThickness) / 2));
-        if (q[1] < best.y) best = { y: q[1], at: q };
-      }
+      for (const j of [-1, 1]) out.push(add(add(add(P, scale(a, t)), scale(wa, (i * h.jawWidth) / 2)), scale(rho, (j * h.jawThickness) / 2)));
     }
   }
+  return out;
+}
+
+/** Lowest point of the jaws (y < 0 is in the tissue), and where it is. */
+export function jawLowest(pose: NeedlePose, g: NeedleGeom, grip: Grip, h: JawBox): { y: number; at: Vec3 } {
+  let best: { y: number; at: Vec3 } = { y: Infinity, at: pose.c };
+  for (const q of jawCorners(pose, g, grip, h)) if (q[1] < best.y) best = { y: q[1], at: q };
   return best;
 }
 
@@ -132,10 +140,53 @@ export function graspCheck(pose: NeedlePose, g: NeedleGeom, grip: Grip, h: Holde
 /**
  * The place to grasp where the jaws are most free of the tissue, within [lo, hi] (fractions of the arc from the swage),
  * or null if there is none.
+ *
+ * Review R10.0 (B3): exact, not on a grid of whole percents (which stepped over a valid place between 5 and 6 %). With
+ * the grip moving along the needle, each corner of the jaws moves on a circle, so its height is K + A·cos x + B·sin x in
+ * the angle x along the needle. The lowest corner is highest at an end of the allowed part, at the top of one corner's
+ * curve, or where two corners are level; those places are all tried with the same check the instrument uses for a grasp
+ * (`graspCheck`), so "there is a place" and "the instrument accepts it" cannot disagree.
  */
 export function bestGrasp(pose: NeedlePose, g: NeedleGeom, angle: number, h: HolderSpec, length: number, lo = 0, hi = 1): number | null {
+  // Not past the swage and not on the point (the two length conditions of `graspCheck`), a hair inside for rounding.
+  const from = Math.max(0, lo, h.jawWidth / 2 / length + GRASP_EDGE);
+  const to = Math.min(1, hi, 1 - (h.pointGuard + h.jawWidth / 2) / length - GRASP_EDGE);
+  if (!(from <= to)) return null;
+  const side = risingSide(pose, g, { at: from, angle });
+  const heights = (at: number) => jawCorners(pose, g, { at, angle, side }, h).map((q) => q[1]);
+  // Three samples a quarter turn apart give each corner's K, A and B (x = 0 at `from`).
+  const quarter = 90 / g.arc;
+  const y0 = heights(from);
+  const y1 = heights(from + quarter);
+  const y2 = heights(from + 2 * quarter);
+  const curves = y0.map((v, k) => {
+    const K = (v + (y2[k] as number)) / 2;
+    return { K, A: (v - (y2[k] as number)) / 2, B: (y1[k] as number) - K };
+  });
+  const span = rad(g.arc * (to - from));
+  const xs: number[] = [0, span];
+  const TURN = 2 * Math.PI;
+  const add = (x: number) => {
+    const t = ((x % TURN) + TURN) % TURN;
+    if (t <= span) xs.push(t);
+  };
+  curves.forEach((c, k) => {
+    add(Math.atan2(c.B, c.A));
+    for (const d of curves.slice(k + 1)) {
+      const dA = c.A - d.A;
+      const dB = c.B - d.B;
+      const m = Math.hypot(dA, dB);
+      const dK = c.K - d.K;
+      if (m <= SAME_HEIGHT || Math.abs(dK) > m) continue;
+      const mid = Math.atan2(dB, dA);
+      const off = Math.acos(-dK / m);
+      add(mid + off);
+      add(mid - off);
+    }
+  });
   let best: { at: number; y: number } | null = null;
-  for (let at = Math.max(0, lo); at <= Math.min(1, hi) + 1e-9; at += GRASP_STEP) {
+  for (const x of xs.sort((p, q) => p - q)) {
+    const at = Math.min(to, from + x / rad(g.arc));
     const ok = graspCheck(pose, g, { at, angle }, h, length);
     if (!ok.ok) continue;
     const y = jawLowest(pose, g, { at, angle, side: ok.side }, h).y;

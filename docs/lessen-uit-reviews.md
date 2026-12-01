@@ -61,3 +61,28 @@ waar het vandaan komt.
 20. **Een tolerantie in de tekst vervangt het mechanisme niet.** De tekst (en de tekening) volgt de berekende
     toestand, via dezelfde beslissing als het model; geen marge rond een getal om te raden welke tak het model nam.
     Toets net onder, op en net boven het omslagpunt. (R6b-A.2, hercontrole B2 en B3.)
+21. **Een grens geldt in elk beeld, ook bij een overgang.** Toets een grens met dezelfde toestand als waarmee ze
+    daarna wordt toegepast, ook in het beeld waarin de fase wisselt en vóór de taak begint; en bewijs het met
+    willekeurige bewegingen bij willekeurige tijdstappen waarin de grens in geen enkel beeld wordt overschreden.
+    (R10.0, B1.)
+22. **Wat de melding belooft, doet de volgende handeling.** Test melding, retourwaarde, teller en steeknummer samen,
+    in elke fase waarin de handeling kan vallen (hier: vóór en na de uitsteek). (R10.0, B2.)
+23. **De zoeker gebruikt de controle van het instrument.** "Er is een plek" en "het instrument accepteert de plek"
+    komen uit dezelfde functie; een raster is nooit grover dan wat het zoekt. Vergelijk de zoeker met een fijn raster.
+    (R10.0, B3.)
+24. **Een gebeurtenis volgt de beweging, niet de eindstand.** Waar en of iets een grens of oppervlak kruist, bepaal je
+    langs de weg tussen twee beelden; de tijdstapproef bevat ook zuiver verschuiven en omkeren, niet alleen de nette
+    draaiing. (R10.0, B4 en B5.)
+25. **Een melding is pas af als de gebruiker haar ziet.** Een functie die de melding kan geven maar door niets in de
+    app wordt aangeroepen, telt niet; toets end-to-end dat de tekst op het scherm staat. (R10.0, melding bij inlezen.)
+26. **Een toets moet beide kanten op kunnen vallen.** Ga van elke vergelijking na welke waarden de vergeleken
+    grootheid kan aannemen; een afstand die door de meetkunde altijd 0 of heel groot is, toetst niets, hoe goed de
+    regel ook klinkt. Zoek het geval dat net aan de verkeerde kant moet vallen. (Tegenlezing R10.0, T1.)
+27. **Andere uitkomst, andere modelversie.** Verandert een herstel wat dezelfde invoer oplevert, dan krijgt het model
+    een nieuwe versie, ook binnen een subdoel; anders speelt een eerdere export anders na zonder melding.
+    (Tegenlezing R10.0, T2.)
+28. **Een getal in een melding komt uit dezelfde boekhouding als het paneel.** Reken een kracht voor een tekst niet
+    opnieuw uit met een andere maat; neem de waarde die is getoond en bijgeschreven. (Tegenlezing R10.0, T3.)
+29. **Elke toestand heeft een uitgang, en klopt met de meetkunde.** Zoek met een raster van bewegingen (ook sprongen en
+    scheve bewegingen) naar standen waarin de toestand niet meer klopt met wat er ligt ("in het weefsel" met de hele
+    naald erboven), en naar toestanden waar geen invoer meer uit leidt. (Tweede tegenlezing R10.0, T1.)

@@ -769,6 +769,78 @@
      1.5
     ]
    ]
+  },
+  {
+   "id": "pincet.punt_breedte_mm",
+   "description": "Breedte van een punt van het pincet",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 10.1, geen bron (A207, V204).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.5,
+     1.0,
+     2.0
+    ]
+   ]
+  },
+  {
+   "id": "pincet.punt_dikte_mm",
+   "description": "Dikte van één been van het pincet bij de punt",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 10.1, geen bron (A207, V204).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.8,
+     0.5,
+     1.2
+    ]
+   ]
+  },
+  {
+   "id": "pincet.opening_max_mm",
+   "description": "Grootste opening tussen de twee punten van het pincet",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 10.1, geen bron (A207, V204).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     8,
+     5,
+     12
+    ]
+   ]
+  },
+  {
+   "id": "pincet.lengte_mm",
+   "description": "Lengte van het pincet zoals het getekend wordt, van de punten naar de hand",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 10.1, geen bron (A207, V204).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     40,
+     200
+    ]
+   ]
   }
  ]
 }
