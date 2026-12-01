@@ -7,7 +7,7 @@
 // thresholds below are reporting choices fixed in the criteria (S1, S5–S7), not clinical numbers.
 import { readFileSync } from 'node:fs';
 import { REGISTER_FILES } from '@dsim/parameters';
-import { ENGINE_VERSION, Rng, deriveSeed, type EngineAction } from '@dsim/physio-engine';
+import { ENGINE_VERSION, Rng, deriveSeed } from '@dsim/physio-engine';
 import { ScenarioRunner, getVariable, scaleSeverity, type Condition, type RunnerAction, type Scenario } from '@dsim/scenario';
 import kalibratieR6 from '../kalibratie/R6-vragen.json';
 import { RUN_SCRIPTS, SCENARIOS } from '../index';
@@ -100,7 +100,7 @@ export interface CasusResultaat {
   gekozen: Gekozen[];
   samenspel: Samenspel;
 }
-export interface ModelVingerafdruk { engine_version: string; scenarios: Record<string, string>; register: string; vragenlijst: string }
+export interface ModelVingerafdruk { engine_version: string; scenarios: Record<string, string>; register: string; voorbeeldruns: string; vragenlijst: string }
 export interface Resultaat {
   beschrijving: string;
   commit: string;
@@ -226,9 +226,11 @@ function rel(x: number, ref: number): number {
 }
 
 /**
- * Effect of a change: the largest relative shift of B1 (untreated) or B2 (good play), and whether the outcome tips.
- * The shift of B2 is scaled by the untreated B2 of the same patient (how far the patient drifts without treatment):
- * with good play B2 can be close to 0, and a fraction of almost nothing would make any change look large.
+ * Effect of a change: the largest relative shift of B1 (untreated), of B2 (good play), or of the end of either run
+ * (when the untreated patient dies, when good play stabilises), and whether the outcome tips. The shift of B2 is
+ * scaled by the untreated B2 of the same patient: with good play B2 can be close to 0, and a fraction of almost nothing
+ * would make any change look large. The end times make the outcome continuous (tegenlezing T1, T2): a delay that
+ * makes good play stabilise much later, or the untreated patient die much later, counts by how much it moves.
  */
 export function effect(ref: Paar, x: Paar): { effect: number; kantelt: boolean } {
   const b2 = x.goed.b2 === ref.goed.b2 ? 0 : ref.geen.b2 > 0 ? Math.abs(x.goed.b2 - ref.goed.b2) / ref.geen.b2 : Number.POSITIVE_INFINITY;
@@ -236,7 +238,7 @@ export function effect(ref: Paar, x: Paar): { effect: number; kantelt: boolean }
   // after the time limit ("overleden" against "tijd verstreken") is the edge of the clock, not another course.
   const geenKantelt = x.geen.afloop !== ref.geen.afloop && rel(x.geen.t, ref.geen.t) >= DREMPEL;
   return {
-    effect: Math.max(rel(x.geen.b1, ref.geen.b1), b2),
+    effect: Math.max(rel(x.geen.b1, ref.geen.b1), b2, rel(x.geen.t, ref.geen.t), rel(x.goed.t, ref.goed.t)),
     kantelt: geenKantelt || x.goed.afloop !== ref.goed.afloop,
   };
 }
@@ -423,9 +425,23 @@ function inWoorden(s: Scenario, ref: Paar, k: Kant): string {
   if (!k.geen || !k.goed) return 'geen uitkomst';
   const v = kernvoorwaarden(s)[0]?.variable ?? '?';
   const delen = [`${v} zonder behandeling ${pct((k.geen.b1 - ref.geen.b1) / Math.abs(ref.geen.b1))}`, `afstand tot stabiel bij goed spel ${pct((k.goed.b2 - ref.goed.b2) / ref.geen.b2)} (van de afstand zonder behandeling)`];
+  if (k.geen.t !== ref.geen.t) delen.push(`einde zonder behandeling ${k.geen.t} s in plaats van ${ref.geen.t} s`);
+  if (k.goed.t !== ref.goed.t) delen.push(`einde met goed spel ${k.goed.t} s in plaats van ${ref.goed.t} s`);
   if (k.geen.afloop !== ref.geen.afloop) delen.push(`zonder behandeling: ${k.geen.afloop} in plaats van ${ref.geen.afloop}`);
   if (k.goed.afloop !== ref.goed.afloop) delen.push(`goed spel: ${k.goed.afloop} in plaats van ${ref.goed.afloop}`);
   return delen.join('; ');
+}
+
+/** The chosen few (S7), from the confirmation: deciding, not measured, ranked by weight. */
+export function kies(s: Scenario, referentie: Paar, screening: Record<string, ScreeningRij>, bevestiging: Record<string, Bevestiging>): Gekozen[] {
+  return Object.entries(bevestiging)
+    .filter(([id, b]) => b.bepalend && !gemeten(s, id))
+    .sort(([a, x], [b, y]) => y.gewicht - x.gewicht || y.kantelingen - x.kantelingen || a.localeCompare(b))
+    .slice(0, MAX_GEKOZEN)
+    .map(([id, b]) => {
+      const r = screening[id] as ScreeningRij;
+      return { id, soort: soortVan(id), mediaan_effect: b.mediaan_effect, kantelingen: b.kantelingen, gewicht: b.gewicht, bereik: r.bereik, lager: inWoorden(s, referentie, r.lo), hoger: inWoorden(s, referentie, r.hi) };
+    });
 }
 
 /** The whole analysis of one case. `log` reports progress. */
@@ -443,14 +459,7 @@ export function analyseer(s: Scenario, log: (m: string) => void = () => {}): Cas
   const bevestiging: Record<string, Bevestiging> = {};
   for (const id of kand) bevestiging[id] = bevestig(s, id, refs);
   log(`${s.id}: bevestiging van ${kand.length} kandidaten klaar`);
-  const gekozen: Gekozen[] = Object.entries(bevestiging)
-    .filter(([id, b]) => b.bepalend && !gemeten(s, id))
-    .sort(([a, x], [b, y]) => y.gewicht - x.gewicht || y.kantelingen - x.kantelingen || a.localeCompare(b))
-    .slice(0, MAX_GEKOZEN)
-    .map(([id, b]) => {
-      const r = screening[id] as ScreeningRij;
-      return { id, soort: soortVan(id), mediaan_effect: b.mediaan_effect, kantelingen: b.kantelingen, gewicht: b.gewicht, bereik: r.bereik, lager: inWoorden(s, referentie, r.lo), hoger: inWoorden(s, referentie, r.hi) };
-    });
+  const gekozen = kies(s, referentie, screening, bevestiging);
   const sp = samenspel(s, kand, gekozen.map((g) => g.id));
   log(`${s.id}: samenspel klaar (R² ${sp.r2_b1.toFixed(2)} / ${sp.r2_b2.toFixed(2)})`);
   const first = kernvoorwaarden(s)[0] as Condition;
@@ -466,6 +475,7 @@ export function modelVingerafdruk(): ModelVingerafdruk {
     engine_version: ENGINE_VERSION,
     scenarios: Object.fromEntries(SCENARIOS.map((s) => [s.id, s.version])),
     register: sha256Exact(REGISTER_FILES),
+    voorbeeldruns: sha256Exact(RUN_SCRIPTS),
     vragenlijst: sha256Exact(kalibratieR6),
   };
 }
@@ -518,7 +528,7 @@ export function rapport(doc: Resultaat): string {
   L.push(`1. Screening: elke registerwaarde met een bereik, en de ernst van het beloop, los op de onder- en bovengrens van het bereik voor de populatie van de casus, bij de standaardpatiënt, zonder behandeling en met de goede voorbeeldrun.`);
   L.push(`2. Bevestiging: de kandidaten (bepalend in de screening, plus de variatielijst van de casus, hooguit ${MAX_KANDIDATEN}) bij de 13 vaste patiëntnummers. Bepalend: mediaan effect ten minste ${DREMPEL * 100} %, of de afloop kantelt bij ten minste ${KANTEL_MIN} van de 13. Rangorde: het mediaan effect, waarbij een kantelende afloop telt als ten minste 100 %. Gemeten startwaarden (in de casus gezet en in het register meetbaar) doen niet mee.`);
   L.push(`3. Samenspel: ${N_TREKKINGEN} gezamenlijke trekkingen van alle kandidaten; een lineair model op de gekozen waarden moet ten minste ${R2_MIN * 100} % van de variantie van B1 en B2 verklaren.`, '');
-  L.push(`Meetmaten, uit de stabilisatievoorwaarden van de casus zelf: **B1** de eerste kernwaarde zonder behandeling, gemiddeld na ${MEETMOMENTEN_S.map((m) => m / 60).join(', ')} minuten; **B2** de gemiddelde relatieve afstand tot alle kernvoorwaarden met goed spel, over de tijdslimiet van de casus; **B3** de afloop. Effect = de grootste relatieve verschuiving van B1, of van B2 gedeeld door de B2 zonder behandeling.`, '');
+  L.push(`Meetmaten, uit de stabilisatievoorwaarden van de casus zelf: **B1** de eerste kernwaarde zonder behandeling, gemiddeld na ${MEETMOMENTEN_S.map((m) => m / 60).join(', ')} minuten; **B2** de gemiddelde relatieve afstand tot alle kernvoorwaarden met goed spel, over de tijdslimiet van de casus; **B3** de afloop en het moment waarop de run eindigt. Effect = de grootste relatieve verschuiving van B1, van B2 (gedeeld door de B2 zonder behandeling), of van het eindmoment zonder behandeling of met goed spel.`, '');
   L.push('## Overzicht', '');
   L.push('| Casus | Gescreend | Exact geen effect | Kandidaten | Bepalend | Gekozen | R² B1 / B2 (gekozen) | R² B1 / B2 (alle kandidaten) | Klein aantal bepaalt het beloop |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   for (const id of ids) {
@@ -589,7 +599,7 @@ export function rapport(doc: Resultaat): string {
       const kant = (['lo', 'hi'] as const).filter((k) => r[k].goed && r[k].goed?.afloop !== c.referentie.goed.afloop).map((k) => `${k === 'lo' ? 'ondergrens' : 'bovengrens'} ${getal(k === 'lo' ? r.bereik[0] : r.bereik[1])}: ${r[k].goed?.afloop}`);
       L.push(`- Goed spel kantelt: \`${x}\`${r.gemeten ? ' (gemeten startwaarde)' : ''}, ${kant.join('; ')}.`);
     }
-    for (const [x, r] of grens) L.push(`- Geldigheidsgrens stuurt het beloop: \`${x}\`; ondergrens: ${inWoorden(s, c.referentie, r.lo)}; bovengrens: ${inWoorden(s, c.referentie, r.hi)}.`);
+    for (const [x, r] of grens) L.push(`- Geldigheidsgrens raakt het beloop (effect ${pct(r.effect).replace('+', '')}${r.kantelt ? ', de afloop kantelt' : ''}): \`${x}\`; ondergrens: ${inWoorden(s, c.referentie, r.lo)}; bovengrens: ${inWoorden(s, c.referentie, r.hi)}.`);
     for (const [x, r] of fout) L.push(`- Het model weigert: \`${x}\`${r.gemeten ? ' (gemeten startwaarde)' : ''}: ${r.lo.fout ?? r.hi.fout}.`);
     L.push('');
   }

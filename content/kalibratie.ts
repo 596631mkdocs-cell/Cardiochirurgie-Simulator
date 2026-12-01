@@ -253,6 +253,18 @@ export function voorspel(q: KalibratieVraag, aanpassen?: (s: Scenario) => Scenar
   }
 }
 
+/**
+ * Round 6b-A.4 (tegenlezing T3): the moment of a question (s), or null if it never comes. A moment at the very first
+ * step means the case already starts past it: the question's premise ("at MAP 60") does not hold for that case.
+ */
+export function momentVan(q: KalibratieVraag, aanpassen?: (s: Scenario) => Scenario): number | null {
+  const m = q.model;
+  const r = runnerFor(m, aanpassen);
+  if ('start_s' in m.moment) return m.moment.start_s;
+  const w = m.moment.wanneer;
+  return until(r, (x) => holds(x.snap, w));
+}
+
 /** The model's answers to every question of a set, in order. */
 export function voorspelAlle(set: KalibratieSet = KALIBRATIE_R6): Voorspelling[] {
   return set.vragen.map((q) => voorspel(q));

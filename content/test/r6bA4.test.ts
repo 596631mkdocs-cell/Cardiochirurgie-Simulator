@@ -3,9 +3,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { defaultRegister } from '@dsim/parameters';
+import { ScenarioRunner } from '@dsim/scenario';
 import { SCENARIOS } from '../index';
 import {
-  DREMPEL, ERNST, KANTEL_MIN, gemeten, MAX_GEKOZEN, MEETMOMENTEN_S, R2_MIN, VARIANTEN, effect, kernvoorwaarden, leesResultaat,
+  DREMPEL, ERNST, KANTEL_MIN, casusMet, gemeten, kandidaten, kies, MAX_GEKOZEN, MEETMOMENTEN_S, R2_MIN, VARIANTEN, effect, kernvoorwaarden, leesResultaat,
   modelVingerafdruk, rapport, regressieR2, screeningIds, soortVan, speel, tekort, type CasusResultaat, type Uitkomst,
 } from './r6bA4-analyse';
 import { exactJson } from '../../packages/physio-engine/test/exact';
@@ -63,8 +64,9 @@ describe('S3: exact herhaalbaar en vers', () => {
   it('bestand hoort bij dit model', () => {
     expect(doc.model).toEqual(modelVingerafdruk());
   });
-  it('steekproef gelijk aan het bestand', { timeout: 600_000 }, () => {
-    for (const s of SCENARIOS) {
+  // One test per case, so that no single test blocks the worker for minutes (CI of this branch).
+  it.each(SCENARIOS.map((s) => [s.id, s] as const))('steekproef gelijk aan het bestand: %s', (_id, s) => {
+    {
       const c = casus(s.id);
       const nul = Object.entries(c.screening).filter(([, r]) => r.effect === 0 && !r.lo.fout && !r.hi.fout).map(([id]) => id).slice(0, 2);
       expect(nul.length).toBe(2);
@@ -78,6 +80,39 @@ describe('S3: exact herhaalbaar en vers', () => {
         }
       }
     }
+  }, 300_000);
+  it('de keuze volgt uit de code: kandidaten, bepalend en gekozen opnieuw afgeleid uit het bestand (tegenlezing T4)', () => {
+    for (const s of SCENARIOS) {
+      const c = casus(s.id);
+      expect(kandidaten(s, c.screening), s.id).toEqual(c.kandidaten);
+      expect(Object.keys(c.bevestiging).sort(), s.id).toEqual([...c.kandidaten].sort());
+      expect(exactJson(kies(s, c.referentie, c.screening, c.bevestiging)), s.id).toBe(exactJson(c.gekozen));
+      expect(c.samenspel.ids, s.id).toEqual(c.gekozen.map((g) => g.id));
+      for (const [id, r] of Object.entries(c.screening)) {
+        if (!r.lo.geen || !r.lo.goed || !r.hi.geen || !r.hi.goed) continue;
+        const e = [effect(c.referentie, { geen: r.lo.geen, goed: r.lo.goed }), effect(c.referentie, { geen: r.hi.geen, goed: r.hi.goed })];
+        expect(r.effect, `${s.id} ${id}`).toBe(Math.max(e[0]?.effect ?? 0, e[1]?.effect ?? 0));
+        expect(r.kantelt, `${s.id} ${id}`).toBe(e.some((x) => x.kantelt));
+      }
+    }
+  });
+});
+
+describe('casusMet: een waarde staat waar ze hoort, ook bij een patiëntvariant (tegenlezing T4)', () => {
+  it('met vast houdt een waarde uit de variatielijst exact haar waarde; de andere trekkingen blijven gelijk', () => {
+    const v2 = scenario('V2');
+    const gewoon = new ScenarioRunner(v2, { variant: 98 });
+    const vast = new ScenarioRunner(casusMet(v2, [{ id: 'peri.vref_ml_kg', value: 2.5 }], true), { variant: 98 });
+    expect(vast.params.values['peri.vref_ml_kg']).toBe(2.5);
+    for (const x of v2.variability.sample) if (x.id !== 'peri.vref_ml_kg') expect(vast.params.values[x.id], x.id).toBe(gewoon.params.values[x.id]);
+    expect(gewoon.params.values['peri.vref_ml_kg']).not.toBe(2.5);
+  });
+  it('de ernst schaalt de gebeurtenissen van het beloop, en met vast trekt de patiënt geen eigen ernst', () => {
+    const v2 = scenario('V2');
+    const ev = (s: typeof v2, id: string) => s.timeline.find((e) => e.id === id)?.actions[0];
+    const hoog = casusMet(v2, [{ id: ERNST, value: 1.2 }], true);
+    expect((ev(hoog, 'bloeding') as { value: number }).value).toBeCloseTo(1.2 * (ev(v2, 'bloeding') as { value: number }).value, 12);
+    expect(new ScenarioRunner(hoog, { variant: 98 }).severity).toBe(1);
   });
 });
 
@@ -101,6 +136,8 @@ describe('S4: de analyse ziet een effect en ziet geen effect', () => {
     // B2 is scaled by the untreated B2 (0.2): 0.05 / 0.2.
     expect(effect(ref, { geen: ref.geen, goed: { ...ref.goed, b2: 0.15 } }).effect).toBeCloseTo(0.25, 12);
     expect(effect(ref, { geen: ref.geen, goed: { ...ref.goed, afloop: 'tijd verstreken' } }).kantelt).toBe(true);
+    // The end of a run counts as a continuous measure (tegenlezing T1, T2): good play stabilising 60 % later.
+    expect(effect(ref, { geen: ref.geen, goed: { ...ref.goed, t: 800 } }).effect).toBeCloseTo(0.6, 12);
     // Without treatment: another outcome counts only when the end moves at least DREMPEL (not at the edge of the clock).
     expect(effect(ref, { geen: { ...ref.geen, afloop: 'tijd verstreken', t: 960 }, goed: ref.goed }).kantelt).toBe(false);
     expect(effect(ref, { geen: { ...ref.geen, afloop: 'tijd verstreken', t: 1200 }, goed: ref.goed }).kantelt).toBe(true);

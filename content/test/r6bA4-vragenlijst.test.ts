@@ -3,7 +3,8 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { KALIBRATIE_R6, KALIBRATIE_R6_2, verschillenVragenlijst, voorspel, voorspelAlle, type Voorspelling } from '../kalibratie';
+import type { Scenario } from '@dsim/scenario';
+import { KALIBRATIE_R6, KALIBRATIE_R6_2, momentVan, verschillenVragenlijst, voorspel, voorspelAlle, type KalibratieVraag, type Voorspelling } from '../kalibratie';
 import { DREMPEL, casusMet, leesResultaat, noemt } from './r6bA4-analyse';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url));
@@ -14,6 +15,8 @@ const V3_PAD = '../../docs/kalibratie/R6-modelvoorspelling-v3.json';
 type Stored = { vragenlijst: string; vastgelegd_op: string; vervangt?: string; reden?: string; voorspellingen: Voorspelling[] };
 const load = (p: string) => JSON.parse(read(p).toString()) as Stored;
 const doc = leesResultaat();
+/** Structural: the first simulation step (s); a question moment there means the case starts past it. */
+const EERSTE_STAP_S = 1;
 
 describe('S9b: nieuwe vragenlijst R6-2', () => {
   it('R6-2 zegt wat ze vervangt en waarom; R6-1 blijft staan', () => {
@@ -43,26 +46,45 @@ describe('S9b: nieuwe vragenlijst R6-2', () => {
     }
   });
 
-  it('een dekkende vraag reageert echt op de waarde: haar antwoord verschuift tussen onder- en bovengrens', { timeout: 600_000 }, () => {
-    for (const casus of ['V2', 'V7']) {
-      const c = doc.casussen[casus];
-      if (!c) throw new Error(casus);
-      for (const g of c.gekozen) {
-        if (g.soort !== 'modelwaarde' && g.soort !== 'proces- of teamtijd') continue;
-        const dekt = KALIBRATIE_R6_2.vragen.filter((q) => q.split === 'kalibratie' && q.model.casus === casus && q.informeert.some((e) => noemt(e, g.id)));
-        const reageert = dekt.filter((q) => {
-          const at = (v: number) => voorspel(q, (s) => casusMet(s, [{ id: g.id, value: v }])).waarde;
-          const lo = at(g.bereik[0]);
-          const hi = at(g.bereik[1]);
-          const ref = voorspel(q).waarde;
-          // A question that cannot be answered at one bound (null) while it can at the other also responds.
-          if (lo === null || hi === null || ref === null) return lo !== hi;
-          return Math.abs(hi - lo) >= DREMPEL * Math.abs(ref);
-        });
-        expect(reageert.map((q) => q.id), `${casus} ${g.id}: ${dekt.map((q) => q.id).join(', ')}`).not.toEqual([]);
+  // A question responds to a value when, at a bound of that value, its model answer moves at least DREMPEL away from
+  // the answer at the register value. A bound at which the case already starts past the question's moment does not
+  // count: the question's premise ("at MAP 60") does not hold there (tegenlezing T3). Measured from the register
+  // value, so that a U-shaped response counts too (tegenlezing T5).
+  const reacties = new Map<string, number>();
+  const reactie = (q: KalibratieVraag, id: string, bereik: [number, number]): number => {
+    const key = `${q.id}:${id}`;
+    const known = reacties.get(key);
+    if (known !== undefined) return known;
+    const ref = voorspel(q).waarde;
+    let best = 0;
+    for (const v of bereik) {
+      const aanpassen = (s: Scenario) => casusMet(s, [{ id, value: v }]);
+      const t0 = momentVan(q, aanpassen);
+      if (t0 === null || t0 <= EERSTE_STAP_S) continue;
+      const x = voorspel(q, aanpassen).waarde;
+      if (x === null || ref === null) {
+        if (x !== ref) best = Number.POSITIVE_INFINITY;
+        continue;
       }
+      best = Math.max(best, ref === 0 ? (x === 0 ? 0 : Number.POSITIVE_INFINITY) : Math.abs(x - ref) / Math.abs(ref));
     }
-  });
+    reacties.set(key, best);
+    return best;
+  };
+  const kal = KALIBRATIE_R6_2.vragen.filter((q) => q.split === 'kalibratie');
+  const gekozen = ['V2', 'V7'].flatMap((casus) => (doc.casussen[casus]?.gekozen ?? []).filter((g) => g.soort === 'modelwaarde' || g.soort === 'proces- of teamtijd').map((g) => ({ casus, g })));
+
+  it.each(gekozen.map((x) => [`${x.casus} ${x.g.id}`, x] as const))('een vraag reageert echt op %s', (_n, { casus, g }) => {
+    const dekt = kal.filter((q) => q.model.casus === casus && q.informeert.some((e) => noemt(e, g.id)));
+    const reageert = dekt.filter((q) => reactie(q, g.id, g.bereik) >= DREMPEL).map((q) => q.id);
+    expect(reageert, `${casus} ${g.id}: noemt ${dekt.map((q) => q.id).join(', ')}`).not.toEqual([]);
+  }, 300_000);
+
+  it.each(kal.map((q) => [q.id, q] as const))('kalibratievraag %s reageert op een gekozen waarde die ze noemt', (_id, q) => {
+    const c = doc.casussen[q.model.casus];
+    const genoemd = (c?.gekozen ?? []).filter((g) => q.informeert.some((e) => noemt(e, g.id)));
+    expect(genoemd.some((g) => reactie(q, g.id, g.bereik) >= DREMPEL), q.id).toBe(true);
+  }, 300_000);
 
   it('elke kalibratievraag dekt een gekozen waarde, of staat erin met een reden', () => {
     for (const q of KALIBRATIE_R6_2.vragen.filter((x) => x.split === 'kalibratie')) {
