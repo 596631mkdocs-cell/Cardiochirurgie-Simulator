@@ -282,6 +282,39 @@ markeringen, parameterfeedback) of in het parameterregister worden gegeven en in
   vaatvernauwing ligt de frequentie daardoor ongeveer 5 % hoger dan met een symmetrische reflex (A418). Gepaarde reeksen
   van frequentie en druk bij jonge patiënten, ook zonder adrenaline, zouden dit kunnen toetsen.
 
+## Ronde 10.0 (herstel na de review van R2.9)
+
+De review (issue #4, §6) stelt voor V97–V100 zo te vragen dat een demonstratie, meting of afspraak het antwoord
+vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een VR-bril) vervalt zolang VR stilligt.
+
+- **V200** (bij V97) Welke combinatie leg je klaar voor het kussen en voor een kleine tegenover een grotere
+  mitralisannulus, met en zonder pledget? Graag gemeten: booglengte, deel van de cirkel, punt, dikte van het naaldlijf
+  en van de draad, materiaal en USP-maat. Welk verschil in weefsel, toegang of hap doet je van combinatie wisselen?
+- **V201** (bij V98) Laat op dezelfde plek een aanvaardbare lichte aanraking en een beschadigende aanraking van de
+  kaken zien: welk deel van het instrument raakt, hoe lang, en waaraan zie je schade? De simulator laat de kaken nu
+  stuiten op 0,5 mm indrukken; is dat een bruikbare grens? Markeer apart waar je een vrije naald mag opvangen en waar
+  je hem daarna mag vastklemmen.
+- **V202** (bij V99) Demonstreer dezelfde hap op het kussen en in beperkte werkruimte, en leg vast: laadplek, laadhoek
+  en het moment van overpakken, gefilmd van twee kanten. Wanneer kies je bewust een andere lading?
+- **V203** (bij V100) Laat voor een anterieure en een late posterieure steek zien van welke kant de schacht
+  binnenkomt, wat het zicht of de toegang begrenst en hoe je de naald richt. Graag de stand ten opzichte van het
+  annulusvlak, de kijkrichting, de hand waarmee je steekt en het type expositie.
+- **V207** (review R10.0, B2 en B5) De naald is uitgestoken, maar er steekt te weinig punt uit om hem met de
+  naaldvoerder te pakken. Wat doe je dan: met het pincet opvangen, terugdraaien en dieper of verder opnieuw insteken,
+  of doorduwen? De simulator haalt de naald nu weg en telt de hap niet. En als je de punt terugdraait door het
+  uitsteekgat en opnieuw naar voren komt: is dat dezelfde steek, of telt het als een tweede passage?
+- **V208** (B5) Hoe ver trekt een naald die onder het oppervlak zijwaarts wordt verplaatst het insteekgat mee voordat
+  het weefsel scheurt of de naald zich een nieuwe weg snijdt? De simulator laat het gat meegaan tot de scheurgrens
+  (bij de registerwaarden ruim 2 mm). Graag een demonstratie op het oefenkussen, gefilmd van boven, met de afstand.
+
+## Ronde 10.1 (het pincet op de desktop)
+
+- **V204** Welk pincet gebruik je op het oefenkussen en in de mitralisannulus? Graag gemeten: breedte en dikte van de
+  punt, grootste opening, lengte. De simulator rekent nu met 1,5 × 0,8 mm en 8 mm opening, zonder bron.
+- **V205** Hoe houd je het pincet: van welke kant komt het, hoe steil staat het op het weefsel, en steunt je hand
+  ergens? In de simulator komt het van rechts, onder 50°.
+- **V206** Na het speelmoment van 10.1: werkt een actieve hand (1 en 2) voor jou, of wil je de muisknoppen per hand? Zie
+  je genoeg diepte om het pincet te plaatsen?
 
 ## Ronde 11 (OK-spoor: het vervormbare kussen): vragen aan de experts
 

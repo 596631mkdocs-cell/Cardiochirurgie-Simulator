@@ -4,7 +4,8 @@ De chat waarin de gebruiker de twee bouwsporen aanstuurt. Die chat bouwt geen mo
 begint hier: lees dit bestand, draai `pnpm stand` (skill `stand`) en ga verder. Werk dit bestand bij als er iets
 verandert aan wat op de gebruiker wacht, via een pull request met alleen docs.
 
-Bijgewerkt: 29 november 2026.
+Bijgewerkt: 1 december 2026 (10.0 en 10.1 in `main`; de end-to-endcontrole van L6/L7 hersteld), daarvoor 30 november
+2026, 23:15.
 
 ## Wat het overleg doet
 
@@ -18,19 +19,22 @@ Bijgewerkt: 29 november 2026.
 - Draait op Opus, effort medium. Fable is hier alleen nodig voor het ontwerp van de werkwijze zelf of een lastig
   oordeel over fysica; de gebruiker kiest dat dan voor één vraag.
 
+## Stand van de sporen
+
+- **OK:** 10.0 en 10.1 (#8, met hertoets en akkoord) staan sinds 1 december in `main`. **Speelmoment 10.1
+  (30 nov):** de bediening is prima, maar de huid reageert nog onvoldoende realistisch op de naald. Besluit van de
+  gebruiker: eerst ronde 11 (weefsel), daarna 10.2 en 10.3. Volgende: 11.1.
+- **IC:** 6b-A.3 (#26) en 8c.1 (#25) staan in `main`, allebei zonder review door Astra. Volgende: 6b-A.4 (criteria),
+  8c.2 (criteria staan op `ronde-8c-2-wat-als`, nog op de oude basis).
+- **UI:** U0 klaar. Volgende: U1 (basis en startmenu).
+
 ## Wat op de gebruiker wacht
 
-1. **Reviews laten verwerken**, elk in een nieuwe bouwchat: `/review-verwerken R10.0` (issue #13, OK) en
-   `/review-verwerken R6b-A.2` (issue #14, IC). Bij de IC ook: uitleggen waarom de sterkte van de baroreflex bij
-   zuigelingen en neonaten is veranderd en niet de tijdconstante, zoals de criteria zeiden.
-2. **Speelmoment 10.1** (V206), na het herstel van 10.0: het overleg bouwt dan een nieuw bestand van de branch van
-   pull request #9. Wat te proberen staat in die pull request.
-3. **Astra**, als de bouwers klaar zijn: hercontrole van #8 samen met de review van #9 (één stapel), en hercontrole
-   van #6. Effort "zeer hoog", niet max: op max waren drie resets in een paar uur op.
-4. **Vragenlijst R6-1 (casussen V2 en V7)**: nog niet uitzetten. De modelvoorspelling is in 6b-A.2 opnieuw vastgelegd
-   en kan tot het einde van 6b-A nog veranderen. De reviewer vraagt de bevestiging dat niemand de lijst al zag.
-5. **Issue #10** (planning van de menselijke inbreng, 21 besliskaarten, een kussensessie van 20 minuten met een
-   chirurg): nog niet doorgenomen.
+1. **Astra, achteraf:** review van #26 (6b-A.3) en #25 (8c.1), al in `main`. Effort "zeer hoog", niet max.
+2. **Vragenlijst R6-1 (casussen V2 en V7)**: nog niet uitzetten; de voorspelling kan tot het einde van 6b-A
+   veranderen (6b-A.3 raakte V6).
+3. **Issue #10** (planning van de menselijke inbreng): nog niet doorgenomen.
+4. **IC-beslispunt PaCO2 bij shunt in V6** (werkstand IC, punt 0): zonder keuze blijft het zo.
 
 ## Staat open, zonder haast
 
@@ -59,3 +63,13 @@ daarvoor onderweg in dit bestand wat stroef liep (korte regels, met datum), zoda
 - 29 nov: Codex-limiet drie keer op in een paar uur door reviews op effort max.
 - 29–30 nov: een bouwchat bleef uren stil zonder push; nieuwe berichten wachten tot de huidige stap klaar is.
 - 30 nov: een bouwchat draaide op Haiku voor meetkundig zwaar werk.
+- 30 nov: #26 en #25 zijn samengevoegd zonder review door Astra (vanaf het account van de gebruiker); de review komt
+  nu achteraf.
+- 30 nov: een merge van `main` in #8 na het akkoord maakte het akkoord ongeldig; het moest opnieuw.
+- 30 nov: end-to-endcontrole 10.1 L6/L7 eist meer dan 300 beelden en faalt op een tragere runner (275).
+- 30 nov: `pnpm stand` zegt nog "Samenvoegen doet de gebruiker op GitHub"; dat is het overleg.
+- 1 dec: #8 kwam in `main` terwijl de CI op #8 rood stond (twee keer, 275 en 289 beelden). De branch van #27 (alleen
+  docs) was op #8 gebouwd en was op een snellere runner groen (390 beelden); met #27 kwamen 10.0 en 10.1 mee.
+- 1 dec: de drempel van 300 beelden is weg: de controle toetst de tijd die de beelden beslaan (les 30). Ze viel drie
+  keer rood (30 nov, 06:45, 21:45 en 22:09 UTC) voordat ze werd hersteld; de eerste keer werd ze na een nieuwe push
+  vanzelf groen.

@@ -43,3 +43,10 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
 - Ronde 9: `ok_r9_probe.ts` (per naald uit de set de maten en krachten, de leerboeksteek met en zonder overpakken,
   schuin laden en doortrekken); `shot9.mjs` (laden, loslaten en overpakken; `--loep`); `shot9_panel.mjs` (het paneel
   naald en naaldvoerder).
+- Ronde 10.0: `ok_r10_0_kruisproeven.ts` (de vier kruisproeven uit de review van R2.9 met hun getallen, en de andere
+  fasen bij vijf tijdstappen); `shot10_0.mjs` (de kaken op hun grens, een naald die niet meer te pakken is, de debrief
+  met de belasting per bron); `ok_r10_0_review.ts` (de proeven B1–B8 uit Review R10.0, issue #13, met de invoer van de
+  reviewer en hun getallen).
+- Ronde 10.1: `ok_r10_referenties.ts` (de referentie-exports zonder pincet van de code van 10.0: vergelijken, of met
+  `--schrijf` opnieuw vastleggen); `fps_ok.mjs` (beeldsnelheid van de OK tijdens een steek, meerdere builds om en om);
+  `shot10_1.mjs` (het pincet: beginstand, open, dicht, op het weefsel, naast de naald bij de uitsteek).

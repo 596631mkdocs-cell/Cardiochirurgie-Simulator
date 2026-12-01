@@ -19,6 +19,8 @@ export interface DrawSizes {
   threadThickened: boolean;
   jaw: { width: number; thickness: number; length: number } | null;
   shaftR: number | null;
+  /** Round 10.1: the forceps at its true size, and how far it is open now (mm); null without a forceps. */
+  forceps: { tipWidth: number; tipThickness: number; length: number; opening: number } | null;
   /** Radius of the holes as drawn (mm), at least a pixel. */
   holeR: (i: number) => number;
   /** What the view says about it, or null. */
@@ -38,6 +40,7 @@ export function drawSizes(sim: OrSim, worldPerPx: number): DrawSizes {
     threadThickened: thickened,
     jaw: h ? { width: h.jawWidth, thickness: h.jawThickness, length: h.jawLength } : null,
     shaftR: h ? h.shaft / 2 : null,
+    forceps: sim.opts.forceps && sim.forceps ? { tipWidth: sim.opts.forceps.tipWidth, tipThickness: sim.opts.forceps.tipThickness, length: sim.opts.forceps.length, opening: sim.forceps.open } : null,
     holeR: (i: number) => Math.max((sim.holeD[i] ?? 0) / 2, minR),
     note: thickened ? `De draad (${(2 * trueThread).toFixed(2).replace('.', ',')} mm) is dunner dan een pixel bij deze vergroting en is op één pixel breed getekend.` : null,
   };

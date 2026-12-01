@@ -10,7 +10,7 @@ export const P: OrParams = {
   noiseFloorS: 1, submoveSpeed: 8, t0Targets: 3, t1Stitches: 1, minBite: 1.5, minDepth: 1.5, sameHole: 1, shaftContact: 0.3,
   indentK1: 0.8, indentK2: 0.5, punctureForce: 0.6, exitFactor: 0.8, skidAngle: 25, cuttingForce: 0.3, frictionPerMm: 0.03,
   lateralK: 1.5, tearForce: 3.5, blanchForce: 1, threadDrag: 0.3, threadRate: 0.01, holeFriction: 0.3, cutThroughForce: 3.5,
-  cutStep: 1, pullLength: 20, tentSigma: 1.5,
+  cutStep: 1, pullLength: 20, tentSigma: 1.5, tipZoneDeg: 12, cutTowardWoundDeg: 60,
 };
 
 export const FRAME = 1 / 60;

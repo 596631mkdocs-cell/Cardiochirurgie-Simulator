@@ -734,6 +734,8 @@ await p.goto(file + '#/ok');
 await p.waitForTimeout(800);
 check('OK: 3D-scène tekent (canvas met WebGL)', await p.evaluate(() => { const c = document.querySelector('canvas.ok-canvas'); return !!c && c.width > 100; }));
 check('OK: ruisvloermeting loopt eerst', await p.getByText(/Ruisvloermeting/).isVisible());
+const t0Forceps = await p.evaluate(() => ({ f: window.dsimOk.forceps(), sizes: window.dsimOk.sizes()?.forceps ?? null, hand: window.dsimOk.hand() }));
+check('OK ronde 10.1 (L1): in T0 staat het pincet open in beeld, op ware maat; de naaldvoerder is de actieve hand', !!t0Forceps.f && t0Forceps.f.open === 8 && t0Forceps.sizes?.tipWidth === 1.5 && t0Forceps.sizes?.tipThickness === 0.8 && t0Forceps.hand === 'naaldvoerder', JSON.stringify(t0Forceps.sizes));
 await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});
 await p.waitForTimeout(600);
 const okText = await p.locator('aside.ok-side').innerText();
@@ -823,11 +825,221 @@ await p.waitForTimeout(400);
 const fine = await p.evaluate(() => { const s = window.dsimOk.sim(); return { id: s.opts.needle?.id, r: s.p.needleRadius, arc: s.p.needleArc, stitches: s.stitches.length, holes: s.holes.length }; });
 check('OK ronde 9 (K1, K2): een andere naald kiezen begint opnieuw met die naald: 7-0 op 3/8 cirkel van 9,4 mm (straal 4 mm, boog 135°)', fine.id === 'pp7_d9_rond' && Math.abs(fine.r - 4) < 1e-3 && fine.arc === 135 && fine.stitches === 0 && fine.holes === 0 && /polypropyleen 7-0 · 3\/8 cirkel, 9,4 mm · rond/.test(await p.locator('[data-testid="ok-needle"]').innerText()), JSON.stringify(fine));
 
+// Round 10.0 (M1–M7, repair after the review of R2.9), with the 7-0 needle on the pad through the real frame loop.
+await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});
+await p.waitForTimeout(400);
+// M3: the bite of cross-probe K6 with the routine for regrasping ends with a free part these jaws cannot grasp.
+await p.evaluate(() => window.dsimOk.bitePad(2.0));
+await p.waitForTimeout(500);
+const k6 = await p.evaluate(() => { const s = window.dsimOk.sim(); return { unreachable: s.unreachable, buried: s.buried, stitches: s.stitches.length, phase: s.phase }; });
+okNow = await okSide();
+check('OK ronde 10.0 (M3): een vrij stuk dat met deze bek niet te pakken is, heet zo en telt apart van een verdwenen naald', k6.unreachable === 1 && k6.buried === 0 && k6.stitches === 0 && /Er stak nog 1,0 mm van de naald uit het weefsel, te weinig om met deze bek te pakken/.test(okNow) && !/zat helemaal in het weefsel/.test(okNow), JSON.stringify(k6));
+// M1: loaded in the middle, turning on with the real wheel does not take the jaws deeper than their limit; turning back works at once.
+const r10Plan = await p.evaluate(() => window.dsimOk.planPad(2.0));
+await okPose([r10Plan.c[0], r10Plan.c[1] + 5, r10Plan.c[2]], r10Plan.phiE - 10); await p.waitForTimeout(300);
+await okPose(r10Plan.c, r10Plan.phiE - 10); await p.waitForTimeout(300);
+await okDrive(r10Plan.phiE - 10, r10Plan.phiE + 50, r10Plan.c, 3);
+const r10Box = await p.locator('canvas.ok-canvas').boundingBox();
+await p.mouse.move(r10Box.x + r10Box.width / 2, r10Box.y + r10Box.height / 2);
+const jawState = () => p.evaluate(() => {
+  const s = window.dsimOk.sim();
+  const txt = document.querySelector('[data-testid="ok-holder"]')?.textContent ?? '';
+  return { theta: s.theta, faults: s.jawFaults, phase: s.phase, stopped: s.stopped, limit: s.opts.holder.contact, shown: parseFloat((txt.match(/kaken (\d,\d) mm in het weefsel/)?.[1] ?? '0').replace(',', '.')), txt };
+});
+let jawMaxShown = 0;
+for (let i = 0; i < 8; i++) { await p.mouse.wheel(0, 100); await p.waitForTimeout(350); jawMaxShown = Math.max(jawMaxShown, (await jawState()).shown); }
+await p.waitForTimeout(400);
+const stuck = await jawState();
+await p.mouse.wheel(0, -100);
+await p.waitForTimeout(700);
+const backed = await jawState();
+check('OK ronde 10.0 (M1): doordraaien met het wiel brengt de kaken niet dieper dan de grens; de naald blijft in het weefsel staan, met de melding om over te pakken', stuck.stopped > 0 && stuck.faults === 1 && stuck.phase === 'in' && jawMaxShown <= stuck.limit + 1e-9 && stuck.theta < r10Plan.phiX - 20 && /stuiten op de grens van 0,5 mm/.test(stuck.txt) && /kan niet verder/.test(await okSide()), `θ ${stuck.theta.toFixed(1)}° (uitsteek ${r10Plan.phiX.toFixed(1)}°), getoond ${jawMaxShown} mm, ${stuck.txt.slice(0, 90)}`);
+check('OK ronde 10.0 (M1): terugdraaien werkt meteen (de hand volgt de stilstaande naald)', backed.theta < stuck.theta - 3 && backed.theta > stuck.theta - 9, `${stuck.theta.toFixed(2)}° → ${backed.theta.toFixed(2)}°`);
+// M2, M3, M7 in the debrief; the version of the model in the export; the attempt replays exactly.
+await p.evaluate(() => window.dsimOk.finish());
+await p.waitForTimeout(500);
+const r10Result = await p.getByRole('dialog', { name: 'Resultaat' }).innerText();
+const r10Export = await p.evaluate(() => { const j = JSON.parse(window.dsimOk.exportJson()); return { model: j.model, format: j.format, same: window.dsimOk.replaySame() }; });
+check('OK ronde 10.0 (M2, M3, M7): de debrief toont de belasting per bron (ook de kaken), noemt het laden bij elke insteek en telt "niet meer te pakken" apart', /Grootste belasting van het weefsel per bron/.test(r10Result) && /kaken van de naaldvoerder 0,5\d N/.test(r10Result) && /zijwaartse belasting en draadbelasting/.test(r10Result) && /Laden bij elke insteek/.test(r10Result) && /1: 50 % van de draad naar de punt, 90° \(loodrecht\); 2: 50 %/.test(r10Result) && /naald niet meer te pakken 1/.test(r10Result) && /naaldvoerder in het weefsel 1/.test(r10Result), r10Result.match(/kaken van de naaldvoerder[^\n·]*/)?.[0] ?? r10Result.slice(0, 120));
+// Round 10.1 (L7): the attempts of the app now have the forceps, so their export is format 6; without a forceps it stays 5.
+check('OK ronde 10.0 (beslispunt 14): de export noemt de versie van het model; de poging speelt exact na (met pincet formaat 6)', r10Export.model === 'ok-10.0.2' && r10Export.format === 'dsim-or-poses/6' && r10Export.same === true, JSON.stringify(r10Export));
+
+// Round 10.1 (L1–L8): the forceps as a second hand on the desktop, with real mouse and key events through the frame loop.
+await p.getByRole('button', { name: 'Nog een poging' }).click();
+await p.getByLabel('Naald en draad').selectOption('pp5_h13_rond');
+await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});
+await p.waitForTimeout(500);
+// Choosing the needle may have scrolled the page to the select; the mouse works on the canvas where it is measured here.
+await p.evaluate(() => window.scrollTo(0, 0));
+await p.waitForTimeout(150);
+const both = () => p.evaluate(() => {
+  const s = window.dsimOk.sim();
+  const f = s.forceps;
+  const tips = window.dsimOk.forcepsTips().map((t) => window.dsimOk.project(t));
+  return { hand: window.dsimOk.hand(), needle: JSON.stringify([s.c, s.theta, s.yaw, s.roll, s.grip, s.phase]), forceps: JSON.stringify(f), c: [...s.c], theta: s.theta, f, grip: s.grip, px: Math.hypot(tips[0].x - tips[1].x, tips[0].y - tips[1].y), fx: window.dsimOk.project(f.p).x, nx: window.dsimOk.project(s.c).x, force: s.forcepsForce, dents: s.deform.forceps.length };
+});
+/** Drag with the real mouse from one point in the scene to another (both at the height of the point that is dragged). */
+const dragScene = async (from, to, release = true) => {
+  const a = await p.evaluate((q) => window.dsimOk.project(q), from);
+  const b = await p.evaluate((q) => window.dsimOk.project(q), to);
+  // Where the canvas is now: an earlier step may have scrolled the page.
+  const box = await p.locator('canvas.ok-canvas').boundingBox();
+  await p.mouse.move(box.x + a.x, box.y + a.y);
+  await p.mouse.down();
+  await p.mouse.move(box.x + b.x, box.y + b.y, { steps: 6 });
+  await p.waitForTimeout(250);
+  if (release) await p.mouse.up();
+  await p.waitForTimeout(250);
+};
+const near = (a, b, tol) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) <= tol;
+const h0 = await both();
+check('OK ronde 10.1 (L1): het pincet staat in T1 open in beeld, rechts van de naald; de punten liggen op het scherm zo ver uit elkaar als het model zegt', h0.f.open === 8 && h0.px > 20 && h0.fx > h0.nx && h0.hand === 'naaldvoerder' && /Pincet: open \(8,0 mm\)/.test(await okSide()), `${h0.px.toFixed(0)} px bij 8 mm`);
+// The needle holder is the active hand: dragging moves the needle, not the forceps.
+const nTo = [h0.c[0] + 2, h0.c[1], h0.c[2] + 1.5];
+await dragScene(h0.c, nTo);
+const h1 = await both();
+// 2: the forceps becomes the active hand; nothing moves. Dragging now moves the forceps over the expected distance.
+await p.keyboard.press('2');
+await p.waitForTimeout(300);
+const h2 = await both();
+const fTo = [h2.f.p[0] + 3, h2.f.p[1], h2.f.p[2] - 2];
+await dragScene(h2.f.p, fTo);
+const h3 = await both();
+check('OK ronde 10.1 (L3): slepen beweegt de actieve hand: eerst de naald, na toets 2 het pincet over de verwachte afstand; de andere hand blijft bitgelijk, en wisselen verplaatst niets', near(h1.c, nTo, 0.2) && h1.forceps === h0.forceps && h2.hand === 'pincet' && h2.needle === h1.needle && h2.forceps === h1.forceps && near(h3.f.p, fTo, 0.2) && h3.needle === h2.needle && /Actieve hand: pincet/.test(await p.locator('[data-testid="ok-hand"]').innerText()), `naald ${h1.c.map((x) => x.toFixed(2))} → doel ${nTo.map((x) => x.toFixed(2))}; pincet ${h3.f.p.map((x) => x.toFixed(2))} → doel ${fTo.map((x) => x.toFixed(2))}`);
+// Shift+wheel lowers the forceps; C closes it; the needle stays as it is.
+await p.keyboard.down('Shift');
+for (let i = 0; i < 4; i++) { await p.mouse.wheel(0, 100); await p.waitForTimeout(120); }
+await p.keyboard.up('Shift');
+await p.waitForTimeout(300);
+const h4 = await both();
+await p.keyboard.press('c');
+// While it closes: the opening on the screen follows the opening of the model.
+let mid = null;
+for (let i = 0; i < 25 && !mid; i++) { const q = await both(); if (q.f.open > 0.5 && q.f.open < 7.5) mid = q; else if (q.f.open === 0) break; }
+await p.waitForTimeout(700);
+const h5 = await both();
+check('OK ronde 10.1 (L3, L4): Shift+wiel laat het pincet zakken en C sluit het zonder sprong; de naald blijft bitgelijk', Math.abs(h4.f.p[1] - (h3.f.p[1] - 1)) < 1e-9 && h4.needle === h3.needle && h5.f.open === 0 && h5.px < 1 && h5.needle === h3.needle && (!mid || Math.abs(mid.px / mid.f.open - h4.px / h4.f.open) / (h4.px / h4.f.open) < 0.1) && /Pincet: dicht/.test(await okSide()), `hoogte ${h3.f.p[1].toFixed(2)} → ${h4.f.p[1].toFixed(2)} mm; onderweg ${mid ? `${mid.f.open.toFixed(1)} mm = ${mid.px.toFixed(0)} px` : 'niet gevangen'}`);
+// 1: back to the needle holder. The wheel turns the wrist; the forceps stays closed where it is.
+await p.keyboard.press('1');
+await p.waitForTimeout(200);
+const h6 = await both();
+const scrollBefore = await p.evaluate(() => window.scrollY);
+await p.mouse.wheel(0, 100); await p.waitForTimeout(150); await p.mouse.wheel(0, 100);
+await p.waitForTimeout(700);
+const h7 = await both();
+// The page can scroll here (the side panel is taller than the window), so a wheel that was not held back would move it.
+const canScroll = await p.evaluate(() => document.documentElement.scrollHeight - window.innerHeight - window.scrollY);
+check('OK: het echte muiswiel boven het 3D-beeld draait de pols en scrolt de pagina niet mee (de pagina kan hier wel scrollen)', canScroll >= 200 && (await p.evaluate(() => window.scrollY)) === scrollBefore && Math.abs(h7.theta - h6.theta - 12) < 0.01, `scroll ${scrollBefore} → ${await p.evaluate(() => window.scrollY)}, ruimte om te scrollen ${canScroll} px, θ +${(h7.theta - h6.theta).toFixed(1)}°`);
+// C while the needle is being dragged opens the forceps.
+await dragScene(h7.c, [h7.c[0] - 1, h7.c[1], h7.c[2]], false);
+await p.keyboard.press('c');
+await p.waitForTimeout(700);
+await p.mouse.up();
+const h8 = await both();
+check('OK ronde 10.1 (L3): na toets 1 draait het wiel de pols en blijft het pincet bitgelijk en dicht; C tijdens het slepen van de naald opent het pincet', h6.hand === 'naaldvoerder' && h6.needle === h5.needle && h6.forceps === h5.forceps && Math.abs(h7.theta - h6.theta - 12) < 0.01 && h7.forceps === h6.forceps && h8.f.open === 8 && Math.abs(h8.c[0] - (h7.c[0] - 1)) < 0.2 && JSON.stringify(h8.f.p) === JSON.stringify(h7.f.p), `θ ${h6.theta.toFixed(1)}° → ${h7.theta.toFixed(1)}°; opening ${h7.f.open} → ${h8.f.open} mm`);
+// The needle into the tissue (hook), then G while the forceps is being dragged lets the needle go.
+const hPlan = await p.evaluate(() => window.dsimOk.planPad(2.0));
+await okPose([hPlan.c[0], hPlan.c[1] + 5, hPlan.c[2]], hPlan.phiE - 10); await p.waitForTimeout(300);
+await okPose(hPlan.c, hPlan.phiE - 10); await p.waitForTimeout(300);
+await okDrive(hPlan.phiE - 10, hPlan.phiE + 40, hPlan.c, 3);
+await p.keyboard.press('2');
+await p.waitForTimeout(200);
+const h9 = await both();
+await dragScene(h9.f.p, [h9.f.p[0], h9.f.p[1], h9.f.p[2] + 2], false);
+await p.keyboard.press('g');
+await p.waitForTimeout(400);
+await p.mouse.up();
+const h10 = await both();
+const keys = await p.locator('dl.ok-keys').innerText();
+check('OK ronde 10.1 (L3): G tijdens het slepen van het pincet laat de naald los; de toetsenlijst noemt beide handen', h9.grip !== null && h10.grip === null && h10.hand === 'pincet' && near(h10.f.p, [h9.f.p[0], h9.f.p[1], h9.f.p[2] + 2], 0.2) && /Naald losgelaten/.test(await okHolder()) && /actieve hand kiezen: naaldvoerder of pincet/.test(keys) && /pincet openen of sluiten \(werkt altijd/.test(keys) && /naald loslaten in het weefsel, of opnieuw pakken \(werkt altijd\)/.test(keys), `${h9.grip ? 'vast' : 'los'} → ${h10.grip ? 'vast' : 'los'}`);
+await p.keyboard.press('g');
+await p.waitForTimeout(300);
+// L5: on the tissue the points dent it, with a force in its own row; above it nothing. Open: two dents.
+const fLoad = async () => parseFloat((await p.locator('[data-testid="ok-forceps-load"]').innerText()).replace(',', '.'));
+const fPlace = async (q) => { await p.evaluate((q) => window.dsimOk.forcepsPose(q, 60, 60, 0), q); await p.waitForTimeout(500); };
+await fPlace([hPlan.c[0] + 5, 1, 6]);
+const above = { load: await fLoad(), ...(await both()) };
+await fPlace([hPlan.c[0] + 5, -0.4, 6]);
+const shallow = { load: await fLoad(), ...(await both()) };
+await fPlace([hPlan.c[0] + 5, -0.8, 6]);
+const deep = { load: await fLoad(), ...(await both()), side: await okSide() };
+check('OK ronde 10.1 (L5): het pincet kan niet door het weefsel: het deukt in, twee deuken bij een open pincet, met een kracht in een eigen regel die oploopt met de indrukking', above.load === 0 && above.dents === 0 && shallow.load > 0.3 && deep.load > shallow.load && Math.abs(deep.load - 0.96) < 0.011 && deep.dents === 2 && /drukt het weefsel 0,8 mm in \(0,96 N, modelwaarde\)/.test(deep.side) && /Druk van het pincet op het weefsel/.test(deep.side) && deep.needle === above.needle, `${above.load} → ${shallow.load} → ${deep.load} N`);
+// L4: closing round the needle or on the tissue grasps nothing yet, and the app says so.
+await p.keyboard.press('c');
+await p.waitForTimeout(700);
+const closedOnTissue = await okSide();
+const tipOfNeedle = await p.evaluate(() => window.dsimOk.needleAt(0.15));
+await p.keyboard.press('c');
+await p.waitForTimeout(600);
+await fPlace(tipOfNeedle);
+const beforeGrab = await both();
+await p.keyboard.press('c');
+await p.waitForTimeout(700);
+const afterGrab = await both();
+const grabSide = await okSide();
+check('OK ronde 10.1 (L4, L8): sluiten pakt nog niets: op het weefsel en om de naald zegt de app dat, en de naald blijft zoals hij was', /pakt het weefsel nog niet vast: vastpakken en everteren komen in ronde 11/.test(closedOnTissue) && /pakt de naald nog niet: opvangen en overgeven komen in subdoel 10\.2/.test(grabSide) && afterGrab.f.open === 0 && afterGrab.needle === beforeGrab.needle, grabSide.match(/Het pincet sluit zich[^\n]*/)?.[0]?.slice(0, 90) ?? '');
+const limits = await p.locator('[data-testid="ok-forceps-limits"]').innerText();
+const okTop = await okSide();
+check('OK ronde 10.1 (L8): het paneel zegt wat het pincet doet en nog niet doet; de zin over VR is vervangen', /Het pakt de naald nog niet \(subdoel 10\.2\), verandert de prikkracht nog niet \(subdoel 10\.3\) en pakt geen weefsel vast \(ronde 11\)/.test(limits) && /gaan door elkaar heen/.test(limits) && /grens voor te hard drukken komt in subdoel 10\.3/.test(limits) && /placeholder/.test(limits) && /VR ligt stil/.test(okTop) && !/bedoeld voor VR/.test(okTop) && /Geen haptiek/.test(okTop), limits.slice(0, 80));
+// L6, L7, L8: the attempt with both instruments replays exactly; the export is format 6; three rows in the debrief.
+await p.evaluate(() => window.dsimOk.finish());
+await p.waitForTimeout(500);
+const hResult = await p.getByRole('dialog', { name: 'Resultaat' }).innerText();
+const hExport = await p.evaluate(() => { const j = JSON.parse(window.dsimOk.exportJson()); const u = j.input.filter((e) => e.k === 'u'); return { format: j.format, model: j.model, same: window.dsimOk.replaySame(), withForceps: u.filter((e) => e.f).length, frames: u.length, seconds: Math.round(10 * u.reduce((s, e) => s + e.dt, 0)) / 10, spec: j.setup.forceps, posesWith: j.poses.filter((q) => q.f).length, poses: j.poses.length }; });
+// How many frames this attempt has is the frame rate of the machine times the time the steps above took: 275 to 390 on
+// the CI runners (4 to 8 frames a second), about 550 in a cloud session (14). A number of frames is therefore no
+// threshold here, as with L9. The time the frames span together (every frame carries its duration in the input, L6)
+// does not get shorter on a slower machine: the fixed waits of the steps above alone add up to 14 s, and measured it
+// was 38 s at 14 frames a second and 67 to 73 s at 3 to 5, where the steps themselves take longer.
+check('OK ronde 10.1 (L6, L7): de poging met twee instrumenten speelt exact na; de export is formaat 6 met het pincet in elk beeld en zijn maten als getallen', hExport.same === true && hExport.format === 'dsim-or-poses/6' && hExport.model === 'ok-10.0.2' && hExport.withForceps === hExport.frames && hExport.seconds > 10 && hExport.posesWith === hExport.poses && hExport.spec.tipWidth === 1.5 && hExport.spec.maxOpening === 8 && Array.isArray(hExport.spec.start.p), JSON.stringify({ ...hExport, spec: undefined }));
+check('OK ronde 10.1 (L8): de debrief heeft drie regels over het pincet, ter informatie', /Weglengte van de pincetpunt/.test(hResult) && /Keren dat het pincet sloot/.test(hResult) && /Grootste druk van het pincet op het weefsel \(modelwaarde, per beeld bijgehouden\)/.test(hResult) && /0,96 N/.test(hResult) && /ter informatie; de grens voor te hard drukken komt in subdoel 10\.3/.test(hResult), hResult.match(/Keren dat het pincet sloot[^\n]*\n?[^\n]*/)?.[0]?.replace(/\n/g, ' ') ?? '');
+
+// Review R10.0: reading an export in. The message about an older model of the OK physics reaches the learner, through
+// the real file input; the replayed attempt is the exported one; a file that is no export is refused with the reason.
+const r10Json = await p.evaluate(() => window.dsimOk.exportJson());
+const r10Key = () => p.evaluate(() => { const s = window.dsimOk.sim(); return JSON.stringify([s.stitches, s.holes, s.events, s.metrics()]); });
+const r10Before = await r10Key();
+const { model: r10Model, ...r10Old } = JSON.parse(r10Json);
+const importFile = p.locator('[data-testid="ok-import-file"]');
+await importFile.setInputFiles({ name: 'poging-r2-9.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(r10Old)) });
+await p.locator('[data-testid="ok-import"]').waitFor({ timeout: 5000 });
+const importOld = await p.locator('[data-testid="ok-import"]').innerText();
+check('OK review R10.0: een export zonder modelversie inlezen toont de melding over een ouder model, en speelt dezelfde poging na', /poging-r2-9\.json/.test(importOld) && /ouder model van de OK-fysica \(vóór ok-10\.0\.2, zonder versie\)/.test(importOld) && /kan verschillen van de oorspronkelijke poging/.test(importOld) && /uitkomst van het naspelen is gelijk aan die in de export/.test(importOld) && (await r10Key()) === r10Before && r10Model === 'ok-10.0.2' && (await p.getByRole('dialog', { name: 'Resultaat' }).count()) === 1, importOld);
+await importFile.setInputFiles({ name: 'poging-nu.json', mimeType: 'application/json', buffer: Buffer.from(r10Json) });
+await p.getByText(/poging-nu\.json/).waitFor({ timeout: 5000 });
+const importNow = await p.locator('[data-testid="ok-import"]').innerText();
+check('OK review R10.0: een export van dit model inlezen geeft geen waarschuwing', /gemaakt met dit model van de OK-fysica/.test(importNow) && !/kan verschillen/.test(importNow) && (await r10Key()) === r10Before, importNow);
+await importFile.setInputFiles({ name: 'iets-anders.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"dsim-runlog/1"}') });
+await p.locator('[data-testid="ok-import-error"]').waitFor({ timeout: 5000 });
+const importBad = await p.locator('[data-testid="ok-import-error"]').innerText();
+check('OK review R10.0: een bestand dat geen OK-export is, wordt geweigerd met de reden; de poging op het scherm blijft', /Inlezen is niet gelukt/.test(importBad) && /geen export van de OK-simulator/.test(importBad) && (await r10Key()) === r10Before, importBad);
+// An export of the build as it went to review says ok-10.0: the repairs after the review have their own version.
+await importFile.setInputFiles({ name: 'beoordeelde-bouw.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...JSON.parse(r10Json), model: 'ok-10.0' })) });
+await p.getByText(/beoordeelde-bouw\.json/).waitFor({ timeout: 5000 });
+const importReviewed = await p.locator('[data-testid="ok-import"]').innerText();
+check('OK review R10.0: een export van de beoordeelde bouw (ok-10.0) krijgt de melding over een ander model', /ander model van de OK-fysica \(ok-10\.0; dit is ok-10\.0\.2\)/.test(importReviewed), importReviewed);
+const { setup: r10Setup, ...r10Four } = JSON.parse(r10Json);
+await importFile.setInputFiles({ name: 'formaat-4.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...r10Four, format: 'dsim-or-poses/4' })) });
+await p.getByText(/formaat-4\.json/).waitFor({ timeout: 5000 });
+await p.waitForTimeout(400);
+const importFour = await p.locator('[data-testid="ok-needle"]').innerText();
+check('OK review R10.0: een export zonder naald uit de set (formaat 4) zegt dat, in plaats van de gekozen naald te tonen', /oefennaald van rondes 7 en 8/.test(importFour) && !!r10Setup, importFour.slice(0, 80));
+const r10Other = JSON.parse(r10Json);
+await importFile.setInputFiles({ name: 'andere-uitkomst.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...r10Other, stitches: [{}, {}, {}] })) });
+await p.getByText(/andere-uitkomst\.json/).waitFor({ timeout: 5000 });
+const importDiff = await p.locator('[data-testid="ok-import"]').innerText();
+check('OK review R10.0: wijkt het naspelen af van de uitkomst in de export, dan staat dat erbij met de aantallen', /andere uitkomst dan in de export staat: daar 3 steken/.test(importDiff) && /nu 0 steken/.test(importDiff), importDiff);
+await p.getByRole('button', { name: 'Opnieuw beginnen' }).click();
+await p.waitForTimeout(400);
+check('OK review R10.0: opnieuw beginnen haalt de melding van de ingelezen poging weg', (await p.locator('[data-testid="ok-import"]').count()) === 0 && (await p.locator('[data-testid="ok-import-error"]').count()) === 0 && /polypropyleen/.test(await p.locator('[data-testid="ok-needle"]').innerText()) && (await p.evaluate(() => { const s = window.dsimOk.sim(); return !s.done && s.stitches.length === 0 && s.holes.length === 0; })));
+
 // Round 8 (I1–I6): task MA. Landmarks by clicking the real canvas, one bite at the right trigone through the frame loop,
 // the rest of the row through the hook, the anatomy below the surface, and the debrief per stitch.
 await p.getByRole('radio', { name: /MA/ }).click();
 await p.waitForTimeout(500);
 let maSide = await okSide();
+const maForceps = await p.evaluate(() => { const f = window.dsimOk.forceps(); const s = window.dsimOk.sim(); return f ? { open: f.open, right: window.dsimOk.project(f.p).x > window.dsimOk.project(s.c).x, hand: window.dsimOk.hand() } : null; });
+check('OK ronde 10.1 (L1): ook in de annulus staat het pincet open in beeld, rechts van de naald', !!maForceps && maForceps.open === 8 && maForceps.right && maForceps.hand === 'naaldvoerder' && /Pincet: open/.test(maSide), JSON.stringify(maForceps));
 check('OK ronde 8 (I2): taak MA vraagt eerst de landmarks; de naald wacht', /Landmark 1 van 6: klik op de anterolaterale commissuur/.test(maSide) && /De naald wacht/.test(maSide), maSide.slice(0, 0));
 const maBox = await p.locator('canvas.ok-canvas').boundingBox();
 for (let i = 0; i < 6; i++) {
@@ -868,7 +1080,10 @@ maSide = await okSide();
 check('OK ronde 8 (I3): spatie trekt door; steek 1 telt en de draadeinden gaan naar de rand van het veld', /Steek 1 klaar; beide draadeinden/.test(maSide) && /Steek\s+2 van 8/.test(maSide), maSide.match(/Steek 1[^\n]*/)?.[0] ?? maSide.slice(0, 80));
 // Round 9: the deep, outward tilted bite that hits the coronary sinus is 4 mm deep instead of 5: with a real needle holder a
 // half circle of 18,8 mm cannot go 5 mm deep tilted 35° without disappearing into the tissue.
-for (const [u, r, d, t] of [['uLT', 1, 3, -10], [345, 1.5, 3, -10], [320, 2, 3, 0], [295, 2, 3, 0], [270, 2.5, 4, 35], [245, 2, 3, 0]]) {
+// Review R10.0 (B2): 3,5 mm instead of 4. At 4 mm, tilted 35°, the routine ends with the needle let go and 2,3 mm of the
+// point out, too little for these jaws; the spacebar then takes the needle out without a stitch, as the message says
+// (it used to count the stitch). At 3,5 mm the needle holder can finish the bite, still through the coronary sinus.
+for (const [u, r, d, t] of [['uLT', 1, 3, -10], [345, 1.5, 3, -10], [320, 2, 3, 0], [295, 2, 3, 0], [270, 2.5, 3.5, 35], [245, 2, 3, 0]]) {
   await p.evaluate(([u, r, d, t]) => { const m = window.dsimOk.ma(); return window.dsimOk.bite(u === 'uLT' ? m.annulus.uLT : u, r, d, t); }, [u, r, d, t]);
   await p.waitForTimeout(100);
 }
@@ -885,7 +1100,7 @@ check('OK ronde 8 (I5, I6): debrief met een rij per steek (plek, afstanden, diep
 // Round 8b (J1): the attempt above (landmark clicks, a bite through the real frame loop with its own frame times, the
 // spacebar, hook bites and the finish) replays exactly from its recorded inputs, also from its export.
 const maReplay = await p.evaluate(() => ({ same: window.dsimOk.replaySame(), input: JSON.parse(window.dsimOk.exportJson()).input.length, format: JSON.parse(window.dsimOk.exportJson()).format }));
-check('OK ronde 8b (J1): de poging speelt exact na uit de vastgelegde invoer; de export bevat die invoer', maReplay.same === true && maReplay.input > 100 && maReplay.format === 'dsim-or-poses/5', JSON.stringify(maReplay));
+check('OK ronde 8b (J1): de poging speelt exact na uit de vastgelegde invoer; de export bevat die invoer', maReplay.same === true && maReplay.input > 100 && maReplay.format === 'dsim-or-poses/6', JSON.stringify(maReplay));
 await p.getByRole('button', { name: 'Nog een poging' }).click();
 await p.waitForTimeout(400);
 check('OK ronde 8: nog een poging begint weer bij de landmarks', /Landmark 1 van 6/.test(await okSide()));
