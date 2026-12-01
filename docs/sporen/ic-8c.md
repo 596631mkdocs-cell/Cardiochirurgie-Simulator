@@ -6,7 +6,8 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
 ## Waar we zijn
 
 - **8c.1 (een run exact terugzetten):** samengevoegd in `main` (PR #25).
-- **8c.2 (één handeling anders):** gebouwd op `ronde-8c-2-wat-als`, met `main` als basis.
+- **8c.2 (één handeling anders):** gebouwd op `ronde-8c-2-wat-als`, met `main` als basis. Pull request
+  https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/31.
   - Besluiten 1a, 2a, 3a en 4a zoals voorgesteld.
   - Volledige review door Astra: de wijziging raakt de runner (opties `trace` en `follow`) en de werking van wat als.
     Een gewone run verandert niet; `ENGINE_VERSION` blijft 0.6.0.
