@@ -250,10 +250,11 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
     await np.waitForTimeout(300);
     narrow.push(await np.evaluate(() => {
       const m = document.querySelector('.alarmbar .alarm-main');
-      return { text: m.getBoundingClientRect().width, head: document.querySelector('.icu-head').getBoundingClientRect().height, lines: Math.round(m.getBoundingClientRect().height / parseFloat(getComputedStyle(m).lineHeight)) };
+      return { text: m.getBoundingClientRect().width, head: document.querySelector('.icu-head').getBoundingClientRect().height, lines: Math.round(m.getBoundingClientRect().height / parseFloat(getComputedStyle(m).lineHeight)), cut: m.scrollWidth > m.clientWidth + 1 || m.scrollHeight > m.clientHeight + 1, overlap: (() => { const a = document.querySelector('.alarmbar .mute').getBoundingClientRect(); const c = document.querySelector('.clocks').getBoundingClientRect(); return a.left < c.right - 1 && a.right > c.left + 1 && a.top < c.bottom - 1 && a.bottom > c.top + 1; })() };
     }));
   }
-  check('U1: smaller scherm: alarmtekst minstens 100 px breed, hooguit twee regels, kop niet hoger dan 80 px', narrow.every((x) => x.text >= 100 && x.lines <= 2 && x.head <= 80), JSON.stringify(narrow));
+  // 1280 px: one header row. 1024 px: the alarm bar moves to its own row, so the header may be taller there.
+  check('U1: smaller scherm: alarmtekst niet afgekapt, minstens 100 px breed, hooguit drie regels, niets over de klok, kop ≤ 80 px (1280) en ≤ 130 px (1024)', narrow.every((x, i) => !x.cut && !x.overlap && x.text >= 100 && x.lines <= 3 && x.head <= (i === 0 ? 80 : 130)), JSON.stringify(narrow));
   await nctx.close();
 }
 check('startmenu: drie niveaus, geen MDO-niveau (ronde 5b)', (await p.getByRole('radiogroup', { name: 'Niveau' }).getByRole('radio').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'Co-assistent|AIOS / ANIOS|Specialist');

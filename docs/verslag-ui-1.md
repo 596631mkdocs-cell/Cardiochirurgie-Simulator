@@ -30,8 +30,9 @@ na `pnpm build`.
 
 ## Wat nog niet klopt
 
-- De alarmtekst breekt op woorden af, hooguit twee regels, en is minstens 8,5 em breed. Een heel lange alarmtekst wordt
-  na twee regels nog steeds afgekapt; de alarmbalk krijgt meer breedte in U3 (IC aan bed).
+- De alarmtekst breekt op woorden af, hooguit drie regels, minstens 8,5 em breed. Onder 1200 px krijgt de alarmbalk
+  een eigen rij in de kop (kop 108 px in plaats van 54 bij 1024 px). Een uitzonderlijk lange alarmtekst kan na drie
+  regels nog worden afgekapt; de indeling van de kop is aan U3 (IC aan bed).
 - De nachtstand dimt de monitorwaarden en golven niet meer (vaste kleuren in `icu/Monitor.tsx` en canvas); vroeger
   deed het filter dat wel, samen met de alarmen. Of de monitor 's nachts een eigen dimstand krijgt: in U3.
 - Rood voor HOOG staat nog op twee manieren: `--al-high` (#d42b24, alarmbalk en tegels) en het oude `--alarm-high`
@@ -55,3 +56,18 @@ Blind tegengelezen door de subagent `tegenlezer` (eigen werkmap). Wat hij vond e
 | T5 | Op smallere schermen werd de uitleg van P in de balk afgekapt. | Onder 1180 px loopt de balk over twee regels (46 px). |
 | T6 | Twee roden en twee ambers voor dezelfde prioriteit. | Amber gelijkgetrokken; rood niet (contrast als tekst), zie hierboven. |
 | T7 | "Voor experts" zat in het landmark "Andere oefeningen". | Twee eigen secties met eigen kop; e2e-controle aangepast. |
+
+## Na de eerste CI
+
+De CI van #28 was rood op "U1: nachtstand …": `cut: true` bij 1366 px. De letters op de CI-runner lopen iets breder
+dan lokaal, waardoor "MAP laag: 62 mmHg (grens 65)" in de kolom van 119 px drie regels nodig had en de afkapping op
+twee regels hem afsneed. De controle voor smallere schermen bleef groen, omdat die alleen het aantal regels telde en
+niet of er tekst werd afgekapt. Herstel:
+
+- De alarmbalk krijgt meer van de kop dan de patiëntregel, en het label en de knop zijn iets smaller. Bij 1366 px is
+  de tekstkolom 198 px in plaats van 119.
+- De afkapping ligt pas na drie regels, als vangnet.
+- Onder 1200 px staat de alarmbalk op een eigen rij. Bij 1024 px viel "Geluid pauzeren" eerst over de klok.
+- De controle voor smallere schermen meet nu ook afkappen en overlap met de klok.
+- Lokaal nagespeeld met 0,06 em extra letterafstand in de kop, als nabootsing van een bredere letter: bij 1366, 1280 en
+  1024 px wordt niets afgekapt.

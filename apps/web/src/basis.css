@@ -149,10 +149,20 @@ input[type='range'] { accent-color: var(--accent); }
 .alarmbar.pr-low .mute { color: var(--al-low); }
 .alarmbar .alarm-more { background: rgba(0, 0, 0, 0.18); }
 .alarmbar.pr-low .alarm-more { background: rgba(255, 255, 255, 0.06); }
-.alarmbar .pr-chip { font-weight: 750; letter-spacing: 0.06em; }
-/* The alarm text wraps on words to a second line instead of losing the value (docs/ui/README.md §4.1); it keeps a
-   readable minimum width so it never breaks per letter on a narrow screen. */
-.alarmbar .alarm-main { white-space: normal; overflow: hidden; text-overflow: clip; font-size: 14px; line-height: 1.15; min-width: 8.5em; overflow-wrap: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.alarmbar .pr-chip { font-weight: 750; }
+/* The alarm text wraps on words instead of losing the value (docs/ui/README.md §4.1). The bar takes more of the
+   header than the patient line (which truncates anyway), the chip and mute button are a little tighter, and a third
+   line is the fallback on narrow screens or wider fonts; it never breaks per letter. */
+.icu-head .pt { flex: 1 1 170px; }
+.icu-head .alarmbar { flex: 3 1 420px; }
+.alarmbar .pr-chip { letter-spacing: 0.02em; padding: 1px 6px; }
+.alarmbar .mute { padding: 0 10px; }
+/* Below 1200 px the clocks and buttons leave too little room: the alarm bar gets its own row across the header. */
+@media (max-width: 1200px) {
+  .icu-head { flex-wrap: wrap; }
+  .icu-head .alarmbar { order: 3; flex: 1 1 100%; }
+}
+.alarmbar .alarm-main { white-space: normal; overflow: hidden; text-overflow: clip; font-size: 14px; line-height: 1.15; min-width: 8.5em; flex: 1 1 auto; overflow-wrap: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .alarmbar.pr-high .pr-chip::before { content: '▲ ' / ''; }
 .alarmbar.pr-medium .pr-chip::before { content: '◆ ' / ''; }
 .alarmbar.pr-low .pr-chip::before { content: '● ' / ''; }
