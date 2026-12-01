@@ -393,21 +393,24 @@ geeft (eerst normaal, niet laag); de teksten passen daarbij. Geen tweede ontwerp
 4. Bij V2 en V7 staan de sterkste al bij een vraag van de vragenlijst; voor negen casussen bestaat nog geen vraag.
 5. Bevinding: in V1, V4 en V6 stabiliseert de goede voorbeeldrun niet meer als één waarde aan de rand van haar bereik
    staat (5 tot 10 waarden per casus). Ook een veiligheidsgrens (K1) en de wachttijd voor zuurstof (V6) sturen het beloop.
-6. Beslissing 1: wat "het beloop" is: doorlopende maten in plaats van alleen de afloop.
-7. Beslissing 2: de vragenlijst blijft zoals vastgelegd; de analyse levert een dekkingstabel en een conceptlijst.
-8. Beslissing 3: de variatielijsten per casus (ronde 6) nu niet aanpassen. Beslissing 4: wat er met de bevindingen
-   aan de rand gebeurt.
+6. Besloten (1 december 2026): het beloop wordt gemeten met doorlopende maten plus de afloop (1a).
+7. Besloten: de vragenlijst wordt nu aangepast aan de uitkomst, als nieuwe versie naast de oude, met een nieuwe
+   vastlegging v3 vóór iemand invult (2b). De vragen gaan over V2 en V7, zoals nu.
+8. Besloten: de variatielijsten blijven (3a). De bevindingen aan de rand worden opgelost in een eigen subdoel 6b-A.5,
+   direct na 6b-A.4 en vóór de kalibratie (4c).
 
 ### Wat het subdoel wel en niet is
 
 - **Wel:** een script dat per casus elke registerwaarde binnen haar bereik verschuift en meet wat er met het beloop
   gebeurt, onbehandeld en met de goede voorbeeldrun; een bevestiging over de 13 vaste patiëntnummers en met
   gezamenlijke trekkingen; per casus de paar bepalende waarden, ingedeeld naar wie ze kan beantwoorden; een
-  dekkingstabel voor de vragenlijst R6-1; een vergelijking met de variatielijsten van ronde 6; de bevindingen aan de
-  rand van de bereiken als aanname en vraag.
-- **Niet:** het model, het register (waarden of bereiken), de vragenlijst, de vastlegging, de variatielijsten of de
-  voorbeeldruns aanpassen; kalibreren (dat is 6b-B); iets in de app tonen (dat is het UI-spoor); een volledige
-  variantieontleding over alle ~800 waarden (te duur, zie kleine keuzes).
+  dekkingstabel voor de vragenlijst R6-1; daarna een nieuwe versie van de vragenlijst (R6-2, over V2 en V7) die over
+  de bepalende waarden gaat, met een nieuwe vastlegging v3 (keuze 2b); een vergelijking met de variatielijsten van
+  ronde 6; de bevindingen aan de rand als lijst voor 6b-A.5.
+- **Niet:** het model, het register (waarden of bereiken), de variatielijsten of de voorbeeldruns aanpassen (dat
+  laatste in 6b-A.5); vragen over de negen andere casussen in de vragenlijst opnemen (die staan als concept in het
+  rapport); kalibreren (dat is 6b-B); iets in de app tonen (dat is het UI-spoor); een volledige variantieontleding
+  over alle ~800 waarden (te duur, zie kleine keuzes).
 
 ### Eerst zelf gekeken (stand `main` 584b0ba, engine 0.6.0)
 
@@ -488,7 +491,10 @@ geeft (eerst normaal, niet laag); de teksten passen daarbij. Geen tweede ontwerp
 | Bepalend in de screening: effect ≥ 10 % op een meetmaat of een kantelende afloop; kandidaten hooguit 25 per casus; gekozen hooguit 6 | Proef: 2–27 waarden boven 10 %; zes is wat een vragenlijst per casus kan dragen |
 | Script `scripts/dev/r6bA4_gevoeligheid.ts` met `--controle`, verdeeld over de kernen (worker threads); uitvoer `docs/kalibratie/R6bA4-gevoeligheid.json` (exact) en `.md` (leesbaar, gegenereerd) | Zelfde opzet als de nulmeting; met de bevestiging erbij ongeveer een uur op vier kernen |
 | `pnpm sensitivity` en `docs/sensitivity.md` blijven; het oude rapport krijgt bovenaan een verwijzing naar het nieuwe | Ander doel (één uitdaging); `docs/open-questions.md` verwijst ernaar |
-| Review: CI plus tegenlezing, geen volledige review door Astra | Model, scoring en formaten veranderen niet (CLAUDE.md, "review naar gewicht"); het resultaat is een rapport |
+| Review: volledige blinde review door Astra | Na keuze 2b verandert de vooraf vastgelegde vragenlijst en voorspelling; dat moet iemand anders dan de bouwer nalezen, ook al verandert het model niet |
+| De nieuwe vragenlijst gaat alleen over V2 en V7, zoals R6-1 | Zo blijven de modeltegenhangers (`content/kalibratie.ts`) en het protocol van de vastlegging bruikbaar; vragen voor andere casussen vragen nieuwe meetsoorten en zijn een eigen subdoel |
+| De zeven toetsvragen blijven ongewijzigd; alleen kalibratievragen veranderen | Een toetsvraag gaat over het beloop als geheel, niet over één waarde; zo blijft de toets vergelijkbaar met de vastlegging v2 |
+| Eén pull request, in twee stappen gecommit: eerst de analyse, dan de vragenlijst en vastlegging | De vragen volgen uit de uitkomst; de reviewer ziet de analyse los van de vragen |
 | Branch vanaf `main` | De open IC-PR #25 (8c.1) raakt dit niet |
 | Geen inzet van `fysica-ontwerper` | Geen nieuw mechanisme of nieuwe kalibratie; de methode is standaard |
 
@@ -506,14 +512,18 @@ Tests in `content/test/r6bA4.test.ts`. "Nu" is `main` 584b0ba.
 | S6 | **De paar verklaren het beloop.** Per casus 200 gezamenlijke trekkingen (uniform binnen het bereik) van alle kandidaten. Een lineair model op de gekozen waarden (gestandaardiseerd) verklaart per meetmaat ten minste 70 % van de variantie (R²). Haalt een casus dat niet met zes, dan staat er "geen klein aantal waarden bepaalt dit beloop", met de R²; dat wordt niet verborgen. Trekkingen die het model weigert, worden geteld en gemeld. | "R² per casus en het label passen bij de regel" | bestaat niet |
 | S7 | **De keuze per casus.** Hooguit zes waarden, gerangschikt naar mediaan effect; elk id bestaat in het register, is `placeholder`, is geen gemeten startwaarde en heeft een soort (modelwaarde, proces- of teamtijd, veiligheids- of geldigheidsgrens). Per waarde: wat lager en hoger met het beloop doet, in woorden uit de meting. | "keuze per casus volgt de regels" | bestaat niet |
 | S8 | **Rapport.** `docs/kalibratie/R6bA4-gevoeligheid.md` is gegenereerd uit het JSON-bestand (de test genereert opnieuw en vergelijkt). Het zegt bovenaan dat het de gevoeligheid van het model toont binnen placeholderbereiken, geen klinische waarheid. Per casus: de keuze, R², de kantelingen, de fouten aan de rand met de reden, en de niet-fysiologische bepalers apart. `docs/sensitivity.md` verwijst ernaar. | "rapport gelijk aan de gegenereerde tekst" | bestaat niet |
-| S9 | **Dekking van de vragenlijst** (keuze 2a). Per kalibratievraag van R6-1: noemt `informeert` een gekozen waarde van V2 of V7? Per gekozen waarde van V2 en V7: welke vraag dekt haar, of "geen". De tabel komt uit de bestanden. R6-1 en de vastlegging v2 veranderen niet (bestaande vingerafdrukken). Voor de negen andere casussen per gekozen waarde één conceptregel: wat een clinicus kan inschatten (richting, grootteorde, tijd), alleen in het rapport. | "dekkingstabel uit de bestanden"; bestaand `content/test/ronde6.test.ts` | bestaat niet |
+| S9 | **Dekking van de vragenlijst.** Per kalibratievraag van R6-1: noemt `informeert` een gekozen waarde van V2 of V7? Per gekozen waarde van V2 en V7: welke vraag dekt haar, of "geen". De tabel komt uit de bestanden. Voor de negen andere casussen per gekozen waarde één conceptregel: wat een clinicus kan inschatten (richting, grootteorde, tijd), alleen in het rapport. | "dekkingstabel uit de bestanden" | bestaat niet |
+| S9b | **Nieuwe vragenlijst R6-2** (keuze 2b). Een nieuw bestand `content/kalibratie/R6-vragen-v2.json` met `vervangt` en `reden`; R6-1 blijft ongewijzigd staan en is gemarkeerd als vervangen. Elke gekozen waarde van V2 en V7 van de soort modelwaarde of proces- of teamtijd wordt door ten minste één kalibratievraag gedekt. Elke kalibratievraag dekt ten minste één gekozen waarde, of staat erin met een reden in het bestand (bijvoorbeeld B4 over `coag.temp_loss_per_c`, dat in de proef nauwelijks telt). De zeven toetsvragen zijn letterlijk gelijk aan R6-1. Elke vraag heeft een modeltegenhanger die het model kan uitrekenen. | "R6-2 dekt de gekozen waarden van V2 en V7", "toetsvragen gelijk aan R6-1"; bestaand `content/test/ronde6.test.ts` | bestaat niet |
+| S9c | **Vastlegging v3, vóór iemand invult.** Een nieuwe voorspelling `docs/kalibratie/R6-modelvoorspelling-v3.json` voor R6-2, met vingerafdruk, datum, commit en `vervangt`/`reden`; v1 en v2 blijven ongewijzigd (hun vingerafdrukken in de bestaande test). `R6-vooraf-vastgelegd.md` krijgt een deel "Opnieuw vastgelegd (v3)" met wat er veranderde en een verschillentabel per vraag, gegenereerd uit de bestanden (les 18). De test eist dat het model nu v3 voorspelt. Wat het model bij de toetsvragen voorspelt, is gelijk aan v2 (het model verandert niet). | `content/test/ronde6.test.ts` uitgebreid; "toetsvoorspelling gelijk aan v2" | bestaat niet |
 | S10 | **Variatielijsten** (keuze 3a). Per casus: bepalend en in de lijst, alleen in de lijst, alleen bepalend. Uit de bestanden; de lijsten veranderen niet. | "vergelijking met de variatielijsten" | bestaat niet |
 | S11 | **Het model verandert niet.** De nulmeting r6bA3 is identiek (`r6bA1_nulmeting.ts --naam r6bA3 --controle`); `ENGINE_VERSION` blijft 0.6.0; geen wijziging in `packages/*/src` of `content/scenarios`. | bestaand `content/test/r6bA3.test.ts` en de engine-nulmetingstest | slaagt (bewaakt) |
 | S12 | **Klaar volgens de werkafspraken.** `pnpm check` groen; aannames vanaf A423, vragen vanaf V314 (niet A450–A469 en V350–V359, dat blok is van 8c); verslag met rekentijd en aantallen uit deze sessie (les 14); werkstand; tegenlezing vóór de PR. | CI | – |
+| S13 | **Lijst voor 6b-A.5** (keuze 4c). Het rapport noemt per casus de bevindingen aan de rand, elk met de meting: goed spel dat niet meer stabiliseert (welke waarde, welke grens, wat er gebeurt), geldigheidsgrenzen die het beloop sturen, en startdrukken die het model aan de rand weigert. Dat is de invoer voor de criteria van 6b-A.5; in 6b-A.4 verandert er niets aan. | "rapport noemt de bevindingen aan de rand" | bestaat niet |
 
 ### Vooraf door experts vast te leggen
 
-Niets houdt het bouwen tegen: de analyse verandert geen waarde. Nieuwe vragen:
+Niets houdt het bouwen tegen: de analyse verandert geen waarde. De nieuwe vragenlijst R6-2 schrijf ik in eigen
+woorden; een clinicus leest haar na vóór ze wordt uitgezet (dat was al zo voor R6-1). Nieuwe vragen:
 - **V314** De analyse is zo goed als de registerbereiken. Zijn de bereiken van de gekozen waarden per casus redelijk
   voor een patiënt na hartchirurgie (bijvoorbeeld `peri.vref_ml_kg`, `o2.shunt_base`, `rhythm.avb_escape_rate`)?
 - **V315** Proces- en teamtijden die het beloop bepalen (`order.delay_oxygen_s`, `reexpl.open_s`): wie op de
@@ -522,6 +532,9 @@ Niets houdt het bouwen tegen: de analyse verandert geen waarde. Nieuwe vragen:
   pulmonale hypertensieve crisis worden ten opzichte van de uitgangswaarde?
 
 ### Beslispunten 6b-A.4
+
+Besloten op 1 december 2026: 1a, 2b en 3a. Bij 4 wilde de gebruiker het liefst nu oplossen, maar vond na de
+kalibratie ook goed; de bouwer koos een derde weg (4c): een eigen subdoel 6b-A.5 direct na 6b-A.4. Zie onder punt 4.
 
 1. **Wat "het beloop" is.**
    - a. Doorlopende maten uit de casus zelf (B1: de kernwaarde zonder behandeling; B2: hoe ver goed spel van stabiel
@@ -549,3 +562,8 @@ Niets houdt het bouwen tegen: de analyse verandert geen waarde. Nieuwe vragen:
    - b. In dit subdoel ook de goede voorbeeldruns robuuster maken en de startdrukken samen laten bewegen.
 
    *Voorstel:* a. b verandert voorbeeldruns en dus de nulmeting, en hoort bij de kalibratie. *Niets gekozen:* a.
+   - c. *(gekozen)* Een eigen subdoel **6b-A.5**, direct na 6b-A.4, met de lijst uit S13 als invoer: de goede
+     voorbeeldruns robuust over de registerbereiken, een besluit over de geldigheidsgrens in K1, en startdrukken die
+     samen bewegen. Waarom niet na de kalibratie: die wacht op ingevulde vragenlijsten en kan lang duren, en een
+     voorbeeldrun die aan de rand faalt maakt ook de kalibratie minder betrouwbaar. Waarom niet in 6b-A.4: dan
+     verandert de nulmeting midden in de analyse, en de analyse moet opnieuw.

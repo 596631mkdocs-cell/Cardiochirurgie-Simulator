@@ -55,6 +55,7 @@ Kan tegelijk met stap 1.
 | 6b-A.2 | De vier afwijkende effecten: amiodaron op de sinusfrequentie, adrenalinebolus bij de zuigeling, DDD bij de bovengrens, passief opwarmen | Richting en grootteorde passen bij de literatuur die erbij staat |
 | 6b-A.3 | De ademprikkel bij hypoxemie | Een lage saturatie geeft een duidelijke stijging van de ademfrequentie |
 | 6b-A.4 | Gevoeligheidsanalyse per casus | Per casus de paar parameters die het beloop bepalen; de vragenlijst gaat alleen daarover |
+| 6b-A.5 | Wat aan de rand van de bereiken misgaat (uit 6b-A.4): goede voorbeeldruns, geldigheidsgrens in K1, startdrukken | Goed spel stabiliseert over de registerbereiken; criteria volgen na 6b-A.4 |
 
 **Speelmoment:** de casussen V2, V4 en K7 voelen klinisch geloofwaardiger dan nu.
 
