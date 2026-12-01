@@ -1,13 +1,21 @@
 # Werkstand IC-spoor
 
-Bijgewerkt: 2026-11-30, na de criteria van 6b-A.4 (Opus 5.5).
+Bijgewerkt: 2026-12-01, na het bouwen van 6b-A.4 (Opus 5.5).
 
 ## Waar we zijn
 
-- **6b-A.4 (gevoeligheidsanalyse per casus): criteria klaar** op `ronde-6b-A-gevoeligheid` (basis `main` 584b0ba),
-  in `docs/rondes/ronde-6b-A.md`. Besloten op 1 december 2026: 1a, 2b (nieuwe vragenlijst R6-2 over V2 en V7 en
-  vastlegging v3, in dezelfde PR, volledige review), 3a, 4c (nieuw subdoel 6b-A.5 direct daarna). De proef (alle ~800 waarden, 11 casussen) staat in
-  "Eerst zelf gekeken". 6b-A.3 is samengevoegd (PR #26).
+- **6b-A.4 (gevoeligheidsanalyse per casus): gebouwd** op `ronde-6b-A-gevoeligheid` (basis `main`, laatst
+  samengevoegd 8f5412d), besluiten 1a, 2b, 3a, 4c. Pull request: zie "Volgende stap" (volledige review door Astra).
+  - Analyse `content/test/r6bA4-analyse.ts`, script `scripts/dev/r6bA4_gevoeligheid.ts` (46 minuten op 4 kernen),
+    resultaat en rapport `docs/kalibratie/R6bA4-gevoeligheid.{json,md}`. Het model verandert niet (nulmeting r6bA3
+    identiek, `ENGINE_VERSION` 0.6.0).
+  - Per casus hooguit zes gekozen waarden; alleen in V1 en V6 verklaren ze het beloop lineair voor 70 % of meer, elders
+    hangt het via kantelpunten van deze waarden af (A428).
+  - **Vragenlijst R6-2** (`content/kalibratie/R6-vragen-v2.json`) en **vastlegging v3** vervangen R6-1 en v2 (die
+    blijven ongewijzigd staan): 9 kalibratievragen (A1, A3, A5, A9, A12; B2, B3, B6, nieuw B13) en de 7 toetsvragen.
+    Geldend is nu v3.
+  - Tegenlezing T1–T6 verwerkt (het eindmoment telt mee; dekking per geldige grens; keuze in de test opnieuw
+    afgeleid). A423–A428, V314–V316. Verslag: `docs/verslag-ronde-6b-A.md` (deel 6b-A.4).
 
 - **6b-A.3 (ademprikkel bij hypoxemie): gebouwd** op `ronde-6b-A-ademprikkel` (basis `main` e572d7c), besluiten 1b
   en 2a. Snel en oppervlakkig ademen onder de PaO2-drempel bij gelijk ademminuutvolume; alleen V6 verandert (39 runs),
@@ -16,7 +24,7 @@ Bijgewerkt: 2026-11-30, na de criteria van 6b-A.4 (Opus 5.5).
   `fysica-ontwerper` (één inzet). Tegenlezing T1–T5 verwerkt (A422, V313).
 
 - Rondes 1–6 zijn klaar. Ronde 6b-B (kalibratie met de vragenlijst) wacht op de ingevulde vragenlijst. De geldende
-  vastlegging van de voorspelling is nu v2 (`docs/kalibratie/R6-modelvoorspelling-v2.json`, zie hieronder).
+  vastlegging van de voorspelling is na 6b-A.4 v3 (`docs/kalibratie/R6-modelvoorspelling-v3.json`, voor R6-2).
 - De gebruiker koos de inhoud van **ronde 6b-A**: alle vier subdoelen, in de volgorde van `docs/tijdpad-R2.md`.
 - **PR #5 (6b-A.1) is samengevoegd** in `main`. PR #6 (6b-A.2) heeft nu `main` als basis.
 - **Review R6b-A.2 (issue #14) verwerkt:** B1–B6 hersteld, elk eerst als falende test; het bijeffect van de
@@ -39,17 +47,16 @@ Bijgewerkt: 2026-11-30, na de criteria van 6b-A.4 (Opus 5.5).
 
 ## Volgende stap
 
-1. **6b-A.4 bouwen** met de skill `ronde-bouw` (beslispunten besloten). Begin met S1 (meetmaten als data,
-   gecommit vóór de eerste volledige run) en S11 (nulmeting r6bA3 blijft identiek). De volledige analyse duurt op vier
-   kernen ongeveer een uur; draai hem op de achtergrond.
-2. Speelmoment: V6 onbehandeld en met high flow (de frequentie stijgt tot boven 30 rond minuut 6 en daalt met zuurstof).
-3. 6b-A.4 staat op een branch vanaf `main`; het raakt 8c niet.
-4. Daarna de criteria van **6b-A.5** (bevindingen aan de rand, invoer S13 van 6b-A.4).
-5. PaCO2 bij shunt in V6 (tegenlezing T1 van 6b-A.3): besloten 30 november 2026, blijft zo (0a).
-
-- **8c:** review van 8c.1 afwachten. Daarna de criteria van 8c.2 (één handeling anders), met als open ontwerpvraag of
-  beide takken hetzelfde toeval krijgen (kansuitkomsten worden per trekking genomen, `model.ts` `draw`). Een bewaard
-  of geïmporteerd runlog heeft in de app nog geen weg naar de debrief (tegenlezing T4).
+1. **PR van 6b-A.4**: review door Astra (issue "Review R6b-A.4"); daarna verwerken met de skill `review-verwerken`.
+   Draai na een wijziging aan analyse, model, register, casussen of voorbeeldruns de analyse opnieuw
+   (`npx vite-node scripts/dev/r6bA4_gevoeligheid.ts`, ongeveer een uur, op de achtergrond); de test "bestand hoort bij
+   dit model" faalt anders.
+2. **Stapelen:** met één open IC-PR mag hooguit één subdoel erbovenop: de criteria van **6b-A.5** (bevindingen aan de
+   rand, invoer S13 in het rapport: goede voorbeeldruns die aan een registergrens niet meer stabiliseren, de
+   geldigheidsgrenzen in K1 en K7, startdrukken die niet los kunnen bewegen, en in V2 het vaste startvolume in het
+   pericard waardoor de casus aan de rand al onder MAP 60 begint).
+3. Speelmoment: V6 onbehandeld en met high flow (nog open uit 6b-A.3).
+4. PaCO2 bij shunt in V6 (tegenlezing T1 van 6b-A.3): besloten 30 november 2026, blijft zo (0a).
 
 ## Te beslissen door de gebruiker
 
@@ -57,7 +64,7 @@ Bijgewerkt: 2026-11-30, na de criteria van 6b-A.4 (Opus 5.5).
    6b-A.1). Besloten 30 november 2026: niet nu.
 2. **De vorm van het polsdeficit bij AF** (kwadraat) als exponent in het register? Besloten 30 november 2026: niet
    nu, blijft in de code.
-3. **Vragenlijst uitzetten.** Besloten 30 november 2026: niet nu. Bij V2 en V7, twee of drie clinici. Geldend is v2, na 6b-A.4 de vragenlijst R6-2 met vastlegging v3; verandert het model in V2 of V7 vóór
+3. **Vragenlijst uitzetten.** Besloten 30 november 2026: niet nu. Bij V2 en V7, twee of drie clinici. Geldend is na 6b-A.4 de vragenlijst R6-2 met vastlegging v3; verandert het model in V2 of V7 vóór
    de antwoorden, dan eerst een nieuwe vastlegging.
 
 ## Bewaarde verwijzing
@@ -71,5 +78,5 @@ Bijgewerkt: 2026-11-30, na de criteria van 6b-A.4 (Opus 5.5).
 
 ## Nummers
 
-Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A422, V313 (6b-A.3); 6b-A.4 neemt A423 en V314 en verder (gereserveerd in de criteria: V314–V316); daarvoor A418, V308 (A414–A417 en V306–V307 bij de review van
+Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A422, V313 (6b-A.3); 6b-A.4: A423–A428, V314–V316; daarvoor A418, V308 (A414–A417 en V306–V307 bij de review van
 6b-A.1).
