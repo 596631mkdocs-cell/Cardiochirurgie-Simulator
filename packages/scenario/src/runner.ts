@@ -459,6 +459,46 @@ export interface RunnerOptions {
    * gives the same patient.
    */
   variant?: number;
+  /** Round 8c.2: keep a trace of the run (chance state per step, what each action got). Off in a normal run. */
+  trace?: boolean;
+  /** Round 8c.2: hold chance, result numbers and order numbers to those of an earlier run (a what-if variant). */
+  follow?: FollowPlan;
+}
+
+/**
+ * Round 8c.2: what one learner action got in a run. Actions are known by their place in the runlog of the original
+ * run, so that a variant with one action left out or moved finds back the same request and the same order.
+ */
+export interface ActionTrace {
+  /** The step in which it was carried out. */
+  step: number;
+  /** The result number of a request or an examination, and the lab draw of a request (the lab stream before it). */
+  labId?: number;
+  labRng?: number;
+  /** The order number of an action that became an order. */
+  orderId?: number;
+  /** What it gave: the log lines it wrote when it was carried out, and the engine events of that step (engine actions). */
+  log: string[];
+  events: string[];
+  /** The rhythm and whether there was an arrest when it was carried out. */
+  rhythm: string;
+  arrest: boolean;
+}
+
+/** Round 8c.2: the trace of a run: per step at its start the patient's and the monitor's chance state, and per action. */
+export interface RunTrace {
+  rngAt: number[];
+  monitorAt: number[];
+  /** "rhythm|1" with an arrest, "rhythm|0" without, at the start of each step. */
+  stateAt: string[];
+  /** By the action's place in the runlog of the run being followed (or of this run). */
+  actions: (ActionTrace | undefined)[];
+}
+
+/** Round 8c.2: what a variant follows: the original's chance state per step and what each of its actions got. */
+export interface FollowPlan {
+  rngAt: readonly number[];
+  actions: readonly (ActionTrace | undefined)[];
 }
 
 /** Round 6: perturbations a severity factor scales on their log scale (a multiplier of 1 is no deviation). */
@@ -532,6 +572,13 @@ export class ScenarioRunner {
   private orderCounter = 0;
   private labRng: number;
   private labCounter = 0;
+  /** Round 8c.2: the trace of this run (only when asked for), and the plan a variant follows (null in a normal run). */
+  trace: RunTrace | null = null;
+  follow: { plan: FollowPlan; labMax: number; orderMax: number; labExtra: number; orderExtra: number } | null = null;
+  /** Round 8c.2: per queued action, its place in the runlog of the run being followed (null: its place in this runlog). */
+  private queueOrigin: (number | null)[] = [];
+  /** Round 8c.2: the place of the action being carried out (null between actions). */
+  private curOrigin: number | null = null;
   private stableFor = 0;
   private badFor = 0;
   private warningsSeen = 0;
@@ -583,6 +630,11 @@ export class ScenarioRunner {
     this.display = m.display;
     this.alarms = createAlarmState();
     this.labRng = deriveSeed(seed, 'lab');
+    if (opts.trace) this.trace = { rngAt: [], monitorAt: [], stateAt: [], actions: [] };
+    if (opts.follow) {
+      const ids = (k: 'labId' | 'orderId') => Math.max(0, ...opts.follow!.actions.map((x) => x?.[k] ?? 0));
+      this.follow = { plan: opts.follow, labMax: ids('labId'), orderMax: ids('orderId'), labExtra: 0, orderExtra: 0 };
+    }
     this.runlog = {
       format: 'dsim-runlog/1', engine_version: ENGINE_VERSION, scenario_id: scenario.id, scenario_version: scenario.version,
       seed, variant, layer, level: this.level, dt, created: new Date().toISOString(), actions: [], end_step: null, end_reason: null, outcome_hash: null,
@@ -607,10 +659,14 @@ export class ScenarioRunner {
     return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}`;
   }
 
-  /** Queue a learner action; it is applied at the start of the next step and written to the runlog. */
-  act(a: RunnerAction): void {
+  /**
+   * Queue a learner action; it is applied at the start of the next step and written to the runlog. `origin` (round
+   * 8c.2, a variant only): the action's place in the runlog of the run being followed.
+   */
+  act(a: RunnerAction, origin?: number): void {
     if (this.status !== 'running') return;
     this.queue.push(a);
+    this.queueOrigin.push(origin ?? null);
   }
 
   /** Actions given but not yet carried out (they take effect at the next step; while paused they wait). */
@@ -628,7 +684,21 @@ export class ScenarioRunner {
   /** An order for the nurse, or null for an action the learner does directly. */
   private makeOrder(a: RunnerAction, t: number): Order | null {
     const plan = this.planOrder(a, t);
-    return plan ? { id: ++this.orderCounter, ...plan } : null;
+    if (!plan) return null;
+    const n = ++this.orderCounter;
+    return { id: this.followedId('orderId', n), ...plan };
+  }
+
+  /**
+   * Round 8c.2: the number of a new order or result. In a normal run the counter; in a variant the number the same
+   * action got in the original, or a fresh number above all of the original's (an order the original did not have).
+   */
+  private followedId(k: 'labId' | 'orderId', n: number): number {
+    const f = this.follow;
+    if (!f) return n;
+    const planned = this.curOrigin === null ? undefined : f.plan.actions[this.curOrigin]?.[k];
+    if (planned !== undefined) return planned;
+    return k === 'labId' ? f.labMax + ++f.labExtra : f.orderMax + ++f.orderExtra;
   }
 
   /** Round 5: plan the ward nurses' work again (after a new order, a withdrawn one, or a second nurse). */
@@ -1233,6 +1303,14 @@ export class ScenarioRunner {
     const dt = this.runlog.dt;
     const t = this.t;
     const engineActions: EngineAction[] = [];
+    // Round 8c.2: a variant draws its chance outcomes in this step from the original's chance state at this step.
+    const held = this.follow?.plan.rngAt[this.stepIndex];
+    if (held !== undefined && held !== this.patient.rng) this.patient = { ...this.patient, rng: held };
+    if (this.trace) {
+      this.trace.rngAt[this.stepIndex] = this.patient.rng;
+      this.trace.monitorAt[this.stepIndex] = this.monitor.rng;
+      this.trace.stateAt[this.stepIndex] = `${this.patient.rhythm.kind}|${this.patient.arrest.active ? 1 : 0}`;
+    }
     // Timeline events due now (scenario-driven parameter changes).
     for (const ev of this.scenario.timeline) {
       // Fixed time, or (with every_s) repeatedly until until_s; `when` makes an event conditional on the
@@ -1253,8 +1331,18 @@ export class ScenarioRunner {
     for (const a of released) engineActions.push(...this.handle(a));
     // Learner actions queued since the previous step.
     const queued = this.queue;
+    const origins = this.queueOrigin;
     this.queue = [];
-    for (const a of queued) {
+    this.queueOrigin = [];
+    // Round 8c.2: the actions of this step that handed the engine something (their engine events are theirs).
+    const engineOrigins: number[] = [];
+    for (let qi = 0; qi < queued.length; qi++) {
+      const a = queued[qi] as RunnerAction;
+      const origin = origins[qi] ?? this.runlog.actions.length;
+      const logFrom = this.log.length;
+      const tr: ActionTrace | null = this.trace ? { step: this.stepIndex, log: [], events: [], rhythm: this.patient.rhythm.kind, arrest: this.patient.arrest.active } : null;
+      if (tr && this.trace) this.trace.actions[origin] = tr;
+      this.curOrigin = origin;
       this.runlog.actions.push({ step: this.stepIndex, t, action: a });
       const order = this.makeOrder(a, t);
       if (order) {
@@ -1262,6 +1350,11 @@ export class ScenarioRunner {
         this.reschedule(t);
         const min = Math.max(1, Math.round((order.readyAt - t) / 60));
         this.log.push({ t, kind: 'opdracht', text: `Opdracht: ${order.label} — start om ${this.clock(order.readyAt)} (${order.prefilled ? 'ligt klaar, ' : ''}over ca. ${min} min)`, ref: `opdracht:${order.id}` });
+        if (tr) {
+          tr.orderId = order.id;
+          tr.log = this.log.slice(logFrom).map((e) => e.text);
+        }
+        this.curOrigin = null;
         continue;
       }
       // iNO is set directly at the ventilator; above its modelled range the consequence is unknown as well.
@@ -1278,7 +1371,11 @@ export class ScenarioRunner {
         const ok = this.labs.some((l) => l.id === a.labId && l.test !== 'exam');
         this.log.push(ok ? { t, kind: 'interpretatie', text: this.describeInterpretation(a) } : { t, kind: 'waarschuwing', text: `Interpretatie niet vastgelegd: uitslag ${a.labId} is (nog) niet beschikbaar.` });
       } else this.log.push({ t, kind: 'actie', text: describeAction(a, this.scenario, this.weightKg) });
-      engineActions.push(...this.handle(a));
+      const toEngine = this.handle(a);
+      engineActions.push(...toEngine);
+      if (toEngine.length) engineOrigins.push(origin);
+      if (tr) tr.log = this.log.slice(logFrom).map((e) => e.text);
+      this.curOrigin = null;
     }
     // Orders whose time has come: the nurse starts them now.
     for (const o of this.orders) {
@@ -1286,7 +1383,15 @@ export class ScenarioRunner {
       o.startedAt = t;
       engineActions.push(...this.startOrder(o, t));
     }
+    const eventsFrom = this.patient.events.length;
     this.patient = engineStep(this.patient, dt, engineActions);
+    if (this.trace && engineOrigins.length) {
+      const events = this.patient.events.slice(eventsFrom).map((e) => e.message);
+      for (const o of engineOrigins) {
+        const x = this.trace.actions[o];
+        if (x) x.events = events;
+      }
+    }
     this.snap = snapshot(this.patient);
     const m = measure(this.snap, this.monitor, this.mp, dt, this.weightKg);
     this.monitor = m.state;
@@ -1396,15 +1501,29 @@ export class ScenarioRunner {
     return hashString(JSON.stringify({ trend: this.trend, final, end: this.runlog.end_step, labs: this.labs.map((l) => l.values) }));
   }
 
+  /** Round 8c.2: note on the action being carried out what it got (a number, a draw). */
+  private traceAction(x: Partial<ActionTrace>) {
+    if (!this.trace || this.curOrigin === null) return;
+    const tr = this.trace.actions[this.curOrigin];
+    if (tr) Object.assign(tr, x);
+  }
+
   private handle(a: RunnerAction): EngineAction[] {
     const p = this.patient.p;
     switch (a.type) {
       case 'exam': {
-        this.labsPending.push(sampleExam(a.part, this.snap, this.patient, this.mp, ++this.labCounter, this.findingsHints()));
+        const id = this.followedId('labId', ++this.labCounter);
+        this.labsPending.push(sampleExam(a.part, this.snap, this.patient, this.mp, id, this.findingsHints()));
+        this.traceAction({ labId: id });
         return [];
       }
       case 'lab_request': {
-        const { result, rng } = sampleLab(a.test, this.snap, this.patient, this.mp, this.labRng, ++this.labCounter, this.findingsHints());
+        // Round 8c.2: a variant takes the draw the same request had in the original.
+        const planned = this.follow && this.curOrigin !== null ? this.follow.plan.actions[this.curOrigin]?.labRng : undefined;
+        const draw = planned ?? this.labRng;
+        const id = this.followedId('labId', ++this.labCounter);
+        const { result, rng } = sampleLab(a.test, this.snap, this.patient, this.mp, draw, id, this.findingsHints());
+        this.traceAction({ labId: id, labRng: draw });
         this.labRng = rng;
         // Round 5: a cardiologist at the bed makes the echo there and then.
         if (a.test === 'echo' && this.present('cardioloog')) result.availableAt = Math.min(result.availableAt, this.t + this.mp.lab.echoBedside);

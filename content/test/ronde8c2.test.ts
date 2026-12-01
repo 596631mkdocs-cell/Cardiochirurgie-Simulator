@@ -54,7 +54,7 @@ function variantsOf(log: RunLog): { name: string; change: WhatIfChange }[] {
     if (a.step - per >= 0) out.push({ name: `eerder #${index}`, change: { kind: 'verplaatsen', index, step: a.step - per } });
     if (a.step + per <= end - 1) out.push({ name: `later #${index}`, change: { kind: 'verplaatsen', index, step: a.step + per } });
     const f = doseField(a.action);
-    if (f) out.push({ name: `dosis/2 #${index}`, change: { kind: 'dosis', index, value: (a.action as unknown as Record<string, number>)[f] / 2 } });
+    if (f) out.push({ name: `dosis/2 #${index}`, change: { kind: 'dosis', index, value: ((a.action as unknown as Record<string, number>)[f] as number) / 2 } });
   });
   return out.filter((v) => v.change.kind !== 'dosis' || v.change.value > 0);
 }
@@ -258,6 +258,18 @@ describe('ronde 8c.2 · H6 venster en grenzen', () => {
       expect(res.flags.filter((f) => f.kind === 'niet_uitgevoerd').map((f) => f.index), id).toEqual(want);
       notRun += want.length;
     }
+    // Leaving out the compressions in V8 ends the variant before an alarm pause at 15:00 that the run did carry out.
+    const v8 = RUN_SCRIPTS.find((x) => x.id === 'V8-schadelijk')!;
+    const base = mustBase(sc('V8'), playScript(sc('V8'), [...(v8.actions as Script), { t: 900, action: { type: 'mute' } }]).runlog);
+    const later = base.log.actions.length - 1;
+    expect(base.log.actions[later]!.step).toBe(900);
+    const res = mustWhatIf(base, { kind: 'weglaten', index: 0 });
+    expect(res.end.kind).toBe('eigen_einde');
+    expect(res.runner.stepIndex).toBeLessThan(900);
+    const f = res.flags.find((x) => x.index === later);
+    expect(f?.kind).toBe('niet_uitgevoerd');
+    expect(f?.variant).toEqual([]);
+    notRun += res.flags.filter((x) => x.kind === 'niet_uitgevoerd').length;
     expect(notRun).toBeGreaterThan(0);
   }, LONG);
 
