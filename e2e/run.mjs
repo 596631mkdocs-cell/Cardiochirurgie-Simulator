@@ -216,6 +216,47 @@ p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 // Home and lab
 await p.goto(file + '#/');
 check('start: melding “niet voor klinisch gebruik” zichtbaar', await p.getByText('Trainingssimulatie, niet voor klinisch gebruik').first().isVisible());
+// UI round U1: the training banner is the first line of the screen; the ICU shift is the one main button.
+const u1Banner = await p.locator('.training-banner').boundingBox();
+check('U1: trainingsbalk staat bovenaan, over de volle breedte', u1Banner !== null && u1Banner.y === 0 && u1Banner.width === 1366 && u1Banner.height <= 30, JSON.stringify(u1Banner));
+check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder "Voor experts"', (await p.locator('.start-main').count()) === 1 && (await p.locator('.start-main').innerText()).startsWith('IC-dienst') && (await p.getByRole('region', { name: 'Andere oefeningen' }).getByRole('button').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'OK-simulator|MDO|Fysiologie-lab' && (await p.getByRole('region', { name: 'Voor experts' }).getByRole('button').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'Reviewmodus|Parameterregister');
+{
+  // UI round U1, own context so the setting does not leak: night mode dims surfaces, not the alarms, and a tile
+  // outside its limits keeps its value still (frame and tint carry the alarm).
+  const nctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+  const np = await nctx.newPage();
+  await np.goto(file + '#/');
+  await np.evaluate(() => localStorage.setItem('dsim.r1a.settings', JSON.stringify({ night: true })));
+  await np.goto(file + '#/ic/V1');
+  await np.reload(); // a hash change keeps the page; the setting is read at start
+  await np.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+  await np.evaluate(() => window.dsim.fastForward(420));
+  await np.locator('.ntile.alarm-medium, .ntile.alarm-high').first().waitFor({ timeout: 10000 });
+  await np.getByRole('button', { name: 'Simulatie pauzeren' }).click(); // measure a still state, not a race with the clock
+  const look = await np.evaluate(() => ({
+    panel: getComputedStyle(document.querySelector('.abtn')).backgroundColor, // var(--panel-2)
+    ink: getComputedStyle(document.querySelector('.screen.icu')).color,
+    night: document.querySelector('.screen.icu')?.classList.contains('night'),
+    filter: getComputedStyle(document.querySelector('.screen.icu')).filter,
+    bar: getComputedStyle(document.querySelector('.alarmbar')).backgroundColor,
+    anim: getComputedStyle(document.querySelector('.ntile.alarm-medium .nval, .ntile.alarm-high .nval')).animationName,
+    cut: (() => { const m = document.querySelector('.alarmbar .alarm-main'); return m ? m.scrollWidth > m.clientWidth + 1 || m.scrollHeight > m.clientHeight + 1 : null; })(),
+  }));
+  check('U1: nachtstand zonder filter maar met donkerder vlakken en tekst, alarmbalk even fel, alarmwaarde knippert niet, alarmtekst niet afgekapt', look.night === true && look.filter === 'none' && look.panel === 'rgb(19, 25, 32)' && look.ink === 'rgb(185, 193, 203)' && /rgb\((246, 196, 67|212, 43, 36)\)/.test(look.bar) && look.anim === 'none' && look.cut === false, JSON.stringify(look));
+  // On a narrower screen the alarm text wraps on words, not per letter, and the header keeps its height.
+  const narrow = [];
+  for (const [w, h] of [[1280, 720], [1024, 700]]) {
+    await np.setViewportSize({ width: w, height: h });
+    await np.waitForTimeout(300);
+    narrow.push(await np.evaluate(() => {
+      const m = document.querySelector('.alarmbar .alarm-main');
+      return { text: m.getBoundingClientRect().width, head: document.querySelector('.icu-head').getBoundingClientRect().height, lines: Math.round(m.getBoundingClientRect().height / parseFloat(getComputedStyle(m).lineHeight)), cut: m.scrollWidth > m.clientWidth + 1 || m.scrollHeight > m.clientHeight + 1, overlap: (() => { const a = document.querySelector('.alarmbar .mute').getBoundingClientRect(); const c = document.querySelector('.clocks').getBoundingClientRect(); return a.left < c.right - 1 && a.right > c.left + 1 && a.top < c.bottom - 1 && a.bottom > c.top + 1; })() };
+    }));
+  }
+  // 1280 px: one header row. 1024 px: the alarm bar moves to its own row, so the header may be taller there.
+  check('U1: smaller scherm: alarmtekst niet afgekapt, minstens 100 px breed, hooguit drie regels, niets over de klok, kop ≤ 80 px (1280) en ≤ 130 px (1024)', narrow.every((x, i) => !x.cut && !x.overlap && x.text >= 100 && x.lines <= 3 && x.head <= (i === 0 ? 80 : 130)), JSON.stringify(narrow));
+  await nctx.close();
+}
 check('startmenu: drie niveaus, geen MDO-niveau (ronde 5b)', (await p.getByRole('radiogroup', { name: 'Niveau' }).getByRole('radio').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'Co-assistent|AIOS / ANIOS|Specialist');
 await p.getByRole('radio', { name: /^Co-assistent/ }).click();
 await p.locator('.module-card').filter({ hasText: /^IC-dienst/ }).click();
@@ -413,6 +454,16 @@ await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
 await p.evaluate(() => { const r = window.dsim.runner(); r.runFor(100 - r.t); });
 await p.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Voorschrijven' }).click();
 const rx = p.getByRole('dialog', { name: 'Voorschrijven' });
+// UI round U1: an open dialog does not cover or dim the training banner.
+// The banner must also stay above overlays that do reach the top (the provenance pop-up is a portal at z-index 120).
+check('U1: trainingsbalk blijft boven een open dialoog en boven elke overlay', await p.evaluate(() => {
+  const bn = document.querySelector('.training-banner');
+  const r = bn.getBoundingClientRect();
+  const el = document.elementFromPoint(r.left + 40, r.top + r.height / 2);
+  const cs = getComputedStyle(bn);
+  const back = document.querySelector('.modal-back').getBoundingClientRect();
+  return !!el && !!el.closest('.training-banner') && cs.position !== 'static' && Number(cs.zIndex) > 120 && back.top >= r.bottom - 1;
+}));
 await rx.getByLabel('Zoek middel of product').fill('adenosine');
 const adeno = rx.locator('tr[data-item="adenosine"]');
 check('voorschrijven: één paneel, doorzoekbaar, met niet-gemodelleerde middelen gemarkeerd', (await rx.locator('tbody tr').count()) === 1 && (await adeno.getByText('niet gemodelleerd').count()) === 1);
