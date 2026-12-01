@@ -144,3 +144,134 @@ drie momenten per run, niet op alle; dat laat ik zo vanwege de testduur.
 | 18 Verschillen op onafgeronde waarden | N.v.t.: geen verschillentabel |
 | 19 E2E racet niet | Gedaan: na terugzetten staat de IC gepauzeerd en de e2e controleert dat; de run zelf wordt direct op de runner gespeeld |
 | 20 Tolerantie vervangt mechanisme niet | Gedaan: geen marges; exacte vergelijking |
+
+## 8c.2 — Eén handeling anders
+
+Criteria H1–H14 en de besluiten staan in `docs/rondes/ronde-8c.md`. De gebruiker koos alle vier voorstellen: 1a (het
+toeval per stap vastgehouden in de runner, de engine ongewijzigd), 2a (doorrekenen tot het eind van de eigen run), 3a
+(latere handelingen gebeuren toch en worden gemarkeerd) en 4a (de variant is een berekening in de sessie, geen
+formaatwijziging).
+
+### Wat er veranderde
+
+- **`packages/scenario/src/whatif.ts`.** `prepareWhatIf` controleert een afgeronde run zoals bij terugzetten:
+  scenario, versies, afgerond, en de replay geeft de opgeslagen uitkomsthash. Daarbij speelt het de run één keer opnieuw
+  met een spoor. `whatIf` rekent één variant door: weglaten, verplaatsen of een andere dosis. `doseField` noemt het
+  dosisgetal van een handeling. De uitkomst bevat:
+  - het eigen einde, of "niet doorgerekend";
+  - de latere handelingen die anders uitpakten of niet meer zijn uitgevoerd, met beide teksten en zo nodig beide ritmes;
+  - de kansuitkomsten die anders vielen;
+  - het eerste moment waarop het ritme verschilt;
+  - nieuwe "gevolg onbekend"-meldingen.
+- **De runner** (`runner.ts`) krijgt twee opties, die in een gewone run uit staan.
+  - `trace` legt per stap de toevalsstand van patiënt en monitor vast, en het ritme. Per handeling legt het vast:
+    uitslag- en opdrachtnummer, labtrekking, wat ze in de log en de engine gaf, en het ritme op dat moment.
+  - `follow` laat een variant per stap de toevalsstand van het origineel overnemen. Uitslagen, onderzoeken en opdrachten
+    krijgen het nummer dat dezelfde handeling in het origineel had, en een aanvraag dezelfde labtrekking.
+  - Handelingen zijn bekend aan hun plek in het runlog van het origineel (`act(a, origin)`).
+- **`rewind.ts`**: de controles van vóór de replay staan nu in `checkRunlog`. `prepareRewind` gebruikt die ongewijzigd;
+  `prepareWhatIf` ook, met de replay met spoor als hashcontrole. Daardoor kost de eerste variant één replay minder.
+- **Sessie** (`session.ts`): `whatIfChoices`, `whatIfRun`, `currentWhatIf`, `whatIfSummary`, `describeChange`, label en
+  uitleg. Een variant krijgt geen score en geen debrief, wordt niet bewaard en vervangt de vorige variant van dezelfde
+  run. Een weigering laat de vorige staan.
+- **Debrief**: paneel "Wat als" (`apps/web/src/debrief/WhatIf.tsx`, `data-testid="whatif"`), met één regel in
+  `Debrief.tsx`. Je kiest een eigen handeling en daarna weglaten, een andere tijd of een andere dosis. Je ziet de afloop
+  en HF, MAP, SpO2 en lactaat van run en variant, plus de lijsten hierboven.
+- Geen klinisch getal, geen nieuwe engineversie (0.6.0), geen formaatwijziging. Aannames A455–A462, vragen V352–V354.
+
+### Tests
+
+| Bestand | Wat | Uitkomst in deze sessie |
+| --- | --- | --- |
+| `content/test/ronde8c2.test.ts` | H1–H9, H12, H13: 370 varianten van de 22 voorbeeldruns (weglaten, 60 s eerder, 60 s later binnen de run, halve dosis), H13 bij dt 0,5 en 2 | groen. Op de basis faalde het bestand bij het laden (`prepareWhatIf` ontbrak) |
+| `apps/web/src/sim/whatif.test.ts` | H9–H11 in de sessie | 10 van 10 groen; op de basis 10 van 10 rood |
+| `e2e/run.mjs`, "ronde 8c.2" | H8–H11 op de build (5 controles) | groen, 281 van 281 |
+
+**H3 in getallen.** Met het toeval per stap vastgehouden hebben 21 van de 370 varianten een andere kansuitkomst dan de
+run (de proef zonder vasthouden gaf 37 van de 371). De vijf varianten die alleen door de verschoven stroom anders
+uitkwamen, komen nu uit als de run. Het verschil van één variant met de proef: "60 s later" mag niet voorbij het einde
+van de run, en één handeling lag te dicht bij het einde.
+
+**Afwijkingen van de tekst van de criteria.**
+- H7b gebruikt geen weggelaten MDO-verzoek: geen voorbeeldrun vraagt een MDO aan. De test laat pacing weg in K6-goed;
+  het latere MDO-besluit valt dan zonder overleg.
+- H6 kreeg naast vier voorbeeldvarianten een eigen geval: V8-schadelijk met een alarmpauze op 15:00. Bij de
+  voorbeeldvarianten met een vroeger einde lag er geen eigen handeling meer na dat einde.
+- H7 kreeg een vierde geval (d): een latere schok op hetzelfde ritme met een andere uitkomst. Zonder (d) bleef de
+  mutatie M6 groen.
+
+### Mutatieproeven (H14)
+
+Elke mutatie is één regel. Gedraaid met de tests van 8c.2 en daarna teruggezet.
+
+| | Mutatie | Rood |
+| --- | --- | --- |
+| M1 | Toeval niet vasthouden (de stand van het origineel niet overnemen) | H1–H4 V2-schadelijk, H3 "de vijf varianten" |
+| M2 | Uitslagnummers weer uit de teller | 15 tests: H1–H4 (tien runs), H3 aantal, H7 "geen valse meldingen", H13 (drie) |
+| M3 | Opdrachtnummers uit de teller | H5 "de intrekking treft nog steeds de vochtbolus" |
+| M4 | Verplaatste handeling vóór de andere in haar stap | 13 tests: H1–H4 en H13 (H2 "precies één verschil") |
+| M5 | `<` wordt `≤` bij de eindstap | het hele bestand (de opbouw van H5 weigert: de replay wijkt af) |
+| M6 | Alleen de log vergelijken, niet de enginemeldingen | H7d (eerst groen; H7d toegevoegd) |
+| M7 | Handelingen niet kopiëren voor de variant | H9 (eerst groen; H9 verandert nu ook een handeling in de variant) |
+| M8 | Ritme niet als context | H7c, H7 "de gewijzigde handeling zelf" |
+| M9 | Labtrekking niet uit het origineel | H1–H4 (vijf tests) |
+
+### Eigen controle in de browser (build)
+
+| Proef | Uitkomst |
+| --- | --- |
+| V7-schadelijk (5400 stappen), eerste variant: controle, replay met spoor en variant | 2433 ms vóór de verbetering, 1332 ms erna; "Bezig met doorrekenen…" in beeld |
+| Dezelfde run, tweede variant | 779 ms |
+| V8-schadelijk, compressies weggelaten (e2e) | overleden op 10:40 in plaats van 30:41; 69 ms |
+| V8-schadelijk, adrenaline 0,005 in plaats van de schadelijke dosis (e2e) | vervangt de eerste variant; status uit dezelfde runner |
+
+### Tegenlezing
+
+(volgt)
+
+### Wat nog niet klopt
+
+- **Binnen één stap** kan een trekking verschuiven. Trekt de variant in een stap één keer meer of minder dan de run,
+  dan krijgt een latere trekking in dié stap een ander getal (A456). De 21 varianten met een andere kansuitkomst zijn
+  niet uit elkaar gehouden: welke komen door de wijziging zelf, en welke hierdoor?
+- **Enginemeldingen per stap.** Gaven twee directe handelingen in dezelfde stap de engine iets, dan krijgen beide alle
+  meldingen van die stap (A459).
+- **Een plotselinge stilstand** heet niet "kans", maar "ritme of circulatie anders vanaf" (A460).
+- **Opdrachten.** Wat een opdracht later doet (de start door de verpleegkundige), vergelijkt de app niet per handeling.
+  Een andere starttijd zie je wel aan de opdrachtregel ("start om").
+- **Een verplaatste handeling na het einde van de variant** wordt niet uitgevoerd. Het paneel noemt dat niet apart.
+- **Bewaarde of geïmporteerde runs** hebben in de app nog geen weg naar de debrief (net als bij 8c.1, T4). Wat als
+  werkt daar dus alleen voor runs die in de debrief staan.
+- **Testduur.** `ronde8c2.test.ts` duurt ongeveer 4 minuten (370 varianten, H12 en H13); de hele `pnpm test` ongeveer
+  7 minuten.
+
+### Lessen uit de reviews, punt voor punt
+
+| Les | Hier |
+| --- | --- |
+| 1 Scherm = boekhouding | Gedaan: `whatIfSummary` leest de getallen uit dezelfde runners; de e2e vergelijkt ze met `window.dsim` |
+| 2 Elke tijdstap | Gedaan: H13 bij dt 0,5 en 2 |
+| 3 Een grens houdt tegen | Gedaan: een moment buiten de run of een ongeldige dosis wordt geweigerd. Er komt dan geen variant (H6, H8) |
+| 4 Drempel naar maat | N.v.t. |
+| 5 Benoem de toestand | Gedaan: "niet verder doorgerekend dan je run", "in het model dezelfde afloop", nooit "veilig". Een weigering heet "Doorrekenen kan niet" en laat geen nieuwe uitkomst zien (H11) |
+| 6 Test kan rood | Gedaan: tests eerst rood; mutatietabel. M6 en M7 bleven eerst groen; daarom zijn er tests bij gekomen |
+| 7 Exacte referenties | Gedaan: `bitDiff` met `Object.is`; H12 tegen de nulmeting r6bA3 (exacte vingerafdruk) |
+| 8 Controle die kan falen | Gedaan: de vergelijkingshulp uit 8c.1 (W11a); de mutaties maken haar rood |
+| 9 Proeven binnen het bereik | Gedaan: H8 gebruikt de modelgrens `doseWarn` uit het register, net onder, op en net boven |
+| 10 Scanners | N.v.t. |
+| 11 Deler positief | N.v.t.: alleen `t / dt` uit een gecontroleerd runlog |
+| 12 Structureel of modelkeuze | N.v.t.: geen nieuwe grens die de cursist merkt |
+| 13 Geen bron zonder nalezen | N.v.t.: geen bron |
+| 14 Getallen uit de uitvoer | Gedaan: alle getallen hierboven komen uit deze sessie |
+| 15 Een toestand die eindigt | Gedaan: een tweede variant vervangt de eerste; een weigering laat de eerste staan en toont geen nieuwe uitkomst (H9, e2e) |
+| 16 Twee grenzen | Gedaan: 0:00, één stap vóór het einde, het einde, ervoor en ertussen; dosis onder, op en boven de modelgrens |
+| 17 Vrijstelling vooraf | Gedaan: geen bestaande test of referentie aangepast. H12 vergelijkt 66 runs met de nulmeting r6bA3 |
+| 18 Verschillen op onafgeronde waarden | N.v.t.: de app rondt pas bij het tonen af |
+| 19 E2E racet niet | Gedaan: de debrief loopt niet; de run zelf wordt direct op de runner gespeeld |
+| 20 Tolerantie vervangt mechanisme niet | Gedaan: "zelfde afloop" vergelijkt eindreden en stap exact |
+| 21–24, 26, 29 (OK-meetkunde) | N.v.t.: geen meetkunde of beweging |
+| 22 Melding en handeling | Gedaan: het paneel toont de wijziging (`whatif-change`) uit dezelfde verandering als de berekening |
+| 25 Melding zichtbaar | Gedaan: de e2e toetst label, uitleg, weigering en uitkomst op het scherm |
+| 27 Andere uitkomst, andere versie | Gedaan: een gewone run verandert niet (H12), dus de engine houdt 0.6.0 |
+| 28 Getal in een melding | Gedaan: de status en waarden komen uit `whatIfSummary` |
+| 30 Geen drempel op de machine | Gedaan: de e2e toetst geen tijd of beeldaantal; de duur staat alleen in de uitvoer |

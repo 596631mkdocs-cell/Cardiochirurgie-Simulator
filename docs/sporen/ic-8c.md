@@ -1,0 +1,37 @@
+# Werkstand IC-spoor, ronde 8c (wat als)
+
+Eigen werkstand voor ronde 8c, naast `docs/sporen/ic.md`. Daar werkt tegelijk een tweede IC-chat aan 6b-A.4, en dit
+bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 2026-12-01.
+
+## Waar we zijn
+
+- **8c.1 (een run exact terugzetten):** samengevoegd in `main` (PR #25).
+- **8c.2 (één handeling anders):** gebouwd op `ronde-8c-2-wat-als`, met `main` als basis.
+  - Besluiten 1a, 2a, 3a en 4a zoals voorgesteld.
+  - Volledige review door Astra: de wijziging raakt de runner (opties `trace` en `follow`) en de werking van wat als.
+    Een gewone run verandert niet; `ENGINE_VERSION` blijft 0.6.0.
+  - Criteria in `docs/rondes/ronde-8c.md`, verslag in `docs/verslag-ronde-8c.md` (deel 8c.2).
+  - Aannames A455–A462, vragen V352–V354.
+
+## Volgende stap
+
+1. Review van 8c.2 afwachten; daarna samenvoegen (overleg of gebruiker).
+2. Stapelen mag: hooguit één subdoel bovenop 8c.2. Dat is **8c.3** (beide beloops naast elkaar). Eerst de criteria met de
+   skill `ronde-criteria`. De variant staat in de sessie (`currentWhatIf(run)`), met de runner van run en variant en
+   hun trend. Daar kan 8c.3 op bouwen.
+3. Open uit 8c.2 (zie "Wat nog niet klopt" in het verslag):
+   - verschuiving van trekkingen binnen één stap;
+   - een plotselinge stilstand heet nu niet "kans";
+   - een verplaatste handeling na het einde van de variant wordt niet apart gemeld.
+
+## Te beslissen door de gebruiker
+
+(niets open voor 8c)
+
+## Open escalaties
+
+(geen)
+
+## Nummers
+
+Blok van ronde 8c: A450–A469 en V350–V359. Uitgedeeld: A450–A462 en V350–V354.
