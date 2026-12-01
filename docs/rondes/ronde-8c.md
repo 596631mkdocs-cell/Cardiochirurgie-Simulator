@@ -162,7 +162,12 @@ V300–V399. De nummers deel ik nu niet uit, omdat een andere IC-sessie tegelijk
 
 # 8c.2 — Eén handeling anders
 
-Criteria, nog niet gebouwd. Basis: `ronde-8c-1-terugzetten` (PR #25, in review); branch `ronde-8c-2-wat-als`.
+Basis: `main` (8c.1 is samengevoegd, PR #25); branch `ronde-8c-2-wat-als`.
+
+**Besluiten van de gebruiker (1 december 2026):** akkoord met alle vier voorstellen: 1a (toeval per stap vastgehouden
+in de runner, engine ongewijzigd), 2a (doorrekenen tot het eind van de eigen run), 3a (latere handelingen gebeuren
+toch en worden gemarkeerd), 4a (de variant is een berekening in de sessie, geen formaatwijziging).
+De proef is herhaald op `main` met engine 0.6.0 (na 6b-A.3): dezelfde getallen (37 en 21; 27 van 34).
 
 ## Samenvatting 8c.2 (voor de gebruiker)
 
