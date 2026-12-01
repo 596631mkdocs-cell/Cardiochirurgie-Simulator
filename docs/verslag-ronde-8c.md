@@ -90,6 +90,10 @@ Twee eerste mutaties bleven groen en zijn vervangen (de tegenlezer vond hetzelfd
 
 In alle proeven waren er geen fouten in de console.
 
+**Laatste `pnpm check`** (na de tegenlezing): lint, typecheck, build en e2e (282/282) groen. In de tests faalde één
+geval (1553 van 1554 groen): de testlijst vroeg een halve schokenergie van 7,5 J, en die weigert T3 nu terecht. De
+testlijst rondt die nu af op een hele joule; daarna is `ronde8c2.test.ts` opnieuw gedraaid: 56 van 56 groen.
+
 ### Tegenlezing
 
 De subagent `tegenlezer` las commit be6dff8 blind. Bevindingen en wat ermee gebeurde:
@@ -184,8 +188,8 @@ formaatwijziging).
 | Bestand | Wat | Uitkomst in deze sessie |
 | --- | --- | --- |
 | `content/test/ronde8c2.test.ts` | H1–H9, H12, H13: 370 varianten van de 22 voorbeeldruns (weglaten, 60 s eerder, 60 s later binnen de run, halve dosis), H13 bij dt 0,5 en 2 | groen. Op de basis faalde het bestand bij het laden (`prepareWhatIf` ontbrak) |
-| `apps/web/src/sim/whatif.test.ts` | H9–H11 in de sessie | 10 van 10 groen; op de basis 10 van 10 rood |
-| `e2e/run.mjs`, "ronde 8c.2" | H8–H11 op de build (5 controles) | groen, 281 van 281 |
+| `apps/web/src/sim/whatif.test.ts` | H9–H11, T1, T5 in de sessie | 11 van 11 groen; op de basis rood |
+| `e2e/run.mjs`, "ronde 8c.2" | H8–H11 en T5 op de build (6 controles) | groen, 282 van 282 |
 
 **H3 in getallen.** Met het toeval per stap vastgehouden hebben 21 van de 370 varianten een andere kansuitkomst dan de
 run (de proef zonder vasthouden gaf 37 van de 371). De vijf varianten die alleen door de verschoven stroom anders

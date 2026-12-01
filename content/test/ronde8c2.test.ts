@@ -54,7 +54,9 @@ function variantsOf(log: RunLog): { name: string; change: WhatIfChange }[] {
     if (a.step - per >= 0) out.push({ name: `eerder #${index}`, change: { kind: 'verplaatsen', index, step: a.step - per } });
     if (a.step + per <= end - 1) out.push({ name: `later #${index}`, change: { kind: 'verplaatsen', index, step: a.step + per } });
     const f = doseField(a.action);
-    if (f) out.push({ name: `dosis/2 #${index}`, change: { kind: 'dosis', index, value: ((a.action as unknown as Record<string, number>)[f] as number) / 2 } });
+    // Half the dose; a shock in whole joules, as the IC defibrillator offers (tegenlezing T3).
+    const half = ((a.action as unknown as Record<string, number>)[f ?? 'dose'] as number) / 2;
+    if (f) out.push({ name: `dosis/2 #${index}`, change: { kind: 'dosis', index, value: a.action.type === 'defibrillate' ? Math.max(1, Math.round(half)) : half } });
   });
   return out.filter((v) => v.change.kind !== 'dosis' || v.change.value > 0);
 }
