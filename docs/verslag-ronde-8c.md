@@ -215,6 +215,9 @@ Elke mutatie is één regel. Gedraaid met de tests van 8c.2 en daarna teruggezet
 | M7 | Handelingen niet kopiëren voor de variant | H9 (eerst groen; H9 verandert nu ook een handeling in de variant) |
 | M8 | Ritme niet als context | H7c, H7 "de gewijzigde handeling zelf" |
 | M9 | Labtrekking niet uit het origineel | H1–H4 (vijf tests) |
+| M10 | `fromStep` altijd de oude stap (tegenlezing) | T4 |
+| M11 | `rhythmFrom` zeven stappen verschoven (tegenlezing) | T4 |
+| M12 | Lijst van kansuitkomsten leeg (tegenlezing) | T2 |
 
 ### Eigen controle in de browser (build)
 
@@ -227,7 +230,18 @@ Elke mutatie is één regel. Gedraaid met de tests van 8c.2 en daarna teruggezet
 
 ### Tegenlezing
 
-(volgt)
+De subagent `tegenlezer` las commit fe325c7 blind, in een eigen werkmap. Elke bevinding is nagespeeld en hersteld. Bij
+elke bevinding kwam eerst een test die op de oude code faalde.
+
+| | Bevinding | Ernst | Verwerkt |
+| --- | --- | --- | --- |
+| T1 | Een run die je zelf beëindigde ("Naar debrief"), gaf altijd "een andere afloop", ook als er niets verschilde | blokkerend | Hersteld: is de run beëindigd en loopt de variant op dat moment nog, dan is dat dezelfde afloop. Test "T1" (whatif.test.ts) eerst rood |
+| T2 | Een andere schokenergie gaf een valse "kansuitkomst anders": de vergelijking gebruikte de meldtekst, en daarin staat de energie | belangrijk | Hersteld: vergeleken wordt het soort uitkomst (de code). Getoond blijft de tekst. Test "T2" eerst rood. Hij toetst ook een echte andere uitkomst; mutatie M12 (lege lijst) wordt nu rood |
+| T3 | Elke schokenergie werd doorgerekend, ook 50 000 J of 0,5 J, zonder "gevolg onbekend" | belangrijk | Hersteld: alleen een hele joule, tot de hoogste energie die de defibrillator in de IC hier aanbiedt. De lijst (`shockEnergies`) komt uit één bron, die het IC-scherm nu ook gebruikt. Test "T3" eerst rood |
+| T4 | Het begin van de lijst bij eerder verplaatsen (`fromStep`) en `rhythmFrom` waren niet getoetst | belangrijk | Test "T4" toegevoegd. Hij slaagde op de code, want het gedrag klopte. De mutaties M10 (`fromStep` altijd de oude stap) en M11 (`rhythmFrom` verschoven) maken hem rood |
+| T5 | Na een weigering bleef de vorige uitkomst staan, onder de nieuwe keuze | klein | Hersteld: een weigering wist de uitkomst. Test "T5" eerst rood, ook in de e2e |
+| T6 | Een verplaatste handeling na het einde van de variant verdween zonder melding | klein | Hersteld: ze staat in de lijst als "niet uitgevoerd". Test "T6" eerst rood |
+| T7 | Ging de run zelf buiten het model, dan zei het paneel dat niet | klein | Hersteld: `runOutOfModel` in de uitkomst, met een regel in het paneel. Test "T7" eerst rood |
 
 ### Wat nog niet klopt
 
@@ -239,7 +253,6 @@ Elke mutatie is één regel. Gedraaid met de tests van 8c.2 en daarna teruggezet
 - **Een plotselinge stilstand** heet niet "kans", maar "ritme of circulatie anders vanaf" (A460).
 - **Opdrachten.** Wat een opdracht later doet (de start door de verpleegkundige), vergelijkt de app niet per handeling.
   Een andere starttijd zie je wel aan de opdrachtregel ("start om").
-- **Een verplaatste handeling na het einde van de variant** wordt niet uitgevoerd. Het paneel noemt dat niet apart.
 - **Bewaarde of geïmporteerde runs** hebben in de app nog geen weg naar de debrief (net als bij 8c.1, T4). Wat als
   werkt daar dus alleen voor runs die in de debrief staan.
 - **Testduur.** `ronde8c2.test.ts` duurt ongeveer 4 minuten (370 varianten, H12 en H13); de hele `pnpm test` ongeveer

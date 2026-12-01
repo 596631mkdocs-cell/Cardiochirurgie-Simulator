@@ -3,7 +3,7 @@
 // "the same outcome in the model", never "safe"; a refusal does not look like a result.
 import { describe, expect, it } from 'vitest';
 import { RUN_SCRIPTS, scenarioById } from '@dsim/content';
-import { doseField, playScript, type RunnerAction, type Scenario } from '@dsim/scenario';
+import { doseField, playScript, ScenarioRunner, type RunnerAction, type Scenario } from '@dsim/scenario';
 import { bitDiff } from '../../../../content/test/bitdiff';
 import {
   currentWhatIf, finalize, lastRun, referenceRun, savedRuns, WHATIF_EXPLAIN, WHATIF_LABEL, whatIfChoices, whatIfRun, whatIfSummary,
@@ -82,13 +82,13 @@ describe('ronde 8c.2 · H9 een tweede variant laat niets van de eerste achter', 
     expect(bitDiff(strip(b), strip(b2))).toBeNull();
   });
 
-  it('een geweigerde variant wist de vorige niet stil en lijkt niet op een uitkomst', () => {
+  it('T5 na een weigering staat er geen uitkomst meer: de vorige hoort niet bij de nieuwe keuze', () => {
     const run = own('V4-goed');
-    const a = whatIfRun(run, { kind: 'weglaten', index: 2 });
+    expect(whatIfRun(run, { kind: 'weglaten', index: 2 }).ok).toBe(true);
     const bad = whatIfRun(run, { kind: 'verplaatsen', index: 2, step: -5 });
     expect(bad.ok).toBe(false);
     expect('runner' in bad).toBe(false);
-    expect(currentWhatIf(run)).toBe(a);
+    expect(currentWhatIf(run)).toBeNull();
   });
 });
 
@@ -111,6 +111,27 @@ describe('ronde 8c.2 · H11 eerlijk labelen', () => {
     expect(sum.same).toBe(true);
     expect(sum.headline).toMatch(/^In het model dezelfde afloop/);
     for (const text of [sum.headline, sum.run.status, sum.variant.status, WHATIF_EXPLAIN, WHATIF_LABEL]) expect(text).not.toMatch(/veilig|niet uitgemaakt|maakt niet uit/i);
+  });
+
+  it('T1 een run die je zelf beëindigde: zonder verschil "dezelfde afloop"', () => {
+    const script = RUN_SCRIPTS.find((x) => x.id === 'V5-goed')!;
+    const s = scenarioById('V5') as Scenario;
+    const r = new ScenarioRunner(s);
+    while (r.t < 300) {
+      for (const a of script.actions) if (a.t === r.t) r.act(a.action as RunnerAction);
+      r.step();
+    }
+    r.finish('beëindigd');
+    const run = finalize(r, 'eigen run');
+    const index = r.runlog.actions.findIndex((a) => a.action.type === 'lab_request');
+    const res = whatIfRun(run, { kind: 'weglaten', index });
+    if (!res.ok) throw new Error(res.reason);
+    const sum = whatIfSummary(res);
+    expect(sum.same).toBe(true);
+    expect(sum.headline).toMatch(/^In het model dezelfde afloop/);
+    const other = whatIfRun(run, { kind: 'weglaten', index: 0 });
+    if (!other.ok) throw new Error(other.reason);
+    expect(whatIfSummary(other).headline).toMatch(/^In het model/);
   });
 
   it('niet verder doorgerekend heet zo, niet gestabiliseerd of beëindigd', () => {

@@ -30,6 +30,20 @@ export function doseField(a: RunnerAction): DoseField | null {
   }
 }
 
+/**
+ * The shock energies the IC screen offers for this patient (J): for an adult or adolescent the register's lowest,
+ * default and highest energy; for a child half, once and twice the register's J/kg, at least 1 J. Tegenlezing T3: an
+ * energy in a variant stays within what the learner could have chosen.
+ */
+const CHILD_SHOCK_FACTORS = [0.5, 1, 2]; // structural: the three choices of the IC screen, as multiples of the register's J/kg
+export function shockEnergies(r: ScenarioRunner): number[] {
+  const adv = r.patient.p.adv;
+  const adult = r.patient.population === 'volwassene' || r.patient.population === 'adolescent';
+  return adult
+    ? [adv.rhythm.shockMinJAdult, adv.devices.defibAdultJDefault, adv.devices.defibAdultJMax]
+    : CHILD_SHOCK_FACTORS.map((f) => Math.max(1, Math.round(f * adv.rhythm.shockJPerKg * r.weightKg)));
+}
+
 /** A checked original, played once more with a trace: the base of any number of variants. */
 export interface WhatIfBase {
   readonly scenario: Scenario;
@@ -78,6 +92,8 @@ export interface WhatIfResult {
   rhythmFrom: number | null;
   /** Unknown consequences ("gevolg onbekend") the variant has and the run has not. */
   outOfModel: { t: number; reason: string }[];
+  /** Tegenlezing T7: unknown consequences of the run itself (the comparison is with a course outside the model). */
+  runOutOfModel: { t: number; reason: string }[];
 }
 
 /** Engine events that are chance outcomes. */
@@ -115,7 +131,7 @@ function playActions(r: ScenarioRunner, actions: Planned[], end: number, onStep?
 const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 /** Refuse a change that is not one, or that falls outside the run; null when it is valid. */
-function checkChange(log: RunLog, c: WhatIfChange): string | null {
+function checkChange(log: RunLog, c: WhatIfChange, original: ScenarioRunner): string | null {
   const n = log.actions.length;
   if (!Number.isInteger(c.index) || c.index < 0 || c.index >= n) return 'Kies een eigen handeling uit de lijst.';
   const a = log.actions[c.index] as LoggedAction;
@@ -133,6 +149,11 @@ function checkChange(log: RunLog, c: WhatIfChange): string | null {
     const zeroOk = a.action.type === 'infusion_set';
     if (c.value < 0 || (!zeroOk && c.value === 0)) return zeroOk ? 'Een infuusstand is 0 (stoppen) of meer.' : 'Een dosis is groter dan 0.';
     if (c.value === (a.action as unknown as Record<string, number>)[f]) return 'Dat is dezelfde dosis: geen wijziging.';
+    if (a.action.type === 'defibrillate') {
+      const offered = shockEnergies(original);
+      const max = Math.max(...offered);
+      if (!Number.isInteger(c.value) || c.value > max) return `Een schok is een hele joule, tot ${max} J: zoveel biedt de defibrillator in de IC hier (${offered.join(', ')} J).`;
+    }
   }
   return null;
 }
@@ -156,7 +177,7 @@ const rhythmText = (kind: string, arrest: boolean) => `${rhythmLabel(kind as Rhy
 /** Compute one variant of a checked run. `onStep` sees the variant at 0:00 and after every step. */
 export function whatIf(base: WhatIfBase, change: WhatIfChange, opts: { onStep?: (r: ScenarioRunner) => void } = {}): WhatIfResult | RewindRefusal {
   const { scenario, log, original } = base;
-  const bad = checkChange(log, change);
+  const bad = checkChange(log, change, original);
   if (bad) return { ok: false, reason: bad };
   const trace = original.trace!;
   const end = log.end_step as number;
@@ -171,7 +192,12 @@ export function whatIf(base: WhatIfBase, change: WhatIfChange, opts: { onStep?: 
   const flags: WhatIfFlag[] = [];
   const vt = runner.trace!;
   log.actions.forEach((a, index) => {
-    if (index === change.index || a.step < fromStep) return;
+    if (index === change.index) {
+      // Tegenlezing T6: a moved action that falls after the variant's own end was not carried out either.
+      if (change.kind !== 'weglaten' && !vt.actions[index]) flags.push({ index, t: a.t, text: describeAction(a.action, scenario, scenario.patient.weight_kg), kind: 'niet_uitgevoerd', original: [], variant: [], context: null });
+      return;
+    }
+    if (a.step < fromStep) return;
     const text = describeAction(a.action, scenario, scenario.patient.weight_kg);
     const o = trace.actions[index] as ActionTrace;
     const v = vt.actions[index];
@@ -186,10 +212,11 @@ export function whatIf(base: WhatIfBase, change: WhatIfChange, opts: { onStep?: 
   });
 
   // Chance outcomes that fell otherwise, and the first moment the rhythm differs.
-  const ev = (r: ScenarioRunner) => r.patient.events.filter((e) => CHANCE_EVENTS.has(e.code)).map((e) => ({ t: e.t, text: e.message }));
+  // Tegenlezing T2: an outcome is the kind of event (its code), not its text: the text names the energy.
+  const ev = (r: ScenarioRunner) => r.patient.events.filter((e) => CHANCE_EVENTS.has(e.code)).map((e) => ({ t: e.t, code: e.code, text: e.message }));
   const oe = ev(original);
   const ve = ev(runner);
-  const key = (x: { t: number; text: string }) => `${x.t}\u0000${x.text}`;
+  const key = (x: { t: number; code: string }) => `${x.t}\u0000${x.code}`;
   const vKeys = new Set(ve.map(key));
   const oKeys = new Set(oe.map(key));
   const times = [...new Set([...oe.filter((x) => !vKeys.has(key(x))), ...ve.filter((x) => !oKeys.has(key(x)))].map((x) => x.t))].sort((p, q) => p - q);
@@ -215,5 +242,6 @@ export function whatIf(base: WhatIfBase, change: WhatIfChange, opts: { onStep?: 
     chance,
     rhythmFrom,
     outOfModel: runner.outOfModel.filter((x) => !seen.has(`${x.t}\u0000${x.reason}`)).map((x) => ({ ...x })),
+    runOutOfModel: original.outOfModel.map((x) => ({ ...x })),
   };
 }

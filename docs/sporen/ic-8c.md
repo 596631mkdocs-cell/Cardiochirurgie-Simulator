@@ -21,8 +21,8 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
    hun trend. Daar kan 8c.3 op bouwen.
 3. Open uit 8c.2 (zie "Wat nog niet klopt" in het verslag):
    - verschuiving van trekkingen binnen één stap;
-   - een plotselinge stilstand heet nu niet "kans";
-   - een verplaatste handeling na het einde van de variant wordt niet apart gemeld.
+   - een plotselinge stilstand heet nu niet "kans".
+4. De tegenlezing (T1–T7) is verwerkt.
 
 ## Te beslissen door de gebruiker
 

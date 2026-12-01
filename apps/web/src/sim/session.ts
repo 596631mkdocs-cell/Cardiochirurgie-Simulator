@@ -274,7 +274,7 @@ export function whatIfChoices(run: FinishedRun): WhatIfChoice[] {
   });
 }
 
-/** Compute a variant of a finished run; it replaces the previous variant of that run. A refusal keeps the previous one. */
+/** Compute a variant of a finished run; it replaces the previous variant of that run. A refusal clears it. */
 export function whatIfRun(run: FinishedRun, change: WhatIfChange): WhatIfResult | { ok: false; reason: string } {
   const log = run.runner.runlog;
   let base = whatIfBases.get(log);
@@ -285,7 +285,12 @@ export function whatIfRun(run: FinishedRun, change: WhatIfChange): WhatIfResult 
     whatIfBases.set(log, base);
   }
   const res = whatIf(base, change);
-  if (!res.ok) return { ok: false, reason: res.reason };
+  if (!res.ok) {
+    // Tegenlezing T5: the previous result does not belong to the new choice; it goes.
+    whatIfs.delete(run);
+    emit();
+    return { ok: false, reason: res.reason };
+  }
   whatIfs.set(run, res);
   emit();
   return res;
@@ -309,7 +314,10 @@ export function whatIfSummary(res: WhatIfResult): { run: WhatIfSide; variant: Wh
   const side = (r: ScenarioRunner, status: string): WhatIfSide => ({ status, t: r.t, hr: r.display.hr, map: r.display.map, spo2: r.display.spo2, lactate: r.snap.lactate });
   const runStatus = `${res.originalEnd.reason} op ${mmss(res.originalEnd.t)}`;
   const varStatus = res.end.kind === 'niet_doorgerekend' ? `niet verder doorgerekend dan je run (${mmss(res.end.t)})` : `${res.end.reason} op ${mmss(res.end.t)}`;
-  const same = res.end.kind === 'eigen_einde' && res.end.reason === res.originalEnd.reason && res.end.t === res.originalEnd.t;
+  // The same end, or (tegenlezing T1) a run the learner ended and a variant still going at that same moment.
+  const same = res.end.kind === 'eigen_einde'
+    ? res.end.reason === res.originalEnd.reason && res.end.t === res.originalEnd.t
+    : res.originalEnd.reason === 'beëindigd' && res.end.t === res.originalEnd.t;
   const headline = same
     ? `In het model dezelfde afloop: ${runStatus}. De waarden onderweg kunnen wel verschillen.`
     : `In het model een andere afloop: in je run ${runStatus}, in de variant ${varStatus}.`;

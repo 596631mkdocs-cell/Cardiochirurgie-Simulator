@@ -130,6 +130,9 @@ export function WhatIfPanel({ run }: { run: FinishedRun }) {
                 <ul className="bullets small">{res.chance.map((c) => <li key={c.t}>{mmss(c.t)}: in je run {c.original ?? 'niets'}; in de variant {c.variant ?? 'niets'}.</li>)}</ul>
               </>
             )}
+            {res.runOutOfModel.length > 0 && (
+              <ul className="bullets small warn">{res.runOutOfModel.map((x) => <li key={`r${x.t}${x.reason}`}>Je run zelf ging buiten het model vanaf {mmss(x.t)}: {x.reason}. Run en variant zijn vanaf dan allebei niet betrouwbaar.</li>)}</ul>
+            )}
             {res.outOfModel.length > 0 && (
               <ul className="bullets small warn">{res.outOfModel.map((x) => <li key={`${x.t}${x.reason}`}>Gevolg onbekend vanaf {mmss(x.t)}: {x.reason}. Het beloop daarna is niet betrouwbaar.</li>)}</ul>
             )}
@@ -141,7 +144,7 @@ export function WhatIfPanel({ run }: { run: FinishedRun }) {
                 {res.flags.map((f) => (
                   <li key={f.index} data-testid="whatif-flag">
                     {mmss(f.t)} · {f.text}: {f.kind === 'niet_uitgevoerd'
-                      ? 'niet meer uitgevoerd; de variant was toen al afgelopen.'
+                      ? f.index === res.change.index ? 'de verplaatste handeling is niet uitgevoerd; de variant was toen al afgelopen.' : 'niet meer uitgevoerd; de variant was toen al afgelopen.'
                       : <>in je run: {f.original.join(' ') || 'niets'}; in de variant: {f.variant.join(' ') || 'niets'}.{f.context ? ` De patiënt lag er anders bij: in je run ${f.context.original}, in de variant ${f.context.variant}.` : ''}</>}
                   </li>
                 ))}

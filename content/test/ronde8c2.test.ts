@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { ENGINE_VERSION } from '@dsim/physio-engine';
 import {
-  doseField, playScript, prepareWhatIf, ScenarioRunner, whatIf,
+  doseField, playScript, prepareWhatIf, ScenarioRunner, shockEnergies, whatIf,
   type RunLog, type RunnerAction, type Scenario, type WhatIfBase, type WhatIfChange, type WhatIfResult,
 } from '@dsim/scenario';
 import { RUN_SCRIPTS, scenarioById } from '../index';
@@ -372,6 +372,67 @@ describe('ronde 8c.2 · H7 lijst van anders uitgepakt', () => {
     const res = mustWhatIf(base, { kind: 'dosis', index: 3, value: 50 });
     expect(res.flags.some((f) => f.index === 3)).toBe(false);
     expect(res.flags.length).toBeGreaterThan(0);
+  });
+});
+
+describe('ronde 8c.2 · tegenlezing T2–T4, T6, T7', () => {
+  const v8 = () => {
+    const script = RUN_SCRIPTS.find((x) => x.id === 'V8-goed')!;
+    return mustBase(sc('V8'), playScript(sc('V8'), script.actions as Script).runlog);
+  };
+
+  it('T2 een andere schokenergie met dezelfde uitkomst is geen kansuitkomst die anders viel; een andere uitkomst wel', () => {
+    const base = v8();
+    const low = mustWhatIf(base, { kind: 'dosis', index: 1, value: 50 });
+    expect(low.chance).toEqual([]);
+    const fail = mustWhatIf(base, { kind: 'dosis', index: 3, value: 50 });
+    expect(fail.chance.map((c) => c.t)).toEqual([72]);
+    expect(fail.chance[0]!.original).toMatch(/ritme georganiseerd/);
+    expect(fail.chance[0]!.variant).toMatch(/nog steeds/);
+  });
+
+  it('T3 een schokenergie buiten wat het IC-scherm aanbiedt, of geen hele joule, wordt geweigerd', () => {
+    const base = v8();
+    const max = Math.max(...shockEnergies(base.original));
+    expect(whatIf(base, { kind: 'dosis', index: 1, value: max }).ok).toBe(true);
+    for (const value of [max + 1, 50000, 0.5]) {
+      const r = whatIf(base, { kind: 'dosis', index: 1, value });
+      expect(r.ok, `${value} J`).toBe(false);
+      if (!r.ok) expect(r.reason).toMatch(/J/);
+    }
+  });
+
+  it('T4 de lijst begint bij de nieuwe stap als de handeling eerder komt; het eerste ander ritme klopt', () => {
+    const script = RUN_SCRIPTS.find((x) => x.id === 'V6-schadelijk')!;
+    const base = mustBase(sc('V6'), playScript(sc('V6'), script.actions as Script).runlog);
+    const old = base.log.actions[1]!.step;
+    const res = mustWhatIf(base, { kind: 'verplaatsen', index: 1, step: old - 60 });
+    expect(res.fromStep).toBe(old - 60);
+    const between = res.flags.filter((f) => base.log.actions[f.index]!.step >= old - 60 && base.log.actions[f.index]!.step < old);
+    expect(between.length).toBeGreaterThan(0);
+    const r = mustWhatIf(v8(), { kind: 'dosis', index: 3, value: 50 });
+    const ot = r.original.trace!.stateAt;
+    const first = r.runner.trace!.stateAt.findIndex((x, k) => x !== ot[k]);
+    expect(first).toBeGreaterThan(72);
+    expect(r.rhythmFrom).toBe(first * r.runner.runlog.dt);
+  });
+
+  it('T6 een verplaatste handeling na het einde van de variant heet "niet meer uitgevoerd"', () => {
+    const script = RUN_SCRIPTS.find((x) => x.id === 'V8-schadelijk')!;
+    const base = mustBase(sc('V8'), playScript(sc('V8'), script.actions as Script).runlog);
+    const E = base.log.end_step as number;
+    const res = mustWhatIf(base, { kind: 'verplaatsen', index: 0, step: E - 1 });
+    expect(res.runner.stepIndex).toBeLessThan(E - 1);
+    expect(res.flags.find((f) => f.index === 0)?.kind).toBe('niet_uitgevoerd');
+  });
+
+  it('T7 als de run zelf buiten het model ging, staat dat in de uitkomst', () => {
+    const script = RUN_SCRIPTS.find((x) => x.id === 'V5-goed')!;
+    const base = mustBase(sc('V5'), playScript(sc('V5'), [{ t: 20, action: { type: 'order_unmodelled', item: 'paracetamol', dose: 100 } }, ...(script.actions as Script)]).runlog);
+    expect(base.original.outOfModel.length).toBe(1);
+    const index = base.log.actions.findIndex((a) => a.action.type === 'lab_request');
+    const res = mustWhatIf(base, { kind: 'weglaten', index });
+    expect(res.runOutOfModel).toEqual(base.original.outOfModel);
   });
 });
 

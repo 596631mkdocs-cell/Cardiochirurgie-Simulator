@@ -1206,6 +1206,12 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
   const sum2 = await p.evaluate(() => window.dsim.whatIf());
   const change2 = await p.locator('[data-testid="whatif-change"]').innerText();
   check('ronde 8c.2 (H9, H10): een tweede variant vervangt de eerste; de getoonde status is die van de tweede', (await p.locator('[data-testid="whatif-result"]').count()) === 1 && /0,005/.test(change2) && !/Weglaten/.test(change2) && (await cell('variant', 'status')) === sum2.variant.status && (await cell('variant', 'hr')) === fmt0(sum2.variant.hr), `${change2} · ${sum2.variant.status}`);
+  // Tegenlezing T5: a refused change after a result leaves no result under the new choice.
+  await panel.getByLabel('Naar een andere tijd').check();
+  await p.locator('[data-testid="whatif-time"]').fill('999:00');
+  await p.locator('[data-testid="whatif-go"]').click();
+  await p.locator('[data-testid="whatif-error"]').waitFor({ timeout: 5000 });
+  check('ronde 8c.2 (T5): na een weigering staat er geen uitkomst van een eerdere keuze meer', (await p.locator('[data-testid="whatif-result"]').count()) === 0 && (await p.evaluate(() => window.dsim.whatIf())) === null);
 }
 
 check('geen fouten in de console', errors.length === 0, errors.slice(0, 3).join(' | '));
