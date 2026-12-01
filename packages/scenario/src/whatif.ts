@@ -1,6 +1,6 @@
 import { rhythmLabel, type RhythmKind } from '@dsim/physio-engine';
 import { describeAction, ScenarioRunner, type ActionTrace, type EndReason, type LoggedAction, type RunLog, type RunnerAction } from './runner';
-import { prepareRewind, type RewindRefusal } from './rewind';
+import { checkRunlog, type RewindRefusal } from './rewind';
 import type { Scenario } from './schema';
 
 /**
@@ -85,14 +85,15 @@ const CHANCE_EVENTS = new Set(['schok_succes', 'schok_zonder_succes', 'schok_vf'
 
 /** Check a finished run (as for rewinding: versions, finished, its replay gives its own hash) and trace it. */
 export function prepareWhatIf(scenario: Scenario, log: RunLog): { ok: true; base: WhatIfBase } | RewindRefusal {
-  const prep = prepareRewind(scenario, log);
-  if (!prep.ok) return prep;
-  const copy = prep.source.log;
+  const bad = checkRunlog(scenario, log);
+  if (bad) return bad;
+  const copy = structuredClone(log);
   const original = new ScenarioRunner(scenario, { ...runnerOpts(copy), trace: true });
   const end = copy.end_step as number;
   playActions(original, copy.actions.map((a, i) => ({ step: a.step, action: a.action, origin: i })), end);
   if (original.status === 'running') original.finish((copy.end_reason as EndReason) ?? 'beëindigd');
-  if (original.runlog.outcome_hash !== copy.outcome_hash) return { ok: false, reason: 'De run met spoor wijkt af van de opgeslagen uitkomst; wat als kan niet.' };
+  // The same check as before rewinding: the replay gives the stored outcome (else another engine or another course).
+  if (original.runlog.outcome_hash !== copy.outcome_hash) return { ok: false, reason: `De replay wijkt af van de opgeslagen uitkomst (${original.runlog.outcome_hash} ≠ ${copy.outcome_hash}); wat als kan niet.` };
   return { ok: true, base: { scenario, log: copy, original } };
 }
 

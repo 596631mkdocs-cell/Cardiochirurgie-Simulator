@@ -63,13 +63,13 @@ export function WhatIfPanel({ run }: { run: FinishedRun }) {
     } else change = { kind, index };
     setBusy(true);
     setError(null);
-    // Let the "bezig" text paint before the computation runs (up to about a second for a long run).
-    window.setTimeout(() => {
+    // Let the "bezig" text paint before the computation runs (up to a few seconds for a long run): after the next frame.
+    window.requestAnimationFrame(() => window.setTimeout(() => {
       const out = whatIfRun(run, change);
       setBusy(false);
       if (!out.ok) setError(out.reason);
       setTick((n) => n + 1);
-    }, 0);
+    }, 0));
   };
   const sum = res ? whatIfSummary(res) : null;
   return (

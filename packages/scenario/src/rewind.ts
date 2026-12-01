@@ -25,13 +25,20 @@ export function stepAt(t: number, dt: number): number {
   return Math.floor(t / dt + STEP_EPS);
 }
 
-/** Checks a finished run once: same scenario, same versions, finished, and its replay gives its own outcome hash. */
-export function prepareRewind(scenario: Scenario, log: RunLog): { ok: true; source: RewindSource } | RewindRefusal {
+/** Same scenario, same versions, finished, with an outcome hash: null when so, else the reason (no replay yet). */
+export function checkRunlog(scenario: Scenario, log: RunLog): RewindRefusal | null {
   if (log.scenario_id !== scenario.id) return { ok: false, reason: `Dit runlog hoort bij scenario ${log.scenario_id}, niet bij scenario ${scenario.id}.` };
   if (log.scenario_version !== scenario.version) return { ok: false, reason: `Dit runlog hoort bij scenarioversie ${log.scenario_version}; de app heeft ${scenario.version}. Exact terugzetten kan alleen met dezelfde versie.` };
   if (log.engine_version !== ENGINE_VERSION) return { ok: false, reason: `Dit runlog is gemaakt met engineversie ${log.engine_version}; de app heeft ${ENGINE_VERSION}. Exact terugzetten kan alleen met dezelfde versie.` };
   if (log.end_step === null) return { ok: false, reason: 'Deze run is niet afgerond; beëindig hem eerst.' };
   if (!log.outcome_hash) return { ok: false, reason: 'Deze run heeft geen uitkomsthash; niet te controleren of terugzetten exact is.' };
+  return null;
+}
+
+/** Checks a finished run once: same scenario, same versions, finished, and its replay gives its own outcome hash. */
+export function prepareRewind(scenario: Scenario, log: RunLog): { ok: true; source: RewindSource } | RewindRefusal {
+  const bad = checkRunlog(scenario, log);
+  if (bad) return bad;
   const copy = structuredClone(log);
   const rep = replay(scenario, structuredClone(copy));
   if (!rep.identical) return { ok: false, reason: `De replay wijkt af van de opgeslagen uitkomst (${rep.hash} ≠ ${log.outcome_hash}); exact terugzetten kan niet.` };
