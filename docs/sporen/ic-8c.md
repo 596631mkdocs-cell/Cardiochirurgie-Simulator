@@ -22,7 +22,7 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
 ## Volgende stap
 
 1. Review van 8c.2 afwachten; daarna samenvoegen (overleg of gebruiker).
-2. 8c.3: antwoord van de gebruiker op beslispunten 1–3 afwachten. Bouwen (skill `ronde-bouw 8c.3`) op
+2. 8c.3: besluiten 1a, 2a en 3a genomen. Bouwen (skill `ronde-bouw 8c.3`) op
    `ronde-8c-3-naast-elkaar`, met `ronde-8c-2-wat-als` als basis van de pull request; daarna zijn er twee open pull
    requests van dit spoor en mag er alleen nog criteria of meetwerk bij.
 3. Open uit 8c.2 (zie "Wat nog niet klopt" in het verslag):
@@ -32,10 +32,7 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
 
 ## Te beslissen door de gebruiker
 
-8c.3, beslispunten in `docs/rondes/ronde-8c.md` (zonder keuze telt het voorstel):
-1. Waar de grafieken staan. Voorstel a: in het paneel "Wat als".
-2. Eén bron voor tabel en grafiek. Voorstel a: modelwaarden, ook in de tabel van 8c.2.
-3. De review. Voorstel a: CI, tegenlezer en speelmoment, geen Astra.
+(niets open voor 8c; 8c.3: besluiten 1a, 2a, 3a op 1 december 2026)
 
 ## Open escalaties
 

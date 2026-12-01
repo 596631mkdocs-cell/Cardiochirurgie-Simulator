@@ -364,6 +364,10 @@ Tot er een antwoord is, zijn dat aannames van de bouwer. Ze krijgen bij het bouw
 Basis: `ronde-8c-2-wat-als` (PR #31, wacht op review); branch `ronde-8c-3-naast-elkaar`. Gestapeld volgens de
 stapelregel: alleen criteria, bouwen pas na akkoord en nadat 8c.2 is samengevoegd of de review het toelaat.
 
+**Besluiten van de gebruiker (1 december 2026):** akkoord met alle drie voorstellen: 1a (grafieken in het paneel
+"Wat als"), 2a (tabel en grafiek allebei modelwaarden uit de trend; de tabel van 8c.2 schuift mee), 3a (CI, tegenlezer
+en speelmoment, geen volledige review door Astra).
+
 ## Samenvatting 8c.3 (voor de gebruiker)
 
 1. Wat er komt: onder de uitkomst van een variant zie je per waarde (MAP, HF, CVD, SaO2, CI, lactaat, en PAP of PaCO2
