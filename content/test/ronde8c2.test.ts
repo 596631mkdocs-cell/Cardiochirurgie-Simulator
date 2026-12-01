@@ -347,6 +347,24 @@ describe('ronde 8c.2 · H7 lijst van anders uitgepakt', () => {
     expect(f?.variant.join(' ')).toMatch(/Schok/);
   });
 
+  it('(d) een latere schok op hetzelfde ritme met een andere uitkomst staat in de lijst, zonder ander ritme', () => {
+    const s = sc('V8');
+    const script: Script = [
+      { t: 45, action: { type: 'rea_alarm' } },
+      { t: 50, action: { type: 'cpr', on: true } },
+      { t: 60, action: { type: 'drug_bolus', drug: 'adrenaline_bolus', dose: 0.01 } },
+      { t: 100, action: { type: 'defibrillate', joules: 150, sync: false } },
+      { t: 180, action: { type: 'defibrillate', joules: 150, sync: false } },
+    ];
+    const base = mustBase(s, playScript(s, script).runlog);
+    const res = mustWhatIf(base, { kind: 'weglaten', index: 1 });
+    const f = res.flags.find((x) => x.index === 4);
+    expect(f?.kind).toBe('anders');
+    expect(f?.context).toBeNull();
+    expect(f?.original.join(' ')).toMatch(/ritme georganiseerd/);
+    expect(f?.variant.join(' ')).not.toMatch(/ritme georganiseerd/);
+  });
+
   it('de gewijzigde handeling zelf staat niet in de lijst', () => {
     const script = RUN_SCRIPTS.find((x) => x.id === 'V8-goed')!;
     const s = sc('V8');
@@ -437,6 +455,8 @@ describe('ronde 8c.2 · H9 los en herhaalbaar', () => {
     expect(bitDiff(strip(a), strip(b))).toBeNull();
     // The variant shares no objects with the original.
     a.runner.runlog.actions.push({ step: 0, t: 0, action: { type: 'mute' } });
+    const first = a.runner.runlog.actions[0]!.action as unknown as Record<string, unknown>;
+    first.type = 'veranderd';
     a.runner.log.length = 0;
     expect(bitDiff(stateOf(base.original), before)).toBeNull();
     expect(bitDiff(base.log, keep)).toBeNull();
