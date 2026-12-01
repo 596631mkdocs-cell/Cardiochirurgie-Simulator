@@ -394,6 +394,7 @@ Uit de screening van de standaardpatiënt. Hier verandert in 6b-A.4 niets aan; d
 ### K1
 
 - Goed spel kantelt: `drug.ino.pvr.emax`, bovengrens -0,1: tijd verstreken.
+- Geldigheidsgrens stuurt het beloop: `safety.res_rel_max`; ondergrens: pap_map_ratio zonder behandeling +5 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden; bovengrens: pap_map_ratio zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling).
 - Het model weigert: `hemo.spap0` (gemeten startwaarde): Kalibratie mislukt: pulmonale polsdruk (sPAP > mPAP) = -8.995502248875562 (controleer de uitgangswaarden).
 - Het model weigert: `hemo.msfp0`: Kalibratie mislukt: Rvr (MSFP > CVD) = -0.9076667644828936 (controleer de uitgangswaarden).
 
@@ -406,5 +407,6 @@ Uit de screening van de standaardpatiënt. Hier verandert in 6b-A.4 niets aan; d
 ### K7
 
 - Goed spel kantelt: `hemo.map0` (gemeten startwaarde), ondergrens 50: tijd verstreken.
+- Geldigheidsgrens stuurt het beloop: `safety.contractility_max`; ondergrens: map zonder behandeling −0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); bovengrens: map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling).
 - Het model weigert: `hemo.spap0` (gemeten startwaarde): Kalibratie mislukt: pulmonale polsdruk (sPAP > mPAP) = 0 (controleer de uitgangswaarden).
 - Het model weigert: `hemo.msfp0`: Kalibratie mislukt: Rvr (MSFP > CVD) = -2.676598420472823 (controleer de uitgangswaarden).

@@ -580,7 +580,8 @@ export function rapport(doc: Resultaat): string {
     const c = doc.casussen[id] as CasusResultaat;
     const s = sc(id);
     const goedKantelt = Object.entries(c.screening).filter(([, r]) => (['lo', 'hi'] as const).some((k) => r[k].goed && r[k].goed?.afloop !== c.referentie.goed.afloop));
-    const grens = Object.entries(c.screening).filter(([x, r]) => soortVan(x) === 'geldigheidsgrens' && (r.effect >= DREMPEL || r.kantelt));
+    // A validity bound should not move the course at all within its range: any effect is a finding.
+    const grens = Object.entries(c.screening).filter(([x, r]) => soortVan(x) === 'geldigheidsgrens' && (r.effect > 0 || r.kantelt));
     const fout = Object.entries(c.screening).filter(([, r]) => r.lo.fout || r.hi.fout);
     if (!goedKantelt.length && !grens.length && !fout.length) continue;
     L.push(`### ${id}`, '');
