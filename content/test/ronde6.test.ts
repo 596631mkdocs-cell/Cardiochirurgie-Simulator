@@ -297,7 +297,8 @@ describe('ronde 6 · G5 vragenlijst verwacht beloop, vooraf vastgelegd', () => {
     expect(sha(OLD)).toBe(OLD_SHA);
     const oldRow = prereg.split('\n').find((l) => l.includes(OLD_SHA)) ?? '';
     expect(oldRow).toMatch(/vervangen/i);
-    expect(prereg.split('\n').find((l) => l.includes(sha(NEW))) ?? '').not.toMatch(/vervangen/i);
+    // Round 6b-A.4 (choice 2b): v2 is replaced in turn by v3, for the questionnaire R6-2 (content/test/r6bA4-vragenlijst.test.ts).
+    expect(prereg.split('\n').find((l) => l.includes(sha(NEW))) ?? '').toMatch(/vervangen/i);
   });
 
   it('de nieuwe vastlegging zegt wat ze vervangt en waarom; alleen de nabloedingsvragen (V7) verschillen', () => {

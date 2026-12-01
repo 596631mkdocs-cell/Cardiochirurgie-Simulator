@@ -30,6 +30,7 @@ function run(population: Population, values: Record<string, number>): Out {
 
 const lines: string[] = [];
 lines.push('# Gevoeligheidsanalyse (§8.7, punt 5)', '');
+lines.push('> Deze analyse gaat over één gescripte uitdaging zonder casus. De analyse per casus (ronde 6b-A.4) staat in `docs/kalibratie/R6bA4-gevoeligheid.md`.', '');
 lines.push(`Gegenereerd door \`pnpm sensitivity\` op ${new Date().toISOString().slice(0, 10)}. Elke engineparameter uit het register (groepen ${GROUPS.map((g) => g.replace('.', '')).join(', ')}) is ±${REL * 100} % veranderd. Uitdaging: gescript verlies van stressed volume van ${LOSS_ML_PER_KG_MIN} mL/kg/min gedurende ${LOSS_MINUTES} minuten (zoals V1), uitkomst na ${DURATION_S / 60} minuten met baroreflex aan, laag L3.`, '');
 lines.push('Lees de tabel als een tornadodiagram: bovenaan staan de parameters die de uitkomst het sterkst sturen en dus als eerste door experts gekalibreerd moeten worden. Alle waarden zijn placeholders; de analyse toont gevoeligheid van het model, geen klinische waarheid.', '');
 
