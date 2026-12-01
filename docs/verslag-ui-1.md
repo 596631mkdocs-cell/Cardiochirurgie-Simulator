@@ -30,18 +30,12 @@ na `pnpm build`.
 
 ## Wat nog niet klopt
 
-- De alarmtekst breekt op woorden af, hooguit drie regels, minstens 8,5 em breed. Onder 1200 px krijgt de alarmbalk
-  een eigen rij in de kop (kop 108 px in plaats van 54 bij 1024 px). Een uitzonderlijk lange alarmtekst kan na drie
-  regels nog worden afgekapt; de indeling van de kop is aan U3 (IC aan bed).
-- De nachtstand dimt de monitorwaarden en golven niet meer (vaste kleuren in `icu/Monitor.tsx` en canvas); vroeger
-  deed het filter dat wel, samen met de alarmen. Of de monitor 's nachts een eigen dimstand krijgt: in U3.
-- Rood voor HOOG staat nog op twee manieren: `--al-high` (#d42b24, alarmbalk en tegels) en het oude `--alarm-high`
-  (#ff4d4d, reanimatiebalk en -knop, OK-meldingen). Het oude rood wordt ook als tekstkleur gebruikt; #d42b24 haalt als
-  tekst op donker het contrast niet. Gelijktrekken in U3 en de OK-PR. Amber (MIDDEL) is wel gelijkgetrokken.
-- De casuslijst heeft per kaart een hoofdknop in accentkleur: meer dan één hoofdknop per scherm. Hoort bij de
-  indeling van de casuslijst, niet bij de basis.
-- Het IC-scherm houdt 14 px (A600).
-- `pnpm stand` herkent het UI-spoor niet in zijn overzicht (het script is van de werkwijze, niet van dit spoor).
+Na U1.1 (zie onderaan) is de lijst van U1 afgewerkt. Wat overblijft:
+
+- Onder 1200 px staat de alarmbalk op een eigen rij in de kop (108 px in plaats van 54 bij 1024 px); de kop zelf
+  opnieuw indelen hoort bij U3 (IC aan bed).
+- De basis staat nog in een eigen bestand (A601). #8 is samengevoegd, maar #31 (IC) heeft `icu.css` open; daarna kan
+  de basis in `styles.css` en `icu.css` op.
 
 ## Tegenlezing
 
@@ -71,3 +65,20 @@ niet of er tekst werd afgekapt. Herstel:
 - De controle voor smallere schermen meet nu ook afkappen en overlap met de klok.
 - Lokaal nagespeeld met 0,06 em extra letterafstand in de kop, als nabootsing van een bredere letter: bij 1366, 1280 en
   1024 px wordt niets afgekapt.
+
+## U1.1: de restpunten van U1
+
+Na de samenvoeging van #28 op verzoek van de gebruiker afgewerkt (alleen `basis.css`, `e2e/run.mjs` en
+`scripts/werk/stand.mjs`):
+
+| Restpunt | Herstel | Controle |
+| --- | --- | --- |
+| Alarmtekst kon na drie regels worden afgekapt | Geen afkapping meer: een langere tekst maakt de balk hoger | e2e "U1: nachtstand …" en "U1: smaller scherm …" (`cut`) |
+| Nachtstand dimde de monitor niet | Golven (canvas) en tegels die niet in alarm zijn op helderheid 0,78; alarmtegels en alarmbalk niet (A602) | e2e "U1: nachtstand …" (`wave`, `calm`, `loud`) |
+| Twee roden voor HOOG | Reanimatiebalk, -knop, rollen en de OK-balk op `--al-high`; als tekst `--al-high-text`, zelfde tint (A603) | e2e: rand van de reanimatieknop is #d42b24 |
+| Hoofdknop op elke kaart van de casuslijst | Startknop van een kaart is een gewone knop | e2e "U1: casuslijst zonder hoofdknop per kaart" |
+| IC-scherm op 14 px (A600) | IC volgt 15 px; dichte knoprasters houden 12 px zijruimte (A600 vervallen) | e2e: tekstmaat 15 px; schermafdrukken `docs/ui/u1/na/` |
+| `pnpm stand` kende het UI-spoor niet | `trackOf` herkent `ui-…`-branches en titels "UI U…" | `node scripts/werk/stand.mjs` |
+
+`scripts/werk/stand.mjs` valt onder de werkwijze, niet onder het UI-spoor; aangepast op uitdrukkelijk verzoek van de
+gebruiker.
