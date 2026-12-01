@@ -86,3 +86,7 @@ waar het vandaan komt.
 29. **Elke toestand heeft een uitgang, en klopt met de meetkunde.** Zoek met een raster van bewegingen (ook sprongen en
     scheve bewegingen) naar standen waarin de toestand niet meer klopt met wat er ligt ("in het weefsel" met de hele
     naald erboven), en naar toestanden waar geen invoer meer uit leidt. (Tweede tegenlezing R10.0, T1.)
+30. **Geen drempel op wat de machine bepaalt.** Het aantal beelden van een poging is de beeldsnelheid van de machine
+    maal de duur. Een end-to-endcontrole toetst de tijd die de beelden beslaan, of wat erin staat, niet hoeveel het
+    er zijn; dezelfde familie als les 19. (CI van PR #8: drempel 300, op de runners 275 tot 390 beelden bij 4 tot 8
+    beelden per seconde.)
