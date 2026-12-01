@@ -47,7 +47,7 @@ describe('S2: volledige screening', () => {
     for (const s of SCENARIOS) {
       const c = casus(s.id);
       expect(Object.keys(c.screening).sort()).toEqual(screeningIds(s).sort());
-      expect(Object.keys(c.screening)).toContain(...(s.variability.course ? [ERNST] : []));
+      if (s.variability.course) expect(Object.keys(c.screening)).toContain(ERNST);
       for (const [id, r] of Object.entries(c.screening)) {
         for (const kant of ['lo', 'hi'] as const) {
           const k = r[kant];
@@ -98,7 +98,8 @@ describe('S4: de analyse ziet een effect en ziet geen effect', () => {
     const ref: { geen: Uitkomst; goed: Uitkomst } = { geen: { b1: 60, b2: 0.2, afloop: 'overleden', t: 900 }, goed: { b1: 70, b2: 0.1, afloop: 'gestabiliseerd', t: 500 } };
     expect(effect(ref, ref)).toEqual({ effect: 0, kantelt: false });
     expect(effect(ref, { geen: { ...ref.geen, b1: 54 }, goed: ref.goed }).effect).toBeCloseTo(0.1, 12);
-    expect(effect(ref, { geen: ref.geen, goed: { ...ref.goed, b2: 0.15 } }).effect).toBeCloseTo(0.5, 12);
+    // B2 is scaled by the untreated B2 (0.2): 0.05 / 0.2.
+    expect(effect(ref, { geen: ref.geen, goed: { ...ref.goed, b2: 0.15 } }).effect).toBeCloseTo(0.25, 12);
     expect(effect(ref, { geen: ref.geen, goed: { ...ref.goed, afloop: 'tijd verstreken' } }).kantelt).toBe(true);
   });
 });
