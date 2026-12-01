@@ -1,6 +1,6 @@
 {
  "beschrijving": "Ronde 6b-A.4: gevoeligheidsanalyse per casus (screening, bevestiging over 13 patiëntnummers, samenspel); exacte getallen",
- "commit": "5cdc5365de9639e82205add53df1e823dbdf2fbb",
+ "commit": "15b1d113e24cff6833c3a2e029e745e254d21246",
  "model": {
   "engine_version": "0.6.0",
   "scenarios": {
@@ -47714,7 +47714,7 @@
       }
      },
      "effect": 0.1441402418741404,
-     "kantelt": true
+     "kantelt": false
     },
     "peri.drain_strip_gain": {
      "waarde": 0.5,
@@ -62395,7 +62395,7 @@
       {
        "variant": 0,
        "effect": 0.1441402418741404,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 1,
@@ -62420,7 +62420,7 @@
       {
        "variant": 389,
        "effect": 0.20732488702700244,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 486,
@@ -62445,21 +62445,21 @@
       {
        "variant": 874,
        "effect": 0.1448347075453175,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 971,
        "effect": 0.15143791280192412,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 1068,
        "effect": 0.20404813064246174,
-       "kantelt": true
+       "kantelt": false
       }
      ],
      "mediaan_effect": 0.16327722647835435,
-     "kantelingen": 13,
+     "kantelingen": 8,
      "gewicht": 1,
      "bepalend": true
     },
@@ -62566,7 +62566,7 @@
       {
        "variant": 389,
        "effect": 0.3470341426720691,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 486,
@@ -62591,22 +62591,22 @@
       {
        "variant": 874,
        "effect": 0.36591022233840775,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 971,
        "effect": 0.41761791203045406,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 1068,
        "effect": 0.2508363163741243,
-       "kantelt": true
+       "kantelt": false
       }
      ],
      "mediaan_effect": 0.40137208561450294,
-     "kantelingen": 5,
-     "gewicht": 0.4526478758675437,
+     "kantelingen": 1,
+     "gewicht": 0.406749414132653,
      "bepalend": true
     },
     "peri.drain_strip_gain": {
@@ -62688,7 +62688,7 @@
      "id": "peri.vref_ml_kg",
      "soort": "modelwaarde",
      "mediaan_effect": 0.16327722647835435,
-     "kantelingen": 13,
+     "kantelingen": 8,
      "gewicht": 1,
      "bereik": [
       1.2,
@@ -62701,8 +62701,8 @@
      "id": "peri.p0",
      "soort": "modelwaarde",
      "mediaan_effect": 0.40137208561450294,
-     "kantelingen": 5,
-     "gewicht": 0.4526478758675437,
+     "kantelingen": 1,
+     "gewicht": 0.406749414132653,
      "bereik": [
       0.5,
       2
@@ -93958,7 +93958,7 @@
       {
        "variant": 874,
        "effect": 0.1479657429112492,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 971,
@@ -93972,7 +93972,7 @@
       }
      ],
      "mediaan_effect": 0.4355234594804108,
-     "kantelingen": 13,
+     "kantelingen": 12,
      "gewicht": 1,
      "bepalend": true
     },
@@ -94132,7 +94132,7 @@
       {
        "variant": 1,
        "effect": 0.061828835502522383,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 98,
@@ -94191,7 +94191,7 @@
       }
      ],
      "mediaan_effect": 0.1818250275200364,
-     "kantelingen": 9,
+     "kantelingen": 8,
      "gewicht": 1,
      "bepalend": true
     },
@@ -94278,7 +94278,7 @@
       {
        "variant": 1,
        "effect": 0.23592601764222007,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 98,
@@ -94337,8 +94337,8 @@
       }
      ],
      "mediaan_effect": 0.18587884375293157,
-     "kantelingen": 7,
-     "gewicht": 1,
+     "kantelingen": 6,
+     "gewicht": 0.23592601764222007,
      "bepalend": true
     },
     "drug.noradrenaline.svr.hill": {
@@ -94519,7 +94519,7 @@
      "id": "isch.cpp_rel_crit",
      "soort": "modelwaarde",
      "mediaan_effect": 0.4355234594804108,
-     "kantelingen": 13,
+     "kantelingen": 12,
      "gewicht": 1,
      "bereik": [
       0.45,
@@ -94558,7 +94558,7 @@
      "id": "hemo.tsys_hr_exponent",
      "soort": "modelwaarde",
      "mediaan_effect": 0.1818250275200364,
-     "kantelingen": 9,
+     "kantelingen": 8,
      "gewicht": 1,
      "bereik": [
       0.3,
@@ -126925,7 +126925,7 @@
       }
      },
      "effect": 3.370897666787317e-16,
-     "kantelt": true
+     "kantelt": false
     },
     "hemo.t_sys0": {
      "waarde": 0.3,
@@ -126963,7 +126963,7 @@
       }
      },
      "effect": 0.10158850466496355,
-     "kantelt": true
+     "kantelt": false
     },
     "hemo.tau_fill": {
      "waarde": 0.14,
@@ -156841,11 +156841,10 @@
     "rhythm.amio_conversion_per_min",
     "rhythm.af_cv_success",
     "hemo.tsys_hr_exponent",
-    "hemo.t_sys0",
     "isch.cpp_rel_crit",
     "hemo.beta_lv",
-    "hemo.afterload_floor",
-    "hemo.beta_fail_gain"
+    "hemo.beta_fail_gain",
+    "hemo.t_sys0"
    ],
    "bevestiging": {
     "baro.gain": {
@@ -156898,7 +156897,7 @@
       {
        "variant": 777,
        "effect": 0.04279153472051514,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 874,
@@ -156917,8 +156916,8 @@
       }
      ],
      "mediaan_effect": 0.05133594837628706,
-     "kantelingen": 5,
-     "gewicht": 0.05610169604563658,
+     "kantelingen": 4,
+     "gewicht": 0.05215843732125409,
      "bepalend": true
     },
     "rhythm.atrial_kick": {
@@ -156946,7 +156945,7 @@
       {
        "variant": 292,
        "effect": 0.0370052511075288,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 389,
@@ -156971,7 +156970,7 @@
       {
        "variant": 777,
        "effect": 0.03909647112384787,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 874,
@@ -156981,7 +156980,7 @@
       {
        "variant": 971,
        "effect": 0.03352117723579611,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 1068,
@@ -156990,9 +156989,9 @@
       }
      ],
      "mediaan_effect": 0.034321820916866856,
-     "kantelingen": 3,
-     "gewicht": 0.03510339385914033,
-     "bepalend": true
+     "kantelingen": 0,
+     "gewicht": 0.034321820916866856,
+     "bepalend": false
     },
     "rhythm.amio_rate_reduction": {
      "per_variant": [
@@ -157223,7 +157222,7 @@
       {
        "variant": 1,
        "effect": 0.5121385956070312,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 98,
@@ -157238,7 +157237,7 @@
       {
        "variant": 292,
        "effect": 0.5130160568414744,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 389,
@@ -157263,7 +157262,7 @@
       {
        "variant": 777,
        "effect": 0.5113916437854478,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 874,
@@ -157273,7 +157272,7 @@
       {
        "variant": 971,
        "effect": 0.3155675971228259,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 1068,
@@ -157282,80 +157281,7 @@
       }
      ],
      "mediaan_effect": 0.3155675971228259,
-     "kantelingen": 13,
-     "gewicht": 1,
-     "bepalend": true
-    },
-    "hemo.t_sys0": {
-     "per_variant": [
-      {
-       "variant": 0,
-       "effect": 0.10158850466496355,
-       "kantelt": true
-      },
-      {
-       "variant": 1,
-       "effect": 0.3026046224841228,
-       "kantelt": true
-      },
-      {
-       "variant": 98,
-       "effect": 0.1153419817505113,
-       "kantelt": true
-      },
-      {
-       "variant": 195,
-       "effect": 0.10401195951708711,
-       "kantelt": true
-      },
-      {
-       "variant": 292,
-       "effect": 0.30359952856956135,
-       "kantelt": true
-      },
-      {
-       "variant": 389,
-       "effect": 0.10031017223914783,
-       "kantelt": true
-      },
-      {
-       "variant": 486,
-       "effect": 0.09015713604575273,
-       "kantelt": true
-      },
-      {
-       "variant": 583,
-       "effect": 0.10613618161355612,
-       "kantelt": true
-      },
-      {
-       "variant": 680,
-       "effect": 0.09423676606380015,
-       "kantelt": true
-      },
-      {
-       "variant": 777,
-       "effect": 0.10936844352498537,
-       "kantelt": true
-      },
-      {
-       "variant": 874,
-       "effect": 0.29560045781261013,
-       "kantelt": true
-      },
-      {
-       "variant": 971,
-       "effect": 0.11529215627327713,
-       "kantelt": true
-      },
-      {
-       "variant": 1068,
-       "effect": 0.08715248433596774,
-       "kantelt": true
-      }
-     ],
-     "mediaan_effect": 0.10613618161355612,
-     "kantelingen": 13,
+     "kantelingen": 9,
      "gewicht": 1,
      "bepalend": true
     },
@@ -157369,7 +157295,7 @@
       {
        "variant": 1,
        "effect": 0.039597808583495334,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 98,
@@ -157379,12 +157305,12 @@
       {
        "variant": 195,
        "effect": 0.031900966666040406,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 292,
        "effect": 0.03418049663082875,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 389,
@@ -157399,17 +157325,17 @@
       {
        "variant": 583,
        "effect": 0.033311279711963244,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
        "effect": 0.02015874030514891,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 777,
        "effect": 0.03456064703435532,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 874,
@@ -157419,7 +157345,7 @@
       {
        "variant": 971,
        "effect": 0.03497494222698921,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 1068,
@@ -157428,8 +157354,8 @@
       }
      ],
      "mediaan_effect": 0.033311279711963244,
-     "kantelingen": 10,
-     "gewicht": 1,
+     "kantelingen": 3,
+     "gewicht": 0.03456064703435532,
      "bepalend": true
     },
     "hemo.beta_lv": {
@@ -157482,7 +157408,7 @@
       {
        "variant": 777,
        "effect": 0.01865181645671404,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 874,
@@ -157492,7 +157418,7 @@
       {
        "variant": 971,
        "effect": 0.01924555382094873,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 1068,
@@ -157501,79 +157427,6 @@
       }
      ],
      "mediaan_effect": 0.017225952424566114,
-     "kantelingen": 11,
-     "gewicht": 1,
-     "bepalend": true
-    },
-    "hemo.afterload_floor": {
-     "per_variant": [
-      {
-       "variant": 0,
-       "effect": 3.370897666787317e-16,
-       "kantelt": true
-      },
-      {
-       "variant": 1,
-       "effect": 1.1115978314610497e-16,
-       "kantelt": false
-      },
-      {
-       "variant": 98,
-       "effect": 1.1168307801331545e-16,
-       "kantelt": true
-      },
-      {
-       "variant": 195,
-       "effect": 1.1167788056289637e-16,
-       "kantelt": true
-      },
-      {
-       "variant": 292,
-       "effect": 4.40292931571647e-16,
-       "kantelt": false
-      },
-      {
-       "variant": 389,
-       "effect": 3.514123093930392e-16,
-       "kantelt": true
-      },
-      {
-       "variant": 486,
-       "effect": 3.4411380257678416e-16,
-       "kantelt": true
-      },
-      {
-       "variant": 583,
-       "effect": 2.2036448064975246e-16,
-       "kantelt": true
-      },
-      {
-       "variant": 680,
-       "effect": 1.162239662713656e-16,
-       "kantelt": true
-      },
-      {
-       "variant": 777,
-       "effect": 5.621363622672368e-16,
-       "kantelt": false
-      },
-      {
-       "variant": 874,
-       "effect": 1.1178011592406204e-16,
-       "kantelt": true
-      },
-      {
-       "variant": 971,
-       "effect": 1.138437159762496e-16,
-       "kantelt": false
-      },
-      {
-       "variant": 1068,
-       "effect": 4.505260970477184e-16,
-       "kantelt": true
-      }
-     ],
-     "mediaan_effect": 2.2036448064975246e-16,
      "kantelingen": 9,
      "gewicht": 1,
      "bepalend": true
@@ -157588,7 +157441,7 @@
       {
        "variant": 1,
        "effect": 0,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 98,
@@ -157603,7 +157456,7 @@
       {
        "variant": 292,
        "effect": 0,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 389,
@@ -157618,17 +157471,17 @@
       {
        "variant": 583,
        "effect": 0,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
        "effect": 0,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 777,
        "effect": 0,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 874,
@@ -157638,65 +157491,99 @@
       {
        "variant": 971,
        "effect": 0,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 1068,
        "effect": 0,
-       "kantelt": true
+       "kantelt": false
       }
      ],
      "mediaan_effect": 0,
-     "kantelingen": 13,
-     "gewicht": 1,
+     "kantelingen": 6,
+     "gewicht": 0,
+     "bepalend": true
+    },
+    "hemo.t_sys0": {
+     "per_variant": [
+      {
+       "variant": 0,
+       "effect": 0.10158850466496355,
+       "kantelt": false
+      },
+      {
+       "variant": 1,
+       "effect": 0.3026046224841228,
+       "kantelt": false
+      },
+      {
+       "variant": 98,
+       "effect": 0.1153419817505113,
+       "kantelt": true
+      },
+      {
+       "variant": 195,
+       "effect": 0.10401195951708711,
+       "kantelt": true
+      },
+      {
+       "variant": 292,
+       "effect": 0.30359952856956135,
+       "kantelt": false
+      },
+      {
+       "variant": 389,
+       "effect": 0.10031017223914783,
+       "kantelt": false
+      },
+      {
+       "variant": 486,
+       "effect": 0.09015713604575273,
+       "kantelt": false
+      },
+      {
+       "variant": 583,
+       "effect": 0.10613618161355612,
+       "kantelt": true
+      },
+      {
+       "variant": 680,
+       "effect": 0.09423676606380015,
+       "kantelt": true
+      },
+      {
+       "variant": 777,
+       "effect": 0.10936844352498537,
+       "kantelt": false
+      },
+      {
+       "variant": 874,
+       "effect": 0.29560045781261013,
+       "kantelt": true
+      },
+      {
+       "variant": 971,
+       "effect": 0.11529215627327713,
+       "kantelt": false
+      },
+      {
+       "variant": 1068,
+       "effect": 0.08715248433596774,
+       "kantelt": true
+      }
+     ],
+     "mediaan_effect": 0.10613618161355612,
+     "kantelingen": 6,
+     "gewicht": 0.30359952856956135,
      "bepalend": true
     }
    },
    "gekozen": [
     {
-     "id": "hemo.beta_fail_gain",
-     "soort": "modelwaarde",
-     "mediaan_effect": 0,
-     "kantelingen": 13,
-     "gewicht": 1,
-     "bereik": [
-      0,
-      3
-     ],
-     "lager": "map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken",
-     "hoger": "map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling)"
-    },
-    {
-     "id": "hemo.t_sys0",
-     "soort": "modelwaarde",
-     "mediaan_effect": 0.10613618161355612,
-     "kantelingen": 13,
-     "gewicht": 1,
-     "bereik": [
-      0.25,
-      0.35
-     ],
-     "lager": "map zonder behandeling +3 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling)",
-     "hoger": "map zonder behandeling −10 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken"
-    },
-    {
-     "id": "hemo.tsys_hr_exponent",
-     "soort": "modelwaarde",
-     "mediaan_effect": 0.3155675971228259,
-     "kantelingen": 13,
-     "gewicht": 1,
-     "bereik": [
-      0.3,
-      0.7
-     ],
-     "lager": "map zonder behandeling −14 %; afstand tot stabiel bij goed spel +75 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken; goed spel: overleden in plaats van gestabiliseerd",
-     "hoger": "map zonder behandeling +3 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling)"
-    },
-    {
      "id": "hemo.beta_lv",
      "soort": "modelwaarde",
      "mediaan_effect": 0.017225952424566114,
-     "kantelingen": 11,
+     "kantelingen": 9,
      "gewicht": 1,
      "bereik": [
       0.2,
@@ -157706,11 +157593,50 @@
      "hoger": "map zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling)"
     },
     {
+     "id": "hemo.tsys_hr_exponent",
+     "soort": "modelwaarde",
+     "mediaan_effect": 0.3155675971228259,
+     "kantelingen": 9,
+     "gewicht": 1,
+     "bereik": [
+      0.3,
+      0.7
+     ],
+     "lager": "map zonder behandeling −14 %; afstand tot stabiel bij goed spel +75 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken; goed spel: overleden in plaats van gestabiliseerd",
+     "hoger": "map zonder behandeling +3 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling)"
+    },
+    {
+     "id": "hemo.t_sys0",
+     "soort": "modelwaarde",
+     "mediaan_effect": 0.10613618161355612,
+     "kantelingen": 6,
+     "gewicht": 0.30359952856956135,
+     "bereik": [
+      0.25,
+      0.35
+     ],
+     "lager": "map zonder behandeling +3 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling)",
+     "hoger": "map zonder behandeling −10 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken"
+    },
+    {
+     "id": "baro.gain",
+     "soort": "modelwaarde",
+     "mediaan_effect": 0.05133594837628706,
+     "kantelingen": 4,
+     "gewicht": 0.05215843732125409,
+     "bereik": [
+      1,
+      6
+     ],
+     "lager": "map zonder behandeling −5 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling)",
+     "hoger": "map zonder behandeling +2 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling)"
+    },
+    {
      "id": "isch.cpp_rel_crit",
      "soort": "modelwaarde",
      "mediaan_effect": 0.033311279711963244,
-     "kantelingen": 10,
-     "gewicht": 1,
+     "kantelingen": 3,
+     "gewicht": 0.03456064703435532,
      "bereik": [
       0.45,
       0.75
@@ -157719,34 +157645,34 @@
      "hoger": "map zonder behandeling −3 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken"
     },
     {
-     "id": "hemo.afterload_floor",
+     "id": "hemo.beta_fail_gain",
      "soort": "modelwaarde",
-     "mediaan_effect": 2.2036448064975246e-16,
-     "kantelingen": 9,
-     "gewicht": 1,
+     "mediaan_effect": 0,
+     "kantelingen": 6,
+     "gewicht": 0,
      "bereik": [
-      0.1,
-      0.5
+      0,
+      3
      ],
-     "lager": "map zonder behandeling −0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling)",
-     "hoger": "map zonder behandeling −0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken"
+     "lager": "map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: overleden in plaats van tijd verstreken",
+     "hoger": "map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling)"
     }
    ],
    "samenspel": {
     "ids": [
-     "hemo.beta_fail_gain",
-     "hemo.t_sys0",
-     "hemo.tsys_hr_exponent",
      "hemo.beta_lv",
+     "hemo.tsys_hr_exponent",
+     "hemo.t_sys0",
+     "baro.gain",
      "isch.cpp_rel_crit",
-     "hemo.afterload_floor"
+     "hemo.beta_fail_gain"
     ],
     "trekkingen": 200,
     "geweigerd": 0,
-    "r2_b1": 0.5864803915955713,
-    "r2_b2": 0.2785336208416105,
-    "r2_alle_b1": 0.6044078220411526,
-    "r2_alle_b2": 0.30328491434006355,
+    "r2_b1": 0.5917002522498296,
+    "r2_b2": 0.3586234500646164,
+    "r2_alle_b1": 0.6251713203275604,
+    "r2_alle_b2": 0.37393812669341076,
     "klein_aantal": false
    }
   },
@@ -189623,7 +189549,7 @@
       }
      },
      "effect": 0.00025222710128772587,
-     "kantelt": true
+     "kantelt": false
     },
     "hemo.map0": {
      "waarde": 68,
@@ -189690,7 +189616,7 @@
       }
      },
      "effect": 0,
-     "kantelt": true
+     "kantelt": false
     },
     "hemo.cvp0": {
      "waarde": 6,
@@ -189728,7 +189654,7 @@
       }
      },
      "effect": 0.002750206271464577,
-     "kantelt": true
+     "kantelt": false
     },
     "hemo.ci0": {
      "waarde": 2.4,
@@ -189804,7 +189730,7 @@
       }
      },
      "effect": 0.0010471238842226507,
-     "kantelt": true
+     "kantelt": false
     },
     "hemo.mpap0": {
      "waarde": 20,
@@ -189947,7 +189873,7 @@
       }
      },
      "effect": 0.0017301087292748473,
-     "kantelt": true
+     "kantelt": false
     },
     "hemo.msfp0": {
      "waarde": 14,
@@ -190251,7 +190177,7 @@
       }
      },
      "effect": 0.0001689744743440272,
-     "kantelt": true
+     "kantelt": false
     },
     "hemo.tau_fill": {
      "waarde": 0.1,
@@ -190327,7 +190253,7 @@
       }
      },
      "effect": 0.00003679993347946076,
-     "kantelt": true
+     "kantelt": false
     },
     "hemo.map_form_factor": {
      "waarde": 0.333,
@@ -190365,7 +190291,7 @@
       }
      },
      "effect": 0,
-     "kantelt": true
+     "kantelt": false
     },
     "hemo.pit_transmission": {
      "waarde": 0.4,
@@ -190403,7 +190329,7 @@
       }
      },
      "effect": 0.0011058672710106987,
-     "kantelt": true
+     "kantelt": false
     },
     "hemo.pit_spont": {
      "waarde": -2,
@@ -190973,7 +190899,7 @@
       }
      },
      "effect": 0.001366334316101103,
-     "kantelt": true
+     "kantelt": false
     },
     "baro.tau_hr": {
      "waarde": 7,
@@ -204995,7 +204921,7 @@
       }
      },
      "effect": 0.01561027060518469,
-     "kantelt": true
+     "kantelt": false
     },
     "coag.w_plt": {
      "waarde": 0.2,
@@ -206325,7 +206251,7 @@
       }
      },
      "effect": 0,
-     "kantelt": true
+     "kantelt": false
     },
     "isch.sao2_crit": {
      "waarde": 0.7,
@@ -206401,7 +206327,7 @@
       }
      },
      "effect": 0,
-     "kantelt": true
+     "kantelt": false
     },
     "isch.tau_off": {
      "waarde": 900,
@@ -207731,7 +207657,7 @@
       }
      },
      "effect": 0,
-     "kantelt": true
+     "kantelt": false
     },
     "isch.ph_crit": {
      "waarde": 7.2,
@@ -220119,7 +220045,7 @@
       }
      },
      "effect": 0.0016710325794289749,
-     "kantelt": true
+     "kantelt": false
     }
    },
    "kandidaten": [
@@ -220129,17 +220055,7 @@
     "hemo.stressed_fraction",
     "coag.fib_crit",
     "coag.plt_crit",
-    "coag.w_fib",
     "coag.plt_adequate",
-    "ernst",
-    "baro.a_v",
-    "hemo.pit_transmission",
-    "hemo.t_sys0",
-    "hemo.tsys_hr_exponent",
-    "hemo.map_form_factor",
-    "isch.cpp_rel_crit",
-    "isch.cpp_rel_floor",
-    "isch.tau_on",
     "coag.fib_rise_per_mg_kg"
    ],
    "bevestiging": {
@@ -220367,17 +220283,17 @@
       {
        "variant": 0,
        "effect": 0.0017301087292748473,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 1,
        "effect": 0.0014221577914512098,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 98,
        "effect": 0.0015333603704288888,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 195,
@@ -220392,17 +220308,17 @@
       {
        "variant": 389,
        "effect": 0.0015010504438087036,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 486,
        "effect": 0.001236677337834561,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 583,
        "effect": 0.0009633522191649257,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
@@ -220431,9 +220347,9 @@
       }
      ],
      "mediaan_effect": 0.0015877076650260265,
-     "kantelingen": 6,
-     "gewicht": 0.0022889808801742294,
-     "bepalend": true
+     "kantelingen": 0,
+     "gewicht": 0.0015877076650260265,
+     "bepalend": false
     },
     "coag.fib_crit": {
      "per_variant": [
@@ -220581,79 +220497,6 @@
      "gewicht": 1,
      "bepalend": true
     },
-    "coag.w_fib": {
-     "per_variant": [
-      {
-       "variant": 0,
-       "effect": 0.01561027060518469,
-       "kantelt": true
-      },
-      {
-       "variant": 1,
-       "effect": 0.009207142370649554,
-       "kantelt": true
-      },
-      {
-       "variant": 98,
-       "effect": 0.01645166726384532,
-       "kantelt": true
-      },
-      {
-       "variant": 195,
-       "effect": 0.0171793874818578,
-       "kantelt": false
-      },
-      {
-       "variant": 292,
-       "effect": 0.017264732970491848,
-       "kantelt": false
-      },
-      {
-       "variant": 389,
-       "effect": 0.011506899233248198,
-       "kantelt": true
-      },
-      {
-       "variant": 486,
-       "effect": 0.016187582528823186,
-       "kantelt": false
-      },
-      {
-       "variant": 583,
-       "effect": 0.015032452684122533,
-       "kantelt": true
-      },
-      {
-       "variant": 680,
-       "effect": 0.014571188134805844,
-       "kantelt": false
-      },
-      {
-       "variant": 777,
-       "effect": 0.0063241478005316275,
-       "kantelt": false
-      },
-      {
-       "variant": 874,
-       "effect": 0.0197288398432104,
-       "kantelt": false
-      },
-      {
-       "variant": 971,
-       "effect": 0.01861188523454097,
-       "kantelt": true
-      },
-      {
-       "variant": 1068,
-       "effect": 0.01751289165122572,
-       "kantelt": false
-      }
-     ],
-     "mediaan_effect": 0.016187582528823186,
-     "kantelingen": 6,
-     "gewicht": 0.0197288398432104,
-     "bepalend": true
-    },
     "coag.plt_adequate": {
      "per_variant": [
       {
@@ -220726,663 +220569,6 @@
      "kantelingen": 8,
      "gewicht": 1,
      "bepalend": true
-    },
-    "ernst": {
-     "per_variant": [
-      {
-       "variant": 0,
-       "effect": 0.0016710325794289749,
-       "kantelt": true
-      },
-      {
-       "variant": 1,
-       "effect": 0.0008064689173789035,
-       "kantelt": true
-      },
-      {
-       "variant": 98,
-       "effect": 0.001979669021000232,
-       "kantelt": true
-      },
-      {
-       "variant": 195,
-       "effect": 0.0020796234905855696,
-       "kantelt": true
-      },
-      {
-       "variant": 292,
-       "effect": 0.0018542375729589506,
-       "kantelt": true
-      },
-      {
-       "variant": 389,
-       "effect": 0.0009517327700929428,
-       "kantelt": true
-      },
-      {
-       "variant": 486,
-       "effect": 0.0016126442450930887,
-       "kantelt": true
-      },
-      {
-       "variant": 583,
-       "effect": 0.0016593005868208292,
-       "kantelt": true
-      },
-      {
-       "variant": 680,
-       "effect": 0.0017033904964413866,
-       "kantelt": true
-      },
-      {
-       "variant": 777,
-       "effect": 0.0006050369140562619,
-       "kantelt": true
-      },
-      {
-       "variant": 874,
-       "effect": 0.0028308833017805994,
-       "kantelt": true
-      },
-      {
-       "variant": 971,
-       "effect": 0.0017292108238638314,
-       "kantelt": true
-      },
-      {
-       "variant": 1068,
-       "effect": 0.002040429811892494,
-       "kantelt": true
-      }
-     ],
-     "mediaan_effect": 0.0017033904964413866,
-     "kantelingen": 13,
-     "gewicht": 1,
-     "bepalend": true
-    },
-    "baro.a_v": {
-     "per_variant": [
-      {
-       "variant": 0,
-       "effect": 0.001366334316101103,
-       "kantelt": true
-      },
-      {
-       "variant": 1,
-       "effect": 0.0012232463773653266,
-       "kantelt": true
-      },
-      {
-       "variant": 98,
-       "effect": 0.0014141902338096481,
-       "kantelt": true
-      },
-      {
-       "variant": 195,
-       "effect": 0.0012800837629247288,
-       "kantelt": false
-      },
-      {
-       "variant": 292,
-       "effect": 0.001336633580725197,
-       "kantelt": true
-      },
-      {
-       "variant": 389,
-       "effect": 0.0012520363423279854,
-       "kantelt": true
-      },
-      {
-       "variant": 486,
-       "effect": 0.0015067881198649327,
-       "kantelt": true
-      },
-      {
-       "variant": 583,
-       "effect": 0.0015669411430183186,
-       "kantelt": true
-      },
-      {
-       "variant": 680,
-       "effect": 0.0012860015782333372,
-       "kantelt": false
-      },
-      {
-       "variant": 777,
-       "effect": 0.0010588205005247807,
-       "kantelt": true
-      },
-      {
-       "variant": 874,
-       "effect": 0.0014900583600500773,
-       "kantelt": true
-      },
-      {
-       "variant": 971,
-       "effect": 0.0013337411405939257,
-       "kantelt": false
-      },
-      {
-       "variant": 1068,
-       "effect": 0.0014660640412976892,
-       "kantelt": false
-      }
-     ],
-     "mediaan_effect": 0.001336633580725197,
-     "kantelingen": 9,
-     "gewicht": 1,
-     "bepalend": true
-    },
-    "hemo.pit_transmission": {
-     "per_variant": [
-      {
-       "variant": 0,
-       "effect": 0.0011058672710106987,
-       "kantelt": true
-      },
-      {
-       "variant": 1,
-       "effect": 0.0009422878772450408,
-       "kantelt": true
-      },
-      {
-       "variant": 98,
-       "effect": 0.0010783653153923572,
-       "kantelt": true
-      },
-      {
-       "variant": 195,
-       "effect": 0.001138710872138612,
-       "kantelt": false
-      },
-      {
-       "variant": 292,
-       "effect": 0.0012632296250965874,
-       "kantelt": false
-      },
-      {
-       "variant": 389,
-       "effect": 0.0009711034213787612,
-       "kantelt": false
-      },
-      {
-       "variant": 486,
-       "effect": 0.000979669408041373,
-       "kantelt": false
-      },
-      {
-       "variant": 583,
-       "effect": 0.0009329539771111381,
-       "kantelt": true
-      },
-      {
-       "variant": 680,
-       "effect": 0.0010511178073533782,
-       "kantelt": false
-      },
-      {
-       "variant": 777,
-       "effect": 0.0009502750422563567,
-       "kantelt": false
-      },
-      {
-       "variant": 874,
-       "effect": 0.0013113537835229656,
-       "kantelt": false
-      },
-      {
-       "variant": 971,
-       "effect": 0.0009551224780855281,
-       "kantelt": false
-      },
-      {
-       "variant": 1068,
-       "effect": 0.0012454824303585203,
-       "kantelt": false
-      }
-     ],
-     "mediaan_effect": 0.0010511178073533782,
-     "kantelingen": 4,
-     "gewicht": 0.0012454824303585203,
-     "bepalend": true
-    },
-    "hemo.t_sys0": {
-     "per_variant": [
-      {
-       "variant": 0,
-       "effect": 0.0001689744743440272,
-       "kantelt": true
-      },
-      {
-       "variant": 1,
-       "effect": 0.00020769539605270608,
-       "kantelt": true
-      },
-      {
-       "variant": 98,
-       "effect": 0.00014873311373085686,
-       "kantelt": false
-      },
-      {
-       "variant": 195,
-       "effect": 0.0001833536353135539,
-       "kantelt": false
-      },
-      {
-       "variant": 292,
-       "effect": 0.0001667038577637541,
-       "kantelt": false
-      },
-      {
-       "variant": 389,
-       "effect": 0.00021790809023446126,
-       "kantelt": false
-      },
-      {
-       "variant": 486,
-       "effect": 0.0001833678537269248,
-       "kantelt": false
-      },
-      {
-       "variant": 583,
-       "effect": 0.0001894073149397512,
-       "kantelt": false
-      },
-      {
-       "variant": 680,
-       "effect": 0.00014622240950529775,
-       "kantelt": false
-      },
-      {
-       "variant": 777,
-       "effect": 0.00013491905179798504,
-       "kantelt": false
-      },
-      {
-       "variant": 874,
-       "effect": 0.0001885163669640464,
-       "kantelt": false
-      },
-      {
-       "variant": 971,
-       "effect": 0.00011635013527274809,
-       "kantelt": false
-      },
-      {
-       "variant": 1068,
-       "effect": 0.0001656705316923046,
-       "kantelt": false
-      }
-     ],
-     "mediaan_effect": 0.0001689744743440272,
-     "kantelingen": 2,
-     "gewicht": 0.0001833536353135539,
-     "bepalend": false
-    },
-    "hemo.tsys_hr_exponent": {
-     "per_variant": [
-      {
-       "variant": 0,
-       "effect": 0.00003679993347946076,
-       "kantelt": true
-      },
-      {
-       "variant": 1,
-       "effect": 0.00004708632931711449,
-       "kantelt": true
-      },
-      {
-       "variant": 98,
-       "effect": 0.000031828149995087376,
-       "kantelt": false
-      },
-      {
-       "variant": 195,
-       "effect": 0.00004028143549089937,
-       "kantelt": false
-      },
-      {
-       "variant": 292,
-       "effect": 0.00003587228314220841,
-       "kantelt": false
-      },
-      {
-       "variant": 389,
-       "effect": 0.000049571388677230534,
-       "kantelt": false
-      },
-      {
-       "variant": 486,
-       "effect": 0.000040777261976834695,
-       "kantelt": false
-      },
-      {
-       "variant": 583,
-       "effect": 0.0000425076482453479,
-       "kantelt": false
-      },
-      {
-       "variant": 680,
-       "effect": 0.000031303996306190985,
-       "kantelt": false
-      },
-      {
-       "variant": 777,
-       "effect": 0.000028954615924207186,
-       "kantelt": false
-      },
-      {
-       "variant": 874,
-       "effect": 0.000041118413485174345,
-       "kantelt": false
-      },
-      {
-       "variant": 971,
-       "effect": 0.000024237930582726568,
-       "kantelt": false
-      },
-      {
-       "variant": 1068,
-       "effect": 0.000035648857363365526,
-       "kantelt": false
-      }
-     ],
-     "mediaan_effect": 0.00003679993347946076,
-     "kantelingen": 2,
-     "gewicht": 0.00004028143549089937,
-     "bepalend": false
-    },
-    "hemo.map_form_factor": {
-     "per_variant": [
-      {
-       "variant": 0,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 1,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 98,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 195,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 292,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 389,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 486,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 583,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 680,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 777,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 874,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 971,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 1068,
-       "effect": 0,
-       "kantelt": false
-      }
-     ],
-     "mediaan_effect": 0,
-     "kantelingen": 2,
-     "gewicht": 0,
-     "bepalend": false
-    },
-    "isch.cpp_rel_crit": {
-     "per_variant": [
-      {
-       "variant": 0,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 1,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 98,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 195,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 292,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 389,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 486,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 583,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 680,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 777,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 874,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 971,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 1068,
-       "effect": 0,
-       "kantelt": false
-      }
-     ],
-     "mediaan_effect": 0,
-     "kantelingen": 6,
-     "gewicht": 0,
-     "bepalend": true
-    },
-    "isch.cpp_rel_floor": {
-     "per_variant": [
-      {
-       "variant": 0,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 1,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 98,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 195,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 292,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 389,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 486,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 583,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 680,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 777,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 874,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 971,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 1068,
-       "effect": 0,
-       "kantelt": false
-      }
-     ],
-     "mediaan_effect": 0,
-     "kantelingen": 6,
-     "gewicht": 0,
-     "bepalend": true
-    },
-    "isch.tau_on": {
-     "per_variant": [
-      {
-       "variant": 0,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 1,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 98,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 195,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 292,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 389,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 486,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 583,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 680,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 777,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 874,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 971,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 1068,
-       "effect": 0,
-       "kantelt": false
-      }
-     ],
-     "mediaan_effect": 0,
-     "kantelingen": 2,
-     "gewicht": 0,
-     "bepalend": false
     },
     "coag.fib_rise_per_mg_kg": {
      "per_variant": [
@@ -221486,19 +220672,6 @@
      "hoger": "map zonder behandeling −0 %; afstand tot stabiel bij goed spel +4 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd"
     },
     {
-     "id": "ernst",
-     "soort": "ernst van het beloop",
-     "mediaan_effect": 0.0017033904964413866,
-     "kantelingen": 13,
-     "gewicht": 1,
-     "bereik": [
-      0.8,
-      1.2
-     ],
-     "lager": "map zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden",
-     "hoger": "map zonder behandeling −0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling)"
-    },
-    {
      "id": "coag.fib_crit",
      "soort": "modelwaarde",
      "mediaan_effect": 0.05034316217905587,
@@ -221512,19 +220685,6 @@
      "hoger": "map zonder behandeling +0 %; afstand tot stabiel bij goed spel +5 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd"
     },
     {
-     "id": "baro.a_v",
-     "soort": "modelwaarde",
-     "mediaan_effect": 0.001336633580725197,
-     "kantelingen": 9,
-     "gewicht": 1,
-     "bereik": [
-      0.05,
-      0.25
-     ],
-     "lager": "map zonder behandeling −0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling)",
-     "hoger": "map zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden"
-    },
-    {
      "id": "coag.fib_rise_per_mg_kg",
      "soort": "modelwaarde",
      "mediaan_effect": 0.5128266457933776,
@@ -221536,23 +220696,35 @@
      ],
      "lager": "map zonder behandeling +0 %; afstand tot stabiel bij goed spel +49 % (van de afstand zonder behandeling)",
      "hoger": "map zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling)"
+    },
+    {
+     "id": "coag.plt_adequate",
+     "soort": "modelwaarde",
+     "mediaan_effect": 0.004689662083358594,
+     "kantelingen": 8,
+     "gewicht": 1,
+     "bereik": [
+      80,
+      150
+     ],
+     "lager": "map zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling)",
+     "hoger": "map zonder behandeling −0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); goed spel: tijd verstreken in plaats van gestabiliseerd"
     }
    ],
    "samenspel": {
     "ids": [
      "bleed.med_max_ml_kg_h",
      "coag.plt_crit",
-     "ernst",
      "coag.fib_crit",
-     "baro.a_v",
-     "coag.fib_rise_per_mg_kg"
+     "coag.fib_rise_per_mg_kg",
+     "coag.plt_adequate"
     ],
     "trekkingen": 200,
     "geweigerd": 0,
-    "r2_b1": 0.5065914417389885,
-    "r2_b2": 0.2431556710727325,
-    "r2_alle_b1": 0.8976263171287999,
-    "r2_alle_b2": 0.30796009371058797,
+    "r2_b1": 0.6043613512992465,
+    "r2_b2": 0.192494243253159,
+    "r2_alle_b1": 0.904433634782816,
+    "r2_alle_b2": 0.2061262617240076,
     "klein_aantal": false
    }
   },
@@ -267175,7 +266347,7 @@
       }
      },
      "effect": 0.05066780931771766,
-     "kantelt": true
+     "kantelt": false
     },
     "safety.contractility_min": {
      "waarde": 0.1,
@@ -283409,7 +282581,6 @@
     "pvr.stress_gain",
     "pvr.ph_sensitivity",
     "drug.ino.pvr.ec50",
-    "safety.res_rel_max",
     "drug.ino.pvr.emax",
     "stress.tau",
     "isch.rv_ratio_crit"
@@ -283523,7 +282694,7 @@
       {
        "variant": 486,
        "effect": 0.170838158519293,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 583,
@@ -283557,7 +282728,7 @@
       }
      ],
      "mediaan_effect": 0.061907921357222846,
-     "kantelingen": 1,
+     "kantelingen": 0,
      "gewicht": 0.061907921357222846,
      "bepalend": false
     },
@@ -283707,79 +282878,6 @@
      "gewicht": 0.007365270849544772,
      "bepalend": false
     },
-    "safety.res_rel_max": {
-     "per_variant": [
-      {
-       "variant": 0,
-       "effect": 0.05066780931771766,
-       "kantelt": true
-      },
-      {
-       "variant": 1,
-       "effect": 0.020550057374467245,
-       "kantelt": false
-      },
-      {
-       "variant": 98,
-       "effect": 0.05818498325138885,
-       "kantelt": true
-      },
-      {
-       "variant": 195,
-       "effect": 0.07108335935034257,
-       "kantelt": false
-      },
-      {
-       "variant": 292,
-       "effect": 0.0023380674859021762,
-       "kantelt": false
-      },
-      {
-       "variant": 389,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 486,
-       "effect": 0.037033635548916234,
-       "kantelt": true
-      },
-      {
-       "variant": 583,
-       "effect": 0.01925921275246516,
-       "kantelt": false
-      },
-      {
-       "variant": 680,
-       "effect": 0.037828653179295416,
-       "kantelt": false
-      },
-      {
-       "variant": 777,
-       "effect": 0.03411467659996419,
-       "kantelt": false
-      },
-      {
-       "variant": 874,
-       "effect": 0,
-       "kantelt": false
-      },
-      {
-       "variant": 971,
-       "effect": 0.01457092182791505,
-       "kantelt": false
-      },
-      {
-       "variant": 1068,
-       "effect": 0.027949173680377613,
-       "kantelt": true
-      }
-     ],
-     "mediaan_effect": 0.027949173680377613,
-     "kantelingen": 4,
-     "gewicht": 0.03411467659996419,
-     "bepalend": true
-    },
     "drug.ino.pvr.emax": {
      "per_variant": [
       {
@@ -283888,7 +282986,7 @@
       {
        "variant": 486,
        "effect": 0.15849785226922047,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 583,
@@ -283922,7 +283020,7 @@
       }
      ],
      "mediaan_effect": 0.03483421918627938,
-     "kantelingen": 1,
+     "kantelingen": 0,
      "gewicht": 0.03483421918627938,
      "bepalend": false
     },
@@ -283961,7 +283059,7 @@
       {
        "variant": 486,
        "effect": 0.19802696136786238,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 583,
@@ -283995,7 +283093,7 @@
       }
      ],
      "mediaan_effect": 0.0758521276767454,
-     "kantelingen": 4,
+     "kantelingen": 3,
      "gewicht": 0.0758521276767454,
      "bepalend": true
     }
@@ -284031,7 +283129,7 @@
      "id": "isch.rv_ratio_crit",
      "soort": "modelwaarde",
      "mediaan_effect": 0.0758521276767454,
-     "kantelingen": 4,
+     "kantelingen": 3,
      "gewicht": 0.0758521276767454,
      "bereik": [
       0.75,
@@ -284039,34 +283137,20 @@
      ],
      "lager": "pap_map_ratio zonder behandeling −14 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling)",
      "hoger": "pap_map_ratio zonder behandeling +4 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling)"
-    },
-    {
-     "id": "safety.res_rel_max",
-     "soort": "geldigheidsgrens",
-     "mediaan_effect": 0.027949173680377613,
-     "kantelingen": 4,
-     "gewicht": 0.03411467659996419,
-     "bereik": [
-      5,
-      20
-     ],
-     "lager": "pap_map_ratio zonder behandeling +5 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden",
-     "hoger": "pap_map_ratio zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling)"
     }
    ],
    "samenspel": {
     "ids": [
      "drug.ino.pvr.emax",
      "pvr.ph_sensitivity",
-     "isch.rv_ratio_crit",
-     "safety.res_rel_max"
+     "isch.rv_ratio_crit"
     ],
     "trekkingen": 200,
     "geweigerd": 0,
-    "r2_b1": 0.2316292786585824,
-    "r2_b2": 0.38730144351904483,
-    "r2_alle_b1": 0.32222467936828425,
-    "r2_alle_b2": 0.7052373877106786,
+    "r2_b1": 0.25796501020121054,
+    "r2_b2": 0.23099600345030846,
+    "r2_alle_b1": 0.40811621990865277,
+    "r2_alle_b2": 0.629704397960307,
     "klein_aantal": false
    }
   },
@@ -314794,7 +313878,7 @@
       {
        "variant": 195,
        "effect": 0.899303862354723,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 292,
@@ -314839,11 +313923,11 @@
       {
        "variant": 1068,
        "effect": 0.898685548929175,
-       "kantelt": true
+       "kantelt": false
       }
      ],
      "mediaan_effect": 0.45235643611426113,
-     "kantelingen": 6,
+     "kantelingen": 4,
      "gewicht": 0.45235643611426113,
      "bepalend": true
     },
@@ -314867,7 +313951,7 @@
       {
        "variant": 195,
        "effect": 1.019933400565315,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 292,
@@ -314912,11 +313996,11 @@
       {
        "variant": 1068,
        "effect": 0.9852458919502051,
-       "kantelt": true
+       "kantelt": false
       }
      ],
      "mediaan_effect": 1.0855861296469087,
-     "kantelingen": 13,
+     "kantelingen": 11,
      "gewicht": 1.0855861296469087,
      "bepalend": true
     },
@@ -314940,7 +314024,7 @@
       {
        "variant": 195,
        "effect": 0.8250703546584784,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 292,
@@ -314960,7 +314044,7 @@
       {
        "variant": 583,
        "effect": 0.4602236337026573,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
@@ -314985,13 +314069,13 @@
       {
        "variant": 1068,
        "effect": 0.8318116555815307,
-       "kantelt": true
+       "kantelt": false
       }
      ],
      "mediaan_effect": 0.04781336991291987,
-     "kantelingen": 3,
+     "kantelingen": 0,
      "gewicht": 0.04781336991291987,
-     "bepalend": true
+     "bepalend": false
     },
     "baro.a_svr": {
      "per_variant": [
@@ -315013,7 +314097,7 @@
       {
        "variant": 195,
        "effect": 0.9198922544097617,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 292,
@@ -315058,12 +314142,12 @@
       {
        "variant": 1068,
        "effect": 0.916935444123722,
-       "kantelt": true
+       "kantelt": false
       }
      ],
      "mediaan_effect": 0.916935444123722,
-     "kantelingen": 8,
-     "gewicht": 1,
+     "kantelingen": 6,
+     "gewicht": 0.9198922544097617,
      "bepalend": true
     },
     "hemo.map_form_factor": {
@@ -315086,7 +314170,7 @@
       {
        "variant": 195,
        "effect": 0.8406887886547239,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 292,
@@ -315131,11 +314215,11 @@
       {
        "variant": 1068,
        "effect": 0.8386087512039672,
-       "kantelt": true
+       "kantelt": false
       }
      ],
      "mediaan_effect": 0.23957096540299394,
-     "kantelingen": 3,
+     "kantelingen": 1,
      "gewicht": 0.23957096540299394,
      "bepalend": true
     },
@@ -315232,7 +314316,7 @@
       {
        "variant": 195,
        "effect": 0.8592275302471457,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 292,
@@ -315277,11 +314361,11 @@
       {
        "variant": 1068,
        "effect": 0.8577062212386701,
-       "kantelt": true
+       "kantelt": false
       }
      ],
      "mediaan_effect": 0.31424599460662916,
-     "kantelingen": 3,
+     "kantelingen": 1,
      "gewicht": 0.31424599460662916,
      "bepalend": true
     },
@@ -315305,7 +314389,7 @@
       {
        "variant": 195,
        "effect": 0.8344694774525893,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 292,
@@ -315350,11 +314434,11 @@
       {
        "variant": 1068,
        "effect": 0.8313859226883498,
-       "kantelt": true
+       "kantelt": false
       }
      ],
      "mediaan_effect": 0.22788594175597687,
-     "kantelingen": 2,
+     "kantelingen": 0,
      "gewicht": 0.22788594175597687,
      "bepalend": true
     },
@@ -315378,7 +314462,7 @@
       {
        "variant": 195,
        "effect": 0.8841991896329802,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 292,
@@ -315398,7 +314482,7 @@
       {
        "variant": 583,
        "effect": 0.46066606066028265,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
@@ -315423,11 +314507,11 @@
       {
        "variant": 1068,
        "effect": 0.8847272243083831,
-       "kantelt": true
+       "kantelt": false
       }
      ],
      "mediaan_effect": 0.1678237254080142,
-     "kantelingen": 3,
+     "kantelingen": 0,
      "gewicht": 0.1678237254080142,
      "bepalend": true
     },
@@ -315451,7 +314535,7 @@
       {
        "variant": 195,
        "effect": 0.8620273328350636,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 292,
@@ -315471,7 +314555,7 @@
       {
        "variant": 583,
        "effect": 0.4610129816859963,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
@@ -315496,11 +314580,11 @@
       {
        "variant": 1068,
        "effect": 0.8520830316238509,
-       "kantelt": true
+       "kantelt": false
       }
      ],
      "mediaan_effect": 0.1160948890138644,
-     "kantelingen": 3,
+     "kantelingen": 0,
      "gewicht": 0.1160948890138644,
      "bepalend": true
     },
@@ -315524,7 +314608,7 @@
       {
        "variant": 195,
        "effect": 0.8411869388023703,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 292,
@@ -315569,11 +314653,11 @@
       {
        "variant": 1068,
        "effect": 0.8386788045053429,
-       "kantelt": true
+       "kantelt": false
       }
      ],
      "mediaan_effect": 0.15657665592412345,
-     "kantelingen": 2,
+     "kantelingen": 0,
      "gewicht": 0.15657665592412345,
      "bepalend": true
     },
@@ -315597,7 +314681,7 @@
       {
        "variant": 195,
        "effect": 0.8828295881222815,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 292,
@@ -315617,7 +314701,7 @@
       {
        "variant": 583,
        "effect": 0.4645325983724855,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
@@ -315642,11 +314726,11 @@
       {
        "variant": 1068,
        "effect": 0.8801051771708526,
-       "kantelt": true
+       "kantelt": false
       }
      ],
      "mediaan_effect": 0.11291881857974162,
-     "kantelingen": 3,
+     "kantelingen": 0,
      "gewicht": 0.11291881857974162,
      "bepalend": true
     },
@@ -315743,7 +314827,7 @@
       {
        "variant": 195,
        "effect": 0.8863687308823007,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 292,
@@ -315763,7 +314847,7 @@
       {
        "variant": 583,
        "effect": 0.46091216488345615,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
@@ -315788,11 +314872,11 @@
       {
        "variant": 1068,
        "effect": 0.8847477033063222,
-       "kantelt": true
+       "kantelt": false
       }
      ],
      "mediaan_effect": 0.2100987034162645,
-     "kantelingen": 4,
+     "kantelingen": 1,
      "gewicht": 0.2100987034162645,
      "bepalend": true
     },
@@ -315816,7 +314900,7 @@
       {
        "variant": 195,
        "effect": 0.8621862738968974,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 292,
@@ -315836,7 +314920,7 @@
       {
        "variant": 583,
        "effect": 0.4608181509163825,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
@@ -315861,11 +314945,11 @@
       {
        "variant": 1068,
        "effect": 0.85973243921526,
-       "kantelt": true
+       "kantelt": false
       }
      ],
      "mediaan_effect": 0.13142984539803226,
-     "kantelingen": 3,
+     "kantelingen": 0,
      "gewicht": 0.13142984539803226,
      "bepalend": true
     },
@@ -315889,7 +314973,7 @@
       {
        "variant": 195,
        "effect": 0.8284975176902419,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 292,
@@ -315909,7 +314993,7 @@
       {
        "variant": 583,
        "effect": 0.4590122089135438,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
@@ -315938,7 +315022,7 @@
       }
      ],
      "mediaan_effect": 0.06419550991151507,
-     "kantelingen": 2,
+     "kantelingen": 0,
      "gewicht": 0.06419550991151507,
      "bepalend": false
     }
@@ -315948,7 +315032,7 @@
      "id": "rhythm.avb_escape_rate",
      "soort": "modelwaarde",
      "mediaan_effect": 1.0855861296469087,
-     "kantelingen": 13,
+     "kantelingen": 11,
      "gewicht": 1.0855861296469087,
      "bereik": [
       50,
@@ -315961,8 +315045,8 @@
      "id": "baro.a_svr",
      "soort": "modelwaarde",
      "mediaan_effect": 0.916935444123722,
-     "kantelingen": 8,
-     "gewicht": 1,
+     "kantelingen": 6,
+     "gewicht": 0.9198922544097617,
      "bereik": [
       0.2,
       0.6
@@ -315974,7 +315058,7 @@
      "id": "baro.gain",
      "soort": "modelwaarde",
      "mediaan_effect": 0.45235643611426113,
-     "kantelingen": 6,
+     "kantelingen": 4,
      "gewicht": 0.45235643611426113,
      "bereik": [
       1,
@@ -316000,7 +315084,7 @@
      "id": "isch.cpp_rel_crit",
      "soort": "modelwaarde",
      "mediaan_effect": 0.31424599460662916,
-     "kantelingen": 3,
+     "kantelingen": 1,
      "gewicht": 0.31424599460662916,
      "bereik": [
       0.45,
@@ -316013,7 +315097,7 @@
      "id": "hemo.map_form_factor",
      "soort": "modelwaarde",
      "mediaan_effect": 0.23957096540299394,
-     "kantelingen": 3,
+     "kantelingen": 1,
      "gewicht": 0.23957096540299394,
      "bereik": [
       0.3,
@@ -333086,7 +332170,7 @@
       }
      },
      "effect": 0,
-     "kantelt": true
+     "kantelt": false
     },
     "isch.tau_off": {
      "waarde": 900,
@@ -346782,8 +345866,7 @@
     "isch.cpp_rel_crit",
     "ernst",
     "hemo.map_form_factor",
-    "isch.cpp_rel_floor",
-    "isch.tau_on"
+    "isch.cpp_rel_floor"
    ],
    "bevestiging": {
     "baro.gain": {
@@ -346796,7 +345879,7 @@
       {
        "variant": 1,
        "effect": 0.03633056867815516,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 98,
@@ -346816,7 +345899,7 @@
       {
        "variant": 389,
        "effect": 0.040017633835304496,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 486,
@@ -346846,7 +345929,7 @@
       {
        "variant": 971,
        "effect": 0.03980648630668362,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 1068,
@@ -346855,8 +345938,8 @@
       }
      ],
      "mediaan_effect": 0.0377493264286401,
-     "kantelingen": 7,
-     "gewicht": 1,
+     "kantelingen": 4,
+     "gewicht": 0.03878445312181636,
      "bepalend": true
     },
     "rhythm.jet_cooling_per_c": {
@@ -347015,7 +346098,7 @@
       {
        "variant": 1,
        "effect": 0.05817029777440778,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 98,
@@ -347045,7 +346128,7 @@
       {
        "variant": 583,
        "effect": 0.06114717391031212,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
@@ -347055,7 +346138,7 @@
       {
        "variant": 777,
        "effect": 0.043690881314975505,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 874,
@@ -347074,8 +346157,8 @@
       }
      ],
      "mediaan_effect": 0.05384978562793584,
-     "kantelingen": 6,
-     "gewicht": 0.09722370030573128,
+     "kantelingen": 3,
+     "gewicht": 0.05817029777440778,
      "bepalend": true
     },
     "hemo.t_sys0": {
@@ -347088,7 +346171,7 @@
       {
        "variant": 1,
        "effect": 0.30537883125476933,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 98,
@@ -347118,7 +346201,7 @@
       {
        "variant": 583,
        "effect": 0.2945062791712478,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
@@ -347128,7 +346211,7 @@
       {
        "variant": 777,
        "effect": 0.2879341580016606,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 874,
@@ -347147,7 +346230,7 @@
       }
      ],
      "mediaan_effect": 0.130748071461624,
-     "kantelingen": 13,
+     "kantelingen": 10,
      "gewicht": 1,
      "bepalend": true
     },
@@ -347161,7 +346244,7 @@
       {
        "variant": 1,
        "effect": 0.0425754633817342,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 98,
@@ -347191,7 +346274,7 @@
       {
        "variant": 583,
        "effect": 0.04204273151016756,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
@@ -347201,7 +346284,7 @@
       {
        "variant": 777,
        "effect": 0.03774170989629708,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 874,
@@ -347220,8 +346303,8 @@
       }
      ],
      "mediaan_effect": 0.039930426039822164,
-     "kantelingen": 7,
-     "gewicht": 1,
+     "kantelingen": 4,
+     "gewicht": 0.0425754633817342,
      "bepalend": true
     },
     "hemo.tsys_hr_exponent": {
@@ -347234,7 +346317,7 @@
       {
        "variant": 1,
        "effect": 0.03804168825502701,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 98,
@@ -347249,37 +346332,37 @@
       {
        "variant": 292,
        "effect": 0.039145426930409975,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 389,
        "effect": 0.02605363629352862,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 486,
        "effect": 0.03693687407915274,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 583,
        "effect": 0.03645047127490449,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
        "effect": 0.029888564703349194,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 777,
        "effect": 0.029792327159666065,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 874,
        "effect": 0.031442422629495835,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 971,
@@ -347289,12 +346372,12 @@
       {
        "variant": 1068,
        "effect": 0.025944376590728773,
-       "kantelt": true
+       "kantelt": false
       }
      ],
      "mediaan_effect": 0.03091109406582165,
-     "kantelingen": 13,
-     "gewicht": 1,
+     "kantelingen": 4,
+     "gewicht": 0.03693687407915274,
      "bepalend": true
     },
     "baro.a_svr": {
@@ -347307,7 +346390,7 @@
       {
        "variant": 1,
        "effect": 0.016445008868371563,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 98,
@@ -347327,7 +346410,7 @@
       {
        "variant": 389,
        "effect": 0.01414637803652269,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 486,
@@ -347337,7 +346420,7 @@
       {
        "variant": 583,
        "effect": 0.015658673662561677,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
@@ -347347,7 +346430,7 @@
       {
        "variant": 777,
        "effect": 0.013888291164107029,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 874,
@@ -347357,7 +346440,7 @@
       {
        "variant": 971,
        "effect": 0.013813792284298116,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 1068,
@@ -347366,8 +346449,8 @@
       }
      ],
      "mediaan_effect": 0.014385323436261503,
-     "kantelingen": 9,
-     "gewicht": 1,
+     "kantelingen": 4,
+     "gewicht": 0.01552155203328046,
      "bepalend": true
     },
     "hemo.beta_lv": {
@@ -347380,7 +346463,7 @@
       {
        "variant": 1,
        "effect": 0.005924037976268233,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 98,
@@ -347410,7 +346493,7 @@
       {
        "variant": 583,
        "effect": 0.00556908381532804,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
@@ -347420,7 +346503,7 @@
       {
        "variant": 777,
        "effect": 0.00418047644515164,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 874,
@@ -347430,7 +346513,7 @@
       {
        "variant": 971,
        "effect": 0.00770464438246668,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 1068,
@@ -347439,8 +346522,8 @@
       }
      ],
      "mediaan_effect": 0.0074348122358383,
-     "kantelingen": 9,
-     "gewicht": 1,
+     "kantelingen": 5,
+     "gewicht": 0.008003693963194152,
      "bepalend": true
     },
     "isch.cpp_rel_crit": {
@@ -347453,7 +346536,7 @@
       {
        "variant": 1,
        "effect": 0.008025068023777027,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 98,
@@ -347473,17 +346556,17 @@
       {
        "variant": 389,
        "effect": 0.001073096868250326,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 486,
        "effect": 0.005936352637429165,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 583,
        "effect": 0.005783958970471455,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
@@ -347493,7 +346576,7 @@
       {
        "variant": 777,
        "effect": 0.003743226837501296,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 874,
@@ -347503,7 +346586,7 @@
       {
        "variant": 971,
        "effect": 0.00021164368842331273,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 1068,
@@ -347512,8 +346595,8 @@
       }
      ],
      "mediaan_effect": 0.003084563325098366,
-     "kantelingen": 11,
-     "gewicht": 1,
+     "kantelingen": 5,
+     "gewicht": 0.005936352637429165,
      "bepalend": true
     },
     "ernst": {
@@ -347526,7 +346609,7 @@
       {
        "variant": 1,
        "effect": 0,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 98,
@@ -347566,7 +346649,7 @@
       {
        "variant": 777,
        "effect": 0,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 874,
@@ -347576,7 +346659,7 @@
       {
        "variant": 971,
        "effect": 0,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 1068,
@@ -347585,9 +346668,9 @@
       }
      ],
      "mediaan_effect": 0,
-     "kantelingen": 5,
+     "kantelingen": 2,
      "gewicht": 0,
-     "bepalend": true
+     "bepalend": false
     },
     "hemo.map_form_factor": {
      "per_variant": [
@@ -347599,7 +346682,7 @@
       {
        "variant": 1,
        "effect": 0,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 98,
@@ -347629,7 +346712,7 @@
       {
        "variant": 583,
        "effect": 0,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
@@ -347639,7 +346722,7 @@
       {
        "variant": 777,
        "effect": 0,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 874,
@@ -347658,8 +346741,8 @@
       }
      ],
      "mediaan_effect": 0,
-     "kantelingen": 7,
-     "gewicht": 1,
+     "kantelingen": 4,
+     "gewicht": 0,
      "bepalend": true
     },
     "isch.cpp_rel_floor": {
@@ -347672,80 +346755,7 @@
       {
        "variant": 1,
        "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 98,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 195,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 292,
-       "effect": 0,
        "kantelt": false
-      },
-      {
-       "variant": 389,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 486,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 583,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 680,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 777,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 874,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 971,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 1068,
-       "effect": 0,
-       "kantelt": true
-      }
-     ],
-     "mediaan_effect": 0,
-     "kantelingen": 12,
-     "gewicht": 1,
-     "bepalend": true
-    },
-    "isch.tau_on": {
-     "per_variant": [
-      {
-       "variant": 0,
-       "effect": 0,
-       "kantelt": true
-      },
-      {
-       "variant": 1,
-       "effect": 0,
-       "kantelt": true
       },
       {
        "variant": 98,
@@ -347775,17 +346785,17 @@
       {
        "variant": 583,
        "effect": 0,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 680,
        "effect": 0,
-       "kantelt": false
+       "kantelt": true
       },
       {
        "variant": 777,
        "effect": 0,
-       "kantelt": true
+       "kantelt": false
       },
       {
        "variant": 874,
@@ -347800,11 +346810,11 @@
       {
        "variant": 1068,
        "effect": 0,
-       "kantelt": false
+       "kantelt": true
       }
      ],
      "mediaan_effect": 0,
-     "kantelingen": 6,
+     "kantelingen": 5,
      "gewicht": 0,
      "bepalend": true
     }
@@ -347814,7 +346824,7 @@
      "id": "hemo.t_sys0",
      "soort": "modelwaarde",
      "mediaan_effect": 0.130748071461624,
-     "kantelingen": 13,
+     "kantelingen": 10,
      "gewicht": 1,
      "bereik": [
       0.17,
@@ -347824,11 +346834,50 @@
      "hoger": "map zonder behandeling −12 %; afstand tot stabiel bij goed spel +4 % (van de afstand zonder behandeling)"
     },
     {
+     "id": "rhythm.atrial_kick",
+     "soort": "modelwaarde",
+     "mediaan_effect": 0.05384978562793584,
+     "kantelingen": 3,
+     "gewicht": 0.05817029777440778,
+     "bereik": [
+      0.15,
+      0.25
+     ],
+     "lager": "map zonder behandeling +5 %; afstand tot stabiel bij goed spel −3 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden",
+     "hoger": "map zonder behandeling +2 %; afstand tot stabiel bij goed spel −2 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden"
+    },
+    {
+     "id": "hemo.tau_fill",
+     "soort": "modelwaarde",
+     "mediaan_effect": 0.039930426039822164,
+     "kantelingen": 4,
+     "gewicht": 0.0425754633817342,
+     "bereik": [
+      0.04,
+      0.09
+     ],
+     "lager": "map zonder behandeling +4 %; afstand tot stabiel bij goed spel −2 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden",
+     "hoger": "map zonder behandeling −1 %; afstand tot stabiel bij goed spel +1 % (van de afstand zonder behandeling)"
+    },
+    {
+     "id": "baro.gain",
+     "soort": "modelwaarde",
+     "mediaan_effect": 0.0377493264286401,
+     "kantelingen": 4,
+     "gewicht": 0.03878445312181636,
+     "bereik": [
+      1,
+      6
+     ],
+     "lager": "map zonder behandeling −4 %; afstand tot stabiel bij goed spel +1 % (van de afstand zonder behandeling)",
+     "hoger": "map zonder behandeling +1 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling)"
+    },
+    {
      "id": "hemo.tsys_hr_exponent",
      "soort": "modelwaarde",
      "mediaan_effect": 0.03091109406582165,
-     "kantelingen": 13,
-     "gewicht": 1,
+     "kantelingen": 4,
+     "gewicht": 0.03693687407915274,
      "bereik": [
       0.3,
       0.7
@@ -347837,73 +346886,34 @@
      "hoger": "map zonder behandeling +2 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden"
     },
     {
-     "id": "isch.cpp_rel_floor",
-     "soort": "modelwaarde",
-     "mediaan_effect": 0,
-     "kantelingen": 12,
-     "gewicht": 1,
-     "bereik": [
-      0.1,
-      0.35
-     ],
-     "lager": "map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden",
-     "hoger": "map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling)"
-    },
-    {
-     "id": "isch.cpp_rel_crit",
-     "soort": "modelwaarde",
-     "mediaan_effect": 0.003084563325098366,
-     "kantelingen": 11,
-     "gewicht": 1,
-     "bereik": [
-      0.45,
-      0.75
-     ],
-     "lager": "map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden",
-     "hoger": "map zonder behandeling −0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling)"
-    },
-    {
      "id": "baro.a_svr",
      "soort": "modelwaarde",
      "mediaan_effect": 0.014385323436261503,
-     "kantelingen": 9,
-     "gewicht": 1,
+     "kantelingen": 4,
+     "gewicht": 0.01552155203328046,
      "bereik": [
       0.2,
       0.6
      ],
      "lager": "map zonder behandeling −1 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling)",
      "hoger": "map zonder behandeling +1 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden"
-    },
-    {
-     "id": "hemo.beta_lv",
-     "soort": "modelwaarde",
-     "mediaan_effect": 0.0074348122358383,
-     "kantelingen": 9,
-     "gewicht": 1,
-     "bereik": [
-      0.2,
-      1
-     ],
-     "lager": "map zonder behandeling −0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling)",
-     "hoger": "map zonder behandeling +0 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); zonder behandeling: tijd verstreken in plaats van overleden"
     }
    ],
    "samenspel": {
     "ids": [
      "hemo.t_sys0",
+     "rhythm.atrial_kick",
+     "hemo.tau_fill",
+     "baro.gain",
      "hemo.tsys_hr_exponent",
-     "isch.cpp_rel_floor",
-     "isch.cpp_rel_crit",
-     "baro.a_svr",
-     "hemo.beta_lv"
+     "baro.a_svr"
     ],
     "trekkingen": 200,
     "geweigerd": 0,
-    "r2_b1": 0.33351478726531547,
-    "r2_b2": 0.1205233348088608,
-    "r2_alle_b1": 0.44760938560845154,
-    "r2_alle_b2": 0.16919987451394425,
+    "r2_b1": 0.33128863814894205,
+    "r2_b2": 0.1110307959045197,
+    "r2_alle_b1": 0.3660653459768419,
+    "r2_alle_b2": 0.1725218211981474,
     "klein_aantal": false
    }
   }
