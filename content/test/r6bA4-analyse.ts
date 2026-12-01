@@ -65,6 +65,8 @@ export interface Bevestiging {
   per_variant: { variant: number; effect: number; kantelt: boolean; fout?: string }[];
   mediaan_effect: number;
   kantelingen: number;
+  /** Ranking weight: the median over the patients of the effect, where a tipping outcome counts as at least 1. */
+  gewicht: number;
   bepalend: boolean;
 }
 export type Soort = 'modelwaarde' | 'proces- of teamtijd' | 'geldigheidsgrens' | 'meting of weergave' | 'ernst van het beloop';
@@ -73,6 +75,7 @@ export interface Gekozen {
   soort: Soort;
   mediaan_effect: number;
   kantelingen: number;
+  gewicht: number;
   bereik: [number, number];
   lager: string;
   hoger: string;
@@ -83,6 +86,9 @@ export interface Samenspel {
   geweigerd: number;
   r2_b1: number;
   r2_b2: number;
+  /** The same fit on all candidates: a low R² here too means the course is not linear in these values. */
+  r2_alle_b1: number;
+  r2_alle_b2: number;
   klein_aantal: boolean;
 }
 export interface CasusResultaat {
@@ -121,6 +127,15 @@ export function tekort(conds: Condition[], values: Record<string, number>): numb
     if (d > 0) sum += d / Math.abs(c.value);
   }
   return sum;
+}
+
+/**
+ * A starting value measured at the bed: set by the patient description and marked measurable in the register. The
+ * clinician reads it from the case; it is no calibration target.
+ */
+export function gemeten(s: Scenario, id: string): boolean {
+  if (!(id in s.patient.baseline)) return false;
+  return new ScenarioRunner(s).params.info[id]?.measurable === true;
 }
 
 /** Who can answer a question about this value. */
@@ -268,12 +283,12 @@ export function screenRij(s: Scenario, ref: Paar, id: string): ScreeningRij {
     eff = Math.max(eff, e.effect);
     kantelt ||= e.kantelt;
   }
-  return { waarde, bereik, gemeten: id in s.patient.baseline, lo, hi, effect: eff, kantelt };
+  return { waarde, bereik, gemeten: gemeten(s, id), lo, hi, effect: eff, kantelt };
 }
 
 /** Candidates for step 2: deciding in the screening (not measured, no failure), plus the case's variation list. */
 export function kandidaten(s: Scenario, screening: Record<string, ScreeningRij>): string[] {
-  const eigen = s.variability.sample.map((x) => x.id).filter((id) => !(id in s.patient.baseline));
+  const eigen = s.variability.sample.map((x) => x.id).filter((id) => !gemeten(s, id));
   const sterk = Object.entries(screening)
     .filter(([id, r]) => !r.gemeten && !eigen.includes(id) && Number.isFinite(r.effect) && (r.effect >= DREMPEL || r.kantelt))
     .sort(([a, x], [b, y]) => Number(y.kantelt) - Number(x.kantelt) || y.effect - x.effect || a.localeCompare(b))
@@ -311,7 +326,8 @@ export function bevestig(s: Scenario, id: string, refs: Map<number, Paar>): Beve
   }
   const mediaan_effect = mediaan(per_variant.map((p) => p.effect));
   const kantelingen = per_variant.filter((p) => p.kantelt).length;
-  return { per_variant, mediaan_effect, kantelingen, bepalend: mediaan_effect >= DREMPEL || kantelingen >= KANTEL_MIN };
+  const gewicht = mediaan(per_variant.map((p) => (p.kantelt ? Math.max(1, p.effect) : p.effect)));
+  return { per_variant, mediaan_effect, kantelingen, gewicht, bepalend: mediaan_effect >= DREMPEL || kantelingen >= KANTEL_MIN };
 }
 
 /** R² of an ordinary least-squares fit with intercept. A measure without variance has nothing to explain: R² = 1. */
@@ -358,6 +374,7 @@ export function samenspel(s: Scenario, kand: string[], gekozen: string[]): Samen
   const rng = new Rng(deriveSeed(s.variability.seed, `r6bA4:${s.id}`));
   const ranges = new Map(kand.map((id) => [id, bereikVan(s, id).bereik]));
   const xs: number[][] = [];
+  const alle: number[][] = [];
   const b1: number[] = [];
   const b2: number[] = [];
   let geweigerd = 0;
@@ -373,6 +390,10 @@ export function samenspel(s: Scenario, kand: string[], gekozen: string[]): Samen
         return ((inst.find((x) => x.id === id) as Instelling).value - lo) / (hi - lo);
       });
       xs.push(z);
+      alle.push(kand.map((id) => {
+        const [lo, hi] = ranges.get(id) as [number, number];
+        return ((inst.find((x) => x.id === id) as Instelling).value - lo) / (hi - lo);
+      }));
       b1.push(p.geen.b1);
       b2.push(p.goed.b2);
     } catch {
@@ -381,7 +402,7 @@ export function samenspel(s: Scenario, kand: string[], gekozen: string[]): Samen
   }
   const r2_b1 = regressieR2(xs, b1);
   const r2_b2 = regressieR2(xs, b2);
-  return { ids: gekozen, trekkingen: xs.length, geweigerd, r2_b1, r2_b2, klein_aantal: Math.min(r2_b1, r2_b2) >= R2_MIN };
+  return { ids: gekozen, trekkingen: xs.length, geweigerd, r2_b1, r2_b2, r2_alle_b1: regressieR2(alle, b1), r2_alle_b2: regressieR2(alle, b2), klein_aantal: Math.min(r2_b1, r2_b2) >= R2_MIN };
 }
 
 function pct(x: number): string {
@@ -420,12 +441,12 @@ export function analyseer(s: Scenario, log: (m: string) => void = () => {}): Cas
   for (const id of kand) bevestiging[id] = bevestig(s, id, refs);
   log(`${s.id}: bevestiging van ${kand.length} kandidaten klaar`);
   const gekozen: Gekozen[] = Object.entries(bevestiging)
-    .filter(([id, b]) => b.bepalend && !(id in s.patient.baseline))
-    .sort(([a, x], [b, y]) => y.mediaan_effect - x.mediaan_effect || y.kantelingen - x.kantelingen || a.localeCompare(b))
+    .filter(([id, b]) => b.bepalend && !gemeten(s, id))
+    .sort(([a, x], [b, y]) => y.gewicht - x.gewicht || y.kantelingen - x.kantelingen || a.localeCompare(b))
     .slice(0, MAX_GEKOZEN)
     .map(([id, b]) => {
       const r = screening[id] as ScreeningRij;
-      return { id, soort: soortVan(id), mediaan_effect: b.mediaan_effect, kantelingen: b.kantelingen, bereik: r.bereik, lager: inWoorden(s, referentie, r.lo), hoger: inWoorden(s, referentie, r.hi) };
+      return { id, soort: soortVan(id), mediaan_effect: b.mediaan_effect, kantelingen: b.kantelingen, gewicht: b.gewicht, bereik: r.bereik, lager: inWoorden(s, referentie, r.lo), hoger: inWoorden(s, referentie, r.hi) };
     });
   const sp = samenspel(s, kand, gekozen.map((g) => g.id));
   log(`${s.id}: samenspel klaar (R² ${sp.r2_b1.toFixed(2)} / ${sp.r2_b2.toFixed(2)})`);
@@ -492,17 +513,17 @@ export function rapport(doc: Resultaat): string {
   L.push('**Wat dit is.** Dit rapport toont de gevoeligheid van het model binnen de bereiken van het register. Alle waarden en bereiken zijn placeholder; het is geen klinische waarheid. Het zegt welke waarden het beloop van een casus in het model bepalen, en dus waar het oordeel van een clinicus het meeste uitmaakt.', '');
   L.push('**Hoe gemeten.** Per casus drie stappen.', '');
   L.push(`1. Screening: elke registerwaarde met een bereik, en de ernst van het beloop, los op de onder- en bovengrens van het bereik voor de populatie van de casus, bij de standaardpatiënt, zonder behandeling en met de goede voorbeeldrun.`);
-  L.push(`2. Bevestiging: de kandidaten (bepalend in de screening, plus de variatielijst van de casus, hooguit ${MAX_KANDIDATEN}) bij de 13 vaste patiëntnummers. Bepalend: mediaan effect ten minste ${DREMPEL * 100} %, of de afloop kantelt bij ten minste ${KANTEL_MIN} van de 13.`);
+  L.push(`2. Bevestiging: de kandidaten (bepalend in de screening, plus de variatielijst van de casus, hooguit ${MAX_KANDIDATEN}) bij de 13 vaste patiëntnummers. Bepalend: mediaan effect ten minste ${DREMPEL * 100} %, of de afloop kantelt bij ten minste ${KANTEL_MIN} van de 13. Rangorde: het mediaan effect, waarbij een kantelende afloop telt als ten minste 100 %. Gemeten startwaarden (in de casus gezet en in het register meetbaar) doen niet mee.`);
   L.push(`3. Samenspel: ${N_TREKKINGEN} gezamenlijke trekkingen van alle kandidaten; een lineair model op de gekozen waarden moet ten minste ${R2_MIN * 100} % van de variantie van B1 en B2 verklaren.`, '');
   L.push(`Meetmaten, uit de stabilisatievoorwaarden van de casus zelf: **B1** de eerste kernwaarde zonder behandeling, gemiddeld na ${MEETMOMENTEN_S.map((m) => m / 60).join(', ')} minuten; **B2** de gemiddelde relatieve afstand tot alle kernvoorwaarden met goed spel, over de tijdslimiet van de casus; **B3** de afloop. Effect = de grootste relatieve verschuiving van B1, of van B2 gedeeld door de B2 zonder behandeling.`, '');
   L.push('## Overzicht', '');
-  L.push('| Casus | Gescreend | Exact geen effect | Kandidaten | Bepalend | Gekozen | R² B1 / B2 | Klein aantal bepaalt het beloop |', '| --- | --- | --- | --- | --- | --- | --- | --- |');
+  L.push('| Casus | Gescreend | Exact geen effect | Kandidaten | Bepalend | Gekozen | R² B1 / B2 (gekozen) | R² B1 / B2 (alle kandidaten) | Klein aantal bepaalt het beloop |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   for (const id of ids) {
     const c = doc.casussen[id] as CasusResultaat;
     const scr = Object.values(c.screening);
     const nul = scr.filter((r) => r.effect === 0 && !r.kantelt).length;
     const bep = Object.values(c.bevestiging).filter((b) => b.bepalend).length;
-    L.push(`| ${id} | ${scr.length} | ${nul} | ${c.kandidaten.length} | ${bep} | ${c.gekozen.length} | ${getal(c.samenspel.r2_b1)} / ${getal(c.samenspel.r2_b2)} | ${c.samenspel.klein_aantal ? 'ja' : 'nee'} |`);
+    L.push(`| ${id} | ${scr.length} | ${nul} | ${c.kandidaten.length} | ${bep} | ${c.gekozen.length} | ${getal(c.samenspel.r2_b1)} / ${getal(c.samenspel.r2_b2)} | ${getal(c.samenspel.r2_alle_b1)} / ${getal(c.samenspel.r2_alle_b2)} | ${c.samenspel.klein_aantal ? 'ja' : 'nee'} |`);
   }
   L.push('');
   for (const id of ids) {
@@ -510,8 +531,8 @@ export function rapport(doc: Resultaat): string {
     const s = sc(id);
     L.push(`## ${id}: ${s.title}`, '');
     L.push(`Kernvoorwaarden: ${c.meetmaten.kern.map((k) => `${k.variable} ${k.op} ${getal(k.value)}`).join(', ')}. Standaardpatiënt zonder behandeling: ${c.referentie.geen.afloop} op ${c.referentie.geen.t} s, B1 = ${getal(c.referentie.geen.b1)}; met goed spel: ${c.referentie.goed.afloop} op ${c.referentie.goed.t} s, B2 = ${getal(c.referentie.goed.b2)}.`, '');
-    if (!c.samenspel.klein_aantal) L.push(`**Geen klein aantal waarden bepaalt dit beloop**: de gekozen waarden verklaren ${getal(c.samenspel.r2_b1 * 100)} % (B1) en ${getal(c.samenspel.r2_b2 * 100)} % (B2) van de variantie.`, '');
-    L.push('| Waarde | Soort | Bereik | Mediaan effect | Kantelt bij | Ondergrens | Bovengrens |', '| --- | --- | --- | --- | --- | --- | --- |');
+    if (!c.samenspel.klein_aantal) L.push(`**Geen klein aantal waarden bepaalt dit beloop**: de gekozen waarden verklaren ${getal(c.samenspel.r2_b1 * 100)} % (B1) en ${getal(c.samenspel.r2_b2 * 100)} % (B2) van de variantie; alle ${c.kandidaten.length} kandidaten samen ${getal(c.samenspel.r2_alle_b1 * 100)} % en ${getal(c.samenspel.r2_alle_b2 * 100)} %. ${Math.min(c.samenspel.r2_alle_b1, c.samenspel.r2_alle_b2) < R2_MIN ? 'Ook alle kandidaten samen halen de grens niet lineair: het beloop hangt niet-lineair af van deze waarden (drempels, kantelpunten).' : 'Met alle kandidaten wel: er zijn meer dan zes waarden nodig.'}`, '');
+    L.push('| Waarde | Soort | Bereik | Mediaan effect | Kantelt bij | Ondergrens (standaardpatiënt) | Bovengrens (standaardpatiënt) |', '| --- | --- | --- | --- | --- | --- | --- |');
     for (const g of c.gekozen) L.push(`| \`${g.id}\` | ${soortKort(g.soort)} | ${getal(g.bereik[0])}–${getal(g.bereik[1])} | ${pct(g.mediaan_effect).replace('+', '')} | ${g.kantelingen} van 13 | ${g.lager} | ${g.hoger} |`);
     if (!c.gekozen.length) L.push('| (geen) | | | | | | |');
     L.push('', `Samenspel: ${c.samenspel.trekkingen} trekkingen, ${c.samenspel.geweigerd} door het model geweigerd.`, '');
@@ -545,7 +566,7 @@ export function rapport(doc: Resultaat): string {
   for (const id of ids) {
     const c = doc.casussen[id] as CasusResultaat;
     const s = sc(id);
-    const lijst = s.variability.sample.map((x) => x.id).filter((x) => !(x in s.patient.baseline));
+    const lijst = s.variability.sample.map((x) => x.id).filter((x) => !gemeten(s, x));
     const bep = (x: string) => c.bevestiging[x]?.bepalend === true;
     const fmt = (xs: string[]) => (xs.length ? xs.map((x) => `\`${x}\``).join(', ') : '–');
     L.push(`| ${id} | ${fmt(lijst.filter(bep))} | ${fmt(lijst.filter((x) => !bep(x)))} | ${fmt(c.gekozen.map((g) => g.id).filter((x) => !lijst.includes(x)))} |`);

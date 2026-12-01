@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultRegister } from '@dsim/parameters';
 import { SCENARIOS } from '../index';
 import {
-  DREMPEL, ERNST, KANTEL_MIN, MAX_GEKOZEN, MEETMOMENTEN_S, R2_MIN, VARIANTEN, effect, kernvoorwaarden, leesResultaat,
+  DREMPEL, ERNST, KANTEL_MIN, gemeten, MAX_GEKOZEN, MEETMOMENTEN_S, R2_MIN, VARIANTEN, effect, kernvoorwaarden, leesResultaat,
   modelVingerafdruk, rapport, regressieR2, screeningIds, soortVan, speel, tekort, type CasusResultaat, type Uitkomst,
 } from './r6bA4-analyse';
 import { exactJson } from '../../packages/physio-engine/test/exact';
@@ -110,12 +110,14 @@ describe('S5: bevestigd over patiënten', () => {
     for (const s of SCENARIOS) {
       const c = casus(s.id);
       for (const s2 of s.variability.sample) {
-        if (!(s2.id in s.patient.baseline)) expect(Object.keys(c.bevestiging), `${s.id} ${s2.id}`).toContain(s2.id);
+        if (!gemeten(s, s2.id)) expect(Object.keys(c.bevestiging), `${s.id} ${s2.id}`).toContain(s2.id);
       }
       for (const [id, b] of Object.entries(c.bevestiging)) {
         expect(b.per_variant.length, `${s.id} ${id}`).toBe(VARIANTEN.length);
         const bepalend = b.mediaan_effect >= DREMPEL || b.kantelingen >= KANTEL_MIN;
         expect(b.bepalend, `${s.id} ${id}`).toBe(bepalend);
+        const sorted = b.per_variant.map((p) => (p.kantelt ? Math.max(1, p.effect) : p.effect)).sort((x, y) => x - y);
+        expect(b.gewicht, `${s.id} ${id}`).toBe(sorted[Math.floor(sorted.length / 2)]);
       }
     }
   });
@@ -148,11 +150,12 @@ describe('S7: de keuze per casus', () => {
     for (const s of SCENARIOS) {
       const c = casus(s.id);
       expect(c.gekozen.length).toBeLessThanOrEqual(MAX_GEKOZEN);
-      const med = c.gekozen.map((g) => g.mediaan_effect);
-      expect(med).toEqual([...med].sort((a, b) => b - a));
+      const w = c.gekozen.map((g) => g.gewicht);
+      expect(w).toEqual([...w].sort((a, b) => b - a));
       for (const g of c.gekozen) {
         expect(c.bevestiging[g.id]?.bepalend, `${s.id} ${g.id}`).toBe(true);
-        expect(g.id in s.patient.baseline).toBe(false);
+        expect(gemeten(s, g.id)).toBe(false);
+        expect(g.gewicht).toBe(c.bevestiging[g.id]?.gewicht);
         expect(g.soort).toBe(soortVan(g.id));
         expect(g.lager.length).toBeGreaterThan(0);
         expect(g.hoger.length).toBeGreaterThan(0);
@@ -163,6 +166,12 @@ describe('S7: de keuze per casus', () => {
         }
       }
     }
+  });
+  it('gemeten startwaarde: in de casus gezet en in het register meetbaar', () => {
+    const v4 = scenario('V4');
+    expect(gemeten(v4, 'hemo.map0')).toBe(true);
+    expect(gemeten(v4, 'o2.vo2_per_kg')).toBe(false); // set by the case, but not measured at the bed
+    expect(gemeten(v4, 'peri.vref_ml_kg')).toBe(false);
   });
   it('soort naar wie de vraag kan beantwoorden', () => {
     expect(soortVan('safety.res_rel_max')).toBe('geldigheidsgrens');
