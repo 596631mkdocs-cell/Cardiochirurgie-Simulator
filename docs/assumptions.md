@@ -776,3 +776,27 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   eerste stap van het uur). Liep het origineel in dat uur sneller, dan kan het getal iets verschillen.
 - **A454** Na terugzetten beginnen de golfvormen op de monitor opnieuw: ze worden op de wandklok getekend en horen niet
   bij de simulatietoestand.
+- **A423** Gevoeligheidsanalyse per casus (ronde 6b-A.4): het beloop is gemeten met drie maten uit de
+  stabilisatievoorwaarden van de casus zelf: B1 de eerste kernwaarde zonder behandeling (gemiddeld na 5, 10 en 15
+  minuten), B2 de gemiddelde relatieve afstand tot alle kernvoorwaarden met de goede voorbeeldrun (over de tijdslimiet),
+  B3 de afloop. Het effect op B2 is gedeeld door de B2 zonder behandeling van dezelfde patiënt. Eigen keuze, geen bron
+  gecontroleerd; een andere maat (bijvoorbeeld de tijd tot een drempel) kan een andere rangorde geven.
+- **A424** De analyse neemt het registerbereik voor de populatie van de casus als onzekerheid van elke waarde. Die
+  bereiken zijn placeholder; de uitkomst zegt dus welke waarden het model binnen die bereiken laat sturen, niet welke
+  dat bij echte patiënten doen (V314).
+- **A425** Rapportagekeuzes van 6b-A.4: bepalend bij een mediaan effect van ten minste 10 % over de 13 vaste
+  patiëntnummers of een kantelende afloop bij ten minste 3 van de 13; hooguit 25 kandidaten en 6 gekozen waarden per
+  casus; "een klein aantal bepaalt het beloop" als een lineair model op de gekozen waarden ten minste 70 % van de
+  variantie van B1 en B2 verklaart bij 200 gezamenlijke trekkingen. Een kantelende afloop telt bij de rangorde als
+  100 %. Zonder behandeling telt een andere afloop alleen als het eindmoment ook ten minste 10 % verschuift (een
+  stilstand rond de tijdslimiet is geen ander beloop).
+- **A426** Een gemeten startwaarde is een waarde die de casus in `patient.baseline` zet én die het register meetbaar
+  noemt (`measurable`). Die doet niet mee in de rangorde: de clinicus leest haar uit de casus. `o2.vo2_per_kg` en
+  `o2.shunt_base` zet de casus wel, maar zijn niet aan bed gemeten en doen dus mee.
+- **A427** Vraag B13 van R6-2 gaat uit van heparine volledig geneutraliseerd, fibrinogeen 3 g/L, trombocyten 55 ×10⁹/L
+  en stollingsfactoren 50 % (de waarden van V7 na correctie van heparine en fibrinogeen). Alleen in die situatie hangt
+  het antwoord in het model merkbaar af van `coag.plt_adequate`; met alleen trombocyten (B3) verschuift het antwoord
+  9,8 %. Eigen keuze, geen bron gecontroleerd.
+- **A428** De lineaire R² van 6b-A.4 onderschat de verklaring als het beloop via een kantelpunt van een waarde afhangt.
+  Daarom staat naast de R² van de gekozen waarden die van alle kandidaten samen: is die ook laag, dan is het beloop
+  niet-lineair in deze waarden (V3, V5, V7, K7), niet dat er waarden ontbreken.

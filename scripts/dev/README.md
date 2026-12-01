@@ -20,16 +20,15 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
 - Ronde 5: `ronde5_content.py` met `ronde5_sbar.ts` (de monitorwaarden voor de SBAR's van de voorbeeldruns);
   `probe_r5_calls.ts` (wat elke collega in elke casus zegt); `probe_r5_proposals.ts` (voorstellen in gewone woorden
   tegen de regels van de casus); `v2_course.ts` (het beloop van V2); `fps_icu.mjs` (beeldsnelheid van het IC-scherm).
-- Ronde 5b: `ronde5b_content.py` (het MDO per casus); `mdo_course.ts` (de toestand in de voorbeeldruns voor de
-  MDO-regels); `probe_r5b_mdo.ts` (wat het team in elke casus op elk voorstel zegt).
-- Ronde 6: `ronde6_content.py` (de variatielijst en de ernst van het beloop per casus); `varianten.ts` (elke casus bij
-  een reeks patiëntnummers, zonder behandeling, goed en schadelijk); `kalibratie_voorspel.ts` (de modelvoorspelling
-  per vraag van de vragenlijst; `--schrijf` legt haar vast); `shot6.mjs` (patiëntkeuze, tabblad Patiënt en debrief).
 - Ronde 6b-A: `r6bA1_nulmeting.ts` (de nulmeting van 6b-A.1: uitkomst van elke casus, elk vast patiëntnummer en
   elke voorbeeldrun, en het beloop van de engine per laag en populatie; `--naam r6bA2` voor de nulmeting na 6b-A.2;
   `--controle` vergelijkt alleen). `kalibratie_voorspel.ts --schrijf` schrijft sinds 6b-A.2 alleen de geldende
   vastlegging v2, nooit meer de eerste, en overschrijft een bestaande vastlegging nooit. `kalibratie_verschil.ts` maakt
   de verschillentabel tussen twee vastleggingen uit de bestanden (onafgerond, met doel kalibratie of toets).
+- Ronde 6b-A.4: `r6bA4_gevoeligheid.ts` (gevoeligheidsanalyse per casus, ongeveer een uur op vier kernen; schrijft
+  `docs/kalibratie/R6bA4-gevoeligheid.json` en `.md`; `--controle` rekent alles opnieuw en vergelijkt, `--rapport`
+  schrijft alleen het rapport). `kalibratie_voorspel.ts --schrijf` schrijft nu v3 voor de vragenlijst R6-2;
+  `kalibratie_vragenlijst_verschil.ts` maakt de tabel R6-1 tegen R6-2 met de voorspelling van v3.
 
 ## OK
 
