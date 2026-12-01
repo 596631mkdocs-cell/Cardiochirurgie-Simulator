@@ -3,8 +3,8 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { KALIBRATIE_R6, KALIBRATIE_R6_2, verschillenVragenlijst, voorspelAlle, type Voorspelling } from '../kalibratie';
-import { leesResultaat, noemt } from './r6bA4-analyse';
+import { KALIBRATIE_R6, KALIBRATIE_R6_2, verschillenVragenlijst, voorspel, voorspelAlle, type Voorspelling } from '../kalibratie';
+import { DREMPEL, casusMet, leesResultaat, noemt } from './r6bA4-analyse';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url));
 const sha = (p: string) => createHash('sha256').update(read(p)).digest('hex');
@@ -39,6 +39,27 @@ describe('S9b: nieuwe vragenlijst R6-2', () => {
         if (g.soort !== 'modelwaarde' && g.soort !== 'proces- of teamtijd') continue;
         const dekt = kal.filter((q) => q.model.casus === casus && q.informeert.some((e) => noemt(e, g.id)));
         expect(dekt.length, `${casus} ${g.id}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('een dekkende vraag reageert echt op de waarde: haar antwoord verschuift tussen onder- en bovengrens', { timeout: 600_000 }, () => {
+    for (const casus of ['V2', 'V7']) {
+      const c = doc.casussen[casus];
+      if (!c) throw new Error(casus);
+      for (const g of c.gekozen) {
+        if (g.soort !== 'modelwaarde' && g.soort !== 'proces- of teamtijd') continue;
+        const dekt = KALIBRATIE_R6_2.vragen.filter((q) => q.split === 'kalibratie' && q.model.casus === casus && q.informeert.some((e) => noemt(e, g.id)));
+        const reageert = dekt.filter((q) => {
+          const at = (v: number) => voorspel(q, (s) => casusMet(s, [{ id: g.id, value: v }])).waarde;
+          const lo = at(g.bereik[0]);
+          const hi = at(g.bereik[1]);
+          const ref = voorspel(q).waarde;
+          // A question that cannot be answered at one bound (null) while it can at the other also responds.
+          if (lo === null || hi === null || ref === null) return lo !== hi;
+          return Math.abs(hi - lo) >= DREMPEL * Math.abs(ref);
+        });
+        expect(reageert.map((q) => q.id), `${casus} ${g.id}: ${dekt.map((q) => q.id).join(', ')}`).not.toEqual([]);
       }
     }
   });

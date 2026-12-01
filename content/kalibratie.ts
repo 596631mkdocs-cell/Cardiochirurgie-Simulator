@@ -7,6 +7,7 @@ import { applyAction, type EngineAction, type Snapshot } from '@dsim/physio-engi
 import { HB_GDL_TO_MMOLL } from '@dsim/parameters';
 import { scenarioById } from './index';
 import r6 from './kalibratie/R6-vragen.json';
+import r6v2 from './kalibratie/R6-vragen-v2.json';
 
 export type KalibratieSplit = 'kalibratie' | 'toets';
 type Op = '<' | '<=' | '>' | '>=';
@@ -47,6 +48,8 @@ export interface KalibratieVraag {
   vraag: string;
   informeert: string[];
   model: KalibratieModel;
+  /** Round 6b-A.4: why a calibration question stays although it names no value that decides the course. */
+  reden_zonder_bepalende_waarde?: string;
 }
 export interface KalibratieSet {
   versie: string;
@@ -58,6 +61,11 @@ export interface KalibratieSet {
 }
 
 export const KALIBRATIE_R6 = r6 as unknown as KalibratieSet;
+/**
+ * Round 6b-A.4 (choice 2b): the questionnaire in force. Its calibration questions follow the values that decide the
+ * course of V2 and V7 in the sensitivity analysis; its test questions are those of R6-1. R6-1 stays as it was.
+ */
+export const KALIBRATIE_R6_2 = r6v2 as unknown as KalibratieSet & { vervangt: string; reden: string };
 
 export interface Voorspelling {
   id: string;
@@ -108,9 +116,11 @@ function happened(r: ScenarioRunner, g: Gebeurtenis | KalibratieConditie, since:
 }
 
 /** The case as the question describes it: no MDO, no end before the horizon, the listed events left out. */
-function runnerFor(m: KalibratieModel): ScenarioRunner {
-  const base = scenarioById(m.casus);
-  if (!base) throw new Error(`Kalibratie: onbekende casus ${m.casus}`);
+function runnerFor(m: KalibratieModel, aanpassen?: (s: Scenario) => Scenario): ScenarioRunner {
+  const found = scenarioById(m.casus);
+  if (!found) throw new Error(`Kalibratie: onbekende casus ${m.casus}`);
+  // Round 6b-A.4: the same question for a case with other register values (does the question respond to a value?).
+  const base = aanpassen ? aanpassen(found) : found;
   const drop = new Set(m.zonder ?? []);
   for (const id of drop) if (!base.timeline.some((e) => e.id === id)) throw new Error(`Kalibratie: ${m.casus} heeft geen gebeurtenis ${id}`);
   const sc: Scenario = {
@@ -167,12 +177,12 @@ function timing(samples: { t: number; v: number }[], t0: number, v0: number): { 
   return { begin: b ? min(b.t - t0) : null, max: m ? min(m.t - t0) : null };
 }
 
-/** The model's answer to one question. */
-export function voorspel(q: KalibratieVraag): Voorspelling {
+/** The model's answer to one question (round 6b-A.4: optionally for a case with other register values). */
+export function voorspel(q: KalibratieVraag, aanpassen?: (s: Scenario) => Scenario): Voorspelling {
   const m = q.model;
   const res: Voorspelling = { id: q.id, waarde: null, begin_min: null, maximaal_min: null, opmerking: null };
   const make = () => {
-    const r = runnerFor(m);
+    const r = runnerFor(m, aanpassen);
     const t0 = 'start_s' in m.moment ? (m.moment.start_s > 0 ? until(r, (x) => x.t >= (m.moment as { start_s: number }).start_s) : 0) : until(r, (x) => holds(x.snap, (m.moment as { wanneer: KalibratieConditie }).wanneer));
     return { r, t0 };
   };
@@ -268,5 +278,23 @@ export function verschillen(oud: Voorspelling[], nieuw: Voorspelling[], set: Kal
     const velden = (['waarde', 'begin_min', 'maximaal_min', 'opmerking'] as const).filter((k) => !Object.is(a[k], b[k]));
     if (velden.length) out.push({ id: q.id, split: q.split, velden: [...velden], oud: a, nieuw: b });
   }
+  return out;
+}
+
+/** Round 6b-A.4 (S9c): one question compared between two questionnaires. */
+export interface VraagVerschil {
+  id: string;
+  split: KalibratieSplit;
+  status: 'gelijk' | 'gewijzigd' | 'nieuw' | 'vervallen';
+}
+
+/** Every question of the new questionnaire in its order, then the questions it dropped. */
+export function verschillenVragenlijst(oud: KalibratieSet, nieuw: KalibratieSet): VraagVerschil[] {
+  const out: VraagVerschil[] = nieuw.vragen.map((q) => {
+    const o = oud.vragen.find((x) => x.id === q.id);
+    const status = !o ? 'nieuw' : JSON.stringify(o) === JSON.stringify(q) ? 'gelijk' : 'gewijzigd';
+    return { id: q.id, split: q.split, status };
+  });
+  for (const o of oud.vragen) if (!nieuw.vragen.some((q) => q.id === o.id)) out.push({ id: o.id, split: o.split, status: 'vervallen' });
   return out;
 }
