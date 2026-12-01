@@ -2,7 +2,7 @@
   "versie": "R6-2",
   "vastgelegd_op": "2026-12-01",
   "vervangt": "R6-vragen.json",
-  "reden": "Ronde 6b-A.4: de kalibratievragen gaan alleen over de waarden die in de gevoeligheidsanalyse het beloop van V2 en V7 bepalen (docs/kalibratie/R6bA4-gevoeligheid.md); een vraag telt pas als haar modelantwoord verschuift tussen de onder- en bovengrens van zo'n waarde. Vervallen: A8, A10, A12, B1, B4, B7, B8, B9 en B12 (hun antwoord reageert op geen bepalende waarde). Nieuw: B13 (trombocyten als de andere tekorten zijn opgeheven). De toetsvragen zijn gelijk aan R6-1. Vastgesteld voordat iemand de vragenlijst heeft ingevuld of gezien.",
+  "reden": "Ronde 6b-A.4: de kalibratievragen gaan alleen over de waarden die in de gevoeligheidsanalyse het beloop van V2 en V7 bepalen (docs/kalibratie/R6bA4-gevoeligheid.md); een vraag telt pas als haar modelantwoord verschuift tussen de onder- en bovengrens van zo'n waarde. Vervallen: A10, A12, B4, B7, B8, B9 en B12 (hun antwoord reageert op geen bepalende waarde), B1 (reageert 8 % op de bloedingssnelheid, die B2, B3 en B13 sterker dekken) en A8 (gaat over noradrenaline, dat in V2 niet bepalend is; reageert 11 % op peri.vref_ml_kg, dat A1, A4, A5 en A9 sterker dekken). Nieuw: B13 (trombocyten als de andere tekorten zijn opgeheven). De toetsvragen zijn gelijk aan R6-1. Vastgesteld voordat iemand de vragenlijst heeft ingevuld of gezien.",
   "titel": "Verwacht beloop bij tamponade en nabloeding",
   "uitleg": [
     "Deze vragenlijst legt vast hoe jij het beloop verwacht, voordat je ziet wat het model doet. Met jouw antwoorden kalibreren we het model op een deel van de vragen en toetsen we het op de rest. Welke vragen waarvoor zijn, ligt al vast.",
