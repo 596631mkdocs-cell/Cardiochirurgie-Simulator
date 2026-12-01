@@ -1,8 +1,8 @@
 # Ronde 8c — Vrij oefenen in de IC: wat als (IC-spoor)
 
 Deze ronde bestaat uit drie subdoelen (`docs/tijdpad-R2.md`, stap 4). Dit bestand bevat **8c.1** (gebouwd op
-`ronde-8c-1-terugzetten`) en de criteria van **8c.2** (onderaan, branch `ronde-8c-2-wat-als`). 8c.3 (beide beloops
-naast elkaar) volgt.
+`ronde-8c-1-terugzetten`), de criteria van **8c.2** (branch `ronde-8c-2-wat-als`) en de criteria van **8c.3** (onderaan,
+branch `ronde-8c-3-naast-elkaar`, gestapeld op 8c.2).
 
 **Besluiten van de gebruiker (30 november 2026):** akkoord met alle vier voorstellen. 1a: latere handelingen vervallen,
 je speelt zelf verder. 2: het optionele veld `teruggezet` in `dsim-runlog/1`. 3: de score met een melding, niet in de
@@ -358,3 +358,155 @@ Tot er een antwoord is, zijn dat aannames van de bouwer. Ze krijgen bij het bouw
 | De ritmewissel van een plotselinge arrest heet in de uitkomst "ritme anders vanaf mm:ss", zonder het woord kans | De engine meldt die trekking niet als gebeurtenis, en de engine verandert niet |
 | Doorrekenen gebeurt in de hoofdthread, met "bezig" als het lang duurt | Een variant kost hooguit ongeveer 0,7 s in Node; een worker is pas nodig als de browser veel trager is |
 | Alleen eigen handelingen zijn te veranderen, geen scenariogebeurtenissen | Het tijdpad vraagt "één handeling anders" |
+
+# 8c.3 — Beide beloops naast elkaar
+
+Basis: `ronde-8c-2-wat-als` (PR #31, wacht op review); branch `ronde-8c-3-naast-elkaar`. Gestapeld volgens de
+stapelregel: alleen criteria, bouwen pas na akkoord en nadat 8c.2 is samengevoegd of de review het toelaat.
+
+## Samenvatting 8c.3 (voor de gebruiker)
+
+1. Wat er komt: onder de uitkomst van een variant zie je per waarde (MAP, HF, CVD, SaO2, CI, lactaat, en PAP of PaCO2
+   als de casus die heeft) twee lijnen in één grafiek: je run doorgetrokken, de variant gestippeld, over dezelfde tijd.
+2. De grafiek laat zien waar de lijnen uit elkaar gaan, waar de wijziging viel en wanneer een opdracht echt startte.
+   In de proef ligt het eerste zichtbare verschil in 85 van de 370 varianten meer dan een minuut na de wijziging.
+3. Vallen de lijnen samen (159 van de 370), of is het verschil te klein om te zien (in de proef ongeveer 18), dan zegt de app
+   dat met zoveel woorden. Nooit "veilig" of "geen effect".
+4. Boven de grafieken: "modelberekening met placeholderwaarden, geen voorspelling". Er verandert niets aan de engine,
+   de score of het runlog.
+5. Na deze stap is ronde 8c af en volgt het speelmoment: zelf uitzoeken wat een andere keuze had gedaan.
+6. Beslissing 1: waar de grafieken staan. Voorstel: in het paneel "Wat als", niet over de tijdlijn van de debrief.
+7. Beslissing 2: één bron voor tabel en grafiek. Voorstel: modelwaarden, ook in de tabel van 8c.2 (nu monitorwaarden).
+8. Beslissing 3: de review. Voorstel: CI, tegenlezing en jouw speelmoment, geen volledige review door Astra.
+
+## Wat 8c.3 wel en niet is
+
+Wel:
+- per trendreeks van de debrief één grafiek met twee lijnen: run en variant, op dezelfde tijdas (0:00 tot het einde
+  van je run);
+- in die grafieken: het moment van de wijziging (oud en nieuw), de start van een opdracht in run en variant, het eigen
+  einde van de variant, periodes van circulatiestilstand, en de kansuitkomsten die anders vielen (uit 8c.2);
+- per reeks in woorden: vanaf wanneer de lijnen verschillen, of dat ze samenvallen, of dat het verschil te klein is om
+  te zien;
+- een tabel onder elke grafiek voor wie de lijnen niet kan zien (tijd, run, variant);
+- eerlijk labelen, zoals in 8c.2.
+
+Niet:
+- iets aan de berekening van de variant (`whatIf`), de engine, de scoring of de inhoud van meldingen. 8c.3 leest alleen
+  wat 8c.2 al uitrekent;
+- meer dan één variant tegelijk tonen, of een variant van een variant;
+- een grafiek van het verschil, een band van onzekerheid of "in 7 van de 10 gevallen" (predictiemodel, na de
+  kalibratie);
+- de variant in het debriefverslag, de export of de leercurve (besluit 4a van 8c.2);
+- de tijdlijn van de debrief zelf (`screens/Debrief.tsx`, UI-spoor) veranderen;
+- de open punten uit 8c.2 ("verschuiving van trekkingen binnen één stap", "een plotselinge stilstand heet niet kans").
+  Die blijven in het verslag van 8c.2 staan.
+
+## Eerst zelf gekeken (stand `ronde-8c-2-wat-als`, 2b231d4)
+
+Proef met tijdelijke tests (niet gecommit) over de 22 voorbeeldruns, met per eigen handeling weglaten, 60 s eerder,
+60 s later en de halve dosis, zoals in 8c.2: **370 varianten, alle 370 doorgerekend**. Vergeleken is de trend van
+run en variant (`runner.trend`, per reeks hf, map, cvp, sao2, ci, lactate, paco2, pap), op de onafgeronde waarden.
+
+- **De trend is er al, voor beide kanten.** `WhatIfResult` heeft `original` en `runner`; beide hebben `trend`
+  (`runner.ts:1640`, één punt per 10 s, `TREND_EVERY_S`, plus een punt op het einde). De trend van de nagespeelde run
+  (`res.original.trend`) is bit voor bit gelijk aan die van de run in de sessie (`run.runner.trend`, wat de tijdlijn
+  van de debrief tekent): **22 van 22**. Tot 541 punten per reeks.
+- **Uitlijnen op tijd, niet op volgnummer.** In 85 varianten eindigt de variant eerder dan de run; in 23 daarvan staat
+  op hetzelfde volgnummer een ander tijdstip (het eindpunt valt niet op een veelvoud van 10 s). Alle tussenpunten van
+  de runs vallen op een veelvoud van 10 s.
+- **Vaak geen verschil in de lijnen.** In **159 van de 370** varianten is de trend in alle acht reeksen exact gelijk
+  (meestal een uitslag of onderzoek weglaten of verplaatsen). In **18** is er een verschil, maar overal kleiner dan
+  0,5 in de eenheid van de reeks: op het scherm valt het samen.
+- **Het verschil komt vaak laat.** Tijd van de wijziging tot het eerste trendpunt dat verschilt (205 varianten met
+  een verschil binnen het gedeelde venster): 49 binnen 10 s, 71 tussen 10 en 60 s, **85 na meer dan 60 s**. De reden
+  is de uitvoering van een opdracht: V3-goed, vasopressine naar 0,40 om 7:00, start "over ca. 3 min"; het eerste
+  verschil is er om 10:10. Zo ook V4-goed (dobutamine, 3:20 → 6:30) en V6-goed (high flow, 2:30 → 3:40). De log heeft
+  de start van een opdracht al (`ref: 'gestart:<id>'`, `runner.ts:791`).
+- **Tabel en grafiek komen nu uit twee bronnen.** De tabel van 8c.2 (`whatIfSummary`) toont monitorwaarden
+  (`runner.display`); de trend en de tijdlijn van de debrief tonen modelwaarden (`runner.snap`). Aan het eind van de
+  voorbeeldruns verschillen ze tot 1,8 mmHg (MAP), ongeveer 2 /min (HF, V4-goed 106,7 tegen 104,5) en 0,9 % (SpO2
+  tegen SaO2). Bij circulatiestilstand toont de monitor HF en SpO2 als "–"; de trend heeft HF 0 en een SaO2 van 84 tot
+  96 % (V1-, V3-, V4-, V8-schadelijk). Dat staat nu al zo in de tijdlijn van de debrief.
+- **Wat de grafiek al kan.** `LineChart` (`apps/web/src/charts/LineChart.tsx`) tekent meerdere reeksen, gestippeld
+  (`dashed`), met markeringen, banden (`bands`), een gedeelde cursor en een tabel (`showTable`). `trendDefs` en
+  `TrendStack` (`apps/web/src/debrief/timeline.tsx`) leveren de reeksen van de debrief. Er hoeft niets nieuws aan de
+  grafiek zelf.
+- **Duur.** Eén variant doorrekenen kost in Node hooguit 812 ms (de 8c.2-berekening, ongewijzigd). Twee keer 541
+  punten tekenen voegt daar niets wezenlijks aan toe; gemeten wordt het in de eigen controle.
+
+## Acceptatiecriteria
+
+Logica in Vitest (de reeksen in `apps/web/src/sim/whatifChart.test.ts`, de eigenschappen over alle varianten in
+`content/test/ronde8c3.test.ts`), het scherm end-to-end op de build (`e2e/run.mjs`, sectie "Ronde 8c.3"). "Alle
+varianten" betekent hetzelfde als in 8c.2 (nu 370). Vergelijkingen op de onafgeronde waarden (les 18), exact met
+`bitDiff` (les 7).
+
+| | Acceptatiecriterium | Test | Op de basis nu |
+| --- | --- | --- | --- |
+| N1 | **Eén bron.** De punten van elke lijn zijn de trendpunten van `res.original` en `res.runner`, zonder herberekening (les 1, 28). De lijn van de run is bit voor bit de trend die de tijdlijn van de debrief tekent (`run.runner.trend`), over de 22 voorbeeldruns | `ronde8c3.test.ts`, "N1 één bron" | geen functie; de proef geeft 22 van 22 |
+| N2 | **Uitlijnen op tijd.** Run en variant worden gekoppeld op `t`, niet op volgnummer. Toets met een variant die eerder eindigt dan de run met een eindpunt buiten het raster van 10 s, en bij dt 0,5 en dt 2 (les 2) | idem, "N2 uitlijnen op tijd" | 23 van 370 varianten hebben een ander tijdstip op hetzelfde volgnummer |
+| N3 | **Vanaf wanneer anders.** Per reeks het eerste tijdstip waarop run en variant verschillen, exact op de onafgeronde waarden. Over alle varianten ligt dat nooit vóór de wijziging (volgt uit H1 van 8c.2). De grafiek markeert het deel vóór de wijziging als "gelijk aan je run tot mm:ss" | idem, "N3 eerste verschil" | geen functie |
+| N4 | **De wijziging en de uitvoering zichtbaar.** Markeringen bij het oude en het nieuwe moment van de gewijzigde handeling en, bij een opdracht, bij de start in run en variant (uit de log, `gestart:<id>`). Een opdracht die in de variant niet meer startte, heet zo. Toets met V3-goed, vasopressine weglaten (opgedragen 7:00, eerste verschil 10:10) en 60 s later | `whatifChart.test.ts`, "N4 wijziging en start" | geen markeringen |
+| N5 | **Geen verschil heet niet veilig** (les 5, 20). Per reeks één van drie, bepaald op de onafgeronde waarden: (a) exact gelijk → "de lijnen vallen samen: in het model geen verschil in deze waarde"; (b) verschil, maar overal kleiner dan de helft van de laatste getoonde decimaal → "verschil te klein om te zien (grootste verschil x)"; (c) anders → "anders vanaf mm:ss, grootste verschil x op mm:ss". Toets net onder, op en net boven de grens van (b) (les 16). Over alle varianten: (a) bij 159 zoals in de proef; het aantal bij (b) komt uit de uitvoer (de proef, met een grens van 0,5 in elke reeks, gaf 18) (les 14). Nooit de woorden "veilig", "geen effect", "had niet uitgemaakt" | `whatifChart.test.ts`, "N5 drie toestanden"; `ronde8c3.test.ts`, "N5 telling" | geen functie |
+| N6 | **Het einde.** De lijn van de variant stopt op haar eigen einde, met een markering "variant: <reden> om mm:ss"; geen punt erna en geen doorgetrokken laatste waarde. De lijn van de run loopt door tot haar einde. Eindigt de run eerder dan de variant zou doen ("niet verder doorgerekend"), dan eindigt de as op het einde van de run en staat dat erbij (besluit 2a van 8c.2) | `whatifChart.test.ts`, "N6 einde" | geen functie |
+| N7 | **Circulatiestilstand.** Periodes met `arrest` in de trend verschijnen als band, apart voor run en variant, met het woord "circulatiestilstand". De waarden blijven de modelwaarden (beslispunt 2). Toets met een variant waarin alleen de variant of alleen de run een stilstand heeft | idem, "N7 stilstand" | geen band |
+| N8 | **Kansuitkomsten.** De momenten uit `res.chance` en `res.rhythmFrom` staan als markering in de grafieken, met "kanstrekking anders" of "ritme anders"; dezelfde tekst als de lijst van 8c.2 (les 22) | idem, "N8 kans" | alleen in de lijst |
+| N9 | **Eerlijk labelen.** Boven de grafieken: "Je run en de variant naast elkaar: modelberekening met placeholderwaarden, geen voorspelling." Een legenda: doorgetrokken = je run, gestippeld = variant (de kleur is niet het enige onderscheid). De placeholdermarkering staat bij de titel. De melding "trainingssimulatie" blijft staan | e2e (teksten) | niet aanwezig |
+| N10 | **Tabel en grafiek dezelfde waarden** (beslispunt 2, les 1). De eindwaarden in de tabel van 8c.2 zijn het laatste trendpunt van elke kant, met het label "modelwaarden aan het eind van het venster". Bij circulatiestilstand staat dat erbij in plaats van een gewone waarde | `whatif.test.ts`, "N10 tabel = laatste punt"; e2e | tabel uit `display` (monitor) |
+| N11 | **Ook zonder lijnen te lezen.** Elke grafiek heeft de tabel met tijd, run en variant (`showTable`), uit dezelfde punten als de lijnen | `whatifChart.test.ts`, "N11 tabel" | niet aanwezig |
+| N12 | **Een toestand die eindigt, verdwijnt** (les 15). Na variant A en dan variant B tonen de grafieken alleen B. Na een weigering staan er geen grafieken. Een nieuwe run in de debrief toont geen grafieken van de vorige | `whatif.test.ts` en e2e, "N12 heen en terug" | niet aanwezig |
+| N13 | **In de app.** Het paneel "Wat als" krijgt `data-testid="whatif-charts"` met per reeks een grafiek. De e2e vergelijkt het aantal punten en de eerste-verschiltijden met een nieuwe uitlees `window.dsim.whatIfTrend()`, uit dezelfde functie als het scherm. Geen drempel op duur of beeldaantal (les 19, 30) | e2e "Ronde 8c.3" | niet aanwezig |
+| N14 | **Niets anders verandert** (les 17, 27). Alle bestaande tests slagen ongewijzigd, behalve de tabelwaarde van 8c.2 als beslispunt 2a wordt gekozen (dan precies die test, vooraf benoemd). `whatIf` en het runlog veranderen niet; `ENGINE_VERSION` blijft 0.6.0; de tijdlijn van de debrief blijft gelijk | bestaande tests | groen |
+| N15 | **De tests kunnen rood worden** (les 6, 8). Elke mutatie maakt de genoemde test rood: <ul><li>koppelen op volgnummer → N2;</li><li>vergelijken op afgeronde waarden → N5;</li><li>de grens van (b) `<` wordt `≤` → N5;</li><li>de laatste waarde van de variant doortrekken tot het einde van de run → N6;</li><li>stilstand uit de monitor in plaats van de trend → N7;</li><li>grafieken laten staan na een weigering → N12;</li><li>de tabel weer uit `display` → N10.</li></ul> Welke test rood werd, komt in het verslag | mutatielijst in `docs/verslag-ronde-8c.md` | niet aanwezig |
+
+Eigen controle aan het eind:
+- schermafdrukken van drie varianten: lijnen vallen samen, verschil na een opdrachtvertraging, variant overlijdt eerder;
+- de duur van doorrekenen en tekenen van V7-schadelijk in de browser;
+- de grafieken op telefoonbreedte (de stapel mag scrollen, de pagina niet horizontaal).
+
+## Vooraf door experts vast te leggen
+
+Klinisch niets nieuws: geen klinisch of fysiologisch getal. Didactisch, voor een opleider:
+- Welke waarden wil een cursist naast elkaar zien? Alle reeksen van de tijdlijn, of een kleinere keuze (MAP, lactaat)?
+- Leest een cursist twee lijnen als "zo zou het gaan"? Wat helpt om het als modelberekening te lezen?
+- Mag een grafiek tijdens circulatiestilstand een modelwaarde tonen (SaO2 84 tot 96 % zonder circulatie), of moet die
+  periode leeg blijven? Dat raakt ook de tijdlijn van de debrief.
+
+Tot er een antwoord is, zijn dat aannames van de bouwer, met nummers vanaf A463 en V355.
+
+## Beslispunten
+
+1. **Waar de grafieken staan.**
+   (a) In het paneel "Wat als" (`apps/web/src/debrief/WhatIf.tsx`), een eigen stapel onder de uitkomst. De tijdlijn
+   van de debrief blijft over je run gaan.
+   (b) De variant gestippeld over de tijdlijn van de debrief. Eén plek, maar dat is `screens/Debrief.tsx` van het
+   UI-spoor, en de tijdlijn toont dan iets anders dan je run.
+   Voorstel: **a**.
+   Zonder keuze: a.
+2. **Eén bron voor tabel en grafiek.**
+   (a) Allebei modelwaarden uit de trend, zoals de tijdlijn van de debrief. De tabel van 8c.2 verandert van
+   monitorwaarden naar het laatste trendpunt (verschil in de voorbeeldruns hooguit ongeveer 2 /min HF, 1,8 mmHg MAP);
+   bij circulatiestilstand staat dat erbij.
+   (b) Grafiek modelwaarden, tabel monitorwaarden, allebei gelabeld. Niets aan 8c.2, maar het getal in de tabel en het
+   eind van de lijn verschillen dan zichtbaar.
+   Voorstel: **a**.
+   Zonder keuze: a.
+3. **De review.**
+   (a) CI, de tegenlezer en jouw speelmoment, zoals het UI-spoor. 8c.3 verandert geen engine, model, scoring of
+   formaat; het tekent wat 8c.2 al berekent.
+   (b) Volledige blinde review door Astra.
+   Voorstel: **a**. Kiest het overleg bij het samenvoegen toch b, dan wacht de pull request.
+   Zonder keuze: a.
+
+## Kleine keuzes, door de bouwer gemaakt
+
+| Keuze | Reden |
+| --- | --- |
+| Dezelfde reeksen als de tijdlijn (`trendDefs`), in dezelfde kleur; run doorgetrokken, variant gestippeld | Herkenbaar vanuit de tijdlijn; stippel maakt het verschil zonder kleur |
+| De tijdas loopt van 0:00 tot het einde van je run, met het deel vóór de wijziging als band "gelijk aan je run" | Run en variant beslaan hetzelfde venster (besluit 2a); de band zegt waarom de lijnen daar samenvallen |
+| Geen verschilgrafiek; de cursor en de tabel tonen run, variant en het verschil | Eén grafiek per waarde blijft leesbaar; een verschilgrafiek leest snel als effectgrootte |
+| De reeksen komen uit een zuivere functie `whatIfSeries(res, defs)` in `apps/web/src/sim/whatifChart.ts`; de component staat in `WhatIf.tsx` | Te toetsen zonder DOM; het scherm en `window.dsim` lezen dezelfde functie |
+| `LineChart` en `TrendStack` krijgen geen nieuwe API; is er toch iets nodig, dan alleen een optionele prop | De tijdlijn van de debrief blijft gelijk (N14) |
+| Grens van "te klein om te zien": de helft van de laatste decimaal die de reeks toont (`decimals` uit `trendDefs`) | Dat is wat afronden op het scherm onzichtbaar maakt; geen klinische drempel |
+| De markering van een opdrachtstart komt uit de log (`gestart:<id>`), niet uit een nieuwe teller | Bestaande boekhouding (les 1) |
