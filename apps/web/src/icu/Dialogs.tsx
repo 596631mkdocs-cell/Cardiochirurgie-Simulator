@@ -1,14 +1,18 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { type LabTest, type O2Device } from '@dsim/physio-engine';
 import { heardList, heardRequest, heardValues, MODEL_LIMITS, sbarQuality, shockEnergies, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
 import { Prov } from '../prov';
 import { dddLimits } from './pacing';
+import { PanelSlot } from './panel';
 import { DEVICE_LABEL, doseText, fmt, NOT_MODELLED_TESTS, TEST_LABEL } from './format';
 
 export type DialogId = 'rx' | 'vent' | 'test' | 'call' | 'rhythm' | 'pacing' | 'proc' | 'mdo';
 
-export function Modal({ title, onClose, children, footer, wide }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+export function Modal({ title, onClose, children, footer, wide, footClose }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; footClose?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  // UI round U3: in the panel column the same dialog is a panel beside the monitor (role and name stay).
+  const asPanel = useContext(PanelSlot);
+  const asPanelRef = useRef(asPanel);
   // The parent re-renders several times per second (running simulation); keep the latest onClose in a
   // ref so focus is set once on open and never pulled away while the user types.
   const close = useRef(onClose);
@@ -18,7 +22,8 @@ export function Modal({ title, onClose, children, footer, wide }: { title: strin
     const first = ref.current?.querySelector<HTMLElement>('input, select, textarea, button:not(.modal-x)');
     first?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close.current();
+      // A panel leaves Escape to a modal dialog opened over it.
+      if (e.key === 'Escape' && !(asPanelRef.current && document.querySelector('.modal-back'))) close.current();
     };
     document.addEventListener('keydown', onKey);
     return () => {
@@ -26,6 +31,18 @@ export function Modal({ title, onClose, children, footer, wide }: { title: strin
       prev?.focus?.();
     };
   }, []);
+  if (asPanel) {
+    return (
+      <section className={`ic-panel act-panel${wide ? ' wide' : ''}`} role="dialog" aria-label={title} ref={ref}>
+        <div className="modal-head">
+          <h2>{title}</h2>
+          {!footClose && <button className="btn modal-x" onClick={onClose} aria-label="Sluiten">Sluiten</button>}
+        </div>
+        <div className="modal-body">{children}</div>
+        {footer && <div className="modal-foot">{footer}</div>}
+      </section>
+    );
+  }
   return (
     <div className="modal-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className={`modal${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>

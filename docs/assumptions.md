@@ -787,3 +787,11 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A603** (UI, U1.1) Rood voor HOOG is één tint: `--al-high` (#d42b24) voor vlakken, randen en knoppen; als tekst op
   donker dezelfde tint lichter, `--al-high-text` (#ff6a5f, 6,2 : 1), omdat #d42b24 als tekst het contrast niet haalt.
   Het oude `--alarm-high` wijst naar die teksttint.
+- **A604** (UI, U3) De werkbalk met panelen staat in een eigen bestand (`apps/web/src/ic-werkbalk.css`, na
+  `basis.css` geladen) zolang #31 `icu.css` open heeft; daarna gaat het mee in de opruim-PR van A601.
+- **A605** (UI, U3) Eén paneel tegelijk. Een handeling vervangt de weergave zolang ze open is; sluiten brengt de
+  weergave terug die er was, of laat het paneel dicht als het dicht was. Wisselen naar een ander paneel sluit het
+  vorige zonder te bewaren wat er half was ingevuld (zoals nu bij het sluiten van een dialoog). MDO, overdracht,
+  interpretatie en het einde blijven modaal: daar staat de klok stil of is het scenario af.
+- **A606** (UI, U3) Meldingen (toasts) staan onder het paneel, in de flow van de paneelkolom: het paneel wordt korter
+  zolang er een melding is. Met het paneel dicht liggen ze linksonder over de monitor.

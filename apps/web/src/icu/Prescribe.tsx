@@ -22,9 +22,21 @@ function matches(f: FormularyItem, q: string): boolean {
 export function PrescribeDialog({ runner, onAct, onClose }: { runner: ScenarioRunner; onAct: (a: RunnerAction) => void; onClose: () => void }) {
   const [query, setQuery] = useState('');
   const [cat, setCat] = useState<'alle' | FormularyCategory>('alle');
-  const items = FORMULARY.filter((f) => (cat === 'alle' || f.category === cat) && matches(f, query));
+  // UI round U3: what runs now stands at the top of the list (the order within each group stays the formulary's).
+  const running = (f: FormularyItem) => f.kind === 'infusion' && f.modelled && (runner.snap.infusions[f.id as DrugId] ?? 0) > 0;
+  const found = FORMULARY.filter((f) => (cat === 'alle' || f.category === cat) && matches(f, query));
+  const items = [...found.filter(running), ...found.filter((f) => !running(f))];
+  const footer = (
+    <>
+      <section className="rx-orders" aria-label="Opdrachten">
+        <h3 className="rx-h">Opdrachten</h3>
+        <OrderList runner={runner} onAct={onAct} />
+      </section>
+      <button className="btn big" onClick={onClose}>Klaar</button>
+    </>
+  );
   return (
-    <Modal title="Voorschrijven" onClose={onClose} wide footer={<button className="btn big" onClick={onClose}>Klaar</button>}>
+    <Modal title="Voorschrijven" onClose={onClose} wide footClose footer={footer}>
       <p className="muted small">
         Een opdracht gaat naar de verpleegkundige: klaarmaken, controleren en toedienen. Het effect begint bij de start, niet bij de opdracht. Doseringen per kg
         lichaamsgewicht ({fmt(runner.weightKg)} kg). Bereiken en tijden zijn placeholders.
@@ -41,15 +53,11 @@ export function PrescribeDialog({ runner, onAct, onClose }: { runner: ScenarioRu
       </div>
       <table className="dose-table rx-table">
         <thead>
-          <tr><th scope="col">Middel of product</th><th scope="col">Nu</th><th scope="col">Opdracht</th><th scope="col"><span className="sr-only">Actie</span></th></tr>
+          <tr><th scope="col">Middel of product</th><th scope="col">Opdracht</th><th scope="col"><span className="sr-only">Actie</span></th></tr>
         </thead>
         <tbody>{items.map((f) => <RxRow key={f.id} item={f} runner={runner} onAct={onAct} />)}</tbody>
       </table>
       {items.length === 0 && <p className="muted">Niets gevonden in deze categorie. Zoek op een andere naam of kies "Alle".</p>}
-      <section aria-label="Opdrachten">
-        <h3 className="rx-h">Opdrachten</h3>
-        <OrderList runner={runner} onAct={onAct} />
-      </section>
     </Modal>
   );
 }
@@ -60,6 +68,7 @@ function RxRow({ item, runner, onAct }: { item: FormularyItem; runner: ScenarioR
   const fluid = item.kind === 'fluid';
   const drug = info ? (item.id as DrugId) : null;
   const current = drug && item.kind === 'infusion' ? runner.snap.infusions[drug] ?? 0 : 0;
+  const on = item.kind === 'infusion' && !!info && current > 0;
   const fp = runner.patient.p.fluid;
   const start = fluid ? (w >= 40 ? 500 : Math.round(fp.presetMlKg * w)) : info ? (current > 0 ? current : info.usual[0]) : null;
   const [dose, setDose] = useState(start === null ? '' : fluid ? String(start) : doseText(start));
@@ -98,9 +107,10 @@ function RxRow({ item, runner, onAct }: { item: FormularyItem; runner: ScenarioR
     setDone(`Opgedragen: ${plan?.label ?? item.label}`);
   };
   return (
-    <tr data-item={item.id} className={confirm && valid ? 'warnrow' : undefined}>
+    <tr data-item={item.id} className={[confirm && valid ? 'warnrow' : '', on ? 'running' : ''].filter(Boolean).join(' ') || undefined}>
       <th scope="row">
         <span className="rx-name">{item.label}</span>
+        {on && info && <span className="badge run-badge">loopt {doseText(current)} {info.unit}</span>}
         {ready && <span className="badge ok-badge">ligt klaar</span>}
         {!item.modelled && <span className="badge warn-badge">niet gemodelleerd</span>}
         <div className="muted small">
@@ -128,11 +138,8 @@ function RxRow({ item, runner, onAct }: { item: FormularyItem; runner: ScenarioR
           </details>
         )}
       </th>
-      <td className="tab small">
-        {item.kind === 'infusion' && info ? (current > 0 ? `${doseText(current)} ${info.unit}` : 'uit') : ''}
-        {pending.map((o) => <div key={o.id} className="muted">opgedragen, start {runner.clock(o.readyAt)}</div>)}
-      </td>
       <td>
+        {pending.map((o) => <div key={o.id} className="muted small tab">opgedragen, start {runner.clock(o.readyAt)}</div>)}
         <label className="dose-input">
           <input
             type="text"
@@ -163,8 +170,8 @@ function RxRow({ item, runner, onAct }: { item: FormularyItem; runner: ScenarioR
         {done && <div className="ok small" aria-live="polite">{done}</div>}
       </td>
       <td>
-        <button className={`btn${armed ? ' danger' : ''}`} onClick={give} disabled={!action}>{armed ? 'Toch opdragen' : 'Opdragen'}</button>
-        {item.kind === 'infusion' && info && current > 0 && (
+        <button className={`btn${armed ? ' danger' : ''}`} onClick={give} disabled={!action}>{armed ? 'Toch opdragen' : on ? 'Wijzigen' : 'Opdragen'}</button>
+        {on && (
           <button className="btn ghost" onClick={() => { onAct({ type: 'infusion_set', drug: item.id as InfusionDrugId, dose: 0 }); setDone('Opgedragen: stoppen'); }}>Stop</button>
         )}
       </td>

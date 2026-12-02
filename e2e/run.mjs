@@ -38,7 +38,7 @@ async function clickUntilClosed(p, dialog, names) {
 }
 
 async function uiAct(p, a) {
-  const bar = p.getByRole('navigation', { name: 'Acties' });
+  const bar = p.getByRole('navigation', { name: 'Werkbalk' });
   const vent = async () => { await bar.getByRole('button', { name: 'Beademing en zuurstof' }).click(); return p.getByRole('dialog'); };
   switch (a.type) {
     case 'infusion_set':
@@ -63,7 +63,7 @@ async function uiAct(p, a) {
         await row.getByLabel(`Inloopduur ${item.label}`).selectOption(String(a.durationS / 60));
       } else await row.getByLabel(`Dosis ${item.label} in ${item.unit}`).fill(nl(a.dose));
       for (let i = 0; i < 2; i++) {
-        await row.getByRole('button', { name: /^(Opdragen|Toch opdragen)$/ }).click();
+        await row.getByRole('button', { name: /^(Opdragen|Wijzigen|Toch opdragen)$/ }).click();
         await p.waitForTimeout(60);
         if (await row.getByText(/^Opgedragen/).count()) break;
       }
@@ -165,6 +165,8 @@ async function uiAct(p, a) {
     }
     case 'exam': {
       const label = await p.evaluate((part) => window.dsim.examLabel(part), a.part);
+      // UI round U3: the examination is in the panel "Aan bed".
+      await p.getByRole('tab', { name: 'Aan bed' }).click();
       await p.getByRole('group', { name: 'Lichamelijk onderzoek' }).getByRole('button', { name: new RegExp(`^${label}`) }).click();
       return;
     }
@@ -234,7 +236,7 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
   await np.locator('.ntile.alarm-medium, .ntile.alarm-high').first().waitFor({ timeout: 10000 });
   await np.getByRole('button', { name: 'Simulatie pauzeren' }).click(); // measure a still state, not a race with the clock
   const look = await np.evaluate(() => ({
-    panel: getComputedStyle(document.querySelector('.abtn')).backgroundColor, // var(--panel-2)
+    panel: getComputedStyle(document.querySelector('.rail-btn')).backgroundColor, // var(--panel-2)
     ink: getComputedStyle(document.querySelector('.screen.icu')).color,
     night: document.querySelector('.screen.icu')?.classList.contains('night'),
     filter: getComputedStyle(document.querySelector('.screen.icu')).filter,
@@ -274,7 +276,7 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
   await up.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
   await up.getByRole('button', { name: 'Simulatie pauzeren' }).click();
   const rail = up.getByRole('navigation', { name: 'Werkbalk' });
-  const railTexts = (await rail.locator('button').allInnerTexts().catch(() => [])).map((x) => x.split('\n')[0].trim());
+  const railTexts = (await rail.locator('button').allInnerTexts().catch(() => [])).map((x) => x.split('\n')[0].replace(/\u00ad/g, '').trim());
   const want = ['Voorschrijven', 'Beademing en zuurstof', 'Onderzoek', 'Ritme en reanimatie', 'Pacing', 'Procedures en besluiten', 'Collega bellen', 'Aan bed', 'Overzicht', 'Uitslagen', 'Logboek', 'Patiënt', 'Reanimatiesein'];
   const inHead = await up.locator('.icu-head').getByRole('button', { name: 'Reanimatiesein geven' }).count();
   check('U3: één werkbalk links met handelingen, weergaven en onderaan de reanimatieknop; geen reanimatieknop in de kop', railTexts.length === want.length && want.every((w, i) => railTexts[i] === w || (w === 'Uitslagen' && railTexts[i].startsWith(w))) && inHead === 0 && (await rail.getByRole('button', { name: 'Reanimatiesein geven' }).count()) === 1, railTexts.join(' | '));
@@ -384,6 +386,7 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
   await up.getByRole('button', { name: 'Simulatie pauzeren' }).click();
   await up.evaluate(() => window.dsim.fastForward(70));
   await up.getByRole('button', { name: 'Reanimatiesein geven' }).click();
+  await up.evaluate(() => window.dsim.fastForward(1)); // paused: the call counts once the clock takes a step
   await up.waitForTimeout(300);
   await up.getByRole('navigation', { name: 'Werkbalk' }).getByRole('button', { name: 'Ritme en reanimatie', exact: true }).click();
   await up.waitForTimeout(200);
@@ -447,18 +450,11 @@ for (const sc of scripts) {
   // cannot be used earlier: the handover is a modal dialog.
   await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
   if (sc === scripts[0]) {
-    const w = await p.evaluate(() => {
-      const main = document.querySelector('.icu-main')?.getBoundingClientRect().width ?? 0;
-      const mon = document.querySelector('.monitor-wrap')?.getBoundingClientRect().width ?? 0;
-      return { main, mon, bed: !!document.querySelector('section.bedview svg.pt-figure') };
-    });
-    check('aan bed: patiënt zichtbaar, monitor als paneel (niet schermvullend)', w.bed && w.mon > 0 && w.mon <= 0.5 * w.main, `monitor ${Math.round(w.mon)} van ${Math.round(w.main)} px`);
-    await p.getByRole('button', { name: 'Monitor vergroten' }).click();
-    const big = await p.evaluate(() => (document.querySelector('.monitor-wrap')?.getBoundingClientRect().width ?? 0) / (document.querySelector('.icu-main')?.getBoundingClientRect().width ?? 1));
-    await p.getByRole('button', { name: 'Terug naar bed' }).click();
-    check('aan bed: monitor vergroten en terug naar bed', big > 0.6 && (await p.locator('section.bedview').isVisible()), `${Math.round(big * 100)} %`);
+    // UI round U3: at the bed the panel shows the patient; the monitor stays the larger part of the screen.
+    const w = await p.evaluate(() => ({ main: document.querySelector('.icu-main')?.getBoundingClientRect().width ?? 0, mon: document.querySelector('section.bedside')?.getBoundingClientRect().width ?? 0, bed: !!document.querySelector('.ic-panel section.bedview svg.pt-figure') }));
+    check('aan bed: patiënt zichtbaar in het paneel, monitor ernaast als grootste deel', w.bed && w.mon >= 0.5 * w.main, `monitor ${Math.round(w.mon)} van ${Math.round(w.main)} px`);
   }
-  barLabels.add(JSON.stringify(await p.getByRole('navigation', { name: 'Acties' }).getByRole('button').allInnerTexts()));
+  barLabels.add(JSON.stringify(await p.getByRole('navigation', { name: 'Werkbalk' }).getByRole('button').allInnerTexts()));
   if (sc === scripts[0]) {
     await p.getByRole('button', { name: 'Geluid uit' }).click();
     await p.waitForTimeout(1500);
@@ -596,10 +592,10 @@ await p.waitForTimeout(300);
 await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
 await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
 await p.evaluate(() => { const r = window.dsim.runner(); r.runFor(100 - r.t); });
-await p.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Voorschrijven' }).click();
-const rx = p.getByRole('dialog', { name: 'Voorschrijven' });
 // UI round U1: an open dialog does not cover or dim the training banner.
 // The banner must also stay above overlays that do reach the top (the provenance pop-up is a portal at z-index 120).
+// UI round U3: prescribing is a panel now; the end confirmation is still a modal dialog.
+await p.getByRole('button', { name: 'Beëindigen', exact: true }).click();
 check('U1: trainingsbalk blijft boven een open dialoog en boven elke overlay', await p.evaluate(() => {
   const bn = document.querySelector('.training-banner');
   const r = bn.getBoundingClientRect();
@@ -608,6 +604,9 @@ check('U1: trainingsbalk blijft boven een open dialoog en boven elke overlay', a
   const back = document.querySelector('.modal-back').getBoundingClientRect();
   return !!el && !!el.closest('.training-banner') && cs.position !== 'static' && Number(cs.zIndex) > 120 && back.top >= r.bottom - 1;
 }));
+await p.getByRole('button', { name: 'Doorgaan met spelen' }).click();
+await p.getByRole('navigation', { name: 'Werkbalk' }).getByRole('button', { name: 'Voorschrijven' }).click();
+const rx = p.getByRole('dialog', { name: 'Voorschrijven' });
 await rx.getByLabel('Zoek middel of product').fill('adenosine');
 const adeno = rx.locator('tr[data-item="adenosine"]');
 check('voorschrijven: één paneel, doorzoekbaar, met niet-gemodelleerde middelen gemarkeerd', (await rx.locator('tbody tr').count()) === 1 && (await adeno.getByText('niet gemodelleerd').count()) === 1);
@@ -658,7 +657,7 @@ await p.waitForTimeout(300);
 await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
 await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
 await p.evaluate(() => { const r = window.dsim.runner(); r.runFor(120 - r.t); });
-const bar5 = p.getByRole('navigation', { name: 'Acties' });
+const bar5 = p.getByRole('navigation', { name: 'Werkbalk' });
 await bar5.getByRole('button', { name: 'Collega bellen' }).click();
 const cd = p.getByRole('dialog', { name: 'Collega bellen (SBAR)' });
 const chips = await cd.getByRole('radio').allInnerTexts();
@@ -693,6 +692,7 @@ check('opdrachten: de ingetrokken spuit start nooit; de tweede verpleegkundige i
 // The surgeon asked to come shows in the team panel; a re-exploration waits for him.
 await p.evaluate(() => { const r = window.dsim.runner(); const d = r.display; r.act({ type: 'call', who: 'chirurg', sbar: { s: `MAP ${Math.round(d.map)}, HF ${Math.round(d.hr)}, saturatie ${Math.round(d.spo2)}, CVD 5, PAP ${Math.round(d.pap)}, drains ${Math.round(d.drainMlH)} mL/u`, b: 'Dag 0 na AVR en CABG', a: 'Ik maak me zorgen', r: 'Kun je komen?' } }); r.runFor(1); });
 await p.waitForTimeout(700);
+await p.getByRole('tab', { name: 'Overzicht' }).click(); // UI round U3: the team is in the view "Overzicht"
 const teamText = await p.locator('section[aria-label="Team"]').innerText().catch(() => '');
 check('team: wie onderweg is, staat in het overzicht met de verwachte aankomst', /chirurg/i.test(teamText) && /onderweg, ca\. \d{2}:\d{2}/.test(teamText), teamText.replace(/\n/g, ' | '));
 await p.getByRole('button', { name: 'Beëindigen', exact: true }).click();
@@ -744,11 +744,12 @@ await p.goto(file + '#/ic/V1');
 await p.waitForTimeout(300);
 await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
 await p.evaluate(() => window.dsim.fastForward(60));
-await p.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Procedures en besluiten' }).click();
+await p.getByRole('navigation', { name: 'Werkbalk' }).getByRole('button', { name: 'Procedures en besluiten' }).click();
 const pd = p.getByRole('dialog', { name: 'Procedures en besluiten' });
 await pd.getByRole('button', { name: 'Team bijeenroepen voor een besluit' }).click();
 await pd.getByRole('button', { name: 'Klaar' }).click();
 await p.waitForTimeout(700);
+await p.getByRole('tab', { name: 'Overzicht' }).click();
 const team5b = await p.locator('section[aria-label="Team"]').innerText().catch(() => '');
 check('MDO op verzoek: het team komt bij elkaar, met de verwachte tijd', /komt bij elkaar voor een besluit \(MDO\), ca\. \d{2}:\d{2}/.test(team5b), team5b.replace(/\n/g, ' | '));
 await p.evaluate(() => window.dsim.fastForward(240));
@@ -791,7 +792,7 @@ await p.getByRole('tab', { name: 'Overzicht' }).click();
 await p.getByRole('button', { name: 'Herkomst van hartfrequentie' }).click();
 const popHr = await p.getByRole('dialog', { name: 'Herkomst van hartfrequentie' }).innerText();
 await p.keyboard.press('Escape');
-await p.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Ritme en reanimatie' }).click();
+await p.getByRole('navigation', { name: 'Werkbalk' }).getByRole('button', { name: 'Ritme en reanimatie' }).click();
 await p.getByRole('button', { name: 'Herkomst van kans op succes van een schok' }).click();
 const popCv = await p.getByRole('dialog', { name: 'Herkomst van kans op succes van een schok' }).innerText();
 await p.getByRole('button', { name: 'Herkomst van kans op succes van een schok' }).click();

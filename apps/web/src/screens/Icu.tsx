@@ -11,6 +11,7 @@ import { TeamPanel } from '../icu/Team';
 import { inputsFrom } from '../icu/monitor-inputs';
 import { CallDialog, Modal, PacingDialog, ProcDialog, RhythmDialog, TestDialog, VentDialog, type DialogId } from '../icu/Dialogs';
 import { MdoDialog } from '../icu/MdoMeeting';
+import { PanelSlot } from '../icu/panel';
 import { BedsideView } from '../icu/Bedside';
 import { fmt, gas, hms, PRIORITY_NL } from '../icu/format';
 import { MonitorRuntime } from '../monitor/signals';
@@ -139,6 +140,24 @@ interface Toast {
 
 const SPEEDS = [1, 2, 4, 8];
 
+/**
+ * UI round U3 (proposal B): one toolbar on the left opens one panel at a time beside the monitor. Actions open as
+ * panels (the same dialogs, not modal); views show what is at the bed, what runs, results, the log and the patient.
+ */
+type View = 'bed' | 'overview' | 'lab' | 'log' | 'patient';
+type ActId = Exclude<DialogId, 'mdo'>;
+const ACTIONS: [ActId, string][] = [
+  ['rx', 'Voorschrijven'],
+  ['vent', 'Beademing en zuurstof'],
+  ['test', 'Onderzoek'],
+  ['rhythm', 'Ritme en reanimatie'],
+  ['pacing', 'Pacing'],
+  ['proc', 'Procedures en besluiten'],
+  ['call', 'Collega bellen'],
+];
+const WIDE = new Set<ActId>(['rx', 'rhythm', 'proc', 'call']);
+const VIEW_TITLE: Record<View, string> = { bed: 'Aan bed', overview: 'Overzicht', lab: 'Uitslagen', log: 'Logboek', patient: 'Patiënt' };
+
 export function IcuRun({ id }: { id: string }) {
   const { settings, demo } = useApp();
   const [runner, setRunner] = useState<ScenarioRunner>(() => {
@@ -157,11 +176,11 @@ export function IcuRun({ id }: { id: string }) {
   const [interpretLab, setInterpretLab] = useState<number | null>(null);
   // Round 2: the shift starts with the nurse's call; the clock runs once the learner goes to the bed.
   const [handover, setHandover] = useState(start.handover);
-  const [monitorLarge, setMonitorLarge] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [soundOn, setSoundOn] = useState(audio.enabled);
   const [confirmEnd, setConfirmEnd] = useState(false);
-  const [sideTab, setSideTab] = useState<'overview' | 'lab' | 'log' | 'patient'>('overview');
+  // The view the panel column shows when no action is open; null: panel closed, the monitor takes the working area.
+  const [view, setView] = useState<View | null>('bed');
   const shownHints = useRef(start.hintsShown);
   const [explainRewind, setExplainRewind] = useState(false);
   const pausedRef = useRef(paused);
@@ -329,6 +348,15 @@ export function IcuRun({ id }: { id: string }) {
   // Resuscitation call: one action, separate from consulting a colleague.
   const rea = runner.calls.filter((c) => c.who === 'reanimatieteam');
   const reaState = rea.some((c) => !c.delivered) ? 'onderweg' : rea.length ? 'aan bed' : null;
+  // An action panel replaces the view while it is open; the MDO stays a modal dialog (the clock stands still).
+  const actOpen: ActId | null = dialog !== null && dialog !== 'mdo' && !ended ? dialog : null;
+  const panelShown = actOpen !== null || view !== null;
+  // Messages sit at the foot of the panel column (in its flow, not over the monitor or the panel's buttons).
+  const toastList = (
+    <div className="toasts" aria-live="polite">
+      {toasts.map((x) => <div key={x.id} className={`toast t-${x.kind}`}>{x.text}</div>)}
+    </div>
+  );
 
   return (
     <ParamsContext.Provider value={runner.params}>
@@ -363,9 +391,6 @@ export function IcuRun({ id }: { id: string }) {
               </button>
               <button className="btn speed" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] as number)} aria-label={`Snelheid ${speed} keer, klik om te wijzigen`}>{speed}×</button>
               <button className={`btn${soundOn ? '' : ' dim'}`} onClick={() => { if (soundOn) { audio.disable(); setSoundOn(false); } else setSoundOn(audio.enable()); }} aria-pressed={soundOn}>{soundOn ? 'Geluid aan' : 'Geluid uit'}</button>
-              <button className="btn danger rea-btn" onClick={() => act({ type: 'rea_alarm' })} disabled={ended || reaState === 'onderweg'} aria-label="Reanimatiesein geven">
-                {reaState === 'onderweg' ? 'Reanimatieteam onderweg' : reaState === 'aan bed' ? 'Reanimatiesein (team aan bed)' : 'Reanimatiesein'}
-              </button>
               <button className="btn" onClick={() => setConfirmEnd(true)}>Beëindigen</button>
             </div>
           </div>
@@ -384,29 +409,56 @@ export function IcuRun({ id }: { id: string }) {
           </div>
         )}
         <DemoBar />
-        <main className={`icu-main${monitorLarge ? ' monitor-large' : ' at-bed'}`}>
-          {!monitorLarge && <BedsideView runner={runner} onAct={act} ended={ended} />}
-          <div className="monitor-wrap">
-            <div className="monitor-bar">
-              <span className="muted small">Monitor naast het bed</span>
-              <button className="btn small" onClick={() => setMonitorLarge((x) => !x)} aria-pressed={monitorLarge}>{monitorLarge ? 'Terug naar bed' : 'Monitor vergroten'}</button>
+        <main className={`icu-main${panelShown ? ' with-panel' : ' no-panel'}${actOpen && WIDE.has(actOpen) ? ' wide-panel' : ''}`}>
+          <nav className="rail" aria-label="Werkbalk">
+            <div className="rail-group" role="group" aria-label="Handelen">
+              {ACTIONS.map(([k, label]) => (
+                <button key={k} className={`rail-btn${actOpen === k ? ' on' : ''}`} aria-pressed={actOpen === k} onClick={() => setDialog(k)} disabled={ended}>{label}</button>
+              ))}
             </div>
-            <BedsideMonitor runner={runner} runtime={runtime} units={settings.units} alarms={alarms} scales={scales} paused={paused} />
-          </div>
-          <aside className="icu-side">
-            <section className="ipanel grow" aria-label="Zijpaneel">
-              <div className="ipanel-head tabs" role="tablist">
-                {([
-                  ['overview', 'Overzicht'],
-                  ['lab', `Uitslagen${nLabs ? ` (${nLabs})` : ''}${nPending ? ` · ${nPending} onderweg` : ''}`],
-                  ['log', 'Logboek'],
-                  ['patient', 'Patiënt'],
-                ] as const).map(([k, l]) => (
-                  <button key={k} role="tab" aria-selected={sideTab === k} className={sideTab === k ? 'tab-btn on' : 'tab-btn'} onClick={() => setSideTab(k)}>{l}</button>
-                ))}
+            <div className="rail-group" role="tablist" aria-label="Kijken" aria-orientation="vertical">
+              {(['bed', 'overview', 'lab', 'log', 'patient'] as const).map((k) => (
+                <button key={k} role="tab" aria-selected={!actOpen && view === k} className={`rail-btn view${!actOpen && view === k ? ' on' : ''}`} onClick={() => { setDialog(null); setView(k); }}>
+                  {VIEW_TITLE[k]}
+                  {k === 'lab' && (nLabs > 0 || nPending > 0) && <span className="rail-count"> ({nLabs}){nPending ? ` · ${nPending} onderweg` : ''}</span>}
+                </button>
+              ))}
+            </div>
+            <button className="btn danger rea-btn" onClick={() => act({ type: 'rea_alarm' })} disabled={ended || reaState === 'onderweg'} aria-label="Reanimatiesein geven">
+              {'Reanimatie\u00ADsein'}
+              {reaState && <span className="rail-count">{reaState === 'onderweg' ? 'team onderweg' : 'team aan bed'}</span>}
+            </button>
+          </nav>
+          {panelShown && (
+          <div className="panel-col">
+          {actOpen && (
+            <PanelSlot.Provider value={true}>
+              {actOpen === 'rx' && <PrescribeDialog {...dlgProps} />}
+              {actOpen === 'vent' && <VentDialog {...dlgProps} />}
+              {actOpen === 'test' && <TestDialog {...dlgProps} />}
+              {actOpen === 'call' && <CallDialog {...dlgProps} />}
+              {actOpen === 'rhythm' && <RhythmDialog {...dlgProps} />}
+              {actOpen === 'pacing' && <PacingDialog {...dlgProps} />}
+              {actOpen === 'proc' && <ProcDialog {...dlgProps} />}
+            </PanelSlot.Provider>
+          )}
+          {!actOpen && view && (
+            <section className="ic-panel view-panel" aria-label={`Paneel: ${VIEW_TITLE[view]}`}>
+              <div className="modal-head">
+                <h2>{view === 'bed' ? `Aan bed · ${s.patient.bed}` : VIEW_TITLE[view]}</h2>
+                <button className="btn modal-x" onClick={() => setView(null)} aria-label="Paneel sluiten">Sluiten</button>
               </div>
               <div className="side-body">
-                {sideTab === 'overview' && (
+                {view === 'bed' && (
+                  <>
+                    <BedsideView runner={runner} onAct={act} ended={ended} />
+                    <section className="ipanel" aria-label="Opdrachten">
+                      <div className="ipanel-head"><h2>Opdrachten</h2></div>
+                      <OrderList runner={runner} limit={3} onAct={ended ? undefined : act} />
+                    </section>
+                  </>
+                )}
+                {view === 'overview' && (
                   <>
                     <section className="ipanel" aria-label="Opdrachten">
                       <div className="ipanel-head"><h2>Opdrachten</h2></div>
@@ -419,23 +471,29 @@ export function IcuRun({ id }: { id: string }) {
                     <SupportPanel runner={runner} />
                   </>
                 )}
-                {sideTab === 'lab' && <LabPanel runner={runner} units={settings.units} onInterpret={(l) => setInterpretLab(l.id)} />}
-                {sideTab === 'log' && <Logbook runner={runner} namesRhythms={settings.rhythmLabels} />}
-                {sideTab === 'patient' && <PatientPanel runner={runner} />}
+                {view === 'lab' && <LabPanel runner={runner} units={settings.units} onInterpret={(l) => setInterpretLab(l.id)} />}
+                {view === 'log' && <Logbook runner={runner} namesRhythms={settings.rhythmLabels} />}
+                {view === 'patient' && <PatientPanel runner={runner} />}
               </div>
             </section>
-          </aside>
-        </main>
-        {arrest.active && recognised && !ended && (
-          <div className="resus-bar" role="alert">
-            <strong>Circulatiestilstand</strong>
-            <span className="tab">{hms(runner.t - arrest.since)}</span>
-            <span>compressies {runner.snap.cpr ? 'lopen' : 'gestopt'} · {arrest.shocks} {arrest.shocks === 1 ? 'schok' : 'schokken'}</span>
-            <button className="btn" onClick={() => act({ type: 'cpr', on: !runner.snap.cpr })}>{runner.snap.cpr ? 'Compressies stoppen' : 'Compressies starten'}</button>
-            <button className="btn" onClick={() => act({ type: 'rhythm_check' })}>Ritmecontrole</button>
-            <button className="btn danger" onClick={() => setDialog('rhythm')}>Defibrillator en medicatie</button>
+          )}
+          {toastList}
           </div>
-        )}
+          )}
+          <div className="monitor-wrap">
+            {arrest.active && recognised && !ended && (
+              <div className="resus-bar" role="alert">
+                <strong>Circulatiestilstand</strong>
+                <span className="tab">{hms(runner.t - arrest.since)}</span>
+                <span>compressies {runner.snap.cpr ? 'lopen' : 'gestopt'} · {arrest.shocks} {arrest.shocks === 1 ? 'schok' : 'schokken'}</span>
+                <button className="btn" onClick={() => act({ type: 'cpr', on: !runner.snap.cpr })}>{runner.snap.cpr ? 'Compressies stoppen' : 'Compressies starten'}</button>
+                <button className="btn" onClick={() => act({ type: 'rhythm_check' })}>Ritmecontrole</button>
+                <button className="btn danger" onClick={() => setDialog('rhythm')}>Defibrillator en medicatie</button>
+              </div>
+            )}
+            <BedsideMonitor runner={runner} runtime={runtime} units={settings.units} alarms={alarms} scales={scales} paused={paused} />
+          </div>
+        </main>
         {runner.mdoOpen && dialog !== 'mdo' && !ended && (
           <div className="mdo-bar" role="status">
             <strong>Overleg (MDO)</strong>
@@ -443,25 +501,7 @@ export function IcuRun({ id }: { id: string }) {
             <button className="btn primary" onClick={() => setDialog('mdo')}>Naar het overleg</button>
           </div>
         )}
-        <nav className="actionbar" aria-label="Acties">
-          <button className="abtn" onClick={() => setDialog('rx')} disabled={ended}>Voorschrijven</button>
-          <button className="abtn" onClick={() => setDialog('vent')} disabled={ended}>Beademing en zuurstof</button>
-          <button className="abtn" onClick={() => setDialog('test')} disabled={ended}>Onderzoek</button>
-          <button className="abtn" onClick={() => setDialog('rhythm')} disabled={ended}>Ritme en reanimatie</button>
-          <button className="abtn" onClick={() => setDialog('pacing')} disabled={ended}>Pacing</button>
-          <button className="abtn" onClick={() => setDialog('proc')} disabled={ended}>Procedures en besluiten</button>
-          <button className="abtn" onClick={() => setDialog('call')} disabled={ended}>Collega bellen</button>
-        </nav>
-        <div className="toasts" aria-live="polite">
-          {toasts.map((x) => <div key={x.id} className={`toast t-${x.kind}`}>{x.text}</div>)}
-        </div>
-        {dialog === 'rx' && <PrescribeDialog {...dlgProps} />}
-        {dialog === 'vent' && <VentDialog {...dlgProps} />}
-        {dialog === 'test' && <TestDialog {...dlgProps} />}
-        {dialog === 'call' && <CallDialog {...dlgProps} />}
-        {dialog === 'rhythm' && <RhythmDialog {...dlgProps} />}
-        {dialog === 'pacing' && <PacingDialog {...dlgProps} />}
-        {dialog === 'proc' && <ProcDialog {...dlgProps} />}
+        {!panelShown && toastList}
         {dialog === 'mdo' && <MdoDialog runner={runner} onDecide={decideMdo} onClose={() => setDialog(null)} />}
         {interpretLab !== null && (() => {
           const lab = runner.labs.find((l) => l.id === interpretLab);

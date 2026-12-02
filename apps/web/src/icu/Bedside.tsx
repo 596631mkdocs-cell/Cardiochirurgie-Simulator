@@ -144,16 +144,13 @@ function ExamButton({ runner, part, onAct, disabled }: { runner: ScenarioRunner;
 }
 
 export function BedsideView({ runner, onAct, ended }: { runner: ScenarioRunner; onAct: (a: RunnerAction) => void; ended: boolean }) {
-  const p = runner.scenario.patient;
   const findings = runner.labs.filter((l) => l.test === 'exam' && l.part).slice().reverse();
   const timelineIds = new Set(runner.scenario.timeline.map((t) => t.id));
   const lastMsg = [...runner.log].reverse().find((l) => l.kind === 'gebeurtenis' && l.ref !== undefined && timelineIds.has(l.ref));
   return (
     <section className="bedview" aria-label="Aan bed">
-      <div className="bed-head">
-        <strong>Aan bed · {p.bed}</strong>
-        <span className="muted small">Kijk eerst naar de patiënt: wat zie, voel en hoor je?</span>
-      </div>
+      {/* UI round U3: the panel head names the bed; this line keeps the prompt. */}
+      <p className="bed-head muted small">Kijk eerst naar de patiënt: wat zie, voel en hoor je?</p>
       <PatientFigure runner={runner} />
       {lastMsg && <p className="bed-msg small"><span className="tab muted">{runner.clock(lastMsg.t)}</span> {lastMsg.text}</p>}
       <div className="exam-grid" role="group" aria-label="Lichamelijk onderzoek">

@@ -1,0 +1,89 @@
+/*
+ * UI round U3: the IC screen as a toolbar with panels (proposal B in docs/ui/README.md).
+ * One toolbar on the left; one panel at a time beside the monitor; the monitor takes the rest of the width.
+ * In its own file while #31 has icu.css open; to be folded into icu.css afterwards.
+ */
+.screen.icu { --rail-w: 112px; --panel-w: clamp(320px, 27vw, 400px); --panel-w-wide: clamp(400px, 37vw, 540px); }
+.icu-main,
+.icu-main.with-panel { display: grid; grid-template-columns: var(--rail-w) var(--panel-w) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 8px; }
+.icu-main.wide-panel { grid-template-columns: var(--rail-w) var(--panel-w-wide) minmax(0, 1fr); }
+.icu-main.no-panel { grid-template-columns: var(--rail-w) minmax(0, 1fr); }
+
+/* Toolbar: actions on top, views below, the resuscitation call apart at the bottom. */
+.rail { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
+.rail-group { display: flex; flex-direction: column; gap: 3px; }
+.rail-group + .rail-group { padding-top: 6px; border-top: 1px solid var(--line); }
+.rail-btn {
+  flex: none; min-height: 36px; padding: 4px 8px; text-align: left; white-space: normal; overflow-wrap: anywhere; hyphens: manual;
+  font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.2; color: var(--text);
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--r-sm, 6px); cursor: pointer;
+}
+.rail-btn:hover { background: var(--surface-3); }
+.rail-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.rail-btn.view { background: transparent; border-color: transparent; font-weight: 500; color: var(--text-2); }
+.rail-btn.view:hover { background: var(--panel-2); color: var(--text); }
+.rail-btn.on, .rail-btn.view.on { background: var(--surface-3); border-color: var(--line-strong); color: var(--text); box-shadow: inset 3px 0 0 var(--accent); }
+.rail-count { font-weight: 500; font-size: 11px; color: var(--text-3); }
+.rail .rea-btn { flex: none; margin-top: auto; min-height: 46px; padding: 4px 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; font-size: 13px; line-height: 1.2; white-space: normal; }
+.rail .rea-btn .rail-count { color: #ffd6d2; }
+
+/* One panel beside the monitor. Actions (the former dialogs) and views share the frame. */
+.ic-panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.ic-panel.act-panel { border-color: var(--line-strong); box-shadow: inset 0 3px 0 var(--accent); }
+.ic-panel .modal-head { flex: none; padding: 8px 12px; gap: 8px; }
+.ic-panel .modal-head h2 { font-size: 15px; min-width: 0; }
+.ic-panel .modal-head .btn { min-height: 32px; }
+.ic-panel .modal-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 10px 12px; gap: 10px; }
+.ic-panel .modal-foot { flex: none; flex-wrap: wrap; padding: 8px 12px; }
+.ic-panel > .side-body { padding: 8px 12px; }
+.ic-panel .side-body .ipanel { padding: 4px 0; background: transparent; }
+
+/* Content made for a wide dialog, narrowed to the panel. */
+.ic-panel .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ic-panel .sbar { grid-template-columns: minmax(0, 1fr); }
+.ic-panel .vset { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ic-panel .interp-layout { grid-template-columns: minmax(0, 1fr); }
+.ic-panel table { max-width: 100%; }
+.ic-panel .chips { gap: 4px; }
+.ic-panel .chip { white-space: normal; }
+
+/* At the bed: the drawing, the examination and the findings in the panel. */
+.ic-panel .bedview { padding: 0; background: transparent; overflow: visible; flex: none; }
+.ic-panel .bed-head { margin: 0; }
+.ic-panel .pt-figure { max-height: 200px; }
+.ic-panel .exam-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ic-panel .findings { flex: none; overflow: visible; }
+
+/* Prescribing as a drawer: running first, three columns, the orders at the foot of the panel. */
+.ic-panel .rx-table th[scope='row'] { min-width: 0; width: 46%; }
+.ic-panel .rx-table td:last-child { width: 1%; white-space: nowrap; }
+.ic-panel .rx-table td:last-child .btn { display: block; width: 100%; margin-bottom: 4px; }
+.ic-panel .dose-input { flex-wrap: wrap; }
+.ic-panel .dose-input input { width: 72px; }
+.ic-panel .rx-dur { margin-left: 0; }
+.rx-table tr.running { background: linear-gradient(90deg, rgba(79, 220, 138, 0.07), transparent); }
+.badge.run-badge { color: #8fe3b0; border-color: #2f6b47; }
+.rx-orders { flex: 1 1 100%; max-height: 28vh; overflow: auto; }
+.rx-orders .rx-h { margin-top: 0; }
+
+/* The monitor fills its column; the resuscitation bar sits above it. */
+.monitor-wrap { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; }
+.monitor-wrap > .bedside { flex: 1 1 auto; }
+.monitor-wrap > .resus-bar { flex: none; }
+
+/* The panel column: the panel, and below it the messages in the flow (they never cover the monitor or a button). */
+.panel-col { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; }
+.panel-col > .ic-panel { flex: 1 1 auto; }
+.panel-col > .toasts { position: static; flex: none; max-width: none; max-height: 40%; overflow: hidden; }
+.panel-col > .toasts:empty { display: none; }
+.panel-col .toast { box-shadow: none; }
+/* Panel closed: the messages float at the bottom left of the monitor. */
+.screen.icu > .toasts { left: calc(10px + var(--rail-w) + 16px); right: auto; bottom: 16px; max-width: 400px; }
+
+/* Bottom row of the monitor: a limit may wrap under its label rather than be cut off. */
+.mbottom .ntile-head { flex-wrap: wrap; white-space: normal; }
+
+@media (max-width: 1279px) {
+  .screen.icu { --rail-w: 100px; --panel-w: clamp(300px, 30vw, 340px); --panel-w-wide: clamp(380px, 39vw, 440px); }
+  .rail-btn { font-size: 12px; padding: 3px 6px; min-height: 34px; }
+}
