@@ -291,8 +291,31 @@ export function createPatient(cfg: PatientConfig): PatientState {
     events: [],
   };
   if (init.rhythm) s.rhythm = { kind: init.rhythm.kind, rate: init.rhythm.rate ?? 0, pulseless: false, since: 0 };
+  // Only for a spontaneous start: a ventilated patient never reaches the spontaneous branch (no extubation action).
+  const shift = hypoxicShiftLimits(p, W);
+  if (vent.mode === 'spontaneous' && !shift.active) {
+    warn(s, 'geldigheid:hypoxisch-patroon', `Model buiten geldigheid: bij deze combinatie van waarden ligt de ondergrens van het teugvolume bij hypoxemie (${shift.floorMl.toPrecision(3)} mL) te dicht bij het teugvolume van spontane ademhaling in rust (${shift.restMl.toPrecision(3)} mL) of erboven. De verschuiving naar snel en oppervlakkig ademen weegt dan niet op tegen de grotere ademprikkel: het teugvolume wordt bij hypoxemie niet kleiner.`);
+  }
   evaluate(s, 0);
   return s;
+}
+
+/**
+ * Review R6b-A.3 B3 (and counter-reading T1): when the shift to rapid and shallow breathing below the hypoxic
+ * threshold makes the tidal volume smaller. Two conditions: the tidal-volume floor lies below the resting tidal volume
+ * of spontaneous breathing (from spont.rr0, the dead space and the PaCO2 at rest), and at the onset of hypoxemia the
+ * shift (relative distance to the floor per mmHg, 1/scale) outweighs the growth of the tidal volume by the drive
+ * ((1 - rr exponent) x hypoxic gain per mmHg). Both are necessary; together they were sufficient in every test (corners
+ * of the ranges and random values, atelectasis 0,2-0,5), but they are not a proof. Not supported: the start is marked.
+ */
+export function hypoxicShiftLimits(p: ModelParams, weightKg: number): { floorMl: number; restMl: number; active: boolean } {
+  const vdAnat = p.co2.vdAnatPerKg * weightKg;
+  const va = (p.co2.k * p.o2.rq * p.o2.vo2PerKg * weightKg) / p.co2.paco20;
+  const restMl = ((va * 1000) / p.spont.rr0 + vdAnat) / (1 - p.co2.vdAlvBase);
+  const floorMl = p.spont.hypoxicVtFloor * vdAnat;
+  const shiftPerMmHg = (1 - floorMl / restMl) / p.spont.hypoxicPatternScale;
+  const growthPerMmHg = (1 - p.spont.rrExponent) * p.spont.hypoxicGain;
+  return { floorMl, restMl, active: floorMl < restMl && shiftPerMmHg > growthPerMmHg };
 }
 
 function cloneState(s: PatientState): PatientState {
