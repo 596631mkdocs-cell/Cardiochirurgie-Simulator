@@ -262,6 +262,98 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
   check('U1: smaller scherm: alarmtekst niet afgekapt, minstens 100 px breed, hooguit drie regels, niets over de klok, kop ≤ 80 px (1280) en ≤ 130 px (1024)', narrow.every((x, i) => !x.cut && !x.overlap && x.text >= 100 && x.lines <= 3 && x.head <= (i === 0 ? 80 : 130)), JSON.stringify(narrow));
   await nctx.close();
 }
+{
+  // UI round U3 (proposal B, docs/ui/README.md §2): one tool bar on the left, one panel beside a monitor that stays
+  // large; prescribing is a drawer beside the monitor; the medication tab (F10), trends with the patient's own
+  // baseline (F6) and a cartoon whose pumps can be recognised (F7). Own context, V1 (two pumps and maintenance).
+  const uctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+  const up = await uctx.newPage();
+  up.setDefaultTimeout(8000);
+  up.on('pageerror', (e) => errors.push(e.message));
+  try {
+    await up.goto(file + '#/ic/V1');
+    await up.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+    await up.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+    const geo = () => up.evaluate(() => {
+      const w = (s) => document.querySelector(s)?.getBoundingClientRect() ?? null;
+      const main = w('.icu-main');
+      const mon = w('.bedside');
+      const c = mon ? document.elementFromPoint(mon.left + mon.width / 2, mon.top + mon.height / 2) : null;
+      return { main: main?.width ?? 0, mon: mon?.width ?? 0, monFree: !!c?.closest('.bedside'), back: document.querySelectorAll('.modal-back').length, bar: w('.werkbalk') };
+    });
+    const kijken = up.getByRole('tablist', { name: 'Kijken' });
+    const tabs = (await kijken.getByRole('tab').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ').trim());
+    const acts = (await up.getByRole('navigation', { name: 'Acties' }).getByRole('button').evaluateAll((bs) => bs.map((x) => x.getAttribute('aria-label') ?? x.textContent)));
+    const g0 = await geo();
+    const reaInBar = await up.locator('.werkbalk').getByRole('button', { name: 'Reanimatiesein geven' }).count();
+    check('U3: werkbalk links met kijken, handelen en het reanimatiesein apart', g0.bar !== null && g0.bar.left < 20 && g0.bar.width <= 110 && tabs.map((x) => x.split(' (')[0]).join('|') === 'Aan bed|Overzicht|Medicatie|Trends|Uitslagen|Logboek|Patiënt' && acts.join('|') === 'Voorschrijven|Beademing en zuurstof|Onderzoek|Ritme en reanimatie|Pacing|Procedures en besluiten|Collega bellen' && reaInBar === 1, `${tabs.join('|')} / ${acts.join('|')} / rea ${reaInBar}`);
+    const bedSel = await kijken.getByRole('tab', { name: 'Aan bed' }).getAttribute('aria-selected');
+    check('U3: aan bed: patiënt en onderzoek in het paneel, monitor houdt minstens 55 % van de breedte', bedSel === 'true' && (await up.locator('section.bedview svg.pt-figure').isVisible()) && g0.mon >= 0.55 * g0.main && g0.monFree, `monitor ${Math.round(g0.mon)} van ${Math.round(g0.main)} px`);
+    // F7: one recognisable syringe pump per running infusion, named, on the pole; the maintenance fluid on its own pump.
+    const fig = async () => up.evaluate(() => {
+      const r = window.dsim.runner();
+      const run = Object.entries(r.snap.infusions).filter(([d, v]) => d !== 'ino' && v > 0).map(([d]) => d).sort();
+      const pumps = [...document.querySelectorAll('svg.pt-figure [data-pump]')];
+      return { run, drawn: pumps.map((g) => g.getAttribute('data-pump')).filter((x) => x !== 'onderhoud').sort(), syringes: pumps.filter((g) => g.querySelector('.syringe')).length, named: pumps.filter((g) => (g.textContent ?? '').trim().length > 0).length, n: pumps.length, maint: pumps.some((g) => g.getAttribute('data-pump') === 'onderhoud') };
+    });
+    const f0 = await fig();
+    await up.evaluate(() => { const r = window.dsim.runner(); r.act({ type: 'infusion_set', drug: 'dobutamine', dose: 5 }); r.runFor(400); });
+    await up.waitForTimeout(700);
+    const f1 = await fig();
+    check('U3 (F7): elke lopende pomp als herkenbare spuitpomp met naam; een nieuwe spuit verschijnt aan de paal', f0.run.length >= 2 && f0.drawn.join() === f0.run.join() && f0.syringes === f0.run.length && f0.named === f0.n && f0.maint && f1.drawn.join() === f1.run.join() && f1.drawn.includes('dobutamine'), `${JSON.stringify(f0)} → ${f1.drawn.join(',')}`);
+    // Prescribing: a drawer beside the monitor, not a modal over it; what runs comes first; one way to close.
+    await up.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Voorschrijven' }).click();
+    const rx = up.getByRole('dialog', { name: 'Voorschrijven' });
+    const g1 = await geo();
+    const firstRows = await rx.locator('tbody tr').evaluateAll((rs) => rs.slice(0, 3).map((x) => x.getAttribute('data-item')));
+    const tilesCut = await up.evaluate(() => [...document.querySelectorAll('.mrow .ntile')].filter((t) => t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1).map((t) => t.querySelector('.ntile-head')?.textContent));
+    check('U3: voorschrijven als lade naast de monitor: monitor zichtbaar en onbedekt, geen achtergrond, elke tegel past', (await rx.isVisible()) && (await rx.getAttribute('aria-modal')) !== 'true' && g1.back === 0 && g1.monFree && g1.mon >= 0.45 * g1.main && tilesCut.length === 0, `monitor ${Math.round(g1.mon)} van ${Math.round(g1.main)} px; afgekapt: ${tilesCut.join(',')}`);
+    check('U3: voorschrijven: wat loopt staat bovenaan; één sluitknop', ['noradrenaline', 'propofol', 'dobutamine'].every((x) => firstRows.includes(x)) && (await rx.getByRole('button', { name: 'Klaar' }).count()) === 0 && (await rx.getByRole('button', { name: 'Sluiten' }).count()) === 1, firstRows.join(','));
+    await rx.getByRole('button', { name: 'Sluiten' }).click();
+    check('U3: na sluiten terug in het paneel van daarvoor (aan bed)', (await rx.count()) === 0 && (await up.locator('section.bedview').isVisible()));
+    // Closing the panel gives the monitor the room; "Aan bed" brings the patient back.
+    await up.getByRole('tabpanel').getByRole('button', { name: 'Sluiten' }).click();
+    const g2 = await geo();
+    const noneSel = (await kijken.getByRole('tab', { selected: true }).count()) === 0;
+    await kijken.getByRole('tab', { name: 'Aan bed' }).click();
+    check('U3: paneel dicht: monitor over bijna de hele breedte; "Aan bed" opent het weer', g2.mon >= 0.85 * g2.main && noneSel && (await up.locator('section.bedview').isVisible()), `${Math.round((100 * g2.mon) / g2.main)} %`);
+    // F10: the medication tab: what runs now, with dose and rate; change the dose or stop at once; stand-by has a place.
+    await kijken.getByRole('tab', { name: 'Medicatie' }).click();
+    const med = up.getByRole('tabpanel', { name: 'Medicatie' });
+    const medRows = await med.locator('tr[data-item]').evaluateAll((rs) => rs.map((x) => x.getAttribute('data-item')).sort());
+    const medText = await med.innerText();
+    const sb = med.getByRole('button', { name: /^Stand-by/ });
+    check('U3 (F10): medicatietab toont elke lopende pomp met dosis en mL/u, het onderhoud, en een plek voor stand-by (nog niet in de simulator)', medRows.join() === f1.run.join() && /mL\/u/.test(medText) && /Onderhoud/i.test(medText) && (await sb.count()) === f1.run.length && (await sb.first().isDisabled()) && /stand-by[^.]*nog niet/i.test(medText), `${medRows.join(',')}`);
+    const nora = med.locator('tr[data-item="noradrenaline"]');
+    await nora.getByLabel(/^Dosis Noradrenaline in/).fill('0,1');
+    await nora.getByRole('button', { name: /^(Opdragen|Toch opdragen)$/ }).click();
+    await med.locator('tr[data-item="propofol"]').getByRole('button', { name: 'Stop' }).click();
+    await up.waitForTimeout(300);
+    const q = await up.evaluate(() => window.dsim.runner().queued().map((a) => `${a.type}:${a.drug}:${a.dose}`));
+    const ordersInTab = await med.locator('section[aria-label="Opdrachten"]').innerText();
+    check('U3 (F10): dosis aanpassen en stoppen vanuit de medicatietab gaan als opdracht naar de verpleegkundige', q.includes('infusion_set:noradrenaline:0.1') && q.includes('infusion_set:propofol:0') && /Noradrenaline/.test(ordersInTab), `${q.join(' | ')}`);
+    // F6: trend curves of the monitored values with the patient's own value at arrival as reference.
+    await up.evaluate(() => window.dsim.runner().runFor(300));
+    await kijken.getByRole('tab', { name: 'Trends' }).click();
+    await up.waitForTimeout(400);
+    const tr = await up.evaluate(() => {
+      const r = window.dsim.runner();
+      const cards = [...document.querySelectorAll('[role="tabpanel"] .trend-card')];
+      return { ids: cards.map((c) => c.getAttribute('data-trend')), dashed: cards.filter((c) => c.querySelector('path[stroke-dasharray]')).length, base: cards.map((c) => c.getAttribute('data-baseline')), hr0: Math.round(r.trend[0].hr), map0: Math.round(r.trend[0].map), text: document.querySelector('[role="tabpanel"]')?.textContent ?? '', ch: r.channels };
+    });
+    check('U3 (F6): trends van HF, MAP en CVD met de eigen waarde bij aankomst als gestippelde referentie, eerlijk gelabeld', tr.ids.slice(0, 3).join() === 'hr,map,cvp' && tr.dashed === tr.ids.length && tr.base[0] === String(tr.hr0) && tr.base[1] === String(tr.map0) && /bij aankomst/.test(tr.text) && /model/i.test(tr.text), JSON.stringify({ ids: tr.ids, base: tr.base, hr0: tr.hr0, map0: tr.map0 }));
+    // At 1024 px the tool bar, a panel and the monitor still fit side by side.
+    await up.setViewportSize({ width: 1024, height: 700 });
+    await kijken.getByRole('tab', { name: 'Aan bed' }).click();
+    await up.waitForTimeout(300);
+    const g3 = await geo();
+    const over = await up.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check('U3: 1024 px: werkbalk, paneel en monitor naast elkaar, niets breder dan het scherm', g3.monFree && g3.mon >= 0.45 * g3.main && over <= 0, `monitor ${Math.round(g3.mon)} van ${Math.round(g3.main)} px, overloop ${over}`);
+  } catch (e) {
+    check('U3: de controles van U3 liepen door tot het eind', false, String(e.message).split('\n')[0]);
+  }
+  await uctx.close();
+}
 check('startmenu: drie niveaus, geen MDO-niveau (ronde 5b)', (await p.getByRole('radiogroup', { name: 'Niveau' }).getByRole('radio').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'Co-assistent|AIOS / ANIOS|Specialist');
 await p.getByRole('radio', { name: /^Co-assistent/ }).click();
 await p.locator('.module-card').filter({ hasText: /^IC-dienst/ }).click();
