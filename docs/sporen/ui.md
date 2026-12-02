@@ -5,7 +5,7 @@ Bijgewerkt: 2 december 2026.
 ## Waar we zijn
 
 U1 (basis en startmenu A, #28) en U1.1 (restpunten, #32) zijn samengevoegd. U3 (IC aan bed B en voorschrijven B)
-is gebouwd op branch `claude/eloquent-heisenberg-hrm5mt`, één pull request; criteria in `docs/rondes/ronde-U3.md`,
+is gebouwd op branch `claude/eloquent-heisenberg-hrm5mt`, pull request #38 (tegenlezing verwerkt, `pnpm check` groen); criteria in `docs/rondes/ronde-U3.md`,
 verslag in `docs/verslag-ui-3.md`, schermafdrukken in `docs/ui/u3/voor|na/`.
 
 - De basis staat nog in `apps/web/src/basis.css` (A601) en de werkbalk in `apps/web/src/ic-werkbalk.css` (A604). #31
