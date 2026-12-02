@@ -30,6 +30,9 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
   `--controle` vergelijkt alleen). `kalibratie_voorspel.ts --schrijf` schrijft sinds 6b-A.2 alleen de geldende
   vastlegging v2, nooit meer de eerste, en overschrijft een bestaande vastlegging nooit. `kalibratie_verschil.ts` maakt
   de verschillentabel tussen twee vastleggingen uit de bestanden (onafgerond, met doel kalibratie of toets).
+- F14 (speelmoment IC V1, 2 december): `f14_vocht_V1.ts` (MAP, CVD en slagvolume per 30 s na een kristalloïdbolus in V1,
+  met en zonder lek en zonder de escalaties van de casus; `--schrijf` schrijft `docs/kalibratie/F14-vocht-V1.md`; alleen
+  meten).
 
 ## OK
 
