@@ -221,6 +221,49 @@ describe('ronde 6b-A.3 · H7 geen slingeren binnen de registerbereiken', () => {
   }
 });
 
+describe('review R6b-A.3 B2 · geen slingeren na omschakelen naar high flow, ook na een uur', () => {
+  // The patient starts on room air; at t = 0 atelectasis 0,5 and high flow (3,5 × the minute ventilation, FiO2 1)
+  // start together. Every spont.* value and co2.tau at both ends of its range. At 701–900 s the rate may still drift
+  // slowly towards its steady state (the PaCO2 settles with co2.tau), but it may not turn; at 3401–3600 s it has
+  // settled: no reversal and a peak-to-peak difference below 0,1/min (the measure of H7).
+  // At spont.hypoxic_gain 0,035 (the old upper bound) the neonate alternated every second (198 reversals in the last
+  // 200 s): above the point where the flow equals the peak inspiratory flow the loop ventilation -> entrainment ->
+  // PaO2 -> drive has a static gain above 1. The range now ends at 0,03 (A429).
+  const reg = defaultRegister();
+  const ids = [...reg.byId.keys()].filter((id) => id.startsWith('spont.') || id === 'co2.tau').sort();
+  const oscillation = (rr: number[], from: number, to: number) => {
+    let dir = 0, rev = 0;
+    for (let i = from + 1; i < to; i++) {
+      const d = rr[i]! - rr[i - 1]!;
+      if (Math.abs(d) > 1e-3) { const nd = Math.sign(d); if (dir !== 0 && nd !== dir) rev++; dir = nd; }
+    }
+    const w = rr.slice(to - 200, to);
+    return { rev, p2p: Math.max(...w) - Math.min(...w) };
+  };
+  for (const population of ['neonaat', 'zuigeling', 'kind', 'volwassene'] as Population[]) {
+    it(`omschakelen op t = 0, vensters 701–900 en 3401–3600 s: ${population}`, () => {
+      const rows = (id: string) => reg.byId.get(id) ?? [];
+      const row = (id: string) => rows(id).find((r) => r.population === population) ?? rows(id).find((r) => r.population === 'alle') ?? rows(id)[0];
+      const variants: Record<string, number>[] = [{}];
+      for (const id of ids) { const r = row(id); if (r) variants.push({ [id]: r.range_low }, { [id]: r.range_high }); }
+      const bad: string[] = [];
+      for (const ov of variants) {
+        const rr: number[] = [];
+        breathe({
+          population, atel: 0.5, seconds: 3600, overrides: ov,
+          actions: (s) => [{ t: 0, a: { type: 'o2_device', device: 'highflow', flowLpm: (3.5 * s.k.ve0) / 1000, fio2: 1 } }],
+          watch: (s) => rr.push(s.out.rr),
+        });
+        for (const [from, to, settled] of [[700, 900, false], [3400, 3600, true]] as const) {
+          const { rev, p2p } = oscillation(rr, from, to);
+          if (rev > 0 || (settled && p2p >= 0.1)) bad.push(`${JSON.stringify(ov)} ${from + 1}–${to} s: ${rev} omkeringen, piek-piek ${p2p.toFixed(2)}/min`);
+        }
+      }
+      expect(bad).toEqual([]);
+    }, 240_000);
+  }
+});
+
 describe('ronde 6b-A.3 · H8 enginecases gelijk aan de laatste nulmeting (r6bA2)', () => {
   // No engine case breathes spontaneously below the PaO2 threshold (the two rocuronium cases stay above 145 mmHg).
   const stored = nulmeting as unknown as { cases: Record<string, { trajectory: string }> };
