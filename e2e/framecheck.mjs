@@ -11,7 +11,7 @@ await f.getByRole('navigation', { name: 'Hoofdmenu' }).getByRole('button', { nam
 await f.getByRole('button', { name: 'Start scenario' }).first().click();
 await f.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
 await p.waitForTimeout(1500);
-const ok1 = await f.getByRole('navigation', { name: 'Acties' }).isVisible();
+const ok1 = await f.getByRole('navigation', { name: 'Werkbalk' }).isVisible();
 await f.getByRole('button', { name: 'Beëindigen' }).click();
 await f.getByRole('button', { name: 'Beëindigen en naar debrief' }).click();
 await p.waitForTimeout(600);

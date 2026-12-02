@@ -63,7 +63,8 @@
 .ic-panel .rx-dur { margin-left: 0; }
 .rx-table tr.running { background: linear-gradient(90deg, rgba(79, 220, 138, 0.07), transparent); }
 .badge.run-badge { color: #8fe3b0; border-color: #2f6b47; }
-.rx-orders { flex: 1 1 100%; max-height: 28vh; overflow: auto; }
+.rx-orders { flex: 1 1 100%; max-height: clamp(90px, 20vh, 200px); overflow: auto; }
+.panel-col .toast { padding: 6px 10px; font-size: 12.5px; }
 .rx-orders .rx-h { margin-top: 0; }
 
 /* The monitor fills its column; the resuscitation bar sits above it. */
@@ -74,9 +75,14 @@
 /* The panel column: the panel, and below it the messages in the flow (they never cover the monitor or a button). */
 .panel-col { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; }
 .panel-col > .ic-panel { flex: 1 1 auto; }
-.panel-col > .toasts { position: static; flex: none; max-width: none; max-height: 40%; overflow: hidden; }
+.panel-col > .toasts { position: static; flex: none; max-width: none; max-height: 30%; overflow: hidden; justify-content: flex-end; }
+/* At most the two newest messages under the panel: a burst must not squeeze the panel shut (tegenlezing U3, T3). */
+.panel-col > .toasts > .toast:nth-last-child(n + 3) { display: none; }
 .panel-col > .toasts:empty { display: none; }
 .panel-col .toast { box-shadow: none; }
+/* The clock stands still while the call panel is open. */
+.hold-bar { flex: none; padding: 4px 10px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line-strong); font-size: 13px; font-weight: 600; }
+
 /* Panel closed: the messages float at the bottom left of the monitor. */
 .screen.icu > .toasts { left: calc(10px + var(--rail-w) + 16px); right: auto; bottom: 16px; max-width: 400px; }
 
@@ -84,6 +90,17 @@
 .mbottom .ntile-head { flex-wrap: wrap; white-space: normal; }
 
 @media (max-width: 1279px) {
+  /* The resuscitation bar stays compact so the monitor keeps its height (tegenlezing U3, T4). */
+  .monitor-wrap > .resus-bar { gap: 3px 8px; padding: 4px 8px; font-size: 12.5px; }
+  .monitor-wrap > .resus-bar strong { font-size: 13px; }
+  .monitor-wrap > .resus-bar .btn { min-height: 28px; padding: 0 8px; font-size: 12px; }
+  .monitor-wrap > .resus-bar .tab { font-size: 15px; }
   .screen.icu { --rail-w: 100px; --panel-w: clamp(300px, 30vw, 340px); --panel-w-wide: clamp(380px, 39vw, 440px); }
   .rail-btn { font-size: 12px; padding: 3px 6px; min-height: 34px; }
+}
+
+/* Low screens (700 px): the line under a value (signal quality, AF) sits beside it when there is room, so a tile keeps
+   its value in view (tegenlezing U3, T4). */
+@media (max-height: 720px) {
+  .screen.icu .mrow .ntile .nsub { flex-basis: auto; }
 }

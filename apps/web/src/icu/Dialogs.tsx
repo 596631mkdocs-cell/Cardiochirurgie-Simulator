@@ -22,8 +22,8 @@ export function Modal({ title, onClose, children, footer, wide, footClose }: { t
     const first = ref.current?.querySelector<HTMLElement>('input, select, textarea, button:not(.modal-x)');
     first?.focus();
     const onKey = (e: KeyboardEvent) => {
-      // A panel leaves Escape to a modal dialog opened over it.
-      if (e.key === 'Escape' && !(asPanelRef.current && document.querySelector('.modal-back'))) close.current();
+      // A panel leaves Escape to a modal dialog or a provenance pop-up opened over it (tegenlezing U3, T1).
+      if (e.key === 'Escape' && !(asPanelRef.current && document.querySelector('.modal-back, .prov-pop'))) close.current();
     };
     document.addEventListener('keydown', onKey);
     return () => {
@@ -226,7 +226,7 @@ export function CallDialog({ runner, onAct, onClose }: DlgProps) {
       <p className="muted small">
         Je collega neemt na <Prov ids={['team.phone_answer_s']} label="tijd tot antwoord">{fmt(runner.params.values['team.phone_answer_s'] ?? 0)} s</Prov> op en kent alleen wat jij vertelt: de waarden die je noemt en je vraag, niet de monitor.
         Ontbreken waarden die je collega nodig heeft, of een vraag, dan volgt een wedervraag in plaats van advies{q.complete ? '' : ` (SBAR nog leeg of te summier: ${q.missing.join(', ')})`}.
-        Bij een circulatiestilstand: gebruik het reanimatiesein bovenin. De klok staat stil zolang dit venster open is: typen duurt langer dan spreken.
+        Bij een circulatiestilstand: gebruik het reanimatiesein onderaan de werkbalk. De klok staat stil zolang dit venster open is: typen duurt langer dan spreken.
       </p>
     </Modal>
   );

@@ -272,7 +272,11 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
   const errs = [];
   try {
   up.on('pageerror', (e) => errs.push(String(e)));
+  await up.goto(file + '#/');
+  // Provenance on (read at start), for the pop-up over the monitor (tegenlezing T1).
+  await up.evaluate(() => localStorage.setItem('dsim.r1a.settings', JSON.stringify({ provenance: true })));
   await up.goto(file + '#/ic/V1');
+  await up.reload();
   await up.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
   await up.getByRole('button', { name: 'Simulatie pauzeren' }).click();
   const rail = up.getByRole('navigation', { name: 'Werkbalk' });
@@ -333,6 +337,20 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
   await up.keyboard.press('Escape');
   const backBed = (await rail.getByRole('tab', { name: 'Aan bed' }).getAttribute('aria-selected')) === 'true' && (await up.getByRole('dialog').count()) === 0 && (await up.getByRole('group', { name: 'Lichamelijk onderzoek' }).isVisible());
   check('U3: handeling als paneel, niet modaal: pauze bedienbaar met het paneel open; sluiten (knop of Escape) brengt je terug naar de weergave die je had', running && rxStill && backOverview && backBed, JSON.stringify({ running, rxStill, backOverview, backBed }));
+  // Tegenlezing U3, T1: Escape on a provenance pop-up over the monitor closes the pop-up, not the panel under it.
+  await rail.getByRole('button', { name: 'Collega bellen', exact: true }).click();
+  const callDlg = up.getByRole('dialog', { name: 'Collega bellen (SBAR)' });
+  await callDlg.getByPlaceholder(/^Wat is er nu aan de hand/).fill('MAP 62');
+  const provBtn = up.getByRole('button', { name: 'Herkomst van hartfrequentie' });
+  let provOk = null;
+  if (await provBtn.count()) {
+    await provBtn.click();
+    const popOpen = await up.getByRole('dialog', { name: 'Herkomst van hartfrequentie' }).isVisible();
+    await up.keyboard.press('Escape');
+    provOk = popOpen && (await up.getByRole('dialog', { name: 'Herkomst van hartfrequentie' }).count()) === 0 && (await callDlg.isVisible()) && (await callDlg.getByPlaceholder(/^Wat is er nu aan de hand/).inputValue()) === 'MAP 62';
+  }
+  await callDlg.getByRole('button', { name: 'Sluiten' }).click();
+  check('U3 (T1): Escape op een herkomst-pop-up boven de monitor sluit de pop-up, niet het paneel eronder', provOk === true, JSON.stringify({ provOk }));
   // Closing the panel gives the monitor the whole working area; the toolbar brings it back. No "Monitor vergroten".
   await up.getByRole('button', { name: 'Paneel sluiten' }).click();
   await up.waitForTimeout(150);
@@ -341,7 +359,10 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
   const reopened = await up.getByRole('group', { name: 'Lichamelijk onderzoek' }).isVisible();
   check('U3: paneel sluiten geeft de monitor het hele werkvlak (≥ 85 %), de werkbalk brengt het terug; geen knop "Monitor vergroten"', shut.share >= 0.85 && !shut.panel && reopened && (await up.getByRole('button', { name: 'Monitor vergroten' }).count()) === 0, `${Math.round(shut.share * 100)} %`);
   // Prescribing as a drawer: what runs first, marked, with "Wijzigen" and "Stop"; the orders stay in view; one close button.
+  // Eight orders first, so the list of orders is long (tegenlezing U3, T5).
+  await up.evaluate(() => { const r = window.dsim.runner(); for (const t of ['abg', 'vbg', 'coag', 'ecg']) r.act({ type: 'lab_request', test: t }); for (const d of ['dobutamine', 'milrinon', 'adrenaline']) r.act({ type: 'infusion_set', drug: d, dose: 0.05 }); r.act({ type: 'fluid_bolus', fluid: 'kristalloid', volumeMl: 250, durationS: 600 }); r.act({ type: 'fluid_bolus', fluid: 'kristalloid', volumeMl: 250, durationS: 600 }); r.act({ type: 'fluid_bolus', fluid: 'kristalloid', volumeMl: 250, durationS: 600 }); r.act({ type: 'fluid_bolus', fluid: 'kristalloid', volumeMl: 250, durationS: 600 }); r.act({ type: 'fluid_bolus', fluid: 'kristalloid', volumeMl: 250, durationS: 600 }); });
   await rail.getByRole('button', { name: 'Voorschrijven', exact: true }).click();
+  await up.waitForTimeout(600);
   const rows = await up.evaluate(() => [...document.querySelectorAll('.ic-panel tbody tr[data-item]')].map((tr) => ({ id: tr.dataset.item, run: tr.classList.contains('running'), tag: /loopt/.test(tr.querySelector('th')?.textContent ?? ''), btns: [...tr.querySelectorAll('button')].map((x) => x.textContent.trim()) })));
   const runIds = await up.evaluate(() => Object.entries(window.dsim.runner().snap.infusions).filter(([k, v]) => k !== 'ino' && (v ?? 0) > 0).map(([k]) => k).sort());
   const firstRun = rows.filter((r) => r.run).map((r) => r.id).sort();
@@ -353,10 +374,10 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
     const body = document.querySelector('.ic-panel .modal-body');
     if (!s || !body) return null;
     const r = s.getBoundingClientRect();
-    return { inView: r.top >= 0 && r.bottom <= innerHeight + 1 && r.height > 0, outsideList: !body.contains(s), bodyScrolls: body.scrollHeight > body.clientHeight };
+    return { inView: r.top >= 0 && r.bottom <= innerHeight + 1 && r.height > 0, outsideList: !body.contains(s), list: body.clientHeight, orders: s.querySelectorAll('li').length };
   });
   const closers = await rx.getByRole('button', { name: /^(Sluiten|Klaar)$/ }).count();
-  check('U3: voorschrijven als lade: wat loopt staat bovenaan met "loopt", "Wijzigen" en "Stop"; opdrachten onderaan in beeld; één sluitknop', nRun > 0 && JSON.stringify(firstRun) === JSON.stringify(runIds) && ordered && marked && queue?.inView === true && queue?.outsideList === true && closers === 1, JSON.stringify({ firstRun, runIds, ordered, marked, queue, closers }));
+  check('U3: voorschrijven als lade: wat loopt staat bovenaan met "loopt", "Wijzigen" en "Stop"; opdrachten onderaan in beeld; één sluitknop', nRun > 0 && JSON.stringify(firstRun) === JSON.stringify(runIds) && ordered && marked && queue?.inView === true && queue?.outsideList === true && queue.orders >= 8 && queue.list >= 150 && closers === 1, JSON.stringify({ firstRun, runIds, ordered, marked, queue, closers }));
   await rx.getByRole('button', { name: 'Klaar' }).click();
   // Smaller screens: toolbar and panel without horizontal scrolling, the monitor still in view, the alarm text not cut.
   const small = [];
@@ -373,11 +394,19 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
         const cut = [...(n?.querySelectorAll('button') ?? [])].filter((x) => x.scrollWidth > x.clientWidth + 1).length;
         return !!n && !!rea && rea.bottom <= innerHeight + 1 && rea.height > 0 && cut === 0 && n.scrollWidth <= n.clientWidth + 1;
       });
-      small.push({ w, open, share: g.share, ok: !g.hscroll && !g.overflow && g.covered === 0 && g.share >= 0.4 && railFit });
+      small.push({ w, open, share: g.share, ok: !g.hscroll && !g.overflow && g.covered === 0 && g.share >= (w >= 1280 ? 0.5 : 0.45) && railFit });
       if (open) await up.getByRole('dialog', { name: open }).getByRole('button', { name: 'Klaar' }).click();
     }
   }
-  check('U3: smallere schermen (1280, 1024): werkbalk en paneel zonder horizontaal schuiven, reanimatieknop in beeld, monitor ≥ 40 % en niet bedekt', small.every((x) => x.ok), JSON.stringify(small));
+  check('U3: smallere schermen (1280, 1024): werkbalk en paneel zonder horizontaal schuiven, reanimatieknop in beeld, monitor ≥ 50 % (1280) en ≥ 45 % (1024) en niet bedekt', small.every((x) => x.ok), JSON.stringify(small));
+  // Tegenlezing U3, T3: a burst of messages does not squeeze the prescribing panel shut (1024 × 700, four results).
+  await up.evaluate(() => { const r = window.dsim.runner(); for (const t of ['abg', 'vbg', 'coag', 'co']) r.act({ type: 'lab_request', test: t }); });
+  await rail.getByRole('button', { name: 'Voorschrijven', exact: true }).click();
+  await up.evaluate(() => window.dsim.fastForward(1500));
+  await up.waitForTimeout(800);
+  const burst = await up.evaluate(() => ({ toasts: document.querySelectorAll('.toast').length, shown: [...document.querySelectorAll('.panel-col .toast')].filter((t) => t.getBoundingClientRect().height > 0).length, list: document.querySelector('.ic-panel .modal-body')?.clientHeight ?? 0 }));
+  await up.getByRole('dialog', { name: 'Voorschrijven' }).getByRole('button', { name: 'Klaar' }).click();
+  check('U3 (T3): meldingen onder het paneel: hooguit twee zichtbaar, de lijst van voorschrijven blijft ≥ 150 px hoog (1024 × 700)', burst.toasts >= 3 && burst.shown <= 2 && burst.list >= 150, JSON.stringify(burst));
   await up.setViewportSize({ width: 1366, height: 768 });
   // At an arrest the resuscitation bar sits above the monitor, and the rhythm stays in view with the panel open.
   await up.goto(file + '#/ic/V8');
@@ -385,8 +414,21 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
   await up.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
   await up.getByRole('button', { name: 'Simulatie pauzeren' }).click();
   await up.evaluate(() => window.dsim.fastForward(70));
+  // Tegenlezing U3, T2: the call panel holds the clock and says so; the resuscitation call ends the hold and counts once.
+  const rail8 = up.getByRole('navigation', { name: 'Werkbalk' });
+  await up.getByRole('button', { name: 'Simulatie hervatten' }).click();
+  await rail8.getByRole('button', { name: 'Collega bellen', exact: true }).click();
+  const holdShown = await up.locator('.hold-bar').isVisible();
+  const th1 = await up.evaluate(() => window.dsim.runner().t);
+  await up.waitForTimeout(1500);
+  const th2 = await up.evaluate(() => window.dsim.runner().t);
   await up.getByRole('button', { name: 'Reanimatiesein geven' }).click();
-  await up.evaluate(() => window.dsim.fastForward(1)); // paused: the call counts once the clock takes a step
+  const callClosed = (await up.getByRole('dialog', { name: 'Collega bellen (SBAR)' }).count()) === 0;
+  const reaOff = await up.getByRole('button', { name: 'Reanimatiesein geven' }).isDisabled();
+  await up.waitForTimeout(1600);
+  await up.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+  const rea8 = await up.evaluate(() => { const r = window.dsim.runner(); return { n: r.runlog.actions.filter((a) => a.action.type === 'rea_alarm').length, t: r.t }; });
+  check('U3 (T2): bellen zet de klok stil en het scherm zegt het; het reanimatiesein sluit het belpaneel, telt één keer en de klok loopt weer', holdShown && th1 === th2 && callClosed && reaOff && rea8.n === 1 && rea8.t > th2, JSON.stringify({ holdShown, th1, th2, callClosed, reaOff, ...rea8 }));
   await up.waitForTimeout(300);
   await up.getByRole('navigation', { name: 'Werkbalk' }).getByRole('button', { name: 'Ritme en reanimatie', exact: true }).click();
   await up.waitForTimeout(200);
@@ -397,6 +439,12 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
   });
   const g8 = await geo();
   check('U3: bij een stilstand staat de reanimatiebalk boven de monitor en blijft het ritme in beeld naast "Ritme en reanimatie"', ar.arrest && ar.bar && g8.covered === 0 && g8.share >= 0.5 && (await up.getByRole('dialog', { name: 'Ritme en reanimatie' }).isVisible()), JSON.stringify({ ...ar, share: g8.share, covered: g8.covered }));
+  // Tegenlezing U3, T4: at 1024 × 700 the rhythm stays in view during the arrest and no tile is cut off.
+  await up.setViewportSize({ width: 1024, height: 700 });
+  await up.waitForTimeout(300);
+  const g8s = await geo();
+  const cut8 = await up.evaluate(() => [...document.querySelectorAll('.mrow .ntile')].filter((t) => t.scrollHeight > t.clientHeight + 1).map((t) => t.querySelector('.ntile-head')?.textContent));
+  check('U3 (T4): bij een stilstand op 1024 × 700: reanimatiebalk, ritme naast het paneel en geen afgekapte tegel', g8s.covered === 0 && g8s.share >= 0.45 && cut8.length === 0 && (await up.locator('.resus-bar').isVisible()), JSON.stringify({ share: g8s.share, cut8 }));
   check('U3: geen fouten op de pagina', errs.length === 0, errs.slice(0, 2).join(' | '));
   } catch (e) { check('U3: de controles liepen zonder vastlopen door', false, String(e.message).split('\n')[0]); }
   await uctx.close();
@@ -476,11 +524,15 @@ for (const sc of scripts) {
   }
   // B1: during play nothing names what the learner has to recognise (logbook included).
   if (await p.evaluate(() => window.dsim.runner().status === 'running')) {
-    await p.getByRole('tab', { name: 'Logboek' }).click();
-    await p.waitForTimeout(150);
-    const hits = blindHits(await playText(p), terms[sc.scenario]);
+    // UI round U3: one view at a time, so read every view (tegenlezing U3, T6).
+    const hits = new Set();
+    for (const v of ['Aan bed', 'Overzicht', 'Uitslagen', 'Logboek', 'Patiënt']) {
+      await p.getByRole('tab', { name: new RegExp(`^${v}`) }).click();
+      await p.waitForTimeout(100);
+      for (const h of blindHits(await playText(p), terms[sc.scenario])) hits.add(h);
+    }
     await p.getByRole('tab', { name: 'Overzicht' }).click();
-    check(`blind ${sc.id}: tijdens het spelen geen diagnose in beeld`, hits.length === 0, hits.join(', '));
+    check(`blind ${sc.id}: tijdens het spelen geen diagnose in beeld (alle vijf weergaven)`, hits.size === 0, [...hits].join(', '));
   }
   await p.evaluate(() => window.dsim.fastForward(window.dsim.runner().scenario.end_conditions.time_limit_s + 3600));
   await p.waitForTimeout(400);

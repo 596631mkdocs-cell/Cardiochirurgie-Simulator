@@ -196,7 +196,9 @@ export function IcuRun({ id }: { id: string }) {
   // Highest speed used in this run: time scores at accelerated speed are less comparable (shown in the debrief).
   const maxSpeedRef = useRef(speed);
   maxSpeedRef.current = Math.max(maxSpeedRef.current, speed);
-  runtime.paused = paused || runner.status !== 'running';
+  // While the call panel holds the clock the monitor stands still too, and says so (tegenlezing U3, T2).
+  const callHold = dialog === 'call' && runner.status === 'running' && !paused;
+  runtime.paused = paused || callHold || runner.status !== 'running';
   const scales = useMemo(() => monitorScales(runner), [runner]);
   const hourRef = useRef<{ idx: number; cum: number }>(start.hour ?? { idx: -1, cum: 0 });
 
@@ -348,6 +350,8 @@ export function IcuRun({ id }: { id: string }) {
   // Resuscitation call: one action, separate from consulting a colleague.
   const rea = runner.calls.filter((c) => c.who === 'reanimatieteam');
   const reaState = rea.some((c) => !c.delivered) ? 'onderweg' : rea.length ? 'aan bed' : null;
+  // A call given while paused waits in the queue; one press is enough (tegenlezing U3, T2).
+  const reaQueued = runner.queued().some((a) => a.type === 'rea_alarm');
   // An action panel replaces the view while it is open; the MDO stays a modal dialog (the clock stands still).
   const actOpen: ActId | null = dialog !== null && dialog !== 'mdo' && !ended ? dialog : null;
   const panelShown = actOpen !== null || view !== null;
@@ -413,7 +417,7 @@ export function IcuRun({ id }: { id: string }) {
           <nav className="rail" aria-label="Werkbalk">
             <div className="rail-group" role="group" aria-label="Handelen">
               {ACTIONS.map(([k, label]) => (
-                <button key={k} className={`rail-btn${actOpen === k ? ' on' : ''}`} aria-pressed={actOpen === k} onClick={() => setDialog(k)} disabled={ended}>{label}</button>
+                <button key={k} className={`rail-btn${actOpen === k ? ' on' : ''}`} aria-pressed={actOpen === k} onClick={() => setDialog(actOpen === k ? null : k)} disabled={ended}>{label}</button>
               ))}
             </div>
             <div className="rail-group" role="tablist" aria-label="Kijken" aria-orientation="vertical">
@@ -424,9 +428,9 @@ export function IcuRun({ id }: { id: string }) {
                 </button>
               ))}
             </div>
-            <button className="btn danger rea-btn" onClick={() => act({ type: 'rea_alarm' })} disabled={ended || reaState === 'onderweg'} aria-label="Reanimatiesein geven">
+            <button className="btn danger rea-btn" onClick={() => { if (dialog === 'call') setDialog(null); act({ type: 'rea_alarm' }); }} disabled={ended || reaState === 'onderweg' || reaQueued} aria-label="Reanimatiesein geven">
               {'Reanimatie\u00ADsein'}
-              {reaState && <span className="rail-count">{reaState === 'onderweg' ? 'team onderweg' : 'team aan bed'}</span>}
+              {(reaState || reaQueued) && <span className="rail-count">{reaState === 'aan bed' ? 'team aan bed' : 'team onderweg'}</span>}
             </button>
           </nav>
           {panelShown && (
@@ -491,6 +495,7 @@ export function IcuRun({ id }: { id: string }) {
                 <button className="btn danger" onClick={() => setDialog('rhythm')}>Defibrillator en medicatie</button>
               </div>
             )}
+            {callHold && <div className="hold-bar" role="status">De klok staat stil zolang je belt: typen duurt langer dan spreken.</div>}
             <BedsideMonitor runner={runner} runtime={runtime} units={settings.units} alarms={alarms} scales={scales} paused={paused} />
           </div>
         </main>

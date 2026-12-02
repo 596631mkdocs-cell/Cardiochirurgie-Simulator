@@ -33,7 +33,7 @@ Elk criterium heeft een controle in `e2e/run.mjs` (naam begint met "U3:").
 | U3-6 | Voorschrijven: wat loopt staat bovenaan de lijst, gemarkeerd ("loopt") met de knoppen "Wijzigen" en "Stop"; de opdrachtenlijst staat onderaan het paneel en blijft in beeld bij een lange lijst; één sluitknop ("Klaar"). Labels van de invoervelden en `tr[data-item]` blijven. | "U3: voorschrijven als lade …" |
 | U3-7 | Bij een stilstand staat de reanimatiebalk boven de monitor en blijft het ritme in beeld als "Ritme en reanimatie" open is. | "U3: bij een stilstand …" |
 | U3-8 | Niets verandert aan wat de simulator berekent: alle bestaande voorbeeldruns via de echte bediening geven dezelfde uitkomst (outcome-hash) als de referentie. | bestaande controles "… via de UI gelijk aan de referentie" |
-| U3-9 | Werkt op 1366 × 768, 1280 × 720 en 1024 × 700: werkbalk en paneel zonder horizontaal schuiven, alarmtekst niet afgekapt. | "U3: smallere schermen …" en de U1-controles |
+| U3-9 | Werkt op 1366 × 768, 1280 × 720 en 1024 × 700: werkbalk en paneel zonder horizontaal schuiven, alarmtekst niet afgekapt; monitor ≥ 50 % bij 1280 px en ≥ 45 % bij 1024 px (daar is het brede paneel 400 px); bij een stilstand op 1024 × 700 geen afgekapte tegel. | "U3: smallere schermen …", "U3 (T4) …" en de U1-controles |
 
 ## Wat niet verandert
 
