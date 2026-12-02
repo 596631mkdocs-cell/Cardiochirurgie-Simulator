@@ -75,6 +75,23 @@ describe('ronde 8c.3 · N1, N3, N5 over alle varianten', () => {
 });
 
 describe('ronde 8c.3 · N2 uitlijnen op tijd', () => {
+  it('V7-goed, handeling 5 weggelaten: de variant eindigt op 25:11, buiten het raster; die rij heeft geen waarde van de run', () => {
+    const script = RUN_SCRIPTS.find((x) => x.id === 'V7-goed')!;
+    const s = sc('V7');
+    const prep = prepareWhatIf(s, playScript(s, script.actions as Script).runlog);
+    if (!prep.ok) throw new Error(prep.reason);
+    const res = whatIf(prep.base, { kind: 'weglaten', index: 5 }) as WhatIfResult;
+    expect(res.end).toMatchObject({ kind: 'eigen_einde', t: 1511 });
+    const c = whatIfSeries(res, DEFS);
+    for (const l of c.lines) {
+      // On index the variant's last point (25:11) would be compared with the run's point at 25:10 or later.
+      const i = l.variant.length - 1;
+      expect(l.variant[i]![0]).toBe(1511);
+      expect(l.run[i]![0]).not.toBe(1511);
+      expect(l.rows.find((r) => r.t === 1511)).toMatchObject({ run: null, variant: l.variant[i]![1] });
+      if (l.state.kind === 'anders') expect(l.state.from).not.toBe(1511);
+    }
+  });
   for (const dt of [1, 0.5, 2]) {
     it(`een variant die eerder eindigt, buiten het raster van 10 s, bij dt ${dt}`, () => {
       const script = RUN_SCRIPTS.find((x) => x.id === 'V8-schadelijk')!;

@@ -1,0 +1,171 @@
+import { describeAction, type TrendPoint, type WhatIfResult } from '@dsim/scenario';
+
+/**
+ * Round 8c.3 (docs/rondes/ronde-8c.md, N1–N8, N11): run and variant side by side. One pure function turns a what-if
+ * result into lines, markers, bands and words; the panel and `window.dsim.whatIfTrend()` both read it. Nothing is
+ * recomputed: the points are the trend points of the original and of the variant (N1).
+ */
+export interface ChartDef {
+  id: string;
+  title: string;
+  unit: string;
+  decimals: number;
+  get: (p: TrendPoint) => number;
+}
+
+export type LineState =
+  | { kind: 'gelijk' }
+  | { kind: 'te_klein'; maxDiff: number }
+  | { kind: 'anders'; from: number; maxDiff: number; maxAt: number };
+
+export interface WhatIfLine {
+  id: string;
+  title: string;
+  unit: string;
+  decimals: number;
+  run: [number, number][];
+  variant: [number, number][];
+  state: LineState;
+  text: string;
+  /** N11: every moment of either line, with the run's and the variant's value (null where that line has no point). */
+  rows: { t: number; run: number | null; variant: number | null }[];
+}
+
+export interface ChartMarker {
+  t: number;
+  label: string;
+  kind: 'action' | 'event' | 'alarm' | 'harm';
+}
+
+export interface ChartBand {
+  t0: number;
+  t1: number;
+  label: string;
+  side: 'run' | 'variant' | 'gelijk';
+}
+
+export interface WhatIfChart {
+  /** The axis runs from 0:00 to the end of the run (besluit 2a of 8c.2). */
+  x1: number;
+  /** The moment from which the change can matter; before it the lines are the run's. */
+  sameUntil: number;
+  lines: WhatIfLine[];
+  markers: ChartMarker[];
+  bands: ChartBand[];
+  /** How the variant ended, in words. */
+  end: string;
+  /** The periods of circulatory arrest in words, or null when neither side had one. */
+  arrest: string | null;
+}
+
+const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+/** Structural: a value is shown rounded to `decimals`; half of its last digit is what rounding hides (N5). */
+const HALF = 0.5;
+const nl = (x: number, d: number) => x.toFixed(d).replace('.', ',');
+/** A small difference written with enough digits to be seen (two significant digits). */
+const small = (x: number) => String(Number(x.toPrecision(2))).replace('.', ',');
+
+/**
+ * N5: how the variant's line compares with the run's, on the moments both have (paired on time, N2), on the values as
+ * they are (les 18): exactly equal, a difference smaller than half the last shown decimal, or otherwise.
+ */
+export function lineState(run: readonly [number, number][], variant: readonly [number, number][], decimals: number): LineState {
+  const at = new Map(run.map(([t, v]) => [t, v]));
+  let from: number | null = null;
+  let maxDiff = 0;
+  let maxAt = 0;
+  for (const [t, v] of variant) {
+    const r = at.get(t);
+    if (r === undefined || Object.is(r, v)) continue;
+    const d = Math.abs(r - v);
+    if (from === null) from = t;
+    if (d > maxDiff) {
+      maxDiff = d;
+      maxAt = t;
+    }
+  }
+  if (from === null) return { kind: 'gelijk' };
+  if (maxDiff < HALF * 10 ** -decimals) return { kind: 'te_klein', maxDiff };
+  return { kind: 'anders', from, maxDiff, maxAt };
+}
+
+function lineText(s: LineState, unit: string, decimals: number, variantEnd: number | null): string {
+  const u = unit ? ` ${unit}` : '';
+  const upTo = variantEnd === null ? '' : ` (tot ${mmss(variantEnd)}, waar de variant eindigt)`;
+  if (s.kind === 'gelijk') return `De lijnen vallen samen: in het model geen verschil in deze waarde${upTo}.`;
+  if (s.kind === 'te_klein') return `Verschil te klein om te zien (grootste verschil ${small(s.maxDiff)}${u})${upTo}.`;
+  return `Anders vanaf ${mmss(s.from)}, grootste verschil ${nl(s.maxDiff, decimals)}${u} op ${mmss(s.maxAt)}.`;
+}
+
+/** N7: the periods with an arrest in a trend, from the first point with one to the first point without (or the end). */
+export function arrestBands(trend: readonly Pick<TrendPoint, 't' | 'arrest'>[], side: 'run' | 'variant'): ChartBand[] {
+  const out: ChartBand[] = [];
+  const label = side === 'run' ? 'Circulatiestilstand in je run' : 'Circulatiestilstand in de variant';
+  let start: number | null = null;
+  for (const p of trend) {
+    if (p.arrest && start === null) start = p.t;
+    if (!p.arrest && start !== null) {
+      out.push({ t0: start, t1: p.t, label, side });
+      start = null;
+    }
+  }
+  const last = trend[trend.length - 1];
+  if (start !== null && last) out.push({ t0: start, t1: last.t, label, side });
+  return out;
+}
+
+export function whatIfSeries(res: WhatIfResult, defs: readonly ChartDef[]): WhatIfChart {
+  const o = res.original;
+  const v = res.runner;
+  const dt = o.runlog.dt;
+  const sameUntil = res.fromStep * dt;
+  const variantEnd = res.end.kind === 'eigen_einde' && res.end.t < o.t ? res.end.t : null;
+  const lines = defs.map((d): WhatIfLine => {
+    const run = o.trend.map((p) => [p.t, d.get(p)] as [number, number]);
+    const variant = v.trend.map((p) => [p.t, d.get(p)] as [number, number]);
+    const state = lineState(run, variant, d.decimals);
+    const byT = new Map<number, { t: number; run: number | null; variant: number | null }>();
+    for (const [t, x] of run) byT.set(t, { t, run: x, variant: null });
+    for (const [t, x] of variant) byT.set(t, { ...(byT.get(t) ?? { t, run: null }), variant: x });
+    const rows = [...byT.values()].sort((a, b) => a.t - b.t);
+    return { id: d.id, title: d.title, unit: d.unit, decimals: d.decimals, run, variant, state, text: lineText(state, d.unit, d.decimals, variantEnd), rows };
+  });
+
+  // N4: the changed action at its old and its new moment, and the start of an order in run and variant (from the log).
+  const scenario = o.scenario;
+  const log = o.runlog;
+  const a = log.actions[res.change.index];
+  const markers: ChartMarker[] = [];
+  if (a) {
+    const text = describeAction(a.action, scenario, scenario.patient.weight_kg);
+    markers.push({ t: a.t, label: `Je run: ${text} (${mmss(a.t)})`, kind: 'action' });
+    if (res.change.kind === 'verplaatsen') markers.push({ t: res.change.step * dt, label: `Variant: ${text} (${mmss(res.change.step * dt)})`, kind: 'action' });
+    if (res.change.kind === 'dosis') markers.push({ t: a.t, label: `Variant: andere dosis (${mmss(a.t)})`, kind: 'action' });
+    const id = o.trace?.actions[res.change.index]?.orderId;
+    if (id !== undefined) {
+      const ref = `gestart:${id}`;
+      const ro = o.log.find((l) => l.ref === ref);
+      const rv = v.log.find((l) => l.ref === ref);
+      if (ro) markers.push({ t: ro.t, label: `Start van de opdracht in je run (${mmss(ro.t)})`, kind: 'event' });
+      if (rv) markers.push({ t: rv.t, label: `Start van de opdracht in de variant (${mmss(rv.t)})`, kind: 'event' });
+      else if (res.change.kind === 'weglaten') markers.push({ t: a.t, label: 'Opdracht in de variant niet gegeven', kind: 'event' });
+      else markers.push({ t: v.t, label: `Opdracht in de variant niet gestart (de variant liep tot ${mmss(v.t)})`, kind: 'event' });
+    }
+  }
+  // N8: the chance outcomes and the first rhythm difference, with the words of the list of 8c.2.
+  for (const c of res.chance) markers.push({ t: c.t, label: `Kanstrekking anders: in je run ${c.original ?? 'niets'}; in de variant ${c.variant ?? 'niets'}`, kind: 'alarm' });
+  if (res.rhythmFrom !== null) markers.push({ t: res.rhythmFrom, label: `Ritme of circulatie anders vanaf ${mmss(res.rhythmFrom)}`, kind: 'alarm' });
+  // N6: the variant's own end.
+  if (res.end.kind === 'eigen_einde') markers.push({ t: res.end.t, label: `Variant: ${res.end.reason} om ${mmss(res.end.t)}`, kind: 'harm' });
+
+  // N3, N7: the part before the change, and the periods of arrest of each side.
+  const runArrest = arrestBands(o.trend, 'run');
+  const varArrest = arrestBands(v.trend, 'variant');
+  const bands: ChartBand[] = [];
+  if (sameUntil > 0) bands.push({ t0: 0, t1: sameUntil, label: `Gelijk aan je run tot ${mmss(sameUntil)}`, side: 'gelijk' });
+  bands.push(...runArrest, ...varArrest);
+  const periods = (b: ChartBand[]) => b.map((x) => `${mmss(x.t0)}–${mmss(x.t1)}`).join(', ') || 'geen';
+  const arrest = runArrest.length || varArrest.length ? `Circulatiestilstand: in je run ${periods(runArrest)}; in de variant ${periods(varArrest)}.` : null;
+  const end = res.end.kind === 'eigen_einde' ? `De variant eindigt om ${mmss(res.end.t)}: ${res.end.reason}. Daarna loopt alleen je run door.` : `De variant is niet verder doorgerekend dan je run (${mmss(res.end.t)}).`;
+  return { x1: o.t, sameUntil, lines, markers, bands, end, arrest };
+}

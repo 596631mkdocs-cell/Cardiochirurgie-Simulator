@@ -2,7 +2,7 @@ import { DRUGS, ENGINE_VERSION, EXAM_LABEL, type ExamPart, optionLabel, type Int
 import { RUN_SCRIPTS, scenarioById, SCENARIOS } from '@dsim/content';
 import {
   checkRunlog, describeAction, doseField, playScript, prepareRewind, prepareWhatIf, replay, rewindTo, ScenarioRunner, shockEnergies, whatIf, type DoseField, type Level, type RewindSource,
-  type RunLog, type Scenario, formularyItem, MDO_LABEL, type MdoOption, type WhatIfBase, type WhatIfChange, type WhatIfFlag, type WhatIfResult,
+  type RunLog, type Scenario, type TrendPoint, formularyItem, MDO_LABEL, type MdoOption, type WhatIfBase, type WhatIfChange, type WhatIfFlag, type WhatIfResult,
 } from '@dsim/scenario';
 import { buildDebrief, scoreRun, type Debrief, type ScoreReport } from '@dsim/scoring';
 import { load, save } from '../storage';
@@ -415,18 +415,24 @@ export function currentWhatIf(run: FinishedRun): WhatIfResult | null {
   return whatIfs.get(run) ?? null;
 }
 
+/** Round 8c.3, N10 (besluit 2a): model values, the last trend point of a side (as the charts and the debrief timeline). */
 export interface WhatIfSide {
   status: string;
   t: number;
   hr: number;
   map: number;
-  spo2: number | null;
+  sao2: number;
   lactate: number;
+  /** Circulatory arrest at that moment: the values are then model values without a circulation. */
+  arrest: boolean;
 }
 
 /** H10, H11: the outcome of run and variant from the same runner objects, and a headline that never says "safe". */
 export function whatIfSummary(res: WhatIfResult): { run: WhatIfSide; variant: WhatIfSide; same: boolean; headline: string } {
-  const side = (r: ScenarioRunner, status: string): WhatIfSide => ({ status, t: r.t, hr: r.display.hr, map: r.display.map, spo2: r.display.spo2, lactate: r.snap.lactate });
+  const side = (r: ScenarioRunner, status: string): WhatIfSide => {
+    const p = r.trend[r.trend.length - 1] as TrendPoint;
+    return { status, t: r.t, hr: p.hr, map: p.map, sao2: p.sao2, lactate: p.lactate, arrest: p.arrest };
+  };
   const runStatus = `${res.originalEnd.reason} op ${mmss(res.originalEnd.t)}`;
   const varStatus = res.end.kind === 'niet_doorgerekend' ? `niet verder doorgerekend dan je run (${mmss(res.end.t)})` : `${res.end.reason} op ${mmss(res.end.t)}`;
   // The same end, or (tegenlezing T1) a run the learner ended and a variant still going at that same moment.

@@ -19,6 +19,8 @@ export interface Band {
   t0: number;
   t1: number;
   label: string;
+  /** Round 8c.3: an own fill for this band (optional; default the light blue of the debrief). */
+  color?: string;
 }
 
 interface Props {
@@ -173,7 +175,7 @@ export function LineChart(p: Props) {
           </g>
         )}
         {(p.bands ?? []).map((b, i) => (
-          <rect key={i} x={sx(Math.max(b.t0, p.x0))} y={padT} width={Math.max(0, sx(Math.min(b.t1, p.x1)) - sx(Math.max(b.t0, p.x0)))} height={ih} fill="#6fb3ff" opacity={0.1}>
+          <rect key={i} x={sx(Math.max(b.t0, p.x0))} y={padT} width={Math.max(0, sx(Math.min(b.t1, p.x1)) - sx(Math.max(b.t0, p.x0)))} height={ih} fill={b.color ?? '#6fb3ff'} opacity={0.1}>
             <title>{b.label}</title>
           </rect>
         ))}

@@ -54,8 +54,8 @@ describe('ronde 8c.3 · N5 drie toestanden, op de onafgeronde waarden', () => {
     expect(lineState(pts(80, 80), pts(80, 80.49), 0).kind).toBe('te_klein');
     expect(lineState(pts(80, 80), pts(80, 80.5), 0).kind).toBe('anders');
     expect(lineState(pts(80, 80), pts(80, 80.51), 0).kind).toBe('anders');
-    expect(lineState(pts(2, 2), pts(2, 2.049), 1).kind).toBe('te_klein');
-    expect(lineState(pts(2, 2), pts(2, 2.05), 1).kind).toBe('anders');
+    expect(lineState(pts(0, 0), pts(0, 0.049), 1).kind).toBe('te_klein');
+    expect(lineState(pts(0, 0), pts(0, 0.05), 1).kind).toBe('anders');
     // A difference that rounds away on the screen is still a difference (not "gelijk").
     expect(lineState(pts(80, 80), pts(80, 80 + 1e-9), 0).kind).toBe('te_klein');
   });
