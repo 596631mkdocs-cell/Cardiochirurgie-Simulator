@@ -701,7 +701,7 @@ const rrRow = (id) => rrRows.find((r) => r.startsWith(id)) ?? '';
 const v6Variant = await p.evaluate(() => window.dsim.runner().variant);
 check('review R6b-A.3 B5: herkomst van de AF noemt drempel, versterking, patroonschaal (10 mmHg) en VT-vloer (1,6 × dode ruimte)',
   v6Variant === 0 && ['spont.rr0', 'spont.co2_gain', 'spont.resp_depression', 'spont.hypoxic_threshold', 'spont.hypoxic_gain', 'co2.vd_anat_per_kg'].every((id) => rrRow(id) !== '') &&
-  /mmHg/.test(rrRow('spont.hypoxic_pattern_scale')) && /(^|\D)10 mmHg/.test(rrRow('spont.hypoxic_pattern_scale')) && /(^|\D)1,6(\D|$)/.test(rrRow('spont.hypoxic_vt_floor')),
+  /mmHg/.test(rrRow('spont.hypoxic_pattern_scale')) && /\)10 mmHg/.test(rrRow('spont.hypoxic_pattern_scale')) && /\)1,60? /.test(rrRow('spont.hypoxic_vt_floor')),
   rrRows.map((r) => r.slice(0, 60)).join(' | ').slice(0, 400));
 await p.goto(file + '#/ic');
 await ptChoice.getByRole('radio', { name: 'Elke start een nieuwe patiënt' }).click();

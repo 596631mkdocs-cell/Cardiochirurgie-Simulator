@@ -380,12 +380,22 @@ falende test.
   0,035 elke seconde, ook na een uur. Oorzaak en proeven in A429; bereik 0,01–0,03. Nieuwe test in H7: omschakelen op
   t=0, vensters 701–900 en 3401–3600 s, alle `spont.*`- en `co2.tau`-grenzen, vier leeftijden.
 - **B3 verwerkt.** Nagespeeld: VT 18,47 → 19,44 mL. De vloer (19,95 mL) lag boven het teugvolume in rust (18,47 mL).
-  Voorwaarde, markering bij de start en de test over alle hoeken: A430. Nieuw: in een paar ondersteunde hoeken stijgt de
-  PaCO2 tot ongeveer 46 mmHg (V317).
+  Voorwaarde, markering bij een spontane start en de tests over alle hoeken en willekeurige waarden: A430. Nieuw: in een
+  paar ondersteunde hoeken stijgt de PaCO2 tot ongeveer 46 mmHg (V317).
 - **B4 verwerkt.** Nagespeeld: neusbril 4 L/min laat PaO2 42,9 en AF 33,9; high flow 60 L/min FiO2 1 geeft 66,8 en 15,0.
   De beperking noemt nu de voorwaarde; H10 en een nieuwe test bewaken haar met beide zuurstofstappen.
 - **B5 verwerkt.** De herkomst van de AF noemt nu drempel, versterking, patroonschaal, vloer, dode ruimte en exponent;
   end-to-endcontrole voor de standaard-V6-patiënt.
+
+Tegenlezing (subagent `tegenlezer`):
+
+- **T1 (belangrijk) verwerkt.** De eerste B3-voorwaarde was nodig, niet voldoende: met de vloer net onder het
+  teugvolume in rust werd het teugvolume groter zonder markering. Tweede voorwaarde erbij (A430); test met de
+  tegenvoorbeelden en met willekeurige waarden bij drie graden van atelectase, eerst rood.
+- **T2 (klein) verwerkt.** Geen markering meer bij een beademde start; test.
+- **T3 (klein) verwerkt.** A429 schreef het geheel toe aan een statische versterking boven 1; nu beschreven als het
+  wisselen per stap uit de koppeling plus een trage cyclus van het model rond de knik.
+- **T4 (klein) verwerkt.** De samenvatting noemt de neusbril en de stilstand aan het eind van het onbehandelde beloop.
 
 Gevolg voor 6b-A.4 (PR #37): het bereik van `spont.hypoxic_gain`, de tekst van V6 en de waarschuwing bij de start
 veranderen. De gevoeligheidsanalyse en de vastlegging v3 moeten na het samenvoegen opnieuw draaien; zie de PR.
