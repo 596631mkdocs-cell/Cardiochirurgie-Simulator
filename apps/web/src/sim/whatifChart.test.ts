@@ -59,6 +59,11 @@ describe('ronde 8c.3 · N5 drie toestanden, op de onafgeronde waarden', () => {
     // A difference that rounds away on the screen is still a difference (not "gelijk").
     expect(lineState(pts(80, 80), pts(80, 80 + 1e-9), 0).kind).toBe('te_klein');
   });
+  it('N2 gekoppeld op tijd: een punt van de variant zonder punt van de run op dat moment telt niet', () => {
+    // The variant ends at 0:15, off the 10 s grid; on index it would be compared with the run's 0:20.
+    expect(lineState([[0, 1], [10, 1], [20, 1]], [[0, 1], [10, 1], [15, 5]], 0)).toEqual({ kind: 'gelijk' });
+    expect(lineState([[0, 1], [10, 1], [20, 1]], [[0, 1], [10, 3], [15, 5]], 0)).toEqual({ kind: 'anders', from: 10, maxDiff: 2, maxAt: 10 });
+  });
   it('anders: vanaf het eerste verschillende punt, grootste verschil met tijd', () => {
     const s = lineState(pts(80, 80, 80, 80), pts(80, 80, 77, 79), 0);
     expect(s).toEqual({ kind: 'anders', from: 20, maxDiff: 3, maxAt: 20 });
