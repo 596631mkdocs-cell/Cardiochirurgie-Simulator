@@ -252,8 +252,7 @@ elke bevinding kwam eerst een test die op de oude code faalde.
 - **Binnen één stap** kan een trekking verschuiven. Trekt de variant in een stap één keer meer of minder dan de run,
   dan krijgt een latere trekking in dié stap een ander getal (A456). De 21 varianten met een andere kansuitkomst zijn
   niet uit elkaar gehouden: welke komen door de wijziging zelf, en welke hierdoor?
-- **Enginemeldingen per stap.** Gaven twee directe handelingen in dezelfde stap de engine iets, dan krijgen beide alle
-  meldingen van die stap (A459).
+- ~~**Enginemeldingen per stap.**~~ Hersteld na review R8c (B3, A463).
 - **Een plotselinge stilstand** heet niet "kans", maar "ritme of circulatie anders vanaf" (A460).
 - **Opdrachten.** Wat een opdracht later doet (de start door de verpleegkundige), vergelijkt de app niet per handeling.
   Een andere starttijd zie je wel aan de opdrachtregel ("start om").
@@ -292,3 +291,31 @@ elke bevinding kwam eerst een test die op de oude code faalde.
 | 27 Andere uitkomst, andere versie | Gedaan: een gewone run verandert niet (H12), dus de engine houdt 0.6.0 |
 | 28 Getal in een melding | Gedaan: de status en waarden komen uit `whatIfSummary` |
 | 30 Geen drempel op de machine | Gedaan: de e2e toetst geen tijd of beeldaantal; de duur staat alleen in de uitvoer |
+
+## Review R8c verwerkt (issue #35)
+
+Branch `ronde-8c-herstel-r8c`, vanaf `main` (8c.1 en 8c.2 waren al samengevoegd). Twee commits: de scenariokant
+(B3, B4, B6, B7, B8) en de app-kant (B1, B2, B5, B6, B7). Elke bevinding is eerst nagespeeld met de invoer van de
+reviewer; alle acht klopten.
+
+| | Bevinding | Herstel | Toets (eerst rood op `main`) |
+| --- | --- | --- | --- |
+| B1 | Teruggezette poging erfde de beoordeling van de ouder (zelfde hash, één sleutel) | Elke poging een eigen kenmerk; sleutel en label per poging; voorbeeldruns houden hun sleutel (A465) | `r8c-review.test.ts` (app) 3 tests; e2e "review R8c (B1)" |
+| B2 | Inlezen verving versie en hash door een herberekening; terugzetten slaagde daarna | Het bestand blijft bij de run met de replaycontrole; terugzetten en wat als gaan uit van het bestand (A466) | 3 gewijzigde bestanden en een ongewijzigd bestand |
+| B3 | Koelen in dezelfde stap kreeg schokmelding en ROSC | Meldingen per handeling uit haar eigen engineacties; meldingen van de stap één keer bij het tijdstip (A463) | Beide volgordes van schok en koelen |
+| B4 | Ritmeverschil na de laatste stap verdween | De eindtoestand telt mee | dt 1 (verschil op 1:41), 0,5 en 2 |
+| B5 | Na onleesbare invoer bleef de vorige uitkomst | Onleesbare invoer ruimt op zoals een weigering | e2e: 1:99, lege en niet-numerieke dosis |
+| B6 | Niet-uitgevoerde verplaatste handeling op de oude tijd | Geplande tijd en het einde van de variant in de regel | Unit en e2e: 20:00 en 10:40 |
+| B7 | Tussenwaarden en waarden onder de laagste stand werden doorgerekend | Alleen de aangeboden standen; in het paneel een keuzelijst (A464) | Volwassene (twee patiëntnummers) en zuigeling (K1) |
+| B8 | Twee gelijke kansuitkomsten op één tijdstip telden als één | Uitkomsten één op één gepaard (`diffEvents`) | 2→1, 1→2, 2→2 en de proef van de reviewer |
+
+Gevolgen voor bestaande tests: varianten met een "halve" schokenergie bestaan niet meer (B7); `variantsOf` neemt nu
+de laagste andere aangeboden stand, en T2 toetst de vergelijking op code rechtstreeks. Over alle varianten van de 22
+voorbeeldruns: **20 van 370** met een andere kansuitkomst (was 21). Een gewone run verandert niet: H12 gelijk aan de
+nulmeting r6bA3, `ENGINE_VERSION` blijft 0.6.0. Geen nulmeting of referentie opnieuw gemaakt.
+
+Niet verwerkt: de overdraagbaarheid tussen Node 22 en Node 24 (andere hash bij replay; uit "Testdekking en grenzen" van
+de review, geen B-nummer). Dat staat als open punt in de werkstand.
+
+Noot: de aannames A455–A462 uit 8c.2 worden in verslag en vragen genoemd, maar staan niet in `docs/assumptions.md`.
+
