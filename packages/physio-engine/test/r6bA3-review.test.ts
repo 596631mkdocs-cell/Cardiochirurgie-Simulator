@@ -46,7 +46,7 @@ describe('tegenlezing T1 · tussenwaarden, exponent, CO2-prikkel en milde hypoxe
   const rows = (id: string) => reg.byId.get(id) ?? [];
   const ids = ['spont.rr0', 'co2.vd_anat_per_kg', 'spont.hypoxic_vt_floor', 'spont.hypoxic_pattern_scale', 'spont.hypoxic_gain', 'spont.rr_exponent', 'spont.co2_gain'];
   it('de tegenvoorbeelden van de tegenlezer zijn nu gemarkeerd', () => {
-    for (const extra of [{}, { 'spont.rr_exponent': 0.4 }, { 'spont.co2_gain': 0.03 }]) {
+    for (const extra of [{}, { 'spont.rr_exponent': 0.4 }, { 'spont.co2_gain': 0.03 }] as Record<string, number>[]) {
       const s = makePatient({ population: 'neonaat', layer: 'L5', initial: ROOM_AIR, overrides: { 'spont.rr0': 60, 'co2.vd_anat_per_kg': 3, 'spont.hypoxic_vt_floor': 1.75, 'spont.hypoxic_pattern_scale': 20, ...extra } });
       expect(hypoxicShiftLimits(s.p, s.weightKg).active, JSON.stringify(extra)).toBe(false);
       expect(s.warnings.map((w) => w.code)).toContain(CODE);

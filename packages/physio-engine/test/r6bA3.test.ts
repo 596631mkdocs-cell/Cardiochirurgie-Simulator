@@ -241,13 +241,15 @@ describe('review R6b-A.3 B2 · geen slingeren na omschakelen naar high flow, ook
     return { rev, p2p: Math.max(...w) - Math.min(...w) };
   };
   for (const population of ['neonaat', 'zuigeling', 'kind', 'volwassene'] as Population[]) {
-    it(`omschakelen op t = 0, vensters 701–900 en 3401–3600 s: ${population}`, () => {
+    it(`omschakelen op t = 0, vensters 701–900 en 3401–3600 s: ${population}`, async () => {
       const rows = (id: string) => reg.byId.get(id) ?? [];
       const row = (id: string) => rows(id).find((r) => r.population === population) ?? rows(id).find((r) => r.population === 'alle') ?? rows(id)[0];
       const variants: Record<string, number>[] = [{}];
       for (const id of ids) { const r = row(id); if (r) variants.push({ [id]: r.range_low }, { [id]: r.range_high }); }
       const bad: string[] = [];
       for (const ov of variants) {
+        // Give the event loop back between runs, so the worker can answer the test runner (worker time-out).
+        await new Promise((r) => setTimeout(r, 0));
         const rr: number[] = [];
         breathe({
           population, atel: 0.5, seconds: 3600, overrides: ov,
