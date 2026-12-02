@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { ENGINE_VERSION } from '@dsim/physio-engine';
 import {
-  doseField, playScript, prepareWhatIf, ScenarioRunner, shockEnergies, whatIf,
+  diffEvents, doseField, playScript, prepareWhatIf, ScenarioRunner, shockEnergies, whatIf,
   type RunLog, type RunnerAction, type Scenario, type WhatIfBase, type WhatIfChange, type WhatIfResult,
 } from '@dsim/scenario';
 import { RUN_SCRIPTS, scenarioById } from '../index';
@@ -44,8 +44,11 @@ function mustWhatIf(base: WhatIfBase, change: WhatIfChange, opts: Parameters<typ
   return r;
 }
 
-/** The variants of "alle varianten": per own action leave out, 60 s earlier and later (within the run), half the dose. */
-function variantsOf(log: RunLog): { name: string; change: WhatIfChange }[] {
+/**
+ * The variants of "alle varianten": per own action leave out, 60 s earlier and later (within the run), half the dose;
+ * a shock gets the lowest other energy the IC screen offers (review R8c B7: only those).
+ */
+function variantsOf(log: RunLog, offered: number[]): { name: string; change: WhatIfChange }[] {
   const end = log.end_step as number;
   const per = Math.round(60 / log.dt);
   const out: { name: string; change: WhatIfChange }[] = [];
@@ -54,9 +57,9 @@ function variantsOf(log: RunLog): { name: string; change: WhatIfChange }[] {
     if (a.step - per >= 0) out.push({ name: `eerder #${index}`, change: { kind: 'verplaatsen', index, step: a.step - per } });
     if (a.step + per <= end - 1) out.push({ name: `later #${index}`, change: { kind: 'verplaatsen', index, step: a.step + per } });
     const f = doseField(a.action);
-    // Half the dose; a shock in whole joules, as the IC defibrillator offers (tegenlezing T3).
-    const half = ((a.action as unknown as Record<string, number>)[f ?? 'dose'] as number) / 2;
-    if (f) out.push({ name: `dosis/2 #${index}`, change: { kind: 'dosis', index, value: a.action.type === 'defibrillate' ? Math.max(1, Math.round(half)) : half } });
+    const now = (a.action as unknown as Record<string, number>)[f ?? 'dose'] as number;
+    const other = offered.find((j) => j !== now) as number;
+    if (f) out.push({ name: `dosis/2 #${index}`, change: { kind: 'dosis', index, value: a.action.type === 'defibrillate' ? other : now / 2 } });
   });
   return out.filter((v) => v.change.kind !== 'dosis' || v.change.value > 0);
 }
@@ -144,7 +147,7 @@ describe('ronde 8c.2 · H1–H4 alle varianten van de 22 voorbeeldruns', () => {
       const s = sc(script.scenario);
       const log = playScript(s, script.actions as Script).runlog;
       const base = mustBase(s, log);
-      const vs = variantsOf(log);
+      const vs = variantsOf(log, shockEnergies(base.original));
       const states = originalStates(s, log, [...new Set(vs.map((v) => fromStep(log, v.change)))]);
       const orig = chanceSignature(base.original);
       for (const v of vs) {
@@ -371,7 +374,7 @@ describe('ronde 8c.2 · H7 lijst van anders uitgepakt', () => {
     const script = RUN_SCRIPTS.find((x) => x.id === 'V8-goed')!;
     const s = sc('V8');
     const base = mustBase(s, playScript(s, script.actions as Script).runlog);
-    const res = mustWhatIf(base, { kind: 'dosis', index: 3, value: 50 });
+    const res = mustWhatIf(base, { kind: 'weglaten', index: 3 });
     expect(res.flags.some((f) => f.index === 3)).toBe(false);
     expect(res.flags.length).toBeGreaterThan(0);
   });
@@ -385,19 +388,21 @@ describe('ronde 8c.2 · tegenlezing T2–T4, T6, T7', () => {
 
   it('T2 een andere schokenergie met dezelfde uitkomst is geen kansuitkomst die anders viel; een andere uitkomst wel', () => {
     const base = v8();
-    const low = mustWhatIf(base, { kind: 'dosis', index: 1, value: 50 });
+    const low = mustWhatIf(base, { kind: 'dosis', index: 1, value: Math.min(...shockEnergies(base.original)) });
     expect(low.chance).toEqual([]);
-    const fail = mustWhatIf(base, { kind: 'dosis', index: 3, value: 50 });
-    expect(fail.chance.map((c) => c.t)).toEqual([72]);
-    expect(fail.chance[0]!.original).toMatch(/ritme georganiseerd/);
-    expect(fail.chance[0]!.variant).toMatch(/nog steeds/);
+    // Review R8c B7: every energy the IC screen offers an adult has the same chance in the model, so a different
+    // outcome through the dose alone no longer occurs; the comparison by code is checked on the outcomes directly.
+    const o = [{ t: 72, code: 'schok_succes', text: 'Schok 150 J: ritme georganiseerd' }];
+    const v = [{ t: 72, code: 'schok_zonder_succes', text: 'Schok 120 J: nog steeds ventrikelfibrilleren' }];
+    expect(diffEvents(o, v)).toEqual([{ t: 72, original: o[0]!.text, variant: v[0]!.text }]);
+    expect(diffEvents(o, [{ ...o[0]!, text: 'Schok 120 J: ritme georganiseerd' }])).toEqual([]);
   });
 
   it('T3 een schokenergie buiten wat het IC-scherm aanbiedt, of geen hele joule, wordt geweigerd', () => {
     const base = v8();
     const max = Math.max(...shockEnergies(base.original));
     expect(whatIf(base, { kind: 'dosis', index: 1, value: max }).ok).toBe(true);
-    for (const value of [max + 1, 50000, 0.5]) {
+    for (const value of [max + 1, 50000, 0.5, 50]) {
       const r = whatIf(base, { kind: 'dosis', index: 1, value });
       expect(r.ok, `${value} J`).toBe(false);
       if (!r.ok) expect(r.reason).toMatch(/J/);
@@ -412,7 +417,7 @@ describe('ronde 8c.2 · tegenlezing T2–T4, T6, T7', () => {
     expect(res.fromStep).toBe(old - 60);
     const between = res.flags.filter((f) => base.log.actions[f.index]!.step >= old - 60 && base.log.actions[f.index]!.step < old);
     expect(between.length).toBeGreaterThan(0);
-    const r = mustWhatIf(v8(), { kind: 'dosis', index: 3, value: 50 });
+    const r = mustWhatIf(v8(), { kind: 'weglaten', index: 3 });
     const ot = r.original.trace!.stateAt;
     const first = r.runner.trace!.stateAt.findIndex((x, k) => x !== ot[k]);
     expect(first).toBeGreaterThan(72);
@@ -555,7 +560,7 @@ describe('ronde 8c.2 · H13 andere dt', () => {
         const log = playScript(s, script.actions as Script, { dt }).runlog;
         expect(log.dt).toBe(dt);
         const base = mustBase(s, log);
-        const vs = variantsOf(log).filter((v) => v.change.kind !== 'dosis');
+        const vs = variantsOf(log, shockEnergies(base.original)).filter((v) => v.change.kind !== 'dosis');
         const states = originalStates(s, log, [...new Set(vs.map((v) => fromStep(log, v.change)))]);
         for (const v of vs) {
           checkVariant(`${id} dt ${dt}`, s, base, states, v);
