@@ -345,3 +345,11 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
 - **V313** Bij atelectase met hypoxemie en tachypneu na extubatie: is de PaCO2 in de eerste tien minuten meestal laag
   (hyperventilatie), of normaal? Het model houdt hem nu eerst normaal en laat hem pas later licht dalen, omdat het
   snellere, oppervlakkigere ademen meer dode ruimte ventileert (A422). Het klassieke leerbeeld is een lage PaCO2.
+- **V352** (didactisch, ronde 8c.2) In wat als gebeuren je latere handelingen op dezelfde seconde, ook als de patiënt
+  er in de variant anders bij ligt (een schok terwijl er geen VF meer is). Is dat leerzaam, of verwart het ("die schok
+  had ik dan nooit gegeven")? Zie A459.
+- **V353** (didactisch, ronde 8c.2) Welke wijzigingen wil een cursist vooral proberen: weglaten, het moment of de
+  dosis? En is één wijziging per keer genoeg?
+- **V354** (didactisch, ronde 8c.2) Hoe toon je een kansuitkomst die in de variant anders viel (een schok die wel of
+  niet slaagt), zonder dat de cursist het als voorspelling leest? Zou een verdeling over meerdere trekkingen later
+  beter zijn (A456, A460)?

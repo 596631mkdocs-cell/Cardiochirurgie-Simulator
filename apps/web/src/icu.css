@@ -434,4 +434,12 @@ blockquote.handover { margin: 6px 0; padding: 8px 12px; border-left: 3px solid #
 .rewind-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 220px; overflow-y: auto; }
 .rewind-list li { display: flex; gap: 8px; align-items: baseline; }
 .rewind-time { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.whatif-form { display: grid; gap: 6px; }
+.whatif-form select, .whatif-input input { min-height: 32px; max-width: 100%; background: #0b0e12; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; color: var(--text); }
+.whatif-input input { width: 100px; }
+.whatif-input { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.whatif-kind { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.whatif-result { margin-top: 10px; display: grid; gap: 6px; }
+.whatif-table { border-collapse: collapse; }
+.whatif-table th, .whatif-table td { text-align: left; padding: 2px 8px 2px 0; }
 .rewind-time input { width: 80px; min-height: 32px; background: #0b0e12; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; color: var(--text); }
