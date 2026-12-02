@@ -9,7 +9,7 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
 - **8c.2 (één handeling anders):** samengevoegd in `main` (PR #31).
 - **Review R8c (issue #35, B1–B8):** alle acht nagespeeld en verwerkt op `ronde-8c-herstel-r8c` (vanaf `main`). B3 was
   blokkerend. Verslag: "Review R8c verwerkt" in `docs/verslag-ronde-8c.md`; aannames A463–A466; lessen 31 en 32.
-  Pull request: zie `pnpm stand`. De reviewer moet B3 opnieuw bekijken (blokkerend).
+  Pull request #39 (basis `main`). Antwoord per bevinding in issue #35. De reviewer moet B3 opnieuw bekijken.
 - **Eerder (8c.2):**
   - Besluiten 1a, 2a, 3a en 4a zoals voorgesteld.
   - Volledige review door Astra: de wijziging raakt de runner (opties `trace` en `follow`) en de werking van wat als.
@@ -20,7 +20,8 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
 - **8c.3 (beide beloops naast elkaar):** gebouwd op `ronde-8c-3-naast-elkaar`, gestapeld op `ronde-8c-herstel-r8c`
   (PR #39). Besluiten 1a, 2a, 3a. Grafieken per reeks uit `whatIfSeries` (`apps/web/src/sim/whatifChart.ts`); de tabel
   van 8c.2 toont modelwaarden. Verslag: "8c.3" in `docs/verslag-ronde-8c.md`. Aannames A468–A469, vragen V355–V356.
-  Pull request: zie `pnpm stand`. Review: CI, tegenlezer en het speelmoment van de gebruiker (3a).
+  Pull request #42 (basis `ronde-8c-herstel-r8c`). Tegenlezing T1–T3 verwerkt. Review: CI, tegenlezer en het speelmoment
+  van de gebruiker (3a).
 
 ## Volgende stap
 
@@ -38,7 +39,10 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
 
 ## Te beslissen door de gebruiker
 
-(niets open voor 8c; 8c.3: besluiten 1a, 2a, 3a op 1 december 2026)
+1. **Replaycontrole in de JSON-export van een beoordeling** (review R8c B2, tegenlezing T3). Voorstel: een optioneel veld
+   `replay_check: { ok, text }` in `dsim-review/1`; oude bestanden blijven geldig. Zonder keuze: geen formaatwijziging;
+   de controle staat op het scherm en in het leesbare verslag.
+2. **Speelmoment 8c.3** (PR #42): zelf in de debrief een handeling veranderen en de grafieken lezen.
 
 ## Open escalaties
 
