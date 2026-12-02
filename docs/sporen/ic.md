@@ -4,6 +4,18 @@ Bijgewerkt: 2026-12-01, na het bouwen van 6b-A.4 (Opus 5.5).
 
 ## Waar we zijn
 
+- **Review R6b-A.3 (issue #34)** wordt in een andere chat hersteld. B2 (neonatale schommeling bij high flow) en B3
+  (teugvolume dat bij sommige toegestane combinaties groter wordt) kunnen de gevoeligheidsanalyse van 6b-A.4
+  veranderen; dat staat in PR #37. Na dat herstel: de analyse opnieuw draaien en de dekking van R6-2 nagaan.
+- **F14** (speelmoment V1, 2 december): meting van een kristalloïdbolus in V1 op branch `ic-f14-vochtbolus` (vanaf
+  `main`, alleen `scripts/dev/f14_vocht_V1.ts` en `docs/kalibratie/F14-vocht-V1.md`; nog geen PR). Zonder lek en zonder
+  de escalaties van de casus: MAP +0,7 mmHg na 1 min, +4,0 na 5, +7,0 aan het eind van de bolus, +5,1 na 40 min;
+  slagvolume +12 mL. In V1 zoals de casus lijkt het effect +57 mmHg, omdat de casus zonder vocht decompenseert. Vraag
+  voor de intensivist: grootte en duur (het effect halveert niet binnen 40 minuten).
+- **`docs/kalibratie/prioriteit.md`** (lijst voor de expertbeoordeling, F15) staat klaar op branch
+  `ronde-6b-A-prioriteit`, maar wacht tot het herstel van R6b-A.3 in `main` staat; daarna opnieuw genereren met
+  `scripts/dev/prioriteit.ts` uit de opnieuw gedraaide analyse.
+
 - **6b-A.4 (gevoeligheidsanalyse per casus): gebouwd** op `ronde-6b-A-gevoeligheid` (basis `main`, laatst
   samengevoegd 4d370a7), besluiten 1a, 2b, 3a, 4c. PR https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/37 (volledige review door Astra).
   - Analyse `content/test/r6bA4-analyse.ts`, script `scripts/dev/r6bA4_gevoeligheid.ts` (46 minuten op 4 kernen),
