@@ -8,7 +8,7 @@ import { bitDiff } from '../../../../content/test/bitdiff';
 import { trendDefs } from '../debrief/timeline';
 import { whatIfSeries } from './whatifChart';
 import {
-  currentWhatIf, finalize, lastRun, referenceRun, savedRuns, WHATIF_EXPLAIN, WHATIF_LABEL, whatIfChoices, whatIfRun, whatIfSummary,
+  currentWhatIf, finalize, whatIfCells, lastRun, referenceRun, savedRuns, WHATIF_EXPLAIN, WHATIF_LABEL, whatIfChoices, whatIfRun, whatIfSummary,
   type FinishedRun,
 } from './session';
 
@@ -71,6 +71,18 @@ describe('ronde 8c.2 · H10 de getallen komen uit dezelfde runners (8c.3 N10: he
     expect(sum.run.map).toBe(last.map);
     expect(sum.run.lactate).toBe(last.lactate);
     expect(sum.run.t).toBe(run.runner.t);
+  });
+});
+
+describe('ronde 8c.3 · N10 bij circulatiestilstand geen gewone waarde (tegenlezing T3)', () => {
+  it('V1-schadelijk zonder de eerste handeling: de variant is overleden; HF, MAP en SaO2 staan als stilstand', () => {
+    const run = own('V1-schadelijk');
+    const res = whatIfRun(run, { kind: 'weglaten', index: 0 });
+    if (!res.ok) throw new Error(res.reason);
+    const sum = whatIfSummary(res);
+    expect(sum.variant.arrest).toBe(true);
+    expect(whatIfCells(sum.variant)).toMatchObject({ hr: '– (stilstand)', map: '– (stilstand)', sao2: '– (stilstand)' });
+    if (!sum.run.arrest) expect(whatIfCells(sum.run).hr).toBe(String(Math.round(sum.run.hr)));
   });
 });
 

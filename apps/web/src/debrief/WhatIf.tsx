@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { stepAt, type WhatIfChange } from '@dsim/scenario';
 import { LineChart, mmss, type Band, type Marker } from '../charts/LineChart';
 import { useApp } from '../store';
 import { P } from '../ui';
 import { trendDefs } from './timeline';
 import { whatIfSeries, type WhatIfChart } from '../sim/whatifChart';
-import { clearWhatIf, currentWhatIf, describeChange, WHATIF_EXPLAIN, WHATIF_LABEL, whatIfChoices, whatIfChangeText, whatIfFlagText, whatIfRun, whatIfSummary, type FinishedRun, type WhatIfSide } from '../sim/session';
+import { clearWhatIf, currentWhatIf, describeChange, WHATIF_EXPLAIN, WHATIF_LABEL, whatIfChoices, whatIfCells, whatIfChangeText, whatIfFlagText, whatIfRun, whatIfSummary, type FinishedRun, type WhatIfSide } from '../sim/session';
 import { Panel } from '../ui';
 import type { WhatIfResult } from '@dsim/scenario';
 
@@ -18,20 +18,19 @@ function parseTime(x: string): number | null {
   return sec < 60 ? Number(m[1]) * 60 + sec : null;
 }
 
-const fmt0 = (x: number | null) => (x === null || !Number.isFinite(x) ? '–' : String(Math.round(x)));
-const fmt1 = (x: number) => (Number.isFinite(x) ? x.toFixed(1).replace('.', ',') : '–');
 
 type Kind = WhatIfChange['kind'];
 
 function SideRow({ side, label, v }: { side: 'run' | 'variant'; label: string; v: WhatIfSide }) {
+  const c = whatIfCells(v);
   return (
     <tr>
       <th scope="row">{label}</th>
       <td data-testid={`whatif-${side}-status`}>{v.status}{v.arrest ? ' (circulatiestilstand: modelwaarden zonder circulatie)' : ''}</td>
-      <td className="tab" data-testid={`whatif-${side}-hr`}>{fmt0(v.hr)}</td>
-      <td className="tab" data-testid={`whatif-${side}-map`}>{fmt0(v.map)}</td>
-      <td className="tab" data-testid={`whatif-${side}-sao2`}>{fmt0(v.sao2)}</td>
-      <td className="tab" data-testid={`whatif-${side}-lactate`}>{fmt1(v.lactate)}</td>
+      <td className="tab" data-testid={`whatif-${side}-hr`}>{c.hr}</td>
+      <td className="tab" data-testid={`whatif-${side}-map`}>{c.map}</td>
+      <td className="tab" data-testid={`whatif-${side}-sao2`}>{c.sao2}</td>
+      <td className="tab" data-testid={`whatif-${side}-lactate`}>{c.lactate}</td>
     </tr>
   );
 }
@@ -144,8 +143,9 @@ export function WhatIfPanel({ run }: { run: FinishedRun }) {
     }, 0));
   };
   const sum = res ? whatIfSummary(res) : null;
-  // N12: no variant, no charts (also for the end-to-end read-out).
+  // N12: no variant, no charts (also for the end-to-end read-out); leaving the debrief clears them as well.
   if (!res) lastChart = null;
+  useEffect(() => () => { lastChart = null; }, []);
   return (
     <Panel title="Wat als" className="dpanel">
       <div data-testid="whatif">

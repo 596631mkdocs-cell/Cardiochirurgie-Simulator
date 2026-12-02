@@ -445,6 +445,16 @@ export function whatIfSummary(res: WhatIfResult): { run: WhatIfSide; variant: Wh
   return { run: side(res.original, runStatus), variant: side(res.runner, varStatus), same, headline };
 }
 
+/**
+ * Round 8c.3, N10 (tegenlezing T3): the table's cells. During an arrest HF, MAP and SaO2 are model values without a
+ * circulation; the table then says so instead of showing an ordinary value.
+ */
+export function whatIfCells(v: WhatIfSide): { hr: string; map: string; sao2: string; lactate: string } {
+  const f0 = (x: number) => (Number.isFinite(x) ? String(Math.round(x)) : '–');
+  const stop = '– (stilstand)';
+  return { hr: v.arrest ? stop : f0(v.hr), map: v.arrest ? stop : f0(v.map), sao2: v.arrest ? stop : f0(v.sao2), lactate: Number.isFinite(v.lactate) ? v.lactate.toFixed(1).replace('.', ',') : '–' };
+}
+
 /** What was changed, in words. */
 export function describeChange(run: FinishedRun, c: WhatIfChange): string {
   const log = run.runner.runlog;

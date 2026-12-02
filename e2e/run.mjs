@@ -1242,6 +1242,8 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
   const cell = async (side, k) => (await p.locator(`[data-testid="whatif-${side}-${k}"]`).innerText()).trim();
   const fmt0 = (x) => (x === null || !Number.isFinite(x) ? '–' : String(Math.round(x)));
   const fmt1 = (x) => (Number.isFinite(x) ? x.toFixed(1).replace('.', ',') : '–');
+  // Tegenlezing 8c.3 T3: during an arrest HF, MAP and SaO2 read "– (stilstand)" instead of a value.
+  const arr = (v, x) => (v.arrest ? '– (stilstand)' : fmt0(x));
   let same = true;
   const shown = [];
   for (const side of ['run', 'variant']) {
@@ -1249,7 +1251,7 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
     const got = { status: await cell(side, 'status'), hr: await cell(side, 'hr'), map: await cell(side, 'map'), sao2: await cell(side, 'sao2'), lactate: await cell(side, 'lactate') };
     shown.push(`${side}: ${got.status}, HF ${got.hr}`);
     // Round 8c.3, N10: model values (the last trend point); during an arrest the status says so.
-    same &&= got.status === `${v.status}${v.arrest ? ' (circulatiestilstand: modelwaarden zonder circulatie)' : ''}` && got.hr === fmt0(v.hr) && got.map === fmt0(v.map) && got.sao2 === fmt0(v.sao2) && got.lactate === fmt1(v.lactate);
+    same &&= got.status === `${v.status}${v.arrest ? ' (circulatiestilstand: modelwaarden zonder circulatie)' : ''}` && got.hr === arr(v, v.hr) && got.map === arr(v, v.map) && got.sao2 === arr(v, v.sao2) && got.lactate === fmt1(v.lactate);
   }
   check('ronde 8c.2 (H10): eindstatus en kernwaarden van run en variant komen uit dezelfde runners', same && /^overleden op 10:40$/.test(sum.variant.status) && /^overleden op /.test(sum.run.status), `${shown.join(' | ')}, ${ms} ms`);
   // Round 8c.3 (N9, N11, N13): the charts of run and variant, from the same function as window.dsim.whatIfTrend().
@@ -1276,7 +1278,7 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
   await p.waitForFunction(() => /Andere dosis/.test(document.querySelector('[data-testid="whatif-change"]')?.textContent ?? ''), null, { timeout: 15000 });
   const sum2 = await p.evaluate(() => window.dsim.whatIf());
   const change2 = await p.locator('[data-testid="whatif-change"]').innerText();
-  check('ronde 8c.2 (H9, H10): een tweede variant vervangt de eerste; de getoonde status is die van de tweede', (await p.locator('[data-testid="whatif-result"]').count()) === 1 && /0,005/.test(change2) && !/Weglaten/.test(change2) && (await cell('variant', 'status')) === `${sum2.variant.status}${sum2.variant.arrest ? ' (circulatiestilstand: modelwaarden zonder circulatie)' : ''}` && (await cell('variant', 'hr')) === fmt0(sum2.variant.hr), `${change2} · ${sum2.variant.status}`);
+  check('ronde 8c.2 (H9, H10): een tweede variant vervangt de eerste; de getoonde status is die van de tweede', (await p.locator('[data-testid="whatif-result"]').count()) === 1 && /0,005/.test(change2) && !/Weglaten/.test(change2) && (await cell('variant', 'status')) === `${sum2.variant.status}${sum2.variant.arrest ? ' (circulatiestilstand: modelwaarden zonder circulatie)' : ''}` && (await cell('variant', 'hr')) === arr(sum2.variant, sum2.variant.hr), `${change2} · ${sum2.variant.status}`);
   // Tegenlezing T5: a refused change after a result leaves no result under the new choice.
   await panel.getByLabel('Naar een andere tijd').check();
   await p.locator('[data-testid="whatif-time"]').fill('999:00');

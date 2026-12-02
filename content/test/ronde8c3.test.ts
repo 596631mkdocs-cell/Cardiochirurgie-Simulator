@@ -33,6 +33,7 @@ function variantsOf(log: RunLog, offered: number[]): WhatIfChange[] {
 }
 
 const count = { varianten: 0, gelijk: 0, te_klein: 0, anders: 0 };
+const series = { gelijk: 0, te_klein: 0, anders: 0 };
 
 describe('ronde 8c.3 · N1, N3, N5 over alle varianten', () => {
   for (const script of RUN_SCRIPTS) {
@@ -56,6 +57,7 @@ describe('ronde 8c.3 · N1, N3, N5 over alle varianten', () => {
           expect(bitDiff(l.variant, res.runner.trend.map((p) => [p.t, d.get(p)]))).toBeNull();
           // N3: never a difference before the change.
           if (l.state.kind === 'anders') expect(l.state.from, `${script.id} ${JSON.stringify(change)} ${l.id}`).toBeGreaterThanOrEqual(changeT);
+          series[l.state.kind]++;
           if (l.state.kind === 'anders') any = 'anders';
           else if (l.state.kind === 'te_klein' && any === 'gelijk') any = 'te_klein';
         }
@@ -66,11 +68,13 @@ describe('ronde 8c.3 · N1, N3, N5 over alle varianten', () => {
     }, LONG);
   }
   it('N5 telling: hoeveel varianten exact gelijk, te klein om te zien, en anders', () => {
-    console.log(`8c.3 N5: ${count.varianten} varianten; gelijk ${count.gelijk}, te klein ${count.te_klein}, anders ${count.anders}`);
+    console.log(`8c.3 N5: ${count.varianten} varianten; gelijk ${count.gelijk}, te klein ${count.te_klein}, anders ${count.anders}; reeksen: gelijk ${series.gelijk}, te klein ${series.te_klein}, anders ${series.anders}`);
     expect(count.varianten).toBeGreaterThan(300);
     expect(count.gelijk + count.te_klein + count.anders).toBe(count.varianten);
     expect(count.gelijk).toBeGreaterThan(0);
-    expect(count.te_klein).toBeGreaterThan(0);
+    // All three states occur per series (tegenlezing T1: "te klein" only where no shown number differs).
+    expect(series.te_klein).toBeGreaterThan(0);
+    expect(series.anders).toBeGreaterThan(0);
   });
 });
 

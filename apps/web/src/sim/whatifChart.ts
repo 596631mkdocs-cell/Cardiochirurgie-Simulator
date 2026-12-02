@@ -59,33 +59,37 @@ export interface WhatIfChart {
 }
 
 const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-/** Structural: a value is shown rounded to `decimals`; half of its last digit is what rounding hides (N5). */
-const HALF = 0.5;
+/** A value as the panel shows it: rounded to the series' decimals (the table and the chart labels). */
+export const shown = (x: number, decimals: number) => x.toFixed(decimals);
 const nl = (x: number, d: number) => x.toFixed(d).replace('.', ',');
 /** A small difference written with enough digits to be seen (two significant digits). */
 const small = (x: number) => String(Number(x.toPrecision(2))).replace('.', ',');
 
 /**
  * N5: how the variant's line compares with the run's, on the moments both have (paired on time, N2), on the values as
- * they are (les 18): exactly equal, a difference smaller than half the last shown decimal, or otherwise.
+ * they are (les 18): exactly equal; different, but nowhere a different number on the screen (tegenlezing T1: a
+ * difference smaller than half a decimal can still cross a rounding boundary, 4,4 against 4,6 shows as 4 and 5); or
+ * otherwise. `from` is the first moment the values differ at all.
  */
 export function lineState(run: readonly [number, number][], variant: readonly [number, number][], decimals: number): LineState {
   const at = new Map(run.map(([t, v]) => [t, v]));
   let from: number | null = null;
   let maxDiff = 0;
   let maxAt = 0;
+  let visible = false;
   for (const [t, v] of variant) {
     const r = at.get(t);
     if (r === undefined || Object.is(r, v)) continue;
     const d = Math.abs(r - v);
     if (from === null) from = t;
+    if (shown(r, decimals) !== shown(v, decimals)) visible = true;
     if (d > maxDiff) {
       maxDiff = d;
       maxAt = t;
     }
   }
   if (from === null) return { kind: 'gelijk' };
-  if (maxDiff < HALF * 10 ** -decimals) return { kind: 'te_klein', maxDiff };
+  if (!visible) return { kind: 'te_klein', maxDiff };
   return { kind: 'anders', from, maxDiff, maxAt };
 }
 
@@ -94,7 +98,8 @@ function lineText(s: LineState, unit: string, decimals: number, variantEnd: numb
   const upTo = variantEnd === null ? '' : ` (tot ${mmss(variantEnd)}, waar de variant eindigt)`;
   if (s.kind === 'gelijk') return `De lijnen vallen samen: in het model geen verschil in deze waarde${upTo}.`;
   if (s.kind === 'te_klein') return `Verschil te klein om te zien (grootste verschil ${small(s.maxDiff)}${u})${upTo}.`;
-  return `Anders vanaf ${mmss(s.from)}, grootste verschil ${nl(s.maxDiff, decimals)}${u} op ${mmss(s.maxAt)}.`;
+  const diff = s.maxDiff < 10 ** -decimals ? small(s.maxDiff) : nl(s.maxDiff, decimals);
+  return `Anders vanaf ${mmss(s.from)}, grootste verschil ${diff}${u} op ${mmss(s.maxAt)}.`;
 }
 
 /** N7: the periods with an arrest in a trend, from the first point with one to the first point without (or the end). */
@@ -166,6 +171,11 @@ export function whatIfSeries(res: WhatIfResult, defs: readonly ChartDef[]): What
   bands.push(...runArrest, ...varArrest);
   const periods = (b: ChartBand[]) => b.map((x) => `${mmss(x.t0)}–${mmss(x.t1)}`).join(', ') || 'geen';
   const arrest = runArrest.length || varArrest.length ? `Circulatiestilstand: in je run ${periods(runArrest)}; in de variant ${periods(varArrest)}.` : null;
-  const end = res.end.kind === 'eigen_einde' ? `De variant eindigt om ${mmss(res.end.t)}: ${res.end.reason}. Daarna loopt alleen je run door.` : `De variant is niet verder doorgerekend dan je run (${mmss(res.end.t)}).`;
+  // Tegenlezing 8c.3 T2: only a variant that ends before the run leaves the run going on alone.
+  const end = res.end.kind === 'niet_doorgerekend'
+    ? `De variant is niet verder doorgerekend dan je run (${mmss(res.end.t)}).`
+    : res.end.t < o.t
+      ? `De variant eindigt om ${mmss(res.end.t)}: ${res.end.reason}. Daarna loopt alleen je run door.`
+      : `De variant eindigt ook om ${mmss(res.end.t)}: ${res.end.reason}.`;
   return { x1: o.t, sameUntil, lines, markers, bands, end, arrest };
 }

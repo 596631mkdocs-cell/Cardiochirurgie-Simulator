@@ -360,7 +360,7 @@ Branch `ronde-8c-3-naast-elkaar`, gestapeld op `ronde-8c-herstel-r8c` (PR #39). 
 | N2 | `ronde8c3.test.ts` (V7-goed, handeling 5 weg: einde 25:11, buiten het raster; dt 1, 0,5, 2) en `whatifChart.test.ts` | gekoppeld op tijd |
 | N3 | `ronde8c3.test.ts` | over 370 varianten nooit een verschil vóór de wijziging |
 | N4 | `whatifChart.test.ts` (V3-goed, vasopressine 7:00 weg en 60 s later) | oud en nieuw moment, start in run en variant, "niet gegeven" |
-| N5 | `whatifChart.test.ts` (grens 0 en 1 decimaal, net onder, op en boven) en telling | 370 varianten: **gelijk 166, te klein 18, anders 186** |
+| N5 | `whatifChart.test.ts` (grens 0 en 1 decimaal, net onder, op en boven; een verschil over een afrondingsgrens) en telling | 370 varianten: **gelijk 166, anders 204**; per reeks gelijk 1365, te klein 276, anders 1319 |
 | N6 | `whatifChart.test.ts` (V8-schadelijk zonder compressies: variant overleden 10:40) | lijn stopt op 10:40, run loopt door tot 30:41 |
 | N7 | `whatifChart.test.ts` | banden uit de trend, apart per kant |
 | N8 | `whatifChart.test.ts` (V8-goed, schok 1:12 weg) | elke kansuitkomst en het ritmeverschil als markering |
@@ -371,8 +371,10 @@ Branch `ronde-8c-3-naast-elkaar`, gestapeld op `ronde-8c-herstel-r8c` (PR #39). 
 | N13 | e2e | aantal grafieken en de woorden gelijk aan `window.dsim.whatIfTrend()` |
 | N14 | alle tests | alleen de vooraf genoemde tabeltest gewijzigd; `whatIf`, runlog en engine onveranderd |
 
-De telling bij N5 wijkt af van de proef in de criteria (159 gelijk): de varianten "andere schokenergie" gebruiken sinds
-review R8c B7 een aangeboden stand, en die geeft in het model dezelfde uitkomst als de oorspronkelijke.
+De telling bij N5 wijkt af van de proef in de criteria (159 gelijk, 18 te klein). Gelijk: de varianten "andere
+schokenergie" gebruiken sinds review R8c B7 een aangeboden stand, en die geeft in het model dezelfde uitkomst. Te klein:
+na tegenlezing T1 geldt "te klein om te zien" alleen als nergens een ander getal op het scherm staat; per variant heeft
+nu elke variant met een verschil minstens één reeks die zichtbaar anders is.
 
 ## Mutatieproeven (N15)
 
@@ -380,11 +382,22 @@ review R8c B7 een aangeboden stand, en die geeft in het model dezelfde uitkomst 
 | --- | --- |
 | M1 koppelen op volgnummer | eerst **niet** rood; daarna een gerichte N2-test in `whatifChart.test.ts` toegevoegd, die nu rood wordt |
 | M2 vergelijken op afgeronde waarden | N5 |
-| M3 grens `<` wordt `≤` | N5 |
+| M3 grens `<` wordt `≤` | N5 (vóór T1; de grens is nu "geen ander getal op het scherm", getoetst met net onder, op en boven en 4,4 tegen 4,6) |
 | M4 laatste waarde van de variant doortrekken | N6 |
 | M5 stilstand uit de monitor | n.v.t.: `whatIfSeries` kent alleen de trend |
 | M6 grafieken laten staan na een weigering | niet als mutatie gedraaid; de e2e (N12) leest `whatIfTrend()` na een weigering |
 | M7 tabel uit `display` | H10 (2 tests) |
+
+## Tegenlezing
+
+| | Bevinding | Ernst | Verwerkt |
+| --- | --- | --- | --- |
+| T1 | "Te klein om te zien" terwijl de tabel twee getallen toonde (157 van 370 varianten; V1-goed CVD 4 tegen 5) | belangrijk | Hersteld: "te klein" alleen als geen getoond getal verschilt. Tests eerst rood (4,4 tegen 4,6; de V1-goed-proef) |
+| T2 | "Daarna loopt alleen je run door" ook als de run op hetzelfde moment eindigde (281 van 308); de N6-test stopte vóór de bewering | belangrijk | Hersteld: "De variant eindigt ook om …" bij hetzelfde einde; de N6-test gebruikt een variant die echt niet verder is doorgerekend. Tests eerst rood |
+| T3 | Bij stilstand stond de waarde in de tabel naast het label, niet in plaats ervan (V1-schadelijk: SaO2 96 bij een overleden patiënt) | klein | Hersteld: HF, MAP en SaO2 tonen "– (stilstand)"; lactaat blijft. Test eerst rood; e2e aangepast |
+| — | `lastChart` bleef na het verlaten van de debrief staan (niet nagespeeld door de tegenlezer) | — | Hersteld: wordt leeggemaakt als het paneel verdwijnt |
+
+Mutaties door de tegenlezer: N5 (`<` → `≤`), N2 (volgnummer) en N10 (`display`) werden rood.
 
 ## Eigen controle
 

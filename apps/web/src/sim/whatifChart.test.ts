@@ -49,13 +49,16 @@ describe('ronde 8c.3 · N4 de wijziging en de start van een opdracht', () => {
 
 describe('ronde 8c.3 · N5 drie toestanden, op de onafgeronde waarden', () => {
   const pts = (...v: number[]): [number, number][] => v.map((x, i) => [i * 10, x]);
-  it('gelijk, net onder, op en net boven de grens (0 en 1 decimaal)', () => {
+  it('gelijk, net onder, op en net boven de grens (0 en 1 decimaal): te klein alleen als de getoonde getallen gelijk zijn', () => {
     expect(lineState(pts(80, 80), pts(80, 80), 0).kind).toBe('gelijk');
     expect(lineState(pts(80, 80), pts(80, 80.49), 0).kind).toBe('te_klein');
     expect(lineState(pts(80, 80), pts(80, 80.5), 0).kind).toBe('anders');
     expect(lineState(pts(80, 80), pts(80, 80.51), 0).kind).toBe('anders');
     expect(lineState(pts(0, 0), pts(0, 0.049), 1).kind).toBe('te_klein');
     expect(lineState(pts(0, 0), pts(0, 0.05), 1).kind).toBe('anders');
+    // Tegenlezing 8c.3 T1: a small difference across a rounding boundary shows as two numbers (4 against 5).
+    expect(lineState(pts(4.4, 4.4), pts(4.4, 4.6), 0).kind).toBe('anders');
+    expect(lineState(pts(1.64, 1.64), pts(1.64, 1.66), 1).kind).toBe('anders');
     // A difference that rounds away on the screen is still a difference (not "gelijk").
     expect(lineState(pts(80, 80), pts(80, 80 + 1e-9), 0).kind).toBe('te_klein');
   });
@@ -95,9 +98,29 @@ describe('ronde 8c.3 · N6 het einde', () => {
     expect(c.markers.some((m) => m.t === 640 && m.label === 'Variant: overleden om 10:40')).toBe(true);
   });
   it('een variant die niet eerder stopt: "niet verder doorgerekend dan je run" staat erbij', () => {
+    const res = variant('V3-goed', { kind: 'weglaten', index: 1 });
+    expect(res.end.kind).toBe('niet_doorgerekend');
+    expect(chart(res).end).toMatch(/^De variant is niet verder doorgerekend dan je run/);
+  });
+  it('tegenlezing 8c.3 T2: eindigt de variant op hetzelfde moment als de run, dan loopt er niets door', () => {
     const res = variant('V3-goed', { kind: 'weglaten', index: 7 });
-    if (res.end.kind !== 'niet_doorgerekend') return expect(res.end.kind).toBe('eigen_einde');
-    expect(chart(res).end).toMatch(/niet verder doorgerekend dan je run/);
+    expect(res.end).toMatchObject({ kind: 'eigen_einde', t: res.original.t });
+    const end = chart(res).end;
+    expect(end).not.toMatch(/loopt alleen je run door/);
+    expect(end).toMatch(/^De variant eindigt ook om 16:04/);
+    expect(chart(variant('V8-schadelijk', { kind: 'weglaten', index: 0 })).end).toMatch(/Daarna loopt alleen je run door/);
+  });
+});
+
+describe('ronde 8c.3 · N5 over alle reeksen: "te klein" toont nooit twee verschillende getallen (tegenlezing T1)', () => {
+  it('V1-goed, de eerste handeling naar 2:20: elke "te klein"-reeks heeft in de tabel alleen gelijke getallen', () => {
+    const res = variant('V1-goed', { kind: 'verplaatsen', index: 0, step: 140 });
+    const c = chart(res);
+    expect(c.lines.some((l) => l.state.kind !== 'gelijk')).toBe(true);
+    for (const l of c.lines) {
+      if (l.state.kind !== 'te_klein') continue;
+      for (const r of l.rows) if (r.run !== null && r.variant !== null) expect(r.run.toFixed(l.decimals), `${l.id} ${r.t}`).toBe(r.variant.toFixed(l.decimals));
+    }
   });
 });
 
