@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { type LabTest, type O2Device } from '@dsim/physio-engine';
-import { heardList, heardRequest, heardValues, MODEL_LIMITS, sbarQuality, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
+import { heardList, heardRequest, heardValues, MODEL_LIMITS, sbarQuality, shockEnergies, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
 import { Prov } from '../prov';
 import { dddLimits } from './pacing';
 import { DEVICE_LABEL, doseText, fmt, NOT_MODELLED_TESTS, TEST_LABEL } from './format';
@@ -222,12 +222,10 @@ const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec %
 
 /** Defibrillator, chest compressions, rhythm check and stopping a resuscitation. */
 export function RhythmDialog({ runner, onAct, onClose }: DlgProps) {
-  const adv = runner.patient.p.adv;
   const w = runner.weightKg;
   const adult = runner.patient.population === 'volwassene' || runner.patient.population === 'adolescent';
-  const energies = adult
-    ? [adv.rhythm.shockMinJAdult, adv.devices.defibAdultJDefault, adv.devices.defibAdultJMax]
-    : [0.5, 1, 2].map((f) => Math.max(1, Math.round(f * adv.rhythm.shockJPerKg * w)));
+  // Round 8c.2: the same list as what-if accepts (one source).
+  const energies = shockEnergies(runner);
   const [joules, setJoules] = useState<number>(energies[adult ? 1 : 1] as number);
   const [sync, setSync] = useState(false);
   const [armed, setArmed] = useState(false);

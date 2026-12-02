@@ -354,3 +354,11 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   vraagt ernaar. A10 (resternotomie) verviel in R6-2.
 - **V316** Een geldigheidsgrens die het beloop stuurt (`safety.res_rel_max` in K1): hoe hoog kan de PVR bij een
   pulmonale hypertensieve crisis worden ten opzichte van de uitgangswaarde? Invoer voor 6b-A.5.
+- **V352** (didactisch, ronde 8c.2) In wat als gebeuren je latere handelingen op dezelfde seconde, ook als de patiënt
+  er in de variant anders bij ligt (een schok terwijl er geen VF meer is). Is dat leerzaam, of verwart het ("die schok
+  had ik dan nooit gegeven")? Zie A459.
+- **V353** (didactisch, ronde 8c.2) Welke wijzigingen wil een cursist vooral proberen: weglaten, het moment of de
+  dosis? En is één wijziging per keer genoeg?
+- **V354** (didactisch, ronde 8c.2) Hoe toon je een kansuitkomst die in de variant anders viel (een schok die wel of
+  niet slaagt), zonder dat de cursist het als voorspelling leest? Zou een verdeling over meerdere trekkingen later
+  beter zijn (A456, A460)?

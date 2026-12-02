@@ -3,6 +3,7 @@ import { replay } from '@dsim/scenario';
 import { mmss } from '../charts/LineChart';
 import { debriefMarkdown } from '../debrief/report';
 import { RewindPanel, RewoundNote } from '../debrief/Rewind';
+import { WhatIfPanel } from '../debrief/WhatIf';
 import { ExpectedLane, markersFor, TrendStack, trendDefs } from '../debrief/timeline';
 import { DemoBar } from '../demo/DemoBar';
 import { fmt } from '../icu/format';
@@ -261,6 +262,7 @@ function DebriefView({ run }: { run: FinishedRun }) {
               )}
             </Panel>
             <RewindPanel run={run} />
+            <WhatIfPanel run={run} />
             <Panel title="Replay en export" className="dpanel">
               <p className="muted small">Een replay speelt hetzelfde runlog (engine {r.runlog.engine_version}, scenario {s.version}, patiënt {r.variant ? `nr. ${r.variant}` : 'standaard'}, seed {r.runlog.seed}, {r.runlog.actions.length} acties) opnieuw af.</p>
               <div className="btnrow">

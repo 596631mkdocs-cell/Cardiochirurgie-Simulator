@@ -1,6 +1,9 @@
-import { EXAM_LABEL, type ExamPart, optionLabel, type InterpretableTest } from '@dsim/physio-engine';
+import { DRUGS, EXAM_LABEL, type ExamPart, optionLabel, type InterpretableTest } from '@dsim/physio-engine';
 import { RUN_SCRIPTS, scenarioById, SCENARIOS } from '@dsim/content';
-import { describeAction, playScript, prepareRewind, replay, rewindTo, ScenarioRunner, type Level, type RewindSource, type RunLog, type Scenario, formularyItem, MDO_LABEL, type MdoOption } from '@dsim/scenario';
+import {
+  describeAction, doseField, playScript, prepareRewind, prepareWhatIf, replay, rewindTo, ScenarioRunner, whatIf, type DoseField, type Level, type RewindSource,
+  type RunLog, type Scenario, formularyItem, MDO_LABEL, type MdoOption, type WhatIfBase, type WhatIfChange, type WhatIfResult,
+} from '@dsim/scenario';
 import { buildDebrief, scoreRun, type Debrief, type ScoreReport } from '@dsim/scoring';
 import { load, save } from '../storage';
 
@@ -225,6 +228,113 @@ export function rewoundNote(run: FinishedRun): string | null {
   return `Teruggezet vanaf ${mmss(t)}: niet vergelijkbaar met een poging van begin tot eind. Deze run telt niet mee in de leercurve.`;
 }
 
+// Round 8c.2: one action different (docs/rondes/ronde-8c.md). The variant is a computation, not a run (beslispunt 4a):
+// no score, no debrief, not stored; the session keeps the last one per run, for 8c.3.
+
+export const WHATIF_LABEL = 'Wat als: een modelberekening met placeholderwaarden, geen voorspelling.';
+export const WHATIF_EXPLAIN =
+  'Wat als rekent je run opnieuw door met één handeling anders: weggelaten, op een ander moment of met een andere dosis. ' +
+  'Je andere handelingen gebeuren op dezelfde seconden als in je run, ook als de patiënt er dan anders bij ligt; wat ' +
+  'daardoor anders uitpakte, staat in de lijst. Het toeval is per stap gelijk gehouden aan je run, maar een kansuitkomst ' +
+  '(slaagt een schok, ontstaat een ritmestoornis) kan toch anders vallen. De app rekent niet verder dan je eigen run. ' +
+  'Alle waarden zijn placeholders: dit zegt hoe het model reageert, niet hoe een patiënt zou reageren.';
+
+const whatIfBases = new WeakMap<RunLog, WhatIfBase>();
+const whatIfs = new WeakMap<FinishedRun, WhatIfResult>();
+
+export interface WhatIfChoice {
+  /** The action's place in the runlog. */
+  index: number;
+  t: number;
+  text: string;
+  dose: { field: DoseField; value: number; unit: string } | null;
+}
+
+function doseUnit(a: RunLog['actions'][number]['action']): string {
+  switch (a.type) {
+    case 'drug_bolus':
+    case 'infusion_set':
+      return DRUGS[a.drug]?.unit ?? '';
+    case 'fluid_bolus':
+      return 'mL';
+    case 'defibrillate':
+      return 'J';
+    default:
+      return '';
+  }
+}
+
+/** H10: every own action of the run, with its time, its text and its dose (if it has one). */
+export function whatIfChoices(run: FinishedRun): WhatIfChoice[] {
+  const log = run.runner.runlog;
+  const w = run.scenario.patient.weight_kg;
+  return log.actions.map((a, index) => {
+    const f = doseField(a.action);
+    return { index, t: a.t, text: describeAction(a.action, run.scenario, w), dose: f ? { field: f, value: (a.action as unknown as Record<string, number>)[f] as number, unit: doseUnit(a.action) } : null };
+  });
+}
+
+/** Compute a variant of a finished run; it replaces the previous variant of that run. A refusal clears it. */
+export function whatIfRun(run: FinishedRun, change: WhatIfChange): WhatIfResult | { ok: false; reason: string } {
+  const log = run.runner.runlog;
+  let base = whatIfBases.get(log);
+  if (!base) {
+    const prep = prepareWhatIf(run.scenario, log);
+    if (!prep.ok) return { ok: false, reason: prep.reason };
+    base = prep.base;
+    whatIfBases.set(log, base);
+  }
+  const res = whatIf(base, change);
+  if (!res.ok) {
+    // Tegenlezing T5: the previous result does not belong to the new choice; it goes.
+    whatIfs.delete(run);
+    emit();
+    return { ok: false, reason: res.reason };
+  }
+  whatIfs.set(run, res);
+  emit();
+  return res;
+}
+
+export function currentWhatIf(run: FinishedRun): WhatIfResult | null {
+  return whatIfs.get(run) ?? null;
+}
+
+export interface WhatIfSide {
+  status: string;
+  t: number;
+  hr: number;
+  map: number;
+  spo2: number | null;
+  lactate: number;
+}
+
+/** H10, H11: the outcome of run and variant from the same runner objects, and a headline that never says "safe". */
+export function whatIfSummary(res: WhatIfResult): { run: WhatIfSide; variant: WhatIfSide; same: boolean; headline: string } {
+  const side = (r: ScenarioRunner, status: string): WhatIfSide => ({ status, t: r.t, hr: r.display.hr, map: r.display.map, spo2: r.display.spo2, lactate: r.snap.lactate });
+  const runStatus = `${res.originalEnd.reason} op ${mmss(res.originalEnd.t)}`;
+  const varStatus = res.end.kind === 'niet_doorgerekend' ? `niet verder doorgerekend dan je run (${mmss(res.end.t)})` : `${res.end.reason} op ${mmss(res.end.t)}`;
+  // The same end, or (tegenlezing T1) a run the learner ended and a variant still going at that same moment.
+  const same = res.end.kind === 'eigen_einde'
+    ? res.end.reason === res.originalEnd.reason && res.end.t === res.originalEnd.t
+    : res.originalEnd.reason === 'beëindigd' && res.end.t === res.originalEnd.t;
+  const headline = same
+    ? `In het model dezelfde afloop: ${runStatus}. De waarden onderweg kunnen wel verschillen.`
+    : `In het model een andere afloop: in je run ${runStatus}, in de variant ${varStatus}.`;
+  return { run: side(res.original, runStatus), variant: side(res.runner, varStatus), same, headline };
+}
+
+/** What was changed, in words. */
+export function describeChange(run: FinishedRun, c: WhatIfChange): string {
+  const log = run.runner.runlog;
+  const a = log.actions[c.index];
+  if (!a) return '';
+  const text = describeAction(a.action, run.scenario, run.scenario.patient.weight_kg);
+  if (c.kind === 'weglaten') return `Weglaten: ${text} (${mmss(a.t)})`;
+  if (c.kind === 'verplaatsen') return `Naar ${mmss(c.step * log.dt)}: ${text} (was ${mmss(a.t)})`;
+  return `Andere dosis: ${text} (${mmss(a.t)}) wordt ${String(c.value).replace('.', ',')} ${doseUnit(a.action)}`.trim();
+}
+
 // Saved runlogs (local only, §11).
 export interface SavedRun {
   label: string;
@@ -261,6 +371,11 @@ if (typeof window !== 'undefined') {
     optionLabel: (test: InterpretableTest, id: string) => optionLabel(test, id),
     formulary: (id: string) => formularyItem(id),
     mdoLabel: (o: MdoOption) => MDO_LABEL[o],
+    /** Round 8c.2: the summary of the last variant of the last finished run (end-to-end comparison). */
+    whatIf: () => {
+      const res = last ? currentWhatIf(last) : null;
+      return res ? whatIfSummary(res) : null;
+    },
     /** Round 8c.1: the last finished run (label, origin, runlog). */
     last: () => (last ? { label: last.label, rewound: last.rewound ? { step: last.rewound.step, t: last.rewound.t, parentLabel: last.rewound.parentLabel } : null, runlog: last.runner.runlog, maxSpeed: last.maxSpeed ?? null } : null),
     /**

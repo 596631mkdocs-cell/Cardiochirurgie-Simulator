@@ -1208,6 +1208,71 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
   check('ronde 8c.1 (W8): heen en terug: de teruggezette run opnieuw terugzetten naar een eerder moment', k2 < k && back.step === k2 && back.status === 'running' && back.ends === 0 && back.from?.outcome_hash === child.runlog.outcome_hash && hr2 === String(Math.round(orig2.display.hr)) && (await p.getByRole('dialog', { name: /Scenario afgelopen|overleden/ }).count()) === 0, `stap ${k2}`);
 }
 
+// Round 8c.2 (H10, H11): one action of a finished own run different, computed from the debrief.
+{
+  const sc = (await p.evaluate(() => window.dsim.scripts())).find((x) => x.id === 'V8-schadelijk');
+  await p.goto(file + '#/ic');
+  await p.evaluate(() => window.dsim.start('V8', 0));
+  await p.goto(file + '#/ic/V8');
+  await p.waitForTimeout(300);
+  await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+  await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+  for (const step of sc.actions) await p.evaluate(([t, a]) => { const r = window.dsim.runner(); r.runFor(t - r.t); r.act(a); }, [step.t, step.action]);
+  await p.evaluate(() => window.dsim.fastForward(window.dsim.runner().scenario.end_conditions.time_limit_s + 3600));
+  await p.waitForTimeout(400);
+  await p.getByRole('dialog', { name: /Scenario afgelopen|overleden/ }).getByRole('button', { name: 'Naar debrief' }).click();
+  await p.waitForTimeout(300);
+  const runLabel = (await p.evaluate(() => window.dsim.last())).label;
+  const panel = p.locator('[data-testid="whatif"]');
+  check('ronde 8c.2 (H10, H11): de debrief heeft een paneel Wat als, gelabeld als modelberekening; nog geen uitkomst', await panel.isVisible() && /modelberekening met placeholderwaarden, geen voorspelling/.test(await panel.innerText()) && (await p.locator('[data-testid="whatif-result"]').count()) === 0 && (await p.locator('[data-testid="whatif-action"] option').count()) === sc.actions.length);
+  // Refused: a time after the end gives a reason, and no result.
+  await p.locator('[data-testid="whatif-action"]').selectOption('0');
+  await panel.getByLabel('Naar een andere tijd').check();
+  await p.locator('[data-testid="whatif-time"]').fill('999:00');
+  await p.locator('[data-testid="whatif-go"]').click();
+  await p.locator('[data-testid="whatif-error"]').waitFor({ timeout: 5000 });
+  check('ronde 8c.2 (H8, H11): een tijd na het einde wordt geweigerd met een reden, zonder uitkomst', /^Doorrekenen kan niet: .*einde/.test(await p.locator('[data-testid="whatif-error"]').innerText()) && (await p.locator('[data-testid="whatif-result"]').count()) === 0);
+  // Leave out the first action (compressions): the patient dies earlier in the model.
+  await panel.getByLabel('Weglaten').check();
+  const t0 = Date.now();
+  await p.locator('[data-testid="whatif-go"]').click();
+  await p.locator('[data-testid="whatif-result"]').waitFor({ timeout: 15000 });
+  const ms = Date.now() - t0;
+  const sum = await p.evaluate(() => window.dsim.whatIf());
+  const cell = async (side, k) => (await p.locator(`[data-testid="whatif-${side}-${k}"]`).innerText()).trim();
+  const fmt0 = (x) => (x === null || !Number.isFinite(x) ? '–' : String(Math.round(x)));
+  const fmt1 = (x) => (Number.isFinite(x) ? x.toFixed(1).replace('.', ',') : '–');
+  let same = true;
+  const shown = [];
+  for (const side of ['run', 'variant']) {
+    const v = sum[side];
+    const got = { status: await cell(side, 'status'), hr: await cell(side, 'hr'), map: await cell(side, 'map'), spo2: await cell(side, 'spo2'), lactate: await cell(side, 'lactate') };
+    shown.push(`${side}: ${got.status}, HF ${got.hr}`);
+    same &&= got.status === v.status && got.hr === fmt0(v.hr) && got.map === fmt0(v.map) && got.spo2 === fmt0(v.spo2) && got.lactate === fmt1(v.lactate);
+  }
+  check('ronde 8c.2 (H10): eindstatus en kernwaarden van run en variant komen uit dezelfde runners', same && /^overleden op 10:40$/.test(sum.variant.status) && /^overleden op /.test(sum.run.status), `${shown.join(' | ')}, ${ms} ms`);
+  const headline = await p.locator('[data-testid="whatif-headline"]').innerText();
+  await panel.getByRole('button', { name: 'Wat is wat als?' }).click();
+  const explain = await p.locator('[data-testid="whatif-explain"]').innerText();
+  check('ronde 8c.2 (H11): andere afloop, de uitleg, geen score en geen nieuwe run; trainingssimulatie blijft', /^In het model een andere afloop/.test(headline) && /dezelfde seconden/.test(explain) && /kansuitkomst/.test(explain) && /niet verder dan je eigen run/.test(explain) && (await p.evaluate(() => window.dsim.last())).label === runLabel && /trainingssimulatie/i.test(await p.locator('body').innerText()) && !/veilig/i.test(await panel.innerText()), headline);
+  // A second variant (another dose of adrenaline) replaces the first: nothing of the first remains (lesson 15).
+  const bolus = sc.actions.findIndex((x) => x.action.type === 'drug_bolus');
+  await p.locator('[data-testid="whatif-action"]').selectOption(String(bolus));
+  await panel.getByLabel('Andere dosis').check();
+  await p.locator('[data-testid="whatif-dose"]').fill('0,005');
+  await p.locator('[data-testid="whatif-go"]').click();
+  await p.waitForFunction(() => /Andere dosis/.test(document.querySelector('[data-testid="whatif-change"]')?.textContent ?? ''), null, { timeout: 15000 });
+  const sum2 = await p.evaluate(() => window.dsim.whatIf());
+  const change2 = await p.locator('[data-testid="whatif-change"]').innerText();
+  check('ronde 8c.2 (H9, H10): een tweede variant vervangt de eerste; de getoonde status is die van de tweede', (await p.locator('[data-testid="whatif-result"]').count()) === 1 && /0,005/.test(change2) && !/Weglaten/.test(change2) && (await cell('variant', 'status')) === sum2.variant.status && (await cell('variant', 'hr')) === fmt0(sum2.variant.hr), `${change2} · ${sum2.variant.status}`);
+  // Tegenlezing T5: a refused change after a result leaves no result under the new choice.
+  await panel.getByLabel('Naar een andere tijd').check();
+  await p.locator('[data-testid="whatif-time"]').fill('999:00');
+  await p.locator('[data-testid="whatif-go"]').click();
+  await p.locator('[data-testid="whatif-error"]').waitFor({ timeout: 5000 });
+  check('ronde 8c.2 (T5): na een weigering staat er geen uitkomst van een eerdere keuze meer', (await p.locator('[data-testid="whatif-result"]').count()) === 0 && (await p.evaluate(() => window.dsim.whatIf())) === null);
+}
+
 check('geen fouten in de console', errors.length === 0, errors.slice(0, 3).join(' | '));
 await b.close();
 const failed = results.filter((r) => !r.ok);
