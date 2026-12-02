@@ -4,7 +4,7 @@ De chat waarin de gebruiker de twee bouwsporen aanstuurt. Die chat bouwt geen mo
 begint hier: lees dit bestand, draai `pnpm stand` (skill `stand`) en ga verder. Werk dit bestand bij als er iets
 verandert aan wat op de gebruiker wacht, via een pull request met alleen docs.
 
-Bijgewerkt: 1 december 2026 (10.0 en 10.1 in `main`; de end-to-endcontrole van L6/L7 hersteld), daarvoor 30 november
+Bijgewerkt: 2 december 2026, 10:00.
 2026, 23:15.
 
 ## Wat het overleg doet
@@ -30,11 +30,12 @@ Bijgewerkt: 1 december 2026 (10.0 en 10.1 in `main`; de end-to-endcontrole van L
 
 ## Wat op de gebruiker wacht
 
-1. **Astra, achteraf:** review van #26 (6b-A.3) en #25 (8c.1), al in `main`. Effort "zeer hoog", niet max.
-2. **Vragenlijst R6-1 (casussen V2 en V7)**: nog niet uitzetten; de voorspelling kan tot het einde van 6b-A
-   veranderen (6b-A.3 raakte V6).
-3. **Issue #10** (planning van de menselijke inbreng): nog niet doorgenomen.
-4. **IC-beslispunt PaCO2 bij shunt in V6** (werkstand IC, punt 0): zonder keuze blijft het zo.
+1. **Speelmoment IC V1 (2 dec):** feedback verwerkt in `docs/speelmomenten/2026-12-02-ic-V1.md`, met een voorstel voor
+   ronde 17 (de patiënt aan bed) en drie beslispunten: wat binnen R2, bronnen voor beelden en geluid, het ECG.
+2. **Fysicachat:** quasi-statisch of XPBD voor ronde 11, en het afstelsubdoel in 6b-A. Tot dan bouwt het OK-spoor niet.
+3. **Astra:** reviews R8c (issue #35, 8c.1 en 8c.2 al in `main`) en R6b-A.3 (issue #34) staan klaar om te verwerken
+   zodra ze er zijn.
+4. **Vragenlijst R6-1**: nog niet uitzetten. **Issue #10**: nog niet doorgenomen.
 
 ## Staat open, zonder haast
 
@@ -73,3 +74,5 @@ daarvoor onderweg in dit bestand wat stroef liep (korte regels, met datum), zoda
 - 1 dec: de drempel van 300 beelden is weg: de controle toetst de tijd die de beelden beslaan (les 30). Ze viel drie
   keer rood (30 nov, 06:45, 21:45 en 22:09 UTC) voordat ze werd hersteld; de eerste keer werd ze na een nieuwe push
   vanzelf groen.
+- 2 dec: #31 (8c.2) is samengevoegd vóór de review van Astra; derde keer na #25 en #26.
+- 2 dec: 6b-A.4 lag een nacht gebouwd zonder pull request.
