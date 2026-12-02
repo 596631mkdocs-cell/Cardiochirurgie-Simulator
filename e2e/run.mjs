@@ -1271,6 +1271,86 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
   await p.locator('[data-testid="whatif-go"]').click();
   await p.locator('[data-testid="whatif-error"]').waitFor({ timeout: 5000 });
   check('ronde 8c.2 (T5): na een weigering staat er geen uitkomst van een eerdere keuze meer', (await p.locator('[data-testid="whatif-result"]').count()) === 0 && (await p.evaluate(() => window.dsim.whatIf())) === null);
+  // Review R8c B5: input that cannot be read clears a valid result as well (a time, an empty dose, a dose that is no number).
+  const gone = async () => (await p.locator('[data-testid="whatif-result"]').count()) === 0 && (await p.evaluate(() => window.dsim.whatIf())) === null && (await p.locator('[data-testid="whatif-error"]').count()) === 1;
+  const valid = async () => {
+    await p.locator('[data-testid="whatif-action"]').selectOption('0');
+    await panel.getByLabel('Weglaten').check();
+    await p.locator('[data-testid="whatif-go"]').click();
+    await p.locator('[data-testid="whatif-result"]').waitFor({ timeout: 15000 });
+  };
+  const b5 = [];
+  await valid();
+  await panel.getByLabel('Naar een andere tijd').check();
+  await p.locator('[data-testid="whatif-time"]').fill('1:99');
+  await p.locator('[data-testid="whatif-go"]').click();
+  b5.push(await gone());
+  for (const d of ['', 'abc']) {
+    await valid();
+    await p.locator('[data-testid="whatif-action"]').selectOption(String(bolus));
+    await panel.getByLabel('Andere dosis').check();
+    await p.locator('[data-testid="whatif-dose"]').fill(d);
+    await p.locator('[data-testid="whatif-go"]').click();
+    b5.push(await gone());
+  }
+  check('review R8c (B5): na een geldige uitkomst verdwijnt die bij 1:99, een lege en een niet-numerieke dosis', b5.every(Boolean), b5.join(','));
+  // Review R8c B6: compressions from 1:00 to 20:00; the variant ends at 10:40.
+  const cpr = sc.actions.findIndex((x) => x.action.type === 'cpr');
+  await p.locator('[data-testid="whatif-action"]').selectOption(String(cpr));
+  await panel.getByLabel('Naar een andere tijd').check();
+  await p.locator('[data-testid="whatif-time"]').fill('20:00');
+  await p.locator('[data-testid="whatif-go"]').click();
+  await p.locator('[data-testid="whatif-result"]').waitFor({ timeout: 15000 });
+  const moved = (await p.locator('[data-testid="whatif-flag"]').allInnerTexts()).find((x) => /gepland om/.test(x)) ?? '';
+  const ownResult = await p.locator('[data-testid="whatif-change-result"]').innerText();
+  check('tegenlezing R8c (T2): wat de gewijzigde handeling zelf gaf, staat erbij (hier: niet uitgevoerd)', /^Je gewijzigde handeling gaf in de variant: niet uitgevoerd\. In je run: /.test(ownResult), ownResult);
+  check('review R8c (B6): de verplaatste handeling die niet aan bod kwam, staat op 20:00 met het einde van de variant (10:40)', /^20:00 · /.test(moved) && /gepland om 20:00/.test(moved) && /eindigde al om 10:40/.test(moved), moved);
+  // Review R8c B7: a shock is chosen from the energies the IC screen offers.
+  const shockAt = sc.actions.findIndex((x) => x.action.type === 'defibrillate');
+  {
+    await p.locator('[data-testid="whatif-action"]').selectOption(String(shockAt));
+    await panel.getByLabel('Andere dosis').check();
+    const opts = (await p.locator('[data-testid="whatif-shock"] option').allInnerTexts()).slice(1);
+    const want = (await p.evaluate(() => window.dsim.shockEnergies())).filter((j) => j !== sc.actions[shockAt].action.joules).map((j) => `${j} J`);
+    check('review R8c (B7): bij een schok kiest het paneel uit de standen van het IC-scherm, zonder vrij getal', shockAt >= 0 && want.length === 2 && opts.join('|') === want.join('|') && (await p.locator('[data-testid="whatif-dose"]').count()) === 0, opts.join('|'));
+  }
+}
+
+// Review R8c B1: a rewound attempt has its own review; the parent's note stays with the parent.
+{
+  const endAt = async (secs) => {
+    await p.evaluate((x) => window.dsim.runner().runFor(x - window.dsim.runner().t), secs);
+    await p.getByRole('button', { name: 'Beëindigen', exact: true }).click();
+    await p.getByRole('button', { name: 'Beëindigen en naar debrief' }).click();
+    await p.waitForTimeout(300);
+  };
+  await p.goto(file + '#/ic');
+  await p.evaluate(() => window.dsim.start('V1', 0));
+  await p.goto(file + '#/ic/V1');
+  await p.waitForTimeout(300);
+  await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+  await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+  await endAt(10);
+  const parentLabel = (await p.evaluate(() => window.dsim.last())).label;
+  await p.goto(file + '#/review/laatste');
+  await p.waitForTimeout(300);
+  await p.getByLabel('Algemene opmerking').fill('alleen ouderrun');
+  await p.goto(file + '#/debrief');
+  await p.waitForTimeout(300);
+  await p.getByLabel('Of naar een tijd (m:ss)').fill('0:05');
+  await p.locator('[data-testid="rewind-time-go"]').click();
+  await p.locator('[data-testid="rewound-label"]').waitFor({ timeout: 10000 });
+  await endAt(10);
+  const child = await p.evaluate(() => window.dsim.last());
+  await p.goto(file + '#/review/laatste');
+  await p.waitForTimeout(300);
+  const childNote = await p.getByLabel('Algemene opmerking').inputValue();
+  await p.getByLabel('Algemene opmerking').fill('alleen kindrun');
+  await p.waitForTimeout(100);
+  const stored = await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('dsim.r1a.review.V1.')).map((k) => ({ k, v: JSON.parse(localStorage.getItem(k)) })));
+  const mine = stored.filter((x) => x.v.general === 'alleen ouderrun');
+  const theirs = stored.filter((x) => x.v.general === 'alleen kindrun');
+  check('review R8c (B1): de teruggezette poging begint met een lege beoordeling; ouder en kind elk een eigen sleutel en label', child.runlog.outcome_hash === child.runlog.teruggezet?.outcome_hash && childNote === '' && mine.length === 1 && theirs.length === 1 && mine[0].k !== theirs[0].k && mine[0].v.run_label === parentLabel && theirs[0].v.run_label === child.label, `${mine.map((x) => x.k)} | ${theirs.map((x) => x.k)}`);
 }
 
 check('geen fouten in de console', errors.length === 0, errors.slice(0, 3).join(' | '));

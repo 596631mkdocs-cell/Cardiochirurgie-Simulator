@@ -784,6 +784,26 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   eerste stap van het uur). Liep het origineel in dat uur sneller, dan kan het getal iets verschillen.
 - **A454** Na terugzetten beginnen de golfvormen op de monitor opnieuw: ze worden op de wandklok getekend en horen niet
   bij de simulatietoestand.
+- **A463** (review R8c B3, vervangt A459) Een enginemelding hoort bij de handeling waarvan de engineactie haar gaf. De
+  engine past de acties van een stap één voor één toe en rekent daarna de stap door; de app past dezelfde acties in
+  dezelfde volgorde toe op een kopie van de patiënt en ziet zo welke melding bij welke handeling hoort. Meldingen van
+  het doorrekenen zelf (ROSC, een stilstand, PEA, overlijden, een conversie) en van de tijdlijn of een opdracht horen
+  bij geen enkele handeling: wat als toont ze één keer bij hun tijdstip, onder "Gebeurtenissen die anders vielen".
+- **A464** (review R8c B7) Een schok in wat als kies je uit precies de energieën die het IC-scherm deze patiënt
+  aanbiedt. In het model geven alle aangeboden energieën bij een volwassene dezelfde slaagkans; een variant met een
+  andere energie geeft daar dus hetzelfde, op het toeval na.
+- **A465** (review R8c B1) Een beoordeling in de reviewmodus hoort bij één poging, niet bij een uitkomsthash. Een eigen
+  poging krijgt bij het afronden een eigen kenmerk (tijd en teller, alleen in deze browser). Een voorbeeldrun houdt de
+  oude sleutel op hash, zodat een eerder bewaarde beoordeling gevonden blijft. Een eigen poging die nog onder de oude
+  sleutel bewaard was, vindt de reviewmodus niet meer terug; een eigen poging staat alleen in het geheugen van de sessie,
+  dus dat treft alleen een beoordeling uit dezelfde sessie van vóór dit herstel.
+- **A466** (review R8c B2) Een ingelezen runlog houdt in de app zijn eigen engineversie, hash en de uitkomst van de
+  replaycontrole. De reviewmodus toont die controle en zet de versie en hash uit het bestand in de beoordeling; het
+  leesbare verslag noemt de controle. Terugzetten en wat als gaan uit van het bestand zelf en weigeren dus zoals bij
+  het bestand rechtstreeks. De JSON-export van de beoordeling krijgt geen nieuw veld (formaat ongewijzigd).
+- **A467** (tegenlezing R8c T1) De reviewmodus houdt per scenario en uitkomsthash bij welke beoordelingen er zijn. Heeft
+  een poging nog geen eigen beoordeling, dan biedt hij een eerdere beoordeling bij dezelfde uitkomst aan (ook onder de
+  oude sleutel op hash); overnemen gebeurt alleen op een klik, met de gegevens van de huidige poging.
 - **A603** (UI, U1.1) Rood voor HOOG is één tint: `--al-high` (#d42b24) voor vlakken, randen en knoppen; als tekst op
   donker dezelfde tint lichter, `--al-high-text` (#ff6a5f, 6,2 : 1), omdat #d42b24 als tekst het contrast niet haalt.
   Het oude `--alarm-high` wijst naar die teksttint.

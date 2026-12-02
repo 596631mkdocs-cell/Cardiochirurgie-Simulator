@@ -22,6 +22,9 @@ niets hiervan is klinisch gevalideerd.
    beeldsnelheid dezelfde schade. Randen die everteren komen in 11.2.
 6. Besloten op 30 november: quasi-statisch, scheurregel sprong, 1 mm bij de naald, en 11.1 begint pas als pull
    request #8 is samengevoegd. Nog van jou: de meting op je eigen laptop.
+7. Op 1 december, met #8 in `main`: de lijst van N5 staat vast (welke verwachte getallen mogen veranderen), en B8 is
+   een eigen criterium (N13). De modelkeuze ligt weer open: de fysicachat beslist of 11.1 quasi-statisch blijft of
+   XPBD wordt. Tot dan wordt er niet gebouwd.
 
 ---
 
@@ -344,7 +347,10 @@ dat niet, dan eerst de prestaties en pas daarna 11.2.
 
 ## Eerst zelf gekeken
 
-Stand `main` (`a63d4fc`, release R2.9); ronde 10 staat nog op branches.
+Stand `main` (`a63d4fc`, release R2.9); ronde 10 staat nog op branches. Op 1 december nagekeken op `main` `8f5412d`,
+met 10.0 en 10.1 erin: de punten hieronder gelden nog. Wat 10.0 toevoegde: het doorhalen loopt in deelstappen van
+hooguit 1/240 s en 0,25 mm (`PULL_SUB_S`, `PULL_SUB_MM` in `sim.ts`), en de kaken en het kruisen van het oppervlak
+worden langs de weg tussen twee beelden gevolgd (`JAW_PATH_MM`, `JAW_PATH_DEG`). Prikken en zijwaarts scheuren nog niet.
 
 - **Het kussen vervormt niet als geheel.** `apps/web/src/ok/view.ts` tekent een vlak rooster en telt er per belasting
   een Gauss-deukje bij op (`tentSigma`, regels 518–550). Twee deukjes weten niets van elkaar en de rand van het kussen
@@ -369,18 +375,131 @@ staat.
 | N2 | **B8: dezelfde beweging, dezelfde schade.** De twee proeven van review R10.0, B8, letterlijk (loodrechte prik; hap van 2 mm en dan 7,2 mm zijwaarts in 0,2 s) bij 10, 30, 60, 120 en 1000 Hz en bij de reeks 4/31/12/50/8 ms. Ten opzichte van 1000 Hz: zelfde prik en zelfde aantal scheuren; plaats binnen 0,01 mm; prikkracht, puntpiek en scheurkracht binnen 1 %. Passeert de beweging in één stap twee grenzen, dan telt wat langs de beweging het eerst komt | `N2 B8 prik` en `N2 B8 zijwaarts`, elk over zes beeldreeksen; `N2 twee grenzen in één stap` in beide volgordes | 2 scheuren bij 10 Hz, 3 bij 60 Hz; puntpiek 1,300 tegen 0,322 N (review R10.0) |
 | N3 | **De test van N2 kan rood worden.** Zonder interpolatie van de pose faalt de vergelijking | `N3 mutatie`: dezelfde vergelijking met de interpolatie uitgezet moet een verschil melden | In de meting: 0,22 mm verschil |
 | N4 | **Elke stap is een evenwicht.** De elastische kracht van de maas en de krachten van de koppelingen heffen elkaar op (rest hooguit 1e-8 van de grootste knoopkracht); elk gekoppeld vlekje volgt zijn instrument op 1e-9 mm | `N4 evenwicht`, tijdens de leerboeksteek en tijdens B8 | Geen maas. Meting: 1,3e-12 en 6e-15 mm |
-| N5 | **De proeven van ronde 7 blijven staan.** In `ronde7.test.ts` en `sim.test.ts` blijven alle gebeurtenissen gelijk (prik, uitsteek, scheur, fout, steek). Krachten op een heel kussen wijken hooguit 1 % af van de registerwet. Welke verwachte getallen mogen veranderen, staat vóór het bouwen in een lijst in dit bestand; een test buiten die lijst verandert niet | De bestaande bestanden; `N5 lijst` vergelijkt de gewijzigde verwachtingen met de lijst | Alle tests groen op formules zonder maas |
+| N5 | **De proeven van ronde 7 blijven staan.** In `ronde7.test.ts` en `sim.test.ts` blijven alle gebeurtenissen gelijk (prik, uitsteek, scheur, fout, steek). Krachten op een heel kussen wijken hooguit 1 % af van de registerwet. Welke verwachte getallen mogen veranderen, staat vóór het bouwen in een lijst in dit bestand ("De lijst van N5"); een test buiten die lijst verandert niet, ook niet in de andere testbestanden van de OK | De bestaande bestanden; `N5 lijst` vergelijkt de gewijzigde verwachtingen met de lijst | Alle tests groen op formules zonder maas; de lijst heeft zes regels in deze twee bestanden en vijf daarbuiten |
 | N6 | **Stabiel.** Bij de proeven van ronde 7, de leerboeksteek, B8, een trillende hand en een pincet dat drukt: geen omgeklapte tetraëder; met stilstaande instrumenten neemt de energie niet toe en beweegt geen knoop; na loslaten is het kussen in rust. Eén beeld van 100 ms en een sprong van de pose over de hele dikte veranderen dat niet | `N6 stabiel`, per proef; `N6 lang beeld` | Meting: kleinste volume 0,46; energietoename 1,5e-13; snelheid 0 |
 | N7 | **Onafhankelijk van de maas.** Dezelfde proeven op u2, g1.33 en g1: zelfde gebeurtenissen; prik en eerste scheur binnen 2 % van de registerwet. De fijne zone bevat het werkgebied plus drie keer de vlekbreedte; een vlekje dat buiten de fijne zone valt, een cel groter dan 0,9 keer de vlekbreedte, of een referentiestijfheid van nul of minder geeft bij de start een fout met het register-id | `N7 maas`; `N7 startfouten`, drie gevallen | Meting: 0,38 % en 0,67 %; een te kleine fijne zone gaf 0,96 % |
 | N8 | **Vlot genoeg.** De fysica van één beeld van 60 Hz kost in Chromium op de meetmachine hooguit 8 ms (p95), in het duurste geval: de punt glijdt over het oppervlak terwijl het pincet schuift. De beeldsnelheid van het OK-scherm is op dezelfde machine niet lager dan 90 % van de stand na ronde 10. Geen harde grens in de CI, want die machine wisselt; de getallen komen in het verslag. Op de laptop van de gebruiker: minstens 30 beelden per seconde in T1 | `scripts/dev/fps_ok.mjs`, beide builds in één run; `scripts/dev/r11_kussen/browser.mjs` met het geval "twee instrumenten"; het speelmoment | Meting: 3,0 ms (p95 5,1) met één bewegend vlekje op g1; twee instrumenten niet gemeten |
 | N9 | **Bek, schacht en pincet duwen eenzijdig.** Bij 20, 100 en 500 mm/s en bij één beeld van 100 ms eindigt geen instrument onder het oppervlak zonder gevolg: het weefsel wijkt, of de bestaande fout volgt. De grenzen van 10.0 blijven gelden | `N9 eenzijdig`, negen gevallen; de tests van `ronde10-herstel.test.ts` ongewijzigd | Meting: radiaal contact per knoop faalt bij alle drie de snelheden, eenzijdig houdt |
 | N10 | **Wat het scherm toont, telt de debrief.** De getekende vervorming, het paneel en de debrief komen uit dezelfde toestand van dezelfde stap. De grootste paneelwaarde van een poging is de debriefwaarde | `N10 paneel en debrief`, bij T0 en T1 en bij 10 en 60 Hz | Paneel en debrief delen de boekhouding sinds 10.0, zonder maas |
 | N11 | **Naspelen.** Een poging met het nieuwe model speelt uit haar export exact opnieuw af: gebeurtenissen, krachten en knoopposities bitgelijk. Het exportformaat verandert niet; de modelversie wordt `ok-11.1`. Een oudere export speelt af met de bestaande melding dat de uitkomst kan verschillen | `N11 replay`, bij T1 met en zonder pincet; `N11 oude export`, met een export van ronde 10 | Formaat 4, 5 en 6; model `ok-10.x` |
+| N13 | **B8: de vaste stap ook voor prikken en zijwaarts scheuren.** Het moment waarop de punt prikt en waarop een gat scheurt, komt uit de vaste stap van N1 met de geïnterpoleerde pose, niet uit het beeld. Het doorhalen (nu deelstappen van 1/240 s) en de weg van de kaken (nu langs de weg tussen twee beelden) gaan op dezelfde stap over, of houden hun fijnere onderverdeling binnen die stap; de proeven van M5 en B1 blijven binnen hun maat. Uitgewerkt onder "B8 in 11.1" | `ronde10-review.test.ts`: de twee `it.fails` van B8 worden gewone tests met de maat van N2; `N13 sprong in één beeld`; `N13 geen afrondingsdrift`; de tests van M5 en B1 ongewijzigd | Puntpiek 1,300 N bij 10 Hz tegen 0,322 N bij 60 Hz; 2 scheuren bij 10 Hz, 3 bij 1000 Hz; 34 van 1710 paren in het raster van de tegenlezer lopen anders af in één beeld dan in twaalf |
 | N12 | **Geen getal in de code, en eerlijk gelabeld.** E, ν, vlekbreedte en houddiepte, stap, plafond en de maasmaten staan in een OK-register als placeholder met bron of "aanname". Het paneel en de debrief zeggen dat het weefsel quasi-statisch en lineair is gerekend, zonder naveren, en dat het modelwaarden zijn | `N12 register`: een scan van de nieuwe bestanden, submappen inbegrepen, ook op rekenuitdrukkingen; e2e: de tekst staat in het paneel van T1 | De meting heeft de waarden in `kussen.mjs` |
 
 Lessen uit `docs/lessen-uit-reviews.md` die hier in zitten: 1 (N10), 2 (N2), 3 (N9), 4 (N7: de fijne zone volgt de
 vlekbreedte), 6 (N3), 7 (N11: bitgelijk, geen JSON voor de vergelijking), 9 (N7: mazen binnen het bereik), 10 en 12
 (N12), 11 (N7: startfouten), 14 (verslag), 17 (N5: de lijst ligt vooraf vast), 19 (N8: geen harde tijdgrens in de CI).
+
+N13 staat in de tabel boven N12, zodat de twee criteria over de tijdstap (N1–N3 en N13) bij elkaar staan; het nummer
+is nieuw omdat N1–N12 al zijn besproken.
+
+## B8 in 11.1
+
+Uit review R10.0 (issue #13), bevinding B8: bij dezelfde beweging hangen de puntpiek en het aantal scheuren af van de
+beeldsnelheid. 10.0 loste dat alleen op voor het doorhalen; de proef staat als `it.fails` in
+`apps/web/src/ok/ronde10-review.test.ts` (regels 801–845 op `8f5412d`). De getallen van nu staan in
+`docs/rondes/ronde-10.md`, "Voor ronde 11 (vaste tijdstap): B8". N1 en N2 dekken het grootste deel; N13 maakt het
+af. Wat 11.1 voor B8 moet waarmaken:
+
+1. **De twee bekende afwijkingen worden gewone tests.** In `ronde10-review.test.ts` gaat `.fails` weg bij "de
+   puntpiek voor het paneel is bij 10 Hz gelijk aan die bij 60 Hz" en bij "zijwaarts trekken geeft bij 10 Hz evenveel
+   scheuren als bij 1000 Hz". Hun maat (5 % en 0,5 mm) blijft als ondergrens staan; N2 legt de strengere maat erbovenop
+   (1 % en 0,01 mm, bij zes beeldreeksen). De test "de geregistreerde prikdrempel is bij elke tijdstap dezelfde"
+   blijft ongewijzigd.
+2. **Prikken op de vaste stap.** De prik valt in de stap waarin de kracht onder de punt de prikgrens passeert, op het
+   geïnterpoleerde moment binnen die stap. De prikkracht, de puntpiek op het paneel en de prikdiepte zijn die van dat
+   moment, niet van het eind van het beeld. Bij 10 Hz is een prik van 0,1 s één beeld: dat beeld wordt in 12 stappen
+   afgespeeld (N1).
+3. **Zijwaarts scheuren op de vaste stap.** Met de regel sprong scheurt het gat open tot de plek van de naald op het
+   moment dat de kracht de scheurgrens passeert. De piek op het paneel is dan de scheurgrens zelf (binnen 1 %), niet
+   wat het beeld erboven liet oplopen. Twee grenzen in één stap: wat langs de beweging het eerst komt (N2).
+4. **Een sprong in één beeld loopt af als dezelfde sprong in twaalf beelden.** Het raster in
+   `ronde10-review.test.ts` (regel 616, "na een sprong vanuit het weefsel …": 216 combinaties van naald, stand en
+   sprong, elk in 1 of 12 beelden van samen 0,1 s) toetst nu alleen dat de naald niet blijft hangen. `N13 sprong in
+   één beeld` neemt hetzelfde raster en vergelijkt per paar: dezelfde fase, hetzelfde aantal gaten, scheuren en
+   terugtrekkingen, en dezelfde fouten. De tweede tegenlezing van R10.0 vond in een groter raster 34 van 1710 paren
+   die anders afliepen (bij 10 Hz door het insteekgat eruit, bij 120 Hz een tweede gat of een uitsteek); dat raster
+   staat niet in de repo. Hoeveel paren van de 216 nu verschillen, telt de bouwer eerst (de test moet op `8f5412d`
+   rood zijn, anders toetst hij niets).
+5. **Het doorhalen en de kaken.** Het doorhalen rekent nu met eigen deelstappen van hooguit 1/240 s en 0,25 mm, de
+   kaken met een eigen weg tussen twee beelden. 11.1 brengt ze onder de ene vaste stap van N1; een fijnere
+   onderverdeling binnen een stap mag blijven als die nodig is. De tests van M5 (dezelfde schade bij het doorhalen) en
+   van B1 (de kaken nooit dieper dan hun grens, ook bij willekeurige tijdstappen) veranderen niet.
+6. **Geen afrondingsdrift.** Beelden van precies twee stappen (1/60 s) geven twee stappen per beeld, ook na 10 000
+   beelden; een beeld korter dan een stap (1/240 s, zoals `move` in de tests) geeft om en om nul en één stap, en de
+   toestand na een beeld zonder stap is die van de laatste stap. Test: `N13 geen afrondingsdrift`. De tests van
+   ronde 7 lezen de toestand na elk beeld (lijst van N5, "Wat niet in de lijst staat").
+7. **Eerlijk.** Het verslag noemt per proef van B8 de getallen vóór en na, en wat de vaste stap niet herstelt: een
+   bocht die bij 10 Hz niet bemonsterd is, blijft een rechte lijn tussen twee beelden (A3, "Een gebogen baan").
+
+Geldt voor beide modellen: N13 vraagt niets van de maas. Met XPBD hangt de kracht wel van de stap af (A2), zodat de
+maat van punt 1 en 3 bij XPBD eerst opnieuw moet worden gemeten.
+
+## De lijst van N5
+
+Opgesteld op 1 december 2026 op `main` `8f5412d` (10.0 en 10.1 erin), vóór het bouwen. Elke verwachting die in 11.1
+verandert, staat hieronder met de regel op `8f5412d`, de waarde van nu en wat ervoor in de plaats mag komen. Een
+verwachting die hier niet staat, verandert niet; dat geldt voor alle testbestanden in `apps/web/src/ok/`. De invoer van
+een test (beelden, standen, snelheden) verandert nooit. `N5 lijst` in `ronde11.test.ts` houdt deze tabel als data bij
+en vergelijkt hem met `git diff` van de testbestanden tegen `8f5412d`.
+
+Waarom er iets mag veranderen, steeds om een van twee redenen:
+
+- **Uitlezen via de maas.** De kracht onder de punt en zijwaarts is de reactie van het kussen, gedeeld door de
+  stijfheid die bij de start in het midden van een heel kussen is gemeten (A3). Daar geldt de registerwet binnen de
+  maat van N5 (1 %), maar niet tot op zes decimalen; buiten het midden wijkt de stijfheid wat af. Gemeten: de prik
+  binnen 0,38 % en de eerste scheur binnen 0,67 % van de wet.
+- **Het moment van de grens (N13).** Prik en scheur vallen op het geïnterpoleerde moment, niet aan het eind van het
+  beeld. Een piek is dan de grens zelf; nu ligt hij er een beeld boven.
+
+### In `ronde7.test.ts` en `sim.test.ts`
+
+| # | Test (regel op `8f5412d`) | Verwachting nu | Nu gemeten | Mag worden | Reden |
+| --- | --- | --- | --- | --- | --- |
+| L1 | `ronde7.test.ts:38`, H1 "loodrecht: het kussen deukt in tot de prikkracht" | `x.needle` gelijk aan `indentForce(P, −y)` op 6 decimalen, per beeld in de fase indrukken | Gelijk (de formule zelf) | Relatief hooguit 1 % van `indentForce(P, −y)`, per beeld | Uitlezen via de maas; de proef prikt op z = −3,5 mm, niet in het midden |
+| L2 | `ronde7.test.ts:39`, dezelfde test | `x.tent` gelijk aan de indrukking van de punt op 6 decimalen | Gelijk | Ongewijzigd bij quasi-statisch (de koppeling volgt de punt op 1e-9 mm, N4). Alleen bij XPBD: hooguit 0,01 mm | Bij XPBD is de koppeling niet hard |
+| L3 | `ronde7.test.ts:116`, H2 "schuiven in het weefsel" | `force.tissue` gelijk aan `lateralK × afwijking` op 6 decimalen, per beeld vóór de scheur | Gelijk | Relatief hooguit 1 % van `lateralK × afwijking` (en absoluut hooguit 1e-6 N bij afwijking 0) | Uitlezen via de maas |
+| L4 | `ronde7.test.ts:124`, dezelfde test | In het beeld van de scheur is `lateralK × afwijking` groter dan `tearForce` | 3,528 tegen 3,5 N; het beeld ervoor 3,499 N | Groter dan 0,99 × `tearForce` | Met een maas die 1 % stijver uitleest, kan de scheur één beeld eerder vallen; het beeld ervoor ligt nu 0,04 % onder de grens |
+| L5 | `ronde7.test.ts:125`, dezelfde test | Het gescheurde gat ligt op de naaldboog van de pose aan het eind van het scheurbeeld (op 1e-6 mm) | 0 mm | Het gat ligt op de naaldboog van de geïnterpoleerde pose op het scheurmoment (op 1e-6 mm), en hooguit één beeld beweging (0,02 mm) van de boog aan het eind van het beeld | Sprong naar het grensmoment (N13, punt 3) |
+| L6 | `sim.test.ts:42` "T1: … schuiven in het weefsel scheurt" en `sim.test.ts:140` "zijwaarts trekken tijdens de steek" | `peakForce` groter dan `tearForce` | 3,528 en 3,525 N | Minstens `tearForce` − 1e-9 N en hooguit 1,01 × `tearForce` | De piek is de grens zelf (N13, punt 3); de bovengrens houdt de overshoot van nu buiten |
+
+Twee regels in L6 omdat het dezelfde verwachting is in twee tests; samen zes regels in deze twee bestanden.
+
+### In de andere testbestanden van de OK
+
+Dezelfde twee redenen raken vijf verwachtingen buiten `ronde7.test.ts` en `sim.test.ts`. N5 noemt alleen die twee
+bestanden, maar de regel "een test buiten de lijst verandert niet" geldt voor alle testbestanden, dus staan ze hier.
+
+| # | Test (regel op `8f5412d`) | Verwachting nu | Mag worden | Reden |
+| --- | --- | --- | --- | --- |
+| L7 | `ronde10-herstel.test.ts:171` | `loadPeaks.zijwaarts` groter dan `tearForce` | Als L6 | Als L6 |
+| L8 | `ronde10-review.test.ts:650`, "terugtrekken met een zijwaartse belasting boven de scheurgrens …, bij 10, 120 en 1000 Hz" | `loadPeaks.zijwaarts` groter dan `tearForce` | Als L6 | Als L6 |
+| L9 | `ronde10-review.test.ts:655–658`, dezelfde test bij één beeld | De melding noemt "3,9 N zijwaarts, grens 3,5 N"; `loadPeaks.zijwaarts` 3,91 op 2 decimalen | De melding noemt "3,5 N zijwaarts, grens 3,5 N"; `loadPeaks.zijwaarts` gelijk aan `tearForce` binnen 1 %. De rest van de test (één scheur, twee gaten, de melding als bron van de debrief) blijft | Bij 10 Hz liep de belasting in één beeld op tot 3,9 N; bij 120 en 1000 Hz niet. Dat is B8 |
+| L10 | `ronde10-review.test.ts:830` en `:838`, B8 | `it.fails` | `it`, met de maat van de test zelf (N13, punt 1) | B8 is opgelost |
+| L11 | `annulus.test.ts:145`, "de naald in het weefsel verdraaien … scheurt het boven de grens" | `peak` groter dan `tearForce` | Als L6, alleen als de vaste stap ook de taak MA rekent. Houdt MA zijn eigen stap, dan ongewijzigd | De mitralisannulus houdt zijn eigen model (zie "Niet"); N1 zegt "elke fase van de OK". De bouwer kiest en zet het in het verslag |
+
+### Wat niet in de lijst staat, en waarom
+
+- **Gebeurtenissen.** Geen enkele prik, uitsteek, scheur, fout of steek verandert in aantal of soort. De telling van
+  `tears` in "een gescheurd gat is een spleet" (2) en het aantal gaten (3) blijven, ook met de sprong naar het
+  grensmoment: de spleet loopt dan tot de plek van de grens in plaats van een fractie verder, en de naald komt er
+  binnen de 3 mm van de proef niet meer 2,33 mm buiten.
+- **Krachten met een ruime maat.** `toBeCloseTo(…, 1)` (0,05 N of mm) op prikkracht en prikdiepte (H1, H7) en de
+  zijwaartse kracht in beeld 20 (`sim.test.ts:139`, 1,5 N) blijven: 1 % valt daarbinnen.
+- **De prikkracht in de metrics** (`sim.test.ts:37`, groter dan `punctureForce`). Nu 0,655 N bij een insteekhoek van
+  74,9°; op het grensmoment wordt dat de prikgrens bij die hoek, 0,621 N. Nog 3,5 % boven 0,6 N, dus ongewijzigd.
+- **De draad.** `threadLoad`, `padPredictions` en de tabel van het protocol zijn formules zonder maas; de tests van H4
+  en H7 veranderen niet. `move` rijdt met beelden van 1/240 s; de eindtoestand mag hooguit één stap achterlopen, en
+  alle verwachtingen daar gaan over gebeurtenissen die eerder vallen (N13, punt 6).
+- **De vorm van de toestand.** `deform.tent.depth`, `deform.shaft`, `force.kind`, `force.needle` en `force.tissue`
+  blijven bestaan met dezelfde betekenis; ze worden uit de maas afgeleid. Verandert de betekenis (bijvoorbeeld
+  `tent.depth` als verplaatsing van de knoop onder de punt in plaats van het gekoppelde vlekje), dan is dat een
+  ontwerpkeuze die eerst in deze lijst komt.
+- **De proef van T0** (`sim.test.ts:44`) prikt met de punt op x = 20, z = 16,2 mm: binnen het getekende kussen
+  (60 × 40 mm), buiten het kussen van de meting (40 × 30 mm) en 3,8 mm van de rand. De maas moet het getekende kussen
+  zijn, en de prik moet daar blijven vallen (nu bij 0,57 mm indrukken). Dicht bij de rand is het kussen slapper; de
+  wet geldt daar niet binnen 1 %, en dat hoeft ook niet ("op een heel kussen"). Of de fijne zone voor T0 de hele
+  doelzone dekt (ongeveer 45 × 31 mm met de marge van N7) of meeschuift met de naald, beslist de bouwer; de rekentijd
+  daarvan is nog niet gemeten (N8).
 
 ## Vooraf door experts vast te leggen
 
@@ -407,6 +526,9 @@ De gebruiker is akkoord met de vier beslispunten zoals voorgesteld:
    punt. Staat 10.1 (het pincet) dan nog niet in `main`, dan geldt het pincet-deel van N8 en N9 pas zodra het er is.
 
 De beslispunten zoals ze zijn voorgelegd, staan hieronder.
+
+**1 december 2026.** De modelkeuze (punt 1) ligt weer open: de fysicachat beslist of 11.1 quasi-statisch blijft of
+XPBD wordt. Tot dan wordt er niet gebouwd.
 
 ## Beslispunten
 
@@ -454,9 +576,10 @@ De beslispunten zoals ze zijn voorgelegd, staan hieronder.
 - **Branch:** `ronde-11-meting`, gepusht, geen pull request. Er is geen productcode veranderd. `pnpm check --snel`
   is groen (827 tests, lint, typecheck); de build en de end-to-endcontroles zijn niet gedraaid, omdat `scripts/dev/`
   daar niet in zit.
-- **Niet gedaan, met reden.** De regel van ronde 11 in `docs/rondeplan.md`, de werkstand `docs/sporen/ok.md`, de regel
-  in `scripts/dev/README.md` en de twee bronnen in `docs/richtlijnen.md` zijn niet bijgewerkt: de branches van ronde 10
-  wijzigen die bestanden en een tweede wijziging geeft een conflict bij het samenvoegen. De werkstand van deze meting
-  staat in `docs/sporen/ok-ronde-11-meting.md`.
-- **Volgende stap:** wachten tot pull request #8 is samengevoegd; niets bouwen tot dan. Daarna de lijst van N5
-  opstellen op die code en 11.1 bouwen met de skill `ronde-bouw`. De meting op de laptop van de gebruiker volgt.
+- **Bijgewerkt op 1 december** (branch `claude/hopeful-hypatia-tb6zro`, alleen docs): de regel van ronde 11 in het
+  overzicht van `docs/rondeplan.md`, de regel in `scripts/dev/README.md`, de twee bronnen in `docs/richtlijnen.md`, de
+  lijst van N5, N13, en de werkstand. De aparte werkstand van de meting is opgenomen in `docs/sporen/ok.md`. Het doel
+  van ronde 11 in het rondeplan noemt nog XPBD; dat volgt de modelkeuze.
+- **Volgende stap:** de fysicachat beslist of 11.1 quasi-statisch blijft of XPBD wordt. Quasi-statisch: 11.1 bouwen
+  met `ronde-bouw` volgens deel B. XPBD: eerst de criteria N2, N4, N6 en de toleranties van de lijst van N5 opnieuw
+  vastleggen. De meting op de laptop van de gebruiker volgt.
