@@ -29,6 +29,7 @@ staat in `docs/tijdpad-R2.md`. Nieuwe rondes staan elk in een eigen bestand in
 | 11 | OK | Weefsel dat echt vervormt | meting en criteria van 11.1 klaar; wacht op de modelkeuze (quasi-statisch of XPBD) | `docs/rondes/ronde-11.md` |
 | 12 | OK | Draad en knopen | na 11 | hieronder |
 | 13 | OK | Canulatie met tabaksbuidelhechting | wacht op de chirurg | hieronder |
+| U3 | UI | IC aan bed (B) en voorschrijven (B), met F6, F7 en F10 uit het speelmoment van 2 december | gebouwd, in review (CI en speelmoment) | `docs/rondes/ronde-U3.md` |
 
 ## Ronde 1 — Eerlijke beoordeling en terugkoppeling (klaar)
 

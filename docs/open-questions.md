@@ -353,3 +353,7 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
 - **V354** (didactisch, ronde 8c.2) Hoe toon je een kansuitkomst die in de variant anders viel (een schok die wel of
   niet slaagt), zonder dat de cursist het als voorspelling leest? Zou een verdeling over meerdere trekkingen later
   beter zijn (A456, A460)?
+- **V400** (UI, U3, F6) Is de referentielijn in de trends de waarde bij aankomst (zo gebouwd), of liever de
+  preoperatieve waarde van de patiënt zodra 17.1 een voorgeschiedenis en OK-verslag geeft? Beide tonen kan ook.
+- **V401** (UI en IC, F10) Wat betekent stand-by aan de pomp in 17.1: de spuit blijft aangesloten en de pomp staat
+  stil (geen effect, maar binnen een minuut weer aan), of iets anders? De knop staat klaar in de medicatietab.

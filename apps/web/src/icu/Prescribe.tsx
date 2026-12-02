@@ -3,7 +3,7 @@ import { pumpRateMlH, type BolusDrugId, type DrugId, type FluidId, type Infusion
 import { CATEGORIES, CATEGORY_LABEL, FORMULARY, modelInfo, type FormularyCategory, type FormularyItem, type Order, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
 import { Prov } from '../prov';
 import { Modal } from './Dialogs';
-import { concText, doseText, fmt } from './format';
+import { concText, doseText, fmt, FLUID_LABEL } from './format';
 
 /*
  * Round 4: one prescribing panel for medication, fluids and blood, the same formulary in every case. An order goes to
@@ -22,9 +22,11 @@ function matches(f: FormularyItem, q: string): boolean {
 export function PrescribeDialog({ runner, onAct, onClose }: { runner: ScenarioRunner; onAct: (a: RunnerAction) => void; onClose: () => void }) {
   const [query, setQuery] = useState('');
   const [cat, setCat] = useState<'alle' | FormularyCategory>('alle');
-  const items = FORMULARY.filter((f) => (cat === 'alle' || f.category === cat) && matches(f, query));
+  // UI round U3 (proposal B): what runs now comes first, so changing or stopping it needs no search.
+  const runs = (f: FormularyItem) => f.kind === 'infusion' && f.modelled && (runner.snap.infusions[f.id as DrugId] ?? 0) > 0;
+  const items = FORMULARY.filter((f) => (cat === 'alle' || f.category === cat) && matches(f, query)).sort((a, b) => Number(runs(b)) - Number(runs(a)));
   return (
-    <Modal title="Voorschrijven" onClose={onClose} wide footer={<button className="btn big" onClick={onClose}>Klaar</button>}>
+    <Modal title="Voorschrijven" onClose={onClose} wide>
       <p className="muted small">
         Een opdracht gaat naar de verpleegkundige: klaarmaken, controleren en toedienen. Het effect begint bij de start, niet bij de opdracht. Doseringen per kg
         lichaamsgewicht ({fmt(runner.weightKg)} kg). Bereiken en tijden zijn placeholders.
@@ -54,7 +56,7 @@ export function PrescribeDialog({ runner, onAct, onClose }: { runner: ScenarioRu
   );
 }
 
-function RxRow({ item, runner, onAct }: { item: FormularyItem; runner: ScenarioRunner; onAct: (a: RunnerAction) => void }) {
+function RxRow({ item, runner, onAct, standby }: { item: FormularyItem; runner: ScenarioRunner; onAct: (a: RunnerAction) => void; standby?: boolean }) {
   const w = runner.weightKg;
   const info = item.modelled ? modelInfo(item.id, runner) : null;
   const fluid = item.kind === 'fluid';
@@ -167,6 +169,7 @@ function RxRow({ item, runner, onAct }: { item: FormularyItem; runner: ScenarioR
         {item.kind === 'infusion' && info && current > 0 && (
           <button className="btn ghost" onClick={() => { onAct({ type: 'infusion_set', drug: item.id as InfusionDrugId, dose: 0 }); setDone('Opgedragen: stoppen'); }}>Stop</button>
         )}
+        {standby && <button className="btn ghost" disabled aria-describedby="standby-note">Stand-by</button>}
       </td>
     </tr>
   );
@@ -233,3 +236,51 @@ export function OrderList({ runner, limit, onAct }: { runner: ScenarioRunner; li
     </>
   );
 }
+
+/**
+ * UI round U3 (F10 from the play session of 2 December): the medication that runs now, in its own tab, to change a
+ * dose or stop a pump at once. Each row is the same row as in the prescribing panel (same checks and warnings); the
+ * order goes to the nurse as before. Stand-by is new behaviour (IC round 17.1): the button has its place, but is off.
+ */
+export function MedicationPanel({ runner, onAct, onPrescribe }: { runner: ScenarioRunner; onAct?: (a: RunnerAction) => void; onPrescribe?: () => void }) {
+  const w = runner.weightKg;
+  const running = FORMULARY.filter((f) => f.kind === 'infusion' && f.modelled && f.id !== 'ino' && (runner.snap.infusions[f.id as DrugId] ?? 0) > 0);
+  const fluids = runner.patient.fluids;
+  return (
+    <div className="med-panel">
+      {running.length > 0 ? (
+        <table className="dose-table rx-table">
+          <thead>
+            <tr><th scope="col">Pomp</th><th scope="col">Nu</th><th scope="col">Nieuwe dosis</th><th scope="col"><span className="sr-only">Actie</span></th></tr>
+          </thead>
+          <tbody>
+            {running.map((f) => (onAct ? <RxRow key={f.id} item={f} runner={runner} onAct={onAct} standby /> : (
+              <tr key={f.id} data-item={f.id}>
+                <th scope="row"><span className="rx-name">{f.label}</span></th>
+                <td className="tab small">{doseText(runner.snap.infusions[f.id as DrugId] ?? 0)} {f.unit}</td>
+                <td /><td />
+              </tr>
+            )))}
+          </tbody>
+        </table>
+      ) : (
+        <p className="muted small">Er loopt geen pomp met medicatie.</p>
+      )}
+      <p className="muted small" id="standby-note">Stand-by zetten (de spuit blijft aangesloten, de pomp staat stil) kan nog niet in de simulator; dat komt met IC-ronde 17.1.</p>
+      <ul className="med-other">
+        {fluids.map((f, i) => (
+          <li key={`f${i}`}><span>{FLUID_LABEL[f.fluid]} <span className="muted">bolus</span></span><span className="tab muted small">{fmt(f.rateMlS * 3600)} mL/u · nog {fmt(f.remainingMl)} mL</span></li>
+        ))}
+        {runner.patient.maintenanceMlH > 0 && (
+          <li><span>Onderhoud kristalloïd</span><span className="tab muted small">{fmt(runner.patient.maintenanceMlH)} mL/u ({fmt(runner.patient.maintenanceMlH / w, 1)} mL/kg/u) · niet aan te passen in de simulator</span></li>
+        )}
+      </ul>
+      <section aria-label="Opdrachten">
+        <h3 className="rx-h">Opdrachten</h3>
+        <OrderList runner={runner} onAct={onAct} />
+      </section>
+      {onPrescribe && <button className="btn" onClick={onPrescribe}>Ander middel voorschrijven</button>}
+    </div>
+  );
+}
+

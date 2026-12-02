@@ -787,3 +787,17 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A603** (UI, U1.1) Rood voor HOOG is één tint: `--al-high` (#d42b24) voor vlakken, randen en knoppen; als tekst op
   donker dezelfde tint lichter, `--al-high-text` (#ff6a5f, 6,2 : 1), omdat #d42b24 als tekst het contrast niet haalt.
   Het oude `--alarm-high` wijst naar die teksttint.
+- **A604** (UI, U3) De trends aan bed (F6) tonen de trend van het model (`runner.trend`, één punt per 10 s), niet de
+  monitorwaarde met meetruis; dat staat in het paneel. Alleen waarden die de monitor van de casus meet, krijgen een
+  trend. De referentielijn is de waarde van deze patiënt bij aankomst (eerste trendpunt), geen normaalwaarde en geen
+  preoperatieve waarde (die bestaat nog niet in de casus; zie V400).
+- **A605** (UI, U3) De werkbalk volgt de tekst van voorstel B (handelen boven, kijken eronder, reanimatie apart
+  onderaan), niet de mockup waarin "Aan bed" helemaal bovenaan staat: zo blijven de kijkknoppen één tablijst. Het
+  reanimatiesein scrolt nooit weg; op een laag scherm scrollen alleen de knoppen erboven.
+- **A606** (UI, U3) De acties openen als paneel naast de monitor. Overdracht, MDO, interpretatie van een uitslag,
+  beëindigen en het einde van de casus blijven een venster over het scherm: daar staat de klok stil of valt een
+  besluit. "Monitor vergroten" is vervangen door het paneel sluiten.
+- **A607** (UI, U3) De cartoon (F7) tekent hooguit zeven spuitpompen aan de paal (meer als "+n pompen"), met de
+  naam ingekort tot elf letters, het onderhoud op een volumetrische pomp eronder, een lopende vochtbolus als zak.
+  Alle lijnen gaan naar de centrale lijn in de hals; de thoraxdrain naar een drainsysteem op de vloer, de katheter
+  naar de urinezak aan het bed. Schematisch, geen echte aansluitingen of lumina.
