@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { RUN_SCRIPTS, scenarioById } from '@dsim/content';
 import { doseField, playScript, ScenarioRunner, type RunnerAction, type Scenario } from '@dsim/scenario';
 import { bitDiff } from '../../../../content/test/bitdiff';
+import { trendDefs } from '../debrief/timeline';
+import { whatIfSeries } from './whatifChart';
 import {
   currentWhatIf, finalize, lastRun, referenceRun, savedRuns, WHATIF_EXPLAIN, WHATIF_LABEL, whatIfChoices, whatIfRun, whatIfSummary,
   type FinishedRun,
@@ -36,18 +38,23 @@ describe('ronde 8c.2 · H10 de keuzes in het paneel', () => {
   });
 });
 
-describe('ronde 8c.2 · H10 de getallen komen uit dezelfde runners', () => {
-  it('eindstatus, tijd, HF, MAP, SpO2 en lactaat van run en variant', () => {
+// Round 8c.3, N10 (besluit 2a, vooraf benoemd in N14): the table shows the last trend point of each side (model values,
+// as the charts and the debrief's timeline), no longer the monitor.
+describe('ronde 8c.2 · H10 de getallen komen uit dezelfde runners (8c.3 N10: het laatste trendpunt)', () => {
+  it('eindstatus, tijd, HF, MAP, SaO2 en lactaat van run en variant', () => {
     const run = own('V8-schadelijk');
     const res = whatIfRun(run, { kind: 'weglaten', index: 0 });
     if (!res.ok) throw new Error(res.reason);
     const sum = whatIfSummary(res);
     for (const [side, r] of [[sum.run, res.original], [sum.variant, res.runner]] as const) {
+      const last = r.trend[r.trend.length - 1]!;
       expect(side.t).toBe(r.t);
-      expect(side.hr).toBe(r.display.hr);
-      expect(side.map).toBe(r.display.map);
-      expect(side.spo2).toBe(r.display.spo2);
-      expect(side.lactate).toBe(r.snap.lactate);
+      expect(last.t).toBe(r.t);
+      expect(side.hr).toBe(last.hr);
+      expect(side.map).toBe(last.map);
+      expect(side.sao2).toBe(last.sao2);
+      expect(side.lactate).toBe(last.lactate);
+      expect(side.arrest).toBe(last.arrest);
     }
     expect(sum.variant.status).toMatch(/^overleden op \d+:\d\d$/);
     expect(sum.run.status).toMatch(/^overleden op \d+:\d\d$/);
@@ -59,10 +66,29 @@ describe('ronde 8c.2 · H10 de getallen komen uit dezelfde runners', () => {
     const res = whatIfRun(run, { kind: 'weglaten', index: 1 });
     if (!res.ok) throw new Error(res.reason);
     const sum = whatIfSummary(res);
-    expect(sum.run.hr).toBe(run.runner.display.hr);
-    expect(sum.run.map).toBe(run.runner.display.map);
-    expect(sum.run.lactate).toBe(run.runner.snap.lactate);
+    const last = run.runner.trend[run.runner.trend.length - 1]!;
+    expect(sum.run.hr).toBe(last.hr);
+    expect(sum.run.map).toBe(last.map);
+    expect(sum.run.lactate).toBe(last.lactate);
     expect(sum.run.t).toBe(run.runner.t);
+  });
+});
+
+describe('ronde 8c.3 · N12 een toestand die eindigt, verdwijnt', () => {
+  it('variant A, dan B: de grafieken zijn die van B; na een weigering geen grafieken; een nieuwe run heeft er geen', () => {
+    const run = own('V8-schadelijk');
+    const defs = trendDefs(run.scenario, 'nl');
+    const a = whatIfRun(run, { kind: 'weglaten', index: 0 });
+    const b = whatIfRun(run, { kind: 'weglaten', index: 1 });
+    if (!a.ok || !b.ok) throw new Error('geweigerd');
+    const shown = currentWhatIf(run)!;
+    expect(shown).toBe(b);
+    const c = whatIfSeries(shown, defs);
+    expect(c.lines[0]!.variant).toEqual(b.runner.trend.map((p) => [p.t, defs[0]!.get(p)]));
+    expect(c.lines[0]!.variant).not.toEqual(a.runner.trend.map((p) => [p.t, defs[0]!.get(p)]));
+    whatIfRun(run, { kind: 'verplaatsen', index: 0, step: 999999 });
+    expect(currentWhatIf(run)).toBeNull();
+    expect(currentWhatIf(own('V8-schadelijk'))).toBeNull();
   });
 });
 
