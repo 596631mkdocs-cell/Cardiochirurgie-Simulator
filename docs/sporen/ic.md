@@ -4,6 +4,18 @@ Bijgewerkt: 2026-12-01, na het bouwen van 6b-A.4 (Opus 5.5).
 
 ## Waar we zijn
 
+- **Na 6b-A.4, op `ronde-6b-A-prioriteit`** (gestapeld op PR #37, alleen docs en scripts; nog geen PR):
+  - `docs/kalibratie/prioriteit.md`: de registerwaarden geordend naar invloed op het beloop, overzicht en per casus, als
+    lijst voor de expertbeoordeling (F15). Gegenereerd met `scripts/dev/prioriteit.ts` uit het resultaat van 6b-A.4; een
+    test eist dat het bestand erbij past. 80 van de 830 waarden zijn in ten minste één casus bepalend; bovenaan
+    `baro.gain` (gekozen in 6 casussen), `isch.cpp_rel_crit`, `arrest.noflow_death_s`.
+  - `scripts/dev/f14_vocht_V1.ts` en `docs/kalibratie/F14-vocht-V1.md` (F14, alleen meten): 500 mL kristalloïd in 10
+    minuten in V1. Zonder lek en zonder de escalaties van de casus stijgt de MAP geleidelijk mee met het inlopen
+    (+0,7 mmHg na 1 min, +4,0 na 5, +7,0 na 10) en zakt daarna langzaam (+5,1 na 40 min); slagvolume +12 mL na 10 min.
+    Met het lek van de casus vrijwel gelijk in het begin. In V1 zoals de casus lijkt het effect +57 mmHg, maar dat komt
+    doordat de casus zonder bolus op 780 s decompenseert, niet door het vocht. Een snelle reactie zonder vertraging en
+    een effect dat in 40 minuten nauwelijks halveert: dat is de vraag voor de intensivist (grootte en duur).
+
 - **6b-A.4 (gevoeligheidsanalyse per casus): gebouwd** op `ronde-6b-A-gevoeligheid` (basis `main`, laatst
   samengevoegd 4d370a7), besluiten 1a, 2b, 3a, 4c. PR https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/37 (volledige review door Astra).
   - Analyse `content/test/r6bA4-analyse.ts`, script `scripts/dev/r6bA4_gevoeligheid.ts` (46 minuten op 4 kernen),
