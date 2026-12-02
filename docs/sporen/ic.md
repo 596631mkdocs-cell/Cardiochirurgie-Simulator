@@ -1,8 +1,14 @@
 # Werkstand IC-spoor
 
-Bijgewerkt: 2026-11-30, na het bouwen van 6b-A.3 (Opus 5.5).
+Bijgewerkt: 2026-12-02, na het verwerken van review R6b-A.3 (Opus 5.5).
 
 ## Waar we zijn
+
+- **Review R6b-A.3 (issue #34) verwerkt** op `claude/bold-fermat-24ezme` (basis `main` 4d370a7), eigen PR naar `main`.
+  B1–B5 verwerkt, elk eerst als falende test: V6-samenvatting en -beperking (B1, B4), bereik `spont.hypoxic_gain`
+  0,01–0,03 (B2, A429), `hypoxicShiftLimits` en een geldigheidsmelding bij de start (B3, A430), herkomst van de AF
+  (B5). Geen run verandert bij de standaardwaarden. Vragen V317–V318. **Na het samenvoegen moet 6b-A.4 (PR #37) de
+  gevoeligheidsanalyse opnieuw draaien** (de vingerafdruk van het register verandert); de lijst staat in de PR.
 
 - **6b-A.3 (ademprikkel bij hypoxemie): gebouwd** op `ronde-6b-A-ademprikkel` (basis `main` e572d7c), besluiten 1b
   en 2a. Snel en oppervlakkig ademen onder de PaO2-drempel bij gelijk ademminuutvolume; alleen V6 verandert (39 runs),
@@ -65,5 +71,5 @@ Bijgewerkt: 2026-11-30, na het bouwen van 6b-A.3 (Opus 5.5).
 
 ## Nummers
 
-Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A422, V313 (6b-A.3); daarvoor A418, V308 (A414–A417 en V306–V307 bij de review van
+Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A431, V318 (review R6b-A.3; A423–A428 en V314–V316 op de branch van 6b-A.4); A422, V313 (6b-A.3); daarvoor A418, V308 (A414–A417 en V306–V307 bij de review van
 6b-A.1).
