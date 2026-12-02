@@ -5,7 +5,7 @@ Bijgewerkt: 2026-12-01, na het bouwen van 6b-A.4 (Opus 5.5).
 ## Waar we zijn
 
 - **6b-A.4 (gevoeligheidsanalyse per casus): gebouwd** op `ronde-6b-A-gevoeligheid` (basis `main`, laatst
-  samengevoegd 8f5412d), besluiten 1a, 2b, 3a, 4c. Pull request: zie "Volgende stap" (volledige review door Astra).
+  samengevoegd 4d370a7), besluiten 1a, 2b, 3a, 4c. PR https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/37 (volledige review door Astra).
   - Analyse `content/test/r6bA4-analyse.ts`, script `scripts/dev/r6bA4_gevoeligheid.ts` (46 minuten op 4 kernen),
     resultaat en rapport `docs/kalibratie/R6bA4-gevoeligheid.{json,md}`. Het model verandert niet (nulmeting r6bA3
     identiek, `ENGINE_VERSION` 0.6.0).
@@ -47,7 +47,7 @@ Bijgewerkt: 2026-12-01, na het bouwen van 6b-A.4 (Opus 5.5).
 
 ## Volgende stap
 
-1. **PR van 6b-A.4**: review door Astra (issue "Review R6b-A.4"); daarna verwerken met de skill `review-verwerken`.
+1. **PR #37 (6b-A.4)**: review door Astra (issue "Review R6b-A.4"); daarna verwerken met de skill `review-verwerken`.
    Draai na een wijziging aan analyse, model, register, casussen of voorbeeldruns de analyse opnieuw
    (`npx vite-node scripts/dev/r6bA4_gevoeligheid.ts`, ongeveer een uur, op de achtergrond); de test "bestand hoort bij
    dit model" faalt anders.
