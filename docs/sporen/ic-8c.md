@@ -40,4 +40,4 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
 
 ## Nummers
 
-Blok van ronde 8c: A450–A469 en V350–V359. Uitgedeeld: A450–A466 en V350–V354.
+Blok van ronde 8c: A450–A469 en V350–V359. Uitgedeeld: A450–A467 en V350–V354.

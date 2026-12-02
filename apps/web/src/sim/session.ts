@@ -156,6 +156,53 @@ export function reviewKey(run: FinishedRun): string {
   return `review.${run.scenario.id}.${run.id}`;
 }
 
+/** Tegenlezing R8c T1: where reviews are kept, replaceable in tests (the browser's local storage by default). */
+export interface ReviewStore {
+  load: <T>(key: string, fallback: T) => T;
+  save: (key: string, value: unknown) => boolean;
+}
+const browserStore: ReviewStore = { load, save };
+const reviewIndexKey = (run: FinishedRun): string | null => {
+  const h = reviewSource(run).outcome_hash;
+  return h ? `reviewindex.${run.scenario.id}.${h}` : null;
+};
+type StoredReview = { reviewer?: string; general?: string; marks?: unknown[]; scores?: Record<string, { score: number | null; text: string }>; run_label?: string };
+/** A stored review that holds anything a reviewer wrote or chose. */
+function hasContent(rv: StoredReview | null): boolean {
+  if (!rv) return false;
+  return !!rv.reviewer || !!rv.general || (rv.marks?.length ?? 0) > 0 || Object.values(rv.scores ?? {}).some((x) => x.score !== null || !!x.text);
+}
+/** Tegenlezing R8c T1: note that this run's review exists, under the outcome it rests on. */
+export function registerReview(run: FinishedRun, store: ReviewStore = browserStore) {
+  const k = reviewIndexKey(run);
+  if (!k) return;
+  const list = store.load<{ key: string; label: string }[]>(k, []);
+  if (!list.some((x) => x.key === reviewKey(run))) store.save(k, [...list, { key: reviewKey(run), label: run.label }]);
+}
+/**
+ * Tegenlezing R8c T1: other reviews with content of a run with the same outcome (another attempt, an earlier import of
+ * the same runlog, or a review kept under the old key by outcome hash). Offered, never taken over unasked (B1).
+ */
+export function earlierReviews(run: FinishedRun, store: ReviewStore = browserStore): { key: string; label: string }[] {
+  const h = reviewSource(run).outcome_hash;
+  const k = reviewIndexKey(run);
+  if (!h || !k) return [];
+  const own = reviewKey(run);
+  const out = store.load<{ key: string; label: string }[]>(k, []).filter((x) => x.key !== own && hasContent(store.load<StoredReview | null>(x.key, null)));
+  const legacy = `review.${run.scenario.id}.${h}`;
+  const old = store.load<StoredReview | null>(legacy, null);
+  if (legacy !== own && !out.some((x) => x.key === legacy) && hasContent(old)) out.push({ key: legacy, label: old?.run_label ?? 'eerdere beoordeling' });
+  return out;
+}
+
+/** Tegenlezing R8c T2: what the changed action itself gave, in words; null when it was left out. */
+export function whatIfChangeText(res: WhatIfResult): string | null {
+  const c = res.changeResult;
+  if (!c) return null;
+  const v = c.variant === null ? 'niet uitgevoerd' : c.variant.join(' ') || 'niets';
+  return `Je gewijzigde handeling gaf in de variant: ${v}. In je run: ${c.original.join(' ') || 'niets'}.`;
+}
+
 /** Review R8c B1, B2: what a review records of the run: its label, the versions and hash it rests on, and the check. */
 export function reviewSource(run: FinishedRun): { label: string; engine_version: string; outcome_hash: string | null; check: ReplayCheck } {
   if (run.imported) return { label: run.label, engine_version: run.imported.log.engine_version, outcome_hash: run.imported.log.outcome_hash, check: run.imported.check };

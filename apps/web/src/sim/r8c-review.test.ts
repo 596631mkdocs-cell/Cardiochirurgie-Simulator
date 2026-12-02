@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { RUN_SCRIPTS, scenarioById } from '@dsim/content';
 import { ENGINE_VERSION } from '@dsim/physio-engine';
 import { playScript, ScenarioRunner, shockEnergies, type RunLog, type RunnerAction, type Scenario } from '@dsim/scenario';
-import { finalize, referenceRun, reviewKey, reviewSource, rewindRun, runFromLog, whatIfChoices, whatIfFlagText, whatIfRun, type FinishedRun } from './session';
+import { earlierReviews, finalize, referenceRun, registerReview, reviewKey, reviewSource, rewindRun, runFromLog, whatIfChoices, whatIfFlagText, whatIfRun, type FinishedRun } from './session';
 
 type Script = { t: number; action: RunnerAction }[];
 
@@ -113,3 +113,38 @@ describe('R8c B7 · de schokstanden in het paneel zijn die van het IC-scherm', (
     for (const c of whatIfChoices(run).filter((x) => x.dose && x.dose.unit !== 'J')) expect(c.dose?.options).toBeNull();
   });
 });
+
+describe('R8c tegenlezing T1 · een eerdere beoordeling bij dezelfde uitkomst blijft te vinden', () => {
+  const memory = () => {
+    const m = new Map<string, unknown>();
+    return { load: <T,>(k: string, f: T) => (m.has(k) ? (m.get(k) as T) : f), save: (k: string, v: unknown) => { m.set(k, structuredClone(v)); return true; }, m };
+  };
+  const filled = { reviewer: 'x', general: 'alleen ouderrun', marks: [], scores: {} };
+  it('een eigen run, daarna hetzelfde runlog ingelezen: de beoordeling van de eigen run wordt aangeboden, niet stil overgenomen', () => {
+    const st = memory();
+    const own = finalize(b2RunRunner(), 'eigen run');
+    st.save(reviewKey(own), { ...filled, run_label: own.label });
+    registerReview(own, st);
+    const imp = runFromLog(structuredClone(own.runner.runlog), 'geïmporteerd: runlog-V1-1.json');
+    expect(reviewKey(imp)).not.toBe(reviewKey(own));
+    expect(earlierReviews(imp, st)).toEqual([{ key: reviewKey(own), label: own.label }]);
+    expect(earlierReviews(own, st)).toEqual([]);
+  });
+  it('een beoordeling onder de oude sleutel (uitkomsthash) wordt ook gevonden; een lege niet', () => {
+    const st = memory();
+    const own = finalize(b2RunRunner(), 'eigen run');
+    const legacy = `review.V1.${own.runner.runlog.outcome_hash}`;
+    st.save(legacy, { ...filled, run_label: 'oud label' });
+    expect(earlierReviews(own, st)).toEqual([{ key: legacy, label: 'oud label' }]);
+    st.save(legacy, { reviewer: '', general: '', marks: [], scores: { a: { score: null, text: '' } } });
+    expect(earlierReviews(own, st)).toEqual([]);
+  });
+});
+
+function b2RunRunner(): ScenarioRunner {
+  const r = new ScenarioRunner(scenarioById('V1') as Scenario);
+  r.act({ type: 'mute' });
+  r.runFor(10);
+  r.finish();
+  return r;
+}

@@ -1302,6 +1302,8 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
   await p.locator('[data-testid="whatif-go"]').click();
   await p.locator('[data-testid="whatif-result"]').waitFor({ timeout: 15000 });
   const moved = (await p.locator('[data-testid="whatif-flag"]').allInnerTexts()).find((x) => /gepland om/.test(x)) ?? '';
+  const ownResult = await p.locator('[data-testid="whatif-change-result"]').innerText();
+  check('tegenlezing R8c (T2): wat de gewijzigde handeling zelf gaf, staat erbij (hier: niet uitgevoerd)', /^Je gewijzigde handeling gaf in de variant: niet uitgevoerd\. In je run: /.test(ownResult), ownResult);
   check('review R8c (B6): de verplaatste handeling die niet aan bod kwam, staat op 20:00 met het einde van de variant (10:40)', /^20:00 · /.test(moved) && /gepland om 20:00/.test(moved) && /eindigde al om 10:40/.test(moved), moved);
   // Review R8c B7: a shock is chosen from the energies the IC screen offers.
   const shockAt = sc.actions.findIndex((x) => x.action.type === 'defibrillate');

@@ -801,6 +801,9 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   replaycontrole. De reviewmodus toont die controle en zet de versie en hash uit het bestand in de beoordeling; het
   leesbare verslag noemt de controle. Terugzetten en wat als gaan uit van het bestand zelf en weigeren dus zoals bij
   het bestand rechtstreeks. De JSON-export van de beoordeling krijgt geen nieuw veld (formaat ongewijzigd).
+- **A467** (tegenlezing R8c T1) De reviewmodus houdt per scenario en uitkomsthash bij welke beoordelingen er zijn. Heeft
+  een poging nog geen eigen beoordeling, dan biedt hij een eerdere beoordeling bij dezelfde uitkomst aan (ook onder de
+  oude sleutel op hash); overnemen gebeurt alleen op een klik, met de gegevens van de huidige poging.
 - **A603** (UI, U1.1) Rood voor HOOG is één tint: `--al-high` (#d42b24) voor vlakken, randen en knoppen; als tekst op
   donker dezelfde tint lichter, `--al-high-text` (#ff6a5f, 6,2 : 1), omdat #d42b24 als tekst het contrast niet haalt.
   Het oude `--alarm-high` wijst naar die teksttint.

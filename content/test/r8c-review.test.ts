@@ -169,3 +169,15 @@ describe('R8c B8 · gelijke kansuitkomsten op één tijdstip tellen elk', () => 
     expect(res.chance[0]!.variant).toBeNull();
   });
 });
+
+describe('R8c tegenlezing T2 · wat de gewijzigde handeling zelf gaf', () => {
+  it('V8-schadelijk: compressies naar 0:20, vóór de stilstand: de variant zegt dat er nog circulatie was', () => {
+    const script = RUN_SCRIPTS.find((x) => x.id === 'V8-schadelijk')!;
+    const base = mustBase(sc('V8'), playScript(sc('V8'), script.actions as { t: number; action: RunnerAction }[]).runlog);
+    const res = must(base, { kind: 'verplaatsen', index: 0, step: 20 });
+    expect(res.changeResult).not.toBeNull();
+    expect(res.changeResult!.variant!.join(' ')).toMatch(/bij een patiënt met circulatie/);
+    expect(res.changeResult!.original.join(' ')).not.toMatch(/bij een patiënt met circulatie/);
+    expect(must(base, { kind: 'weglaten', index: 0 }).changeResult).toBeNull();
+  });
+});

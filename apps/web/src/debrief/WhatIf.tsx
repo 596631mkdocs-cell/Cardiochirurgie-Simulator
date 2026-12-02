@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { stepAt, type WhatIfChange } from '@dsim/scenario';
 import { mmss } from '../charts/LineChart';
-import { clearWhatIf, currentWhatIf, describeChange, WHATIF_EXPLAIN, WHATIF_LABEL, whatIfChoices, whatIfFlagText, whatIfRun, whatIfSummary, type FinishedRun, type WhatIfSide } from '../sim/session';
+import { clearWhatIf, currentWhatIf, describeChange, WHATIF_EXPLAIN, WHATIF_LABEL, whatIfChoices, whatIfChangeText, whatIfFlagText, whatIfRun, whatIfSummary, type FinishedRun, type WhatIfSide } from '../sim/session';
 import { Panel } from '../ui';
 
 /** Parse m:ss or mm:ss (or plain seconds) into seconds; null when it is not a time. */
@@ -128,6 +128,7 @@ export function WhatIfPanel({ run }: { run: FinishedRun }) {
         {res && sum && (
           <div className="whatif-result" data-testid="whatif-result">
             <p className="small" data-testid="whatif-change">{describeChange(run, res.change)}</p>
+            {whatIfChangeText(res) && <p className="small" data-testid="whatif-change-result">{whatIfChangeText(res)}</p>}
             <p data-testid="whatif-headline"><strong>{sum.headline}</strong></p>
             <table className="whatif-table small">
               <thead><tr><th /><th>Afloop</th><th>HF</th><th>MAP</th><th>SpO2</th><th>Lactaat</th></tr></thead>

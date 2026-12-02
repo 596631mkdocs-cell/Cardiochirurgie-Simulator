@@ -7,7 +7,7 @@ import { DemoBar } from '../demo/DemoBar';
 import { fmt } from '../icu/format';
 import { ParamTable } from '../prov';
 import { navigate } from '../router';
-import { lastRun, referenceRun, reviewKey, reviewSource, runFromLog, RUN_SCRIPTS, type FinishedRun } from '../sim/session';
+import { earlierReviews, lastRun, referenceRun, registerReview, reviewKey, reviewSource, runFromLog, RUN_SCRIPTS, type FinishedRun } from '../sim/session';
 import { download, load, remove, save } from '../storage';
 import { useApp } from '../store';
 import { AppHeader, CopyButton, Disclaimer, P, Panel } from '../ui';
@@ -45,6 +45,12 @@ export interface ReviewData {
   revealed: boolean;
   created: string;
   updated: string;
+}
+
+/** What identifies the run in a review: taken from this run, also when another review's content is taken over. */
+function emptyReviewIds(run: FinishedRun): Pick<ReviewData, 'scenario_id' | 'scenario_version' | 'engine_version' | 'run_label' | 'run_source' | 'outcome_hash' | 'seed' | 'variant'> {
+  const e = emptyReview(run);
+  return { scenario_id: e.scenario_id, scenario_version: e.scenario_version, engine_version: e.engine_version, run_label: e.run_label, run_source: e.run_source, outcome_hash: e.outcome_hash, seed: e.seed, variant: e.variant };
 }
 
 const KEY_PARAMS = [
@@ -151,7 +157,10 @@ function ReviewRun({ run }: { run: FinishedRun }) {
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   useEffect(() => {
     save(key, rv);
-  }, [key, rv]);
+    registerReview(run);
+  }, [key, rv, run]);
+  // Tegenlezing R8c T1: a review of the same outcome under another attempt or the old key is offered, not taken over.
+  const earlier = useMemo(() => earlierReviews(run), [run]);
   const upd = (patch: Partial<ReviewData>) => setRv((x) => ({ ...x, ...patch, updated: new Date().toISOString() }));
   const defs = useMemo(() => trendDefs(run.scenario, settings.units), [run.scenario, settings.units]);
   const base = useMemo(() => markersFor(run.runner, run.score, { harmful: rv.revealed }), [run, rv.revealed]);
@@ -186,6 +195,17 @@ function ReviewRun({ run }: { run: FinishedRun }) {
       </Panel>
       <div className="dside">
         <Panel title="Scorekaart" className="dpanel">
+          {earlier.length > 0 && (
+            <div className="small" data-testid="review-earlier">
+              <p className="muted">Er is een eerdere beoordeling bij dezelfde uitkomst (een andere poging of een eerder ingelezen bestand). Deze poging begint leeg; neem er een over als het om dezelfde run gaat.</p>
+              {earlier.map((x) => (
+                <button key={x.key} className="btn small" onClick={() => {
+                  const old = load<ReviewData | null>(x.key, null);
+                  if (old) setRv({ ...old, ...emptyReviewIds(run), updated: new Date().toISOString() });
+                }}>Overnemen: {x.label}</button>
+              ))}
+            </div>
+          )}
           <label className="field-line">Beoordelaar (pseudoniem)<input value={rv.reviewer} onChange={(e) => upd({ reviewer: e.target.value })} placeholder="bijv. expert-03" /></label>
           {ITEMS.map((i) => {
             const s = rv.scores[i.id] ?? { score: null, text: '' };

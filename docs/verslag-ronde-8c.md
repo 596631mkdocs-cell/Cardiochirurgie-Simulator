@@ -319,3 +319,13 @@ de review, geen B-nummer). Dat staat als open punt in de werkstand.
 
 Noot: de aannames A455–A462 uit 8c.2 worden in verslag en vragen genoemd, maar staan niet in `docs/assumptions.md`.
 
+### Tegenlezing van het herstel
+
+| | Bevinding | Ernst | Verwerkt |
+| --- | --- | --- | --- |
+| T1 | Na B1 vond de reviewmodus een beoordeling van een eigen run niet meer terug als je daarna het geëxporteerde runlog inlas (andere sleutel); ook oude beoordelingen onder de hashsleutel raakten zoek | belangrijk | Hersteld: per uitkomsthash een lijst van beoordelingen; heeft een poging nog niets, dan biedt de reviewmodus een eerdere beoordeling bij dezelfde uitkomst aan ("Overnemen"), ook onder de oude sleutel. Niet stil overgenomen (B1). Twee tests eerst rood (A467) |
+| T2 | Wat de gewijzigde handeling zelf in de variant gaf, stond nergens (compressies naar 0:20, vóór de stilstand: "gestart bij een patiënt met circulatie") | belangrijk | Hersteld: `changeResult` en de regel "Je gewijzigde handeling gaf in de variant: …". Test eerst rood; e2e |
+| T3 | De JSON-export van de beoordeling noemt de replaycontrole niet | klein | Open: een nieuw veld in `dsim-review/1` is een formaatwijziging; voorgelegd aan de gebruiker. Scherm en leesbaar verslag noemen de controle wel |
+
+Mutatieproeven van de tegenlezer: B3 (2 tests rood), B4 (3), B6 (1), B7 (3), B8 (2). Voor B1 en B5 geen mutatie.
+

@@ -87,6 +87,11 @@ export interface WhatIfResult {
   end: { kind: 'eigen_einde'; reason: EndReason; t: number } | { kind: 'niet_doorgerekend'; t: number };
   originalEnd: { reason: EndReason; t: number };
   flags: WhatIfFlag[];
+  /**
+   * Tegenlezing R8c T2: what the changed action itself gave (log lines and its own engine events), in the run and in the
+   * variant; the variant's side is null when it was not carried out. Null when the action was left out.
+   */
+  changeResult: { original: string[]; variant: string[] | null } | null;
   chance: WhatIfChance[];
   /**
    * Review R8c B3: engine events of a moment that belong to no single action (ROSC, an arrest, PEA, death) and fell
@@ -245,6 +250,10 @@ export function whatIf(base: WhatIfBase, change: WhatIfChange, opts: { onStep?: 
     if (ctx || og.join('\n') !== vg.join('\n')) flags.push({ index, t: a.t, text, kind: 'anders', original: og, variant: vg, context: ctx });
   });
 
+  const ownO = trace.actions[change.index];
+  const ownV = vt.actions[change.index];
+  const changeResult = change.kind === 'weglaten' ? null : { original: ownO ? [...ownO.log, ...ownO.events] : [], variant: ownV ? [...ownV.log, ...ownV.events] : null };
+
   // Chance outcomes that fell otherwise, and the first moment the rhythm differs.
   // Tegenlezing T2: an outcome is the kind of event (its code), not its text: the text names the energy.
   const ev = (r: ScenarioRunner) => r.patient.events.filter((e) => CHANCE_EVENTS.has(e.code)).map((e) => ({ t: e.t, code: e.code, text: e.message }));
@@ -274,6 +283,7 @@ export function whatIf(base: WhatIfBase, change: WhatIfChange, opts: { onStep?: 
     end: runner.status === 'running' ? { kind: 'niet_doorgerekend', t: runner.t } : { kind: 'eigen_einde', reason: runner.status, t: runner.t },
     originalEnd: { reason: original.status as EndReason, t: original.t },
     flags,
+    changeResult,
     chance,
     events,
     rhythmFrom,
