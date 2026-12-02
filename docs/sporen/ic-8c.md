@@ -17,16 +17,17 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
   - Criteria in `docs/rondes/ronde-8c.md`, verslag in `docs/verslag-ronde-8c.md` (deel 8c.2).
   - Aannames A455–A462, vragen V352–V354.
 
-- **8c.3 (beide beloops naast elkaar):** criteria geschreven op `ronde-8c-3-naast-elkaar`, gestapeld op
-  `ronde-8c-2-wat-als`. Criteria N1–N15 en drie beslispunten (waar de grafieken staan, één bron voor tabel en grafiek,
-  de review) onderaan `docs/rondes/ronde-8c.md`. Nog niet gebouwd. Proef: 370 varianten; 159 met exact gelijke trend,
-  85 met het eerste verschil meer dan 60 s na de wijziging (opdrachtvertraging).
+- **8c.3 (beide beloops naast elkaar):** gebouwd op `ronde-8c-3-naast-elkaar`, gestapeld op `ronde-8c-herstel-r8c`
+  (PR #39). Besluiten 1a, 2a, 3a. Grafieken per reeks uit `whatIfSeries` (`apps/web/src/sim/whatifChart.ts`); de tabel
+  van 8c.2 toont modelwaarden. Verslag: "8c.3" in `docs/verslag-ronde-8c.md`. Aannames A468–A469, vragen V355–V356.
+  Pull request: zie `pnpm stand`. Review: CI, tegenlezer en het speelmoment van de gebruiker (3a).
 
 ## Volgende stap
 
 1. Review van het herstel R8c afwachten (B3 opnieuw); daarna samenvoegen (overleg of gebruiker).
-2. **8c.3** (beide beloops naast elkaar) in bouw op `ronde-8c-3-naast-elkaar`, met `ronde-8c-herstel-r8c` (PR #39) als
-   basis. Besluiten 1a, 2a, 3a.
+2. **8c.3:** speelmoment van de gebruiker (zelf uitzoeken wat een andere keuze had gedaan); samenvoegen na #39, van
+   onder naar boven. Daarmee is ronde 8c af. Er staan nu twee open pull requests van dit spoor (#39 en 8c.3) naast
+   #37 van de andere IC-chat: alleen nog criteria of metingen.
 3. Open uit 8c.2 (zie "Wat nog niet klopt" in het verslag):
    - verschuiving van trekkingen binnen één stap;
    - een plotselinge stilstand heet nu niet "kans";
@@ -45,4 +46,4 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
 
 ## Nummers
 
-Blok van ronde 8c: A450–A469 en V350–V359. Uitgedeeld: A450–A467 en V350–V354. 8c.3 begint bij A468 en V355; daarna is het blok van 8c op (A468–A469), verdere aannames vragen een nieuw blok uit de IC-reeks.
+Blok van ronde 8c: A450–A469 en V350–V359. Uitgedeeld: A450–A469 en V350–V356. Het A-blok van 8c is op; een volgende aanname vraagt een nieuw blok uit A400–A599.

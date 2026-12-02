@@ -353,3 +353,7 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
 - **V354** (didactisch, ronde 8c.2) Hoe toon je een kansuitkomst die in de variant anders viel (een schok die wel of
   niet slaagt), zonder dat de cursist het als voorspelling leest? Zou een verdeling over meerdere trekkingen later
   beter zijn (A456, A460)?
+- **V355** (didactisch, ronde 8c.3) Moet een grafiek tijdens circulatiestilstand leeg blijven, in plaats van een
+  modelwaarde te tonen (SaO2 rond 94 % zonder circulatie)? Dat raakt ook de tijdlijn van de debrief (A469).
+- **V356** (didactisch, ronde 8c.3) Leest een cursist twee lijnen als "zo zou het gaan"? Welke waarden wil hij naast
+  elkaar zien: alle reeksen of een kleinere keuze?

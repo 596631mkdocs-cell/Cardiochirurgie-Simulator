@@ -804,6 +804,10 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A467** (tegenlezing R8c T1) De reviewmodus houdt per scenario en uitkomsthash bij welke beoordelingen er zijn. Heeft
   een poging nog geen eigen beoordeling, dan biedt hij een eerdere beoordeling bij dezelfde uitkomst aan (ook onder de
   oude sleutel op hash); overnemen gebeurt alleen op een klik, met de gegevens van de huidige poging.
+- **A468** (ronde 8c.3) "Te klein om te zien" is een verschil kleiner dan de helft van de laatste decimaal die de reeks
+  toont; dat is wat afronden op het scherm onzichtbaar maakt, geen klinische drempel.
+- **A469** (ronde 8c.3) Tijdens circulatiestilstand tonen de lijnen van wat als de modelwaarden, zoals de tijdlijn van
+  de debrief; een band en de woorden zeggen dat er een stilstand is.
 - **A603** (UI, U1.1) Rood voor HOOG is één tint: `--al-high` (#d42b24) voor vlakken, randen en knoppen; als tekst op
   donker dezelfde tint lichter, `--al-high-text` (#ff6a5f, 6,2 : 1), omdat #d42b24 als tekst het contrast niet haalt.
   Het oude `--alarm-high` wijst naar die teksttint.
