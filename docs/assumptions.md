@@ -790,7 +790,10 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A604** (UI, U3) De trends aan bed (F6) tonen de trend van het model (`runner.trend`, één punt per 10 s), niet de
   monitorwaarde met meetruis; dat staat in het paneel. Alleen waarden die de monitor van de casus meet, krijgen een
   trend. De referentielijn is de waarde van deze patiënt bij aankomst (eerste trendpunt), geen normaalwaarde en geen
-  preoperatieve waarde (die bestaat nog niet in de casus; zie V400).
+  preoperatieve waarde (die bestaat nog niet in de casus; zie V400). Na de tegenlezing (T3): waarden afgerond zoals de
+  monitortegel, en elke as minstens zo hoog als een vaste schaal rond de baseline (HF 40/min, MAP 30, CVD 10, PAP 20
+  en etCO2 15 mmHg, temperatuur 2 °C). Dat zijn grafiekschalen, geen klinische grenzen. Tijdens een stilstand heeft de
+  HF-trend een gat.
 - **A605** (UI, U3) De werkbalk volgt de tekst van voorstel B (handelen boven, kijken eronder, reanimatie apart
   onderaan), niet de mockup waarin "Aan bed" helemaal bovenaan staat: zo blijven de kijkknoppen één tablijst. Het
   reanimatiesein scrolt nooit weg; op een laag scherm scrollen alleen de knoppen erboven.

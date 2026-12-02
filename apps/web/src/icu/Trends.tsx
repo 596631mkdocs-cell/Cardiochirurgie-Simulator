@@ -21,7 +21,7 @@ export function TrendsPanel({ runner, units }: { runner: ScenarioRunner; units: 
     <div className="trends">
       <p className="muted small">
         Gestippeld: de waarde van deze patiënt bij aankomst ({runner.clock(x0)}), geen normaalwaarde. De lijnen komen uit het model, één punt per 10 s,
-        zonder de meetruis van de monitor.
+        zonder de meetruis van de monitor, afgerond zoals op de monitor. Tijdens een circulatiestilstand geen hartfrequentie.
       </p>
       {specs.map((sp) => {
         const g = sp.id === 'etco2' ? gas(1, units) : null;
@@ -36,6 +36,7 @@ export function TrendsPanel({ runner, units }: { runner: ScenarioRunner; units: 
         return (
           <div key={sp.id} className="trend-card" data-trend={sp.id} data-baseline={fmt(base, dec)}>
             <LineChart title={sp.title} unit={`${unit} · gestippeld: bij aankomst ${fmt(base, dec)}`} series={series} x0={x0} x1={x1} height={96} decimals={dec}
+              yHint={[base - (sp.minSpan * k) / 2, base + (sp.minSpan * k) / 2]}
               formatT={(t) => runner.clock(t)} legend={false} />
           </div>
         );

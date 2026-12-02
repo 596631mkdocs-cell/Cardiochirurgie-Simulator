@@ -181,6 +181,7 @@ export function IcuRun({ id }: { id: string }) {
   const [handover, setHandover] = useState(start.handover);
   // The open view (null: the panel is closed and the monitor takes the room); an open action takes its place.
   const [view, setView] = useState<ViewId | null>('bed');
+  const [kept, setKept] = useState<ActionId[]>([]);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [soundOn, setSoundOn] = useState(audio.enabled);
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -315,6 +316,7 @@ export function IcuRun({ id }: { id: string }) {
     shownHints.current = new Set();
     maxSpeedRef.current = speed;
     setHandover(true);
+    setKept([]);
     // The same patient again: a restart is a new attempt, not a new patient.
     const r = startScenario(id, runner.level, runner.variant);
     setRunner(r);
@@ -338,11 +340,17 @@ export function IcuRun({ id }: { id: string }) {
   const hourIdx = hourIndex(s, runner.t);
   if (hourRef.current.idx !== hourIdx) hourRef.current = { idx: hourIdx, cum: runner.snap.urineCum };
   const urineThisHour = runner.snap.urineCum - hourRef.current.cum;
-  const dlgProps = { runner, onAct: act, onClose: () => setDialog(null) };
+  // Tegenlezing T5: an action panel stays mounted (hidden) when the learner switches to another panel, so a half-written
+  // SBAR or dose is still there on return; "Sluiten" (or the dialog closing itself) discards it.
+  const dockProps = (k: ActionId) => ({ runner, onAct: act, onClose: () => { setKept((ks) => ks.filter((x) => x !== k)); setDialog((d) => (d === k ? null : d)); } });
   const ended = runner.status !== 'running';
   // An action (except the MDO, which stays a meeting over the screen) opens in the panel; closing it returns to the view.
   const action: ActionId | null = dialog !== null && dialog !== 'mdo' && !ended ? dialog : null;
   const panelOpen = action !== null || view !== null;
+  const docked: ActionId[] = action && !kept.includes(action) ? [...kept, action] : kept;
+  useEffect(() => {
+    if (action && !kept.includes(action)) setKept((ks) => (ks.includes(action) ? ks : [...ks, action]));
+  }, [action, kept]);
   const openView = (k: ViewId) => {
     setDialog((d) => (d === 'mdo' ? d : null));
     setView(k);
@@ -424,7 +432,7 @@ export function IcuRun({ id }: { id: string }) {
               {(Object.keys(VIEW_NAME) as ViewId[]).map((k) => (
                 <button key={k} role="tab" id={`tab-${k}`} aria-selected={!action && view === k} aria-controls={!action && view === k ? 'icu-tabpanel' : undefined} className={`wbtn${!action && view === k ? ' on' : ''}`} onClick={() => openView(k)}>
                   <span className="wglyph" aria-hidden="true">{VIEW_GLYPH[k]}</span>
-                  <span className="wlab">{VIEW_NAME[k]}{k === 'lab' && nLabs ? ` (${nLabs})` : ''}{k === 'lab' && nPending ? <span className="wsub"> · {nPending} onderweg</span> : null}</span>
+                  <span className="wlab">{VIEW_NAME[k]}{k === 'lab' && nLabs ? ` (${nLabs})` : ''}{k === 'lab' && nPending ? <span className="sr-only"> · {nPending} onderweg</span> : null}</span>
                 </button>
               ))}
             </div>
@@ -434,20 +442,22 @@ export function IcuRun({ id }: { id: string }) {
               <span className="wlab">{reaState === 'onderweg' ? 'Rea-team onderweg' : reaState === 'aan bed' ? 'Rea-team aan bed' : 'Reanimatie\u00adsein'}</span>
             </button>
           </div>
-          {action ? (
-            <div className="icu-panel">
-              <DockContext.Provider value={true}>
-                {action === 'rx' && <PrescribeDialog {...dlgProps} />}
-                {action === 'vent' && <VentDialog {...dlgProps} />}
-                {action === 'test' && <TestDialog {...dlgProps} />}
-                {action === 'call' && <CallDialog {...dlgProps} />}
-                {action === 'rhythm' && <RhythmDialog {...dlgProps} />}
-                {action === 'pacing' && <PacingDialog {...dlgProps} />}
-                {action === 'proc' && <ProcDialog {...dlgProps} />}
-              </DockContext.Provider>
-            </div>
-          ) : view && (
-            <div className="icu-panel">
+          {/* One element in the same place whether open or not, so the kept action panels are never remounted. */}
+          <div className={panelOpen ? 'icu-panel' : 'icu-panel off'}>
+            <DockContext.Provider value={true}>
+              {docked.map((k) => (
+                <div key={k} className="dock-slot" hidden={k !== action}>
+                  {k === 'rx' && <PrescribeDialog {...dockProps(k)} />}
+                  {k === 'vent' && <VentDialog {...dockProps(k)} />}
+                  {k === 'test' && <TestDialog {...dockProps(k)} />}
+                  {k === 'call' && <CallDialog {...dockProps(k)} />}
+                  {k === 'rhythm' && <RhythmDialog {...dockProps(k)} />}
+                  {k === 'pacing' && <PacingDialog {...dockProps(k)} />}
+                  {k === 'proc' && <ProcDialog {...dockProps(k)} />}
+                </div>
+              ))}
+            </DockContext.Provider>
+            {!action && view && (
               <section className="ipanel kpanel" role="tabpanel" id="icu-tabpanel" aria-labelledby={`tab-${view}`}>
                 <div className="ipanel-head kpanel-head">
                   <h2>{VIEW_NAME[view]}{view === 'bed' ? ` · ${s.patient.bed}` : ''}</h2>
@@ -475,10 +485,14 @@ export function IcuRun({ id }: { id: string }) {
                   {view === 'patient' && <PatientPanel runner={runner} />}
                 </div>
               </section>
-            </div>
-          )}
+            )}
+          </div>
           <div className="monitor-wrap">
             <BedsideMonitor runner={runner} runtime={runtime} units={settings.units} alarms={alarms} scales={scales} paused={paused} />
+            {/* Messages sit on the monitor, above its bottom row, never over the panel and its buttons (tegenlezing T4). */}
+            <div className="toasts" aria-live="polite">
+              {toasts.map((x) => <div key={x.id} className={`toast t-${x.kind}`}>{x.text}</div>)}
+            </div>
           </div>
         </main>
         {arrest.active && recognised && !ended && (
@@ -498,9 +512,6 @@ export function IcuRun({ id }: { id: string }) {
             <button className="btn primary" onClick={() => setDialog('mdo')}>Naar het overleg</button>
           </div>
         )}
-        <div className="toasts" aria-live="polite">
-          {toasts.map((x) => <div key={x.id} className={`toast t-${x.kind}`}>{x.text}</div>)}
-        </div>
         {dialog === 'mdo' && <MdoDialog runner={runner} onDecide={decideMdo} onClose={() => setDialog(null)} />}
         {interpretLab !== null && (() => {
           const lab = runner.labs.find((l) => l.id === interpretLab);

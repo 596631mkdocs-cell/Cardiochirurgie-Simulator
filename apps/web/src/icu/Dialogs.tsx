@@ -230,7 +230,7 @@ export function CallDialog({ runner, onAct, onClose }: DlgProps) {
       <p className="muted small">
         Je collega neemt na <Prov ids={['team.phone_answer_s']} label="tijd tot antwoord">{fmt(runner.params.values['team.phone_answer_s'] ?? 0)} s</Prov> op en kent alleen wat jij vertelt: de waarden die je noemt en je vraag, niet de monitor.
         Ontbreken waarden die je collega nodig heeft, of een vraag, dan volgt een wedervraag in plaats van advies{q.complete ? '' : ` (SBAR nog leeg of te summier: ${q.missing.join(', ')})`}.
-        Bij een circulatiestilstand: gebruik het reanimatiesein bovenin. De klok staat stil zolang dit venster open is: typen duurt langer dan spreken.
+        Bij een circulatiestilstand: gebruik het reanimatiesein linksonder in de werkbalk. De klok staat stil zolang dit venster open is: typen duurt langer dan spreken.
       </p>
     </Modal>
   );

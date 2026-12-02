@@ -15,8 +15,8 @@ const SKIN: Record<'roze' | 'bleek' | 'grauw' | 'cyanotisch', { face: string; li
 };
 
 /** Pumps drawn on the pole; more are summarised as "+n" (a real pole holds about this many). */
-const POLE_SLOTS = 7;
-const PUMP_STEP = 27;
+const POLE_SLOTS = 6;
+const PUMP_STEP = 33;
 /** Short name on the pump display: the drug name up to the first space or hyphen, at most this many letters. */
 const SHORT_NAME = 11;
 const shortName = (label: string) => {
@@ -24,33 +24,36 @@ const shortName = (label: string) => {
   return w.length > SHORT_NAME ? `${w.slice(0, SHORT_NAME - 1)}.` : w;
 };
 
-/** One syringe pump: a body with a display, the syringe lying on top and its plunger; the line leaves on the left. */
+/**
+ * One syringe pump: a body with a display, the syringe lying on top and its plunger; the line leaves on the left. The
+ * name is 12 units high, so it stays readable when the drawing is scaled into the panel (tegenlezing T2).
+ */
 function SyringePump({ y, id, name, running }: { y: number; id: string; name: string; running: boolean }) {
   return (
     <g data-pump={id}>
-      <rect x="362" y={y} width="80" height="23" rx="3" fill="#26303b" stroke="#4a5462" />
+      <rect x="354" y={y} width="90" height="30" rx="3" fill="#26303b" stroke="#4a5462" />
       <g className="syringe">
-        <rect x="368" y={y + 3} width="50" height="6" rx="1.5" fill="#dfe6ee" stroke="#9aa6b4" strokeWidth="0.6" />
-        <rect x="370" y={y + 4} width="30" height="4" fill="#f3d9a0" opacity="0.85" />
-        <rect x="418" y={y + 5} width="14" height="2" fill="#9aa6b4" />
-        <rect x="432" y={y + 2.5} width="3" height="7" rx="1" fill="#9aa6b4" />
+        <rect x="360" y={y + 3} width="52" height="7" rx="1.5" fill="#dfe6ee" stroke="#9aa6b4" strokeWidth="0.6" />
+        <rect x="362" y={y + 4} width="32" height="5" fill="#f3d9a0" opacity="0.85" />
+        <rect x="412" y={y + 5.5} width="14" height="2" fill="#9aa6b4" />
+        <rect x="426" y={y + 3} width="3" height="7" rx="1" fill="#9aa6b4" />
       </g>
-      <rect x="368" y={y + 11} width="58" height="10" rx="1.5" fill="#0d1116" />
-      <text x="371" y={y + 19} fontSize="8" fill="#9fe8b4">{name}</text>
-      <circle cx="435" cy={y + 16} r="2.2" fill={running ? '#3ddc84' : '#4a5462'} />
+      <rect x="358" y={y + 12} width="76" height="16" rx="1.5" fill="#0d1116" />
+      <text x="361" y={y + 24.5} fontSize="12" fill="#9fe8b4">{name}</text>
+      <circle cx="439" cy={y + 20} r="2.4" fill={running ? '#3ddc84' : '#4a5462'} />
     </g>
   );
 }
 
-/** A volumetric pump for the maintenance fluid: the bag above, the drip chamber, the pump body. */
+/** A volumetric pump for the maintenance fluid: the drip chamber and the pump body with its display. */
 function VolumePump({ y }: { y: number }) {
   return (
     <g data-pump="onderhoud">
-      <rect x="362" y={y} width="80" height="23" rx="3" fill="#26303b" stroke="#4a5462" />
-      <rect x="368" y={y + 3} width="5" height="17" rx="2" fill="#9ad0ef" opacity="0.7" />
-      <rect x="378" y={y + 6} width="48" height="10" rx="1.5" fill="#0d1116" />
-      <text x="381" y={y + 14} fontSize="8" fill="#9fd3ef">Onderhoud</text>
-      <circle cx="435" cy={y + 11} r="2.2" fill="#3ddc84" />
+      <rect x="354" y={y} width="90" height="30" rx="3" fill="#26303b" stroke="#4a5462" />
+      <rect x="360" y={y + 4} width="6" height="22" rx="2" fill="#9ad0ef" opacity="0.7" />
+      <rect x="370" y={y + 7} width="64" height="16" rx="1.5" fill="#0d1116" />
+      <text x="373" y={y + 19.5} fontSize="12" fill="#9fd3ef">Onderhoud</text>
+      <circle cx="439" cy={y + 15} r="2.4" fill="#3ddc84" />
     </g>
   );
 }
@@ -92,7 +95,7 @@ export function PatientFigure({ runner }: { runner: ScenarioRunner }) {
   const slots = shown.length + (maint ? 1 : 0);
   const yOf = (k: number) => 8 + k * PUMP_STEP;
   return (
-    <svg className="pt-figure" viewBox="0 0 460 250" role="img" aria-labelledby="ptfig-t ptfig-d"
+    <svg className="pt-figure" viewBox="0 0 460 256" role="img" aria-labelledby="ptfig-t ptfig-d"
       data-skin={look.skin} data-breathing={look.breathing} data-agitated={look.agitated ? 'ja' : 'nee'}>
       <title id="ptfig-t">Schematische weergave van de patiënt aan bed</title>
       <desc id="ptfig-d">{desc}</desc>
@@ -110,8 +113,8 @@ export function PatientFigure({ runner }: { runner: ScenarioRunner }) {
       <circle cx="37" cy="237" r="5" fill="#2a313b" /><circle cx="337" cy="237" r="5" fill="#2a313b" />
       <rect x="22" y="130" width="330" height="20" rx="6" fill="#56606e" />
       {/* infusion pole with its base; syringe pumps from the top, the maintenance pump below them */}
-      <rect x="444" y="4" width="4" height="232" fill="#3a4350" />
-      <path d="M430 240 h32" stroke="#3a4350" strokeWidth="4" />
+      <rect x="447" y="4" width="4" height="232" fill="#3a4350" />
+      <path d="M433 240 h26" stroke="#3a4350" strokeWidth="4" />
       {Array.from({ length: Math.min(bags, 3) }, (_, k) => (
         <g key={`bag${k}`} data-bag="vocht">
           <path d={`M${330 - k * 18} 4 h14 v20 q-7 6 -14 0 z`} fill="#bfe1f5" opacity="0.75" stroke="#7fb3d1" />
@@ -120,12 +123,12 @@ export function PatientFigure({ runner }: { runner: ScenarioRunner }) {
       ))}
       {/* the lines: from every pump to the central line in the neck */}
       {shown.map(([drug], k) => (
-        <path key={`l${drug}`} d={`M362 ${yOf(k) + 16} C 300 ${yOf(k) + 16}, 170 52, ${nx} ${ny}`} stroke="#d9c27a" strokeWidth="1.2" fill="none" opacity="0.9" />
+        <path key={`l${drug}`} d={`M354 ${yOf(k) + 20} C 300 ${yOf(k) + 20}, 170 52, ${nx} ${ny}`} stroke="#d9c27a" strokeWidth="1.2" fill="none" opacity="0.9" />
       ))}
-      {maint && <path d={`M362 ${yOf(shown.length) + 11} C 300 ${yOf(shown.length) + 11}, 170 60, ${nx} ${ny}`} stroke="#9ad0ef" strokeWidth="1.2" fill="none" opacity="0.9" />}
+      {maint && <path d={`M354 ${yOf(shown.length) + 15} C 300 ${yOf(shown.length) + 15}, 170 60, ${nx} ${ny}`} stroke="#9ad0ef" strokeWidth="1.2" fill="none" opacity="0.9" />}
       {shown.map(([drug], k) => <SyringePump key={drug} y={yOf(k)} id={drug} name={shortName(drugLabel(drug))} running />)}
       {maint && <VolumePump y={yOf(shown.length)} />}
-      {running.length > POLE_SLOTS && <text x="402" y={yOf(slots) + 12} textAnchor="middle" fontSize="9" fill="#8a94a2">+{running.length - POLE_SLOTS} pompen</text>}
+      {running.length > POLE_SLOTS && <text x="399" y={yOf(slots) + 12} textAnchor="middle" fontSize="9" fill="#8a94a2">+{running.length - POLE_SLOTS} pompen</text>}
       <g transform={`translate(${child ? 60 : 0} ${child ? 44 : 0}) scale(${scale})`}>
         <g className={look.agitated ? 'restless' : undefined}>
           {/* pillow, legs under the blanket */}
@@ -197,7 +200,7 @@ export function PatientFigure({ runner }: { runner: ScenarioRunner }) {
       )}
       <g className="fig-label" fontSize="9" fill="#8a94a2">
         {v.mode === 'mechanical' && <text x="62" y="22">beademing</text>}
-        {(pumps > 0 || maint) && <text x="402" y={yOf(slots) + (running.length > POLE_SLOTS ? 24 : 10)} textAnchor="middle">pompen</text>}
+        {(pumps > 0 || maint) && <text x="399" y={yOf(slots) + (running.length > POLE_SLOTS ? 24 : 10)} textAnchor="middle">pompen</text>}
         <text x="206" y="249" textAnchor="middle">thoraxdrain</text>
         <text x="298" y="214" textAnchor="middle">urine</text>
         {sp.wires && <text x={at(237, 0)[0]} y={at(0, 80)[1]} textAnchor="middle">pacemaker</text>}

@@ -3,7 +3,7 @@ import { pumpRateMlH, type BolusDrugId, type DrugId, type FluidId, type Infusion
 import { CATEGORIES, CATEGORY_LABEL, FORMULARY, modelInfo, type FormularyCategory, type FormularyItem, type Order, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
 import { Prov } from '../prov';
 import { Modal } from './Dialogs';
-import { concText, doseText, fmt, FLUID_LABEL } from './format';
+import { concText, doseText, fmt, FLUID_LABEL, pumpText } from './format';
 
 /*
  * Round 4: one prescribing panel for medication, fluids and blood, the same formulary in every case. An order goes to
@@ -22,9 +22,12 @@ function matches(f: FormularyItem, q: string): boolean {
 export function PrescribeDialog({ runner, onAct, onClose }: { runner: ScenarioRunner; onAct: (a: RunnerAction) => void; onClose: () => void }) {
   const [query, setQuery] = useState('');
   const [cat, setCat] = useState<'alle' | FormularyCategory>('alle');
-  // UI round U3 (proposal B): what runs now comes first, so changing or stopping it needs no search.
-  const runs = (f: FormularyItem) => f.kind === 'infusion' && f.modelled && (runner.snap.infusions[f.id as DrugId] ?? 0) > 0;
-  const items = FORMULARY.filter((f) => (cat === 'alle' || f.category === cat) && matches(f, query)).sort((a, b) => Number(runs(b)) - Number(runs(a)));
+  // UI round U3 (proposal B): what runs now comes first, so changing or stopping it needs no search. The order is fixed
+  // when the drawer opens and when the search or category changes, never while the clock runs (a row must not move
+  // under the cursor; tegenlezing T6).
+  const runningNow = () => new Set(FORMULARY.filter((f) => f.kind === 'infusion' && f.modelled && (runner.snap.infusions[f.id as DrugId] ?? 0) > 0).map((f) => f.id));
+  const [first, setFirst] = useState(runningNow);
+  const items = FORMULARY.filter((f) => (cat === 'alle' || f.category === cat) && matches(f, query)).sort((a, b) => Number(first.has(b.id)) - Number(first.has(a.id)));
   return (
     <Modal title="Voorschrijven" onClose={onClose} wide>
       <p className="muted small">
@@ -32,10 +35,10 @@ export function PrescribeDialog({ runner, onAct, onClose }: { runner: ScenarioRu
         lichaamsgewicht ({fmt(runner.weightKg)} kg). Bereiken en tijden zijn placeholders.
       </p>
       <div className="rx-filter">
-        <input type="search" placeholder="Zoek middel of product" aria-label="Zoek middel of product" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input type="search" placeholder="Zoek middel of product" aria-label="Zoek middel of product" value={query} onChange={(e) => { setQuery(e.target.value); setFirst(runningNow()); }} />
         <div className="chips" role="radiogroup" aria-label="Categorie">
           {(['alle', ...CATEGORIES] as const).map((c) => (
-            <button key={c} type="button" role="radio" aria-checked={cat === c} className={cat === c ? 'chip on' : 'chip'} onClick={() => setCat(c)}>
+            <button key={c} type="button" role="radio" aria-checked={cat === c} className={cat === c ? 'chip on' : 'chip'} onClick={() => { setCat(c); setFirst(runningNow()); }}>
               {c === 'alle' ? 'Alle' : CATEGORY_LABEL[c]}
             </button>
           ))}
@@ -132,6 +135,7 @@ function RxRow({ item, runner, onAct, standby }: { item: FormularyItem; runner: 
       </th>
       <td className="tab small">
         {item.kind === 'infusion' && info ? (current > 0 ? `${doseText(current)} ${info.unit}` : 'uit') : ''}
+        {item.kind === 'infusion' && drug && current > 0 && <div className="muted">{pumpText(drug, current, w, conc)}</div>}
         {pending.map((o) => <div key={o.id} className="muted">opgedragen, start {runner.clock(o.readyAt)}</div>)}
       </td>
       <td>

@@ -294,13 +294,15 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
       const r = window.dsim.runner();
       const run = Object.entries(r.snap.infusions).filter(([d, v]) => d !== 'ino' && v > 0).map(([d]) => d).sort();
       const pumps = [...document.querySelectorAll('svg.pt-figure [data-pump]')];
-      return { run, drawn: pumps.map((g) => g.getAttribute('data-pump')).filter((x) => x !== 'onderhoud').sort(), syringes: pumps.filter((g) => g.querySelector('.syringe')).length, named: pumps.filter((g) => (g.textContent ?? '').trim().length > 0).length, n: pumps.length, maint: pumps.some((g) => g.getAttribute('data-pump') === 'onderhoud') };
+      // Tegenlezing T2: the name must be readable on screen, not only present in the DOM (at least 10 px high at 1366 px).
+    const textH = Math.min(...pumps.map((g) => g.querySelector('text')?.getBoundingClientRect().height ?? 0));
+    return { run, drawn: pumps.map((g) => g.getAttribute('data-pump')).filter((x) => x !== 'onderhoud').sort(), syringes: pumps.filter((g) => g.querySelector('.syringe')).length, named: pumps.filter((g) => (g.textContent ?? '').trim().length > 0).length, n: pumps.length, maint: pumps.some((g) => g.getAttribute('data-pump') === 'onderhoud'), textH: Math.round(textH * 10) / 10 };
     });
     const f0 = await fig();
     await up.evaluate(() => { const r = window.dsim.runner(); r.act({ type: 'infusion_set', drug: 'dobutamine', dose: 5 }); r.runFor(400); });
     await up.waitForTimeout(700);
     const f1 = await fig();
-    check('U3 (F7): elke lopende pomp als herkenbare spuitpomp met naam; een nieuwe spuit verschijnt aan de paal', f0.run.length >= 2 && f0.drawn.join() === f0.run.join() && f0.syringes === f0.run.length && f0.named === f0.n && f0.maint && f1.drawn.join() === f1.run.join() && f1.drawn.includes('dobutamine'), `${JSON.stringify(f0)} → ${f1.drawn.join(',')}`);
+    check('U3 (F7): elke lopende pomp als herkenbare spuitpomp met naam; een nieuwe spuit verschijnt aan de paal', f0.run.length >= 2 && f0.drawn.join() === f0.run.join() && f0.syringes === f0.run.length && f0.named === f0.n && f0.maint && f0.textH >= 10 && f1.drawn.join() === f1.run.join() && f1.drawn.includes('dobutamine'), `${JSON.stringify(f0)} → ${f1.drawn.join(',')}`);
     // Prescribing: a drawer beside the monitor, not a modal over it; what runs comes first; one way to close.
     await up.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Voorschrijven' }).click();
     const rx = up.getByRole('dialog', { name: 'Voorschrijven' });
@@ -309,6 +311,12 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
     const tilesCut = await up.evaluate(() => [...document.querySelectorAll('.mrow .ntile')].filter((t) => t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1).map((t) => t.querySelector('.ntile-head')?.textContent));
     check('U3: voorschrijven als lade naast de monitor: monitor zichtbaar en onbedekt, geen achtergrond, elke tegel past', (await rx.isVisible()) && (await rx.getAttribute('aria-modal')) !== 'true' && g1.back === 0 && g1.monFree && g1.mon >= 0.45 * g1.main && tilesCut.length === 0, `monitor ${Math.round(g1.mon)} van ${Math.round(g1.main)} px; afgekapt: ${tilesCut.join(',')}`);
     check('U3: voorschrijven: wat loopt staat bovenaan; één sluitknop', ['noradrenaline', 'propofol', 'dobutamine'].every((x) => firstRows.includes(x)) && (await rx.getByRole('button', { name: 'Klaar' }).count()) === 0 && (await rx.getByRole('button', { name: 'Sluiten' }).count()) === 1, firstRows.join(','));
+    // Tegenlezing T6: a pump that starts while the drawer is open does not reorder the rows under the cursor.
+    const order0 = await rx.locator('tbody tr').evaluateAll((rs) => rs.map((x) => x.getAttribute('data-item')).join());
+    await up.evaluate(() => { const r = window.dsim.runner(); r.act({ type: 'infusion_set', drug: 'milrinon', dose: 0.25 }); r.runFor(600); });
+    await up.waitForTimeout(700);
+    const order1 = await rx.locator('tbody tr').evaluateAll((rs) => rs.map((x) => x.getAttribute('data-item')).join());
+    check('U3 (T6): de rijen van voorschrijven verspringen niet als een pomp start terwijl de lade open is', order0 === order1 && (await up.evaluate(() => (window.dsim.runner().snap.infusions.milrinon ?? 0) > 0)));
     await rx.getByRole('button', { name: 'Sluiten' }).click();
     check('U3: na sluiten terug in het paneel van daarvoor (aan bed)', (await rx.count()) === 0 && (await up.locator('section.bedview').isVisible()));
     // Closing the panel gives the monitor the room; "Aan bed" brings the patient back.
@@ -321,9 +329,13 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
     await kijken.getByRole('tab', { name: 'Medicatie' }).click();
     const med = up.getByRole('tabpanel', { name: 'Medicatie' });
     const medRows = await med.locator('tr[data-item]').evaluateAll((rs) => rs.map((x) => x.getAttribute('data-item')).sort());
+    const runNow = await up.evaluate(() => Object.entries(window.dsim.runner().snap.infusions).filter(([d, v]) => d !== 'ino' && v > 0).map(([d]) => d).sort());
     const medText = await med.innerText();
     const sb = med.getByRole('button', { name: /^Stand-by/ });
-    check('U3 (F10): medicatietab toont elke lopende pomp met dosis en mL/u, het onderhoud, en een plek voor stand-by (nog niet in de simulator)', medRows.join() === f1.run.join() && /mL\/u/.test(medText) && /Onderhoud/i.test(medText) && (await sb.count()) === f1.run.length && (await sb.first().isDisabled()) && /stand-by[^.]*nog niet/i.test(medText), `${medRows.join(',')}`);
+    check('U3 (F10): medicatietab toont elke lopende pomp met dosis en mL/u, het onderhoud, en een plek voor stand-by (nog niet in de simulator)', medRows.join() === runNow.join() && /Onderhoud/i.test(medText) && (await sb.count()) === runNow.length && (await sb.first().isDisabled()) && /stand-by[^.]*nog niet/i.test(medText), `${medRows.join(',')}`);
+    // Tegenlezing T8: the column "Nu" gives what the pump does now, in mL/h, for every running row.
+    const nowCells = await med.locator('tr[data-item] td:nth-child(2)').allInnerTexts();
+    check('U3 (F10, T8): per lopende pomp staat in "Nu" de huidige dosis met mL/u', nowCells.length === medRows.length && nowCells.every((x) => /mL\/u/.test(x)), nowCells.join(' | '));
     const nora = med.locator('tr[data-item="noradrenaline"]');
     await nora.getByLabel(/^Dosis Noradrenaline in/).fill('0,1');
     await nora.getByRole('button', { name: /^(Opdragen|Toch opdragen)$/ }).click();
@@ -332,6 +344,30 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
     const q = await up.evaluate(() => window.dsim.runner().queued().map((a) => `${a.type}:${a.drug}:${a.dose}`));
     const ordersInTab = await med.locator('section[aria-label="Opdrachten"]').innerText();
     check('U3 (F10): dosis aanpassen en stoppen vanuit de medicatietab gaan als opdracht naar de verpleegkundige', q.includes('infusion_set:noradrenaline:0.1') && q.includes('infusion_set:propofol:0') && /Noradrenaline/.test(ordersInTab), `${q.join(' | ')}`);
+    // Tegenlezing T5: switching panels keeps a half-written SBAR; only "Sluiten" discards it.
+    await up.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Collega bellen' }).click();
+    const call = up.getByRole('dialog', { name: 'Collega bellen (SBAR)' });
+    await call.getByPlaceholder('Patiënt, ingreep, beloop').fill('Dag 0 na CABG');
+    await kijken.getByRole('tab', { name: 'Uitslagen' }).click();
+    await up.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Collega bellen' }).click();
+    const kept = await call.getByPlaceholder('Patiënt, ingreep, beloop').inputValue();
+    await call.getByRole('button', { name: 'Sluiten' }).click();
+    await up.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Collega bellen' }).click();
+    const fresh = await call.getByPlaceholder('Patiënt, ingreep, beloop').inputValue();
+    await call.getByRole('button', { name: 'Sluiten' }).click();
+    check('U3 (T5): wisselen van paneel bewaart een half geschreven SBAR; sluiten gooit hem weg', kept === 'Dag 0 na CABG' && fresh === '', `${kept} / ${fresh}`);
+    // Tegenlezing T4: messages never lie over the panel or its buttons (they sit on the monitor).
+    await up.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Onderzoek', exact: true }).click();
+    await up.evaluate(() => { const r = window.dsim.runner(); for (const test of ['abg', 'vbg', 'coag']) r.act({ type: 'lab_request', test }); r.runFor(400); });
+    await up.locator('.toast').first().waitFor({ timeout: 5000 });
+    const toastOver = await up.evaluate(() => {
+      const hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+      const panel = document.querySelector('.icu-panel')?.getBoundingClientRect();
+      const bar = document.querySelector('.werkbalk')?.getBoundingClientRect();
+      return [...document.querySelectorAll('.toast')].filter((t) => { const r = t.getBoundingClientRect(); return (panel && hit(r, panel)) || (bar && hit(r, bar)); }).length;
+    });
+    check('U3 (T4): meldingen liggen niet over het paneel of de werkbalk', toastOver === 0, `${toastOver} over het paneel`);
+    await up.getByRole('dialog', { name: 'Onderzoek aanvragen' }).getByRole('button', { name: 'Sluiten' }).click();
     // F6: trend curves of the monitored values with the patient's own value at arrival as reference.
     await up.evaluate(() => window.dsim.runner().runFor(300));
     await kijken.getByRole('tab', { name: 'Trends' }).click();
@@ -342,6 +378,17 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
       return { ids: cards.map((c) => c.getAttribute('data-trend')), dashed: cards.filter((c) => c.querySelector('path[stroke-dasharray]')).length, base: cards.map((c) => c.getAttribute('data-baseline')), hr0: Math.round(r.trend[0].hr), map0: Math.round(r.trend[0].map), text: document.querySelector('[role="tabpanel"]')?.textContent ?? '', ch: r.channels };
     });
     check('U3 (F6): trends van HF, MAP en CVD met de eigen waarde bij aankomst als gestippelde referentie, eerlijk gelabeld', tr.ids.slice(0, 3).join() === 'hr,map,cvp' && tr.dashed === tr.ids.length && tr.base[0] === String(tr.hr0) && tr.base[1] === String(tr.map0) && /bij aankomst/.test(tr.text) && /model/i.test(tr.text), JSON.stringify({ ids: tr.ids, base: tr.base, hr0: tr.hr0, map0: tr.map0 }));
+    // Tegenlezing T1: with an alarm (the header grows) every button of the tool bar stays in view, at 1366 and 1024 px.
+    const allIn = () => up.evaluate(() => {
+      const box = document.querySelector('.werkbalk').getBoundingClientRect();
+      return [...document.querySelectorAll('.werkbalk .wbtn')].filter((x) => { const r = x.getBoundingClientRect(); return r.top < box.top - 1 || r.bottom > box.bottom + 1; }).map((x) => x.getAttribute('aria-label') ?? x.textContent);
+    });
+    const alarmOn = await up.evaluate(() => window.dsim.runner().activeAlarms().length > 0);
+    const out1366 = await allIn();
+    await up.setViewportSize({ width: 1024, height: 768 });
+    await up.waitForTimeout(300);
+    const out1024 = await allIn();
+    check('U3 (T1): met een alarm staat elke knop van de werkbalk in beeld (1366×768 en 1024×768)', alarmOn && out1366.length === 0 && out1024.length === 0, `${out1366.join(',')} / ${out1024.join(',')}`);
     // At 1024 px the tool bar, a panel and the monitor still fit side by side.
     await up.setViewportSize({ width: 1024, height: 700 });
     await kijken.getByRole('tab', { name: 'Aan bed' }).click();
@@ -433,9 +480,13 @@ for (const sc of scripts) {
   }
   // B1: during play nothing names what the learner has to recognise (logbook included).
   if (await p.evaluate(() => window.dsim.runner().status === 'running')) {
-    await p.getByRole('tab', { name: 'Logboek' }).click();
-    await p.waitForTimeout(150);
-    const hits = blindHits(await playText(p), terms[sc.scenario]);
+    // U3 (tegenlezing T8): every view panel, not only the log (before U3 the bed and the overview were always in view).
+    const hits = [];
+    for (const name of ['Aan bed', 'Overzicht', 'Medicatie', 'Trends', /^Uitslagen/, 'Logboek', 'Patiënt']) {
+      await p.getByRole('tab', { name }).click();
+      await p.waitForTimeout(100);
+      for (const h of blindHits(await playText(p), terms[sc.scenario])) if (!hits.includes(h)) hits.push(h);
+    }
     await p.getByRole('tab', { name: 'Overzicht' }).click();
     check(`blind ${sc.id}: tijdens het spelen geen diagnose in beeld`, hits.length === 0, hits.join(', '));
   }
