@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatNumber, type ParamInfo } from '@dsim/parameters';
-import { ENGINE_VERSION } from '@dsim/physio-engine';
 import type { RunLog } from '@dsim/scenario';
 import { mmss, type Marker } from '../charts/LineChart';
 import { ExpectedLane, markersFor, TrendStack, trendDefs, type TrendDef } from '../debrief/timeline';
@@ -8,7 +7,7 @@ import { DemoBar } from '../demo/DemoBar';
 import { fmt } from '../icu/format';
 import { ParamTable } from '../prov';
 import { navigate } from '../router';
-import { lastRun, referenceRun, runFromLog, RUN_SCRIPTS, type FinishedRun } from '../sim/session';
+import { lastRun, referenceRun, reviewKey, reviewSource, runFromLog, RUN_SCRIPTS, type FinishedRun } from '../sim/session';
 import { download, load, remove, save } from '../storage';
 import { useApp } from '../store';
 import { AppHeader, CopyButton, Disclaimer, P, Panel } from '../ui';
@@ -55,14 +54,14 @@ const KEY_PARAMS = [
 
 function emptyReview(run: FinishedRun): ReviewData {
   const now = new Date().toISOString();
+  // Review R8c B1, B2: the attempt's own label, and the versions and hash of the record it rests on (an imported file's own).
+  const src = reviewSource(run);
   return {
-    format: 'dsim-review/1', reviewer: '', scenario_id: run.scenario.id, scenario_version: run.scenario.version, engine_version: ENGINE_VERSION,
-    run_label: run.label, run_source: run.source, outcome_hash: run.runner.runlog.outcome_hash, seed: run.runner.runlog.seed, variant: run.runner.variant,
+    format: 'dsim-review/1', reviewer: '', scenario_id: run.scenario.id, scenario_version: run.scenario.version, engine_version: src.engine_version,
+    run_label: src.label, run_source: run.source, outcome_hash: src.outcome_hash, seed: run.runner.runlog.seed, variant: run.runner.variant,
     scores: Object.fromEntries(ITEMS.map((i) => [i.id, { score: null, text: '' }])), general: '', marks: [], parameters: {}, revealed: false, created: now, updated: now,
   };
 }
-
-const reviewKey = (run: FinishedRun) => `review.${run.scenario.id}.${run.runner.runlog.outcome_hash ?? 'x'}`;
 
 export function reviewMarkdown(run: FinishedRun, rv: ReviewData, infos: Record<string, ParamInfo>): string {
   const L: string[] = [];
@@ -72,6 +71,7 @@ export function reviewMarkdown(run: FinishedRun, rv: ReviewData, infos: Record<s
   L.push(`- Run: ${rv.run_label} (${rv.run_source}); uitkomst ${run.score.outcome}; hash ${rv.outcome_hash ?? '–'}; seed ${rv.seed}; patiënt ${run.runner.variant ? `nr. ${run.runner.variant}` : 'standaard'}`);
   L.push(`- Deze patiënt: ${run.debrief.patient.text}`);
   L.push(`- Versies: engine ${rv.engine_version}, scenario ${rv.scenario_version}`);
+  L.push(`- ${reviewSource(run).check.text}`);
   L.push(`- Datum: ${rv.updated}`, '', '## Scorekaart (1–5)', '');
   for (const i of ITEMS) {
     const s = rv.scores[i.id];
@@ -174,6 +174,10 @@ function ReviewRun({ run }: { run: FinishedRun }) {
           {run.scenario.id} · {run.scenario.patient.age_text}, {fmt(run.scenario.patient.weight_kg)} kg · {run.scenario.patient.procedure}. Verticale lijnen: acties van de speler en gebeurtenissen. Klik in een grafiek om een tijdstip te markeren. Alle curven rusten op placeholderwaarden <P />.
         </p>
         <p className="muted small pt-review">{run.debrief.patient.text}</p>
+        {(() => {
+          const c = reviewSource(run).check;
+          return <p className={`small ${c.ok ? 'muted' : 'warn'}`} data-testid="review-check">{c.text}</p>;
+        })()}
         {rv.revealed && <ExpectedLane runner={run.runner} score={run.score} />}
         <TrendStack runner={run.runner} defs={defs} markers={markers} onClickT={onClickT} height={86} />
         {rv.revealed && (
