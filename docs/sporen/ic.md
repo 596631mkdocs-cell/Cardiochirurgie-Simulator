@@ -4,7 +4,7 @@ Bijgewerkt: 2026-12-02, na het verwerken van review R6b-A.3 (Opus 5.5).
 
 ## Waar we zijn
 
-- **Review R6b-A.3 (issue #34) verwerkt** op `claude/bold-fermat-24ezme` (basis `main` 4d370a7), eigen PR naar `main`.
+- **Review R6b-A.3 (issue #34) verwerkt** op `claude/bold-fermat-24ezme` (basis `main` 4d370a7), [PR #40](https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/40) naar `main`, review en antwoord in issue #34. T1–T4 van de tegenlezing verwerkt.
   B1–B5 verwerkt, elk eerst als falende test: V6-samenvatting en -beperking (B1, B4), bereik `spont.hypoxic_gain`
   0,01–0,03 (B2, A429), `hypoxicShiftLimits` en een geldigheidsmelding bij de start (B3, A430), herkomst van de AF
   (B5). Geen run verandert bij de standaardwaarden. Vragen V317–V318. **Na het samenvoegen moet 6b-A.4 (PR #37) de
