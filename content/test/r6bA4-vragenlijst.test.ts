@@ -2,7 +2,7 @@
 // anyone answers (S9c). R6-1 and the registrations v1 and v2 stay unchanged next to it.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import type { Scenario } from '@dsim/scenario';
 import { KALIBRATIE_R6, KALIBRATIE_R6_2, momentVan, verschillenVragenlijst, voorspel, voorspelAlle, type KalibratieVraag, type Voorspelling } from '../kalibratie';
 import { DREMPEL, casusMet, leesResultaat, noemt } from './r6bA4-analyse';
@@ -17,6 +17,12 @@ const load = (p: string) => JSON.parse(read(p).toString()) as Stored;
 const doc = leesResultaat();
 /** Structural: the first simulation step (s); a question moment there means the case starts past it. */
 const EERSTE_STAP_S = 1;
+
+// The tests of this file compute for about a minute in all. Vitest does not yield to the event loop between tests,
+// so without this pause a worker message waits for the whole file and times out after 60 s (seen in pnpm check).
+beforeEach(async () => {
+  await new Promise((resolve) => setTimeout(resolve, 0));
+});
 
 describe('S9b: nieuwe vragenlijst R6-2', () => {
   it('R6-2 zegt wat ze vervangt en waarom; R6-1 blijft staan', () => {

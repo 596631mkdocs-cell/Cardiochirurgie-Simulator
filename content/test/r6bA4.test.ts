@@ -1,7 +1,7 @@
 // Round 6b-A.4: sensitivity analysis per case (criteria S1–S13 in docs/rondes/ronde-6b-A.md).
 // Most tests read the stored result (docs/kalibratie/R6bA4-gevoeligheid.json); S3 recomputes a sample of it.
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { defaultRegister } from '@dsim/parameters';
 import { ScenarioRunner } from '@dsim/scenario';
 import { SCENARIOS } from '../index';
@@ -23,6 +23,12 @@ const scenario = (id: string) => {
   if (!s) throw new Error(id);
   return s;
 };
+
+// The tests of this file compute for about a minute in all. Vitest does not yield to the event loop between tests,
+// so without this pause a worker message waits for the whole file and times out after 60 s (seen in pnpm check).
+beforeEach(async () => {
+  await new Promise((resolve) => setTimeout(resolve, 0));
+});
 
 describe('S1: meetmaten vooraf vastgelegd', () => {
   it('meetmaten per casus uit de stabilisatievoorwaarden', () => {
