@@ -100,3 +100,8 @@ Blind tegengelezen door de subagent `tegenlezer` (eigen werkmap, basis `origin/m
 **Tekstwijziging.** In het paneel Collega bellen stond "gebruik het reanimatiesein bovenin"; de knop staat nu onderaan
 de werkbalk. Alleen dat woord is aangepast, omdat de oude tekst naar een plek wijst die niet meer bestaat. Geen melding
 of debrieftekst veranderd.
+
+## Na de tegenlezing
+
+`pnpm check` op de branch, gerebased op `main` 4d370a7 (met #31): test 43 bestanden en 1554 tests groen, lint,
+typecheck en build groen, e2e 299 van 299 geslaagd.
