@@ -787,3 +787,26 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A603** (UI, U1.1) Rood voor HOOG is één tint: `--al-high` (#d42b24) voor vlakken, randen en knoppen; als tekst op
   donker dezelfde tint lichter, `--al-high-text` (#ff6a5f, 6,2 : 1), omdat #d42b24 als tekst het contrast niet haalt.
   Het oude `--alarm-high` wijst naar die teksttint.
+- **A429** (review R6b-A.3 B2) Het bereik van `spont.hypoxic_gain` is verder ingeperkt tot 0,01–0,03; de waarde blijft
+  0,03. Boven het punt waar de high-flowflow gelijk is aan de piekinspiratoire flow heeft de lus ademminuutvolume →
+  meegezogen kamerlucht → FiO2 → PaO2 → ademprikkel bij 0,035 een statische versterking boven 1. Na omschakelen van
+  kamerlucht naar high flow (3,5 × ademminuutvolume, FiO2 1, atelectase 0,5) wisselde de AF van de neonaat daardoor tot
+  na een uur elke seconde (198 omkeringen in 200 s, piek-piek 0,89/min). Een proef over 560 combinaties (vier leeftijden,
+  zeven parametersets, flow 2–5 × ademminuutvolume, atelectase 0,3–0,6, 2400 s): 0,035 → 2 slingerend, 0,0325 → 0,
+  0,03 → 0. De tweede vertraging in de lus weghalen (FiO2 uit het ademminuutvolume van dezelfde stap) hielp alleen
+  half: het wisselen per seconde verdween, er bleef een trage cyclus van ongeveer 56 s. Een sterkere hypoxische
+  prikkel vraagt dus eerst een geleidelijker model voor het meezuigen van kamerlucht (V318). Geen run verandert.
+- **A430** (review R6b-A.3 B3) De verschuiving naar snel en oppervlakkig ademen werkt alleen als de ondergrens van het
+  teugvolume (`spont.hypoxic_vt_floor` × dode ruimte) onder het teugvolume van spontane ademhaling in rust ligt (uit
+  `spont.rr0`, `co2.vd_anat_per_kg` en de PaCO2 in rust). Over alle 32 hoeken van rustfrequentie, dode ruimte, vloer,
+  schaal en versterking per leeftijd scheidt die voorwaarde exact: erbinnen krimpt het teugvolume en stijgt de AF,
+  erbuiten krimpt het teugvolume niet (bij neonaat en zuigeling met rustfrequentie, dode ruimte en vloer alle drie op de
+  bovengrens). De engine meldt zo'n combinatie bij de start als "Model buiten geldigheid" (`hypoxicShiftLimits`). In de
+  ondersteunde hoeken blijft de PaCO2 30–47 mmHg; met een zwakke prikkel (0,01) en de sterkste verschuiving (schaal en
+  vloer laag) loopt hij bij kind en volwassene op tot ongeveer 46 mmHg, omdat het oppervlakkige ademen meer dode ruimte
+  ventileert bij bijna gelijk ademminuutvolume (V317). Met de standaardwaarden blijft hij normaal.
+- **A431** (review R6b-A.3 B1 en B4) De samenvatting van V6 beschrijft het beloop zonder behandeling en zegt erbij dat een
+  opioïd of sedativum de PaCO2 wel laat stijgen; ze is één tekst voor elke run, geen tekst per run. De beperking over
+  zuurstof noemt de voorwaarde: de extra ademprikkel verdwijnt pas als de PaO2 boven de drempel komt (patiënt 0 op
+  420 s: neusbril 4 L/min → PaO2 42,9, AF 33,9; high flow 60 L/min FiO2 1 → PaO2 66,8, AF 15,0). Dit vervangt de
+  formulering "met zuurstof verdwijnt de snelle ademhaling" van A421.

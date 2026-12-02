@@ -353,3 +353,10 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
 - **V354** (didactisch, ronde 8c.2) Hoe toon je een kansuitkomst die in de variant anders viel (een schok die wel of
   niet slaagt), zonder dat de cursist het als voorspelling leest? Zou een verdeling over meerdere trekkingen later
   beter zijn (A456, A460)?
+- **V317** (review R6b-A.3 B3) Kan een kind of volwassene met atelectase en hypoxemie zo oppervlakkig gaan ademen dat de
+  PaCO2 licht stijgt (rond 46 mmHg), ook zonder opioïd? Het model doet dat alleen als de hypoxische prikkel zwak is en de
+  verschuiving naar snel en oppervlakkig ademen sterk (A430). De V6-tekst zegt dat de shunt zelf geen hoge PaCO2 geeft.
+- **V318** (review R6b-A.3 B2) Voor de kinderintensivist: hoe verandert de werkelijk ingeademde FiO2 bij high flow als
+  het kind harder gaat ademen en zijn piekinspiratoire flow boven de ingestelde flow komt: daalt ze geleidelijk of vrij
+  plotseling? Het model laat haar scherp dalen vanaf het punt waar beide flows gelijk zijn. Daardoor kan de hypoxische
+  ademprikkel niet sterker zijn dan 0,03 per mmHg zonder dat de ademfrequentie gaat slingeren (A429).

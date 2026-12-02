@@ -366,3 +366,26 @@ H5 ving de laatste drie niet; aangescherpt in 5a4401a. Per les:
 - **T5 (klein) verwerkt.** V311 zei 75 % bij 41/min; gemeten 72 %.
 - Mutatieproeven van de tegenlezer (H1, H2 twee, H5, H7, H11 twee): alle rood. Tijdstap 0,25–2 s: zelfde eindtoestand.
 
+
+### Review R6b-A.3 verwerkt (issue #34)
+
+Herstel op een eigen branch vanaf `main` (4d370a7); de code van 6b-A.3 was al samengevoegd. Elke bevinding eerst als
+falende test.
+
+- **B1 verwerkt.** Nagespeeld: patiënt 0, onbehandeld op t600 AF 34,7 en PaCO2 38,0; met fentanyl AF 12,4 en PaCO2 45,3
+  (piek 46,2). De samenvatting zei voor beide "een hoge PaCO2 past niet bij dit beeld". Nu beschrijft ze het beloop
+  zonder behandeling en zegt ze dat een opioïd of sedativum de PaCO2 wel laat stijgen. Test op de gegenereerde debrief
+  voor beide paden (`content/test/r6bA3-review.test.ts`).
+- **B2 verwerkt.** Nagespeeld: na omschakelen naar high flow wisselt de AF van de neonaat bij `spont.hypoxic_gain`
+  0,035 elke seconde, ook na een uur. Oorzaak en proeven in A429; bereik 0,01–0,03. Nieuwe test in H7: omschakelen op
+  t=0, vensters 701–900 en 3401–3600 s, alle `spont.*`- en `co2.tau`-grenzen, vier leeftijden.
+- **B3 verwerkt.** Nagespeeld: VT 18,47 → 19,44 mL. De vloer (19,95 mL) lag boven het teugvolume in rust (18,47 mL).
+  Voorwaarde, markering bij de start en de test over alle hoeken: A430. Nieuw: in een paar ondersteunde hoeken stijgt de
+  PaCO2 tot ongeveer 46 mmHg (V317).
+- **B4 verwerkt.** Nagespeeld: neusbril 4 L/min laat PaO2 42,9 en AF 33,9; high flow 60 L/min FiO2 1 geeft 66,8 en 15,0.
+  De beperking noemt nu de voorwaarde; H10 en een nieuwe test bewaken haar met beide zuurstofstappen.
+- **B5 verwerkt.** De herkomst van de AF noemt nu drempel, versterking, patroonschaal, vloer, dode ruimte en exponent;
+  end-to-endcontrole voor de standaard-V6-patiënt.
+
+Gevolg voor 6b-A.4 (PR #37): het bereik van `spont.hypoxic_gain`, de tekst van V6 en de waarschuwing bij de start
+veranderen. De gevoeligheidsanalyse en de vastlegging v3 moeten na het samenvoegen opnieuw draaien; zie de PR.
