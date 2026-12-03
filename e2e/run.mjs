@@ -1259,15 +1259,29 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
   const cell = async (side, k) => (await p.locator(`[data-testid="whatif-${side}-${k}"]`).innerText()).trim();
   const fmt0 = (x) => (x === null || !Number.isFinite(x) ? '–' : String(Math.round(x)));
   const fmt1 = (x) => (Number.isFinite(x) ? x.toFixed(1).replace('.', ',') : '–');
+  // Tegenlezing 8c.3 T3: during an arrest HF, MAP and SaO2 read "– (stilstand)" instead of a value.
+  const arr = (v, x) => (v.arrest ? '– (stilstand)' : fmt0(x));
   let same = true;
   const shown = [];
   for (const side of ['run', 'variant']) {
     const v = sum[side];
-    const got = { status: await cell(side, 'status'), hr: await cell(side, 'hr'), map: await cell(side, 'map'), spo2: await cell(side, 'spo2'), lactate: await cell(side, 'lactate') };
+    const got = { status: await cell(side, 'status'), hr: await cell(side, 'hr'), map: await cell(side, 'map'), sao2: await cell(side, 'sao2'), lactate: await cell(side, 'lactate') };
     shown.push(`${side}: ${got.status}, HF ${got.hr}`);
-    same &&= got.status === v.status && got.hr === fmt0(v.hr) && got.map === fmt0(v.map) && got.spo2 === fmt0(v.spo2) && got.lactate === fmt1(v.lactate);
+    // Round 8c.3, N10: model values (the last trend point); during an arrest the status says so.
+    same &&= got.status === `${v.status}${v.arrest ? ' (circulatiestilstand: modelwaarden zonder circulatie)' : ''}` && got.hr === arr(v, v.hr) && got.map === arr(v, v.map) && got.sao2 === arr(v, v.sao2) && got.lactate === fmt1(v.lactate);
   }
   check('ronde 8c.2 (H10): eindstatus en kernwaarden van run en variant komen uit dezelfde runners', same && /^overleden op 10:40$/.test(sum.variant.status) && /^overleden op /.test(sum.run.status), `${shown.join(' | ')}, ${ms} ms`);
+  // Round 8c.3 (N9, N11, N13): the charts of run and variant, from the same function as window.dsim.whatIfTrend().
+  {
+    const charts = p.locator('[data-testid="whatif-charts"]');
+    const trend = await p.evaluate(() => window.dsim.whatIfTrend());
+    const texts = await p.locator('[data-testid="whatif-chart-text"]').allInnerTexts();
+    const head = await charts.innerText();
+    const rows = await p.locator('[data-testid="whatif-chart-table"]').first().locator('tbody tr').count();
+    check('ronde 8c.3 (N9, N13): per waarde een grafiek met je run en de variant; de woorden komen uit dezelfde functie', await charts.isVisible() && Array.isArray(trend) && trend.length === (await p.locator('.whatif-chart').count()) && trend.length === texts.length && texts.join('|') === trend.map((x) => x.text).join('|') && /Je run en de variant naast elkaar: modelberekening met placeholderwaarden, geen voorspelling/.test(head) && /Doorgetrokken lijn = je run, gestippelde lijn = variant/.test(head) && !/veilig|geen effect|had niet uitgemaakt/i.test(head), `${trend?.length} grafieken; ${texts[0]}`);
+    const map = trend.find((x) => x.id === 'map');
+    check('ronde 8c.3 (N6, N11): de variant stopt op haar einde (10:40), de tabel heeft elk tijdstip van beide lijnen', /De variant eindigt om 10:40: overleden/.test(head) && map.variant < map.run && rows >= map.run, `MAP: run ${map.run} punten, variant ${map.variant}, tabel ${rows} rijen`);
+  }
   const headline = await p.locator('[data-testid="whatif-headline"]').innerText();
   await panel.getByRole('button', { name: 'Wat is wat als?' }).click();
   const explain = await p.locator('[data-testid="whatif-explain"]').innerText();
@@ -1281,13 +1295,14 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
   await p.waitForFunction(() => /Andere dosis/.test(document.querySelector('[data-testid="whatif-change"]')?.textContent ?? ''), null, { timeout: 15000 });
   const sum2 = await p.evaluate(() => window.dsim.whatIf());
   const change2 = await p.locator('[data-testid="whatif-change"]').innerText();
-  check('ronde 8c.2 (H9, H10): een tweede variant vervangt de eerste; de getoonde status is die van de tweede', (await p.locator('[data-testid="whatif-result"]').count()) === 1 && /0,005/.test(change2) && !/Weglaten/.test(change2) && (await cell('variant', 'status')) === sum2.variant.status && (await cell('variant', 'hr')) === fmt0(sum2.variant.hr), `${change2} · ${sum2.variant.status}`);
+  check('ronde 8c.2 (H9, H10): een tweede variant vervangt de eerste; de getoonde status is die van de tweede', (await p.locator('[data-testid="whatif-result"]').count()) === 1 && /0,005/.test(change2) && !/Weglaten/.test(change2) && (await cell('variant', 'status')) === `${sum2.variant.status}${sum2.variant.arrest ? ' (circulatiestilstand: modelwaarden zonder circulatie)' : ''}` && (await cell('variant', 'hr')) === arr(sum2.variant, sum2.variant.hr), `${change2} · ${sum2.variant.status}`);
   // Tegenlezing T5: a refused change after a result leaves no result under the new choice.
   await panel.getByLabel('Naar een andere tijd').check();
   await p.locator('[data-testid="whatif-time"]').fill('999:00');
   await p.locator('[data-testid="whatif-go"]').click();
   await p.locator('[data-testid="whatif-error"]').waitFor({ timeout: 5000 });
   check('ronde 8c.2 (T5): na een weigering staat er geen uitkomst van een eerdere keuze meer', (await p.locator('[data-testid="whatif-result"]').count()) === 0 && (await p.evaluate(() => window.dsim.whatIf())) === null);
+  check('ronde 8c.3 (N12): na een weigering staan er geen grafieken meer', (await p.locator('[data-testid="whatif-charts"]').count()) === 0 && (await p.evaluate(() => window.dsim.whatIfTrend())) === null);
   // Review R8c B5: input that cannot be read clears a valid result as well (a time, an empty dose, a dose that is no number).
   const gone = async () => (await p.locator('[data-testid="whatif-result"]').count()) === 0 && (await p.evaluate(() => window.dsim.whatIf())) === null && (await p.locator('[data-testid="whatif-error"]').count()) === 1;
   const valid = async () => {
