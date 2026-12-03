@@ -1,7 +1,7 @@
 # Werkstand IC-spoor, ronde 8c (wat als)
 
 Eigen werkstand voor ronde 8c, naast `docs/sporen/ic.md`. Daar werkt tegelijk een tweede IC-chat aan 6b-A.4, en dit
-bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 2026-12-02.
+bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 2026-12-03.
 
 ## Waar we zijn
 
@@ -9,7 +9,7 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
 - **8c.2 (één handeling anders):** samengevoegd in `main` (PR #31).
 - **Review R8c (issue #35, B1–B8):** alle acht nagespeeld en verwerkt op `ronde-8c-herstel-r8c` (vanaf `main`). B3 was
   blokkerend. Verslag: "Review R8c verwerkt" in `docs/verslag-ronde-8c.md`; aannames A463–A466; lessen 32 en 33 (na de merge met main: 31 is van R6b-A.3).
-  Pull request #39 (basis `main`), main binnengehaald na #40; antwoord per bevinding in issue #35. De reviewer moet B3 opnieuw bekijken (blokkerend).
+  Pull request #39: samengevoegd in `main` op 2026-12-03, na een merge met main (lessenconflict, zie issue #35).
 - **Eerder (8c.2):**
   - Besluiten 1a, 2a, 3a en 4a zoals voorgesteld.
   - Volledige review door Astra: de wijziging raakt de runner (opties `trace` en `follow`) en de werking van wat als.
@@ -20,15 +20,14 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
 - **8c.3 (beide beloops naast elkaar):** gebouwd op `ronde-8c-3-naast-elkaar`, gestapeld op `ronde-8c-herstel-r8c`
   (PR #39). Besluiten 1a, 2a, 3a. Grafieken per reeks uit `whatIfSeries` (`apps/web/src/sim/whatifChart.ts`); de tabel
   van 8c.2 toont modelwaarden. Verslag: "8c.3" in `docs/verslag-ronde-8c.md`. Aannames A468–A469, vragen V355–V356.
-  Pull request #42 (basis `ronde-8c-herstel-r8c`). Tegenlezing T1–T3 verwerkt. Review: CI, tegenlezer en het speelmoment
-  van de gebruiker (3a).
+  Tegenlezing T1–T3 verwerkt. **Let op:** PR #42 is samengevoegd in `ronde-8c-herstel-r8c` nádat #39 al in `main`
+  zat; 8c.3 staat daardoor nog niet in `main`. Main (tot #44) is op 2026-12-03 binnengehaald op de branch, zonder
+  conflict. Er is een nieuwe pull request `ronde-8c-3-naast-elkaar` → `main` nodig. Review: wacht op R8c.3 van Astra.
 
 ## Volgende stap
 
-1. Review van het herstel R8c afwachten (B3 opnieuw); daarna samenvoegen (overleg of gebruiker).
-2. **8c.3:** speelmoment van de gebruiker (zelf uitzoeken wat een andere keuze had gedaan); samenvoegen na #39, van
-   onder naar boven. Daarmee is ronde 8c af. Er staan nu twee open pull requests van dit spoor (#39 en 8c.3) naast
-   #37 van de andere IC-chat: alleen nog criteria of metingen.
+1. **8c.3:** nieuwe pull request naar `main` (zie hierboven); review R8c.3 van Astra afwachten en verwerken;
+   speelmoment van de gebruiker. Daarmee is ronde 8c af.
 3. Open uit 8c.2 (zie "Wat nog niet klopt" in het verslag):
    - verschuiving van trekkingen binnen één stap;
    - een plotselinge stilstand heet nu niet "kans";
