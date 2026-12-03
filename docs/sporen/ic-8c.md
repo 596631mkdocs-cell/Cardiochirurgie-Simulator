@@ -50,3 +50,13 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
 ## Nummers
 
 Blok van ronde 8c: A450–A469 en V350–V359. Uitgedeeld: A450–A469 en V350–V356. Het A-blok van 8c is op; een volgende aanname vraagt een nieuw blok uit A400–A599.
+
+## Meting overdraagbaarheid (3 december)
+
+- Branch `ronde-8c-meting-replay-node` (vanaf `main`, alleen scripts en docs): waarom Node 24 een andere replayhash
+  geeft. Uitkomst in `docs/meting-replay-omgevingen.md`: één bit uit `Math.pow` in `p50Effective` na stap 5; in
+  Chromium 158 ook `exp`, `log`, `log10`, `cos` en `tanh`. 0 van 33 runs dezelfde hash, 33 van 33 dezelfde afloop.
+  Voorstel A (eigen `dmath`) met criteria E1–E8, niet gebouwd. A455–A462 teruggezet; A571, V357.
+- Nummers op deze branch: A571, V357 (A570 is van #49).
+- Wacht op de gebruiker: Firefox en Safari zelf naspelen (`node scripts/dev/replay-gepaard/build.mjs`); besluit over
+  het herstel (A, C of beide, welke browsers, V357).

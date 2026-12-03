@@ -1,0 +1,16 @@
+{
+ "format": "dsim-runlog/1",
+ "engine_version": "0.6.0",
+ "scenario_id": "V1",
+ "scenario_version": "0.8.0",
+ "seed": 1104,
+ "variant": 0,
+ "layer": "L5",
+ "level": "aios",
+ "dt": 1,
+ "created": "2026-12-03T21:37:53.684Z",
+ "actions": [],
+ "end_step": 2044,
+ "end_reason": "overleden",
+ "outcome_hash": "0d4ed73cec624a"
+}
