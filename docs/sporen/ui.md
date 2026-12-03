@@ -12,6 +12,12 @@ twee meldingen, opdrachten onderaan voorschrijven, label "loopt") staat in pull 
 
 - De basis staat nog in `apps/web/src/basis.css` (A601); U3 voegt `apps/web/src/ic-bed.css` toe (na `basis.css`).
 
+- **IC 17.1 (bouwspoor, 5a) raakt UI-bestanden** op branch `claude/hopeful-mayer-sw7afz`: `icu/Bedside.tsx` (pomplijnen
+  eindigen bij hun toegang, plek uit `accessPlace`; het vaste rechthoekje in de hals is weg), `icu/Prescribe.tsx`
+  (knop Stand-by werkt nu, Hervatten, lumen per pomp, eerlijk label), `icu/Panels.tsx` (pomp met lumen en stand-by;
+  dossier met voorgeschiedenis, OK-verslag en toegangen), `screens/Icu.tsx` (overdracht, knop Aanwijzing) en
+  `screens/Debrief.tsx` (paneel Aanwijzingen). Deze schermen wachten tot die pull request is samengevoegd.
+
 ## Volgende stap
 
 1. Review van de aanvulling U3.11–U3.15: de CI en het speelmoment (U3 en de aanvulling samen spelen: V1 en V8).

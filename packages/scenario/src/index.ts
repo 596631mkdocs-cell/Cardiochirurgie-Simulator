@@ -10,3 +10,4 @@ export { EXAM_LABEL, EXAM_PARTS, examDuration, examFindings, type ExamPart } fro
 export * from './mdo';
 export * from './rewind';
 export * from './whatif';
+export * from './access';

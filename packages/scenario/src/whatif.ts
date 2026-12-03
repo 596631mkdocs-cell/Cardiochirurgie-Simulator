@@ -19,8 +19,10 @@ export type DoseField = 'dose' | 'volumeMl' | 'joules';
 export function doseField(a: RunnerAction): DoseField | null {
   switch (a.type) {
     case 'drug_bolus':
-    case 'infusion_set':
       return 'dose';
+    case 'infusion_set':
+      // Round 17.1: a stand-by keeps the dose the pump had; it has no dose of its own to change.
+      return a.standby ? null : 'dose';
     case 'fluid_bolus':
       return 'volumeMl';
     case 'defibrillate':

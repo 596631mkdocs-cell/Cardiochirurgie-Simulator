@@ -1,0 +1,123 @@
+# Verslag ronde 17.1 — overdracht en uitgangssituatie (IC-spoor)
+
+Branch `claude/hopeful-mayer-sw7afz`, vanaf `claude/confident-pasteur-upeq38` (`0c42052`, de criteria). Criteria:
+`docs/rondes/ronde-17.md`, subdoel 17.1 (F1, F2, F3, F10). Besluiten van de gebruiker: 1a, 2a + 2d, 3a, 4a, 5a.
+Trainingssimulatie, geen klinisch hulpmiddel; alle nieuwe tekst is placeholder en fictief.
+
+## Wat er veranderde
+
+- **Overdracht (F1).** Elke casus heeft `handover` met vorm (telefoon of aan bed), reden en vraag. De tekst wordt
+  gemaakt door `handoverView` (`packages/scenario/src/access.ts`). Bij de telefoon: "De verpleegkundige van … belt je,
+  omdat …"; aan bed: "Aan bed vertelt de verpleegkundige …". Getallen komen uit sjablonen (`{map}`, `{drain}`,
+  `{dose:noradrenaline}` …) die op t = 0 worden ingevuld, en alleen met variabelen die aan bed te zien zijn; anders
+  laadt de casus niet. Een zin over de toestand heeft een voorwaarde (`when`) die op t = 0 moet gelden. V5, V8, K1, K6
+  en K7 beginnen aan bed, omdat hun aanleiding pas later komt; het script verschuift niet.
+- **Voorgeschiedenis en OK-verslag (F2).** Nieuwe velden `history` en `or_report`. Ze staan in het dossier (tab
+  Patiënt) en in één regel in de overdracht. Doses, onderhoud, beademing en temperatuur in het verslag komen uit de
+  startstand. Per casus twee aanwijzingen (`clues`, tekst en waarom). Het waarom staat pas in de debrief (2a). Met de
+  instelling "Aanwijzingen op verzoek" (standaard uit, 2d) is er een knop die per vraag één aanwijzing geeft, zonder
+  het waarom. De vraag is een nieuw handelingstype `clue_request` in `dsim-runlog/1`, staat met tijd in de debrief en
+  telt niet mee in de score.
+- **Toegangen en lumens (F3).** Nieuwe velden `access` en `pump_lumens`. Ze kloppen in beide richtingen met wat het
+  model meet (arterielijn bij ABP, CVC bij CVD, enz.). Wat het onderzoek over lijnen zegt, komt nu uit de toegangen.
+  Elke pomp loopt op een eigen lumen. Een nieuw middel krijgt het eerste vrije lumen; zonder vrij lumen loopt het toch,
+  met de tekst "geen vrij lumen; in het echt eerst een extra toegang (niet gemodelleerd)". Het pompenpaneel en de
+  tekening aan bed (`Bedside.tsx`, 5a) tonen waar elke pomp in gaat.
+- **Stand-by (F10, 3a).** `infusion_set` krijgt het optionele veld `standby: true` met dosis 0. Voor de patiënt is
+  stand-by gelijk aan stoppen (vertraging `order.delay_infusion_stop_s`). De pomp bewaart de dosis en houdt haar lumen
+  vast. Hervatten gaat als een dosiswijziging (`order.delay_infusion_change_s`). Logboek en debrief zeggen "op
+  stand-by" en "hervat (dosis)". Replay, terugzetten en wat-als werken erop. Paneel en voorschrijven tonen het eerlijke
+  label "Niet in het model: wat er in de lijn achterblijft; doorspuiten geeft in het echt een bolus".
+- **Wat gelijk bleef (N1–N4).** Engine 0.6.0, scenarioversies gelijk (4a). Alle 462 runs uit de referentie
+  (`content/test/reference/r17-1-referentie.json`, vastgelegd op de basis in commit `de4340c`: 11 casussen × 14
+  patiëntnummers × 3 voorbeeldruns) geven dezelfde uitkomsthash, vingerafdruk, eindstand en runlog.
+
+## Aanwijzingen per casus (H6, voor V364)
+
+| Casus | Vorm | Aanwijzing (letterlijk in voorgeschiedenis of verslag) | Waarom (alleen in de debrief) |
+| --- | --- | --- | --- |
+| V1 | telefoon | Vochtbalans op de OK licht negatief. | Weinig reserve in de vulling: bij opwarmen en vaatverwijding zakt de voorbelasting snel. |
+|  |  | Ruime diurese na de bypass. | Verlies dat niet in de drains te zien is; samen met het diureticum thuis een reden om de vulling te volgen. |
+| V2 | telefoon | Diffuus bloedverlies na de bypass, afgenomen na de trombocyten. | Er was een neiging tot bloeden: drains die daarna plots stoppen, kunnen verstopt zijn in plaats van droog. |
+|  |  | clopidogrel (vijf dagen voor de operatie gestopt) | Een plaatjesremmer kort voor de operatie verhoogt de kans op een nabloeding. |
+| V3 | telefoon | lisinopril (ACE-remmer), tot de dag van de operatie | Een ACE-remmer tot de operatie maakt een lage vaatweerstand na de bypass waarschijnlijker. |
+|  |  | Bypasstijd 190 min, afklemtijd 140 min. | Een lange bypass geeft vaker een ontstekingsreactie met lage vaatweerstand. |
+| V4 | telefoon | Tweede poging nodig om van de bypass te komen; daarna met lage dosis noradrenaline. | Moeizaam afgaan van de bypass wijst op een hart dat na de afklemtijd zwakker pompt. |
+|  |  | Klepprothese goed; linkerkamer aan het eind matig, slechter dan vóór de ingreep. | De echo liet al een verminderde pompfunctie zien; die kan de eerste uren verder dalen. |
+| V5 | aan bed | metoprolol, op de dag van de operatie niet gegeven | Een bètablokker die wegvalt na de operatie maakt een snelle ritmestoornis waarschijnlijker. |
+|  |  | Klepprothese goed; vergrote linkerboezem. | Een grote linkerboezem na mitralischirurgie is een bekende voedingsbodem voor een snel onregelmatig ritme. |
+| V6 | telefoon | Obstructief slaapapneusyndroom, met CPAP thuis | Thuis al positieve druk nodig voor de nacht: na de operatie zakken longdelen bij hem sneller in. |
+|  |  | Linkerpleura geopend bij het vrijleggen van de LIMA. | Na het openen van de pleura en met pijn bij doorzuchten wordt de linkeronderkwab slecht geventileerd. |
+| V7 | telefoon | Protamine gegeven; op de OK geen nieuwe stollingstest. | Of de heparine helemaal is opgeheven, is niet gecontroleerd. |
+|  |  | Veel kristalloïd tijdens de lange ingreep. | Verdunning en een lange pomptijd verlagen stollingsfactoren, fibrinogeen en plaatjes. |
+| V8 | aan bed | Kalium en magnesium aan het eind aan de lage kant, deels aangevuld. | Lage elektrolyten en een litteken van een infarct maken een gevaarlijke kamerritmestoornis waarschijnlijker. |
+|  |  | Myocardinfarct (2023) | Een oud infarct is een bron van kamerritmestoornissen. |
+| K1 | aan bed | Bij elke prikkel op de OK steeg de druk in de longslagader kort. | De longvaten reageren sterk op prikkels zoals uitzuigen: een reden om de sedatie te verdiepen vóór zo’n prikkel. |
+|  |  | Trisomie 21 | Kinderen met trisomie 21 hebben vaker reactieve longvaten. |
+| K6 | aan bed | Kort een trage, wisselende geleiding bij het loskomen, vanzelf hersteld. | Een geleidingsstoornis die op de OK al even optrad, kan op de IC terugkomen. |
+|  |  | Hechtingen van de patch dicht bij de rand van het defect, onder de tricuspidalisklep. | Daar loopt de geleidingsbundel: zwelling rond de hechtingen kan de geleiding onderbreken. |
+| K7 | aan bed | Uitgebreide resectie van spier rond de uitstroom van de rechterkamer. | Bewerking dicht bij de AV-knoop prikkelt het weefsel rond de knoop. |
+|  |  | Van de bypass met adrenaline en milrinon; de adrenaline moest daarna omhoog. | Catecholamines en koorts stimuleren een snel ritme vanuit de AV-knoop. |
+
+## Wat nog niet klopt
+
+- **Alle tekst is een eerste opzet**: reden, vraag, voorgeschiedenis, OK-verslag, toegangen en aanwijzingen. Geen
+  clinicus heeft ze nagelezen (V360–V364). Pomp- en afklemtijden en bloedproducten zijn getypt; het model kent ze niet.
+- **Een vrijgekomen lumen gaat niet alsnog** naar een middel dat zonder lumen startte (A474). Een extra toegang
+  aanleggen kan niet.
+- **Doorspuiten en wat in de lijn achterblijft** zijn niet gemodelleerd. Dat staat als label bij stoppen en stand-by.
+- **De tekening aan bed** leidt de plek af uit de tekst van de plaats (A476). Een nieuwe plaatsnaam valt terug op de arm.
+- **Drie tests falen al op de basis en op `main`** (CI van `main` `0838203` rood). Het gaat om
+  `r6bA4.test.ts` S2 en S3 ("bestand hoort bij dit model") en `prioriteit.test.ts`. De oorzaak: OK 11.1 zette 17
+  waarden `or.kussen_*` en `or.stap_*` in het register, en de gevoeligheidsanalyse R6bA4 (ongeveer een uur) en
+  `docs/kalibratie/prioriteit.md` zijn daarna niet opnieuw gemaakt. 17.1 raakt het register niet. Het overleg moet dit
+  apart plannen (zie de werkstand).
+
+## Eigen controle tegen `docs/lessen-uit-reviews.md`
+
+1. Scherm en debrief: de aanwijzingen en de vragen erom komen uit één bron (`scenario.clues`, `runner.cluesGiven()`). Pompen en lumens komen in paneel, tekening en voorschrijven uit `pumpRows` en `lumenOf`. Gedaan.
+2. Tijdstap: niet van toepassing, er is geen beweging of fysica. De vertragingen lopen via de bestaande orderklok.
+3. Grens met gevolg: een middel zonder vrij lumen loopt wel, met een eerlijke tekst (L4). Gedaan.
+4. Drempel volgt de maat: niet van toepassing.
+5. Benoem de toestand: "op stand-by" en "hervat" in plaats van "gestopt" of "nieuwe spuit" (S6); "geen vrij lumen". Gedaan.
+6. Mutatieproef: in de tests zitten mutaties voor R5 (V5 zonder voorwaarde), L1 (toegang weg), H3 (andere startdosis), S1 (stoppen 10 s later) en de sjabloonfout (R3). Op de basis faalden 33 van de 39 inhoudstests. De 6 die slaagden zijn invarianten (N1 ×2, het veld van N1, N2, N3 en de mutatie van S1); die horen op de basis te slagen.
+7. Exacte referenties: `exactJson` en `sha256Exact` vanaf t = 0, ook voor het runlog. Gedaan.
+8. Controle die kan falen: `r17_1_referentie.ts --controle` stopt met code 1 en noemt de run. Gedaan.
+9. Proeven binnen het bereik: de vertragingen komen uit het register. De mutaties gebruiken een gewone dosis. Gedaan.
+10. Scanner: N4 zoekt in de runner naar de vertragingsnamen. Er komen geen nieuwe getallen in de code. Gedaan.
+11. Deler positief: niet van toepassing, er wordt nergens door een nieuwe waarde gedeeld.
+12. Modelkeuze: het eerste vrije lumen en geen tijdslimiet aan stand-by zijn modelkeuzes. Ze staan als aanname (A474, A475), er komt geen getal in de code.
+13. Geen bron zonder nalezen: er staat geen bron bij de nieuwe tekst. Alles is placeholder en in eigen woorden.
+14. Getallen uit de uitvoer: de aantallen in dit verslag komen uit de uitvoer van deze sessie (zie Controle).
+15. Een toestand die eindigt, verdwijnt: S3 speelt stand-by → hervatten → stand-by → stoppen → starten. Ook een ingetrokken stand-by is getoetst. Gedaan.
+16. Twee grenzen: de voorwaarden op t = 0 zijn getoetst voor patiënt 0, 354 en twintig andere (R5). Verder niet van toepassing.
+17. Vrijstelling vooraf: N1 stelt niets vrij; alle 462 runs blijven gelijk.
+18. Verschillen onafgerond: niet van toepassing, er is geen verschillentabel.
+19. End-to-end zonder race: het blok R17.1 pauzeert vóór de controles en wacht op de tijd in het logboek. Gedaan.
+20. Tekst volgt de toestand: de reden toont een zin alleen als zijn voorwaarde op de begintoestand geldt (`holdsAtStart`), met dezelfde functie `holds` als de voorwaarden van de gebeurtenissen in het script. Gedaan.
+21. Grens in elk beeld: niet van toepassing.
+22. Melding en volgende handeling: na "Hervatten" krijgt de pomp de bewaarde dosis (S2). Na een aanwijzing daalt de teller op de knop (H8). Gedaan.
+23. Zoeker en instrument: niet van toepassing.
+24. Gebeurtenis langs de beweging: niet van toepassing.
+25. Melding zichtbaar: de end-to-endtest controleert overdracht, dossier, lumens, stand-by, de knop en de debrief op het scherm. Gedaan.
+26. Toets beide kanten op: R5 toetst een zin die op t = 0 niet geldt (V5). L4 toetst met en zonder vrij lumen. H7 toetst de knop uit en aan. Gedaan.
+27. Andere uitkomst, andere modelversie: dezelfde invoer geeft dezelfde uitkomst (N1). Nieuwe handelingen zijn alleen nieuwe invoer. Engine en scenarioversies blijven gelijk (4a). Gedaan.
+28. Getal in melding: de getallen in de overdracht zijn die van de monitor op t = 0, afgerond zoals de monitor (R3). Gedaan.
+29. Elke toestand heeft een uitgang: stand-by eindigt met hervatten, stoppen of intrekken. Alle drie zijn getoetst (S2, S3). Gedaan.
+30. Drempel op de machine: de end-to-endtest toetst de tijd in het logboek ("1:4x"), niet een aantal beelden. Gedaan.
+31. Terugkoppeling na omschakeling: niet van toepassing, er is geen regellus.
+32. Twee handelingen in één stap: een stand-by en een andere opdracht in dezelfde stap houden elk hun eigen regel in het logboek (`noteOrder` per opdracht). Een vraag om een aanwijzing staat los van de opdrachten. Deels gedaan: twee stand-bys in één stap zijn niet apart getoetst.
+33. Kenmerk en identiteit: replay, terugzetten en wat-als gaan uit van het runlog zelf (H9, S7). Gedaan.
+
+## Controle
+
+Uitvoer van deze sessie:
+
+- `pnpm test`: 1777 van 1780 tests geslaagd, 56 testbestanden. De 3 die falen zijn de drie tests die ook op de basis
+  falen (zie "Wat nog niet klopt"). Nieuw zijn 39 tests in `content/test/ronde17-1.test.ts` en 6 in
+  `apps/web/src/icu/ronde17-1.test.ts`. Op de basis faalden 33 van de 39 inhoudstests en alle 6 webtests (de import
+  bestond nog niet).
+- `pnpm lint`, `pnpm typecheck` en `pnpm build` zijn groen.
+- End-to-end: 332 van 332 controles geslaagd. In de eerste volledige ronde faalde U3.14: de extra alinea met het label
+  duwde bij 1024×700 de rijen uit beeld. Het label staat nu in de bestaande alinea van de lade.
+- `npx vite-node scripts/dev/r17_1_referentie.ts --controle`: 462 runs in 156 s, gelijk aan de referentie.

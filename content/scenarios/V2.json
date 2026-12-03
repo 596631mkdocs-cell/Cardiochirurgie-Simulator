@@ -114,6 +114,128 @@
       }
     }
   },
+  "handover": {
+    "form": "telefoon",
+    "reason": [
+      {
+        "text": "de drains het afgelopen halfuur bijna niets meer hebben opgeleverd, na een eerste paar uur met veel productie.",
+        "when": [
+          {
+            "variable": "drainRate",
+            "op": "<",
+            "value": 30
+          }
+        ]
+      },
+      {
+        "text": "De MAP is {map}, de CVD {cvp}."
+      }
+    ],
+    "question": "Wil je komen kijken, of is dit zoals het hoort?"
+  },
+  "history": {
+    "conditions": [
+      "Aortaklepstenose, ernstig",
+      "Hoofdstamstenose",
+      "Chronische nierschade, licht"
+    ],
+    "medication": [
+      "acetylsalicylzuur",
+      "clopidogrel (vijf dagen voor de operatie gestopt)",
+      "bisoprolol",
+      "rosuvastatine"
+    ],
+    "allergies": [
+      "penicilline (huiduitslag)"
+    ],
+    "function": "Linkerkamerfunctie licht verminderd; kortademig bij traplopen."
+  },
+  "or_report": {
+    "procedure": "Aortaklepvervanging met een biologische klep en CABG ×2 (LIMA op LAD, veneuze graft op de circumflexus).",
+    "times": "Pomptijd 150 min, afklemtijd 115 min.",
+    "weaning": "Van de bypass met lage dosis noradrenaline.",
+    "blood": "Twee eenheden trombocyten na de bypass. Protamine volledig gegeven.",
+    "echo": "Klepprothese goed, geen lekkage langs de klep; linkerkamer licht verminderd.",
+    "particulars": "Diffuus bloedverlies na de bypass, afgenomen na de trombocyten. Pericard open gelaten.",
+    "transfer": "Overgenomen met {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
+  },
+  "clues": [
+    {
+      "text": "Diffuus bloedverlies na de bypass, afgenomen na de trombocyten.",
+      "why": "Er was een neiging tot bloeden: drains die daarna plots stoppen, kunnen verstopt zijn in plaats van droog."
+    },
+    {
+      "text": "clopidogrel (vijf dagen voor de operatie gestopt)",
+      "why": "Een plaatjesremmer kort voor de operatie verhoogt de kans op een nabloeding."
+    }
+  ],
+  "access": [
+    {
+      "id": "art",
+      "kind": "arterielijn",
+      "site": "a. radialis links",
+      "lumens": []
+    },
+    {
+      "id": "cvc",
+      "kind": "cvc",
+      "site": "v. subclavia links",
+      "lumens": [
+        "distaal",
+        "mediaal",
+        "proximaal"
+      ]
+    },
+    {
+      "id": "pac",
+      "kind": "pac",
+      "site": "via een introducer in de v. jugularis interna rechts",
+      "lumens": []
+    },
+    {
+      "id": "piv1",
+      "kind": "perifeer_infuus",
+      "site": "onderarm links",
+      "lumens": [
+        "enkel"
+      ]
+    },
+    {
+      "id": "pacing",
+      "kind": "pacedraden",
+      "site": "epicardiaal, atriaal en ventriculair",
+      "lumens": []
+    },
+    {
+      "id": "drain_med",
+      "kind": "drain",
+      "site": "mediastinaal",
+      "lumens": []
+    },
+    {
+      "id": "drain_pl",
+      "kind": "drain",
+      "site": "pleura links",
+      "lumens": []
+    },
+    {
+      "id": "tube",
+      "kind": "tube",
+      "site": "oraal",
+      "lumens": []
+    },
+    {
+      "id": "kath",
+      "kind": "katheter",
+      "site": "blaas",
+      "lumens": []
+    }
+  ],
+  "pump_lumens": {
+    "noradrenaline": "cvc/distaal",
+    "propofol": "cvc/mediaal",
+    "onderhoud": "piv1/enkel"
+  },
   "monitor": {
     "channels": [
       "ecg",

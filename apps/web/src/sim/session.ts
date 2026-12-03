@@ -491,7 +491,7 @@ if (typeof window !== 'undefined') {
     runner: () => current,
     fastForward: (seconds: number) => current?.runFor(seconds),
     /** Round 6: start a case with a given patient number (screenshots and tests). */
-    start: (id: string, variant = 0) => startScenario(id, undefined, variant).variant,
+    start: (id: string, variant = 0, level?: Level) => startScenario(id, level, variant).variant,
     reference: (scriptId: string) => {
       const r = referenceRun(scriptId).runner;
       return { status: r.status, hash: r.runlog.outcome_hash, actions: r.runlog.actions.length };

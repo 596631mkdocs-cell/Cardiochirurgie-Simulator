@@ -211,7 +211,7 @@ describe('F2 · H1–H6 voorgeschiedenis, OK-verslag en aanwijzingen', () => {
     const s = sc('V1');
     const r = playScript(s, []);
     expect(r.log.map((l) => l.text).join(' ')).not.toContain(s.clues[0]!.text);
-    const d = buildDebrief(s, r, scoreRun(r));
+    const d = buildDebrief(s, r, scoreRun(s, r));
     expect(d.clues).toEqual(s.clues.map((c) => ({ text: c.text, why: c.why })));
   });
 });
@@ -242,8 +242,8 @@ describe('F2 · H8–H9 om een aanwijzing vragen', () => {
     const a = playScript(s, script);
     const b = playScript(s, []);
     expect(a.runlog.actions.filter((x) => x.action.type === 'clue_request').map((x) => x.t)).toEqual([100, 252]);
-    const sa = scoreRun(a);
-    const sb = scoreRun(b);
+    const sa = scoreRun(s, a);
+    const sb = scoreRun(s, b);
     expect(sa.total).toBe(sb.total);
     expect(sa.expected.map((e) => e.status)).toEqual(sb.expected.map((e) => e.status));
     expect(a.runlog.outcome_hash).toBe(b.runlog.outcome_hash);
@@ -374,7 +374,7 @@ describe('F10 · S1–S8 stoppen en stand-by', () => {
     const r = new ScenarioRunner(s);
     r.act(NORA_STANDBY);
     r.runFor(60);
-    expect(r.snap.infusions.noradrenaline).toBe(0);
+    expect(r.snap.infusions.noradrenaline ?? 0).toBe(0);
     expect(r.standbyDose('noradrenaline')).toBe(0.06);
     const plan = r.planOrder(nora(0.06))!;
     expect(plan.kind).toBe('infuus_hervat');
@@ -425,15 +425,15 @@ describe('F10 · S1–S8 stoppen en stand-by', () => {
   });
   it('S5: voor de herkenning is stand-by stoppen en hervatten het zetten van die dosis', () => {
     const k7 = sc('K7');
-    const stop = scoreRun(playScript(k7, [{ t: 120, action: { type: 'infusion_set', drug: 'adrenaline', dose: 0 } }]));
-    const sb = scoreRun(playScript(k7, [{ t: 120, action: { type: 'infusion_set', drug: 'adrenaline', dose: 0, standby: true } }]));
+    const stop = scoreRun(k7, playScript(k7, [{ t: 120, action: { type: 'infusion_set', drug: 'adrenaline', dose: 0 } }]));
+    const sb = scoreRun(k7, playScript(k7, [{ t: 120, action: { type: 'infusion_set', drug: 'adrenaline', dose: 0, standby: true } }]));
     const e = (x: typeof stop) => x.expected.find((y) => y.id === 'catecholamines_omlaag');
     expect(e(sb)?.status).toBe(e(stop)?.status);
     expect(e(sb)?.at).toBe(120);
     const v1 = sc('V1');
-    const up = scoreRun(playScript(v1, [{ t: 100, action: NORA_STANDBY }, { t: 200, action: nora(0.2) }]));
+    const up = scoreRun(v1, playScript(v1, [{ t: 100, action: NORA_STANDBY }, { t: 200, action: nora(0.2) }]));
     expect(up.harmful.map((h) => h.id)).toContain('vasopressor_zonder_vulling');
-    const same = scoreRun(playScript(v1, [{ t: 100, action: NORA_STANDBY }, { t: 200, action: nora(0.06) }]));
+    const same = scoreRun(v1, playScript(v1, [{ t: 100, action: NORA_STANDBY }, { t: 200, action: nora(0.06) }]));
     expect(same.harmful.map((h) => h.id)).not.toContain('vasopressor_zonder_vulling');
   });
   it('S6: logboek en debrief zeggen "op stand-by" en "hervat (dosis)", niet "gestopt" of "nieuwe spuit"', () => {
@@ -443,7 +443,7 @@ describe('F10 · S1–S8 stoppen en stand-by', () => {
     expect(lines.some((x) => /noradrenaline op stand-by/i.test(x))).toBe(true);
     expect(lines.some((x) => /noradrenaline hervat \(0,06 µg\/kg\/min\)/i.test(x))).toBe(true);
     for (const x of lines) expect(x).not.toMatch(/gestopt|stoppen|nieuwe spuit/i);
-    const d = buildDebrief(s, r, scoreRun(r));
+    const d = buildDebrief(s, r, scoreRun(s, r));
     const orders = d.orders.map((o) => o.label).join(' | ');
     expect(orders).toMatch(/Noradrenaline op stand-by/);
     expect(orders).toMatch(/Noradrenaline hervat \(0,06 µg\/kg\/min\)/);
@@ -520,6 +520,7 @@ describe('N1–N4 wat niet mag veranderen', () => {
   it('N4: de nieuwe inhoud is placeholder, en de vertragingen komen uit het register', () => {
     for (const s of SCENARIOS) expect(s.clinical_review.validation_status, s.id).toBe('placeholder');
     const src = readFileSync(new URL('../../packages/scenario/src/runner.ts', import.meta.url), 'utf8');
-    expect(src).toMatch(/infuus_hervat'[^\n]*infusionChange|infusionChange[^\n]*infuus_hervat/);
+    expect(src).toMatch(/kind = 'infuus_hervat';\s*delay = d\.infusionChange;/);
+    expect(src).toMatch(/kind = 'infuus_standby';\s*delay = d\.infusionStop;/);
   });
 });

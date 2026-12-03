@@ -115,6 +115,135 @@
       }
     }
   },
+  "handover": {
+    "form": "telefoon",
+    "reason": [
+      {
+        "text": "de drains sinds aankomst flink blijven lopen: nu {drain} mL per uur.",
+        "when": [
+          {
+            "variable": "drainRate",
+            "op": ">",
+            "value": 150
+          }
+        ]
+      },
+      {
+        "text": "De MAP is {map}, de CVD {cvp}."
+      }
+    ],
+    "question": "Wil je komen, en moet ik iets klaarzetten?"
+  },
+  "history": {
+    "conditions": [
+      "Gedegenereerde biologische aortaklep (geplaatst 2014)",
+      "Verwijde aorta ascendens",
+      "Lichte leverfunctiestoornis"
+    ],
+    "medication": [
+      "acenocoumarol (vijf dagen voor de operatie gestopt, overbrugd met heparine)",
+      "metoprolol",
+      "pantoprazol"
+    ],
+    "allergies": [
+      "geen bekende allergieën"
+    ],
+    "function": "Goede linkerkamerfunctie; zelfstandig."
+  },
+  "or_report": {
+    "procedure": "Redo-sternotomie, vervanging van de aortaklep en van de aorta ascendens met een vaatprothese.",
+    "times": "Pomptijd 240 min, afklemtijd 165 min.",
+    "weaning": "Van de bypass met lage dosis noradrenaline.",
+    "blood": "Vier eenheden erytrocyten, twee eenheden plasma en één eenheid trombocyten. Protamine gegeven; op de OK geen nieuwe stollingstest.",
+    "echo": "Klepprothese goed, goede functie van beide kamers.",
+    "particulars": "Na protamine bleef het diffuus bloeden; twee keer nagekeken zonder chirurgische bron. Veel kristalloïd tijdens de lange ingreep.",
+    "transfer": "Overgenomen met {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
+  },
+  "clues": [
+    {
+      "text": "Protamine gegeven; op de OK geen nieuwe stollingstest.",
+      "why": "Of de heparine helemaal is opgeheven, is niet gecontroleerd."
+    },
+    {
+      "text": "Veel kristalloïd tijdens de lange ingreep.",
+      "why": "Verdunning en een lange pomptijd verlagen stollingsfactoren, fibrinogeen en plaatjes."
+    }
+  ],
+  "access": [
+    {
+      "id": "art",
+      "kind": "arterielijn",
+      "site": "a. radialis links",
+      "lumens": []
+    },
+    {
+      "id": "cvc",
+      "kind": "cvc",
+      "site": "v. subclavia links",
+      "lumens": [
+        "distaal",
+        "mediaal",
+        "proximaal"
+      ]
+    },
+    {
+      "id": "pac",
+      "kind": "pac",
+      "site": "via een introducer in de v. jugularis interna rechts",
+      "lumens": []
+    },
+    {
+      "id": "piv1",
+      "kind": "perifeer_infuus",
+      "site": "onderarm links",
+      "lumens": [
+        "enkel"
+      ]
+    },
+    {
+      "id": "piv2",
+      "kind": "perifeer_infuus",
+      "site": "hand rechts",
+      "lumens": [
+        "enkel"
+      ]
+    },
+    {
+      "id": "pacing",
+      "kind": "pacedraden",
+      "site": "epicardiaal, atriaal en ventriculair",
+      "lumens": []
+    },
+    {
+      "id": "drain_med",
+      "kind": "drain",
+      "site": "mediastinaal",
+      "lumens": []
+    },
+    {
+      "id": "drain_pl",
+      "kind": "drain",
+      "site": "pleura links",
+      "lumens": []
+    },
+    {
+      "id": "tube",
+      "kind": "tube",
+      "site": "oraal",
+      "lumens": []
+    },
+    {
+      "id": "kath",
+      "kind": "katheter",
+      "site": "blaas",
+      "lumens": []
+    }
+  ],
+  "pump_lumens": {
+    "noradrenaline": "cvc/distaal",
+    "propofol": "cvc/mediaal",
+    "onderhoud": "piv1/enkel"
+  },
   "monitor": {
     "channels": [
       "ecg",

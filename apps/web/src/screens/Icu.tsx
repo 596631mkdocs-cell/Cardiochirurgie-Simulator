@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { UnitProfile } from '@dsim/parameters';
 import type { AlarmStatus } from '@dsim/physio-engine';
-import { handoverText, publicCard, type MdoOption, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
+import { handoverText, handoverView, publicCard, type MdoOption, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
+import { clueButton } from '../icu/bedcare';
 import { audio } from '../audio/audio';
 import { BedsideMonitor, monitorScales } from '../icu/Monitor';
 import { DrainsPanel, LabPanel, Logbook, PatientPanel, PumpsPanel, SupportPanel, VentPanel } from '../icu/Panels';
@@ -443,6 +444,15 @@ export function IcuRun({ id }: { id: string }) {
                 </button>
               ))}
             </nav>
+            {/* IC round 17.1 (H7, H8): one clue of the handover per request, only when the setting is on. */}
+            {(() => {
+              const cb = clueButton(settings, runner);
+              return cb && (
+                <button className="wbtn clue-btn" data-testid="clue-btn" aria-label={`${cb.label} (nog ${cb.left})`} onClick={() => act({ type: 'clue_request' })} disabled={ended}>
+                  <span className="wglyph" aria-hidden="true">?</span><span className="wlab">{cb.label}</span>
+                </button>
+              );
+            })()}
             <div role="tablist" aria-label="Kijken" aria-orientation="vertical">
               {(Object.keys(VIEW_NAME) as ViewId[]).map((k) => (
                 <button key={k} role="tab" id={`tab-${k}`} aria-selected={!action && view === k} aria-controls={!action && view === k ? 'icu-tabpanel' : undefined} className={`wbtn${!action && view === k ? ' on' : ''}`} onClick={() => openView(k)}>
@@ -536,11 +546,21 @@ export function IcuRun({ id }: { id: string }) {
         })()}
         {handover && !ended && (
           <Modal title="Overdracht" onClose={() => setHandover(false)} footer={<button className="btn primary big" onClick={() => setHandover(false)}>Naar bed</button>}>
-            <p className="muted small">{s.patient.shift}, {s.patient.clock_start} · niveau {LEVEL_NL[runner.level]}</p>
-            <p>De verpleegkundige van {s.patient.bed} belt je over de patiënt ({publicCard(s).title}):</p>
-            <blockquote className="handover">{handoverText(s)}</blockquote>
-            <p className="muted small">{s.patient.age_text} · {fmt(s.patient.weight_kg)} kg · voorgeschiedenis: {s.patient.diagnosis}</p>
-            <p className="muted small">De klok loopt zodra je naar bed gaat. Kijk eerst naar de patiënt; de monitor staat naast het bed.</p>
+            <p className="muted small">{s.patient.shift}, {s.patient.clock_start} · niveau {LEVEL_NL[runner.level]} · {publicCard(s).title} · {fmt(s.patient.weight_kg)} kg</p>
+            <p className="muted small">Fictieve patiënt · trainingssimulatie, geen klinisch hulpmiddel. De klok loopt zodra je naar bed gaat.</p>
+            {/* IC round 17.1 (R2): the form first (a call, or at the bed), her own words, the history, her question last. */}
+            {(() => {
+              const h = handoverView(runner);
+              return (
+                <div data-testid="handover" data-form={h.form}>
+                  <p data-testid="handover-opening">{h.opening}</p>
+                  <blockquote className="handover">{handoverText(s)}</blockquote>
+                  <p className="small">{h.historyLine}</p>
+                  <p className="muted small">{h.reportNote}</p>
+                  <p data-testid="handover-question"><strong>{h.question}</strong></p>
+                </div>
+              );
+            })()}
           </Modal>
         )}
         {confirmEnd && !ended && (

@@ -380,3 +380,17 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   het kind harder gaat ademen en zijn piekinspiratoire flow boven de ingestelde flow komt: daalt ze geleidelijk of vrij
   plotseling? Het model laat haar scherp dalen vanaf het punt waar beide flows gelijk zijn. Daardoor kan de hypoxische
   ademprikkel niet sterker zijn dan 0,03 per mmHg zonder dat de ademfrequentie gaat slingeren (A429).
+- **V360** (IC 17.1, F1) Voor een IC-verpleegkundige of intensivist, per casus: waarom belt een verpleegkundige op dat
+  moment, en wat vraagt ze? Of komt de arts op dat moment al aan bed (nu V5, V8, K1, K6, K7)? Tekst per casus in
+  `docs/verslag-ronde-17.md`.
+- **V361** (IC 17.1, F2) Wat staat in een echt OK-verslag en in de overdracht van de anesthesioloog na een CABG of
+  klepoperatie bij een volwassene, en na een VSD- of Fallotcorrectie bij een zuigeling? Welke getallen zijn
+  gebruikelijk (pomptijd, afklemtijd, vochtbalans, bloedproducten)? Kloppen de tijden die nu in de casussen staan?
+- **V362** (IC 17.1, F3) Welke toegangen heeft zo'n patiënt standaard (plaats van de arterielijn, CVC met hoeveel
+  lumens, PA-katheter of LA-lijn bij kinderen, perifere infusen), en welke pomp loopt waar? Mogen middelen een lumen
+  delen? Nu: één pomp per lumen (A473).
+- **V363** (IC 17.1, F10) Stand-by in de praktijk: voor welke middelen, hoe lang mag een spuit op stand-by staan, hoe
+  snel is een hervatte pomp weer op dosis, en wat is het risico bij doorspuiten van een lijn waarin nog een middel
+  staat? Nu: hervatten even snel als een dosiswijziging (A475), geen limiet, en doorspuiten niet gemodelleerd.
+- **V364** (IC 17.1, H6) Welke aanwijzing hoort per casus in voorgeschiedenis of verslag, en welke is te veel? De tabel
+  met zinnen en waarom staat in `docs/verslag-ronde-17.md`.
