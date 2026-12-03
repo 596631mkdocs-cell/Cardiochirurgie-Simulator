@@ -1,3 +1,5 @@
+import { appendFileSync } from 'node:fs';
+
 // Decision of the user (3 December 2026): the freshness checks of the sensitivity analysis of round 6b-A.4
 // (docs/kalibratie/R6bA4-gevoeligheid.{json,md}) and of the priority list (docs/kalibratie/prioriteit.md) do not
 // block the CI. They warn. The 6b-A chat owns these files and runs them again after every merged pull request that
@@ -20,7 +22,13 @@ export function versheid(wat: string, klopt: boolean, opdracht: string, detail =
   const tekst = `Niet meer vers: ${wat}${detail ? ` (${detail})` : ''}. Eigenaar: de 6b-A-chat. Draai opnieuw: ${opdracht}`;
   gegeven.push(tekst);
   console.warn(`WAARSCHUWING ${tekst}`);
-  if (process.env.GITHUB_ACTIONS) console.log(`::warning title=Versheid r6bA4/prioriteit::${tekst}`);
+  if (process.env.GITHUB_ACTIONS) {
+    // Tegenlezing #53 (tweede lezing, T2): through console.log the command line got colour codes in front and was no
+    // longer recognised as an annotation. Written raw, on a line of its own, and also in the job summary.
+    process.stdout.write(`\n::warning title=Versheid r6bA4/prioriteit::${tekst}\n`);
+    const samenvatting = process.env.GITHUB_STEP_SUMMARY;
+    if (samenvatting) appendFileSync(samenvatting, `- ⚠️ ${tekst}\n`);
+  }
   return false;
 }
 

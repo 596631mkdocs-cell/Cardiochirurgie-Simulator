@@ -659,7 +659,10 @@ export function rapport(doc: Resultaat): string {
     for (const g of c.gekozen) L.push(`| \`${g.id}\` | ${soortKort(g.soort)} | ${getal(g.bereik[0])}–${getal(g.bereik[1])} | ${pct(g.mediaan_effect).replace('+', '')} | ${g.kantelingen} van 13 | ${g.lager} | ${g.hoger} |`);
     if (!c.gekozen.length) L.push('| (geen) | | | | | | |');
     const afloop = Object.entries(c.samenspel.afloop_goed).sort(([a], [b]) => a.localeCompare(b)).map(([k, n]) => `${n} ${k}`).join(', ');
-    L.push('', `Samenspel: ${c.samenspel.trekkingen} trekkingen met een uitkomst, ${c.samenspel.geweigerd} door het model geweigerd, ${c.samenspel.ongeldig} ongeldige combinaties (niet gedraaid). R² op de gekozen waarden: B1 ${getal(c.samenspel.r2_b1)}, B2 ${getal(c.samenspel.r2_b2)}, eindmoment zonder behandeling ${r2t(c.samenspel, 'geen')}, eindmoment met goed spel ${r2t(c.samenspel, 'goed')}. Afloop met goed spel: ${afloop || '–'}.`, '');
+    // Tweede lezing #53 (T7): a pair already equal at the register values is not counted as invalid per draw; say so here.
+    const infoS = new ScenarioRunner(s).params.info;
+    const alBij = ORDENINGEN.filter(([x, y]) => infoS[x] && infoS[y] && !((infoS[x]?.value as number) < (infoS[y]?.value as number))).map(([x, y]) => `\`${x}\` = \`${y}\``);
+    L.push('', `Samenspel: ${c.samenspel.trekkingen} trekkingen met een uitkomst, ${c.samenspel.geweigerd} door het model geweigerd, ${c.samenspel.ongeldig} ongeldige combinaties (niet gedraaid${alBij.length ? `; elke run heeft al bij de registerwaarden ${alBij.join(', ')}, zie "Bevindingen aan de rand"` : ''}). R² op de gekozen waarden: B1 ${getal(c.samenspel.r2_b1)}, B2 ${getal(c.samenspel.r2_b2)}, eindmoment zonder behandeling ${r2t(c.samenspel, 'geen')}, eindmoment met goed spel ${r2t(c.samenspel, 'goed')}. Afloop met goed spel: ${afloop || '–'}.`, '');
   }
   // S9: coverage of the questionnaire.
   L.push('## Dekking van de vragenlijst', '');

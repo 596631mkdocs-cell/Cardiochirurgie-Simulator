@@ -32,6 +32,12 @@ gemarkeerd staan; `content/test/r6bA4-vragenlijst.test.ts` doet dat voor R6-2 en
 
 ## Hoe het model een vraag beantwoordt
 
+> **Let op (3 december 2026).** De tabel in dit deel is die van de eerste vastlegging (R6-1). Geldend is R6-3 met
+> vastlegging v4: welke vragen kalibratie of toets zijn en wat elke vraag informeert, staat in
+> `content/kalibratie/R6-vragen-v3.json` en in "Opnieuw vastgelegd op 3 december 2026 (v4)" hieronder. Daar staat ook de
+> uitzondering op "een ingreep loopt direct": B14 meet juist de tijd van de opdracht tot de start (via de bloedbank);
+> het model geeft daar de registerwaarde plus één rekenstap (15,0167 min bij 900 s).
+
 - Het model draait de casus zoals de leerling die krijgt, met dezelfde gebeurtenissen in de tijdlijn. Het MDO en het
   einde van de casus staan uit, zodat de meting niet afbreekt.
 - Een ingreep loopt direct, zonder de tijd van de opdracht aan de verpleegkundige of het wachten op een collega. Zo

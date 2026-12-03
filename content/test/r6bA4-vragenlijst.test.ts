@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { KALIBRATIE_R6, KALIBRATIE_R6_2, KALIBRATIE_R6_3, verschillenVragenlijst, voorspel, voorspelAlle, type KalibratieVraag, type Voorspelling } from '../kalibratie';
 import { DREMPEL, leesResultaat, noemt } from './r6bA4-analyse';
-import { TIJD_MIN_MIN, reactie as reactieVan, verschuiving } from './r6bA4-vragen';
+import { TIJD_MIN_MIN, reactie as reactieVan, velden, verschuiving } from './r6bA4-vragen';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url));
 const sha = (p: string) => createHash('sha256').update(read(p)).digest('hex');
@@ -112,6 +112,14 @@ describe('S9b: de geldende vragenlijst (R6-3)', () => {
     expect(r.per_veld.waarde ?? 0).toBeLessThan(0.15);
   }, 300_000);
 
+  it('tweede lezing T6: de dekkingsregel weegt bij een vraag met tijden ook begint na', () => {
+    const met = GELDEND.vragen.find((q) => q.tijden);
+    const zonder = GELDEND.vragen.find((q) => !q.tijden);
+    if (!met || !zonder) throw new Error('geen vraag met en zonder tijden');
+    expect(velden(met)).toEqual(['waarde', 'begin_min', 'maximaal_min']);
+    expect(velden(zonder)).toEqual(['waarde']);
+  });
+
   it('tegenlezing T6: een tijd verschuift gemeten tegen minstens één minuut, zoals de breedte van het protocol', () => {
     expect(verschuiving('maximaal_min', 1 / 60, 39.25)).toBeCloseTo(39.25 - 1 / 60, 10);
     expect(verschuiving('maximaal_min', 51.12, 45.95)).toBeCloseTo(5.17 / 51.12, 10);
@@ -195,5 +203,12 @@ describe('S9c: vastleggingen v3 en v4, vóór iemand invult', () => {
     expect(alinea).toContain(doel);
     expect(prereg).not.toMatch(/De geldende vastlegging \(v2\)/);
     expect(prereg).not.toMatch(/schrijft alleen nog v2/);
+    // Tweede lezing #53 (T5): the script predicts the questionnaire in force, and the old table says it is R6-1.
+    expect(script).toMatch(/KALIBRATIE_R6_3\b/);
+    expect(script).not.toMatch(/KALIBRATIE_R6_2\b|KALIBRATIE_R6\b(?!_)/);
+    const oud = prereg.slice(prereg.indexOf('## Hoe het model een vraag beantwoordt'), prereg.indexOf('| Vraag | Doel |'));
+    expect(oud).toMatch(/eerste vastlegging \(R6-1\)/);
+    expect(oud).toMatch(/R6-3/);
+    expect(oud).toMatch(/B14/);
   });
 });

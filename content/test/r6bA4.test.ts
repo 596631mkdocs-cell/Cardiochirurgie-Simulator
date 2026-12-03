@@ -318,6 +318,29 @@ describe('Tegenlezing PR #53: de code van de analyse zelf, niet alleen het besta
     expect(x.spreiding_t).toEqual({ geen: new Set(tGeen).size > 1, goed: new Set(tGoed).size > 1 });
     expect(x.klein_aantal).toBe(Math.min(x.r2_b1, x.r2_b2) >= R2_MIN);
   }, 600_000);
+  it('tweede lezing T3: een grens die het model weigert, telt in screening en bevestiging niet mee (V8, hemo.msfp0)', () => {
+    const s = scenario('V8');
+    const c = casus('V8');
+    const r = screenRij(s, c.referentie as Paar, 'hemo.msfp0');
+    expect(r.lo.fout).toBeDefined();
+    expect(r.vergelijkingen).toBe(1);
+    expect(r.effect).toBeGreaterThan(0);
+    expect(exactJson(r)).toBe(exactJson(c.screening['hemo.msfp0']));
+    // The other patients' references only steer the effect; the refused bound must stay out of every patient.
+    const b = bevestig(s, 'hemo.msfp0', new Map(VARIANTEN.map((v) => [v, c.referentie as Paar])));
+    for (const p of b.per_variant) {
+      expect(p.fout, `patiënt ${p.variant}`).toBeDefined();
+      expect(p.vergelijkingen, `patiënt ${p.variant}`).toBe(1);
+    }
+    expect(b.gewicht).toBeGreaterThan(0);
+  }, 300_000);
+  it('tweede lezing T3: de geldigheidsregel kent de drie paren van de stolling', () => {
+    expect(ORDENINGEN).toEqual([
+      ['coag.fib_crit', 'coag.fib_adequate'],
+      ['coag.plt_crit', 'coag.plt_adequate'],
+      ['coag.factor_crit', 'coag.factor_adequate'],
+    ]);
+  });
   it('T4: zonder spreiding in het eindmoment toont het rapport geen R² van 1', () => {
     const md = rapport(doc);
     for (const [id, c] of Object.entries(doc.casussen)) {

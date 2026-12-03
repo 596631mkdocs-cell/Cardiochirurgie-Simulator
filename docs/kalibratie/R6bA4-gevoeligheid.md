@@ -2,7 +2,7 @@
 
 Gegenereerd door `npx vite-node scripts/dev/r6bA4_gevoeligheid.ts` uit `R6bA4-gevoeligheid.json`; niet met de hand bewerken.
 
-Model: engine 0.6.0, commit `3d3994c`.
+Model: engine 0.6.0, commit `ea1413d`.
 
 **Wat dit is.** Dit rapport toont de gevoeligheid van het model binnen de bereiken van het register. Alle waarden en bereiken zijn placeholder; het is geen klinische waarheid. Het zegt welke waarden het beloop van een casus in het model bepalen, en dus waar het oordeel van een clinicus het meeste uitmaakt.
 
@@ -27,9 +27,9 @@ Meetmaten, uit de stabilisatievoorwaarden van de casus zelf: **B1** de eerste ke
 | V5 | 825 | 734 | 10 | 6 | 6 | 0,594 / 0,351 | 0,61 / 0,38 | 0,614 / 0,266 | nee |
 | V6 | 825 | 730 | 15 | 10 | 6 | 0,868 / 0,861 | 0,876 / 0,908 | 0,0413 / 0,611 | ja |
 | V7 | 825 | 694 | 15 | 11 | 6 | 0,614 / 0,25 | 0,894 / 0,334 | 0,181 / 0,516 | nee |
-| V8 | 824 | 749 | 7 | 6 | 6 | 0,985 / 0,306 | 0,985 / 0,318 | 1 / 1 | nee |
+| V8 | 824 | 749 | 7 | 6 | 6 | 0,985 / 0,306 | 0,985 / 0,318 | 1 / geen spreiding | nee |
 | K1 | 825 | 701 | 22 | 17 | 6 | 0,173 / 0,463 | 0,733 / 0,635 | 0,553 / 0,532 | nee |
-| K6 | 824 | 717 | 17 | 14 | 6 | 0,65 / 0,928 | 0,762 / 0,987 | 0,649 / 1 | nee |
+| K6 | 824 | 717 | 17 | 14 | 6 | 0,65 / 0,928 | 0,762 / 0,987 | 0,649 / geen spreiding | nee |
 | K7 | 825 | 691 | 14 | 10 | 6 | 0,379 / 0,0922 | 0,445 / 0,125 | 0,27 / 0,151 | nee |
 
 ## V1: Hypovolemie na CABG
@@ -162,7 +162,7 @@ Kernvoorwaarden: map >= 60, hr >= 50. Standaardpatiënt zonder behandeling: over
 | `baro.gain` | modelwaarde | 1–6 | 11 % | 0 van 13 | map zonder behandeling −11 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) | map zonder behandeling +0 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling) |
 | `rhythm.vf_shock_p0` | modelwaarde | 0,5–0,9 | 0 % | 3 van 13 | map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling) | map zonder behandeling +0 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling) |
 
-Samenspel: 200 trekkingen met een uitkomst, 0 door het model geweigerd, 0 ongeldige combinaties (niet gedraaid). R² op de gekozen waarden: B1 0,985, B2 0,306, eindmoment zonder behandeling 1, eindmoment met goed spel 1. Afloop met goed spel: 200 gestabiliseerd.
+Samenspel: 200 trekkingen met een uitkomst, 0 door het model geweigerd, 0 ongeldige combinaties (niet gedraaid). R² op de gekozen waarden: B1 0,985, B2 0,306, eindmoment zonder behandeling 1, eindmoment met goed spel geen spreiding. Afloop met goed spel: 200 gestabiliseerd.
 
 ## K1: Pulmonale hypertensieve crisis na VSD-sluiting
 
@@ -179,7 +179,7 @@ Kernvoorwaarden: pap_map_ratio < 0,6, sao2 >= 0,92, map >= 45. Standaardpatiënt
 | `co2.vd_alv_lowflow` | modelwaarde | 0,05–0,4 | 30 % | 0 van 13 | pap_map_ratio zonder behandeling +1 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); einde zonder behandeling 1150 s in plaats van 1132 s; einde met goed spel 447 s in plaats van 488 s | pap_map_ratio zonder behandeling −1 %; afstand tot stabiel bij goed spel +3 % (van de afstand zonder behandeling); einde zonder behandeling 895 s in plaats van 1132 s; einde met goed spel 594 s in plaats van 488 s |
 | `arrest.noflow_death_s` | modelwaarde | 300–900 | 27 % | 0 van 13 | pap_map_ratio zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 832 s in plaats van 1132 s | pap_map_ratio zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 1432 s in plaats van 1132 s |
 
-Samenspel: 178 trekkingen met een uitkomst, 22 door het model geweigerd, 0 ongeldige combinaties (niet gedraaid). R² op de gekozen waarden: B1 0,173, B2 0,463, eindmoment zonder behandeling 0,553, eindmoment met goed spel 0,532. Afloop met goed spel: 114 gestabiliseerd, 12 overleden, 52 tijd verstreken.
+Samenspel: 178 trekkingen met een uitkomst, 22 door het model geweigerd, 0 ongeldige combinaties (niet gedraaid; elke run heeft al bij de registerwaarden `coag.fib_crit` = `coag.fib_adequate`, zie "Bevindingen aan de rand"). R² op de gekozen waarden: B1 0,173, B2 0,463, eindmoment zonder behandeling 0,553, eindmoment met goed spel 0,532. Afloop met goed spel: 114 gestabiliseerd, 12 overleden, 52 tijd verstreken.
 
 ## K6: Totaal AV-blok na VSD-sluiting
 
@@ -196,7 +196,7 @@ Kernvoorwaarden: map >= 50, hr >= 110. Standaardpatiënt zonder behandeling: ove
 | `isch.cpp_rel_crit` | modelwaarde | 0,45–0,75 | 32 % | 1 van 13 | map zonder behandeling +6 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1163 s in plaats van 1059 s | map zonder behandeling −23 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 905 s in plaats van 1059 s |
 | `arrest.noflow_death_s` | modelwaarde | 300–900 | 28 % | 0 van 13 | map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 759 s in plaats van 1059 s | map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 1359 s in plaats van 1059 s |
 
-Samenspel: 200 trekkingen met een uitkomst, 0 door het model geweigerd, 0 ongeldige combinaties (niet gedraaid). R² op de gekozen waarden: B1 0,65, B2 0,928, eindmoment zonder behandeling 0,649, eindmoment met goed spel 1. Afloop met goed spel: 200 gestabiliseerd.
+Samenspel: 200 trekkingen met een uitkomst, 0 door het model geweigerd, 0 ongeldige combinaties (niet gedraaid; elke run heeft al bij de registerwaarden `coag.fib_crit` = `coag.fib_adequate`, zie "Bevindingen aan de rand"). R² op de gekozen waarden: B1 0,65, B2 0,928, eindmoment zonder behandeling 0,649, eindmoment met goed spel geen spreiding. Afloop met goed spel: 200 gestabiliseerd.
 
 ## K7: JET na correctie van Fallot
 
@@ -213,46 +213,41 @@ Kernvoorwaarden: map >= 54, ci >= 2,7, hr <= 190. Standaardpatiënt zonder behan
 | `hemo.beta_lv` | modelwaarde | 0,2–1 | 7 % | 5 van 13 | map zonder behandeling −0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 2226 s in plaats van 2360 s | map zonder behandeling +0 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); einde zonder behandeling 2100 s in plaats van 2360 s; zonder behandeling: tijd verstreken in plaats van overleden |
 | `rhythm.atrial_kick` | modelwaarde | 0,15–0,25 | 6 % | 3 van 13 | map zonder behandeling +5 %; afstand tot stabiel bij goed spel −3 % (van de afstand zonder behandeling); einde zonder behandeling 2100 s in plaats van 2360 s; zonder behandeling: tijd verstreken in plaats van overleden | map zonder behandeling +2 %; afstand tot stabiel bij goed spel −2 % (van de afstand zonder behandeling); einde zonder behandeling 2100 s in plaats van 2360 s; zonder behandeling: tijd verstreken in plaats van overleden |
 
-Samenspel: 200 trekkingen met een uitkomst, 0 door het model geweigerd, 0 ongeldige combinaties (niet gedraaid). R² op de gekozen waarden: B1 0,379, B2 0,0922, eindmoment zonder behandeling 0,27, eindmoment met goed spel 0,151. Afloop met goed spel: 197 gestabiliseerd, 3 overleden.
+Samenspel: 200 trekkingen met een uitkomst, 0 door het model geweigerd, 0 ongeldige combinaties (niet gedraaid; elke run heeft al bij de registerwaarden `coag.fib_crit` = `coag.fib_adequate`, zie "Bevindingen aan de rand"). R² op de gekozen waarden: B1 0,379, B2 0,0922, eindmoment zonder behandeling 0,27, eindmoment met goed spel 0,151. Afloop met goed spel: 197 gestabiliseerd, 3 overleden.
 
 ## Dekking van de vragenlijst
 
-Welke kalibratievraag van R6-1 noemt een gekozen waarde in `informeert`? Uit `content/kalibratie/R6-vragen.json`.
+Welke kalibratievraag van de geldende vragenlijst R6-3 noemt een gekozen waarde in `informeert`? Uit `content/kalibratie/R6-vragen-v3.json`. Of de vraag ook op de waarde reageert, toetst `content/test/r6bA4-vragenlijst.test.ts` (S9b).
 
 | Casus | Gekozen waarde | Soort | Gedekt door |
 | --- | --- | --- | --- |
-| V2 | `peri.vref_ml_kg` | modelwaarde | A1, A3, A5 |
+| V2 | `peri.vref_ml_kg` | modelwaarde | A1, A3, A5, A9 |
 | V2 | `reexpl.open_s` | proces- of teamtijd | A12 |
-| V2 | `peri.p0` | modelwaarde | A1, A3, A5 |
+| V2 | `peri.p0` | modelwaarde | A1, A3, A5, A9 |
 | V2 | `peri.drain_strip_gain` | modelwaarde | A9 |
 | V2 | `peri.evac_tau_s` | modelwaarde | A9 |
-| V2 | `hemo.msfp0` | modelwaarde | geen |
-| V7 | `bleed.med_max_ml_kg_h` | modelwaarde | B1 |
-| V7 | `coag.plt_adequate` | modelwaarde | B3 |
+| V2 | `hemo.msfp0` | modelwaarde | A1, A3, A5, A9 |
+| V7 | `bleed.med_max_ml_kg_h` | modelwaarde | B1, B2, B4, B13 |
+| V7 | `coag.plt_adequate` | modelwaarde | B3, B13 |
 | V7 | `coag.fib_rise_per_mg_kg` | modelwaarde | B2, B6 |
-| V7 | `coag.w_fib` | modelwaarde | B2 |
-| V7 | `order.delay_blood_plt_s` | proces- of teamtijd | geen |
+| V7 | `coag.w_fib` | modelwaarde | B1, B2, B3 |
+| V7 | `order.delay_blood_plt_s` | proces- of teamtijd | B14 |
 | V7 | `coag.fib_adequate` | modelwaarde | B2 |
 
 | Kalibratievraag | Casus | Noemt een gekozen waarde |
 | --- | --- | --- |
-| A1 | V2 | `peri.vref_ml_kg`, `peri.p0` |
-| A3 | V2 | `peri.vref_ml_kg`, `peri.p0` |
-| A4 | V2 | nee |
-| A5 | V2 | `peri.vref_ml_kg`, `peri.p0` |
-| A8 | V2 | nee |
-| A9 | V2 | `peri.drain_strip_gain`, `peri.evac_tau_s` |
-| A10 | V2 | nee |
+| A1 | V2 | `peri.vref_ml_kg`, `peri.p0`, `hemo.msfp0` |
+| A3 | V2 | `peri.vref_ml_kg`, `peri.p0`, `hemo.msfp0` |
+| A5 | V2 | `peri.vref_ml_kg`, `peri.p0`, `hemo.msfp0` |
+| A9 | V2 | `peri.vref_ml_kg`, `peri.p0`, `peri.drain_strip_gain`, `peri.evac_tau_s`, `hemo.msfp0` |
 | A12 | V2 | `reexpl.open_s` |
-| B1 | V7 | `bleed.med_max_ml_kg_h` |
-| B2 | V7 | `coag.fib_rise_per_mg_kg`, `coag.w_fib`, `coag.fib_adequate` |
-| B3 | V7 | `coag.plt_adequate` |
-| B4 | V7 | nee |
+| B1 | V7 | `bleed.med_max_ml_kg_h`, `coag.w_fib` |
+| B2 | V7 | `bleed.med_max_ml_kg_h`, `coag.fib_rise_per_mg_kg`, `coag.w_fib`, `coag.fib_adequate` |
+| B3 | V7 | `coag.plt_adequate`, `coag.w_fib` |
+| B4 | V7 | `bleed.med_max_ml_kg_h` |
 | B6 | V7 | `coag.fib_rise_per_mg_kg` |
-| B7 | V7 | nee |
-| B8 | V7 | nee |
-| B9 | V7 | nee |
-| B12 | V7 | nee |
+| B13 | V7 | `bleed.med_max_ml_kg_h`, `coag.plt_adequate` |
+| B14 | V7 | `order.delay_blood_plt_s` |
 
 ### Concept voor de andere casussen
 
