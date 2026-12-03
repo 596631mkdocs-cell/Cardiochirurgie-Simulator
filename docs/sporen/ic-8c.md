@@ -1,7 +1,7 @@
 # Werkstand IC-spoor, ronde 8c (wat als)
 
 Eigen werkstand voor ronde 8c, naast `docs/sporen/ic.md`. Daar werkt tegelijk een tweede IC-chat aan 6b-A.4, en dit
-bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 2026-12-03.
+bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 2026-12-03 (review R8c.3).
 
 ## Waar we zijn
 
@@ -24,9 +24,13 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
   zat; 8c.3 staat daardoor nog niet in `main`. Main (tot #44) is op 2026-12-03 binnengehaald op de branch, zonder
   conflict. Nieuwe pull request: #45 (`ronde-8c-3-naast-elkaar` → `main`). Review: wacht op R8c.3 van Astra.
 
+- **Review R8c.3 (issue #48, B1–B7):** 8c.3 zit in `main` (#45). Alle zeven nagespeeld en verwerkt op
+  `ronde-8c-herstel-r8c3` (vanaf `main`). B1 was blokkerend. Verslag: "Review R8c.3 verwerkt" in
+  `docs/verslag-ronde-8c.md`; aanname A570; les 34. Pull request: zie hieronder.
+
 ## Volgende stap
 
-1. **8c.3:** pull request #45 naar `main`; review R8c.3 van Astra afwachten en verwerken;
+1. **R8c.3:** pull request van `ronde-8c-herstel-r8c3` naar `main`; Astra kijkt opnieuw (B1 was blokkerend);
    speelmoment van de gebruiker. Daarmee is ronde 8c af.
 3. Open uit 8c.2 (zie "Wat nog niet klopt" in het verslag):
    - verschuiving van trekkingen binnen één stap;
@@ -49,4 +53,5 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
 
 ## Nummers
 
-Blok van ronde 8c: A450–A469 en V350–V359. Uitgedeeld: A450–A469 en V350–V356. Het A-blok van 8c is op; een volgende aanname vraagt een nieuw blok uit A400–A599.
+Blok van ronde 8c: A450–A469 en V350–V359; tweede A-blok A570–A579 (gekozen ver van de andere IC-chats, die vanaf
+A423 oplopen). Uitgedeeld: A450–A469, A570 en V350–V356.
