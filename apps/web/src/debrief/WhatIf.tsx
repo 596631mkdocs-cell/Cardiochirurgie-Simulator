@@ -11,10 +11,11 @@ import type { WhatIfResult } from '@dsim/scenario';
 
 /** Parse m:ss or mm:ss (or plain seconds) into seconds; null when it is not a time. */
 function parseTime(x: string): number | null {
-  const m = /^\s*(\d+)\s*(?::\s*(\d{1,2}))?\s*$/.exec(x);
+  // Tegenlezing R8c.3 T5: the panel writes half seconds as 1:09,5; that notation is read back as well.
+  const m = /^\s*(\d+)\s*(?::\s*(\d{1,2}(?:[.,]\d+)?))?\s*$/.exec(x);
   if (!m) return null;
   if (m[2] === undefined) return Number(m[1]);
-  const sec = Number(m[2]);
+  const sec = Number(m[2].replace(',', '.'));
   return sec < 60 ? Number(m[1]) * 60 + sec : null;
 }
 

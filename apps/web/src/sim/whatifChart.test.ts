@@ -272,3 +272,26 @@ describe('review R8c.3', () => {
     expect(c.bands.find((b) => b.side === 'gelijk')?.label).toBe('Gelijk aan je run tot 1:09,5');
   });
 });
+
+describe('tegenlezing R8c.3', () => {
+  it('T1: dezelfde eindtijd, maar de variant in stilstand en de run niet: geen "dezelfde afloop"', () => {
+    const run = finalize(playScript(scenarioById('V8') as Scenario, [{ t: 42, action: { type: 'defibrillate', joules: 150, sync: false } as RunnerAction }], { dt: 1, maxSeconds: 60, variant: 1 }), 'eigen run');
+    const res = whatIfRun(run, { kind: 'weglaten', index: 0 });
+    if (!res.ok) throw new Error(res.reason);
+    expect(res.original.snap.arrest).toBe(false);
+    expect(res.runner.snap.arrest).toBe(true);
+    const sum = whatIfSummary(res);
+    expect(sum.same).toBe(false);
+    expect(sum.headline).toBe('In het model een andere afloop: in je run beëindigd op 1:00, met circulatie; in de variant niet verder doorgerekend dan je run (1:00), in circulatiestilstand.');
+  });
+  it('T2: de band en de markering van het ritmeverschil noemen hetzelfde moment, bij dt 0,5, 1 en 2', () => {
+    for (const dt of [0.5, 1, 2]) {
+      const run = finalize(playScript(scenarioById('V8') as Scenario, [{ t: 42, action: { type: 'defibrillate', joules: 150, sync: false } as RunnerAction }], { dt, maxSeconds: 60, variant: 1 }), 'eigen run');
+      const res = whatIfRun(run, { kind: 'weglaten', index: 0 });
+      if (!res.ok) throw new Error(res.reason);
+      const c = chart(res);
+      const runBand = c.bands.find((b) => b.side === 'run')!;
+      expect(res.rhythmFrom, `dt ${dt}`).toBe(runBand.t1);
+    }
+  });
+});

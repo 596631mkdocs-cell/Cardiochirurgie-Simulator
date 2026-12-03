@@ -236,7 +236,8 @@ export function LineChart(p: Props) {
       </svg>
       {shownT !== null && shownT !== undefined && shownT >= p.x0 && shownT <= p.x1 && (
         <div className="tooltip" style={{ left: Math.min(w - 150, sx(shownT) + 10), top: padT }}>
-          <div className="tooltip-t">{p.cursor === 'measured' ? `cursor ${fmtT(Math.floor(shownT))}` : fmtT(shownT)}</div>
+          {/* Tegenlezing R8c.3 T5: in 'measured' mode every row carries its own measured time; no rounded cursor time above it. */}
+          {p.cursor !== 'measured' && <div className="tooltip-t">{fmtT(shownT)}</div>}
           {p.series.map((s) => (
             <div key={s.id} className="tooltip-row">
               <span className="key" style={{ background: s.color }} />

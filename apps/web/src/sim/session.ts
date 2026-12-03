@@ -436,12 +436,19 @@ export function whatIfSummary(res: WhatIfResult): { run: WhatIfSide; variant: Wh
   const runStatus = `${res.originalEnd.reason} op ${tijd(res.originalEnd.t)}`;
   const varStatus = res.end.kind === 'niet_doorgerekend' ? `niet verder doorgerekend dan je run (${tijd(res.end.t)})` : `${res.end.reason} op ${tijd(res.end.t)}`;
   // The same end, or (tegenlezing T1) a run the learner ended and a variant still going at that same moment.
-  const same = res.end.kind === 'eigen_einde'
+  const sameEnd = res.end.kind === 'eigen_einde'
     ? res.end.reason === res.originalEnd.reason && res.end.t === res.originalEnd.t
     : res.originalEnd.reason === 'beëindigd' && res.end.t === res.originalEnd.t;
+  // Tegenlezing R8c.3 T1: the same moment and reason, but one side in arrest and the other not, is another outcome.
+  const runArrest = res.original.snap.arrest;
+  const varArrest = res.runner.snap.arrest;
+  const same = sameEnd && runArrest === varArrest;
+  const circ = (a: boolean) => (a ? 'in circulatiestilstand' : 'met circulatie');
   const headline = same
     ? `In het model dezelfde afloop: ${runStatus}. De waarden onderweg kunnen wel verschillen.`
-    : `In het model een andere afloop: in je run ${runStatus}, in de variant ${varStatus}.`;
+    : sameEnd
+      ? `In het model een andere afloop: in je run ${runStatus}, ${circ(runArrest)}; in de variant ${varStatus}, ${circ(varArrest)}.`
+      : `In het model een andere afloop: in je run ${runStatus}, in de variant ${varStatus}.`;
   return { run: side(res.original, runStatus), variant: side(res.runner, varStatus), same, headline };
 }
 

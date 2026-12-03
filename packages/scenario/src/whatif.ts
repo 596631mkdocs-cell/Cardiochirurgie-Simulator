@@ -296,7 +296,9 @@ export function whatIf(base: WhatIfBase, change: WhatIfChange, opts: { onStep?: 
   let rhythmFrom: number | null = null;
   for (let k = 0; k < vStates.length; k++) {
     if (vStates[k] !== oStates[k]) {
-      rhythmFrom = k * dt;
+      // Tegenlezing R8c.3 T2: a difference between moment k−1 and k arose in step k−1 and carries that step's time, as
+      // the engine's messages and the arrest bands of the charts do.
+      rhythmFrom = Math.max(0, k - 1) * dt;
       break;
     }
   }
