@@ -1,0 +1,114 @@
+/*
+ * UI round U3: the ICU at the bed (proposal B) and prescribing (proposal B), docs/ui/README.md §2.
+ * One tool bar on the left, one panel beside a monitor that stays large; actions open in that panel, not over the
+ * monitor. Loaded after basis.css. Layout only: what the simulator computes or says is unchanged.
+ */
+.screen.icu .icu-main {
+  --wb: 84px;
+  --pw: clamp(300px, 30vw, 410px);
+  display: grid; gap: var(--s2); grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: var(--wb) var(--pw) minmax(0, 1fr);
+}
+.screen.icu .icu-main.wide-panel { --pw: clamp(360px, 38vw, 540px); }
+.screen.icu .icu-main.no-panel { grid-template-columns: var(--wb) minmax(0, 1fr); }
+.icu-main .monitor-wrap { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.icu-main .monitor-wrap > .bedside { flex: 1 1 auto; }
+
+/* The tool bar: acting on top, looking below, the resuscitation call apart at the bottom. */
+.werkbalk {
+  display: flex; flex-direction: column; gap: var(--s1); min-height: 0;
+  padding: var(--s1); background: var(--panel); border-radius: var(--r);
+}
+/* Only the buttons above scroll on a short screen; the resuscitation call stays in view. */
+.werkbalk-scroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin;
+  container: werkbalk / size;
+}
+.werkbalk-scroll > nav, .werkbalk-scroll > [role='tablist'] { margin-bottom: 2px; }
+.werkbalk nav, .werkbalk [role='tablist'] { display: flex; flex-direction: column; gap: 2px; }
+.werkbalk [role='tablist'] { margin-top: var(--s1); padding-top: var(--s1); border-top: 1px solid var(--line); }
+.wbtn {
+  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-height: 36px; padding: 2px; border: 1px solid transparent; border-radius: var(--r-sm);
+  background: transparent; color: var(--text-2); cursor: pointer; font: inherit; text-align: center;
+}
+.wbtn:hover { background: var(--panel-2); color: var(--text); }
+.wbtn.on { background: var(--panel-2); border-color: var(--accent); color: var(--text); }
+.wbtn:disabled { opacity: 0.45; cursor: not-allowed; }
+.wglyph { font-size: 15px; line-height: 1; }
+.wlab { font-size: 11.5px; font-weight: 600; line-height: 1.15; hyphens: manual; overflow-wrap: anywhere; }
+.werkbalk .rea-btn { flex: none; color: #ffe3e3; border-color: var(--al-high); background: var(--al-high-bg); }
+.werkbalk .rea-btn:hover { background: var(--al-high-dim); }
+/* Compact when the tool bar itself is short (a tall header with an alarm, a low screen), not by window height
+   (tegenlezing T1): fourteen buttons with glyph need about 560 px. */
+@container werkbalk (max-height: 560px) {
+  .wbtn { min-height: 30px; padding: 2px; }
+  .wglyph { display: none; }
+}
+@container werkbalk (max-height: 440px) {
+  .wbtn { min-height: 26px; padding: 1px 2px; }
+  .wlab { font-size: 11px; }
+}
+
+/* The panel: one at a time, beside the monitor. A docked dialog fills it; it has no backdrop. */
+.icu-panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.icu-panel > .kpanel { flex: 1 1 auto; overflow: hidden; }
+.kpanel-head { flex: none; }
+.kpanel-head .btn { min-height: 30px; }
+.modal.dock { position: static; width: auto; max-height: none; flex: 1 1 auto; min-height: 0; box-shadow: none; border-radius: var(--r); }
+.modal.dock .modal-head { padding: var(--s2) var(--s3); }
+.modal.dock .modal-head h2 { font-size: var(--fs-lg); }
+.modal.dock .modal-body { flex: 1 1 auto; min-height: 0; padding: var(--s2) var(--s3); gap: var(--s2); }
+.modal.dock .modal-foot { padding: var(--s2) var(--s3); flex-wrap: wrap; }
+
+/* At the bed: the bed view lives in the panel now (its own heading is the panel's). */
+.kpanel .bedview { padding: 0; background: transparent; overflow: visible; }
+.kpanel .pt-figure { max-height: 230px; min-height: 140px; flex: none; }
+.kpanel .exam-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kpanel .findings { overflow: visible; }
+
+/* Prescription rows in a narrow panel: name and current dose on one line, dose field and buttons below. */
+.icu-panel .rx-table, .icu-panel .rx-table tbody { display: block; }
+.icu-panel .rx-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.icu-panel .rx-table tr {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name now' 'dose act';
+  gap: 2px var(--s2); padding: var(--s2) 0; border-bottom: 1px solid var(--line);
+}
+.icu-panel .rx-table th, .icu-panel .rx-table td { padding: 0; border: 0; min-width: 0; }
+.icu-panel .rx-table th[scope='row'] { grid-area: name; min-width: 0; }
+.icu-panel .rx-table td:nth-child(2) { grid-area: now; text-align: right; }
+.icu-panel .rx-table td:nth-child(3) { grid-area: dose; }
+.icu-panel .rx-table td:nth-child(4) { grid-area: act; display: flex; flex-wrap: wrap; gap: var(--s1); align-items: flex-start; justify-content: flex-end; }
+.icu-panel .rx-table tr.warnrow { background: #2a1616; }
+.icu-panel .dose-input input { width: 6.5em; }
+.med-panel { display: flex; flex-direction: column; gap: var(--s2); }
+.med-other { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s1); font-size: var(--fs-sm); }
+.med-other li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--s2); }
+.med-panel > .btn { align-self: flex-start; }
+
+/* Trends (F6): one small chart per measured value, with the patient's own value at arrival dashed. */
+.trends { display: flex; flex-direction: column; gap: var(--s1); }
+.trend-card { min-width: 0; }
+
+/* Messages: on the monitor, bottom left above the row of small tiles (the slow CO2 curve), off the panel. */
+.icu-main .monitor-wrap { position: relative; }
+.screen.icu .monitor-wrap .toasts { position: absolute; left: var(--s3); right: auto; bottom: 92px; max-width: min(420px, 60%); }
+/* Kept action panels (tegenlezing T5): mounted but hidden while another panel shows. */
+.icu-panel.off { display: none; }
+.dock-slot { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.dock-slot[hidden] { display: none; }
+
+/* From PR #38: the resuscitation bar and the stopped clock above the monitor, in its column. */
+.icu-main .monitor-wrap { gap: var(--s1); }
+.monitor-wrap > .resus-bar, .monitor-wrap > .hold-bar { flex: none; }
+/* Tegenlezing T2: in the monitor's column the bar stays one line at 1366 px, so the monitor loses little height. */
+.monitor-wrap > .resus-bar { gap: 2px 6px; padding: 3px var(--s2); font-size: 12px; }
+.monitor-wrap > .resus-bar strong { font-size: var(--fs-sm); text-transform: none; letter-spacing: 0; }
+.monitor-wrap > .resus-bar .tab { font-size: 16px; }
+.monitor-wrap > .resus-bar .btn { min-height: 28px; padding: 0 6px; font-size: 12px; }
+.hold-bar { padding: var(--s1) var(--s3); border-radius: var(--r); background: var(--panel-2); border: 1px solid var(--line-strong); font-size: var(--fs-sm); font-weight: 600; }
+/* Prescribing: the orders at the foot of the drawer, scrolling on their own; a running pump is marked. */
+/* Tegenlezing T1: the foot stays small on a low screen, so the list above keeps rows in view. */
+.modal-foot > .rx-orders { flex: 1 1 100%; max-height: clamp(56px, 14vh, 150px); overflow: auto; }
+.rx-orders .rx-h { margin-top: 0; }
+.badge.run-badge { color: #8fe3b0; border-color: #2f6b47; }
