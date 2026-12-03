@@ -901,3 +901,26 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   bewaarde dosis, niet voor "hervat" of "wijzigen", en niet voor de vraag of de pomp al loopt (een ingetrokken nieuw
   middel is opnieuw opgedragen weer een nieuwe spuit). De overdracht en het OK-verslag noemen waarden uit het model
   "bij de start van je dienst", nooit "bij aankomst".
+- **A490** (IC 15.1, D4) Elk alarm dat de monitor van de IC-patiënt geeft, komt direct in de wachtrij van de dienst, met
+  zijn prioriteit, ook als je in het MDO zit. Er is geen filter (alleen hoog, alleen wat de verpleegkundige doorbelt) en
+  geen vertraging. Eigen modelkeuze, geen bron gecontroleerd; zie V370.
+- **A491** (IC 15.1, D4) Ook uitslagen en oproepen (telefoon, aankomst en wachten van een collega) van de IC komen in
+  de wachtrij als je elders bent. De tekst van een oproep noemt alleen wat er gebeurt, nooit wat de collega zegt.
+- **A492** (IC 15.1) Met de IC in beeld komt een alarm niet in de wachtrij: je ziet het op de monitor. Het alarmgeluid
+  van de monitor speelt alleen met de IC in beeld; een nieuw item in de wachtrij geeft het geluid van de pieper.
+- **A493** (IC 15.1, D9) De dienstklok loopt met de echte tijd, met hooguit 1 s echte tijd en 40 stappen per beeld
+  (zoals het IC-scherm los). Staat het tabblad langer stil, dan verliest de dienst die tijd in plaats van in één keer
+  vooruit te springen. Structurele keuze, geen klinische waarde.
+- **A494** (IC 15.1, beslispunt 2) In de dienst staat de hele dienst stil bij de overdracht aan het begin, het
+  belvenster (SBAR), een interpretatie en de pauze; het MDO zet de klok niet stil. De snelheid is altijd 1×.
+- **A495** (IC 15.1) Het MDO in de dienst duurt zolang jij nodig hebt; je mag eruit weglopen en terugkomen. Te laat
+  komen of weglopen heeft in 15.1 geen gevolg (15.2); het scherm zegt dat. Zie V371.
+- **A496** (IC 15.1) Dienst D1 (V6 om 10:45 met M2 om 10:50, 30 minuten) is gekozen om de klok te bewijzen: het
+  SpO2-alarm van V6 valt in de tijd van het MDO. Het is geen beeld van een echte dienst (een volwassene op de IC en een
+  zuigeling in het MDO). Zie V372.
+- **A497** (IC 15.1) Overlijdt de IC-patiënt of eindigt de casus vanzelf, dan komt er één item "De casus op de IC is
+  afgelopen" met de uitkomst in de wachtrij, ook met de IC in beeld (het eindvenster van de IC staat alleen op dat
+  scherm). De dienst loopt door tot het MDO besloten is, je de dienst beëindigt of de duur om is. Beëindig je de dienst
+  zelf, dan komt er geen item.
+- **A498** (IC 15.1) Een MDO dat aan het einde van de dienst nog gepland of open is, heet "niet afgerond"; een keuze
+  die je nog niet hebt voorgelegd, telt niet.
