@@ -95,3 +95,9 @@ waar het vandaan komt.
     toets combinaties van registergrenzen als twee waarden samen een voorwaarde bepalen (vloer tegen teugvolume in
     rust). Een tekst die als achtergrond dient, zeg dan voor welk pad hij geldt en toets de gegenereerde debrief per pad.
     (Review R6b-A.3, B1–B3.)
+32. **Wat samen in één stap gebeurt, hoort niet vanzelf bij elke handeling in die stap.** Ken een melding of uitkomst
+    toe aan de handeling die haar gaf, of toon haar één keer bij het tijdstip; toets met twee handelingen in één stap,
+    in beide volgordes. Zoek ook het laatste moment: een toestand ná de laatste stap telt mee. (Review R8c, B3 en B4.)
+33. **Een kenmerk is geen identiteit, een herberekening geen bewijs.** Twee pogingen kunnen dezelfde hash hebben: sla
+    op per poging. Een ingelezen bestand houdt zijn eigen versie, hash en controle; reken ze niet stil opnieuw uit en
+    laat volgende stappen (terugzetten, vergelijken) van het bestand zelf uitgaan. (Review R8c, B1 en B2.)

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatNumber, type ParamInfo } from '@dsim/parameters';
-import { ENGINE_VERSION } from '@dsim/physio-engine';
 import type { RunLog } from '@dsim/scenario';
 import { mmss, type Marker } from '../charts/LineChart';
 import { ExpectedLane, markersFor, TrendStack, trendDefs, type TrendDef } from '../debrief/timeline';
@@ -8,7 +7,7 @@ import { DemoBar } from '../demo/DemoBar';
 import { fmt } from '../icu/format';
 import { ParamTable } from '../prov';
 import { navigate } from '../router';
-import { lastRun, referenceRun, runFromLog, RUN_SCRIPTS, type FinishedRun } from '../sim/session';
+import { earlierReviews, lastRun, referenceRun, registerReview, reviewKey, reviewSource, runFromLog, RUN_SCRIPTS, type FinishedRun } from '../sim/session';
 import { download, load, remove, save } from '../storage';
 import { useApp } from '../store';
 import { AppHeader, CopyButton, Disclaimer, P, Panel } from '../ui';
@@ -48,6 +47,12 @@ export interface ReviewData {
   updated: string;
 }
 
+/** What identifies the run in a review: taken from this run, also when another review's content is taken over. */
+function emptyReviewIds(run: FinishedRun): Pick<ReviewData, 'scenario_id' | 'scenario_version' | 'engine_version' | 'run_label' | 'run_source' | 'outcome_hash' | 'seed' | 'variant'> {
+  const e = emptyReview(run);
+  return { scenario_id: e.scenario_id, scenario_version: e.scenario_version, engine_version: e.engine_version, run_label: e.run_label, run_source: e.run_source, outcome_hash: e.outcome_hash, seed: e.seed, variant: e.variant };
+}
+
 const KEY_PARAMS = [
   'hemo.hr0', 'hemo.map0', 'hemo.cvp0', 'hemo.ci0', 'hemo.mpap0', 'baro.gain', 'baro.a_hr', 'baro.a_svr', 'baro.a_v',
   'o2.hb0', 'o2.vo2_per_kg', 'o2.p50', 'lac.ratio_crit', 'lac.k_clear', 'renal.target', 'alarm.map_low', 'alarm.spo2_low',
@@ -55,14 +60,14 @@ const KEY_PARAMS = [
 
 function emptyReview(run: FinishedRun): ReviewData {
   const now = new Date().toISOString();
+  // Review R8c B1, B2: the attempt's own label, and the versions and hash of the record it rests on (an imported file's own).
+  const src = reviewSource(run);
   return {
-    format: 'dsim-review/1', reviewer: '', scenario_id: run.scenario.id, scenario_version: run.scenario.version, engine_version: ENGINE_VERSION,
-    run_label: run.label, run_source: run.source, outcome_hash: run.runner.runlog.outcome_hash, seed: run.runner.runlog.seed, variant: run.runner.variant,
+    format: 'dsim-review/1', reviewer: '', scenario_id: run.scenario.id, scenario_version: run.scenario.version, engine_version: src.engine_version,
+    run_label: src.label, run_source: run.source, outcome_hash: src.outcome_hash, seed: run.runner.runlog.seed, variant: run.runner.variant,
     scores: Object.fromEntries(ITEMS.map((i) => [i.id, { score: null, text: '' }])), general: '', marks: [], parameters: {}, revealed: false, created: now, updated: now,
   };
 }
-
-const reviewKey = (run: FinishedRun) => `review.${run.scenario.id}.${run.runner.runlog.outcome_hash ?? 'x'}`;
 
 export function reviewMarkdown(run: FinishedRun, rv: ReviewData, infos: Record<string, ParamInfo>): string {
   const L: string[] = [];
@@ -72,6 +77,7 @@ export function reviewMarkdown(run: FinishedRun, rv: ReviewData, infos: Record<s
   L.push(`- Run: ${rv.run_label} (${rv.run_source}); uitkomst ${run.score.outcome}; hash ${rv.outcome_hash ?? '–'}; seed ${rv.seed}; patiënt ${run.runner.variant ? `nr. ${run.runner.variant}` : 'standaard'}`);
   L.push(`- Deze patiënt: ${run.debrief.patient.text}`);
   L.push(`- Versies: engine ${rv.engine_version}, scenario ${rv.scenario_version}`);
+  L.push(`- ${reviewSource(run).check.text}`);
   L.push(`- Datum: ${rv.updated}`, '', '## Scorekaart (1–5)', '');
   for (const i of ITEMS) {
     const s = rv.scores[i.id];
@@ -151,7 +157,10 @@ function ReviewRun({ run }: { run: FinishedRun }) {
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   useEffect(() => {
     save(key, rv);
-  }, [key, rv]);
+    registerReview(run);
+  }, [key, rv, run]);
+  // Tegenlezing R8c T1: a review of the same outcome under another attempt or the old key is offered, not taken over.
+  const earlier = useMemo(() => earlierReviews(run), [run]);
   const upd = (patch: Partial<ReviewData>) => setRv((x) => ({ ...x, ...patch, updated: new Date().toISOString() }));
   const defs = useMemo(() => trendDefs(run.scenario, settings.units), [run.scenario, settings.units]);
   const base = useMemo(() => markersFor(run.runner, run.score, { harmful: rv.revealed }), [run, rv.revealed]);
@@ -174,6 +183,10 @@ function ReviewRun({ run }: { run: FinishedRun }) {
           {run.scenario.id} · {run.scenario.patient.age_text}, {fmt(run.scenario.patient.weight_kg)} kg · {run.scenario.patient.procedure}. Verticale lijnen: acties van de speler en gebeurtenissen. Klik in een grafiek om een tijdstip te markeren. Alle curven rusten op placeholderwaarden <P />.
         </p>
         <p className="muted small pt-review">{run.debrief.patient.text}</p>
+        {(() => {
+          const c = reviewSource(run).check;
+          return <p className={`small ${c.ok ? 'muted' : 'warn'}`} data-testid="review-check">{c.text}</p>;
+        })()}
         {rv.revealed && <ExpectedLane runner={run.runner} score={run.score} />}
         <TrendStack runner={run.runner} defs={defs} markers={markers} onClickT={onClickT} height={86} />
         {rv.revealed && (
@@ -182,6 +195,17 @@ function ReviewRun({ run }: { run: FinishedRun }) {
       </Panel>
       <div className="dside">
         <Panel title="Scorekaart" className="dpanel">
+          {earlier.length > 0 && (
+            <div className="small" data-testid="review-earlier">
+              <p className="muted">Er is een eerdere beoordeling bij dezelfde uitkomst (een andere poging of een eerder ingelezen bestand). Deze poging begint leeg; neem er een over als het om dezelfde run gaat.</p>
+              {earlier.map((x) => (
+                <button key={x.key} className="btn small" onClick={() => {
+                  const old = load<ReviewData | null>(x.key, null);
+                  if (old) setRv({ ...old, ...emptyReviewIds(run), updated: new Date().toISOString() });
+                }}>Overnemen: {x.label}</button>
+              ))}
+            </div>
+          )}
           <label className="field-line">Beoordelaar (pseudoniem)<input value={rv.reviewer} onChange={(e) => upd({ reviewer: e.target.value })} placeholder="bijv. expert-03" /></label>
           {ITEMS.map((i) => {
             const s = rv.scores[i.id] ?? { score: null, text: '' };

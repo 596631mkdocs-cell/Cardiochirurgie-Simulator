@@ -1,8 +1,8 @@
-import { DRUGS, EXAM_LABEL, type ExamPart, optionLabel, type InterpretableTest } from '@dsim/physio-engine';
+import { DRUGS, ENGINE_VERSION, EXAM_LABEL, type ExamPart, optionLabel, type InterpretableTest } from '@dsim/physio-engine';
 import { RUN_SCRIPTS, scenarioById, SCENARIOS } from '@dsim/content';
 import {
-  describeAction, doseField, playScript, prepareRewind, prepareWhatIf, replay, rewindTo, ScenarioRunner, whatIf, type DoseField, type Level, type RewindSource,
-  type RunLog, type Scenario, formularyItem, MDO_LABEL, type MdoOption, type WhatIfBase, type WhatIfChange, type WhatIfResult,
+  checkRunlog, describeAction, doseField, playScript, prepareRewind, prepareWhatIf, replay, rewindTo, ScenarioRunner, shockEnergies, whatIf, type DoseField, type Level, type RewindSource,
+  type RunLog, type Scenario, formularyItem, MDO_LABEL, type MdoOption, type WhatIfBase, type WhatIfChange, type WhatIfFlag, type WhatIfResult,
 } from '@dsim/scenario';
 import { buildDebrief, scoreRun, type Debrief, type ScoreReport } from '@dsim/scoring';
 import { load, save } from '../storage';
@@ -19,7 +19,27 @@ export interface FinishedRun {
   maxSpeed?: number;
   /** Round 8c.1: this run was set back from `parent` to step `step` (time `t`) and played on from there. */
   rewound?: { parent: FinishedRun; parentLabel: string; step: number; t: number };
+  /**
+   * Review R8c B1: this attempt's own identity. Two attempts can have the same outcome hash (the same actions, or a
+   * rewound attempt that did the same again); a review belongs to one attempt.
+   */
+  id: string;
+  /**
+   * Review R8c B2: an imported runlog as it was in the file, and whether its replay gave the stored outcome. Rewinding
+   * and a what-if start from this log, so that a file that could not be checked is refused there as well.
+   */
+  imported?: { log: RunLog; check: ReplayCheck };
 }
+
+/** Review R8c B2: the replay check of an imported runlog, in words. */
+export interface ReplayCheck {
+  ok: boolean;
+  text: string;
+}
+
+let attempts = 0;
+/** Review R8c B1: a new attempt identity (unique within this browser: time and a counter). */
+const newAttemptId = () => `p${Date.now().toString(36)}-${(attempts += 1).toString(36)}`;
 
 let current: ScenarioRunner | null = null;
 let last: FinishedRun | null = null;
@@ -84,6 +104,7 @@ export function finalize(runner: ScenarioRunner, source: FinishedRun['source'] =
     source,
     label: label ?? `${runner.scenario.id} · ${source}${back} · ${new Date().toLocaleString('nl-NL')}`,
     maxSpeed: speeds.length ? Math.max(...speeds) : undefined,
+    id: newAttemptId(),
     ...(origin ? { rewound: { parent: origin.parent, parentLabel: origin.parent.label, step: origin.step, t: origin.t } } : {}),
   };
   last = run;
@@ -102,16 +123,91 @@ export function referenceRun(scriptId: string): FinishedRun {
   const s = scenarioById(sc.scenario) as Scenario;
   const r = playScript(s, sc.actions);
   const score = scoreRun(s, r);
-  return { scenario: s, runner: r, score, debrief: buildDebrief(s, r, score), source: 'voorbeeldrun', label: sc.label };
+  return { scenario: s, runner: r, score, debrief: buildDebrief(s, r, score), source: 'voorbeeldrun', label: sc.label, id: `voorbeeld:${sc.id}` };
 }
 
 export function runFromLog(log: RunLog, label: string): FinishedRun {
   const s = scenarioById(log.scenario_id);
   if (!s) throw new Error(`Scenario ${log.scenario_id} niet gevonden`);
   if (s.version !== log.scenario_version) throw new Error(`Runlog hoort bij scenarioversie ${log.scenario_version}, de app heeft ${s.version}`);
+  const file = structuredClone(log);
   const rep = replay(s, log);
   const score = scoreRun(s, rep.runner);
-  return { scenario: s, runner: rep.runner, score, debrief: buildDebrief(s, rep.runner, score), source: 'geïmporteerd', label };
+  // Review R8c B2: the file's own versions and hash stay with the run, with the outcome of the check.
+  const bad = checkRunlog(s, file);
+  const check: ReplayCheck = bad
+    ? { ok: false, text: `Replaycontrole niet mogelijk: ${bad.reason}` }
+    : rep.identical
+      ? { ok: true, text: `Replaycontrole geslaagd: de replay in deze app geeft de opgeslagen uitkomst (${file.outcome_hash}).` }
+      : { ok: false, text: `Replaycontrole mislukt: de replay in deze app geeft ${rep.hash}, het bestand ${file.outcome_hash}. Wat hier staat, is wat deze app nu berekent, niet per se de oorspronkelijke run.` };
+  const id = `import:${label}:${file.outcome_hash ?? 'geen'}`;
+  return { scenario: s, runner: rep.runner, score, debrief: buildDebrief(s, rep.runner, score), source: 'geïmporteerd', label, id, imported: { log: file, check } };
+}
+
+/** Review R8c B2: the runlog a run's own record rests on: the imported file, or the run's own runlog. */
+const recordOf = (run: FinishedRun): RunLog => run.imported?.log ?? run.runner.runlog;
+
+/**
+ * Review R8c B1: where the review of a run is kept. An example run keeps its old key (the same run each time); an own
+ * or imported attempt has its own.
+ */
+export function reviewKey(run: FinishedRun): string {
+  if (run.source === 'voorbeeldrun') return `review.${run.scenario.id}.${run.runner.runlog.outcome_hash ?? 'x'}`;
+  return `review.${run.scenario.id}.${run.id}`;
+}
+
+/** Tegenlezing R8c T1: where reviews are kept, replaceable in tests (the browser's local storage by default). */
+export interface ReviewStore {
+  load: <T>(key: string, fallback: T) => T;
+  save: (key: string, value: unknown) => boolean;
+}
+const browserStore: ReviewStore = { load, save };
+const reviewIndexKey = (run: FinishedRun): string | null => {
+  const h = reviewSource(run).outcome_hash;
+  return h ? `reviewindex.${run.scenario.id}.${h}` : null;
+};
+type StoredReview = { reviewer?: string; general?: string; marks?: unknown[]; scores?: Record<string, { score: number | null; text: string }>; run_label?: string };
+/** A stored review that holds anything a reviewer wrote or chose. */
+function hasContent(rv: StoredReview | null): boolean {
+  if (!rv) return false;
+  return !!rv.reviewer || !!rv.general || (rv.marks?.length ?? 0) > 0 || Object.values(rv.scores ?? {}).some((x) => x.score !== null || !!x.text);
+}
+/** Tegenlezing R8c T1: note that this run's review exists, under the outcome it rests on. */
+export function registerReview(run: FinishedRun, store: ReviewStore = browserStore) {
+  const k = reviewIndexKey(run);
+  if (!k) return;
+  const list = store.load<{ key: string; label: string }[]>(k, []);
+  if (!list.some((x) => x.key === reviewKey(run))) store.save(k, [...list, { key: reviewKey(run), label: run.label }]);
+}
+/**
+ * Tegenlezing R8c T1: other reviews with content of a run with the same outcome (another attempt, an earlier import of
+ * the same runlog, or a review kept under the old key by outcome hash). Offered, never taken over unasked (B1).
+ */
+export function earlierReviews(run: FinishedRun, store: ReviewStore = browserStore): { key: string; label: string }[] {
+  const h = reviewSource(run).outcome_hash;
+  const k = reviewIndexKey(run);
+  if (!h || !k) return [];
+  const own = reviewKey(run);
+  const out = store.load<{ key: string; label: string }[]>(k, []).filter((x) => x.key !== own && hasContent(store.load<StoredReview | null>(x.key, null)));
+  const legacy = `review.${run.scenario.id}.${h}`;
+  const old = store.load<StoredReview | null>(legacy, null);
+  if (legacy !== own && !out.some((x) => x.key === legacy) && hasContent(old)) out.push({ key: legacy, label: old?.run_label ?? 'eerdere beoordeling' });
+  return out;
+}
+
+/** Tegenlezing R8c T2: what the changed action itself gave, in words; null when it was left out. */
+export function whatIfChangeText(res: WhatIfResult): string | null {
+  const c = res.changeResult;
+  if (!c) return null;
+  const v = c.variant === null ? 'niet uitgevoerd' : c.variant.join(' ') || 'niets';
+  return `Je gewijzigde handeling gaf in de variant: ${v}. In je run: ${c.original.join(' ') || 'niets'}.`;
+}
+
+/** Review R8c B1, B2: what a review records of the run: its label, the versions and hash it rests on, and the check. */
+export function reviewSource(run: FinishedRun): { label: string; engine_version: string; outcome_hash: string | null; check: ReplayCheck } {
+  if (run.imported) return { label: run.label, engine_version: run.imported.log.engine_version, outcome_hash: run.imported.log.outcome_hash, check: run.imported.check };
+  const text = run.source === 'voorbeeldrun' ? 'Voorbeeldrun, in deze app berekend.' : 'Eigen run in deze sessie, met deze app berekend.';
+  return { label: run.label, engine_version: ENGINE_VERSION, outcome_hash: run.runner.runlog.outcome_hash, check: { ok: true, text } };
 }
 
 export function setLast(run: FinishedRun) {
@@ -167,7 +263,7 @@ export function rewindChoices(run: FinishedRun): RewindChoice[] {
 
 /** Set a finished run back to step `step`: the IC continues with the returned runner (beslispunt 1a). */
 export function rewindRun(run: FinishedRun, step: number): { ok: true; runner: ScenarioRunner } | { ok: false; reason: string } {
-  const log = run.runner.runlog;
+  const log = recordOf(run);
   let source = sources.get(log);
   if (!source) {
     const prep = prepareRewind(run.scenario, log);
@@ -247,7 +343,8 @@ export interface WhatIfChoice {
   index: number;
   t: number;
   text: string;
-  dose: { field: DoseField; value: number; unit: string } | null;
+  /** Review R8c B7: for a shock, the energies the IC screen offers (the only choices); else null (a free number). */
+  dose: { field: DoseField; value: number; unit: string; options: number[] | null } | null;
 }
 
 function doseUnit(a: RunLog['actions'][number]['action']): string {
@@ -270,13 +367,14 @@ export function whatIfChoices(run: FinishedRun): WhatIfChoice[] {
   const w = run.scenario.patient.weight_kg;
   return log.actions.map((a, index) => {
     const f = doseField(a.action);
-    return { index, t: a.t, text: describeAction(a.action, run.scenario, w), dose: f ? { field: f, value: (a.action as unknown as Record<string, number>)[f] as number, unit: doseUnit(a.action) } : null };
+    const options = a.action.type === 'defibrillate' ? shockEnergies(run.runner) : null;
+    return { index, t: a.t, text: describeAction(a.action, run.scenario, w), dose: f ? { field: f, value: (a.action as unknown as Record<string, number>)[f] as number, unit: doseUnit(a.action), options } : null };
   });
 }
 
 /** Compute a variant of a finished run; it replaces the previous variant of that run. A refusal clears it. */
 export function whatIfRun(run: FinishedRun, change: WhatIfChange): WhatIfResult | { ok: false; reason: string } {
-  const log = run.runner.runlog;
+  const log = recordOf(run);
   let base = whatIfBases.get(log);
   if (!base) {
     const prep = prepareWhatIf(run.scenario, log);
@@ -294,6 +392,23 @@ export function whatIfRun(run: FinishedRun, change: WhatIfChange): WhatIfResult 
   whatIfs.set(run, res);
   emit();
   return res;
+}
+
+/** Review R8c B5: input the panel could not read clears the previous variant, as a refusal does. */
+export function clearWhatIf(run: FinishedRun) {
+  if (whatIfs.delete(run)) emit();
+}
+
+/** Review R8c B6: the line of a later action that played out differently, or was not carried out, in words. */
+export function whatIfFlagText(res: WhatIfResult, f: WhatIfFlag): string {
+  if (f.kind === 'niet_uitgevoerd') {
+    const end = mmss(res.runner.t);
+    return f.index === res.change.index
+      ? `in de variant gepland om ${mmss(f.t)}, maar niet uitgevoerd: de variant eindigde al om ${end}.`
+      : `niet meer uitgevoerd: de variant eindigde al om ${end}.`;
+  }
+  const ctx = f.context ? ` De patiënt lag er anders bij: in je run ${f.context.original}, in de variant ${f.context.variant}.` : '';
+  return `in je run: ${f.original.join(' ') || 'niets'}; in de variant: ${f.variant.join(' ') || 'niets'}.${ctx}`;
 }
 
 export function currentWhatIf(run: FinishedRun): WhatIfResult | null {
@@ -371,6 +486,8 @@ if (typeof window !== 'undefined') {
     optionLabel: (test: InterpretableTest, id: string) => optionLabel(test, id),
     formulary: (id: string) => formularyItem(id),
     mdoLabel: (o: MdoOption) => MDO_LABEL[o],
+    /** Review R8c B7: the shock energies the IC screen offers in the last finished run. */
+    shockEnergies: () => (last ? shockEnergies(last.runner) : []),
     /** Round 8c.2: the summary of the last variant of the last finished run (end-to-end comparison). */
     whatIf: () => {
       const res = last ? currentWhatIf(last) : null;

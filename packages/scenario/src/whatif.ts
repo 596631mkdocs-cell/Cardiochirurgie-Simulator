@@ -1,5 +1,5 @@
 import { rhythmLabel, type RhythmKind } from '@dsim/physio-engine';
-import { describeAction, ScenarioRunner, type ActionTrace, type EndReason, type LoggedAction, type RunLog, type RunnerAction } from './runner';
+import { describeAction, ScenarioRunner, type ActionTrace, type EndReason, type LoggedAction, type RunLog, type RunnerAction, type RunTrace } from './runner';
 import { checkRunlog, type RewindRefusal } from './rewind';
 import type { Scenario } from './schema';
 
@@ -67,7 +67,7 @@ export interface WhatIfFlag {
   context: { original: string; variant: string } | null;
 }
 
-/** A chance outcome (a shock, a cardioversion, a conversion) that fell otherwise. */
+/** A chance outcome (a shock, a cardioversion, a conversion), or an event of a moment (ROSC, an arrest), that fell otherwise. */
 export interface WhatIfChance {
   t: number;
   original: string | null;
@@ -87,8 +87,18 @@ export interface WhatIfResult {
   end: { kind: 'eigen_einde'; reason: EndReason; t: number } | { kind: 'niet_doorgerekend'; t: number };
   originalEnd: { reason: EndReason; t: number };
   flags: WhatIfFlag[];
+  /**
+   * Tegenlezing R8c T2: what the changed action itself gave (log lines and its own engine events), in the run and in the
+   * variant; the variant's side is null when it was not carried out. Null when the action was left out.
+   */
+  changeResult: { original: string[]; variant: string[] | null } | null;
   chance: WhatIfChance[];
-  /** The first time the rhythm or an arrest differs from the run, or null. */
+  /**
+   * Review R8c B3: engine events of a moment that belong to no single action (ROSC, an arrest, PEA, death) and fell
+   * otherwise: each shown once at its time, not under an action of that step.
+   */
+  events: WhatIfChance[];
+  /** The first time the rhythm or an arrest differs from the run, after the last step included (review R8c B4), or null. */
   rhythmFrom: number | null;
   /** Unknown consequences ("gevolg onbekend") the variant has and the run has not. */
   outOfModel: { t: number; reason: string }[];
@@ -150,9 +160,9 @@ function checkChange(log: RunLog, c: WhatIfChange, original: ScenarioRunner): st
     if (c.value < 0 || (!zeroOk && c.value === 0)) return zeroOk ? 'Een infuusstand is 0 (stoppen) of meer.' : 'Een dosis is groter dan 0.';
     if (c.value === (a.action as unknown as Record<string, number>)[f]) return 'Dat is dezelfde dosis: geen wijziging.';
     if (a.action.type === 'defibrillate') {
+      // Review R8c B7: exactly the energies the IC screen offers this patient, no value in between or below.
       const offered = shockEnergies(original);
-      const max = Math.max(...offered);
-      if (!Number.isInteger(c.value) || c.value > max) return `Een schok is een hele joule, tot ${max} J: zoveel biedt de defibrillator in de IC hier (${offered.join(', ')} J).`;
+      if (!offered.includes(c.value)) return `Kies een energie die de defibrillator in de IC hier aanbiedt: ${offered.join(', ')} J.`;
     }
   }
   return null;
@@ -170,6 +180,33 @@ function variantActions(log: RunLog, c: WhatIfChange): Planned[] {
   const rest = all.filter((a) => a.origin !== c.index);
   // Stable: the moved action is last in the list, so it comes after the actions already in its new step.
   return [...rest, moved].map((a, k) => ({ a, k })).sort((p, q) => p.a.step - q.a.step || p.k - q.k).map(({ a }) => a);
+}
+
+/** "rhythm|1" with an arrest, as the trace notes it at the start of a step. */
+const stateOf = (r: ScenarioRunner) => `${r.patient.rhythm.kind}|${r.patient.arrest.active ? 1 : 0}`;
+
+/**
+ * Review R8c B8: the events of run and variant that have no counterpart in the other, per moment: equal events (same
+ * moment, same code) are paired one to one, so that two equal outcomes against one leave one over.
+ */
+export function diffEvents(original: readonly { t: number; code: string; text: string }[], variant: readonly { t: number; code: string; text: string }[]): WhatIfChance[] {
+  const key = (x: { t: number; code: string }) => `${x.t}\u0000${x.code}`;
+  const unmatched = (from: readonly { t: number; code: string; text: string }[], other: readonly { t: number; code: string }[]) => {
+    const left = new Map<string, number>();
+    for (const x of other) left.set(key(x), (left.get(key(x)) ?? 0) + 1);
+    return from.filter((x) => {
+      const n = left.get(key(x)) ?? 0;
+      if (n > 0) {
+        left.set(key(x), n - 1);
+        return false;
+      }
+      return true;
+    });
+  };
+  const o = unmatched(original, variant);
+  const v = unmatched(variant, original);
+  const times = [...new Set([...o, ...v].map((x) => x.t))].sort((p, q) => p - q);
+  return times.map((t) => ({ t, original: o.filter((x) => x.t === t).map((x) => x.text).join('; ') || null, variant: v.filter((x) => x.t === t).map((x) => x.text).join('; ') || null }));
 }
 
 const rhythmText = (kind: string, arrest: boolean) => `${rhythmLabel(kind as RhythmKind)}${arrest ? ', circulatiestilstand' : ''}`;
@@ -193,8 +230,10 @@ export function whatIf(base: WhatIfBase, change: WhatIfChange, opts: { onStep?: 
   const vt = runner.trace!;
   log.actions.forEach((a, index) => {
     if (index === change.index) {
-      // Tegenlezing T6: a moved action that falls after the variant's own end was not carried out either.
-      if (change.kind !== 'weglaten' && !vt.actions[index]) flags.push({ index, t: a.t, text: describeAction(a.action, scenario, scenario.patient.weight_kg), kind: 'niet_uitgevoerd', original: [], variant: [], context: null });
+      // Tegenlezing T6: a moved action that falls after the variant's own end was not carried out either. Review R8c B6:
+      // at the time it was planned for in the variant, not its time in the run.
+      const planned = change.kind === 'verplaatsen' ? change.step * log.dt : a.t;
+      if (change.kind !== 'weglaten' && !vt.actions[index]) flags.push({ index, t: planned, text: describeAction(a.action, scenario, scenario.patient.weight_kg), kind: 'niet_uitgevoerd', original: [], variant: [], context: null });
       return;
     }
     if (a.step < fromStep) return;
@@ -211,19 +250,24 @@ export function whatIf(base: WhatIfBase, change: WhatIfChange, opts: { onStep?: 
     if (ctx || og.join('\n') !== vg.join('\n')) flags.push({ index, t: a.t, text, kind: 'anders', original: og, variant: vg, context: ctx });
   });
 
+  const ownO = trace.actions[change.index];
+  const ownV = vt.actions[change.index];
+  const changeResult = change.kind === 'weglaten' ? null : { original: ownO ? [...ownO.log, ...ownO.events] : [], variant: ownV ? [...ownV.log, ...ownV.events] : null };
+
   // Chance outcomes that fell otherwise, and the first moment the rhythm differs.
   // Tegenlezing T2: an outcome is the kind of event (its code), not its text: the text names the energy.
   const ev = (r: ScenarioRunner) => r.patient.events.filter((e) => CHANCE_EVENTS.has(e.code)).map((e) => ({ t: e.t, code: e.code, text: e.message }));
-  const oe = ev(original);
-  const ve = ev(runner);
-  const key = (x: { t: number; code: string }) => `${x.t}\u0000${x.code}`;
-  const vKeys = new Set(ve.map(key));
-  const oKeys = new Set(oe.map(key));
-  const times = [...new Set([...oe.filter((x) => !vKeys.has(key(x))), ...ve.filter((x) => !oKeys.has(key(x)))].map((x) => x.t))].sort((p, q) => p - q);
-  const chance = times.map((t) => ({ t, original: oe.filter((x) => x.t === t && !vKeys.has(key(x))).map((x) => x.text).join('; ') || null, variant: ve.filter((x) => x.t === t && !oKeys.has(key(x))).map((x) => x.text).join('; ') || null }));
+  const chance = diffEvents(ev(original), ev(runner));
+  // Review R8c B3: events of a moment, not of an action (chance outcomes are in the list above already).
+  const momentEvents = (r: ScenarioRunner) => (r.trace as RunTrace).stepEvents.filter((e) => !CHANCE_EVENTS.has(e.code)).map((e) => ({ t: e.t, code: e.code, text: e.message }));
+  const events = diffEvents(momentEvents(original), momentEvents(runner));
+  // Review R8c B4: the state at the start of every step and after the last one. The variant never runs further than
+  // the run, so the run has a state for every moment the variant has.
+  const vStates = [...vt.stateAt, stateOf(runner)];
+  const oStates = [...trace.stateAt, stateOf(original)];
   let rhythmFrom: number | null = null;
-  for (let k = 0; k < vt.stateAt.length; k++) {
-    if (vt.stateAt[k] !== trace.stateAt[k]) {
+  for (let k = 0; k < vStates.length; k++) {
+    if (vStates[k] !== oStates[k]) {
       rhythmFrom = k * dt;
       break;
     }
@@ -239,7 +283,9 @@ export function whatIf(base: WhatIfBase, change: WhatIfChange, opts: { onStep?: 
     end: runner.status === 'running' ? { kind: 'niet_doorgerekend', t: runner.t } : { kind: 'eigen_einde', reason: runner.status, t: runner.t },
     originalEnd: { reason: original.status as EndReason, t: original.t },
     flags,
+    changeResult,
     chance,
+    events,
     rhythmFrom,
     outOfModel: runner.outOfModel.filter((x) => !seen.has(`${x.t}\u0000${x.reason}`)).map((x) => ({ ...x })),
     runOutOfModel: original.outOfModel.map((x) => ({ ...x })),
