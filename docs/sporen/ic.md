@@ -1,12 +1,14 @@
 # Werkstand IC-spoor
 
-Bijgewerkt: 2026-12-01, na het bouwen van 6b-A.4 (Opus 5.5).
+Bijgewerkt: 2026-12-03, na het opnieuw draaien van 6b-A.4 na review R6b-A.3 (Opus 5.5).
 
 ## Waar we zijn
 
-- **Review R6b-A.3 (issue #34)** wordt in een andere chat hersteld. B2 (neonatale schommeling bij high flow) en B3
-  (teugvolume dat bij sommige toegestane combinaties groter wordt) kunnen de gevoeligheidsanalyse van 6b-A.4
-  veranderen; dat staat in PR #37. Na dat herstel: de analyse opnieuw draaien en de dekking van R6-2 nagaan.
+- **Review R6b-A.3 (issue #34) verwerkt** op `claude/bold-fermat-24ezme` (basis `main` 4d370a7), [PR #40](https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/40), samengevoegd in `main` 136f903; review en antwoord in issue #34. T1–T4 van de tegenlezing verwerkt.
+  B1–B5 verwerkt, elk eerst als falende test: V6-samenvatting en -beperking (B1, B4), bereik `spont.hypoxic_gain`
+  0,01–0,03 (B2, A429), `hypoxicShiftLimits` en een geldigheidsmelding bij de start (B3, A430), herkomst van de AF
+  (B5). Geen run verandert bij de standaardwaarden. Vragen V317–V318. **Na het samenvoegen moet 6b-A.4 (PR #37) de
+  gevoeligheidsanalyse opnieuw draaien** (de vingerafdruk van het register verandert); de lijst staat in de PR.
 - **F14** (speelmoment V1, 2 december): meting van een kristalloïdbolus in V1 op branch `ic-f14-vochtbolus` (vanaf
   `main`, alleen `scripts/dev/f14_vocht_V1.ts` en `docs/kalibratie/F14-vocht-V1.md`; nog geen PR). Zonder lek en zonder
   de escalaties van de casus: MAP +0,7 mmHg na 1 min, +4,0 na 5, +7,0 aan het eind van de bolus, +5,1 na 40 min;
@@ -90,5 +92,5 @@ Bijgewerkt: 2026-12-01, na het bouwen van 6b-A.4 (Opus 5.5).
 
 ## Nummers
 
-Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A422, V313 (6b-A.3); 6b-A.4: A423–A428, V314–V316; daarvoor A418, V308 (A414–A417 en V306–V307 bij de review van
+Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A431, V318 (review R6b-A.3; A423–A428 en V314–V316 op de branch van 6b-A.4); A422, V313 (6b-A.3); daarvoor A418, V308 (A414–A417 en V306–V307 bij de review van
 6b-A.1).
