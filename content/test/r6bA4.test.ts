@@ -1,7 +1,7 @@
 // Round 6b-A.4: sensitivity analysis per case (criteria S1–S13 in docs/rondes/ronde-6b-A.md).
 // Most tests read the stored result (docs/kalibratie/R6bA4-gevoeligheid.json); S3 recomputes a sample of it.
 import { readFileSync } from 'node:fs';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaultRegister } from '@dsim/parameters';
 import { coagDeficit } from '@dsim/physio-engine';
 import { ScenarioRunner } from '@dsim/scenario';
@@ -374,11 +374,21 @@ describe('Review R6b-A.4', () => {
 describe('versheid: waarschuwen in plaats van falen (besluit gebruiker, 3 december 2026)', () => {
   it('een verouderd bestand geeft een waarschuwing met de opdracht om opnieuw te draaien, geen fout', async () => {
     const { versheid: v, gegeven } = await import('./versheid');
-    const voor = gegeven.length;
-    expect(v('proef', true, 'x')).toBe(true);
-    expect(gegeven.length).toBe(voor);
-    expect(v('proef', false, OPNIEUW_ANALYSE)).toBe(false);
-    expect(gegeven[gegeven.length - 1]).toContain('r6bA4_gevoeligheid.ts');
-    expect(gegeven[gegeven.length - 1]).toContain('6b-A');
+    // Silenced here, so that this self-test adds no warning or CI annotation of its own.
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      const voor = gegeven.length;
+      expect(v('proef', true, 'x')).toBe(true);
+      expect(gegeven.length).toBe(voor);
+      expect(v('proef', false, OPNIEUW_ANALYSE)).toBe(false);
+      expect(gegeven[gegeven.length - 1]).toContain('r6bA4_gevoeligheid.ts');
+      expect(gegeven[gegeven.length - 1]).toContain('6b-A');
+      expect(warn).toHaveBeenCalledTimes(1);
+      gegeven.pop();
+    } finally {
+      warn.mockRestore();
+      log.mockRestore();
+    }
   });
 });
