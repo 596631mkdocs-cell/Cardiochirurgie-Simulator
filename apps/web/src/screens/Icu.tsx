@@ -14,7 +14,7 @@ import { inputsFrom } from '../icu/monitor-inputs';
 import { CallDialog, DockContext, Modal, PacingDialog, ProcDialog, RhythmDialog, TestDialog, VentDialog, type DialogId } from '../icu/Dialogs';
 import { MdoDialog } from '../icu/MdoMeeting';
 import { BedsideView } from '../icu/Bedside';
-import { fmt, gas, hms, PRIORITY_NL } from '../icu/format';
+import { alarmLabel, fmt, gas, hms, PRIORITY_NL } from '../icu/format';
 import { MonitorRuntime } from '../monitor/signals';
 import { ParamsContext, RevealContext } from '../prov';
 import { navigate } from '../router';
@@ -116,11 +116,8 @@ export function IcuList() {
 
 const UNIT: Record<string, string> = { map: 'mmHg', hr: '/min', spo2: '%', cvp: 'mmHg', pap: 'mmHg', rr: '/min', temp: '°C', urine: 'mL/kg/u' };
 
-/** Alarms that name a rhythm; with "Monitor benoemt ritmes" off they read "Ritmealarm" (the learner reads the ECG). */
-const RHYTHM_ALARMS = new Set(['asystole', 'vf_vt']);
-export function alarmLabel(a: { id: string; label: string }, namesRhythms: boolean): string {
-  return !namesRhythms && RHYTHM_ALARMS.has(a.id) ? 'Ritmealarm' : a.label;
-}
+// Round 15.1: the label lives in icu/format.ts so the shift queue can use it without the screen.
+export { alarmLabel };
 
 export function alarmText(a: AlarmStatus, units: UnitProfile, namesRhythms = true): string {
   if (a.value === undefined) return alarmLabel(a, namesRhythms);

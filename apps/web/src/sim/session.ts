@@ -29,6 +29,8 @@ export interface FinishedRun {
    * and a what-if start from this log, so that a file that could not be checked is refused there as well.
    */
   imported?: { log: RunLog; check: ReplayCheck };
+  /** Round 15.1: played in a shift (beside an MDO on the same clock); the ICU runlog itself is the same as alone. */
+  dienst?: { id: string; titel: string };
 }
 
 /** Review R8c B2: the replay check of an imported runlog, in words. */
@@ -90,7 +92,7 @@ export function currentRunner(id?: string): ScenarioRunner | null {
   return null;
 }
 
-export function finalize(runner: ScenarioRunner, source: FinishedRun['source'] = 'eigen run', label?: string, opts: { maxSpeed?: number } = {}): FinishedRun {
+export function finalize(runner: ScenarioRunner, source: FinishedRun['source'] = 'eigen run', label?: string, opts: { maxSpeed?: number; dienst?: { id: string; titel: string } } = {}): FinishedRun {
   const score = scoreRun(runner.scenario, runner);
   const origin = rewindOrigin(runner);
   const back = origin ? ` · teruggezet vanaf ${mmss(origin.t)}` : '';
@@ -106,6 +108,7 @@ export function finalize(runner: ScenarioRunner, source: FinishedRun['source'] =
     maxSpeed: speeds.length ? Math.max(...speeds) : undefined,
     id: newAttemptId(),
     ...(origin ? { rewound: { parent: origin.parent, parentLabel: origin.parent.label, step: origin.step, t: origin.t } } : {}),
+    ...(opts.dienst ? { dienst: opts.dienst } : {}),
   };
   last = run;
   if (source === 'eigen run') storeRunlog(runner.runlog, run.label);

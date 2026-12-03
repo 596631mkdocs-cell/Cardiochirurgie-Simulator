@@ -2,7 +2,7 @@
 // web-logica staat in apps/web/src/sim/dienst.test.ts en het scherm in e2e/run.mjs ("15.1 dienst").
 import { describe, expect, it } from 'vitest';
 import {
-  DeelstapInvoer, Dienst, DienstFout, dienstFouten, findBlindTerms, playScript, speelDienstNa,
+  DeelstapInvoer, Dienst, DienstFout, dienstFouten, findBlindTerms, playScript, ScenarioRunner, speelDienstNa,
   type DienstContext, type DienstPreset, type DienstTaak, type RunnerAction,
 } from '@dsim/scenario';
 import { ENGINE_VERSION } from '@dsim/physio-engine';
@@ -18,7 +18,8 @@ const ctx: DienstContext = {
   },
 };
 const D1 = DIENSTEN.find((d) => d.id === 'D1') as DienstPreset;
-const preset = (over: Partial<DienstPreset> & { ic?: Partial<DienstPreset['ic']>; mdo?: Partial<DienstPreset['mdo']> } = {}): DienstPreset => ({
+type Over = Omit<Partial<DienstPreset>, 'ic' | 'mdo'> & { ic?: Partial<DienstPreset['ic']>; mdo?: Partial<DienstPreset['mdo']> };
+const preset = (over: Over = {}): DienstPreset => ({
   ...D1, ...over, ic: { ...D1.ic, ...(over.ic ?? {}) }, mdo: { ...D1.mdo, ...(over.mdo ?? {}) },
 });
 const script = (id: string) => (RUN_SCRIPTS.find((x) => x.id === id) as { actions: { t: number; action: RunnerAction }[] }).actions;
@@ -63,10 +64,11 @@ describe('D1: één klok voor alle taken', () => {
 describe('D2: de IC loopt door terwijl je in het MDO zit', () => {
   for (const [naam, acties] of [['niets doen', []], ['goed spel', script('V6-goed')]] as const) {
     it(`V6 ${naam}: 300 s in het MDO zijn 300 stappen van de patiënt, en er ontstaat een alarm`, () => {
-      const d = speel(new Dienst(D1, ctx), [...icPlan([...acties]), focus(300, 'mdo')], 300);
+      const d = speel(new Dienst(D1, ctx), icPlan([...acties]), 300);
+      d.kies('mdo');
       const t0 = d.runner.t;
       expect(d.mdo.status).toBe('open');
-      speel(d, [], 600);
+      speel(d, icPlan([...acties].filter((a) => a.t < 300)), 600);
       expect(d.focus).toBe('mdo');
       expect(d.runner.t - t0).toBe(300);
       const alarms = d.wachtrij.filter((x) => x.soort === 'alarm' && x.stap > 300 && x.stap <= 600);
@@ -121,7 +123,7 @@ describe('D4: wat er op de IC gebeurt als je weg bent', () => {
       }
     }
     // Elk item met een stap komt overeen met een regel in het logboek van de IC op die tijd.
-    for (const x of d.wachtrij.filter((y) => y.taak === 'ic')) expect(d.runner.log.some((e) => e.t === x.stap * d.dt && e.kind === x.soort)).toBe(true);
+    for (const x of d.wachtrij.filter((y) => y.taak === 'ic' && y.soort !== 'ic_einde')) expect(d.runner.log.some((e) => e.t === x.stap * d.dt && e.kind === x.soort)).toBe(true);
     // Met de IC in beeld: geen nieuw item, wel "gezien bij ontstaan".
     const inBeeld = d.wachtrij.filter((x) => x.taak === 'ic' && x.stap <= 300);
     expect(inBeeld.length).toBeGreaterThan(0);
@@ -139,8 +141,21 @@ describe('D4: wat er op de IC gebeurt als je weg bent', () => {
     expect(d.status).toBe('afgelopen');
     expect(d.log.eind_stap).toBe(eerste.stap);
     expect(d.wachtrij.some((x) => x.soort === 'alarm' && x.stap === eerste.stap)).toBe(true);
-    const kinds = d.runner.log.filter((e) => e.kind === 'alarm' || e.kind === 'uitslag' || e.kind === 'oproep').length;
-    expect(d.wachtrij.filter((x) => x.taak === 'ic').length).toBe(kinds);
+    const kinds = d.runner.log.filter((e) => (e.kind === 'alarm' && e.ref !== 'overleden') || e.kind === 'uitslag' || e.kind === 'oproep').length;
+    expect(d.wachtrij.filter((x) => x.taak === 'ic' && x.soort !== 'ic_einde').length).toBe(kinds);
+  });
+  it('overlijdt de patiënt terwijl je weg bent, dan zegt de wachtrij dat de casus is afgelopen (één keer)', () => {
+    const d = speel(new Dienst(D1, ctx), [focus(0, 'mdo')]);
+    expect(d.runner.status).toBe('overleden');
+    const eind = d.wachtrij.filter((x) => x.soort === 'ic_einde');
+    expect(eind.length).toBe(1);
+    expect(eind[0]!.stap).toBe(d.runner.runlog.end_step);
+    expect(eind[0]!.tekst).toContain('overleden');
+    expect(eind[0]!.gezien).toBeNull();
+    // Een casus die de dienst zelf afsluit (einde van de dienst), krijgt geen item: dat is geen gebeurtenis op de IC.
+    const kort = speel(new Dienst(preset({ duur_s: 400 }), ctx), [focus(0, 'mdo')]);
+    expect(kort.runner.status).toBe('beëindigd');
+    expect(kort.wachtrij.some((x) => x.soort === 'ic_einde')).toBe(false);
   });
   it('ook wat de IC logt als de dienst door de cursist wordt beëindigd, telt', () => {
     const d = speel(new Dienst(D1, ctx), [focus(0, 'mdo')], 400);
@@ -455,7 +470,8 @@ describe('D14: de losse IC verandert niet', () => {
     expect(ENGINE_VERSION).toBe('0.6.0');
   });
   it('de runner stapt los gewoon door met een open MDO aan bed (het stilzetten is een keuze van het scherm)', () => {
-    const r = playScript(scenarioById('V4')!, [], { maxSeconds: 600 });
+    const r = new ScenarioRunner(scenarioById('V4')!);
+    while (!r.mdoOpen && r.t < 3000) r.step();
     expect(r.mdoOpen).not.toBeNull();
     const t = r.t;
     r.step();
