@@ -4,19 +4,17 @@ Bijgewerkt: 2026-12-03, na het opnieuw draaien van 6b-A.4 na review R6b-A.3 (Opu
 
 ## Waar we zijn
 
-- **Review R6b-A.3 (issue #34) verwerkt** op `claude/bold-fermat-24ezme` (basis `main` 4d370a7), [PR #40](https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/40), samengevoegd in `main` 136f903; review en antwoord in issue #34. T1–T4 van de tegenlezing verwerkt.
+- **Review R6b-A.3 (issue #34) verwerkt** in [PR #40](https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/40), samengevoegd in `main` 136f903; review en antwoord in issue #34. T1–T4 van de tegenlezing verwerkt.
   B1–B5 verwerkt, elk eerst als falende test: V6-samenvatting en -beperking (B1, B4), bereik `spont.hypoxic_gain`
   0,01–0,03 (B2, A429), `hypoxicShiftLimits` en een geldigheidsmelding bij de start (B3, A430), herkomst van de AF
-  (B5). Geen run verandert bij de standaardwaarden. Vragen V317–V318. **Na het samenvoegen moet 6b-A.4 (PR #37) de
-  gevoeligheidsanalyse opnieuw draaien** (de vingerafdruk van het register verandert); de lijst staat in de PR.
+  (B5). Geen run verandert bij de standaardwaarden. Vragen V317–V318. 6b-A.4 is daarna opnieuw gedraaid (zie hieronder).
 - **F14** (speelmoment V1, 2 december): meting van een kristalloïdbolus in V1 op branch `ic-f14-vochtbolus` (vanaf
   `main`, alleen `scripts/dev/f14_vocht_V1.ts` en `docs/kalibratie/F14-vocht-V1.md`; nog geen PR). Zonder lek en zonder
   de escalaties van de casus: MAP +0,7 mmHg na 1 min, +4,0 na 5, +7,0 aan het eind van de bolus, +5,1 na 40 min;
   slagvolume +12 mL. In V1 zoals de casus lijkt het effect +57 mmHg, omdat de casus zonder vocht decompenseert. Vraag
   voor de intensivist: grootte en duur (het effect halveert niet binnen 40 minuten).
-- **`docs/kalibratie/prioriteit.md`** (lijst voor de expertbeoordeling, F15) staat klaar op branch
-  `ronde-6b-A-prioriteit`, maar wacht tot het herstel van R6b-A.3 in `main` staat; daarna opnieuw genereren met
-  `scripts/dev/prioriteit.ts` uit de opnieuw gedraaide analyse.
+- **`docs/kalibratie/prioriteit.md`** (lijst voor de expertbeoordeling, F15) op branch `ronde-6b-A-prioriteit`,
+  opnieuw gegenereerd uit de analyse na het herstel van R6b-A.3; PR met #37 als basis (alleen docs en scripts).
 
 - **6b-A.4 (gevoeligheidsanalyse per casus): gebouwd** op `ronde-6b-A-gevoeligheid` (basis `main`, laatst
   samengevoegd 4d370a7), besluiten 1a, 2b, 3a, 4c. PR https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/37 (volledige review door Astra).
@@ -30,6 +28,8 @@ Bijgewerkt: 2026-12-03, na het opnieuw draaien van 6b-A.4 na review R6b-A.3 (Opu
     Geldend is nu v3.
   - Tegenlezing T1–T6 verwerkt (het eindmoment telt mee; dekking per geldige grens; keuze in de test opnieuw
     afgeleid). A423–A428, V314–V316. Verslag: `docs/verslag-ronde-6b-A.md` (deel 6b-A.4).
+  - Na het herstel van R6b-A.3 (PR #40) opnieuw gedraaid (3 december): alleen de rij van `spont.hypoxic_gain`
+    verandert; keuze, samenspel en R² zijn gelijk; v3 en R6-2 blijven ongewijzigd.
 
 - **6b-A.3 (ademprikkel bij hypoxemie): gebouwd** op `ronde-6b-A-ademprikkel` (basis `main` e572d7c), besluiten 1b
   en 2a. Snel en oppervlakkig ademen onder de PaO2-drempel bij gelijk ademminuutvolume; alleen V6 verandert (39 runs),

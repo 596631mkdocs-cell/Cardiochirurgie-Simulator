@@ -1,6 +1,6 @@
 {
  "beschrijving": "Ronde 6b-A.4: gevoeligheidsanalyse per casus (screening, bevestiging over 13 patiëntnummers, samenspel); exacte getallen",
- "commit": "07c7460327e79625b0ef908c483807bd9dec1adf",
+ "commit": "54ca9e28ca19b0a23c6a908e42c2ea94b92d51fe",
  "model": {
   "engine_version": "0.6.0",
   "scenarios": {
@@ -16,7 +16,7 @@
    "K6": "0.8.0",
    "K7": "0.8.0"
   },
-  "register": "5c5463c0ce8acea0e82e5c7da3005a5375367fd5e7766fadba48e30b2d15ff01",
+  "register": "e93e3edcc60f99db34af6f3dd2089a765d238f311fe3da3100dd57d83da0f95c",
   "voorbeeldruns": "c086c9db5b6986aeffc6150d8191cecf7d7dd2de552d8557564563a8ad7bc0cd",
   "vragenlijst": "b4ee732ebb886029dd0ce44aa2d62ad7886187dca12da4478b65349cdbce0bd8"
  },
@@ -3240,7 +3240,7 @@
      "waarde": 0.03,
      "bereik": [
       0.01,
-      0.035
+      0.03
      ],
      "gemeten": false,
      "lo": {
@@ -35467,7 +35467,7 @@
      "waarde": 0.03,
      "bereik": [
       0.01,
-      0.035
+      0.03
      ],
      "gemeten": false,
      "lo": {
@@ -67018,7 +67018,7 @@
      "waarde": 0.03,
      "bereik": [
       0.01,
-      0.035
+      0.03
      ],
      "gemeten": false,
      "lo": {
@@ -99227,7 +99227,7 @@
      "waarde": 0.03,
      "bereik": [
       0.01,
-      0.035
+      0.03
      ],
      "gemeten": false,
      "lo": {
@@ -131292,7 +131292,7 @@
      "waarde": 0.03,
      "bereik": [
       0.01,
-      0.035
+      0.03
      ],
      "gemeten": false,
      "lo": {
@@ -162862,7 +162862,7 @@
      "waarde": 0.03,
      "bereik": [
       0.01,
-      0.035
+      0.03
      ],
      "gemeten": false,
      "lo": {
@@ -162881,14 +162881,14 @@
      },
      "hi": {
       "geen": {
-       "b1": 0.7511059016647978,
-       "b2": 0.8101741169124876,
+       "b1": 0.7505504322132218,
+       "b2": 0.775949133441964,
        "afloop": "overleden",
-       "t": 1741
+       "t": 1740
       },
       "goed": {
-       "b1": 0.9257022136608609,
-       "b2": 0.006036071071878573,
+       "b1": 0.925692967606163,
+       "b2": 0.0060592974283167475,
        "afloop": "gestabiliseerd",
        "t": 833
       }
@@ -194802,7 +194802,7 @@
      "waarde": 0.03,
      "bereik": [
       0.01,
-      0.035
+      0.03
      ],
      "gemeten": false,
      "lo": {
@@ -226728,7 +226728,7 @@
      "waarde": 0.03,
      "bereik": [
       0.01,
-      0.035
+      0.03
      ],
      "gemeten": false,
      "lo": {
@@ -257950,7 +257950,7 @@
      "waarde": 0.03,
      "bereik": [
       0.01,
-      0.035
+      0.03
      ],
      "gemeten": false,
      "lo": {
@@ -290329,7 +290329,7 @@
      "waarde": 0.03,
      "bereik": [
       0.01,
-      0.035
+      0.03
      ],
      "gemeten": false,
      "lo": {
@@ -322379,7 +322379,7 @@
      "waarde": 0.03,
      "bereik": [
       0.01,
-      0.035
+      0.03
      ],
      "gemeten": false,
      "lo": {

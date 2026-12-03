@@ -443,6 +443,19 @@ komen uit deze sessie.
   `peri.vref_ml_kg` 1,2 en `peri.p0` 2 al onder MAP 60, omdat het startvolume in het pericard (170 mL) vastligt.
 - `docs/sensitivity.md` (en `scripts/sensitivity.ts`) verwijzen naar het nieuwe rapport.
 
+### Opnieuw gedraaid na het herstel van review R6b-A.3 (PR #40, 3 december 2026)
+
+PR #40 veranderde de bovengrens van `spont.hypoxic_gain` (0,035 → 0,03), de teksten van V6 en voegde een
+geldigheidsmelding bij een spontane start toe. De analyse is daarna volledig opnieuw gedraaid op `main` 136f903 plus
+deze branch. Vergeleken met het vorige resultaat, per casus:
+
+- Alleen de screeningsrij van `spont.hypoxic_gain` verandert (het bereik, en de uitkomst aan de bovengrens, die nu
+  gelijk is aan de standaardwaarde). Het effect van die waarde is in elke casus gelijk gebleven (V6 0,3 %, elders 0).
+- Referentie, kandidaten, bevestiging, gekozen waarden en samenspel zijn in alle elf casussen exact gelijk.
+- De vingerafdruk van het register verandert; die van engine, casussen, voorbeeldruns en vragenlijst niet.
+- De vastlegging v3 blijft: het model voorspelt na het herstel exact dezelfde waarden voor alle 16 vragen van R6-2
+  (`kalibratie_voorspel.ts --schrijf`: "bestaat al ... nog exact dezelfde waarden"). R6-2 hoeft niet te veranderen.
+
 ### Afwijkingen van het plan, bij het bouwen
 
 Alle vier vastgelegd in het rondebestand, elk met de meting die ertoe leidde:
