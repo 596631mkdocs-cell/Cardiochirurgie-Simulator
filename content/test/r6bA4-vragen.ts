@@ -3,8 +3,9 @@
 // asks for them (`tijden`), on "begint na" and "maximaal na". All three count here, so that dropping a question says
 // which answers were weighed.
 import type { Scenario } from '@dsim/scenario';
+import { scenarioById } from '../index';
 import { momentVan, voorspel, type KalibratieVraag, type Voorspelling } from '../kalibratie';
-import { DREMPEL, casusMet } from './r6bA4-analyse';
+import { DREMPEL, casusMet, ongeldig } from './r6bA4-analyse';
 
 /** Structural: the first simulation step (s); a question moment there means the case starts past it. */
 const EERSTE_STAP_S = 1;
@@ -45,7 +46,8 @@ function referentie(q: KalibratieVraag): Voorspelling {
 /**
  * How far the model answer of a question moves at the bounds of a value, measured from the answer at the register
  * value (so that a U-shaped response counts too, tegenlezing T5). A bound at which the case already starts past the
- * question's moment does not count: the question's premise ("at MAP 60") does not hold there (tegenlezing T3).
+ * question's moment does not count: the question's premise ("at MAP 60") does not hold there (tegenlezing T3). Nor
+ * does a bound the model refuses or that breaks the validity rule of the analysis (review R6b-A.4 B1, B2).
  */
 export function reactie(q: KalibratieVraag, id: string, bereik: [number, number]): Reactie {
   const key = `${q.id}:${JSON.stringify(q.model)}:${id}:${bereik.join(',')}`;
@@ -55,9 +57,17 @@ export function reactie(q: KalibratieVraag, id: string, bereik: [number, number]
   const per_veld: Partial<Record<Veld, number>> = {};
   for (const v of bereik) {
     const aanpassen = (s: Scenario) => casusMet(s, [{ id, value: v }]);
-    const t0 = momentVan(q, aanpassen);
-    if (t0 === null || t0 <= EERSTE_STAP_S) continue;
-    const x = voorspel(q, aanpassen);
+    // The validity rule of the analysis (review R6b-A.4 B2), on the case as the question runs it.
+    if (ongeldig(aanpassen(scenarioById(q.model.casus) as Scenario), [{ id, value: v }])) continue;
+    let t0: number | null;
+    let x: Voorspelling;
+    try {
+      t0 = momentVan(q, aanpassen);
+      if (t0 === null || t0 <= EERSTE_STAP_S) continue;
+      x = voorspel(q, aanpassen);
+    } catch {
+      continue; // a bound the model refuses gives no answer, like in the analysis (review R6b-A.4 B1)
+    }
     for (const veld of velden(q)) per_veld[veld] = Math.max(per_veld[veld] ?? 0, verschuiving(veld, ref[veld], x[veld]));
   }
   const r = { grootste: Math.max(0, ...Object.values(per_veld)), per_veld };

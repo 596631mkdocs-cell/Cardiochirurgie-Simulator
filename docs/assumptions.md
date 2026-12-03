@@ -870,3 +870,10 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   zuurstof noemt de voorwaarde: de extra ademprikkel verdwijnt pas als de PaO2 boven de drempel komt (patiënt 0 op
   420 s: neusbril 4 L/min → PaO2 42,9, AF 33,9; high flow 60 L/min FiO2 1 → PaO2 66,8, AF 15,0). Dit vervangt de
   formulering "met zuurstof verdwijnt de snelle ademhaling" van A421.
+- **A480** (review R6b-A.4 B2) De gevoeligheidsanalyse draait geen combinatie waarin een kritische stollingsdrempel niet
+  onder de adequate ligt (fibrinogeen, trombocyten, factoren): daar is het tekort van het model niet gedefinieerd. Zulke
+  grenzen en trekkingen worden apart geteld. De engine zelf meldt dit nog niet; een lid van een paar dat al bij de
+  registerwaarden gelijk is (fibrinogeen bij de zuigeling) maakt andere variaties niet ongeldig.
+- **A481** (review R6b-A.4 B5) Of een kalibratievraag op een waarde reageert, telt over elk antwoord dat de vergelijking
+  weegt: de hoofdwaarde en, bij vragen met tijden, begint na en maximaal na. Een tijd telt pas bij een verschuiving van
+  ten minste 10 % en ten minste 1 minuut (de kleinste breedte van het protocol).

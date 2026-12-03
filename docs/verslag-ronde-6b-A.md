@@ -431,7 +431,8 @@ komen uit deze sessie.
 | K7 | `hemo.t_sys0`, `hemo.tsys_hr_exponent`, `isch.cpp_rel_crit`, `baro.gain`, `hemo.beta_lv`, `rhythm.atrial_kick` | 0,38 / 0,09 | 0,45 / 0,13 | nee |
 
   Alleen in V1 en V6 verklaren de gekozen waarden lineair 70 % of meer van B1 en B2. In V4 verklaren alle kandidaten
-  samen B1 wel (0,99): daar zijn het meer dan zes waarden. Elders halen ook alle kandidaten samen het niet: het beloop
+  samen B1 wel (0,99); de geselecteerde zes missen de grens, maar een andere keuze van vijf waarden haalt haar in
+  dezelfde trekkingen wel (review R6b-A.4, B3). Hoeveel waarden V4 minstens nodig heeft, is niet gezocht. Elders halen ook alle kandidaten samen het niet: het beloop
   hangt via kantelpunten van deze waarden af, niet lineair (A428). Dat staat per casus in het rapport.
 - **Vragenlijst R6-2 en vastlegging v3** (keuze 2b): 9 kalibratievragen (A1, A3, A5, A9, A12; B2, B3, B6 en nieuw B13)
   en de 7 toetsvragen van R6-1. Elke gekozen modelwaarde en procestijd van V2 en V7 wordt gedekt door een vraag waarvan
@@ -519,3 +520,52 @@ verlaten.
   mogelijk, maar duurder.
 - De goede voorbeeldruns liggen dicht bij een kantelpunt (V1, V4, V6, V7): dat is 6b-A.5.
 - De steekproef van S3 rekent per casus opnieuw (samen ongeveer 75 s); de volledige `--controle` duurt een uur en draait niet in de CI.
+
+### Review R6b-A.4 verwerkt (issue #47)
+
+Op een nieuwe branch vanaf `main` (0838203), na het samenvoegen van #37. De analyse is opnieuw gedraaid (36 minuten);
+het model verandert niet (`coagDeficit` is uit `model.ts` gehaald zonder gedragswijziging, `ENGINE_VERSION` 0.6.0).
+
+- **B1** Een grens die het model weigert, zette het effect van de hele rij op oneindig, waarna de kandidaatfilter de
+  rij oversloeg. Nu bewaart de analyse de fout per grens en rekent screening en bevestiging met de grenzen die een
+  uitkomst gaven; een patiënt zonder zo'n grens telt niet mee in de mediaan. Gevolg: `hemo.msfp0` (ondergrens 8 mmHg
+  geweigerd) is kandidaat in V2 en V8 en hoort nu bij de gekozen zes van V1, V2 en V8. In V2 vervangt ze de ernst.
+- **B2** Bij de stolling is het tekort alleen gedefinieerd als de kritische drempel onder de adequate ligt. Combinaties
+  die dat breken worden niet meer gedraaid en apart geteld (`ORDENINGEN`, A480). Gevolg in V7: `coag.plt_crit` en
+  `coag.fib_crit` waren alleen bepalend door hun ongeldige bovengrens en vallen uit de gekozen zes;
+  `order.delay_blood_plt_s` en `coag.fib_adequate` komen erin. 32 van de 200 V7-trekkingen zijn ongeldig (met de
+  kandidatenlijst van vóór het herstel waren het er 34, zoals de reviewer telde). Al bij de registerwaarden is bij de
+  zuigeling `coag.fib_crit` gelijk aan `coag.fib_adequate` (1,5 g/L); het rapport meldt dat voor K1, K6 en K7 (V360).
+- **B3** Het rapport en de prioriteitenlijst zeggen nu dat de *gekozen* waarden het beloop niet lineair verklaren en
+  dat andere combinaties niet gezocht zijn. De vijf waarden van de reviewer staan als regressietest.
+- **B4** Het label heet nu "De gekozen waarden verklaren B1 en B2"; ernaast staan de R² van het eindmoment zonder en met
+  goed spel en de afloop van de trekkingen. In V6: B1/B2 0,87 / 0,86, eindmoment 0,04 / 0,61.
+- **B5** De dekkingsregel weegt nu ook "begint na" en "maximaal na" bij vragen die ze stellen (A481). Daarmee reageren
+  de vervallen vragen B1 (maximaal na +30 % op `bleed.med_max_ml_kg_h`, +37 % op `coag.w_fib`) en B4 (+10,1 %) op een
+  gekozen waarde. Een grens die het model weigert of die ongeldig is, telt ook hier niet.
+- **Trekkingen geweigerd.** Doordat `hemo.msfp0` nu kandidaat is, weigert het model in het samenspel trekkingen met een
+  lage vullingsdruk: V2 29, V3 13, K1 22 van de 200 (eerder 0).
+
+Uitkomst na het herstel:
+
+| Casus | Gekozen | R² B1 / B2 gekozen | R² alle kandidaten | R² eindmoment zonder / met goed spel | Verklaart B1 en B2 | Geweigerd / ongeldig |
+| --- | --- | --- | --- | --- | --- | --- |
+| V1 | ernst, `baro.a_v`, `hemo.stressed_fraction`, `hemo.msfp0`, `baro.gain`, `hemo.beta_rv` | 0,88 / 0,72 | 0,94 / 0,83 | 0,28 / 0,59 | ja | 0 / 0 |
+| V2 | `peri.vref_ml_kg`, `reexpl.open_s`, `peri.p0`, `peri.drain_strip_gain`, `peri.evac_tau_s`, `hemo.msfp0` | 0,64 / 0,66 | 0,7 / 0,67 | 0,1 / 0,57 | nee | 29 / 0 |
+| V3 | `baro.gain`, ernst, `isch.cpp_rel_crit`, `baro.a_svr`, `hemo.t_sys0`, `hemo.tsys_hr_exponent` | 0,74 / 0,38 | 0,83 / 0,54 | 0,29 / 0,41 | nee | 13 / 0 |
+| V4 | `drug.dobutamine.contractility.ec50` en `.emax`, `o2.vo2_per_kg`, `o2.shunt_base`, `drug.dobutamine.hr.emax`, `drug.dobutamine.svr.emax` | 0,022 / 0,71 | 0,99 / 0,8 | 0,022 / 0,58 | nee | 0 / 0 |
+| V5 | `hemo.beta_lv`, `hemo.tsys_hr_exponent`, `hemo.t_sys0`, `hemo.beta_fail_gain`, `isch.cpp_rel_crit`, `baro.gain` | 0,59 / 0,35 | 0,61 / 0,38 | 0,61 / 0,27 | nee | 0 / 0 |
+| V6 | ernst, `o2.atel_tau_recruit`, `o2.shunt_base`, `o2.vo2_per_kg`, `o2.atel_max_recruitable`, `o2.recruit_peep50` | 0,87 / 0,86 | 0,88 / 0,91 | 0,041 / 0,61 | ja | 0 / 0 |
+| V7 | `bleed.med_max_ml_kg_h`, `coag.plt_adequate`, `coag.fib_rise_per_mg_kg`, `coag.w_fib`, `order.delay_blood_plt_s`, `coag.fib_adequate` | 0,61 / 0,25 | 0,89 / 0,33 | 0,18 / 0,52 | nee | 0 / 32 |
+| V8 | `hemo.msfp0`, `arrest.noflow_death_s`, `baro.a_v`, `hemo.stressed_fraction`, `baro.gain`, `rhythm.vf_shock_p0` | 0,99 / 0,31 | 0,99 / 0,32 | 1 / 1 | nee | 0 / 0 |
+| K1 | `drug.ino.pvr.emax`, `pvr.ph_sensitivity`, `sed.stress_block`, `pvr.stress_gain`, `co2.vd_alv_lowflow`, `arrest.noflow_death_s` | 0,17 / 0,46 | 0,73 / 0,63 | 0,55 / 0,53 | nee | 22 / 0 |
+| K6 | `rhythm.avb_escape_rate`, `baro.a_svr`, `baro.gain`, `isch.tau_on`, `isch.cpp_rel_crit`, `arrest.noflow_death_s` | 0,65 / 0,93 | 0,76 / 0,99 | 0,65 / 1 | nee | 0 / 0 |
+| K7 | `hemo.t_sys0`, `hemo.tsys_hr_exponent`, `isch.cpp_rel_crit`, `baro.gain`, `hemo.beta_lv`, `rhythm.atrial_kick` | 0,38 / 0,092 | 0,45 / 0,13 | 0,27 / 0,15 | nee | 0 / 0 |
+
+**Wat nog niet klopt: de dekking van R6-2.** Met de herstelde keuze dekt R6-2 twee gekozen waarden niet:
+`hemo.msfp0` in V2 (A1, A3, A5 en A9 reageren erop met +55 %, +36 %, +17 % en +13 %, maar noemen haar niet) en
+`order.delay_blood_plt_s` in V7 (geen vraag reageert: de vragenlijst telt tijden vanaf het moment dat de ingreep
+loopt). Daarnaast hadden B1 en B4 onder de regel van het protocol niet mogen vervallen. De test "R6-2 dekt de gekozen
+waarden van V2 en V7" faalt daarom terecht. Hoe de vragenlijst verandert (een R6-3 met vastlegging v4), beslist de
+gebruiker; zie de werkstand `docs/sporen/ic-6b.md`.
+

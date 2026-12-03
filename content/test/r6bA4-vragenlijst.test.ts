@@ -118,4 +118,19 @@ describe('S9c: vastlegging v3, vóór iemand invult', () => {
     expect(rows.map((l) => l.split('|')[1]?.trim())).toEqual(verwacht.map((v) => v.id));
     for (const v of verwacht) expect(rows.find((l) => l.startsWith(`| ${v.id} |`)), v.id).toContain(`| ${v.split} | ${v.status} |`);
   });
+
+  it('review R6b-A.4 B6: één geldende combinatie, dezelfde in tabel, alinea en voorspelscript', () => {
+    const script = read('../../scripts/dev/kalibratie_voorspel.ts').toString();
+    const doel = /bestand: '([^']+)'/.exec(script)?.[1] ?? '';
+    expect(doel).not.toBe('');
+    const tabel = prereg.slice(prereg.indexOf('## Wat vastligt'), prereg.indexOf('**Geldend**'));
+    const geldend = tabel.split('\n').filter((l) => l.startsWith('| ') && /`[^`]+\.json`/.test(l) && !/vervangen/i.test(l));
+    const voorspelling = geldend.filter((l) => l.includes('modelvoorspelling'));
+    expect(voorspelling.length).toBe(1);
+    expect(voorspelling[0]).toContain(doel);
+    const alinea = prereg.slice(prereg.indexOf('**Geldend**'), prereg.indexOf('**Geschiedenis.**'));
+    expect(alinea).toContain(doel);
+    expect(prereg).not.toMatch(/De geldende vastlegging \(v2\)/);
+    expect(prereg).not.toMatch(/schrijft alleen nog v2/);
+  });
 });

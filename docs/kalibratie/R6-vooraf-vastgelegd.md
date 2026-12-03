@@ -14,13 +14,19 @@ een apart bestand dat de invuller pas na het invullen ziet.
 | Vragenlijst R6-2 (geldend sinds 1 december 2026) | `content/kalibratie/R6-vragen-v2.json` | `045950b80575b3bf4a0762e5b21dd0e98442ed591aa234629ef158eefe911045` |
 | Modelvoorspelling v3 (geldend sinds 1 december 2026, voor R6-2) | `docs/kalibratie/R6-modelvoorspelling-v3.json` | `4befd3145580649bfd6cab0b9ac0e019cacc4e6b68aeb87a70d2ad9730037dc1` |
 
-De eerste vastlegging rekende met het model van release R2.5b: engine 0.4.0, scenario's V2 en V7 versie 0.7.0,
-commit `9386fd1`. De geldende vastlegging (v2) rekent met engine 0.5.0, V2 versie 0.8.0 en V7 versie 0.9.0, commit
-`514dee0` (ronde 6b-A.2; na de rebase op de herstelde 6b-A.1 bewaard op de branch
-`bewaar/R6-vastlegging-v2-basis`, met dezelfde voorspelling); waarom staat hieronder bij "Opnieuw vastgelegd". De voorspelling is opnieuw te berekenen met
-`npx vite-node scripts/dev/kalibratie_voorspel.ts`; dat script schrijft alleen nog v2. De test in
-`content/test/ronde6.test.ts` bewaakt dat de vragenlijst, de eerste vastlegging en v2 niet meer veranderen, dat de
-eerste vastlegging als vervangen staat gemarkeerd en dat het model nog v2 voorspelt.
+**Geldend** is de combinatie in de tabel die niet als vervangen staat: vragenlijst R6-2
+(`content/kalibratie/R6-vragen-v2.json`) met voorspelling v3 (`docs/kalibratie/R6-modelvoorspelling-v3.json`). Alleen
+daarmee worden de antwoorden vergeleken. De voorspelling is opnieuw te berekenen met
+`npx vite-node scripts/dev/kalibratie_voorspel.ts`; dat script schrijft alleen de geldende vastlegging
+(`docs/kalibratie/R6-modelvoorspelling-v3.json`) en overschrijft nooit een bestaand bestand. De test in
+`content/test/r6bA4-vragenlijst.test.ts` eist dat deze alinea, de tabel en het script hetzelfde bestand noemen.
+
+**Geschiedenis.** De eerste vastlegging rekende met het model van release R2.5b: engine 0.4.0, scenario's V2 en V7
+versie 0.7.0, commit `9386fd1`. v2 rekende met engine 0.5.0, V2 versie 0.8.0 en V7 versie 0.9.0, commit `514dee0`
+(ronde 6b-A.2; na de rebase op de herstelde 6b-A.1 bewaard op de branch `bewaar/R6-vastlegging-v2-basis`, met dezelfde
+voorspelling). Waarom elke vastlegging werd vervangen, staat hieronder bij "Opnieuw vastgelegd". De test in
+`content/test/ronde6.test.ts` bewaakt dat R6-1, de eerste vastlegging en v2 niet meer veranderen en als vervangen
+gemarkeerd staan.
 
 ## Hoe het model een vraag beantwoordt
 
