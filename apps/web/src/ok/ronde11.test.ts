@@ -1,0 +1,534 @@
+/**
+ * Round 11.1: a deformable pad that stays stable (docs/rondes/ronde-11.md, part B, criteria N1–N13). The pad is a
+ * quasi-static linear tetrahedral mesh (kussen.ts); the whole OK physics runs in fixed steps with the pose interpolated
+ * between two frames. Forces and thresholds stay the law of round 7, read out through the mesh.
+ */
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { defaultRegister } from '@dsim/parameters';
+import { attemptOf, exportAttempt, readExport } from './attempt';
+import type { ForcepsPose } from './forceps';
+import { padBite } from './holder';
+import { forcepsSpec, holderSpec, needleSpec, withNeedle, type NeedleId } from './needles';
+import { KUSSEN_IDS, kussenParams, orParams } from './params';
+import { indentFor, indentForce, OK_MODEL, OrSim, punctureThreshold, type OrOptions, type OrParams, type Vec3 } from './sim';
+import { bite, FRAME, P, ready } from './test-helpers';
+
+/** Frame rates of B8 and the irregular sequence of the review (ms), cycled. */
+const RATES = [10, 30, 60, 120, 1000];
+const IRREGULAR_MS = [4, 31, 12, 50, 8];
+type Frames = number | 'reeks';
+
+/** Frame durations (s) covering `span` seconds: a fixed rate, or the irregular sequence with the last frame cut to fit. */
+function frames(rate: Frames, span: number): number[] {
+  if (rate !== 'reeks') return Array.from({ length: Math.round(span * rate) }, () => 1 / rate);
+  const out: number[] = [];
+  let t = 0;
+  for (let i = 0; t < span - 1e-12; i++) {
+    const d = Math.min((IRREGULAR_MS[i % IRREGULAR_MS.length] as number) / 1000, span - t);
+    out.push(d);
+    t += d;
+  }
+  return out;
+}
+
+/** Drive a motion given as a function of time over `span` seconds with the frames of `rate`. */
+function drive(sim: OrSim, rate: Frames, span: number, at: (t: number) => { c: Vec3; theta: number }, each?: () => void) {
+  let t = 0;
+  for (const d of frames(rate, span)) {
+    t += d;
+    const q = at(Math.min(t, span));
+    sim.update(d, q.c, q.theta);
+    each?.();
+  }
+}
+
+/** The 5-0 needle of the review in the needle holder, register values, noise floor 1 s. */
+function make(id: NeedleId = 'pp5_h13_rond', opts: Partial<OrOptions> = {}) {
+  const spec = needleSpec(id);
+  const p: OrParams = { ...withNeedle(orParams(), spec), noiseFloorS: 1 };
+  const sim = new OrSim(p, 'T1', 4242, { needle: spec, holder: holderSpec(), ...opts });
+  return { sim, p, spec };
+}
+const hold = (sim: OrSim, c: Vec3, theta: number) => { for (let i = 0; i < 80; i++) sim.update(FRAME, c, theta); };
+
+/** B8, first probe: prick straight down at theta 180°, y from +1 to −1 in 0,1 s. */
+function prick(rate: Frames, opts: Partial<OrOptions> = {}) {
+  const { sim, p } = make('pp5_h13_rond', opts);
+  const z = p.needleRadius - 3.5;
+  hold(sim, [0, 1, z], 180);
+  let shown = 0;
+  drive(sim, rate, 0.1, (t) => ({ c: [0, 1 - 20 * t, z], theta: 180 }), () => { shown = Math.max(shown, sim.force.tissue); });
+  return { sim, p, shown };
+}
+
+/** B8, second probe: bite of 2 mm (1° steps at 60 Hz to just before phiE + 25°), then 7,2 mm sideways in 0,2 s. */
+function sideways(rate: Frames, opts: Partial<OrOptions> = {}) {
+  const { sim, p } = make('pp5_h13_rond', opts);
+  const plan = padBite(p, sim.marker(0).entry[0], 2);
+  const park: Vec3 = [plan.c[0], plan.c[1] + 10, plan.c[2]];
+  hold(sim, park, plan.phiE - 8);
+  for (let i = 1; i <= 40; i++) sim.update(FRAME, [park[0], park[1] - (10 * i) / 40, park[2]], plan.phiE - 8);
+  let th = plan.phiE - 8;
+  for (; th < plan.phiE + 25; th += 1) sim.update(FRAME, plan.c, th);
+  const theta = th - 1;
+  const before = sim.input.length;
+  drive(sim, rate, 0.2, (t) => ({ c: [plan.c[0] + 36 * t, plan.c[1], plan.c[2]], theta }));
+  const tears = sim.tearMarks.map((m) => m.to[0] - plan.c[0]);
+  return { sim, p, plan, tears, before };
+}
+
+const rel = (a: number, b: number) => Math.abs(a - b) / Math.abs(b);
+
+describe('Ronde 11.1 N1: vaste stap, overal', () => {
+  it('N1 vaste stap: stap en plafond uit het register; het aantal stappen per beeld; geen achterstand na een lang beeld', () => {
+    const k = kussenParams();
+    const reg = defaultRegister();
+    for (const id of [KUSSEN_IDS.stepsPerS, KUSSEN_IDS.maxSteps]) {
+      const e = reg.byId.get(id)?.[0];
+      expect(e, id).toBeDefined();
+    }
+    expect(k.stepsPerS).toBe(reg.byId.get(KUSSEN_IDS.stepsPerS)?.[0]?.value);
+    expect(k.maxSteps).toBe(reg.byId.get(KUSSEN_IDS.maxSteps)?.[0]?.value);
+    const h = 1 / k.stepsPerS;
+    const s = ready();
+    const count = (dt: number, n = 1) => {
+      const before = s.stepsTaken;
+      for (let i = 0; i < n; i++) s.update(dt, [0, 8, 6], 270);
+      return s.stepsTaken - before;
+    };
+    expect(count(h)).toBe(1);
+    expect(count(2 * h)).toBe(2);
+    expect(count(0.1)).toBe(12);
+    // 1 ms frames: one step every 8,33 frames, so 14 steps in 120 frames (0,12 s).
+    expect(count(0.001, 120)).toBe(14);
+    s.update(0.001 * 4, [0, 8, 6], 270); // back onto a whole step after the 1 ms frames (0,124 s)
+    // A 500 ms frame is played in the cap's number of steps and leaves no backlog: the next 1/60 s frame has two.
+    expect(count(0.5)).toBe(k.maxSteps);
+    expect(count(2 * h)).toBe(2);
+    // Another cap from the options is used.
+    const six = new OrSim(P, 'T1', 4242, { kussen: { maxSteps: 6 } });
+    for (let i = 0; i < 80; i++) six.update(FRAME, [0, 8, 6], 270);
+    const b = six.stepsTaken;
+    six.update(0.1, [0, 8, 6], 270);
+    expect(six.stepsTaken - b).toBe(6);
+  });
+});
+
+describe('Ronde 11.1 N2 en N13: dezelfde beweging, dezelfde schade (B8)', () => {
+  it('N2 B8 prik: bij 10, 30, 60, 120 en 1000 Hz en de onregelmatige reeks dezelfde prik, prikkracht en puntpiek binnen 1 %', () => {
+    const ref = prick(1000);
+    const f0 = ref.sim.current?.punctureForce as number;
+    expect(ref.sim.holes.length).toBe(1);
+    expect(f0).toBeGreaterThan(0);
+    for (const rate of [...RATES, 'reeks'] as Frames[]) {
+      const r = prick(rate);
+      expect(r.sim.holes.length, `${rate}`).toBe(1);
+      expect(rel(r.sim.current?.punctureForce as number, f0), `${rate}`).toBeLessThan(0.01);
+      expect(rel(r.sim.loadPeaks.punt, ref.sim.loadPeaks.punt), `${rate}`).toBeLessThan(0.01);
+      // The peak is the threshold itself, not what a frame let it run up to.
+      expect(r.sim.loadPeaks.punt, `${rate}`).toBeLessThanOrEqual(f0 * 1.01);
+      expect(rel(r.sim.current?.punctureDepth as number, ref.sim.current?.punctureDepth as number), `${rate}`).toBeLessThan(0.01);
+    }
+  });
+
+  it('N2 B8 zijwaarts: bij elke beeldreeks evenveel scheuren als bij 1000 Hz, op dezelfde plek (0,01 mm), scheurkracht binnen 1 %', () => {
+    const ref = sideways(1000);
+    expect(ref.tears.length).toBeGreaterThan(0);
+    for (const rate of [...RATES, 'reeks'] as Frames[]) {
+      const r = sideways(rate);
+      expect(r.tears.length, `${rate}`).toBe(ref.tears.length);
+      r.tears.forEach((x, i) => expect(Math.abs(x - (ref.tears[i] as number)), `${rate} scheur ${i + 1}`).toBeLessThan(0.01));
+      expect(rel(r.sim.loadPeaks.zijwaarts, ref.sim.loadPeaks.zijwaarts), `${rate}`).toBeLessThan(0.01);
+      expect(r.sim.loadPeaks.zijwaarts, `${rate}`).toBeLessThanOrEqual(1.01 * r.p.tearForce);
+      expect(r.sim.loadPeaks.zijwaarts, `${rate}`).toBeGreaterThanOrEqual(r.p.tearForce - 1e-9);
+    }
+  });
+
+  it('N13 sprong in één beeld: het raster van R10.0 loopt in één beeld af als in twaalf', () => {
+    // The grid of "na een sprong vanuit het weefsel ..." (ronde10-review.test.ts): needle, how far past the entry, a jump up,
+    // sideways and a turn, in 1 or 12 frames of together 0,1 s. Per pair: same phase, holes, tears, retractions and faults.
+    const diff: string[] = [];
+    let pairs = 0;
+    for (const id of ['pp5_h13_rond', 'pp7_d9_rond'] as NeedleId[]) {
+      for (const k of [10, 40, 80, 120]) {
+        for (const dy of [1, 3, 6]) {
+          for (const dz of [-4, 0, 4]) {
+            for (const dth of [-30, 0, 30]) {
+              const out = [1, 12].map((n) => {
+                const spec = needleSpec(id);
+                const h0 = holderSpec();
+                const p: OrParams = { ...withNeedle(orParams(), spec), noiseFloorS: 1 };
+                const sim = new OrSim(p, 'T1', 4242, { needle: spec, holder: { ...h0, contact: 100, grip: { ...h0.grip, at: 0.2 } } });
+                const plan = padBite(p, sim.marker(0).entry[0], 2);
+                const park: Vec3 = [plan.c[0], plan.c[1] + 10, plan.c[2]];
+                hold(sim, park, plan.phiE - 8);
+                for (let i = 1; i <= 40; i++) sim.update(FRAME, [park[0], park[1] - (10 * i) / 40, park[2]], plan.phiE - 8);
+                let th = plan.phiE - 8;
+                for (; th <= plan.phiE + k; th += 0.5) sim.update(FRAME, plan.c, th);
+                th -= 0.5;
+                if (sim.phase !== 'in') return null;
+                const d: Vec3 = [dz === 0 ? 2 : 0, dy, dz];
+                for (let i = 1; i <= n; i++) sim.update(0.1 / n, [plan.c[0] + (d[0] * i) / n, plan.c[1] + (d[1] * i) / n, plan.c[2] + (d[2] * i) / n], th + (dth * i) / n);
+                for (let i = 0; i < 10; i++) sim.update(FRAME, sim.c, sim.theta);
+                return JSON.stringify([sim.phase, sim.holes.length, sim.tears, sim.retractions, sim.errors, sim.faults]);
+              });
+              if (out[0] === null || out[1] === null) continue;
+              pairs++;
+              if (out[0] !== out[1]) diff.push(`${id} k${k} dy${dy} dz${dz} dth${dth}: ${out[0]} / ${out[1]}`);
+            }
+          }
+        }
+      }
+    }
+    expect(pairs).toBeGreaterThan(150);
+    expect(diff).toEqual([]);
+  });
+
+  it('N13 geen afrondingsdrift: 10 000 beelden van 1/60 s geven elk twee stappen; 1/240 s om en om nul en één', () => {
+    const s = ready();
+    let wrong = 0;
+    for (let i = 0; i < 10000; i++) {
+      const b = s.stepsTaken;
+      s.update(1 / 60, [0, 8, 6], 270);
+      if (s.stepsTaken - b !== 2) wrong++;
+    }
+    expect(wrong).toBe(0);
+    const seen: number[] = [];
+    for (let i = 0; i < 40; i++) {
+      const b = s.stepsTaken;
+      const before = JSON.stringify([s.c, s.theta, s.force, s.deform]);
+      s.update(1 / 240, [0, 8 - i * 0.01, 6], 270);
+      seen.push(s.stepsTaken - b);
+      // A frame without a step leaves the state of the last step.
+      if (s.stepsTaken === b) expect(JSON.stringify([s.c, s.theta, s.force, s.deform])).toBe(before);
+    }
+    expect(seen.join('')).toMatch(/^(01)+$|^(10)+$/);
+  });
+});
+
+describe('Ronde 11.1 N3: de vergelijking van N2 kan rood worden', () => {
+  it('N3 mutatie: zonder interpolatie van de pose meldt de vergelijking een verschil', () => {
+    const ref = sideways(1000, { kussen: { interpolate: false } });
+    const slow = sideways(10, { kussen: { interpolate: false } });
+    const same = slow.tears.length === ref.tears.length && slow.tears.every((x, i) => Math.abs(x - (ref.tears[i] as number)) < 0.01);
+    expect(same).toBe(false);
+  });
+});
+
+describe('Ronde 11.1 N4: elke stap is een evenwicht', () => {
+  it('N4 evenwicht: tijdens de leerboeksteek en tijdens B8 heffen maas en koppelingen elkaar op en volgt elk vlekje', () => {
+    const check = (sim: OrSim, label: string) => {
+      const k = sim.kussen;
+      expect(k, label).not.toBeNull();
+      const e = k!.evenwicht();
+      expect(e.rest, label).toBeLessThanOrEqual(1e-8);
+      expect(e.volg, label).toBeLessThanOrEqual(1e-9);
+    };
+    const s = ready();
+    let n = 0;
+    for (let i = 0; i <= 200; i++) {
+      s.update(FRAME, [0, 1, 0], 190 + (170 * i) / 200);
+      if (i % 10 === 0) { check(s, `leerboek ${i}`); n++; }
+    }
+    expect(s.phase).toBe('uitdraaien');
+    const r = sideways(60);
+    check(r.sim, 'B8 einde');
+    const m = make();
+    const z = m.p.needleRadius - 3.5;
+    hold(m.sim, [0, 1, z], 180);
+    for (let i = 1; i <= 6; i++) {
+      m.sim.update(1 / 60, [0, 1 - (2 * i) / 6, z], 180);
+      check(m.sim, `B8 prik ${i}`);
+      n++;
+    }
+    expect(n).toBeGreaterThan(20);
+  });
+});
+
+/**
+ * N5: the list of expectations that may change (docs/rondes/ronde-11.md, "De lijst van N5"). Every changed line in the OK
+ * test files carries the label of its row (`// N5 L<n>`); without those lines each file is what it was on `main`
+ * c758d0c (the OK test files are the same as on 8f5412d), without the listed lines of that commit. The hash of the rest
+ * is fixed here, so that no expectation outside the list can change unseen.
+ */
+const N5_LIST: Record<string, { rows: string[]; old: number[]; hash: string }> = {};
+describe('Ronde 11.1 N5: de lijst van wat mag veranderen', () => {
+  it('N5 lijst: buiten de gemarkeerde regels zijn de testbestanden van de OK ongewijzigd', () => {
+    const dir = new URL('./', import.meta.url);
+    const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts') && f !== 'ronde11.test.ts');
+    const allowed = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13']);
+    for (const f of files) {
+      const lines = readFileSync(new URL(f, dir), 'utf8').split('\n');
+      const marked = lines.filter((l) => /\/\/ N5 L\d+/.test(l));
+      for (const l of marked) expect(allowed.has((l.match(/N5 (L\d+)/) as RegExpMatchArray)[1] as string), `${f}: ${l}`).toBe(true);
+      const entry = N5_LIST[f];
+      const rows = [...new Set(marked.map((l) => (l.match(/N5 (L\d+)/) as RegExpMatchArray)[1] as string))].sort();
+      expect(rows, f).toEqual([...(entry?.rows ?? [])].sort());
+      const rest = lines.filter((l) => !/\/\/ N5 L\d+/.test(l)).join('\n');
+      expect(createHash('sha256').update(rest).digest('hex'), f).toBe(entry?.hash ?? BASE_HASH[f]);
+    }
+  });
+});
+/** Hash of each OK test file on the base without the lines of the list (filled in below the list). */
+const BASE_HASH: Record<string, string> = {};
+
+describe('Ronde 11.1 N6: stabiel', () => {
+  /** Smallest volume ratio, energy and node positions after each frame of a probe. */
+  function watch(sim: OrSim, run: (each: () => void) => void) {
+    let minVol = Infinity;
+    run(() => { minVol = Math.min(minVol, sim.kussen!.kleinsteVolume()); });
+    return minVol;
+  }
+  it('N6 stabiel: geen omgeklapte tetraëder bij de proeven; stilstaande instrumenten: energie neemt niet toe, geen knoop beweegt; na loslaten in rust', () => {
+    // The textbook stitch.
+    const s = ready();
+    expect(watch(s, (each) => { for (let i = 0; i <= 200; i++) { s.update(FRAME, [0, 1, 0], 190 + (170 * i) / 200); each(); } })).toBeGreaterThan(0);
+    // Held still in the tissue: no energy gained, no node moves.
+    const e0 = s.kussen!.energie();
+    const x0 = Float64Array.from(s.kussen!.knopen());
+    for (let i = 0; i < 30; i++) s.update(FRAME, s.c, s.theta);
+    expect(s.kussen!.energie()).toBeLessThanOrEqual(e0 * (1 + 1e-12) + 1e-15);
+    expect(Array.from(s.kussen!.knopen())).toEqual(Array.from(x0));
+    // B8 sideways and a trembling hand while pressing in.
+    const r = sideways(60);
+    expect(r.sim.kussen!.kleinsteVolume()).toBeGreaterThan(0);
+    const t = ready();
+    const minT = watch(t, (each) => {
+      for (let i = 0; i < 240; i++) {
+        t.update(FRAME, [0.3 * Math.sin(i * 1.7), 0.5 - Math.min(0.9, i / 200) + 0.05 * Math.sin(i * 2.3), -3.5 + 4 + 0.3 * Math.cos(i * 1.3)], 180);
+        each();
+      }
+    });
+    expect(minT).toBeGreaterThan(0);
+    // A forceps pressing.
+    const f = forcepsAttempt();
+    const minF = watch(f.sim, (each) => { for (let i = 0; i < 120; i++) { f.sim.update(FRAME, f.sim.c, f.sim.theta, 0, 0, { ...f.base, p: [-9, 2 - (3 * i) / 120, 6], open: 0 }); each(); } });
+    expect(minF).toBeGreaterThan(0);
+    expect(f.sim.forcepsForce).toBeGreaterThan(0);
+    // Let go of everything: the pad is at rest at once.
+    f.sim.update(FRAME, f.sim.c, f.sim.theta, 0, 0, { ...f.base, p: [-9, 5, 6], open: 0 });
+    const k = f.sim.kussen!;
+    expect(k.energie()).toBe(0);
+    expect(Math.max(...Array.from(k.verplaatsing()).map(Math.abs))).toBe(0);
+  });
+
+  it('N6 lang beeld: één beeld van 100 ms en een sprong over de hele dikte veranderen dat niet', () => {
+    const s = ready();
+    bite(s, [0, 1, 0], 190, 250);
+    s.update(0.1, [0, 1, 2], 250);
+    expect(s.kussen!.kleinsteVolume()).toBeGreaterThan(0);
+    const e = s.kussen!.evenwicht();
+    expect(e.rest).toBeLessThanOrEqual(1e-8);
+    const t = ready();
+    t.update(FRAME, [0, 0.5 + 4, -3.5 + 4], 180);
+    t.update(FRAME, [0, -P.thickness - 0.5 + 4, -3.5 + 4], 180);
+    expect(t.kussen!.kleinsteVolume()).toBeGreaterThan(0);
+    expect(t.holes.length).toBe(1);
+  });
+});
+
+/** A T1 attempt with the forceps, past the noise floor, needle parked high. */
+function forcepsAttempt(opts: Partial<OrOptions> = {}) {
+  const spec = needleSpec('pp5_h13_rond');
+  const forceps = forcepsSpec('T1');
+  const p: OrParams = { ...withNeedle(orParams(), spec), noiseFloorS: 1 };
+  const sim = new OrSim(p, 'T1', 4242, { needle: spec, holder: holderSpec(), forceps, ...opts });
+  const base: ForcepsPose = { ...forceps.start };
+  for (let i = 0; i < 80; i++) sim.update(FRAME, [0, 12, -4], 200, 0, 0, base);
+  return { sim, p, base };
+}
+
+describe('Ronde 11.1 N7: onafhankelijk van de maas', () => {
+  it('N7 maas: op u2, g1.33 en g1 dezelfde gebeurtenissen; prik en eerste scheur binnen 2 % van de registerwet', () => {
+    const meshes: Record<string, OrOptions['kussen']> = { u2: { cellT1: 2, uniform: true }, 'g1.33': { cellT1: 4 / 3 }, g1: {} };
+    const out: Record<string, string> = {};
+    for (const [name, kussen] of Object.entries(meshes)) {
+      const pr = prick(60, { kussen });
+      const thr = pr.sim.current?.punctureForce as number;
+      // The law: the puncture depth at that threshold.
+      expect(rel(pr.sim.current?.punctureDepth as number, indentFor(pr.p, thr)), name).toBeLessThan(0.02);
+      expect(rel(thr, punctureThreshold(pr.p, 90)), name).toBeLessThan(0.02);
+      const sw = sideways(60, { kussen });
+      // First tear: where the needle has dragged the hole tearForce / lateralK off its place, read on this mesh.
+      const first = sw.sim.events.find((e) => e.kind === 'scheur');
+      expect(first, name).toBeDefined();
+      expect(rel(sw.sim.loadPeaks.zijwaarts, sw.p.tearForce), name).toBeLessThan(0.02);
+      out[name] = JSON.stringify([pr.sim.holes.length, pr.sim.phase, sw.sim.tears, sw.sim.holes.length, sw.sim.phase, sw.sim.events.map((e) => e.kind)]);
+    }
+    expect(out.u2).toBe(out.g1);
+    expect(out['g1.33']).toBe(out.g1);
+  });
+
+  it('N7 startfouten: werkgebied buiten de fijne zone, een te grove cel, een stijfheid van nul geven een fout met het register-id', () => {
+    expect(() => new OrSim({ ...P, t1Stitches: 9 }, 'T1')).toThrow(KUSSEN_IDS.workT1X);
+    expect(() => new OrSim(P, 'T1', 4242, { kussen: { cellT1: 0.95 * 2 * P.tentSigma } })).toThrow(KUSSEN_IDS.cellT1);
+    expect(() => new OrSim(P, 'T1', 4242, { kussen: { young: 0 } })).toThrow(KUSSEN_IDS.young);
+    expect(() => new OrSim(P, 'T1', 4242, { kussen: { young: -0.05 } })).toThrow(KUSSEN_IDS.young);
+    // Within range, no error.
+    expect(() => new OrSim(P, 'T1', 4242, { kussen: { cellT1: 0.85 * 2 * P.tentSigma } })).not.toThrow();
+  });
+});
+
+describe('Ronde 11.1 N9: bek, schacht en pincet duwen eenzijdig', () => {
+  it('N9 eenzijdig: bij 20, 100 en 500 mm/s en één beeld van 100 ms eindigt geen instrument onder het oppervlak zonder gevolg', () => {
+    const cases: string[] = [];
+    for (const speed of [20, 100, 500, 'beeld'] as const) {
+      // The forceps pressed 1,5 mm in: the tissue gives way under it, it does not pull when lifted.
+      const f = forcepsAttempt();
+      const go = (to: Vec3, open = 0) => {
+        const from = f.sim.forceps!.p;
+        const len = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
+        const n = speed === 'beeld' ? 1 : Math.max(1, Math.ceil(len / (speed * FRAME)));
+        for (let i = 1; i <= n; i++) {
+          const q: Vec3 = [from[0] + ((to[0] - from[0]) * i) / n, from[1] + ((to[1] - from[1]) * i) / n, from[2] + ((to[2] - from[2]) * i) / n];
+          f.sim.update(speed === 'beeld' ? 0.1 : FRAME, f.sim.c, f.sim.theta, 0, 0, { ...f.base, p: q, open });
+        }
+      };
+      go([-9, 1, 6]);
+      go([-9, -1.5, 6]);
+      const k = f.sim.kussen!;
+      expect(k.verplaatsingOnder(-9, 6), `pincet ${speed}`).toBeCloseTo(-1.5, 6);
+      expect(f.sim.forcepsForce, `pincet ${speed}`).toBeGreaterThan(0);
+      go([-9, 1, 6]);
+      expect(k.verplaatsingOnder(-9, 6), `pincet los ${speed}`).toBe(0);
+      expect(f.sim.forcepsForce).toBe(0);
+      cases.push(`pincet ${speed}`);
+      // The needle body pressed into the tissue: the shaft fault follows and the tissue gives way.
+      const s = ready();
+      const n = speed === 'beeld' ? 1 : Math.max(1, Math.ceil(2 / ((speed as number) * FRAME)));
+      for (let i = 1; i <= n; i++) s.update(speed === 'beeld' ? 0.1 : FRAME, [0, 4 + 0.5 - (2 * i) / n, 0], 315);
+      expect(s.errors.schacht, `schacht ${speed}`).toBe(1);
+      const sh = s.deform.shaft.reduce((a, b) => (b.depth > a.depth ? b : a));
+      expect(s.kussen!.verplaatsingOnder(sh.p[0], sh.p[2]), `schacht ${speed}`).toBeLessThan(-0.5 * sh.depth);
+      cases.push(`schacht ${speed}`);
+      if (speed === 'beeld') continue;
+      // The jaws: stopped at their limit (round 10.0), and the tissue gives way under them.
+      const m = make();
+      const plan = padBite(m.p, m.sim.marker(0).entry[0], 2);
+      hold(m.sim, [plan.c[0], plan.c[1] + 6, plan.c[2]], plan.phiE - 8);
+      const steps = Math.max(1, Math.ceil(8 / (speed * FRAME)));
+      for (let i = 1; i <= steps; i++) m.sim.update(FRAME, [plan.c[0], plan.c[1] + 6 - (8 * i) / steps, plan.c[2]], plan.phiE - 8);
+      if (m.sim.deform.jaws) expect(m.sim.kussen!.verplaatsingOnder(m.sim.deform.jaws.p[0], m.sim.deform.jaws.p[2]), `kaken ${speed}`).toBeLessThan(0);
+      cases.push(`kaken ${speed}`);
+    }
+    expect(cases.length).toBe(11);
+  });
+});
+
+describe('Ronde 11.1 N10: wat het scherm toont, telt de debrief', () => {
+  it('N10 paneel en debrief: de grootste paneelwaarde is de debriefwaarde; de tekening komt uit dezelfde stap', () => {
+    for (const rate of [10, 60]) {
+      // T1: the review's prick and sideways pull.
+      const r = sideways(rate);
+      const t0 = make('pp5_h13_rond');
+      let shown = 0;
+      let drawn = 0;
+      const z = t0.p.needleRadius - 3.5;
+      hold(t0.sim, [0, 1, z], 180);
+      drive(t0.sim, rate, 0.1, (t) => ({ c: [0, 1 - 20 * t, z], theta: 180 }), () => {
+        shown = Math.max(shown, t0.sim.force.tissue);
+        const tent = t0.sim.deform.tent;
+        if (tent && t0.sim.phase === 'indrukken') {
+          drawn++;
+          expect(t0.sim.kussen!.vlekVerplaatsing('tip')).toBeCloseTo(-tent.depth, 9);
+        }
+      });
+      // Pressed in slowly, without pricking: what is drawn under the tip is the depth of the tent.
+      const slow = make('pp5_h13_rond');
+      hold(slow.sim, [0, 1, z], 180);
+      drive(slow.sim, rate, 1, (t) => ({ c: [0, 1 - 1.2 * t, z], theta: 180 }), () => {
+        const tent = slow.sim.deform.tent;
+        if (tent && slow.sim.phase === 'indrukken') {
+          drawn++;
+          expect(slow.sim.kussen!.vlekVerplaatsing('tip')).toBeCloseTo(-tent.depth, 9);
+        }
+      });
+      expect(drawn, `${rate}`).toBeGreaterThan(0);
+      const row = t0.sim.metrics().find((m) => m.id === 'belasting_bronnen');
+      expect(row?.value, `${rate}`).toBe(Math.max(shown, ...Object.values(t0.sim.loadPeaks)));
+      expect(r.sim.metrics().find((m) => m.id === 'piekkracht')?.value).toBe(r.sim.peakForce);
+      // T0: pressing until it pricks.
+      const spec = needleSpec('pp5_h13_rond');
+      const s = new OrSim({ ...withNeedle(orParams(), spec), noiseFloorS: 1 }, 'T0', 4242, { needle: spec, holder: holderSpec() });
+      hold(s, [0, 1, 4], 180);
+      let shownT0 = 0;
+      drive(s, rate, 0.1, (t) => ({ c: [0, 1 - 15 * t, 4], theta: 180 }), () => { shownT0 = Math.max(shownT0, s.force.tissue); });
+      s.finish();
+      expect(s.metrics().find((m) => m.id === 'belasting_bronnen')?.value, `T0 ${rate}`).toBe(shownT0);
+    }
+  });
+});
+
+describe('Ronde 11.1 N11: naspelen', () => {
+  it('N11 replay: een poging speelt uit haar export exact opnieuw af, met en zonder pincet; het model heet ok-11.1', () => {
+    expect(OK_MODEL).toBe('ok-11.1');
+    for (const withForceps of [false, true]) {
+      const f = forcepsAttempt(withForceps ? {} : { forceps: undefined });
+      const plan = padBite(f.p, f.sim.marker(0).entry[0], 2);
+      for (let i = 1; i <= 40; i++) f.sim.update(FRAME, [plan.c[0], plan.c[1] + 10 - (10 * i) / 40, plan.c[2]], plan.phiE - 8, 0, 0, { ...f.base, p: [-9, 2 - i / 20, 6], open: 0 });
+      for (let th = plan.phiE - 8; th < plan.phiE + 40; th += 1) f.sim.update(1 / 45, [plan.c[0], plan.c[1], plan.c[2] + 0.02 * (th - plan.phiE)], th, 0, 0, { ...f.base, p: [-9, 0, 6], open: 0 });
+      f.sim.finish();
+      const json = exportAttempt(attemptOf(f.sim));
+      expect(json.model).toBe('ok-11.1');
+      const r = readExport(JSON.stringify(json));
+      expect(r.note).toBeNull();
+      expect(r.same).toBe(true);
+      const b = r.attempt.sim;
+      expect(JSON.stringify([b.events, b.loadPeaks, b.force, b.forcepsPeak])).toBe(JSON.stringify([f.sim.events, f.sim.loadPeaks, f.sim.force, f.sim.forcepsPeak]));
+      const xa = f.sim.kussen!.knopen();
+      const xb = b.kussen!.knopen();
+      expect(xa.length).toBe(xb.length);
+      let same = true;
+      for (let i = 0; i < xa.length; i++) if (!Object.is(xa[i], xb[i])) same = false;
+      expect(same).toBe(true);
+    }
+  });
+
+  it('N11 oude export: een export van ronde 10 speelt af met de melding dat de uitkomst kan verschillen', () => {
+    const ref = JSON.parse(readFileSync(new URL('./reference/r10-0-kussen-formaat5.json', import.meta.url), 'utf8'));
+    const r = readExport(JSON.stringify(ref.export));
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-10\.0\.2; dit is ok-11\.1\)/);
+    expect(r.attempt.sim.kussen).not.toBeNull();
+  });
+});
+
+describe('Ronde 11.1 N12: geen getal in de code, en eerlijk gelabeld', () => {
+  it('N12 register: de waarden van het kussen staan als placeholder met bron in het register', () => {
+    const reg = defaultRegister();
+    const data = JSON.parse(readFileSync(new URL('../../../../packages/parameters/data/or.json', import.meta.url), 'utf8')) as { parameters: { id: string; validation_status: string; source?: unknown; sources?: unknown }[] };
+    for (const id of Object.values(KUSSEN_IDS)) {
+      expect(reg.byId.get(id)?.[0], id).toBeDefined();
+      const e = data.parameters.find((x) => x.id === id);
+      expect(e?.validation_status, id).toBe('placeholder');
+    }
+  });
+
+  it('N12 scan: geen klinisch getal in de nieuwe bestanden, ook niet als rekenuitdrukking', () => {
+    const dir = new URL('./', import.meta.url);
+    for (const f of ['kussen.ts']) {
+      const src = readFileSync(new URL(f, dir), 'utf8');
+      const code = src.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*\*)/.test(l));
+      for (const l of code) {
+        // Structural constants are named, on their own line, with an explanation above them.
+        if (/^\s*(export )?const [A-Z_0-9]+ = /.test(l)) continue;
+        const nums = (l.replace(/'[^']*'|`[^`]*`/g, '').match(/(?<![\w.])\d+(\.\d+)?(e-?\d+)?(?![\w])/g) ?? []).map(Number);
+        const odd = nums.filter((x) => ![0, 1, 2, 3, 4, 6, 9, 12].includes(x));
+        expect(odd, `${f}: ${l.trim()}`).toEqual([]);
+        expect(/Number\(\s*'/.test(l), `${f}: ${l.trim()}`).toBe(false);
+      }
+    }
+  });
+
+  it('N12 label: het paneel en de debrief zeggen dat het weefsel quasi-statisch en lineair is gerekend, zonder naveren', () => {
+    const s = ready();
+    const note = s.metrics().find((m) => m.id === 'weefselmodel');
+    expect(note?.note).toMatch(/quasi-statisch/);
+    expect(note?.note).toMatch(/lineair/);
+    expect(note?.note).toMatch(/naveren/);
+    expect(note?.note).toMatch(/modelwaarden/);
+  });
+});
+
+export { N5_LIST, BASE_HASH, indentForce };
