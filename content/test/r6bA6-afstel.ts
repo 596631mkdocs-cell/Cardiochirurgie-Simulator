@@ -29,6 +29,8 @@ export const TE_BEPALEN_SD = 0.25;
 export const STRAF_PER_DOEL = 100;
 /** A target the model gives no answer to (the moment never comes) counts as z = this. */
 export const Z_ONTBREEKT = 10;
+/** Report: weights below this are left out of a combination (they are still in the proposal file). */
+export const RICHTING_TOON = 0.1;
 /** Search: starting points (fractions of the range), besides the register value. */
 export const STARTS_EXTRA = [0.5];
 /** Search: first simplex step (fraction of the range). */
@@ -392,6 +394,36 @@ export function bepaalbaarheid(ids: string[], j: number[][]): Bepaalbaarheid[] {
   });
 }
 
+export interface Richting {
+  /** Standard deviation along this direction (fraction of the range), as for a single value. */
+  sd: number;
+  /** The direction: weight per value (unit length, largest weight positive). */
+  gewichten: Record<string, number>;
+}
+
+/**
+ * The combinations of values the targets do fix: the eigen-directions of JᵀJ with a standard deviation of at most
+ * TE_BEPALEN_SD (1/√λ). When values are coupled, no single one may be determinable while a combination is; the twin
+ * test checks those too.
+ */
+export function richtingen(ids: string[], j: number[][]): Richting[] {
+  const n = ids.length;
+  const jtj = Array.from({ length: n }, (_, a) => Array.from({ length: n }, (_, b) => j.reduce((s, r) => s + (r[a] as number) * (r[b] as number), 0)));
+  const { waarden, vectoren } = eigen(jtj);
+  const out: Richting[] = [];
+  for (let k = 0; k < n; k++) {
+    const l = waarden[k] as number;
+    if (!(l > 0)) continue;
+    const sd = 1 / Math.sqrt(l);
+    if (sd > TE_BEPALEN_SD) continue;
+    const v = ids.map((_, i) => vectoren[i]![k] as number);
+    const grootste = v.reduce((a, x) => (Math.abs(x) > Math.abs(a) ? x : a), 0);
+    const teken = grootste < 0 ? -1 : 1;
+    out.push({ sd, gewichten: Object.fromEntries(ids.map((id, i) => [id, teken * (v[i] as number)])) });
+  }
+  return out.sort((a, b) => a.sd - b.sd);
+}
+
 /** The z-vector of the calibration targets (fixed order) for a point, or null when the point is refused or invalid. */
 function zVector(e: Evaluatie): number[] | null {
   return e.afgewezen ? null : e.doelen.filter((d) => d.split === 'kalibratie').map((d) => d.z);
@@ -437,7 +469,13 @@ export interface Voorstel {
   evaluaties: number;
   doelen: DoelUitkomst[];
   bepaalbaarheid: Bepaalbaarheid[];
-  tweeling?: { x: number[]; per_waarde: { id: string; waar: number; gevonden: number; verschil: number; te_bepalen: boolean; teruggevonden: boolean | null }[] };
+  richtingen: Richting[];
+  tweeling?: {
+    x: number[];
+    per_waarde: { id: string; waar: number; gevonden: number; verschil: number; te_bepalen: boolean; teruggevonden: boolean | null }[];
+    /** Per determinable direction: how far the found point lies from the true one along it (fraction of the range). */
+    per_richting: { sd: number; verschil: number; teruggevonden: boolean }[];
+  };
   rekentijd_s: number;
 }
 
@@ -478,6 +516,7 @@ export function afstellen(d: DoelenBestand, opties: { budget?: number; log?: (m:
   const ref = zVector(eb);
   const j = ref ? jacobiaan(ev, best.x, ref) : [];
   const bep = bepaalbaarheid(ruimte.map((z) => z.id), j);
+  const richt = richtingen(ruimte.map((z) => z.id), j);
   const alle = evalueer(d.casus, ruimte, best.x, d.doelen, false);
   const v: Voorstel = {
     beschrijving: 'Ronde 6b-A.6: voorstel van het afstelscript. Verandert niets aan model, register of casussen. Placeholder: doelen zijn eigen keuze of tweeling, geen klinische waarheid.',
@@ -492,6 +531,7 @@ export function afstellen(d: DoelenBestand, opties: { budget?: number; log?: (m:
     evaluaties: cache.size,
     doelen: alle.doelen,
     bepaalbaarheid: bep,
+    richtingen: richt,
     rekentijd_s: Math.round((Date.now() - t0) / 1000),
   };
   if (d.tweeling) {
@@ -504,6 +544,10 @@ export function afstellen(d: DoelenBestand, opties: { budget?: number; log?: (m:
         const b = bep[i] as Bepaalbaarheid;
         const verschil = Math.abs(gevonden - waar);
         return { id: z.id, waar, gevonden, verschil, te_bepalen: b.te_bepalen, teruggevonden: b.te_bepalen ? verschil <= TERUGVIND_MARGE : null };
+      }),
+      per_richting: richt.map((r) => {
+        const verschil = Math.abs(ruimte.reduce((a, z, i) => a + (r.gewichten[z.id] as number) * ((best.x[i] as number) - (tw.x[i] as number)), 0));
+        return { sd: r.sd, verschil, teruggevonden: verschil <= TERUGVIND_MARGE };
       }),
     };
   }
@@ -590,6 +634,16 @@ export function rapport(voorstellen: Voorstel[]): string {
       const terugv = tw ? (tw.teruggevonden === null ? 'n.v.t.' : tw.teruggevonden ? `ja (${fmt(tw.verschil, 2)})` : `**nee** (${fmt(tw.verschil, 2)})`) : '–';
       r.push(`| \`${z.id}\` | ${fmt(z.bereik[0])}–${fmt(z.bereik[1])} | ${fmt(z.register)} | ${fmt(w)} | ${fmt(b.sd, 2)} | ${fmt(b.sd_alleen, 2)} | ${b.te_bepalen ? 'ja' : 'nee'} | ${b.reden ?? ''} | ${waar} | ${terugv} |`);
     });
+    r.push('');
+    if (v.richtingen.length) {
+      r.push('Combinaties die de doelen wel vastleggen (sd ≤ ' + TE_BEPALEN_SD + '; gewichten per waarde, in delen van het bereik):');
+      r.push('');
+      v.richtingen.forEach((ri, k) => {
+        const tw = v.tweeling?.per_richting[k];
+        const termen = Object.entries(ri.gewichten).filter(([, g]) => Math.abs(g) >= RICHTING_TOON).map(([id, g]) => `${fmt(g, 2)} × \`${id}\``).join(' + ');
+        r.push(`- sd ${fmt(ri.sd, 2)}: ${termen}${tw ? `; tweeling ${tw.teruggevonden ? 'teruggevonden' : '**niet teruggevonden**'} (${fmt(tw.verschil, 2)})` : ''}`);
+      });
+    } else r.push('Geen enkele combinatie van waarden ligt met deze doelen vast.');
     r.push('');
     r.push('| Doel | Split | Antwoord | Model | Typisch | z | Tussen laag en hoog |');
     r.push('| --- | --- | --- | --- | --- | --- | --- |');

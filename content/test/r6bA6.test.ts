@@ -9,7 +9,7 @@ import { KALIBRATIE_R6_3, voorspel } from '../kalibratie';
 import { casusMet, leesResultaat } from './r6bA4-analyse';
 import {
   PROEFCASUSSEN, RAPPORT_PAD, STRAF_PER_DOEL, TE_BEPALEN_SD, TERUGVIND_MARGE, TIJD_BREEDTE_MIN, TWEELING_PATROON, Z_ONTBREEKT,
-  bepaalbaarheid, breedte, doelenPad, doelfouten, eigen, evalueer, leesDoelen, leesVoorstel, nelderMead, naarWaarden, rapport,
+  bepaalbaarheid, breedte, richtingen, doelenPad, doelfouten, eigen, evalueer, leesDoelen, leesVoorstel, nelderMead, naarWaarden, rapport,
   spiegel, vingerafdruk, voorstelPad, zWaarde, zoekdoelen, zoekruimte, type Doel, type DoelenBestand,
 } from './r6bA6-afstel';
 import { TWEELING_VRAGEN } from './r6bA6-vragen';
@@ -138,6 +138,14 @@ describe('6b-A.6: zoeker en bepaalbaarheid (mutatieproeven op bekende functies)'
     expect(samen[0]?.reden).toMatch(/samenhang.*b/);
     const zwak = bepaalbaarheid(['a', 'b'], [[10, 10], [10, 11]]); // almost the same direction
     expect(zwak.every((b) => b.sd > TE_BEPALEN_SD)).toBe(true);
+    // coupled values: the sum is fixed, the difference not
+    const r = richtingen(['a', 'b'], [[10, 10]]);
+    expect(r.length).toBe(1);
+    expect(r[0]?.sd).toBeCloseTo(1 / Math.sqrt(200), 12);
+    expect(r[0]?.gewichten.a).toBeCloseTo(Math.SQRT1_2, 10);
+    expect(r[0]?.gewichten.b).toBeCloseTo(Math.SQRT1_2, 10);
+    expect(richtingen(['a', 'b'], [[10, 0], [0, 0]]).map((x) => x.gewichten.a)).toEqual([1]);
+    expect(richtingen(['a'], [[0.99 / TE_BEPALEN_SD]])).toEqual([]);
     // the border of the rule
     expect(bepaalbaarheid(['a'], [[1 / TE_BEPALEN_SD]])[0]?.te_bepalen).toBe(true);
     expect(bepaalbaarheid(['a'], [[0.99 / TE_BEPALEN_SD]])[0]?.te_bepalen).toBe(false);
@@ -154,7 +162,10 @@ describe('6b-A.6 A4: tweelingproef', () => {
       expect(d.tweeling?.x).toEqual(v.zoekruimte.map((_, i) => TWEELING_PATROON[i % TWEELING_PATROON.length]));
       const pw = v.tweeling?.per_waarde ?? [];
       expect(pw.length).toBe(v.zoekruimte.length);
-      expect(pw.some((p) => p.te_bepalen), `${c}: geen enkele waarde te bepalen: de proef zegt niets`).toBe(true);
+      const pr = v.tweeling?.per_richting ?? [];
+      expect(pr.length, `${c}: geen enkele combinatie te bepalen: de proef zegt niets`).toBeGreaterThan(0);
+      expect(pr.length).toBe(v.richtingen.length);
+      for (const r of pr) expect(r.verschil, `${c} richting sd ${r.sd}`).toBeLessThanOrEqual(TERUGVIND_MARGE);
       for (const [i, p] of pw.entries()) {
         expect(p.te_bepalen).toBe(v.bepaalbaarheid[i]?.te_bepalen);
         if (p.te_bepalen) expect(p.verschil, `${c} ${p.id}`).toBeLessThanOrEqual(TERUGVIND_MARGE);
