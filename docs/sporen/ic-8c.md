@@ -26,11 +26,11 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
 
 - **Review R8c.3 (issue #48, B1–B7):** 8c.3 zit in `main` (#45). Alle zeven nagespeeld en verwerkt op
   `ronde-8c-herstel-r8c3` (vanaf `main`). B1 was blokkerend. Verslag: "Review R8c.3 verwerkt" in
-  `docs/verslag-ronde-8c.md`; aanname A570; les 34. Pull request: zie hieronder.
+  `docs/verslag-ronde-8c.md`; aanname A570; les 34. Tegenlezing T1–T5 verwerkt. Pull request #49.
 
 ## Volgende stap
 
-1. **R8c.3:** pull request van `ronde-8c-herstel-r8c3` naar `main`; Astra kijkt opnieuw (B1 was blokkerend);
+1. **R8c.3:** pull request #49 (`ronde-8c-herstel-r8c3` → `main`); Astra kijkt opnieuw (B1 was blokkerend);
    speelmoment van de gebruiker. Daarmee is ronde 8c af.
 3. Open uit 8c.2 (zie "Wat nog niet klopt" in het verslag):
    - verschuiving van trekkingen binnen één stap;
@@ -49,7 +49,8 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
 
 ## Open escalaties
 
-(geen)
+- Op `main` (0838203) falen `r6bA4.test.ts` S2, S3 en `prioriteit.test.ts` (register 824 waarden met een bereik,
+  analyse 807). Niet van dit spoor; hoort bij de chat van R6b-A.4. Gemeld in PR #49.
 
 ## Nummers
 
