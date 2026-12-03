@@ -18,7 +18,8 @@ stap").
   - het scherm tekent het oppervlak uit de maas; een te grote vervorming wordt kleiner getekend (`or.kussen_min_volume`),
     de krachten blijven die van de volle belasting;
   - paneel en debrief zeggen dat het weefsel quasi-statisch en lineair is gerekend.
-  Verslag: `docs/verslag-ronde-11.md`. Aannames A266–A272, vragen V244–V246.
+  Verslag: `docs/verslag-ronde-11.md`. Aannames A266–A274, vragen V244–V246. De tegenlezing vond acht punten
+  (T1–T8); alle verwerkt met een test die eerst faalt of bij een mutatie rood wordt.
 - **Ronde 10.2 tot en met 10.4** wachten tot 11.1 in `main` staat; de criteria van 10.2 en 10.3 worden dan opnieuw
   voorgelegd, op het nieuwe weefsel.
 
@@ -88,6 +89,6 @@ Niet zelf samenvoegen.
 ## Nummers
 
 Aannames A200–A399, vragen V200–V299. Uitgedeeld: A200–A221 en V200–V208 (rondes 9 en 10), A260–A265 en V240–V243
-(de meting voor ronde 11), A266–A272 en V244–V246 (11.1). Volgende vrije nummers: **A273 en V247**; A222–A259 en V209–V239 blijven ongebruikt, zodat
+(de meting voor ronde 11), A266–A274 en V244–V246 (11.1). Volgende vrije nummers: **A275 en V247**; A222–A259 en V209–V239 blijven ongebruikt, zodat
 de volgorde niet terugspringt. De lessen van het OK-spoor uit de review van R10.0 zijn 21–29 in
 `docs/lessen-uit-reviews.md`.

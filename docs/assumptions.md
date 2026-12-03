@@ -779,6 +779,13 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   verplaatsing. Numerieke grens van de tekening, voorstel van de fysica-ontwerper; het getekende gat kan dan tot
   ongeveer 0,9 mm achterlopen (V244).
 - **A272** (11.1) De brug van de draad boven het kussen blijft een getekende toevoeging; ze komt niet uit de maas.
+- **A273** (11.1, tegenlezing T4) Buiten het werkgebied (T1: 12 × 9 mm rond de wond; T0: het veld van de doelen) is de
+  maas grof en volgt haar stijfheid de maas, niet het weefsel (tot twee keer de wet op x = 16 mm). Daar gelden voor de
+  punt en de gaten de krachten van ronde 7 bij hun eigen indrukking of verplaatsing; het kussen geeft er wel onder mee.
+  Op de grens van het werkgebied springt de uitlezing met hooguit de afwijking daar (0,5 % in T1). Eigen modelkeuze.
+- **A274** (11.1, tegenlezing T2) Een gat dat binnen één stap van 1/120 s verder wordt getrokken dan één scheurlengte,
+  scheurt in die stap opnieuw, steeds op het moment dat de rest de scheurgrens haalt; elke keer telt als een scheur
+  (zoals bij een langzame sleep). Hooguit 64 keer per stap (structureel). V241 (één scheur of meerdere) blijft open.
 - **A600** (UI, U1) *Vervallen na U1.1:* het IC-scherm volgt nu ook de basis (15 px). De knoppen in de dichte rasters
   (onderzoek) houden 12 px zijruimte, zodat ze op 1366 px passen.
 - **A601** (UI, U1) De basis staat in een eigen bestand (`apps/web/src/basis.css`, na `styles.css` en `icu.css`

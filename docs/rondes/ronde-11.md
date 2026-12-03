@@ -498,6 +498,19 @@ Twee eigen tests van 11.1 zijn bij het bouwen rechtgezet, zonder de maat te vera
 gewogen gemiddelde van het vlekje vastlegt. Die test leest nu het vlekje (op 1e-6 mm) en eist dat het midden dieper
 gaat. De schacht in `N9` gaat 1,2 mm in plaats van 2 mm omlaag, zodat de punt boven het kussen blijft.
 
+Na de tegenlezing (3 december 2026) zijn vier eigen tests scherper gemaakt; de maat is niet ruimer geworden:
+
+- **N3 mutatie.** Door het herstel van T2 geeft een rechte sleep bij 10 Hz zonder interpolatie van de pose dezelfde
+  scheuren: het moment binnen de stap vangt dat nu exact op (ook een gebogen sleep maakte geen verschil tussen
+  interpolatie aan en uit). De mutatie zet daarom beide interpolaties uit, de pose en het moment binnen de stap
+  (`interpolate: false`); dan meldt de vergelijking het verschil.
+- **N7 maas** vergelijkt nu de werkelijke diepte van de punt bij de prik en de plek van de eerste scheur met de wet, in
+  plaats van waarden die per definitie gelijk zijn aan de wet (T3).
+- **N9 eenzijdig**: de bek raakt het kussen nu echt (voorin geladen, door de hap gedraaid) en de test leest het vlekje
+  van de bek zelf (T6).
+- **N13 sprong** vergelijkt één beeld van 0,1 s met honderd beelden van 1 ms in plaats van twaalf van 1/120 s, want
+  dat waren dezelfde stappen (T8).
+
 ### Wat niet in de lijst staat, en waarom
 
 - **Gebeurtenissen.** Geen enkele prik, uitsteek, scheur, fout of steek verandert in aantal of soort. De telling van

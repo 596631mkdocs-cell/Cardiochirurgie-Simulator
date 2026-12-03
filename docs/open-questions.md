@@ -330,7 +330,7 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   ongeveer 0,9 mm minder diep), zolang paneel en debrief de volle kracht tellen en het scherm dat zegt (A271)? Zo niet,
   dan is een niet-lineair model nodig.
 - **V245** (11.1) Is een afwijking van 2,2 % van de drempelwet aan de rand van het werkgebied aanvaardbaar, of moet de
-  oefenzone kleiner of de referentie per plek (A268)?
+  oefenzone kleiner of de referentie per plek (A268)? Buiten het werkgebied geldt de wet zelf (A273).
 - **V246** (11.1) Moet een gat of een pincet naast de naaldpunt de prikkracht veranderen (het weefsel is daar al
   gespannen), of is elke last apart uitlezen voor de training goed genoeg (A266)?
 - **V309** Voor de pacemakerdeskundige of kindercardioloog: wat doet een DDD-pacemaker bij totaal AV-blok als de
