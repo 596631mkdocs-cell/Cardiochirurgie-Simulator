@@ -147,6 +147,36 @@ describe('Ronde 11.1 N2 en N13: dezelfde beweging, dezelfde schade (B8)', () => 
     }
   });
 
+  it('N2 twee grenzen in één stap: wat langs de beweging het eerst komt, gebeurt eerst; in beide volgordes, bij elke beeldreeks', () => {
+    // The tip lifts the far side while the needle is pulled along the wound (dz mm in 0,1 s, 10° turn): uitsteek and the
+    // tear of the entry hole fall within one fixed step. With dz 3,4 mm the exit comes first, with 3,45 mm the tear.
+    const run = (rate: Frames, dz: number) => {
+      const { sim, p } = make('pp5_h13_rond', { holder: { ...holderSpec(), contact: 100 } });
+      const plan = padBite(p, sim.marker(0).entry[0], 2);
+      const park: Vec3 = [plan.c[0], plan.c[1] + 10, plan.c[2]];
+      hold(sim, park, plan.phiE - 8);
+      for (let i = 1; i <= 40; i++) sim.update(FRAME, [park[0], park[1] - (10 * i) / 40, park[2]], plan.phiE - 8);
+      let th = plan.phiE - 8;
+      for (; th < plan.phiX - 2; th += 0.5) sim.update(FRAME, plan.c, th);
+      th -= 0.5;
+      drive(sim, rate, 0.1, (t) => ({ c: [plan.c[0] + dz * (t / 0.1), plan.c[1], plan.c[2]], theta: th + 10 * (t / 0.1) }));
+      const ev = sim.events.filter((e) => e.kind === 'scheur' || e.kind === 'uitsteek');
+      return { kinds: ev.map((e) => e.kind).slice(0, 2), times: ev.map((e) => e.t).slice(0, 2), h: 1 / sim.kp.stepsPerS };
+    };
+    for (const [dz, first] of [[3.4, 'uitsteek'], [3.45, 'scheur']] as const) {
+      const ref = run(1000, dz);
+      expect(ref.kinds[0], `${dz}`).toBe(first);
+      expect(new Set(ref.kinds).size, `${dz}`).toBe(2);
+      // Both within one step.
+      expect(Math.floor((ref.times[0] as number) / ref.h + 1e-9) === Math.floor((ref.times[1] as number) / ref.h + 1e-9) || Math.abs((ref.times[1] as number) - (ref.times[0] as number)) < ref.h).toBe(true);
+      for (const rate of [...RATES, 'reeks'] as Frames[]) {
+        const r = run(rate, dz);
+        expect(r.kinds, `${dz} ${rate}`).toEqual(ref.kinds);
+        r.times.forEach((t, i) => expect(Math.abs(t - (ref.times[i] as number)), `${dz} ${rate}`).toBeLessThan(1e-6));
+      }
+    }
+  });
+
   it('N13 sprong in één beeld: het raster van R10.0 loopt in één beeld af als in twaalf', () => {
     // The grid of "na een sprong vanuit het weefsel ..." (ronde10-review.test.ts): needle, how far past the entry, a jump up,
     // sideways and a turn, in 1 or 12 frames of together 0,1 s. Per pair: same phase, holes, tears, retractions and faults.
