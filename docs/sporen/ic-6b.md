@@ -46,7 +46,7 @@ stand staat in `docs/sporen/ic.md` en `docs/sporen/ic-8c.md`.
 
 ## Te beslissen door de gebruiker
 
-- V360: fibrinogeendrempels bij de zuigeling gelijk (1,5 / 1,5 g/L) en overlappende bereiken. Voorstel: vraag aan de
+- V319: fibrinogeendrempels bij de zuigeling gelijk (1,5 / 1,5 g/L) en overlappende bereiken. Voorstel: vraag aan de
   stollingsexpert; de engine laat een omgekeerde combinatie dan ook melden. Zonder keuze: alleen de analyse sluit ze
   uit, het model blijft zoals het is.
 

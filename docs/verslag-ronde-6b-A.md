@@ -535,7 +535,7 @@ het model verandert niet (`coagDeficit` is uit `model.ts` gehaald zonder gedrags
   `coag.fib_crit` waren alleen bepalend door hun ongeldige bovengrens en vallen uit de gekozen zes;
   `order.delay_blood_plt_s` en `coag.fib_adequate` komen erin. 32 van de 200 V7-trekkingen zijn ongeldig (met de
   kandidatenlijst van vóór het herstel waren het er 34, zoals de reviewer telde). Al bij de registerwaarden is bij de
-  zuigeling `coag.fib_crit` gelijk aan `coag.fib_adequate` (1,5 g/L); het rapport meldt dat voor K1, K6 en K7 (V360).
+  zuigeling `coag.fib_crit` gelijk aan `coag.fib_adequate` (1,5 g/L); het rapport meldt dat voor K1, K6 en K7 (V319).
 - **B3** Het rapport en de prioriteitenlijst zeggen nu dat de *gekozen* waarden het beloop niet lineair verklaren en
   dat andere combinaties niet gezocht zijn. De vijf waarden van de reviewer staan als regressietest.
 - **B4** Het label heet nu "De gekozen waarden verklaren B1 en B2"; ernaast staan de R² van het eindmoment zonder en met
@@ -573,4 +573,4 @@ heeft in v4 exact dezelfde voorspelling. Een test eist dat geen vervallen vraag 
 - Het dekkingsoverzicht in `R6bA4-gevoeligheid.md` vergelijkt nog met R6-1, zoals in de criteria van 6b-A.4 (S9); de
   dekking van de geldende R6-3 staat in de prioriteitenlijst en wordt getest.
 - De engine meldt een omgekeerde stollingsdrempel nog niet; bij de zuigeling is fibrinogeen al bij de registerwaarden
-  gelijk (V360).
+  gelijk (V319).

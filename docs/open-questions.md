@@ -380,7 +380,7 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   het kind harder gaat ademen en zijn piekinspiratoire flow boven de ingestelde flow komt: daalt ze geleidelijk of vrij
   plotseling? Het model laat haar scherp dalen vanaf het punt waar beide flows gelijk zijn. Daardoor kan de hypoxische
   ademprikkel niet sterker zijn dan 0,03 per mmHg zonder dat de ademfrequentie gaat slingeren (A429).
-- **V360** (review R6b-A.4 B2, voor de stollingsexpert) In het register zijn bij de zuigeling de kritische en de
+- **V319** (review R6b-A.4 B2, voor de stollingsexpert) In het register zijn bij de zuigeling de kritische en de
   adequate fibrinogeenconcentratie gelijk (1,5 g/L). Het fibrinogeentekort van het model springt daar van 0 naar zijn
   maximum. Welke waarden horen erbij (ook bij overlappende bereiken: kritisch 1,0–2,0 tegen adequaat 1,0–2,0 g/L, en
   trombocyten 30–100 tegen 80–150 ×10⁹/L)? Moet de engine een ongeldige combinatie melden zoals bij het ademhalingspatroon?

@@ -101,7 +101,7 @@ waar het vandaan komt.
 33. **Een kenmerk is geen identiteit, een herberekening geen bewijs.** Twee pogingen kunnen dezelfde hash hebben: sla
     op per poging. Een ingelezen bestand houdt zijn eigen versie, hash en controle; reken ze niet stil opnieuw uit en
     laat volgende stappen (terugzetten, vergelijken) van het bestand zelf uitgaan. (Review R8c, B1 en B2.)
-34. **Een weigering aan één kant is geen uitkomst voor de hele rij; een geldigheidsregel hoort bij elke trekking.**
+35. **Een weigering aan één kant is geen uitkomst voor de hele rij; een geldigheidsregel hoort bij elke trekking.**
     Bewaar per grens of per trekking waarom er geen uitkomst is, reken met de vergelijkingen die er wel zijn, en tel
     verworpen combinaties apart. Toets waarden die samen een voorwaarde bepalen (kritisch onder adequaat) ook in de
     gezamenlijke trekkingen. Beoordeel een vraag op elk antwoord dat de vergelijking gebruikt (ook begint na en
