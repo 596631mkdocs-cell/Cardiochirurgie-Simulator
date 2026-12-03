@@ -23,8 +23,8 @@ niets hiervan is klinisch gevalideerd.
 6. Besloten op 30 november: quasi-statisch, scheurregel sprong, 1 mm bij de naald, en 11.1 begint pas als pull
    request #8 is samengevoegd. Nog van jou: de meting op je eigen laptop.
 7. Op 1 december, met #8 in `main`: de lijst van N5 staat vast (welke verwachte getallen mogen veranderen), en B8 is
-   een eigen criterium (N13). De modelkeuze ligt weer open: de fysicachat beslist of 11.1 quasi-statisch blijft of
-   XPBD wordt. Tot dan wordt er niet gebouwd.
+   een eigen criterium (N13). De modelkeuze lag even weer open.
+8. **Besloten op 3 december:** quasi-statisch blijft; XPBD valt af op de meting (A2). 11.1 wordt gebouwd.
 
 ---
 
@@ -529,6 +529,10 @@ De beslispunten zoals ze zijn voorgelegd, staan hieronder.
 
 **1 december 2026.** De modelkeuze (punt 1) ligt weer open: de fysicachat beslist of 11.1 quasi-statisch blijft of
 XPBD wordt. Tot dan wordt er niet gebouwd.
+
+**3 december 2026, besluit van de gebruiker.** Quasi-statisch blijft, zoals op 30 november. XPBD valt af op de meting
+in A2: met de echte massa instabiel, en het haalt B8 niet. 11.1 wordt gebouwd vanaf `main` volgens deel B; de lijst
+van N5 geldt zoals ze er staat.
 
 ## Beslispunten
 

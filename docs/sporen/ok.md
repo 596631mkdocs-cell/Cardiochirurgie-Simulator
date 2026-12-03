@@ -44,11 +44,14 @@ Besluit van de gebruiker: het OK-spoor doet **eerst ronde 11 (weefsel dat echt v
   is samengevoegd.
 - **1 december 2026**: 11.1 wordt nog niet gebouwd. De fysicachat beslist eerst of 11.1 quasi-statisch blijft of XPBD
   wordt. Tot dan alleen docs.
+- **3 december 2026**: **quasi-statisch blijft**, zoals op 30 november. XPBD valt af op de meting in
+  `docs/rondes/ronde-11.md` (A2: instabiel met de echte massa, haalt B8 niet). 11.1 wordt gebouwd vanaf `main`, volgens
+  stap 2 hieronder; de lijst van N5 geldt zoals ze er staat.
 
 ## Volgende stap
 
-1. **Wachten op de fysicachat**: quasi-statisch of XPBD voor 11.1. Niets bouwen tot dan.
-2. Valt de keuze op **quasi-statisch**: 11.1 bouwen met `ronde-bouw`, op een branch vanaf `main` met deze docs erin,
+1. ~~Wachten op de fysicachat~~: besloten op 3 december, quasi-statisch.
+2. **Nu:** valt de keuze op **quasi-statisch**: 11.1 bouwen met `ronde-bouw`, op een branch vanaf `main` met deze docs erin,
    volgens deel B. De lijst van N5 geldt zoals ze er staat.
 3. Valt de keuze op **XPBD**: eerst `ronde-criteria 11.1` opnieuw. N2, N4, N6 en de toleranties van de lijst van N5
    rusten op een kussen zonder traagheid; met XPBD hangt de kracht van de stap af (deel A2) en moeten die criteria en
