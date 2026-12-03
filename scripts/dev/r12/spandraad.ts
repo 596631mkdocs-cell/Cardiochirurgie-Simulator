@@ -58,7 +58,13 @@ export interface StapUit {
   rondes: number;
   geconvergeerd: boolean;
   actieveWand: number;
+  /** Attempts in this step: 1 when the equilibrium was found in one go, more when the movement had to be cut up. */
+  delen: number;
 }
+
+/** Halvings of the movement of a step before it is given up, and rounds of stick/slip changes per attempt. */
+const DIEPTE = 4;
+const RONDES = 80;
 
 /** In-place LU with partial pivoting on a dense row-major matrix; solves A x = b into b. Returns false if singular. */
 export function luLosOp(A: Float64Array, b: Float64Array, n: number): boolean {
@@ -102,12 +108,20 @@ export class Spandraad {
   eindB: Eind = { soort: 'vrij' };
   /** Free spans follow the tissue surface instead of crossing it. */
   route = true;
+  /**
+   * How the contact points of a free span follow the surface. false: taken once per step from the surface as the last
+   * step left it (one step behind, no iteration); true: renewed until they have settled on the surface of this step.
+   */
+  routeIteratie = false;
   /** Contact points of each span on the surface (held while Newton runs, renewed between rounds). */
   private steun: V3[][];
   /** Stick or slip per path node from the last step: 0 stick, ±1 sliding towards b or a. */
   richting: Int8Array;
   private readonly tangentCache = new Map<string, Float64Array>();
   laatste: StapUit | null = null;
+  private vorigA: Eind | null = null;
+  private vorigB: Eind | null = null;
+  private delen = 0;
 
   constructor(readonly w: Weefsel, readonly par: DraadPar, opties: { knopen?: number[]; gesloten?: boolean; rustA?: number; rustB?: number; rustBoven?: number } = {}) {
     const ks = opties.knopen ?? w.knopen.map((_, i) => i);
@@ -149,18 +163,29 @@ export class Spandraad {
     return e.soort === 'hand' ? e.pos : null;
   }
 
-  /** The shortest line from a to b that stays on or above the tissue surface, in the vertical plane through a and b. */
-  private overOppervlak(uAll: Float64Array, a: V3, b: V3): V3[] {
+  /**
+   * The shortest line from a to b that stays on or above the tissue surface, in the vertical plane through a and b.
+   * A thread node at a hole sits at the mean height of its patch, the surface right at the hole a little higher or
+   * lower; near such an end the surface is shifted by that difference, so that the thread leaves the tissue at its
+   * own node and not through a bump of its own making.
+   */
+  private overOppervlak(uAll: Float64Array, a: V3, b: V3, aIsGat: boolean, bIsGat: boolean): V3[] {
     const hx = b[0] - a[0]; const hz = b[2] - a[2];
     const horiz = Math.hypot(hx, hz);
     if (horiz < 1e-9) return [];
+    const sig2 = 2 * this.w.sigma * this.w.sigma;
+    const da = aIsGat ? this.w.hoogte(uAll, a[0], a[2]) - a[1] : 0;
+    const db = bIsGat ? this.w.hoogte(uAll, b[0], b[2]) - b[1] : 0;
     const nn = Math.max(2, Math.ceil(horiz / 0.25));
     // Upper hull of the terrain between a and b, in (distance along the ground, height).
     const pts: [number, number][] = [[0, a[1]]];
     for (let q = 1; q < nn; q++) {
       const f = q / nn;
-      const h = this.w.hoogte(uAll, a[0] + f * hx, a[2] + f * hz);
+      let h = this.w.hoogte(uAll, a[0] + f * hx, a[2] + f * hz);
       if (h === -Infinity) continue;
+      const ra = f * horiz; const rb = (1 - f) * horiz;
+      if (Number.isFinite(da)) h -= da * Math.exp(-(ra * ra) / sig2);
+      if (Number.isFinite(db)) h -= db * Math.exp(-(rb * rb) / sig2);
       pts.push([f * horiz, h]);
     }
     pts.push([horiz, b[1]]);
@@ -193,8 +218,56 @@ export class Spandraad {
   /**
    * One step: the ends are where the hands are now, `h` is the duration (only the speed term of the drag uses it).
    * Returns the tensions, the forces on the tissue and how far the thread slid through each node.
+   * When the equilibrium is not found in one go, the movement of the hands since the last step is cut in two halves
+   * (up to DIEPTE times); when that fails too the thread keeps its last state and the step says so.
    */
   stap(h: number): StapUit {
+    const doelA = this.eindA; const doelB = this.eindB;
+    const vanA = this.vorigA ?? doelA; const vanB = this.vorigB ?? doelB;
+    const voor = this.bewaar();
+    this.delen = 0;
+    const uit = this.deel(h, vanA, vanB, doelA, doelB, 0);
+    this.eindA = doelA; this.eindB = doelB;
+    uit.delen = this.delen;
+    if (uit.geconvergeerd) { this.vorigA = doelA; this.vorigB = doelB; this.laatste = uit; return uit; }
+    this.herstel(voor);
+    const oud = this.laatste;
+    const mis: StapUit = oud ? { ...oud, slip: oud.slip.map(() => 0), newton: uit.newton, rondes: uit.rondes, geconvergeerd: false, delen: this.delen } : uit;
+    return mis;
+  }
+
+  private bewaar() {
+    return { U: Float64Array.from(this.U), rust: Float64Array.from(this.rust), richting: Int8Array.from(this.richting), steun: this.steun.map((v) => v.slice()) };
+  }
+
+  private herstel(b: { U: Float64Array; rust: Float64Array; richting: Int8Array; steun: V3[][] }) {
+    this.U = b.U; this.rust = b.rust; this.richting = b.richting; this.steun = b.steun;
+  }
+
+  private deel(h: number, vanA: Eind, vanB: Eind, doelA: Eind, doelB: Eind, diepte: number): StapUit {
+    const voor = this.bewaar();
+    this.eindA = doelA; this.eindB = doelB;
+    const uit = this.probeer(h);
+    this.delen++;
+    if (uit.geconvergeerd || diepte >= DIEPTE) return uit;
+    const half = (van: Eind, doel: Eind): Eind | null => {
+      if (van.soort !== 'hand' || doel.soort !== 'hand') return van.soort === doel.soort ? doel : null;
+      return { soort: 'hand', pos: [(van.pos[0] + doel.pos[0]) / 2, (van.pos[1] + doel.pos[1]) / 2, (van.pos[2] + doel.pos[2]) / 2] };
+    };
+    const midA = half(vanA, doelA); const midB = half(vanB, doelB);
+    if (!midA || !midB) return uit;
+    this.herstel(voor);
+    const een = this.deel(h / 2, vanA, vanB, midA, midB, diepte + 1);
+    if (!een.geconvergeerd) { een.newton += uit.newton; return een; }
+    const twee = this.deel(h / 2, midA, midB, doelA, doelB, diepte + 1);
+    twee.slip = twee.slip.map((v, j) => v + een.slip[j]!);
+    twee.newton += een.newton + uit.newton;
+    twee.rondes += een.rondes;
+    return twee;
+  }
+
+  /** One attempt at the equilibrium for the present ends. Keeps the new state only when it is found. */
+  private probeer(h: number): StapUit {
     const { w, par } = this;
     const np = this.pad.length;
     const ns = this.rust.length;
@@ -222,16 +295,16 @@ export class Spandraad {
       const F = this.krachten(U, rustVan(slip)).F;
       return w.veld(F, w.antwoord(F).lamC);
     };
-    for (rondes = 0; rondes < 40; rondes++) {
+    for (rondes = 0; rondes < RONDES; rondes++) {
       // Contact points of the free spans on the surface, from the present state.
-      if (this.route) {
+      if (this.route && (this.routeIteratie || rondes === 0)) {
         let uAll: Float64Array | null = null;
         for (let i = 0; i < ns; i++) {
           if (this.kanaal[i]) continue;
           const a = this.plek(i, U); const b = this.plek((i + 1) % np, U);
           if (!a || !b) { this.steun[i] = []; continue; }
           uAll ??= uAllVoorRoute();
-          this.steun[i] = this.overOppervlak(uAll, a, b);
+          this.steun[i] = this.overOppervlak(uAll, a, b, this.pad[i]!.gat, this.pad[(i + 1) % np]!.gat);
         }
       }
       const actief: number[] = [];
@@ -356,6 +429,7 @@ export class Spandraad {
         // Damped update: halve while the residual grows or a span would run out of thread.
         const U0 = U; const slip0 = Float64Array.from(slip);
         let f = 1;
+        let beter = false;
         for (let half = 0; half < 14; half++) {
           const Ut = new Float64Array(n);
           for (let i = 0; i < n; i++) Ut[i] = U0[i]! - f * dx[i]!;
@@ -369,32 +443,41 @@ export class Spandraad {
             let wt = 0;
             for (let i = 0; i < n; i++) wt = Math.max(wt, Math.abs(Ut[i]! - at.U[i]!));
             actief.forEach((j) => { const gg = this.wrijving(j, krt, slip[j]!, h); wt = Math.max(wt, Math.abs(dir[j]! > 0 ? gg.gPlus : gg.gMin)); });
-            if (wt < worst || half === 13) { U = Ut; break; }
-          } else if (half === 13) { U = U0; slip.set(slip0); }
+            if (wt < worst) { U = Ut; beter = true; break; }
+          }
           f /= 2;
         }
+        // No shorter step lowers the residual: this pattern of stick and slip has no equilibrium near here.
+        if (!beter) { U = U0; slip.set(slip0); break; }
       }
       newtonTotaal += it;
       // Stick or slip: release a node that slid against its direction, add a node that carries more than friction allows.
       const rust = rustVan(slip);
       const kr = this.krachten(U, rust);
       let changed = false;
+      if (!conv) break;
+      // One change at a time, from an equilibrium: first release, else let the node that is most overloaded slide.
+      let kandidaat = -1; let ergste = 1e-10; let kant = 0;
       for (let j = 0; j < np; j++) {
         if (this.pad[j]!.k < 0) continue;
-        const g = this.wrijving(j, kr, slip[j]!, h);
         if (dir[j] !== 0) {
           if (slip[j]! * dir[j]! < -1e-13) { dir[j] = 0; slip[j] = 0; changed = true; }
-        } else if (g.gPlus > 1e-10) { dir[j] = 1; changed = true; } else if (g.gMin > 1e-10) { dir[j] = -1; changed = true; }
+          continue;
+        }
+        const g = this.wrijving(j, kr, slip[j]!, h);
+        if (g.gPlus > ergste) { ergste = g.gPlus; kandidaat = j; kant = 1; }
+        if (g.gMin > ergste) { ergste = g.gMin; kandidaat = j; kant = -1; }
       }
+      if (!changed && kandidaat >= 0) { dir[kandidaat] = kant; changed = true; }
       // The contact points of the free spans must have settled too.
       let moved = 0;
-      if (this.route && !changed && conv) {
+      if (this.route && this.routeIteratie && !changed && conv) {
         const uAll = w.veld(kr.F, antw.lamC);
         for (let i = 0; i < ns; i++) {
           if (this.kanaal[i]) continue;
           const a = this.plek(i, U); const b = this.plek((i + 1) % np, U);
           if (!a || !b) continue;
-          const nieuw = this.overOppervlak(uAll, a, b);
+          const nieuw = this.overOppervlak(uAll, a, b, this.pad[i]!.gat, this.pad[(i + 1) % np]!.gat);
           const oud = this.steun[i]!;
           if (nieuw.length !== oud.length) moved = Infinity;
           else nieuw.forEach((p, q) => { moved = Math.max(moved, norm(sub(p, oud[q]!))); });
@@ -402,23 +485,17 @@ export class Spandraad {
       }
       if (!changed && conv && moved < 1e-7) {
         ok = true;
-        uit = { spans: kr.spans.map((s) => s ?? { lengte: 0, rust: 0, T: 0, ta: [0, 0, 0], tb: [0, 0, 0], lijn: [] }), kracht: [], slip: Array.from(slip), newton: newtonTotaal, rondes: rondes + 1, geconvergeerd: true, actieveWand: antw.actief.length };
+        uit = { spans: kr.spans.map((s) => s ?? { lengte: 0, rust: 0, T: 0, ta: [0, 0, 0], tb: [0, 0, 0], lijn: [] }), kracht: [], slip: Array.from(slip), newton: newtonTotaal, rondes: rondes + 1, geconvergeerd: true, actieveWand: antw.actief.length, delen: 1 };
         for (let j = 0; j < np; j++) { const k = this.pad[j]!.k; if (k >= 0) uit.kracht.push([kr.F[DIM * k]!, kr.F[DIM * k + 1]!, kr.F[DIM * k + 2]!]); }
         this.rust = rust;
+        this.U = U;
+        this.richting = dir;
         break;
       }
-      if (!conv && !changed) break;
     }
     if (!ok || !uit) {
-      const rust = rustVan(slip);
-      const kr = this.krachten(U, rust);
-      uit = { spans: kr.spans.map((s) => s ?? { lengte: 0, rust: 0, T: 0, ta: [0, 0, 0], tb: [0, 0, 0], lijn: [] }), kracht: [], slip: Array.from(slip), newton: newtonTotaal, rondes, geconvergeerd: false, actieveWand: 0 };
-      for (let j = 0; j < np; j++) { const k = this.pad[j]!.k; if (k >= 0) uit.kracht.push([kr.F[DIM * k]!, kr.F[DIM * k + 1]!, kr.F[DIM * k + 2]!]); }
-      this.rust = rust;
+      return { spans: [], kracht: [], slip: Array.from(slip, () => 0), newton: newtonTotaal, rondes, geconvergeerd: false, actieveWand: 0, delen: 1 };
     }
-    this.U = U;
-    this.richting = dir;
-    this.laatste = uit;
     return uit;
   }
 

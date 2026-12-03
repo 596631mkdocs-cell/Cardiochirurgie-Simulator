@@ -19,7 +19,7 @@ for (const variant of ['vast', 'los'] as const) {
   console.log('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   const GEVALLEN: [number, 'af' | 'naar' | 'langs'][] = [[0, 'af'], [30, 'af'], [45, 'af'], [45, 'naar'], [90, 'naar'], [115, 'naar'], [45, 'langs'], [90, 'langs']];
   for (const [beta, kant] of GEVALLEN) for (const v of [20, 100]) {
-    const d = new Spandraad(w, PAR, { rustA: 80 });
+    const d = new Spandraad(w, PAR, { rustA: 200 });
     const { u } = trekRichting(beta, kant);
     const iX = d.pad.length - 2;
     const X0 = w.rust(d.pad[iX]!.k);
@@ -43,10 +43,16 @@ for (const variant of ['vast', 'los'] as const) {
     const lift = d.U[3 * d.pad[iX]!.k + 1]!;
     console.log(`| ${beta} | ${{ af: 'van de wond af', naar: 'naar de wond', langs: 'langs de wond' }[kant]} | ${v} | ${f3(wet.tension)} | ${f3(T)} | ${f3((100 * (T - wet.tension)) / wet.tension, 1)} % | ${f3(wet.bridge)} | ${f3(brug)} | ${wet.bridge > 1e-9 ? f3((100 * (brug - wet.bridge)) / wet.bridge, 1) + ' %' : '–'} | ${f3((fr.beta * 180) / Math.PI, 1)} | ${f3(lift, 2)} | ${f3(newton / steps, 1)} | ${slecht} |`);
     eis(slecht === 0, `niet geconvergeerd: ${slecht} stappen`);
-    // By construction: the tension is the law of ronde 7 at the bend of the deformed state.
-    const zelf = threadLoad(OR, fr.beta, Math.abs(uit.slip[iX]!) / H);
-    eis(Math.abs(T - zelf.tension) < 1e-8, `spanning ${T} tegen de wet in de vervormde stand ${zelf.tension}`);
-    eis(Math.abs(brug - zelf.bridge) < 1e-8, `brug ${brug} tegen de wet in de vervormde stand ${zelf.bridge}`);
+    // By construction: the drag of the track, each piece at the speed of its own node, times e^(µβ) at the bend of
+    // the deformed state. (Only when the step was not cut up: then the slide per node is that of one step.)
+    if (uit.delen === 1) {
+      let Tin = 0;
+      for (let j = 1; j < iX; j++) Tin += d.wrijving(j, kr, uit.slip[j]!, H).deelB * (PAR.sleep + (PAR.sleepSnelheid * Math.abs(uit.slip[j]!)) / H);
+      const Tuit = Tin * Math.exp(PAR.muGat * fr.beta);
+      eis(Math.abs(T - Tuit) < 1e-8, `spanning ${T} tegen de wet in de vervormde stand ${Tuit}`);
+      const brugZelf = Math.sqrt(Tuit * Tuit + Tin * Tin - 2 * Tuit * Tin * Math.cos(fr.beta));
+      eis(Math.abs(brug - brugZelf) < 1e-8, `brug ${brug} tegen de wet in de vervormde stand ${brugZelf}`);
+    }
   }
 }
 console.log(fout ? `\n${fout} controle(s) gefaald` : '\nAlle controles geslaagd');
