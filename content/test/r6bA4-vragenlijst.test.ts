@@ -3,9 +3,9 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Scenario } from '@dsim/scenario';
-import { KALIBRATIE_R6, KALIBRATIE_R6_2, momentVan, verschillenVragenlijst, voorspel, voorspelAlle, type KalibratieVraag, type Voorspelling } from '../kalibratie';
-import { DREMPEL, casusMet, leesResultaat, noemt } from './r6bA4-analyse';
+import { KALIBRATIE_R6, KALIBRATIE_R6_2, verschillenVragenlijst, voorspelAlle, type KalibratieVraag, type Voorspelling } from '../kalibratie';
+import { DREMPEL, leesResultaat, noemt } from './r6bA4-analyse';
+import { reactie as reactieVan } from './r6bA4-vragen';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url));
 const sha = (p: string) => createHash('sha256').update(read(p)).digest('hex');
@@ -15,8 +15,6 @@ const V3_PAD = '../../docs/kalibratie/R6-modelvoorspelling-v3.json';
 type Stored = { vragenlijst: string; vastgelegd_op: string; vervangt?: string; reden?: string; voorspellingen: Voorspelling[] };
 const load = (p: string) => JSON.parse(read(p).toString()) as Stored;
 const doc = leesResultaat();
-/** Structural: the first simulation step (s); a question moment there means the case starts past it. */
-const EERSTE_STAP_S = 1;
 
 // The tests of this file compute for about a minute in all. Vitest does not yield to the event loop between tests,
 // so without this pause a worker message waits for the whole file and times out after 60 s (seen in pnpm check).
@@ -52,31 +50,10 @@ describe('S9b: nieuwe vragenlijst R6-2', () => {
     }
   });
 
-  // A question responds to a value when, at a bound of that value, its model answer moves at least DREMPEL away from
-  // the answer at the register value. A bound at which the case already starts past the question's moment does not
-  // count: the question's premise ("at MAP 60") does not hold there (tegenlezing T3). Measured from the register
-  // value, so that a U-shaped response counts too (tegenlezing T5).
-  const reacties = new Map<string, number>();
-  const reactie = (q: KalibratieVraag, id: string, bereik: [number, number]): number => {
-    const key = `${q.id}:${id}`;
-    const known = reacties.get(key);
-    if (known !== undefined) return known;
-    const ref = voorspel(q).waarde;
-    let best = 0;
-    for (const v of bereik) {
-      const aanpassen = (s: Scenario) => casusMet(s, [{ id, value: v }]);
-      const t0 = momentVan(q, aanpassen);
-      if (t0 === null || t0 <= EERSTE_STAP_S) continue;
-      const x = voorspel(q, aanpassen).waarde;
-      if (x === null || ref === null) {
-        if (x !== ref) best = Number.POSITIVE_INFINITY;
-        continue;
-      }
-      best = Math.max(best, ref === 0 ? (x === 0 ? 0 : Number.POSITIVE_INFINITY) : Math.abs(x - ref) / Math.abs(ref));
-    }
-    reacties.set(key, best);
-    return best;
-  };
+  // A question responds to a value when, at a bound of that value, one of the answers the calibration weighs (the main
+  // answer, and "begint na" and "maximaal na" where the question asks for them) moves at least DREMPEL away from the
+  // answer at the register value (content/test/r6bA4-vragen.ts; review R6b-A.4 B5).
+  const reactie = (q: KalibratieVraag, id: string, bereik: [number, number]): number => reactieVan(q, id, bereik).grootste;
   const kal = KALIBRATIE_R6_2.vragen.filter((q) => q.split === 'kalibratie');
   const gekozen = ['V2', 'V7'].flatMap((casus) => (doc.casussen[casus]?.gekozen ?? []).filter((g) => g.soort === 'modelwaarde' || g.soort === 'proces- of teamtijd').map((g) => ({ casus, g })));
 

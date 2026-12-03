@@ -3,11 +3,13 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { defaultRegister } from '@dsim/parameters';
+import { coagDeficit } from '@dsim/physio-engine';
 import { ScenarioRunner } from '@dsim/scenario';
 import { SCENARIOS } from '../index';
 import {
-  DREMPEL, ERNST, KANTEL_MIN, casusMet, gemeten, kandidaten, kies, MAX_GEKOZEN, MEETMOMENTEN_S, R2_MIN, VARIANTEN, effect, kernvoorwaarden, leesResultaat,
-  modelVingerafdruk, rapport, regressieR2, screeningIds, soortVan, speel, tekort, type CasusResultaat, type Uitkomst,
+  DREMPEL, ERNST, KANTEL_MIN, N_TREKKINGEN, ORDENINGEN, bevestigingUit, casusMet, gemeten, kandidaten, kantenEffect, kies, MAX_GEKOZEN, MEETMOMENTEN_S, R2_MIN,
+  VARIANTEN, effect, kernvoorwaarden, leesResultaat, modelVingerafdruk, ongeldig, rapport, regressieR2, samenspel, screeningIds, soortVan, speel, tekort,
+  trekkingen, type CasusResultaat, type Uitkomst,
 } from './r6bA4-analyse';
 import { exactJson } from '../../packages/physio-engine/test/exact';
 
@@ -58,7 +60,7 @@ describe('S2: volledige screening', () => {
       for (const [id, r] of Object.entries(c.screening)) {
         for (const kant of ['lo', 'hi'] as const) {
           const k = r[kant];
-          const heeft = k.fout !== undefined || (k.geen !== undefined && k.goed !== undefined);
+          const heeft = k.fout !== undefined || k.ongeldig !== undefined || (k.geen !== undefined && k.goed !== undefined);
           if (!heeft) throw new Error(`${s.id} ${id} ${kant}: geen uitkomst en geen fout`);
         }
       }
@@ -74,12 +76,13 @@ describe('S3: exact herhaalbaar en vers', () => {
   it.each(SCENARIOS.map((s) => [s.id, s] as const))('steekproef gelijk aan het bestand: %s', (_id, s) => {
     {
       const c = casus(s.id);
-      const nul = Object.entries(c.screening).filter(([, r]) => r.effect === 0 && !r.lo.fout && !r.hi.fout).map(([id]) => id).slice(0, 2);
+      const nul = Object.entries(c.screening).filter(([, r]) => r.effect === 0 && r.vergelijkingen === 2).map(([id]) => id).slice(0, 2);
       expect(nul.length).toBe(2);
       for (const id of [...c.gekozen.map((g) => g.id), ...nul]) {
         const r = c.screening[id];
         if (!r) throw new Error(`${s.id} ${id}`);
         for (const kant of ['lo', 'hi'] as const) {
+          if (r[kant].fout || r[kant].ongeldig) continue;
           const v = kant === 'lo' ? r.bereik[0] : r.bereik[1];
           const nu = { geen: speel(s, 'geen', 0, [{ id, value: v }]), goed: speel(s, 'goed', 0, [{ id, value: v }]) };
           expect(exactJson(nu), `${s.id} ${id} ${kant}`).toBe(exactJson({ geen: r[kant].geen, goed: r[kant].goed }));
@@ -95,11 +98,12 @@ describe('S3: exact herhaalbaar en vers', () => {
       expect(exactJson(kies(s, c.referentie, c.screening, c.bevestiging)), s.id).toBe(exactJson(c.gekozen));
       expect(c.samenspel.ids, s.id).toEqual(c.gekozen.map((g) => g.id));
       for (const [id, r] of Object.entries(c.screening)) {
-        if (!r.lo.geen || !r.lo.goed || !r.hi.geen || !r.hi.goed) continue;
-        const e = [effect(c.referentie, { geen: r.lo.geen, goed: r.lo.goed }), effect(c.referentie, { geen: r.hi.geen, goed: r.hi.goed })];
-        expect(r.effect, `${s.id} ${id}`).toBe(Math.max(e[0]?.effect ?? 0, e[1]?.effect ?? 0));
+        const e = [r.lo, r.hi].filter((k) => k.geen && k.goed).map((k) => effect(c.referentie, { geen: k.geen as Uitkomst, goed: k.goed as Uitkomst }));
+        expect(r.effect, `${s.id} ${id}`).toBe(Math.max(0, ...e.map((x) => x.effect)));
         expect(r.kantelt, `${s.id} ${id}`).toBe(e.some((x) => x.kantelt));
+        expect(r.vergelijkingen, `${s.id} ${id}`).toBe(e.length);
       }
+      for (const [id, b] of Object.entries(c.bevestiging)) expect(exactJson(bevestigingUit(b.per_variant)), `${s.id} ${id}`).toBe(exactJson(b));
     }
   });
 });
@@ -162,8 +166,11 @@ describe('S5: bevestigd over patiënten', () => {
         expect(b.per_variant.length, `${s.id} ${id}`).toBe(VARIANTEN.length);
         const bepalend = b.mediaan_effect >= DREMPEL || b.kantelingen >= KANTEL_MIN;
         expect(b.bepalend, `${s.id} ${id}`).toBe(bepalend);
-        const sorted = b.per_variant.map((p) => (p.kantelt ? Math.max(1, p.effect) : p.effect)).sort((x, y) => x - y);
-        expect(b.gewicht, `${s.id} ${id}`).toBe(sorted[Math.floor(sorted.length / 2)]);
+        // Only patients with at least one bound that gave an outcome count (review R6b-A.4 B1).
+        const sorted = b.per_variant.filter((p) => p.vergelijkingen > 0).map((p) => (p.kantelt ? Math.max(1, p.effect) : p.effect)).sort((x, y) => x - y);
+        const m = Math.floor(sorted.length / 2);
+        const med = sorted.length % 2 ? sorted[m] : ((sorted[m - 1] as number) + (sorted[m] as number)) / 2;
+        if (sorted.length) expect(b.gewicht, `${s.id} ${id}`).toBe(med);
       }
     }
   });
@@ -247,5 +254,115 @@ describe('S8–S10, S13: rapport', () => {
   it('rapport noemt de bevindingen aan de rand', () => {
     expect(md).toContain('## Bevindingen aan de rand (voor 6b-A.5)');
     expect(md).toContain('safety.res_rel_max');
+  });
+});
+
+describe('Review R6b-A.4', () => {
+  const ref: { geen: Uitkomst; goed: Uitkomst } = { geen: { b1: 60, b2: 0.2, afloop: 'overleden', t: 900 }, goed: { b1: 70, b2: 0.1, afloop: 'gestabiliseerd', t: 500 } };
+
+  describe('B1: een geweigerde grens verbergt het effect aan de andere grens niet', () => {
+    it('effect uit de grens die wel een uitkomst gaf', () => {
+      const r = kantenEffect(ref, [{ fout: 'Kalibratie mislukt' }, { geen: { ...ref.geen, b1: 90 }, goed: ref.goed }]);
+      expect(r.effect).toBeCloseTo(0.5, 12);
+      expect(r.vergelijkingen).toBe(1);
+      expect(kantenEffect(ref, [{ fout: 'x' }, { ongeldig: 'y' }])).toEqual({ effect: 0, kantelt: false, vergelijkingen: 0 });
+    });
+    it('bevestiging: een patiënt zonder geldige grens telt niet mee in de mediaan', () => {
+      const b = bevestigingUit([
+        { variant: 0, effect: 0.4, kantelt: false, vergelijkingen: 1, fout: 'x' },
+        { variant: 1, effect: 0, kantelt: false, vergelijkingen: 0, fout: 'x' },
+        { variant: 2, effect: 0.2, kantelt: false, vergelijkingen: 2 },
+      ]);
+      expect(b.mediaan_effect).toBeCloseTo(0.3, 12);
+      expect(b.bepalend).toBe(true);
+      expect(bevestigingUit([{ variant: 0, effect: 0, kantelt: false, vergelijkingen: 0, fout: 'x' }]).bepalend).toBe(false);
+    });
+    it('V2 en V8: hemo.msfp0 (ondergrens geweigerd) is kandidaat en het effect aan de bovengrens telt', () => {
+      for (const id of ['V2', 'V8']) {
+        const r = casus(id).screening['hemo.msfp0'];
+        if (!r) throw new Error(id);
+        expect(r.lo.fout, id).toMatch(/Kalibratie mislukt/);
+        expect(r.vergelijkingen, id).toBe(1);
+        expect(r.effect, id).toBeGreaterThanOrEqual(DREMPEL);
+        expect(casus(id).kandidaten, id).toContain('hemo.msfp0');
+        expect(casus(id).bevestiging['hemo.msfp0']?.bepalend, id).toBe(true);
+      }
+      // The reviewer's numbers: untreated B1 in V8 from 18.46 to 30.70 mmHg at the upper bound.
+      const v8 = casus('V8');
+      expect(v8.referentie.geen.b1).toBeCloseTo(18.46, 2);
+      expect(v8.screening['hemo.msfp0']?.hi.geen?.b1).toBeCloseTo(30.70, 2);
+    });
+  });
+
+  describe('B2: geldige combinaties van de stollingsdrempels', () => {
+    const v7 = scenario('V7');
+    const c7 = casus('V7');
+    const cap = new ScenarioRunner(v7).params.values['coag.deficit_cap'] as number;
+    it('de regel: kritisch onder adequaat, met de waarden van de patiënt', () => {
+      expect(ongeldig(v7, [{ id: 'coag.fib_crit', value: 2 }])).toMatch(/coag\.fib_crit/);
+      expect(ongeldig(v7, [{ id: 'coag.plt_crit', value: 100 }])).toMatch(/coag\.plt_crit/);
+      expect(ongeldig(v7, [{ id: 'coag.fib_crit', value: 1 }])).toBeUndefined();
+      expect(ongeldig(v7, [{ id: 'hemo.msfp0', value: 25 }])).toBeUndefined();
+    });
+    it('V7: de screening draait een ongeldige grens niet', () => {
+      for (const id of ['coag.fib_crit', 'coag.plt_crit']) {
+        const r = c7.screening[id];
+        expect(r?.hi.ongeldig, id).toBeDefined();
+        expect(r?.hi.geen, id).toBeUndefined();
+      }
+    });
+    it('V7: ongeldige trekkingen apart geteld, niet in de R²; elke geldige trekking heeft tekort 0 bij adequaat en 1 bij kritisch', () => {
+      const tr = trekkingen(v7, c7.kandidaten);
+      const fout = tr.filter((i) => ongeldig(v7, i) !== undefined);
+      expect(fout.length).toBe(34);
+      expect(c7.samenspel.ongeldig).toBe(34);
+      expect(c7.samenspel.trekkingen + c7.samenspel.geweigerd + c7.samenspel.ongeldig).toBe(N_TREKKINGEN);
+      // The reviewer's draw 7 (index 6): critical platelets 92.68 above adequate 87.37.
+      expect(ongeldig(v7, tr[6] ?? [])).toMatch(/plt/);
+      for (const inst of tr.filter((i) => ongeldig(v7, i) === undefined)) {
+        const v = new ScenarioRunner(casusMet(v7, inst)).params.values;
+        for (const [crit, adeq] of ORDENINGEN) {
+          const c = v[crit] as number;
+          const a = v[adeq] as number;
+          expect(coagDeficit(a, a, c, cap)).toBe(0);
+          expect(coagDeficit(c, a, c, cap)).toBeCloseTo(1, 12);
+        }
+      }
+    });
+  });
+
+  describe('B3: V4, het label geldt voor de gekozen zes', () => {
+    it('het rapport zegt dat andere combinaties niet gezocht zijn', () => {
+      const md = readFileSync(MD, 'utf8');
+      const v4 = md.slice(md.indexOf('## V4:'), md.indexOf('## V5:'));
+      if (!casus('V4').samenspel.klein_aantal) {
+        expect(v4).toContain('De gekozen waarden verklaren dit beloop niet lineair');
+        expect(v4).toContain('andere combinaties van kandidaten zijn niet gezocht');
+      }
+      expect(md).not.toContain('Geen klein aantal waarden bepaalt dit beloop');
+    });
+    it('regressie: vijf andere waarden halen in dezelfde trekkingen wel de grens', () => {
+      const v4 = scenario('V4');
+      const r = samenspel(v4, casus('V4').kandidaten, ['drug.dobutamine.contractility.ec50', 'drug.dobutamine.contractility.emax', 'o2.shunt_base', 'o2.vo2_per_kg', ERNST]);
+      expect(r.klein_aantal).toBe(true);
+      expect(r.r2_b1).toBeGreaterThan(0.98);
+    }, 600_000);
+  });
+
+  describe('B4: het label van het samenspel noemt B1 en B2; het eindmoment staat ernaast', () => {
+    it('R² van het eindmoment per casus, en de kolomkop noemt B1 en B2', () => {
+      const md = readFileSync(MD, 'utf8');
+      expect(md).toContain('De gekozen waarden verklaren B1 en B2 |');
+      expect(md).toContain('R² eindmoment zonder / met goed spel (gekozen)');
+      for (const s of SCENARIOS) {
+        const sp = casus(s.id).samenspel;
+        expect(Number.isFinite(sp.r2_t_geen) && Number.isFinite(sp.r2_t_goed), s.id).toBe(true);
+        expect(Object.values(sp.afloop_goed).reduce((a, b) => a + b, 0), s.id).toBe(sp.trekkingen);
+      }
+      // The reviewer's V6 numbers: the label is about B1/B2 (0.87 / 0.86); the end time with good play much less.
+      const v6 = casus('V6').samenspel;
+      expect(v6.klein_aantal).toBe(true);
+      expect(v6.r2_t_goed).toBeLessThan(R2_MIN);
+    });
   });
 });

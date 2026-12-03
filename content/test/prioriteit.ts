@@ -78,7 +78,7 @@ export function prioriteitRapport(doc: Resultaat): string {
       .filter(([, b]) => b.bepalend)
       .sort(([a, x], [b, y]) => y.gewicht - x.gewicht || y.kantelingen - x.kantelingen || a.localeCompare(b));
     L.push(`### ${s.id}: ${s.title}`, '');
-    if (!c.samenspel.klein_aantal) L.push('Een klein aantal waarden verklaart dit beloop niet lineair (zie het rapport van 6b-A.4); de rangorde blijft bruikbaar, maar ook waarden lager in de lijst tellen mee.', '');
+    if (!c.samenspel.klein_aantal) L.push('De gekozen waarden verklaren dit beloop niet lineair (zie het rapport van 6b-A.4); andere combinaties zijn niet gezocht. De rangorde blijft bruikbaar, maar ook waarden lager in de lijst tellen mee.', '');
     L.push('| Rang | Waarde | Soort | Gekozen | Mediaan effect | Kantelt bij |', '| --- | --- | --- | --- | --- | --- |');
     lijst.forEach(([id, b], i) => {
       const gekozen = c.gekozen.some((g) => g.id === id);
