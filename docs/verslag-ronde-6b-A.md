@@ -562,10 +562,15 @@ Uitkomst na het herstel:
 | K6 | `rhythm.avb_escape_rate`, `baro.a_svr`, `baro.gain`, `isch.tau_on`, `isch.cpp_rel_crit`, `arrest.noflow_death_s` | 0,65 / 0,93 | 0,76 / 0,99 | 0,65 / 1 | nee | 0 / 0 |
 | K7 | `hemo.t_sys0`, `hemo.tsys_hr_exponent`, `isch.cpp_rel_crit`, `baro.gain`, `hemo.beta_lv`, `rhythm.atrial_kick` | 0,38 / 0,092 | 0,45 / 0,13 | 0,27 / 0,15 | nee | 0 / 0 |
 
-**Wat nog niet klopt: de dekking van R6-2.** Met de herstelde keuze dekt R6-2 twee gekozen waarden niet:
-`hemo.msfp0` in V2 (A1, A3, A5 en A9 reageren erop met +55 %, +36 %, +17 % en +13 %, maar noemen haar niet) en
-`order.delay_blood_plt_s` in V7 (geen vraag reageert: de vragenlijst telt tijden vanaf het moment dat de ingreep
-loopt). Daarnaast hadden B1 en B4 onder de regel van het protocol niet mogen vervallen. De test "R6-2 dekt de gekozen
-waarden van V2 en V7" faalt daarom terecht. Hoe de vragenlijst verandert (een R6-3 met vastlegging v4), beslist de
-gebruiker; zie de werkstand `docs/sporen/ic-6b.md`.
+**Vragenlijst R6-3 en vastlegging v4** (besluit gebruiker, 3 december 2026). Met de herstelde keuze dekte R6-2 twee
+gekozen waarden niet: `hemo.msfp0` in V2 en `order.delay_blood_plt_s` in V7. Ook hadden B1 en B4 onder de regel van
+het protocol niet mogen vervallen. R6-3 noemt `hemo.msfp0` bij A1, A3, A5 en A9 (die reageren met +55 %, +36 %,
++17 % en +13 %), neemt B1 en B4 terug uit R6-1 en voegt B14 toe: de tijd van het besluit tot een eenheid trombocyten
+loopt, gemeten via de bestelroute van de runner (15 min; 10 en 30 aan de grenzen). Elke vraag die al in v2 of v3 stond,
+heeft in v4 exact dezelfde voorspelling. Een test eist dat geen vervallen vraag nog op een gekozen waarde reageert.
 
+**Wat nog niet klopt.**
+- Het dekkingsoverzicht in `R6bA4-gevoeligheid.md` vergelijkt nog met R6-1, zoals in de criteria van 6b-A.4 (S9); de
+  dekking van de geldende R6-3 staat in de prioriteitenlijst en wordt getest.
+- De engine meldt een omgekeerde stollingsdrempel nog niet; bij de zuigeling is fibrinogeen al bij de registerwaarden
+  gelijk (V360).
