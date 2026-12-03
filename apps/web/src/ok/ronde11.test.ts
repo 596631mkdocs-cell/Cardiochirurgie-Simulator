@@ -693,7 +693,7 @@ describe('Ronde 11.1 N12: geen getal in de code, en eerlijk gelabeld', () => {
       const j = sim.findIndex((l, k) => k > i && l === `${indent}}`);
       return sim.slice(i, j + 1);
     };
-    for (const head of [/^function crossAt\(/, /^function mixForceps\(/, /^  update\(/, /^  private step\(/, /^  private beforeTask\(/, /^  private pressed\(/, /^  private holeDrag\(/, /^  private readHere\(/, /^  private holeLoadAt\(/, /^  private tearFraction\(/, /^  private tearCheck\(/, /^  private closeCheck\(/]) scan(`sim.ts ${head.source}`, body(head));
+    for (const head of [/^function crossAt\(/, /^function mixForceps\(/, /^ {2}update\(/, /^ {2}private step\(/, /^ {2}private beforeTask\(/, /^ {2}private pressed\(/, /^ {2}private holeDrag\(/, /^ {2}private readHere\(/, /^ {2}private holeLoadAt\(/, /^ {2}private tearFraction\(/, /^ {2}private tearCheck\(/, /^ {2}private closeCheck\(/]) scan(`sim.ts ${head.source}`, body(head));
     for (const name of ['STEP_EPS', 'TEARS_PER_STEP_CAP', 'SPEED_DT_MIN']) {
       const i = sim.findIndex((l) => l.startsWith(`const ${name} = `));
       expect(i, name).toBeGreaterThan(0);
