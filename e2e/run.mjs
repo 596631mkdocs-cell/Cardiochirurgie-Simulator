@@ -832,6 +832,23 @@ await p.locator('.scen-card').filter({ hasText: /^V5 ·/i }).getByRole('button',
 await p.waitForTimeout(300);
 const var4 = await p.evaluate(() => window.dsim.runner().variant);
 check('IC-lijst: per casus de laatste patiënt opnieuw; standaardpatiënt geeft nummer 0', again.includes(`nr. ${var3}`) && var4 === 0 && (await p.locator('.pt-nr').innerText()) === 'standaard', `${again}; standaard ${var4}`);
+// Review R6b-A.3 B5: the provenance of the respiratory rate also shows the hypoxic drive and its pattern shift
+// (threshold, gain, pattern scale and tidal-volume floor), for the standard V6 patient (an adult).
+await p.goto(file + '#/ic');
+await p.waitForTimeout(300);
+await p.locator('.scen-card').filter({ hasText: /^V6 ·/i }).getByRole('button', { name: /^Start scenario/ }).click();
+await p.waitForTimeout(300);
+await p.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+await p.getByRole('button', { name: 'Herkomst van ademfrequentie' }).click();
+const rrRows = await p.getByRole('dialog', { name: 'Herkomst van ademfrequentie' }).locator('tbody tr').evaluateAll((rows) => rows.map((r) => r.textContent ?? ''));
+await p.keyboard.press('Escape');
+const rrRow = (id) => rrRows.find((r) => r.startsWith(id)) ?? '';
+const v6Variant = await p.evaluate(() => window.dsim.runner().variant);
+check('review R6b-A.3 B5: herkomst van de AF noemt drempel, versterking, patroonschaal (10 mmHg) en VT-vloer (1,6 × dode ruimte)',
+  v6Variant === 0 && ['spont.rr0', 'spont.co2_gain', 'spont.resp_depression', 'spont.hypoxic_threshold', 'spont.hypoxic_gain', 'co2.vd_anat_per_kg'].every((id) => rrRow(id) !== '') &&
+  /mmHg/.test(rrRow('spont.hypoxic_pattern_scale')) && /\)10 mmHg/.test(rrRow('spont.hypoxic_pattern_scale')) && /\)1,60? /.test(rrRow('spont.hypoxic_vt_floor')),
+  rrRows.map((r) => r.slice(0, 60)).join(' | ').slice(0, 400));
 await p.goto(file + '#/ic');
 await ptChoice.getByRole('radio', { name: 'Elke start een nieuwe patiënt' }).click();
 await p.getByRole('button', { name: 'Instellingen' }).click();

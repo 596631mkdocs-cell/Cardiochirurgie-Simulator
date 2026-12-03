@@ -540,13 +540,13 @@
   },
   "known_limitations": [
     "De oorzaak is in deze versie altijd een atelectase; pneumothorax en longoedeem als oorzaak volgen later.",
-    "Ademarbeid, vermoeidheid en uitputting worden niet gemodelleerd.", "De snelle, oppervlakkige ademhaling komt in dit model alleen uit het zuurstoftekort: met zuurstof verdwijnt ze, ook als de atelectase blijft. Kortademigheid door de stijve long zelf wordt niet gemodelleerd.",
+    "Ademarbeid, vermoeidheid en uitputting worden niet gemodelleerd.", "De snelle, oppervlakkige ademhaling komt in dit model alleen uit het zuurstoftekort. Brengt extra zuurstof de PaO2 boven de drempel, dan verdwijnt de extra ademprikkel door hypoxemie, ook als de atelectase blijft. Blijft de PaO2 eronder, dan blijft de ademhaling snel: beoordeel dus na elke zuurstofstap opnieuw. Kortademigheid door de stijve long zelf wordt niet gemodelleerd.",
     "De FiO2 van een neusbril of masker is een vaste schatting.",
     "Ademdepressie door een opioïd zie je in dit model vooral als lagere ademfrequentie en stijgende PaCO2; omdat sedatie ook het zuurstofverbruik verlaagt, daalt de saturatie nauwelijks. Een expert moet beoordelen of dat klopt.",
     "Golfvormen zijn synthetisch; er is geen capnografie bij spontane ademhaling."
   ],
   "debrief": {
-    "summary": "Twee uur na extubatie ontstaat een atelectase van de linker onderkwab. De shuntfractie stijgt; de saturatie daalt ondanks extra zuurstof en de patiënt gaat sneller en oppervlakkiger ademen. De PaCO2 blijft daarbij eerst normaal en daalt later licht; een hoge PaCO2 past niet bij dit beeld.",
+    "summary": "Twee uur na extubatie ontstaat een atelectase van de linker onderkwab. Zonder behandeling stijgt de shuntfractie, daalt de saturatie ondanks de zuurstof via de neusbril en gaat de patiënt sneller en oppervlakkiger ademen, tot de circulatie uiteindelijk stilvalt. De PaCO2 blijft daarbij eerst normaal en daalt later licht tot vlak voor de stilstand: de shunt zelf geeft geen hoge PaCO2. Krijgt de patiënt een opioïd of sedativum, dan daalt de ademprikkel, wordt de ademhaling trager en stijgt de PaCO2 wel: hypoventilatie bovenop de shunt.",
     "learning_points": [
       "Lage PaO2 met tachypneu en een normale of lage PaCO2 wijst op shunt of V/Q-mismatch, niet op hypoventilatie (dan is de PaCO2 hoog).",
       "Bij een grote shunt helpt extra zuurstof maar beperkt; rekruteren met positieve druk werkt beter.",
