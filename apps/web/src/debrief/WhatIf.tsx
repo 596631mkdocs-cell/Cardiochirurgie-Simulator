@@ -1,8 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { stepAt, type WhatIfChange } from '@dsim/scenario';
-import { mmss } from '../charts/LineChart';
-import { clearWhatIf, currentWhatIf, describeChange, WHATIF_EXPLAIN, WHATIF_LABEL, whatIfChoices, whatIfChangeText, whatIfFlagText, whatIfRun, whatIfSummary, type FinishedRun, type WhatIfSide } from '../sim/session';
+import { LineChart, mmss, type Band, type Marker } from '../charts/LineChart';
+import { useApp } from '../store';
+import { P } from '../ui';
+import { trendDefs } from './timeline';
+import { whatIfSeries, type WhatIfChart } from '../sim/whatifChart';
+import { clearWhatIf, currentWhatIf, describeChange, WHATIF_EXPLAIN, WHATIF_LABEL, whatIfChoices, whatIfCells, whatIfChangeText, whatIfFlagText, whatIfRun, whatIfSummary, type FinishedRun, type WhatIfSide } from '../sim/session';
 import { Panel } from '../ui';
+import type { WhatIfResult } from '@dsim/scenario';
 
 /** Parse m:ss or mm:ss (or plain seconds) into seconds; null when it is not a time. */
 function parseTime(x: string): number | null {
@@ -13,21 +18,82 @@ function parseTime(x: string): number | null {
   return sec < 60 ? Number(m[1]) * 60 + sec : null;
 }
 
-const fmt0 = (x: number | null) => (x === null || !Number.isFinite(x) ? '–' : String(Math.round(x)));
-const fmt1 = (x: number) => (Number.isFinite(x) ? x.toFixed(1).replace('.', ',') : '–');
 
 type Kind = WhatIfChange['kind'];
 
 function SideRow({ side, label, v }: { side: 'run' | 'variant'; label: string; v: WhatIfSide }) {
+  const c = whatIfCells(v);
   return (
     <tr>
       <th scope="row">{label}</th>
-      <td data-testid={`whatif-${side}-status`}>{v.status}</td>
-      <td className="tab" data-testid={`whatif-${side}-hr`}>{fmt0(v.hr)}</td>
-      <td className="tab" data-testid={`whatif-${side}-map`}>{fmt0(v.map)}</td>
-      <td className="tab" data-testid={`whatif-${side}-spo2`}>{fmt0(v.spo2)}</td>
-      <td className="tab" data-testid={`whatif-${side}-lactate`}>{fmt1(v.lactate)}</td>
+      <td data-testid={`whatif-${side}-status`}>{v.status}{v.arrest ? ' (circulatiestilstand: modelwaarden zonder circulatie)' : ''}</td>
+      <td className="tab" data-testid={`whatif-${side}-hr`}>{c.hr}</td>
+      <td className="tab" data-testid={`whatif-${side}-map`}>{c.map}</td>
+      <td className="tab" data-testid={`whatif-${side}-sao2`}>{c.sao2}</td>
+      <td className="tab" data-testid={`whatif-${side}-lactate`}>{c.lactate}</td>
     </tr>
+  );
+}
+
+/** Round 8c.3, N13: what the charts showed last, from the same function (end-to-end comparison). */
+let lastChart: WhatIfChart | null = null;
+if (typeof window !== 'undefined') {
+  const w = window as unknown as { dsim?: Record<string, unknown> };
+  if (w.dsim) w.dsim.whatIfTrend = () => (lastChart ? lastChart.lines.map((l) => ({ id: l.id, run: l.run.length, variant: l.variant.length, state: l.state, text: l.text })) : null);
+}
+
+const BAND_COLOR: Record<'run' | 'variant' | 'gelijk', string> = { gelijk: '#a8b0ba', run: '#ff8a80', variant: '#ffcc80' };
+const fmtD = (x: number | null, d: number) => (x === null || !Number.isFinite(x) ? '–' : x.toFixed(d).replace('.', ','));
+
+/** Round 8c.3 (N4–N9, N11): per series one chart, run solid and variant dashed, with words and a table. */
+function WhatIfCharts({ res }: { res: WhatIfResult }) {
+  const { settings } = useApp();
+  const [cursor, setCursor] = useState<number | null>(null);
+  const c = whatIfSeries(res, trendDefs(res.original.scenario, settings.units));
+  lastChart = c;
+  const defs = trendDefs(res.original.scenario, settings.units);
+  const markers: Marker[] = c.markers.map((m) => ({ t: m.t, label: m.label, kind: m.kind }));
+  const bands: Band[] = c.bands.map((b) => ({ t0: b.t0, t1: b.t1, label: b.label, color: BAND_COLOR[b.side] }));
+  return (
+    <div data-testid="whatif-charts" className="whatif-charts">
+      <p className="small"><strong>Je run en de variant naast elkaar: modelberekening met placeholderwaarden, geen voorspelling.</strong> <P /></p>
+      <p className="muted small" data-testid="whatif-legend">Doorgetrokken lijn = je run, gestippelde lijn = variant. Grijze band: gelijk aan je run tot {mmss(c.sameUntil)}; rode band: circulatiestilstand in je run; oranje band: in de variant. Verticale lijnen: de wijziging, de start van een opdracht, een kanstrekking of ritme dat anders viel, en het einde van de variant.</p>
+      <p className="small" data-testid="whatif-end">{c.end}</p>
+      {c.arrest && <p className="small" data-testid="whatif-arrest">{c.arrest}</p>}
+      {c.lines.map((l) => {
+        const d = defs.find((x) => x.id === l.id);
+        const color = d?.color ?? '#e8ecf1';
+        return (
+          <div key={l.id} className="whatif-chart" data-testid={`whatif-chart-${l.id}`}>
+            <LineChart
+              title={l.title}
+              unit={l.unit}
+              series={[
+                { id: 'run', label: 'Je run', color, points: l.run },
+                { id: 'variant', label: 'Variant', color, dashed: true, points: l.variant },
+              ]}
+              x0={0}
+              x1={Math.max(60, c.x1)}
+              height={110}
+              decimals={l.decimals}
+              markers={markers}
+              bands={bands}
+              cursorT={cursor}
+              onHoverT={setCursor}
+              legend={false}
+            />
+            <p className="small" data-testid="whatif-chart-text">{l.text}</p>
+            <details className="small">
+              <summary>Tabel {l.title}</summary>
+              <table className="whatif-table small" data-testid="whatif-chart-table">
+                <thead><tr><th>Tijd</th><th>Je run</th><th>Variant</th></tr></thead>
+                <tbody>{l.rows.map((r) => <tr key={r.t}><td className="tab">{mmss(r.t)}</td><td className="tab">{fmtD(r.run, l.decimals)}</td><td className="tab">{fmtD(r.variant, l.decimals)}</td></tr>)}</tbody>
+              </table>
+            </details>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -77,6 +143,9 @@ export function WhatIfPanel({ run }: { run: FinishedRun }) {
     }, 0));
   };
   const sum = res ? whatIfSummary(res) : null;
+  // N12: no variant, no charts (also for the end-to-end read-out); leaving the debrief clears them as well.
+  if (!res) lastChart = null;
+  useEffect(() => () => { lastChart = null; }, []);
   return (
     <Panel title="Wat als" className="dpanel">
       <div data-testid="whatif">
@@ -131,13 +200,13 @@ export function WhatIfPanel({ run }: { run: FinishedRun }) {
             {whatIfChangeText(res) && <p className="small" data-testid="whatif-change-result">{whatIfChangeText(res)}</p>}
             <p data-testid="whatif-headline"><strong>{sum.headline}</strong></p>
             <table className="whatif-table small">
-              <thead><tr><th /><th>Afloop</th><th>HF</th><th>MAP</th><th>SpO2</th><th>Lactaat</th></tr></thead>
+              <thead><tr><th /><th>Afloop</th><th>HF</th><th>MAP</th><th>SaO2</th><th>Lactaat</th></tr></thead>
               <tbody>
                 <SideRow side="run" label="Je run" v={sum.run} />
                 <SideRow side="variant" label="Variant" v={sum.variant} />
               </tbody>
             </table>
-            <p className="muted small">Waarden aan het eind van het venster (monitor; lactaat uit het model).</p>
+            <p className="muted small">Modelwaarden aan het eind van het venster (het laatste punt van de grafieken hieronder).</p>
             {res.rhythmFrom !== null && <p className="small">Ritme of circulatie anders vanaf {mmss(res.rhythmFrom)}.</p>}
             {res.chance.length > 0 && (
               <>
@@ -169,6 +238,7 @@ export function WhatIfPanel({ run }: { run: FinishedRun }) {
                 ))}
               </ul>
             )}
+            <WhatIfCharts res={res} />
           </div>
         )}
       </div>

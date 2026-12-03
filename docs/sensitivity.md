@@ -1,5 +1,7 @@
 # Gevoeligheidsanalyse (§8.7, punt 5)
 
+> Deze analyse gaat over één gescripte uitdaging zonder casus. De analyse per casus (ronde 6b-A.4) staat in `docs/kalibratie/R6bA4-gevoeligheid.md`.
+
 Gegenereerd door `pnpm sensitivity` op 2026-11-22. Elke engineparameter uit het register (groepen hemo, baro, o2, pvr, lac, co2, renal, vent, ab, pulm, dyn, stress, sed) is ±20 % veranderd. Uitdaging: gescript verlies van stressed volume van 1.5 mL/kg/min gedurende 6 minuten (zoals V1), uitkomst na 10 minuten met baroreflex aan, laag L3.
 
 Lees de tabel als een tornadodiagram: bovenaan staan de parameters die de uitkomst het sterkst sturen en dus als eerste door experts gekalibreerd moeten worden. Alle waarden zijn placeholders; de analyse toont gevoeligheid van het model, geen klinische waarheid.
