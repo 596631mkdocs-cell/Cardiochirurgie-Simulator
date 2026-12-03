@@ -459,3 +459,18 @@ referentie opnieuw gemaakt.
 browsertest. De minimale bandbreedte van 3 px geldt in elke grafiek met banden.
 
 Niet verwerkt: de didactische keuze rond modelwaarden tijdens stilstand (V355–V356) wacht nog op een speelmoment.
+
+### Tegenlezing van het herstel R8c.3
+
+Mutatieproeven van de tegenlezer: B1, B2 (3 tests rood), B3 en B5 gevangen; de as van B4 niet (T3).
+
+| | Bevinding | Ernst | Verwerkt |
+| --- | --- | --- | --- |
+| T1 | Kop "dezelfde afloop" terwijl de variant op 1:00 in stilstand eindigt en de run niet (bestond al; sinds B1 spreekt de tabel eronder het tegen) | belangrijk | Hersteld: zelfde eindmoment en reden maar een andere toestand heet "andere afloop", met circulatie of stilstand per kant. Test eerst rood |
+| T2 | Band en tekst "0:40–0:42", markering "ritme anders vanaf 0:43" | klein | Hersteld: `rhythmFrom` krijgt de tijd van de stap waarin het verschil ontstond (A570). Dat past bij R8c B4 ("uiterlijk op het eindtijdstip"): de V8-proef van toen geeft nu 1:40 in plaats van 1:41. Test eerst rood bij dt 0,5, 1 en 2 |
+| T3 | De astoets van B4 slaagde ook op de oude code | klein | Hersteld: e2e met een korte run (0:45): as tot 0:45 |
+| T4 | De e2e voor "niet uiteen vóór de wijziging" had een wijziging op een trendmoment | klein | Dezelfde korte e2e: wijziging op 0:05, getekend punt op 0:05, lijnen tot daar gelijk |
+| T5 | Cursorkop rondde af naar beneden ("cursor 1:09", "gemeten 1:09,5"); invoer nam 1:09,5 niet aan | klein | Hersteld: in Wat als geen cursorkop meer (elke regel heeft haar meettijd); de tijdinvoer leest 1:09,5 |
+
+Los van dit herstel: `content/test/r6bA4.test.ts` (S2, S3) en `content/test/prioriteit.test.ts` falen ook op schone
+`main` (0838203): het register heeft 824 waarden met een bereik, de analyse 807. Dat hoort bij het werk aan R6b-A.4.
