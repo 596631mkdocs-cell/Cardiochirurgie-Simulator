@@ -37,7 +37,7 @@ const P7_SCENARIOS = ['erboven', 'drukt open', 'drukt dicht', 'sluit naast de ha
 type P7Scenario = (typeof P7_SCENARIOS)[number];
 const P7_FILE = new URL('./reference/r11-2-zonder-greep.json', import.meta.url);
 /** sha256 of the reference file, made on the base (11.1, commit 7ccdfe4) before any change of round 11.2a. */
-const P7_HASH = '810b2da2f77e25de0e39c807518f5b2959d98a1fd8db94eb1cb5698da0bad28b';
+const P7_HASH = '9290dc152a475af8683d9fb17db8adfd674e82972fd7739cfe167ac47c8c071b';
 /** Where the drawing is sampled: the whole pad, with the wound's own line (z = 0) and both its edges. */
 const P7_GRID: [number, number][] = [];
 for (let x = -29; x <= 29; x += 2) for (let z = -19; z <= 19; z += 1) P7_GRID.push([x, z]);
@@ -87,7 +87,8 @@ function p7Trace(name: P7Scenario, draw?: (sim: OrSim, x: number, z: number) => 
   for (let i = 0; i < 20; i++) frame(FRAME, [plan.c[0], plan.c[1], plan.c[2]], plan.phiX + 14);
   sim.finish();
   const json = exportAttempt(attemptOf(sim));
-  const rest = { ...json, model: undefined };
+  // The export without the name of the model and without the text of a forceps message (both change in round 11.2a).
+  const rest = { ...json, model: undefined, events: json.events.map((e) => (e.kind === 'pincet' ? { ...e, text: null } : e)) };
   return {
     sameDrawing,
     trace: {
