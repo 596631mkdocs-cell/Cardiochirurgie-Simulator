@@ -707,10 +707,13 @@ export class ScenarioRunner {
     return this.actionOrders.get(index) ?? null;
   }
 
-  /** IC 17.1: the pump runs, or an order that is not withdrawn is about to make it run. */
+  /**
+   * IC 17.1 (tegenlezing T1, T3): the pump runs once the orders that are not withdrawn have been carried out. The same
+   * fold as the stand-by: a stand-by on a pump that will not run (it never ran, a stop or a stand-by is still waiting)
+   * keeps nothing and is refused.
+   */
   private pumpRunsOrWaits(drug: InfusionSetAction['drug']): boolean {
-    if (this.patient.drugs[drug].rate > 0) return true;
-    return this.orders.some((o) => o.startedAt === null && o.cancelledAt === null && o.action.type === 'infusion_set' && o.action.drug === drug && o.action.dose > 0 && !(o.action as InfusionSetAction).standby);
+    return this.foldPump(drug).dose > 0;
   }
 
   /** Round 17.1 (F10): the dose a pump on stand-by keeps, or null when it is not on stand-by. */
@@ -920,20 +923,31 @@ export class ScenarioRunner {
     }
   }
 
-  private recomputeStandby(drug: InfusionSetAction['drug']): void {
+  /**
+   * The pump after every order that is not withdrawn, in the order given, from the dose at t = 0: the dose it will run
+   * at, the dose a stand-by keeps, and the waiting stand-by orders that keep nothing (their pump will not run).
+   */
+  private foldPump(drug: InfusionSetAction['drug']): { dose: number; kept: number | undefined; empty: Order[] } {
     let dose = this.start.snap.infusions[drug] ?? 0;
     let kept: number | undefined;
+    const empty: Order[] = [];
     for (const x of this.orders) {
       if (x.cancelledAt !== null || x.action.type !== 'infusion_set' || x.action.drug !== drug) continue;
       const xa = x.action as InfusionSetAction;
       if (xa.standby) {
         if (dose > 0) kept = dose;
+        else if (x.startedAt === null) empty.push(x);
         dose = 0;
       } else {
         kept = undefined;
         dose = xa.dose;
       }
     }
+    return { dose, kept, empty };
+  }
+
+  private recomputeStandby(drug: InfusionSetAction['drug']): void {
+    const { kept } = this.foldPump(drug);
     if (kept === undefined) delete this.standby[drug];
     else this.standby[drug] = kept;
   }
@@ -1490,7 +1504,7 @@ export class ScenarioRunner {
       }
       const order = this.makeOrder(a, t);
       if (order) {
-        this.actionOrders.set(origin, order.kind);
+        this.actionOrders.set(this.runlog.actions.length - 1, order.kind);
         this.orders.push(order);
         this.noteOrder(order);
         this.reschedule(t);
@@ -1779,9 +1793,16 @@ export class ScenarioRunner {
         const o = this.orders.find((x) => x.id === a.orderId);
         if (!o || o.startedAt !== null || o.cancelledAt !== null) return [];
         o.cancelledAt = this.t;
-        // Round 17.1: a withdrawn stand-by, resume or stop leaves the pump as the other orders make it (T3).
-        if (o.action.type === 'infusion_set') this.recomputeStandby(o.action.drug);
         this.log.push({ t: this.t, kind: 'opdracht', text: `Ingetrokken: ${o.label} (opgedragen ${this.clock(o.t)})`, ref: `ingetrokken:${o.id}` });
+        // Round 17.1: a withdrawn stand-by, resume or stop leaves the pump as the other orders make it (T3).
+        if (o.action.type === 'infusion_set') {
+          // Tegenlezing T2: a waiting stand-by that leaned on the withdrawn order keeps nothing now; it is withdrawn too.
+          for (const e of this.foldPump(o.action.drug).empty) {
+            e.cancelledAt = this.t;
+            this.log.push({ t: this.t, kind: 'opdracht', text: `Ingetrokken: ${e.label} (opgedragen ${this.clock(e.t)}; de pomp gaat niet lopen)`, ref: `ingetrokken:${e.id}` });
+          }
+          this.recomputeStandby(o.action.drug);
+        }
         this.reschedule();
         return [];
       }

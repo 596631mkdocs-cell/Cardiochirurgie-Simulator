@@ -142,7 +142,7 @@ export function whatIfSeries(res: WhatIfResult, defs: readonly ChartDef[]): What
   const a = log.actions[res.change.index];
   const markers: ChartMarker[] = [];
   if (a) {
-    const text = describeAction(a.action, scenario, scenario.patient.weight_kg);
+    const text = describeAction(a.action, scenario, scenario.patient.weight_kg, o.orderKindAt(res.change.index));
     markers.push({ t: a.t, label: `Je run: ${text} (${mmss(a.t)})`, kind: 'action' });
     if (res.change.kind === 'verplaatsen') markers.push({ t: res.change.step * dt, label: `Variant: ${text} (${mmss(res.change.step * dt)})`, kind: 'action' });
     if (res.change.kind === 'dosis') markers.push({ t: a.t, label: `Variant: andere dosis (${mmss(a.t)})`, kind: 'action' });

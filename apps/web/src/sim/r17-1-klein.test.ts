@@ -2,7 +2,9 @@
 // "hervat" in the lists of rewinding and what-if too, not "naar <dose>".
 import { describe, expect, it } from 'vitest';
 import { scenarioById } from '@dsim/content';
-import { ScenarioRunner, type RunnerAction, type Scenario } from '@dsim/scenario';
+import { prepareWhatIf, ScenarioRunner, whatIf, type RunnerAction, type Scenario } from '@dsim/scenario';
+import { trendDefs } from '../debrief/timeline';
+import { whatIfSeries } from './whatifChart';
 import { describeChange, finalize, rewindChoices, whatIfChoices } from './session';
 
 const NORA_STANDBY: RunnerAction = { type: 'infusion_set', drug: 'noradrenaline', dose: 0, standby: true };
@@ -41,5 +43,13 @@ describe('IC 17.1 · hervatten in de lijsten van terugzetten en wat-als', () => 
     r.act({ type: 'order_cancel', orderId: r.orders[1]!.id });
     r.runFor(60);
     expect(whatIfChoices(finalize(r)).map((c) => c.text).slice(0, 2)).toEqual(['noradrenaline op stand-by', 'noradrenaline hervat (0,06)']);
+  });
+  it('herstel, lezer A, T4: de markering in de grafiek van wat-als zegt ook "hervat"', () => {
+    const base = prepareWhatIf(fr.scenario, fr.runner.runlog);
+    if (!base.ok) throw new Error(base.reason);
+    const res = whatIf(base.base, { kind: 'weglaten', index: 1 });
+    if (!res.ok) throw new Error(res.reason);
+    const labels = whatIfSeries(res, trendDefs(fr.scenario, 'nl')).markers.map((m) => m.label);
+    expect(labels.some((l) => /^Je run: noradrenaline hervat \(0,06\)/.test(l))).toBe(true);
   });
 });

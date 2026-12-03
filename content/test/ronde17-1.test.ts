@@ -514,6 +514,93 @@ describe('F10 · S1–S8 stoppen en stand-by', () => {
     expect(p.orders.length).toBe(2);
     expect(p.standbyDose('milrinon')).toBe(0.3);
   });
+  it('S3 (herstel, lezer A, T1/T3/T6): geen stand-by op een pomp die na de wachtende opdrachten niet loopt', () => {
+    const refused = (r: ScenarioRunner, drug: string) => r.log.filter((l) => l.kind === 'waarschuwing' && l.text.startsWith(`Stand-by niet uitgevoerd: ${drug}`)).length;
+    const MILRI_SB: RunnerAction = { type: 'infusion_set', drug: 'milrinon', dose: 0, standby: true };
+    // T1: a stop still waits; a stand-by after it keeps nothing.
+    const a = new ScenarioRunner(sc('V1'));
+    a.act(NORA_STOP);
+    a.step();
+    a.act(NORA_STANDBY);
+    a.runFor(120);
+    expect(a.orders.map((o) => o.kind)).toEqual(['infuus_stop']);
+    expect(refused(a, 'Noradrenaline')).toBe(1);
+    expect(a.log.some((l) => /Uitgevoerd: Noradrenaline op stand-by/.test(l.text))).toBe(false);
+    // T3: a second stand-by within the delay of the first.
+    const b = new ScenarioRunner(sc('V1'));
+    b.act(NORA_STANDBY);
+    b.step();
+    b.act(NORA_STANDBY);
+    b.runFor(120);
+    expect(b.orders.map((o) => o.kind)).toEqual(['infuus_standby']);
+    expect(refused(b, 'Noradrenaline')).toBe(1);
+    expect(b.standbyDose('noradrenaline')).toBe(0.06);
+    // M5: the pump ran, was stopped (carried out), then a stand-by.
+    const c = new ScenarioRunner(sc('V1'));
+    c.act(NORA_STOP);
+    c.runFor(60);
+    c.act(NORA_STANDBY);
+    c.step();
+    expect(c.orders.length).toBe(1);
+    expect(refused(c, 'Noradrenaline')).toBe(1);
+    // M3: a new syringe ordered and withdrawn, then a stand-by.
+    const d = new ScenarioRunner(sc('V1'));
+    d.act({ type: 'infusion_set', drug: 'milrinon', dose: 0.3 });
+    d.step();
+    d.act({ type: 'order_cancel', orderId: d.orders[0]!.id });
+    d.step();
+    d.act(MILRI_SB);
+    d.step();
+    expect(d.orders.length).toBe(1);
+    expect(refused(d, 'Milrinon')).toBe(1);
+  });
+  it('S3 (herstel, lezer A, T2): de start intrekken waarop een wachtende stand-by leunt, trekt de stand-by ook in', () => {
+    const r = new ScenarioRunner(sc('V1'));
+    r.act({ type: 'infusion_set', drug: 'milrinon', dose: 0.3 });
+    r.step();
+    r.act({ type: 'infusion_set', drug: 'milrinon', dose: 0, standby: true });
+    r.step();
+    expect(r.standbyDose('milrinon')).toBe(0.3);
+    r.act({ type: 'order_cancel', orderId: r.orders[0]!.id });
+    r.step();
+    r.runFor(300);
+    expect(r.orders.map((o) => o.cancelledAt !== null)).toEqual([true, true]);
+    expect(r.standbyDose('milrinon')).toBe(null);
+    expect(r.log.filter((l) => /^Ingetrokken: Milrinon op stand-by .*de pomp gaat niet lopen/.test(l.text)).length).toBe(1);
+    expect(r.log.some((l) => /Uitgevoerd: Milrinon op stand-by/.test(l.text))).toBe(false);
+    // The order of a withdrawn order is withdrawn first in the log, then what follows from it.
+    const i = r.log.findIndex((l) => /^Ingetrokken: Milrinon 0,3/.test(l.text));
+    const j = r.log.findIndex((l) => /^Ingetrokken: Milrinon op stand-by/.test(l.text));
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(j).toBeGreaterThan(i);
+  });
+  it('S7 (herstel, lezer A, T5/T6): in een wat-als-variant volgt orderKindAt het eigen runlog; de geweigerde stand-by staat in het resultaat', () => {
+    const r = new ScenarioRunner(sc('V1'));
+    r.act({ type: 'infusion_set', drug: 'milrinon', dose: 0, standby: true }); // refused
+    r.runFor(30);
+    r.act(NORA_STANDBY);
+    r.runFor(120);
+    r.act(nora(0.06)); // resume
+    r.runFor(120);
+    r.finish();
+    expect([0, 1, 2].map((i) => r.orderKindAt(i))).toEqual([null, 'infuus_standby', 'infuus_hervat']);
+    const base = prepareWhatIf(sc('V1'), r.runlog);
+    if (!base.ok) throw new Error(base.reason);
+    const left = whatIf(base.base, { kind: 'weglaten', index: 0 });
+    if (!left.ok) throw new Error(left.reason);
+    expect(left.runner.runlog.actions.length).toBe(2);
+    expect([0, 1].map((i) => left.runner.orderKindAt(i))).toEqual(['infuus_standby', 'infuus_hervat']);
+    // Without the stand-by the resume is an ordinary change in the variant: its flag names what it was in the run.
+    const noSb = whatIf(base.base, { kind: 'weglaten', index: 1 });
+    if (!noSb.ok) throw new Error(noSb.reason);
+    const f2 = noSb.flags.filter((f) => f.index === 2);
+    expect(f2.length).toBeGreaterThan(0);
+    for (const f of f2) expect(f.text).toBe('noradrenaline hervat (0,06)');
+    const moved = whatIf(base.base, { kind: 'verplaatsen', index: 0, step: r.runlog.actions[0]!.step + 10 });
+    if (!moved.ok) throw new Error(moved.reason);
+    expect(moved.changeResult?.variant?.join(' ')).toMatch(/Stand-by niet uitgevoerd: Milrinon loopt niet/);
+    expect(moved.changeResult?.original.join(' ')).toMatch(/Stand-by niet uitgevoerd: Milrinon loopt niet/);
+  });
   it('S6 (open punt verslag): de runner weet per handeling uit het runlog welke opdracht ze werd', () => {
     const r = new ScenarioRunner(sc('V1'));
     r.act(NORA_STANDBY);
