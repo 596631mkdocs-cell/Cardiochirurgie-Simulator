@@ -391,9 +391,8 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
     });
     check('U3 (T4): meldingen liggen niet over het paneel of de werkbalk', toastOver === 0, `${toastOver} over het paneel`);
     await up.getByRole('dialog', { name: 'Onderzoek aanvragen' }).getByRole('button', { name: 'Sluiten' }).click();
-    // U3.11–U3.15 (from PR #38, tegenlezing T3 there): a burst of messages shows at most the two newest on the monitor.
-    await up.evaluate(() => { const r = window.dsim.runner(); for (const test of ['abg', 'vbg', 'coag']) r.act({ type: 'lab_request', test }); r.runFor(400); });
-    await up.waitForTimeout(600);
+    // U3.13 (from PR #38, tegenlezing T3 there): a burst of messages shows at most the two newest on the monitor.
+    // (the results of the three requests above; more sim time here would reach the planned meeting)
     const nToasts = await up.locator('.toast').count();
     const logged = await up.evaluate(() => window.dsim.runner().log.filter((e) => e.kind === 'uitslag').length);
     check('U3.13 (uit #38): bij een reeks meldingen staan er hooguit twee tegelijk op de monitor', nToasts >= 1 && nToasts <= 2 && logged >= 3, `${nToasts} meldingen, ${logged} uitslagen in het logboek`);
