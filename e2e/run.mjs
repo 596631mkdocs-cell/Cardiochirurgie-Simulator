@@ -385,7 +385,7 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
     // Tegenlezing T4: messages never lie over the panel or its buttons (they sit on the monitor).
     await up.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Onderzoek', exact: true }).click();
     const labs0 = await up.evaluate(() => window.dsim.runner().log.filter((e) => ['uitslag', 'oproep', 'besluit', 'waarschuwing', 'gebeurtenis'].includes(e.kind)).length); // the kinds that show as a message
-    await up.evaluate(() => { const r = window.dsim.runner(); for (const test of ['abg', 'vbg', 'coag']) r.act({ type: 'lab_request', test }); r.runFor(400); });
+    await up.evaluate(() => { const r = window.dsim.runner(); for (const test of ['abg', 'vbg', 'coag', 'cxr', 'ecg']) r.act({ type: 'lab_request', test }); r.runFor(400); });
     await up.locator('.toast').first().waitFor({ timeout: 5000 });
     const toastOver = await up.evaluate(() => {
       const hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
