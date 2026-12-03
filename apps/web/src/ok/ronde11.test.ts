@@ -253,12 +253,19 @@ describe('Ronde 11.1 N4: elke stap is een evenwicht', () => {
  * c758d0c (the OK test files are the same as on 8f5412d), without the listed lines of that commit. The hash of the rest
  * is fixed here, so that no expectation outside the list can change unseen.
  */
-const N5_LIST: Record<string, { rows: string[]; old: number[]; hash: string }> = {};
+const N5_LIST: Record<string, { rows: string[]; old: number[]; hash: string }> = {
+  'annulus.test.ts': { rows: ['L11'], old: [145], hash: '1ee6f733fd483cfb9c35432e74d192ff90f9488de56e0f833fd05c72a56ed52e' },
+  'ronde10-herstel.test.ts': { rows: ['L7', 'L12'], old: [171, 431], hash: '72500cbfea94fc1c31191148bef55e5492b7d84446edfa6e6c8a15cd524a178a' },
+  'ronde10-review.test.ts': { rows: ['L8', 'L9', 'L10', 'L12', 'L14'], old: [650, 653, 654, 655, 656, 657, 785, 790, 830, 838, 876], hash: '8b5e7ab8ce5b55b2a276150f3ced58ade468ed13d73d53cd4f6a2632aea53bb0' },
+  'ronde10.test.ts': { rows: ['L13'], old: [417, 421, 422, 423, 424, 425], hash: 'afd138c55acfff1ce254f670e733cca0e2a52f6ff90fb852abccab44c5094292' },
+  'ronde7.test.ts': { rows: ['L1', 'L3', 'L4', 'L5'], old: [38, 120, 124, 125], hash: 'f51adb21596713a2a46739c5b4da34253f6d832b822c02eba5a2383cbb91659b' },
+  'sim.test.ts': { rows: ['L6'], old: [42, 140], hash: 'c65d347d3cda938f46fafdeb44e25a896750259d9a63475564233e9d7a0227e1' },
+};
 describe('Ronde 11.1 N5: de lijst van wat mag veranderen', () => {
   it('N5 lijst: buiten de gemarkeerde regels zijn de testbestanden van de OK ongewijzigd', () => {
     const dir = new URL('./', import.meta.url);
     const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts') && f !== 'ronde11.test.ts');
-    const allowed = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13']);
+    const allowed = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14']);
     for (const f of files) {
       const lines = readFileSync(new URL(f, dir), 'utf8').split('\n');
       const marked = lines.filter((l) => /\/\/ N5 L\d+/.test(l));
@@ -272,7 +279,10 @@ describe('Ronde 11.1 N5: de lijst van wat mag veranderen', () => {
   });
 });
 /** Hash of each OK test file on the base without the lines of the list (filled in below the list). */
-const BASE_HASH: Record<string, string> = {};
+const BASE_HASH: Record<string, string> = {
+  'ronde8b.test.ts': '15a0a7715d087cb32d5239e5a660c2c1a7efc1cf15d8209b35e8606b446ee4df',
+  'ronde9.test.ts': '75c825630d0729670d84d73a1b1c732937d90d5db1041bcb308b946cd77dba8a',
+};
 
 describe('Ronde 11.1 N6: stabiel', () => {
   /** Smallest volume ratio, energy and node positions after each frame of a probe. */
@@ -322,8 +332,9 @@ describe('Ronde 11.1 N6: stabiel', () => {
     const e = s.kussen!.evenwicht();
     expect(e.rest).toBeLessThanOrEqual(1e-8);
     const t = ready();
-    t.update(FRAME, [0, 0.5 + 4, -3.5 + 4], 180);
-    t.update(FRAME, [0, -P.thickness - 0.5 + 4, -3.5 + 4], 180);
+    // At 180° the tip is level with the centre, 4 mm towards −z: from 0,5 mm above to 0,5 mm below the pad in one frame.
+    t.update(FRAME, [0, 0.5, -3.5 + 4], 180);
+    t.update(FRAME, [0, -P.thickness - 0.5, -3.5 + 4], 180);
     expect(t.kussen!.kleinsteVolume()).toBeGreaterThan(0);
     expect(t.holes.length).toBe(1);
   });
@@ -389,7 +400,9 @@ describe('Ronde 11.1 N9: bek, schacht en pincet duwen eenzijdig', () => {
       go([-9, 1, 6]);
       go([-9, -1.5, 6]);
       const k = f.sim.kussen!;
-      expect(k.verplaatsingOnder(-9, 6), `pincet ${speed}`).toBeCloseTo(-1.5, 6);
+      // The patch under the point follows it (its weighted mean); the surface under its middle goes deeper still.
+      expect(k.vlekVerplaatsing('pincet0'), `pincet ${speed}`).toBeCloseTo(-1.5, 6);
+      expect(k.verplaatsingOnder(-9, 6), `pincet ${speed}`).toBeLessThan(-1.5);
       expect(f.sim.forcepsForce, `pincet ${speed}`).toBeGreaterThan(0);
       go([-9, 1, 6]);
       expect(k.verplaatsingOnder(-9, 6), `pincet los ${speed}`).toBe(0);
@@ -397,8 +410,10 @@ describe('Ronde 11.1 N9: bek, schacht en pincet duwen eenzijdig', () => {
       cases.push(`pincet ${speed}`);
       // The needle body pressed into the tissue: the shaft fault follows and the tissue gives way.
       const s = ready();
-      const n = speed === 'beeld' ? 1 : Math.max(1, Math.ceil(2 / ((speed as number) * FRAME)));
-      for (let i = 1; i <= n; i++) s.update(speed === 'beeld' ? 0.1 : FRAME, [0, 4 + 0.5 - (2 * i) / n, 0], 315);
+      s.update(FRAME, [0, 4.5, 0], 315);
+      // 1,2 mm down: the body goes 1,2 mm into the pad, the tip stays just above it.
+      const n = speed === 'beeld' ? 1 : Math.max(1, Math.ceil(1.2 / ((speed as number) * FRAME)));
+      for (let i = 1; i <= n; i++) s.update(speed === 'beeld' ? 0.1 : FRAME, [0, 4 + 0.5 - (1.2 * i) / n, 0], 315);
       expect(s.errors.schacht, `schacht ${speed}`).toBe(1);
       const sh = s.deform.shaft.reduce((a, b) => (b.depth > a.depth ? b : a));
       expect(s.kussen!.verplaatsingOnder(sh.p[0], sh.p[2]), `schacht ${speed}`).toBeLessThan(-0.5 * sh.depth);

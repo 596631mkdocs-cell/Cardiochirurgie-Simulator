@@ -997,6 +997,8 @@ await okPose(okC, okPlan.phiE - 10); await p.waitForTimeout(300);
 await okDrive(okPlan.phiE - 10, okPlan.phiE + 3, okC, 1);
 await p.waitForTimeout(400);
 let okNow = await okSide();
+const okModelNote = await p.locator('[data-testid="ok-weefselmodel"]').innerText().catch(() => '');
+check('OK ronde 11.1 (N12): het paneel van T1 zegt dat het kussen quasi-statisch en lineair gerekend is, zonder naveren, met modelwaarden', /quasi-statisch/.test(okModelNote) && /lineair/.test(okModelNote) && /naveren/.test(okModelNote) && /modelwaarden/.test(okModelNote), okModelNote.slice(0, 120));
 check('OK ronde 7: vóór het prikken deukt de punt in; fase, prikgrens bij deze hoek en belasting in N in beeld', /drukt in, nog niet geprikt/.test(okNow) && /Prikgrens bij deze hoek/.test(okNow) && /\d,\d\d N/.test(okNow) && /modelwaarde/.test(okNow), okNow.slice(0, 0));
 await okDrive(okPlan.phiE + 3, okPlan.phiE + 50, okC);
 await p.waitForTimeout(400);

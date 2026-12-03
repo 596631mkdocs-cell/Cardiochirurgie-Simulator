@@ -39,7 +39,7 @@ describe('OK-simulator: geometrie en metrics', () => {
     const bad = ready();
     bite(bad, [0, 1, 0], 190, 360, [0, 0, 8]);
     expect(bad.tears).toBeGreaterThan(0);
-    expect(bad.peakForce).toBeGreaterThan(P.tearForce);
+    expect(bad.peakForce).toBeGreaterThanOrEqual(P.tearForce - 1e-9); expect(bad.peakForce).toBeLessThanOrEqual(1.01 * P.tearForce); // N5 L6
   });
   it('T0: aanraken deukt het kussen in; doorduwen tot de prikgrens is een prik', () => {
     const s = ready('T0', P, [0, 8, 6], 200);
@@ -137,7 +137,7 @@ describe('OK-simulator ronde 7: de vier reviewproeven fysisch (H6)', () => {
     // Before the first tear the load is the lateral stiffness times the offset (1 mm at frame 20).
     expect(forces[19] as number).toBeCloseTo(P.lateralK * 1, 1);
     expect(s.tears).toBeGreaterThan(0);
-    expect(s.peakForce).toBeGreaterThan(P.tearForce);
+    expect(s.peakForce).toBeGreaterThanOrEqual(P.tearForce - 1e-9); expect(s.peakForce).toBeLessThanOrEqual(1.01 * P.tearForce); // N5 L6
   });
   it('een correcte steek telt wel: twee prikken aan weerszijden van de wond', () => {
     const s = ready3();

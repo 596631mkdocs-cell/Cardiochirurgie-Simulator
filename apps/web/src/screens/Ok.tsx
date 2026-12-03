@@ -7,7 +7,7 @@ import { bestGrasp, driveIdeal, jawLowest, padBite, pronate } from '../ok/holder
 import { needleSpec, TASK_NEEDLES, type NeedleId } from '../ok/needles';
 import { SKID_TEXT } from '../ok/pad';
 import type { DrawSizes } from '../ok/scale';
-import { needleFrame, needlePoint, needleTangent, OrSim, padPredictions, PHASE_NL, punctureThreshold, surfaceAngle, type TaskId, type Vec3 } from '../ok/sim';
+import { needleFrame, needlePoint, needleTangent, OrSim, padPredictions, PHASE_NL, punctureThreshold, surfaceAngle, WEEFSEL_NOTE, type TaskId, type Vec3 } from '../ok/sim';
 import { OrView } from '../ok/view';
 import { download } from '../storage';
 import { AppHeader, CopyButton, Disclaimer, P, Panel, Segmented } from '../ui';
@@ -761,6 +761,7 @@ export function OkSim() {
                   <tr><th scope="row">VR (WebXR)</th><td className="tab right">{xr === 'ja' ? 'beschikbaar (niet getest op een headset)' : xr === 'nee' ? 'niet beschikbaar in deze browser' : '…'}</td></tr>
                 </tbody></table>
               )}
+            {sim.kussen && <p className="muted small" data-testid="ok-weefselmodel">{WEEFSEL_NOTE}</p>}
             <p className="muted small">De balk loopt tot de scheurgrens ({nl(sim.p.tearForce, 1)} N), bij het doorhalen tot de doorsnijgrens ({nl(sim.p.cutThroughForce, 1)} N); het streepje is de verbleekgrens ({nl(sim.p.blanchForce, 1)} N).</p>
             <ol className="ok-events small">{sim.events.slice(-5).reverse().map((e, i) => <li key={`${e.t}-${i}`} className={`ev-${e.kind}`}>{nl(e.t, 1)} s · {e.text}</li>)}</ol>
           </Panel>

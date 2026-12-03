@@ -64,7 +64,9 @@
 import { copyPose, forcepsTips, type ForcepsPose, type ForcepsSpec } from './forceps';
 import { angleOnNeedle, BASE_FRAME, deg, dist, distanceToCircle, dot, inFrame, nearestOnCircle, needleFrame, needlePoint, needleTangent, planar, rad, surfaceAngle, type NeedleFrame, type Vec3 } from './geometry';
 import { armAxis, bestGrasp, graspCheck, jawLowest, risingSide, type Grip, type HolderSpec, type NeedleGeom, type NeedlePose } from './holder';
+import { KussenFout, KussenToestand, meshFor, meshSpec, type KussenParams } from './kussen';
 import type { NeedleSpec } from './needles';
+import { KUSSEN_IDS, kussenParams } from './params';
 
 export { BASE_FRAME, distanceToCircle, nearestOnCircle, needleFrame, needlePoint, needleTangent, surfaceAngle };
 export type { NeedleFrame, Vec3 };
@@ -127,9 +129,14 @@ export interface OrParams {
  * build of round 10.0 as it went to review; the repairs after that review change the outcome of the same inputs (the
  * jaws in the frame of the puncture, the spacebar after letting go, where the tip crosses the surface), so they have
  * their own version: 'ok-10.0.1' after the first repair, 'ok-10.0.2' after the rule for a tip that comes up was closed
- * (out by the entry hole unless it cuts its way up; a tear when leaving above the tear force).
+ * (out by the entry hole unless it cuts its way up; a tear when leaving above the tear force). 'ok-11.1': round 11.1, the
+ * pad as a quasi-static mesh and the whole physics in fixed steps (prick and tear at their moment within a step).
  */
-export const OK_MODEL = 'ok-10.0.2';
+export const OK_MODEL = 'ok-11.1';
+/** Round 11.1: what the debrief says about the tissue model (N12). */
+export const WEEFSEL_NOTE = 'Het kussen is quasi-statisch en lineair elastisch gerekend: een maas van tetraëders waarin elke rekenstap een evenwicht is, zonder massa en zonder naveren (losgelaten staat het direct terug). Krachten en drempels zijn modelwaarden uit het register (placeholder). De kracht onder de naaldpunt en op de gaten wordt via de maas uitgelezen, elke last alsof hij alleen op het kussen staat; de bek, de schacht en het pincet houden de wet van ronde 7 bij hun diepte. Een tweede instrument verandert de krachten op de naald niet. Grote vervormingen (meer dan enkele millimeters) zijn met een lineair model niet betrouwbaar.';
+/** T0: the targets are spread over this field around the middle of the pad (mm). */
+export const T0_FIELD = { x: 36, z: 22 };
 
 /** Round 10.0: where a load on the tissue comes from. Each source keeps its own maximum. */
 export const LOAD_SOURCES = ['punt', 'overkant', 'zijwaarts', 'draad', 'naaldlijf', 'kaken'] as const;
@@ -180,6 +187,8 @@ export interface OrOptions {
   holder?: HolderSpec;
   /** Round 10.1: the forceps; without it there is no second instrument (rounds 7 to 9 and subgoal 10.0). */
   forceps?: ForcepsSpec;
+  /** Round 11.1: values of the pad and the fixed step that differ from the register (tests, and the measurement of N8). */
+  kussen?: Partial<KussenParams>;
 }
 
 /** Where the needle is in a stitch. */
@@ -308,6 +317,10 @@ const LOADS_SHOWN = 20;
 const SLIT_SAMPLES = 12;
 /** Structural: how far above the surface a needle rests that was held in the pad before the task started (mm; rounding). */
 const START_CLEAR = 1e-9;
+/** Round 11.1, structural: a step falls on a frame boundary within this fraction of a step (rounding of the frame times). */
+const STEP_EPS = 1e-6;
+/** Structural: the shortest time a speed is divided by (s), as before round 11. */
+const SPEED_DT_MIN = 1e-3;
 /** Round 9: rounds of moving a let-go needle back onto its own track, and the smallest move that is reported (mm). */
 const RELAX_ROUNDS = 8;
 const RELAX_SHOWN = 0.05;
@@ -455,6 +468,21 @@ function pathSteps(from: NeedlePose, to: NeedlePose): number {
     Math.ceil(Math.max(Math.abs(to.theta - from.theta), Math.abs(to.yaw - from.yaw), Math.abs(to.roll - from.roll)) / JAW_PATH_DEG)));
 }
 
+/**
+ * Round 11.1 (N13): where along the way of a step a load reaches a limit (0 to 1). It was `prev` at fraction `from` of the
+ * way (the end of the last step, or where the contact began within this one) and is `now` at its end; linear between.
+ */
+function crossAt(prev: number, from: number, now: number, limit: number): number {
+  if (!(now > prev)) return 1;
+  return Math.max(from, Math.min(1, from + ((1 - from) * (limit - prev)) / (now - prev)));
+}
+
+/** Round 11.1: the forceps a fraction f of the way from one pose to the next (exact at both ends). */
+function mixForceps(a: ForcepsPose, b: ForcepsPose, f: number): ForcepsPose {
+  const m = (x: number, y: number) => x + (y - x) * f;
+  return { p: [m(a.p[0], b.p[0]), m(a.p[1], b.p[1]), m(a.p[2], b.p[2])], yaw: m(a.yaw, b.yaw), pitch: m(a.pitch, b.pitch), turn: m(a.turn, b.turn), open: m(a.open, b.open) };
+}
+
 /** Small seeded generator (task layout only). */
 function rng(seed: number) {
   let s = seed >>> 0;
@@ -483,6 +511,8 @@ interface TipCrossing {
   at: Vec3;
   pose: NeedlePose;
   cuts: boolean;
+  /** Round 11.1: how far along the way of this step the crossing lies (0 to 1). */
+  f: number;
 }
 
 interface Press {
@@ -624,6 +654,28 @@ export class OrSim {
   private lastPose: NeedlePose;
   private towardWound: number;
   private lastArm: { c: Vec3; u: Vec3 } | null = null;
+  /** Round 11.1: the pad (null in task MA, which keeps its own model), the values of the pad and the fixed step. */
+  readonly kussen: KussenToestand | null = null;
+  readonly kp: KussenParams;
+  /** Round 11.1: fixed steps taken since the task started; where the steps started, how many are due, the last one. */
+  stepsTaken = 0;
+  private stepT0 = 0;
+  private tick = 0;
+  private lastStepT = 0;
+  /** Round 11.1: the start and length of the step being taken (for the moment of a threshold within it). */
+  private stepStart = 0;
+  private stepLen = 0;
+  /** Round 11.1: the hand's pose (and the forceps') at the end of the last frame: the start of this frame's motion. */
+  private hand: NeedlePose;
+  private handForceps: ForcepsPose | null = null;
+  /** Round 11.1: the equivalent indentation under the tip and the lift on the far side at the end of the last step, and
+   * where in this step a press or a lift began (0: before it); the load per hole at the end of the last step. */
+  private tipPrev = 0;
+  private tipFrom = 0;
+  private liftPrev = 0;
+  private liftFrom = 0;
+  private latPrev = new Map<number, number>();
+  private holeLoad = new Map<number, number>();
 
   constructor(p: OrParams, task: TaskId, seed = 4242, opts: OrOptions = {}) {
     this.p = p;
@@ -637,7 +689,7 @@ export class OrSim {
     this.towardWound = Math.round(Math.cos(rad(p.cutTowardWoundDeg)) * COS_DECIMALS) / COS_DECIMALS;
     const r = rng(seed);
     if (task === 'T0') {
-      for (let i = 0; i < p.t0Targets; i++) this.targets.push([(r() - 0.5) * 36, 0, (r() - 0.5) * 22]);
+      for (let i = 0; i < p.t0Targets; i++) this.targets.push([(r() - 0.5) * T0_FIELD.x, 0, (r() - 0.5) * T0_FIELD.z]);
     }
     this.noise.until = p.noiseFloorS;
     if (opts.holder) {
@@ -645,6 +697,28 @@ export class OrSim {
       this.gripPref = { at: opts.holder.grip.at, angle: opts.holder.grip.angle };
     }
     if (opts.forceps) this.forceps = copyPose(opts.forceps.start);
+    this.hand = this.pose();
+    this.handForceps = this.forceps;
+    this.kp = { ...kussenParams(), ...opts.kussen };
+    if (task !== 'MA') this.kussen = new KussenToestand(meshFor(meshSpec(this.kp, task, this.workArea(), p.tentSigma, p.thickness, KUSSEN_IDS), KUSSEN_IDS));
+  }
+
+  /**
+   * Round 11.1: where the needle works, for the fine zone of the pad. T0: the field of the targets. T1: the work area of
+   * the register around the wound; the markers must lie in it (a start error with the register id otherwise).
+   */
+  private workArea(): { x0: number; x1: number; z0: number; z1: number } {
+    if (this.task === 'T0') return { x0: -T0_FIELD.x / 2, x1: T0_FIELD.x / 2, z0: -T0_FIELD.z / 2, z1: T0_FIELD.z / 2 };
+    const k = this.kp;
+    const n = this.opts.stitchesToFinish ?? this.p.t1Stitches;
+    for (let i = 0; i < n; i++) {
+      const m = this.marker(i);
+      for (const q of [m.entry, m.exit]) {
+        if (Math.abs(q[0]) > k.workT1X / 2) throw new KussenFout(`Markering ${i + 1} ligt op x = ${q[0]} mm, buiten het werkgebied van ${k.workT1X} mm: ${KUSSEN_IDS.workT1X}.`);
+        if (Math.abs(q[2]) > k.workT1Z / 2) throw new KussenFout(`Markering ${i + 1} ligt op z = ${q[2]} mm, buiten het werkgebied van ${k.workT1Z} mm: ${KUSSEN_IDS.workT1Z}.`);
+      }
+    }
+    return { x0: -k.workT1X / 2, x1: k.workT1X / 2, z0: -k.workT1Z / 2, z1: k.workT1Z / 2 };
   }
 
   /** The needle is in the tissue: punctured and not yet out. */
@@ -696,8 +770,42 @@ export class OrSim {
     return sw[1] < 0 ? [tail, s.entry, sw] : [sw];
   }
 
-  private log(kind: OrEvent['kind'], text: string) {
-    this.events.push({ t: this.t, kind, text });
+  private log(kind: OrEvent['kind'], text: string, t = this.t) {
+    this.events.push({ t, kind, text });
+  }
+
+  /** Round 11.1 (N13): the moment within this step at fraction a of its way (s). */
+  private within(a: number): number {
+    return this.stepStart + a * this.stepLen;
+  }
+
+  /**
+   * Round 11.1: the equivalent indentation under a pressing instrument (mm), read through the pad: its reaction divided by
+   * the stiffness in the middle of a whole pad. A positive depth presses down, a negative one lifts (the tip from below).
+   * Each instrument is read alone (its own group); without a pad (task MA) it is the depth itself.
+   */
+  private pressed(role: string, at: Vec3, depth: number): number {
+    const k = this.kussen;
+    if (!k || depth === 0) return Math.abs(depth);
+    k.couple(role, { role, comp: 1, deep: false, x: at[0], z: at[2], target: -depth, oneSided: true });
+    return k.tipEquivalent(role, role, at[0], at[2]);
+  }
+
+  /**
+   * Round 11.1: the equivalent deviation of hole `idx` (mm) that the needle holds at `on`, its place being `q`: the hole
+   * is coupled in three directions down to the hold depth, and read like a press. `keep` false: only read (the needle
+   * leaves the hole in this step), not left coupled.
+   */
+  private holeDrag(idx: number, q: Vec3, on: Vec3, keep = true): number {
+    const k = this.kussen;
+    const d = dist(on, q);
+    if (!k) return d;
+    const g = keep ? `gat${idx}` : 'los';
+    const roles = [`${g}x`, `${g}y`, `${g}z`] as const;
+    roles.forEach((role, comp) => k.couple(g, { role, comp: comp as 0 | 1 | 2, deep: true, x: q[0], z: q[2], target: (on[comp] as number) - (q[comp] as number), oneSided: false }));
+    const e = k.holeEquivalent(g, roles, q[0], q[2]);
+    if (!keep) k.clear(g);
+    return e;
   }
 
   /** An event from a task layer on top of the physics (round 8: risk structures, landmarks). */
@@ -713,18 +821,82 @@ export class OrSim {
     if (this.done) return;
     const withForceps = !!this.opts.forceps && f !== undefined;
     this.input.push(withForceps ? { k: 'u', dt, c: [c[0], c[1], c[2]], theta, yaw, roll, f: copyPose(f as ForcepsPose) } : { k: 'u', dt, c: [c[0], c[1], c[2]], theta, yaw, roll });
+    if (this.noise.value === null) {
+      this.beforeTask(dt, c, theta, yaw, roll, withForceps ? (f as ForcepsPose) : undefined);
+      return;
+    }
+    // Round 11.1: fixed steps (N1). The hand moves in a straight line from its pose of the last frame to this one; each
+    // step takes the pose of its own moment on that way. A frame longer than the cap is played in the cap's number of
+    // equal steps, and the steps it skips are not caught up later.
+    const t0 = this.t;
+    const t1 = t0 + dt;
+    const from = this.hand;
+    const to: NeedlePose = { c: [c[0], c[1], c[2]], theta, yaw, roll };
+    const fFrom = this.handForceps;
+    const fTo = withForceps ? copyPose(f as ForcepsPose) : fFrom;
+    const h = 1 / this.kp.stepsPerS;
+    const last = Math.floor((t1 - this.stepT0) / h + STEP_EPS);
+    const at: number[] = [];
+    if (last - this.tick > this.kp.maxSteps) {
+      for (let k = 1; k <= this.kp.maxSteps; k++) at.push(k / this.kp.maxSteps);
+    } else {
+      for (let k = this.tick + 1; k <= last; k++) {
+        const a = dt > 0 ? (this.stepT0 + k * h - t0) / dt : 1;
+        at.push(a > 1 - STEP_EPS ? 1 : Math.max(0, a));
+      }
+    }
+    this.tick = Math.max(this.tick, last);
+    const resets = this.resets;
+    const moved = this.moved;
+    const stopped = this.stopped;
+    const smooth = this.kp.interpolate !== false;
+    // What the panel shows for this frame: the largest load of its steps (N10: a limit passed within the frame is shown).
+    let shown: ForceState | null = null;
+    for (const a of at) {
+      if (this.done) break;
+      const ts = t0 + a * dt;
+      const q = smooth ? mixPose(from, to, a) : to;
+      const fq = withForceps && fFrom && fTo ? (smooth ? mixForceps(fFrom, fTo, a) : fTo) : undefined;
+      this.stepStart = this.lastStepT;
+      this.stepLen = ts - this.lastStepT;
+      this.t = ts;
+      this.step(this.stepLen, q, fq);
+      this.lastStepT = ts;
+      this.stepsTaken++;
+      if (!shown || this.force.tissue > shown.tissue) shown = { ...this.force };
+      // The simulation moved the needle itself (a fresh needle, or back onto its track): the hand must follow first.
+      if (this.resets !== resets || this.moved !== moved) break;
+    }
+    this.t = t1;
+    if (shown) this.force = shown;
+    const letGo = !!this.opts.holder && !this.grip;
+    this.hand = this.resets !== resets || this.moved !== moved || this.stopped !== stopped || letGo ? this.pose() : to;
+    this.handForceps = fTo;
+    // The forceps has no physics of its own to stop it: at the end of the frame it is where the hand put it (round 10.1),
+    // also when the last step fell before the end of the frame; its dents are those of that step.
+    if (withForceps && fTo && this.opts.forceps && this.forceps) {
+      const end = { ...copyPose(fTo), open: Math.max(0, Math.min(this.opts.forceps.maxOpening, fTo.open)) };
+      if (this.started) this.forcepsPath += dist(this.forceps.p, end.p);
+      this.forceps = end;
+    }
+    const tip = this.tip();
+    this.poses.push(this.forceps ? { t: this.t, c: [...this.c], theta: this.theta, yaw: this.yaw, roll: this.roll, tip, f: copyPose(this.forceps) } : { t: this.t, c: [...this.c], theta: this.theta, yaw: this.yaw, roll: this.roll, tip });
+  }
+
+  /**
+   * The frames before the task starts, while the noise floor is measured: one pose per frame, no stitch yet. The jaws
+   * stop at their limit (review R10.0, B1) and the needle cannot be in the tissue.
+   */
+  private beforeTask(dt: number, c: Vec3, theta: number, yaw: number, roll: number, f: ForcepsPose | undefined) {
     this.t += dt;
-    // The forceps first, and apart: nothing below reads what it does.
-    const dents = this.stepForceps(withForceps ? (f as ForcepsPose) : undefined);
-    // Round 9: a needle that was let go stays where the tissue holds it, whatever the hand does.
+    this.kussen?.begin();
+    const dents = this.stepForceps(f);
     if (this.opts.holder && !this.grip) {
       c = this.c;
       theta = this.theta;
       yaw = this.yaw;
       roll = this.roll;
     }
-    // Round 10.0: the jaws cannot press deeper into the tissue than their limit; the needle stops there. Review R10.0
-    // (B1): also while the noise floor is measured, so that the task cannot start with the jaws in the tissue.
     this.jawStop = false;
     this.freeAtStart = !this.inTissue;
     if (this.opts.holder && this.grip) {
@@ -737,15 +909,12 @@ export class OrSim {
       }
     }
     this.placed = true;
-    // Review R10.0: before the task starts nothing can be in the tissue. While the noise floor is measured a needle that
-    // would lie below the surface is put straight above it, resting on it; otherwise the task could start with the needle
-    // in the pad without a hole, and sweep through the tissue unnoticed.
-    if (this.noise.value === null) {
-      const low = this.lowestAt({ c, theta, yaw, roll });
-      if (low < START_CLEAR) {
-        c = [c[0], c[1] + START_CLEAR - low, c[2]];
-        this.stopped++;
-      }
+    // Review R10.0: before the task starts nothing can be in the tissue. A needle that would lie below the surface is put
+    // straight above it, resting on it; otherwise the task could start with the needle in the pad without a hole.
+    const low = this.lowestAt({ c, theta, yaw, roll });
+    if (low < START_CLEAR) {
+      c = [c[0], c[1] + START_CLEAR - low, c[2]];
+      this.stopped++;
     }
     if (yaw !== this.yaw || roll !== this.roll) {
       this.yaw = yaw;
@@ -753,36 +922,72 @@ export class OrSim {
       this.frame = needleFrame(yaw, roll);
     }
     // Noise floor first (§10.4): the instruments must lie still; samples only, no task yet.
-    if (this.noise.value === null) {
-      this.c = c;
-      this.theta = theta;
-      this.noise.samples.push(this.tip());
-      if (this.t >= this.noise.until) {
-        const s = this.noise.samples;
-        const sd = Math.hypot(stdDev(s.map((x) => x[0])), stdDev(s.map((x) => x[1])), stdDev(s.map((x) => x[2])));
-        this.noise.value = sd;
-        this.readyIndex = this.input.length;
-        this.log('ruisvloer', `Ruisvloer gemeten: ${nl(sd, 2)} mm`);
-        this.started = true;
-        this.tStart = this.t;
-      }
-      this.deform.forceps = dents;
-      this.remember();
-      return;
-    }
     this.c = c;
     this.theta = theta;
+    this.noise.samples.push(this.tip());
+    if (this.t >= this.noise.until) {
+      const s = this.noise.samples;
+      const sd = Math.hypot(stdDev(s.map((x) => x[0])), stdDev(s.map((x) => x[1])), stdDev(s.map((x) => x[2])));
+      this.noise.value = sd;
+      this.readyIndex = this.input.length;
+      this.log('ruisvloer', `Ruisvloer gemeten: ${nl(sd, 2)} mm`);
+      this.started = true;
+      this.tStart = this.t;
+      // Round 11.1: the fixed steps count from here.
+      this.stepT0 = this.t;
+      this.lastStepT = this.t;
+      this.tick = 0;
+    }
+    this.deform.forceps = dents;
+    this.remember();
+    this.hand = this.pose();
+    this.handForceps = this.forceps;
+  }
+
+  /** Round 11.1: one fixed step of the physics, with the pose of the hand (and of the forceps) at its moment. */
+  private step(h: number, q: NeedlePose, f: ForcepsPose | undefined) {
+    let { c, theta, yaw, roll } = q;
+    this.kussen?.begin();
+    // The forceps first, and apart: nothing below reads what it does.
+    const dents = this.stepForceps(f);
+    // Round 9: a needle that was let go stays where the tissue holds it, whatever the hand does.
+    if (this.opts.holder && !this.grip) {
+      c = this.c;
+      theta = this.theta;
+      yaw = this.yaw;
+      roll = this.roll;
+    }
+    // Round 10.0: the jaws cannot press deeper into the tissue than their limit; the needle stops there.
+    this.jawStop = false;
+    this.freeAtStart = !this.inTissue;
+    if (this.opts.holder && this.grip) {
+      const at = this.stopAtJaws({ c, theta, yaw, roll });
+      if (at) {
+        c = at.c;
+        theta = at.theta;
+        yaw = at.yaw;
+        roll = at.roll;
+      }
+    }
+    if (yaw !== this.yaw || roll !== this.roll) {
+      this.yaw = yaw;
+      this.roll = roll;
+      this.frame = needleFrame(yaw, roll);
+    }
+    this.c = [c[0], c[1], c[2]];
+    this.theta = theta;
     const tip = this.tip();
-    this.poses.push(this.forceps ? { t: this.t, c: [...c], theta, yaw: this.yaw, roll: this.roll, tip, f: copyPose(this.forceps) } : { t: this.t, c: [...c], theta, yaw: this.yaw, roll: this.roll, tip });
-    if (this.lastTip) this.speeds.push(dist(tip, this.lastTip) / Math.max(1e-3, dt));
+    if (this.lastTip) this.speeds.push(dist(tip, this.lastTip) / Math.max(SPEED_DT_MIN, h));
     this.tipPath.push(tip);
     this.force = { tissue: 0, needle: 0, kind: 'geen' };
     this.deform = { tent: null, drags: [], shaft: [], bridge: null, jaws: null, forceps: dents };
+    this.holeLoad.clear();
     if (this.task === 'T0') this.updateT0(tip);
-    else this.updateT1(tip, dt);
+    else this.updateT1(tip, h);
     this.checkShaft();
     this.checkJaws();
     this.trackArm();
+    this.latPrev = new Map(this.holeLoad);
     this.remember();
   }
 
@@ -803,11 +1008,14 @@ export class OrSim {
     const tips = next.open > 0 ? forcepsTips(next) : [next.p];
     const dents: { p: Vec3; depth: number }[] = [];
     let deepest = 0;
-    for (const tip of tips) {
-      if (tip[1] >= 0) continue;
+    tips.forEach((tip, i) => {
+      if (tip[1] >= 0) return;
       dents.push({ p: [tip[0], 0, tip[2]], depth: -tip[1] });
       deepest = Math.max(deepest, -tip[1]);
-    }
+      // Round 11.1: each point presses its own patch of the pad (the tissue gives way under it); the forceps does not
+      // change the needle's forces.
+      this.pressed(`pincet${i}`, [tip[0], 0, tip[2]], -tip[1]);
+    });
     this.forcepsForce = indentForce(this.p, deepest);
     if (this.forcepsForce > this.forcepsPeak) this.forcepsPeak = this.forcepsForce;
     if (prev.open > 0 && next.open === 0) {
@@ -937,6 +1145,7 @@ export class OrSim {
     }
     const depth = -low.y;
     this.deform.jaws = { p: [low.at[0], 0, low.at[2]], depth };
+    this.pressed('kaken', [low.at[0], 0, low.at[2]], depth);
     const f = indentForce(this.p, depth);
     this.note('kaken', f);
     if (f > this.force.tissue) this.force = { tissue: f, needle: this.force.needle + f, kind: 'kaken' };
@@ -1130,15 +1339,31 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
         // Touching may indent the pad; pressing on until the tip punctures is a prick (T0 asks only to touch).
         const t = needleTangent(this.theta, this.frame);
         const angle = surfaceAngle(t);
-        const f = indentForce(p, -tip[1]);
-        this.note('punt', f);
-        this.force = { tissue: f, needle: f, kind: 'indrukken' };
-        if (t[1] < 0 && angle >= p.skidAngle && f >= punctureThreshold(p, angle)) {
+        const at: Vec3 = [tip[0], 0, tip[2]];
+        // Round 11.1 (N13): pressed in from above in this step, the press began where the tip crossed the surface.
+        if (this.lastY >= 0) {
+          this.tipPrev = 0;
+          this.tipFrom = this.lastY / (this.lastY - tip[1]);
+        }
+        const f = indentForce(p, this.pressed('tip', at, -tip[1]));
+        const thr = punctureThreshold(p, angle);
+        if (t[1] < 0 && angle >= p.skidAngle && f >= thr) {
+          // The pad gives way the moment the force reaches the threshold, within this step: that is what is shown.
+          const a = crossAt(this.tipPrev, this.tipFrom, f, thr);
+          this.kussen?.clear('tip');
+          this.note('punt', thr);
+          this.force = { tissue: thr, needle: thr, kind: 'indrukken' };
           this.pricked = true;
           this.pricks++;
-          this.addHole([tip[0], 0, tip[2]]);
-          this.log('prik', `Naaldpunt door het oppervlak geprikt na ${nl(-tip[1], 1)} mm indrukken (${nl(f, 2)} N); T0 vraagt alleen aanraken.`);
-        } else this.deform.tent = { p: [tip[0], 0, tip[2]], depth: -tip[1] };
+          this.addHole(at);
+          this.log('prik', `Naaldpunt door het oppervlak geprikt na ${nl(indentFor(p, thr), 1)} mm indrukken (${nl(thr, 2)} N); T0 vraagt alleen aanraken.`, this.within(a));
+        } else {
+          this.note('punt', f);
+          this.force = { tissue: f, needle: f, kind: 'indrukken' };
+          this.deform.tent = { p: at, depth: -tip[1] };
+          this.tipPrev = f;
+          this.tipFrom = 0;
+        }
       } else this.force = { tissue: 0, needle: p.cuttingForce, kind: 'snijden' };
     } else this.pricked = false;
     const touch = tip[1] <= 0.2;
@@ -1171,6 +1396,8 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
         }
         this.press = { p: at, skid: false, angle };
         this.phase = 'indrukken';
+        this.tipPrev = 0;
+        this.tipFrom = this.tipCrossing(true).f;
         this.indent(tip, t, angle);
         break;
       }
@@ -1227,7 +1454,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     const pose = mixPose(from, to, hi);
     const tip = tipAt(pose);
     const t = needleTangent(pose.theta, needleFrame(pose.yaw, pose.roll));
-    return { at: [tip[0], 0, tip[2]], pose, cuts: t[1] > 0 && dot([b[0] - a[0], b[1] - a[1], b[2] - a[2]], t) > 0 };
+    return { at: [tip[0], 0, tip[2]], pose, cuts: t[1] > 0 && dot([b[0] - a[0], b[1] - a[1], b[2] - a[2]], t) > 0, f: hi };
   }
 
   /**
@@ -1262,13 +1489,14 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
   private leaveByEntry(pose: NeedlePose, to?: Vec3) {
     const p = this.p;
     const s = this.current as Stitch;
-    const h = this.holeOnNeedle(this.entryIdx, pose);
+    const { load: read, h } = this.holeLoadAt(this.entryIdx, pose);
     const dragged = h ? h.d : 0;
-    const load = p.lateralK * dragged;
+    const torn = !!h && read > p.tearForce;
+    // Round 11.1 (N13): a hole that tears gives way at the tear force; that is what is shown.
+    const load = Math.min(read, p.tearForce);
     this.note('zijwaarts', load);
     s.peakForce = Math.max(s.peakForce, load);
     this.peakForce = Math.max(this.peakForce, load);
-    const torn = !!h && load > p.tearForce;
     if (h && torn) {
       const end = to ?? this.surfaceOnCircle(h.q, pose.c, h.frame);
       const hole = this.holes[this.entryIdx] as Vec3[];
@@ -1300,6 +1528,12 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
   private reentersExit(x: TipCrossing): number | null {
     const h = this.holeOnNeedle(this.exitIdx, x.pose);
     return h && dist(x.at, h.on) < this.capture(this.exitIdx) ? h.d : null;
+  }
+
+  /** Round 11.1: the lateral load on hole `idx` as the needle holds it at a pose, read through the pad (not kept coupled). */
+  private holeLoadAt(idx: number, pose: NeedlePose): { load: number; h: ReturnType<OrSim['holeOnNeedle']> } {
+    const h = this.holeOnNeedle(idx, pose);
+    return { load: h ? this.p.lateralK * this.holeDrag(idx, h.q, h.on, false) : 0, h };
   }
 
   /**
@@ -1392,19 +1626,28 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
       this.log('glijdt', `De naaldpunt grijpt niet en glijdt weg over het oppervlak: hoek ${nl(angle, 0)}°, vlakker dan ${nl(p.skidAngle, 0)}°.`);
     }
     press.skid = flat;
-    const f = indentForce(p, delta);
-    this.note('punt', f);
-    this.force = { tissue: f, needle: f, kind: 'indrukken' };
+    const f = indentForce(p, this.pressed('tip', press.p, delta));
     this.deform.tent = { p: press.p, depth: delta };
     const thr = punctureThreshold(p, angle);
     if (!flat && t[1] < 0 && f >= thr) {
-      // The pad gives way the moment the force reaches the threshold; a deeper tip is one frame's motion, not force.
+      // The pad gives way the moment the force reaches the threshold (round 11.1, N13: at that moment within the fixed
+      // step, read from the force of the last step and this one); a deeper tip is motion, not force.
+      const a = crossAt(this.tipPrev, this.tipFrom, f, thr);
+      this.note('punt', thr);
+      this.force = { tissue: thr, needle: thr, kind: 'indrukken' };
       const at: Vec3 = [...press.p];
       const depth = indentFor(p, thr);
+      const when = this.within(a);
       this.startPass(at, press.angle, depth, thr, this.addHole(at));
+      (this.current as Stitch).tStart = Math.min((this.current as Stitch).tStart, when);
       const where = this.opts.rule ? 'Insteek' : `Insteek op ${nl(Math.abs(at[2]), 1)} mm van de wondrand`;
-      this.log('insteek', `${where}, hoek ${nl(press.angle, 0)}°: geprikt na ${nl(depth, 1)} mm indrukken bij ${nl(thr, 2)} N.`);
+      this.log('insteek', `${where}, hoek ${nl(press.angle, 0)}°: geprikt na ${nl(depth, 1)} mm indrukken bij ${nl(thr, 2)} N.`, when);
+      return;
     }
+    this.note('punt', f);
+    this.force = { tissue: f, needle: f, kind: 'indrukken' };
+    this.tipPrev = f;
+    this.tipFrom = 0;
   }
 
   private addTrack(pt: Vec3, force = false) {
@@ -1426,14 +1669,13 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
         this.log('fout', `De naaldpunt gaat door de onderkant van het kussen (${nl(-tip[1], 1)} mm, kussen ${nl(p.thickness, 1)} mm): te diep; in een vaatwand is dit een steek door de achterwand.`);
       }
     }
-    const lat = this.lateral();
+    const lat = this.tearCheck(this.lateral());
     this.note('zijwaarts', lat);
     const friction = p.frictionPerMm * this.lengthInTissue();
     this.force = {
       tissue: lat, needle: (back ? 0 : p.cuttingForce) + friction + lat,
       kind: lat > COMPRESSION_SHOWN * p.tearForce ? 'compressie' : back ? 'wrijving' : 'snijden',
     };
-    this.tearCheck(lat);
     if (tip[1] < 0) return;
     // The tip has reached the surface from below.
     const x = this.tipCrossing(false);
@@ -1451,6 +1693,8 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     }
     this.exitPress = { p: at };
     this.phase = 'uittenten';
+    this.liftPrev = 0;
+    this.liftFrom = x.f;
     const t = needleTangent(this.theta, this.frame);
     this.lift(tip, t, surfaceAngle(t));
   }
@@ -1472,22 +1716,35 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     }
     const flat = angle < p.skidAngle;
     if (flat || planar(tip, ep.p) > p.tentSigma) ep.p = [tip[0], 0, tip[2]];
-    const f = indentForce(p, up);
-    const lat = this.lateral();
-    this.note('overkant', f);
-    this.note('zijwaarts', lat);
-    this.force = { tissue: Math.max(f, lat), needle: f + p.frictionPerMm * this.lengthInTissue() + lat, kind: 'uittenten' };
+    const f = indentForce(p, this.pressed('tip', ep.p, -up));
+    const raw = this.lateral();
     this.deform.tent = { p: ep.p, depth: -up };
-    this.tearCheck(lat);
     const thr = p.exitFactor * punctureThreshold(p, angle);
     // The tip comes out only with its point leading; held still or dragged backwards or sideways it lifts the tissue.
     const last = this.lastTip;
     const advancing = !!last && dot([tip[0] - last[0], tip[1] - last[1], tip[2] - last[2]], t) > 0;
-    if (!flat && t[1] > 0 && advancing && f >= thr) this.emerge(ep.p, thr, indentFor(p, thr), this.addHole(ep.p));
+    const out = !flat && t[1] > 0 && advancing && f >= thr;
+    // Round 11.1 (N2): two limits in one step: what comes first along the way of the step happens first.
+    const aOut = out ? crossAt(this.liftPrev, this.liftFrom, f, thr) : Infinity;
+    const aTear = this.tearFraction();
+    let lat = raw;
+    if (aTear <= aOut) lat = this.tearCheck(raw);
+    const lifted = out ? thr : f;
+    this.note('overkant', lifted);
+    if (out) {
+      this.kussen?.clear('tip');
+      this.emerge(ep.p, thr, indentFor(p, thr), this.addHole(ep.p), this.within(aOut));
+    } else {
+      this.liftPrev = f;
+      this.liftFrom = 0;
+    }
+    if (aTear > aOut) lat = this.tearCheck(raw);
+    this.note('zijwaarts', lat);
+    this.force = { tissue: Math.max(lifted, lat), needle: lifted + p.frictionPerMm * this.lengthInTissue() + lat, kind: 'uittenten' };
   }
 
   /** The tip is out on the far side. It is a stitch only if it took both wound edges, deep enough. */
-  private emerge(at: Vec3, f: number | null, up: number, idx: number) {
+  private emerge(at: Vec3, f: number | null, up: number, idx: number, when = this.t) {
     const p = this.p;
     const s = this.current as Stitch;
     this.exitIdx = idx;
@@ -1504,7 +1761,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
       if (verdict && verdict.fault !== before) {
         this.faults[verdict.fault] = (this.faults[verdict.fault] ?? 0) + 1;
         this.log('fout', `${verdict.text} Draai de naald terug of eruit; spatie haalt de misplaatste hap weg.`);
-      } else if (!verdict) this.log('uitsteek', f !== null ? `Uitsteek na ${nl(up, 1)} mm optillen bij ${nl(f, 2)} N.` : 'Uitsteek door een bestaand gat.');
+      } else if (!verdict) this.log('uitsteek', f !== null ? `Uitsteek na ${nl(up, 1)} mm optillen bij ${nl(f, 2)} N.` : 'Uitsteek door een bestaand gat.', when);
       return;
     }
     const across = Math.sign(s.entry[2]) !== Math.sign(at[2]) && Math.abs(s.entry[2]) >= p.minBite && Math.abs(at[2]) >= p.minBite;
@@ -1513,11 +1770,11 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
       this.errors[s.fault as Fault]++;
       this.log('fout', (s.fault === 'zijde'
         ? `Geen steek: in- en uitsteek moeten aan weerszijden van de wond liggen, elk minstens ${nl(p.minBite, 1)} mm van de rand (insteek ${nl(s.entry[2], 1)} mm, uitsteek ${nl(at[2], 1)} mm).`
-        : `Geen steek: te oppervlakkig (${nl(s.depth, 1)} mm, minstens ${nl(p.minDepth, 1)} mm).`) + ' Draai de naald terug of eruit; spatie haalt de misplaatste hap weg.');
+        : `Geen steek: te oppervlakkig (${nl(s.depth, 1)} mm, minstens ${nl(p.minDepth, 1)} mm).`) + ' Draai de naald terug of eruit; spatie haalt de misplaatste hap weg.', when);
     } else if (!s.fault) {
       this.log('uitsteek', f !== null
         ? `Uitsteek op ${nl(Math.abs(at[2]), 1)} mm van de wondrand, na ${nl(up, 1)} mm optillen bij ${nl(f, 2)} N.`
-        : `Uitsteek door een bestaand gat op ${nl(Math.abs(at[2]), 1)} mm van de wondrand.`);
+        : `Uitsteek door een bestaand gat op ${nl(Math.abs(at[2]), 1)} mm van de wondrand.`, when);
     }
   }
 
@@ -1525,19 +1782,19 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
   private outStep(tip: Vec3) {
     const p = this.p;
     const s = this.current as Stitch;
-    const lat = this.lateral();
+    const lat = this.tearCheck(this.lateral());
     this.note('zijwaarts', lat);
     this.force = { tissue: lat, needle: p.frictionPerMm * this.lengthInTissue() + lat, kind: lat > COMPRESSION_SHOWN * p.tearForce ? 'compressie' : 'wrijving' };
-    this.tearCheck(lat);
     if (tip[1] < 0) {
-      const dragged = this.lastY >= 0 ? this.reentersExit(this.tipCrossing(true)) : null;
+      const x0 = this.tipCrossing(true);
+      const dragged = this.lastY >= 0 ? this.reentersExit(x0) : null;
       if (dragged !== null) {
         // Review R10.0 (B5): the tip went back in through the exit hole, so the exit is undone: the needle is in the
         // tissue again, and the spacebar has no exit to complete until the tip comes out again.
         s.exit = null;
+        const load = Math.min(this.holeLoadAt(this.exitIdx, x0.pose).load, p.tearForce);
         this.exitIdx = -1;
         this.phase = 'in';
-        const load = p.lateralK * dragged;
         this.note('zijwaarts', load);
         s.peakForce = Math.max(s.peakForce, load);
         this.peakForce = Math.max(this.peakForce, load);
@@ -1545,7 +1802,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
         return;
       }
       // Elsewhere the threaded needle can only press the surface.
-      const f = indentForce(p, -tip[1]);
+      const f = indentForce(p, this.pressed('tip', [tip[0], 0, tip[2]], -tip[1]));
       this.note('punt', f);
       this.deform.tent = { p: [tip[0], 0, tip[2]], depth: -tip[1] };
       if (f > this.force.tissue) this.force = { tissue: f, needle: this.force.needle + f, kind: 'indrukken' };
@@ -1714,13 +1971,14 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
       if (!hole) continue;
       const { d, q } = nearestOnSlit(hole, this.c, p.needleRadius, this.frame);
       if (!this.through(q)) continue;
-      worst = Math.max(worst, d);
-      if (d > 0) {
-        const on = nearestOnCircle(q, this.c, p.needleRadius, this.frame);
-        this.deform.drags.push({ p: q, d: [on[0] - q[0], on[1] - q[1], on[2] - q[2]], f: p.lateralK * d });
-      }
+      const on = nearestOnCircle(q, this.c, p.needleRadius, this.frame);
+      // Round 11.1: the hole is held by the needle where it has it, and read through the pad.
+      const load = p.lateralK * this.holeDrag(idx, q, on);
+      this.holeLoad.set(idx, load);
+      worst = Math.max(worst, load);
+      if (d > 0) this.deform.drags.push({ p: q, d: [on[0] - q[0], on[1] - q[1], on[2] - q[2]], f: load });
     }
-    return p.lateralK * worst;
+    return worst;
   }
 
   /** Where the needle circle now passes through the surface, nearest to h (a torn hole ends up there). */
@@ -1744,30 +2002,61 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     return `Weefsel gescheurd bij ${nl(load, 1)} N (grens ${nl(this.p.tearForce, 1)} N): de naald werd geschoven of zijwaarts getrokken in plaats van langs zijn boog gedraaid.`;
   }
 
-  /** A hole loaded above the tear force tears along the surface to where the needle now passes. */
-  private tearCheck(lat: number) {
-    const s = this.current;
-    if (!s) return;
+  /**
+   * Round 11.1 (N13): where along the way of this step the first hole reaches the tear force (0 to 1), read from its load at
+   * the end of the last step and now; Infinity if none tears.
+   */
+  private tearFraction(): number {
     const p = this.p;
-    s.peakForce = Math.max(s.peakForce, lat);
-    this.peakForce = Math.max(this.peakForce, lat);
-    if (lat <= p.tearForce) return;
+    let first = Infinity;
+    for (const [idx, load] of this.holeLoad) if (load > p.tearForce) first = Math.min(first, crossAt(this.latPrev.get(idx) ?? 0, 0, load, p.tearForce));
+    return first;
+  }
+
+  /**
+   * A hole loaded above the tear force tears along the surface. Round 11.1 (N13, rule "sprong"): it tears open to where the
+   * needle passed the surface at the moment the load reached the tear force within this step, and the load shown is the
+   * tear force itself. Holes that tear in one step tear in the order of their moments; it is one tear event. Returns the
+   * load to show.
+   */
+  private tearCheck(lat: number): number {
+    const s = this.current;
+    if (!s) return lat;
+    const p = this.p;
+    const torn: { idx: number; a: number }[] = [];
+    for (const [idx, load] of this.holeLoad) if (load > p.tearForce) torn.push({ idx, a: crossAt(this.latPrev.get(idx) ?? 0, 0, load, p.tearForce) });
+    if (!torn.length) {
+      s.peakForce = Math.max(s.peakForce, lat);
+      this.peakForce = Math.max(this.peakForce, lat);
+      return lat;
+    }
+    torn.sort((a, b) => a.a - b.a);
     this.tears++;
-    this.log('scheur', this.tearText(lat));
-    // The overloaded hole tears into a slit, from where the needle pressed on it to where the needle now passes.
-    const tear = (idx: number, h: Vec3): Vec3 => {
+    this.log('scheur', this.tearText(p.tearForce), this.within((torn[0] as { a: number }).a));
+    const from = this.lastPose;
+    const now = this.pose();
+    for (const { idx, a } of torn) {
       const hole = this.holes[idx];
-      if (!hole) return h;
-      const { d, q } = nearestOnSlit(hole, this.c, p.needleRadius, this.frame);
-      if (!this.through(q) || p.lateralK * d <= p.tearForce) return h;
-      const to = this.surfaceOnCircle(q);
+      if (!hole) continue;
+      // The overloaded hole tears into a slit, from where the needle pressed on it to where the needle passed then.
+      const at = mixPose(from, now, a);
+      const frame = needleFrame(at.yaw, at.roll);
+      const { q } = nearestOnSlit(hole, at.c, p.needleRadius, frame);
+      const to = this.surfaceOnCircle(q, at.c, frame);
       this.tearMarks.push({ from: [...q], to });
       if (planar(q, hole[0] as Vec3) < planar(q, hole[hole.length - 1] as Vec3)) hole.unshift(to);
       else hole.push(to);
-      return to;
-    };
-    s.entry = tear(this.entryIdx, s.entry);
-    if (s.exit) s.exit = tear(this.exitIdx, s.exit);
+      if (idx === this.entryIdx) s.entry = to;
+      if (idx === this.exitIdx && s.exit) s.exit = to;
+    }
+    // What the torn holes carry now, from their new ends: the start of the next step.
+    this.holeLoad.clear();
+    this.deform.drags = [];
+    const after = this.lateral();
+    const shown = Math.max(p.tearForce, after);
+    s.peakForce = Math.max(s.peakForce, shown);
+    this.peakForce = Math.max(this.peakForce, shown);
+    return shown;
   }
 
   /** Length of needle below the surface (mm): what friction acts on. */
@@ -1802,15 +2091,20 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     }
     const p = this.p;
     let deepest = 0;
+    let where: Vec3 = [0, 0, 0];
     for (let i = 0; i <= SHAFT_SAMPLES; i++) {
       const phi = this.theta - p.tipZoneDeg - ((p.needleArc - p.tipZoneDeg) * i) / SHAFT_SAMPLES;
       const pt = needlePoint(this.c, p.needleRadius, phi, this.frame);
       if (pt[1] < 0) {
         this.deform.shaft.push({ p: [pt[0], 0, pt[2]], depth: -pt[1] });
+        if (-pt[1] > deepest) where = [pt[0], 0, pt[2]];
         deepest = Math.max(deepest, -pt[1]);
       }
     }
     if (deepest > 0) {
+      // Round 11.1: the deepest point of the body presses the pad (one patch); its force stays the law at that depth
+      // (the jaws and the forceps likewise): only the tip and the holes are read through the pad (N5).
+      this.pressed('schacht', where, deepest);
       const f = indentForce(p, deepest);
       this.note('naaldlijf', f);
       // Round 10.0: shown whenever it is the largest load of this frame, so that what is recorded was also shown.
@@ -1840,7 +2134,9 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     }
     if (this.opts.holder && this.gripPref) this.grip = { at: this.gripPref.at, angle: this.gripPref.angle };
     // Review R10.0 (B4): the next frame starts from where the fresh needle is (for where the tip crosses the surface).
+    // Round 11.1: and so does the hand, also when the fresh needle comes between two frames (pulling through).
     this.lastPose = this.pose();
+    this.hand = this.pose();
     this.lastArm = null;
     this.jawsDown = false;
     this.resets++;
@@ -2020,6 +2316,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
       });
     }
     out.push(...this.forcepsMetrics());
+    if (this.kussen) out.push({ id: 'weefselmodel', label: 'Weefselmodel van het kussen', value: null, unit: '–', target: 'ter informatie', note: WEEFSEL_NOTE });
     out.push({
       id: 'ruisvloer', label: 'Ruisvloer van de invoer', value: noise, unit: 'mm', target: 'informatief',
       note: 'Muis op een desktop: geen trackingruis. Maten die niet duidelijk boven de ruisvloer uitkomen (zoals tremor) worden niet getoond.',

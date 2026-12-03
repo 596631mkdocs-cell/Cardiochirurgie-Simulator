@@ -142,7 +142,7 @@ describe('Ronde 8 I3: één annulussteek', () => {
       t.update(FRAME, b.c, b.mid, b.yaw + (40 * i) / 40, b.roll);
       peak = Math.max(peak, t.sim.force.tissue);
     }
-    expect(peak).toBeGreaterThan(t.sim.p.tearForce);
+    expect(peak).toBeGreaterThanOrEqual(t.sim.p.tearForce - 1e-9); expect(peak).toBeLessThanOrEqual(1.01 * t.sim.p.tearForce); // N5 L11
     expect(t.sim.tears).toBeGreaterThan(0);
   });
 });

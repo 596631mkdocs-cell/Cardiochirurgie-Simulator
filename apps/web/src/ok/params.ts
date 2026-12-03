@@ -1,4 +1,5 @@
 import { defaultRegister } from '@dsim/parameters';
+import type { KussenParams } from './kussen';
 import type { OrParams } from './sim';
 
 /** Register id per OK parameter (all placeholders, see packages/parameters/data/or.json). */
@@ -44,6 +45,38 @@ export function orParams(): OrParams {
   const reg = defaultRegister();
   const out = {} as OrParams;
   for (const [key, id] of Object.entries(OR_PARAM_IDS) as [keyof OrParams, string][]) {
+    const e = reg.byId.get(id)?.[0];
+    if (!e) throw new Error(`Parameter ontbreekt in het register: ${id}`);
+    out[key] = e.value;
+  }
+  return out;
+}
+
+/** Round 11.1: register id per value of the pad and the fixed step (all placeholders). */
+export const KUSSEN_IDS: Record<Exclude<keyof KussenParams, 'uniform' | 'interpolate'>, string> = {
+  stepsPerS: 'or.stap_per_s',
+  maxSteps: 'or.stap_plafond',
+  young: 'or.kussen_e_n_mm2',
+  poisson: 'or.kussen_nu',
+  holdDepth: 'or.kussen_houddiepte_mm',
+  cellT1: 'or.kussen_cel_t1_mm',
+  cellT0: 'or.kussen_cel_t0_mm',
+  cellMaxPerWidth: 'or.kussen_cel_max_per_breedte',
+  marginSigma: 'or.kussen_marge_sigma',
+  coarseCells: 'or.kussen_grove_cellen',
+  padW: 'or.kussen_breedte_mm',
+  padD: 'or.kussen_diepte_mm',
+  topLayer: 'or.kussen_toplaag_mm',
+  workT1X: 'or.kussen_werk_t1_x_mm',
+  workT1Z: 'or.kussen_werk_t1_z_mm',
+  lattice: 'or.kussen_rooster_mm',
+};
+
+/** Round 11.1: the pad and the fixed step from the register. */
+export function kussenParams(): KussenParams {
+  const reg = defaultRegister();
+  const out = {} as KussenParams;
+  for (const [key, id] of Object.entries(KUSSEN_IDS) as [keyof typeof KUSSEN_IDS, string][]) {
     const e = reg.byId.get(id)?.[0];
     if (!e) throw new Error(`Parameter ontbreekt in het register: ${id}`);
     out[key] = e.value;

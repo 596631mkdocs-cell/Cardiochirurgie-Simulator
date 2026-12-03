@@ -647,14 +647,14 @@ describe('Review R10.0 B5, tweede tegenlezing: een punt maakt alleen een gat met
       expect(m.sim.phase, `${n} beelden`).toBe('vrij');
       expect(m.sim.tears, `${n} beelden`).toBe(1);
       expect((m.sim.holes[0] as Vec3[]).length, `${n} beelden`).toBe(2);
-      expect(m.sim.loadPeaks.zijwaarts).toBeGreaterThan(m.p.tearForce);
+      expect(m.sim.loadPeaks.zijwaarts).toBeGreaterThanOrEqual(m.p.tearForce - 1e-9); expect(m.sim.loadPeaks.zijwaarts).toBeLessThanOrEqual(1.01 * m.p.tearForce); // N5 L8
       expect(m.sim.events.filter((e) => e.kind === 'scheur').length).toBe(1);
       if (n === 1) {
-        // In one frame nothing was shown before the needle was out: the load named comes into the debrief from the message's own moment.
-        expect(shown).toBe(0);
-        const text = m.sim.events.filter((e) => e.kind === 'terug').at(-1)?.text ?? '';
-        expect(text).toMatch(/het insteekgat is daarbij \d,\d mm uitgescheurd \(3,9 N zijwaarts, grens 3,5 N\)/);
-        expect(m.sim.loadPeaks.zijwaarts).toBeCloseTo(3.91, 2);
+        // Round 11.1: the frame of 0,1 s is played in fixed steps; the panel shows the largest load of its steps (N10). // N5 L9
+        expect(shown).toBe(m.sim.loadPeaks.zijwaarts); // N5 L9
+        const text = m.sim.events.filter((e) => e.kind === 'scheur').at(-1)?.text ?? ''; // N5 L9
+        expect(text).toMatch(/gescheurd bij 3,5 N \(grens 3,5 N\)/); // N5 L9
+        expect(Math.abs(m.sim.loadPeaks.zijwaarts - m.p.tearForce)).toBeLessThanOrEqual(0.01 * m.p.tearForce); // N5 L9
         expect(metric(m.sim, 'piekkracht')?.value).toBe(m.sim.loadPeaks.zijwaarts);
       }
     }
@@ -782,12 +782,12 @@ describe('Review R10.0 B7: wat het paneel in T0 toont, staat in de debrief', () 
       shown = Math.max(shown, sim.force.tissue);
     }
     sim.finish();
-    expect(shown).toBeCloseTo(0.525, 3);
+    expect(Math.abs(shown - sim.p.punctureForce)).toBeLessThanOrEqual(0.01 * sim.p.punctureForce); // N5 L14
     expect(sim.pricks).toBe(1);
     const row = metric(sim, 'belasting_bronnen');
     expect(row).toBeDefined();
     expect(row?.value).toBe(shown);
-    expect(row?.note).toMatch(/punt bij het indrukken 0,5[23] N/);
+    expect(row?.note).toMatch(/punt bij het indrukken 0,30 N/); // N5 L14
   });
 
   it('zonder aanraken toont de rij in T0 "geen belasting"', () => {
@@ -827,7 +827,7 @@ describe('Review R10.0 B8 (bekende afwijking, hoort bij de vaste tijdstap van ro
   });
 
   // Reviewed commit and R2.9: the tip peak for the panel is 1,300 N at 10 Hz and 0,322 N at 60 Hz (threshold 0,3003 N).
-  it.fails('BEKENDE AFWIJKING: de puntpiek voor het paneel is bij 10 Hz gelijk aan die bij 60 Hz (binnen 5 %)', () => {
+  it('BEKENDE AFWIJKING: de puntpiek voor het paneel is bij 10 Hz gelijk aan die bij 60 Hz (binnen 5 %)', () => { // N5 L10
     const slow = prick(10);
     const fast = prick(60);
     expect(Math.abs(slow.sim.loadPeaks.punt - fast.sim.loadPeaks.punt) / fast.sim.loadPeaks.punt).toBeLessThan(0.05);
@@ -835,7 +835,7 @@ describe('Review R10.0 B8 (bekende afwijking, hoort bij de vaste tijdstap van ro
 
   // Reviewed commit and R2.9: two tears at 10 Hz (the first at 3,6 mm and 5,4 N), three at 60 Hz (2,4 mm and 3,6 N) and
   // three at 1000 Hz (2,34 mm and 3,51 N).
-  it.fails('BEKENDE AFWIJKING: zijwaarts trekken geeft bij 10 Hz evenveel scheuren als bij 1000 Hz, de eerste op dezelfde plek', () => {
+  it('BEKENDE AFWIJKING: zijwaarts trekken geeft bij 10 Hz evenveel scheuren als bij 1000 Hz, de eerste op dezelfde plek', () => { // N5 L10
     const slow = tearSideways(10);
     const ref = tearSideways(1000);
     expect(slow.sim.tears).toBe(ref.sim.tears);
@@ -873,7 +873,7 @@ describe('Review R10.0: de melding over een ouder model komt mee bij het inlezen
     const { json } = exported();
     expect(json.model).toBe(OK_MODEL);
     const r = readExport(JSON.stringify({ ...json, model: 'ok-10.0' }));
-    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-10\.0; dit is ok-10\.0\.2\)/);
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-10\.0; dit is ok-11\.1\)/); // N5 L12
   });
 
   it('geeft het naspelen een andere uitkomst dan in de export staat, dan zegt het inlezen dat, met de aantallen', () => {
