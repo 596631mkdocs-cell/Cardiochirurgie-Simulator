@@ -4,6 +4,11 @@ Deze ronde bestaat uit vier subdoelen (`docs/tijdpad-R2.md`, stap 7, mijlpaal M6
 **15.1**: één klok met een taakwachtrij, eerst met een IC-patiënt en een MDO. Opgesteld 3 december 2026 op
 `claude/fervent-franklin-3ib92g` (vanaf `main` 0838203). Er is nog niets gebouwd.
 
+**Besluiten (3 december 2026).** Het antwoord van de gebruiker bevatte geen ingevulde keuze; daarom geldt per punt wat
+"zonder keuze" zegt: 1a (de losse MDO-casussen met een begintijd), 2 het voorstel (overdracht, SBAR en interpretatie
+zetten de klok stil, het MDO niet, altijd 1×), 3 het voorstel (IC bouwt 15.1, OK leest het contract mee), 4 15.1 wacht
+op ronde 14, zoals in het tijdpad. Een andere keuze kan nog tot het bouwen begint.
+
 ## Samenvatting 15.1 (voor de gebruiker)
 
 1. Wat er komt: een dienst met één klok. Je hebt een IC-patiënt (V6, 10:45) en om 10:50 een MDO-bespreking (M2). Beide
