@@ -22,11 +22,17 @@ uitkomsthash `0d4ed73cec624a`). Hetzelfde bestand is nagespeeld in:
 | Node 24.23.0 | V8 13.6.233.17 |
 | Chromium 158.0.8127.36 van Playwright (de end-to-endtests) | V8 van Chromium 158 |
 
-Per stap is een vingerafdruk genomen van de hele toestand die de runner meedraagt (patiënt, momentopname, monitor,
-weergave, tijd). Bij de eerste stap met een verschil zijn alle getallen vergeleken, en daarna elke aanroep van een
+Per stap is een vingerafdruk genomen van alles wat de runner tussen twee stappen meedraagt: patiënt, momentopname,
+monitor, weergave, opdrachten, uitslagen, logboek, trend, runlog en toevalsstanden. Alleen het scenario zelf (overal
+dezelfde invoer) en het tijdstip waarop het runlog gemaakt is, vallen erbuiten. Bij de eerste stap met een verschil zijn alle getallen vergeleken, en daarna elke aanroep van een
 `Math`-functie in die stap: functie, argumenten en uitkomst, exact. Ten slotte zijn alle 996 323 verschillende
 `Math`-aanroepen uit de hele replay van Node 22 opnieuw uitgerekend in Node 24 en in Chromium, en is per afwijking met
 60 decimalen nagerekend welke uitkomst het dichtst bij de exacte waarde ligt.
+
+**Controles op de meting zelf.**
+- Twee replays in dezelfde omgeving geven bij elke stap dezelfde vingerafdruk.
+- Een geplante afwijking van één ulp in `p50Effective`, alleen vanaf stap 100, wordt precies daar gevonden: "eerste
+  verschil na stap 100".
 
 Naspelen: zie "Zelf naspelen" onderaan. De ruwe uitvoer staat in `.werk/replay/` (niet in git).
 
@@ -42,6 +48,12 @@ elk in het laatste bit. De oorzaak is één aanroep:
 
 Deze aanroep zit in `p50Effective` (`packages/physio-engine/src/gas.ts`, het Bohr-effect). Node 24 rondt hier juist af;
 Node 22 zit er 0,53 ulp naast. Dat ene bit werkt door in de zuurstofbinding, en in de volgende stappen in alles.
+
+Het is niet de eerste bewerking met een ander bit. Al bij het maken van de begintoestand en in stap 0 tot en met 3 geeft
+`Math.pow` in Node 24 andersom afgeronde uitkomsten. Het gaat om `x^2,7` en `x^1,7`: de Hill-curve van de
+zuurstofbinding en haar afgeleide in de Newton-iteratie die de zuurstofdruk zoekt. Die iteratie komt toch op dezelfde
+double uit, dus de toestand blijft gelijk. In stap 4 geeft geen enkele aanroep een ander bit. In stap 5 komt het
+verschil via `p50` in de toestand terecht.
 
 Over de hele replay verschilt in Node 24 alleen `Math.pow`:
 
@@ -163,7 +175,7 @@ node scripts/dev/replay-gepaard/build.mjs
 ```
 
 Open daarna `.werk/replay/replay-gepaard.html` en klik op "Speel V1 zonder handelingen". De pagina toont de hash, de
-eerste stap die afwijkt van Node 22 en Node 24, en hoe deze browser de 3747 pow-gevallen uitrekent (zoals Node 22,
+eerste stap die afwijkt van Node 22 en Node 24 (een replay duurt in Chromium ongeveer 12 s), en hoe deze browser de 3747 pow-gevallen uitrekent (zoals Node 22,
 zoals Node 24, of anders). Onderaan staat één regel JSON om terug te sturen. Een eigen runlog (export uit de app) kan
 met "Kies een runlog".
 

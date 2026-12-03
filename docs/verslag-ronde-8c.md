@@ -440,6 +440,8 @@ Branch `ronde-8c-meting-replay-node`, alleen scripts en docs. Volledig verslag: 
 - **Oorzaak bij Node 24.** Eerste verschil na stap 5 van V1 (zonder handelingen): één bit in `p50`, uit
   `Math.pow(10, 0.03246327070923882)` in `p50Effective` (Bohr-effect). Node 24 rondt juist af, Node 22 niet. Over de
   hele replay verschilt alleen `Math.pow` (3747 van 55 372 verschillende aanroepen, elk 1 ulp).
+  Al vanaf de begintoestand geeft `pow` andere bits (Hill-exponenten 2,7 en 1,7 in een Newton-iteratie). Die komen
+  niet in de toestand: de iteratie komt op dezelfde double uit. Het eerste verschil in de toestand komt na stap 5.
 - **Chromium 158** (de end-to-endtests) wijkt al bij de begintoestand af, door `Math.exp`. Ook `log`, `log10`, `cos`
   en `tanh` verschillen daar; alleen `sqrt` is overal gelijk.
 - **Reikwijdte.** 33 runs (22 voorbeeldruns, 11 casussen zonder handelingen): in elke omgeving een andere hash, maar

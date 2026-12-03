@@ -15,9 +15,13 @@ export interface Vingerafdruk {
   gelijk: boolean | null;
 }
 
-/** The state that the next step depends on or shows: everything the runner carries between steps that is numeric. */
+/**
+ * Everything the runner carries between steps (patient, snapshot, monitor, display, orders, labs, log, trend, runlog,
+ * chance states), so that no hidden difference can wait unseen until a later step. Left out: the scenario itself (the
+ * same input in every environment) and the moment the runlog was made (`created`, a clock time).
+ */
 export function staat(r: ScenarioRunner): unknown {
-  return { patient: r.patient, snap: r.snap, monitor: r.monitor, display: r.display, t: r.t };
+  return JSON.parse(JSON.stringify(r, (k, v: unknown) => (k === 'scenario' || k === 'created' ? undefined : v)));
 }
 
 function stapper(scenario: Scenario, log: RunLog) {

@@ -58,5 +58,10 @@ Blok van ronde 8c: A450–A469 en V350–V359. Uitgedeeld: A450–A469 en V350�
   Chromium 158 ook `exp`, `log`, `log10`, `cos` en `tanh`. 0 van 33 runs dezelfde hash, 33 van 33 dezelfde afloop.
   Voorstel A (eigen `dmath`) met criteria E1–E8, niet gebouwd. A455–A462 teruggezet; A571, V357.
 - Nummers op deze branch: A571, V357 (A570 is van #49).
+- Tegenlezingen (besluit van 3 december: twee, Opus en Fable): beide voor de meting, en de tweede (Fable) voor #49,
+  braken af op de verbruiksgrens (3 december, ~22:45 UTC, herstel 23:00 UTC), zonder bevindingen. Zonder hen verder.
+  Eigen controles in de plaats: de vingerafdruk omvat de hele runner; dezelfde omgeving tweemaal geeft geen verschil;
+  een geplante ulp vanaf stap 100 wordt op stap 100 gevonden; de Math-aanroepen van de start en stap 0–4 vergeleken.
+  Open: beide tegenlezingen opnieuw zodra het verbruik het toelaat.
 - Wacht op de gebruiker: Firefox en Safari zelf naspelen (`node scripts/dev/replay-gepaard/build.mjs`); besluit over
   het herstel (A, C of beide, welke browsers, V357).
