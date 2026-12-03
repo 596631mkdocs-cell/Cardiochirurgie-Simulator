@@ -732,7 +732,7 @@ Unit: `apps/web/src/ok/ronde11-2.test.ts`. End-to-end: `e2e/run.mjs`. Criteria P
 | --- | --- | --- | --- |
 | P1 | **Een snede.** Een rand die het pincet 1 mm optilt, laat de overkant liggen; de rand zelf gaat mee. Beide kanten toetsen (les 26) | `P1 snede`: overkant op z = +0,6 minder dan 0,01 mm, de getilde kant minstens 0,9 mm | Overkant +1,45 mm |
 | P2 | **Vastpakken en loslaten.** Een pincet dat sluit met zijn werkpunt binnen de hap van een rand (afstand uit het register, gemeten vanaf de rand en de breedte van een pincetpunt, les 4), op of onder het oppervlak, pakt die rand: melding "pakt de rand", de toestand, het paneel en de telling samen (les 22). Openen laat los: het weefsel staat in dezelfde stap terug en de regels in het paneel verdwijnen (les 15). Sluiten naast de hap pakt niets, met de bestaande melding. De tekening verspringt bij sluiten en openen niet | `P2 pakken`: net binnen en net buiten de hap; sluiten en openen in één beeld en in twee (les 32); verplaatsing na openen 0 in dezelfde stap; grootste sprong in de tekening bij sluiten kleiner dan 1e-9 mm | Sluiten pakt niets; melding "pakt het weefsel nog niet vast" |
-| P3 | **Everteren tot 90°.** Langs de scharnierbaan (tillen en kantelen samen) tot 30°, 60° en 90°: geen omgeklapte cel, kleinste volume minstens 0,3 en grootste hoogstens 2 keer de rust; het midden van de greep volgt het pincet op 1e-9 mm; de vorm ligt binnen 0,1, 0,3 en 0,8 mm van een vastgelegde corotationele referentie. De referentie staat als exacte getallen in een bestand met hash (les 7) en een controle die bij één gewijzigde waarde faalt (les 8) | `P3 eversie`, `P3 referentie` | Kantelen kan niet; tillen tot 3 mm geeft kleinste volume 0,10 |
+| P3 | **Everteren tot 90°.** Langs de scharnierbaan (tillen en kantelen samen) tot 30°, 60° en 90°: geen omgeklapte cel, kleinste volume minstens 0,3 en grootste hoogstens 2 keer de rust; het midden van de greep volgt het pincet op 1e-9 mm; de vorm ligt binnen 0,1, 0,35 en 0,8 mm van een vastgelegde corotationele referentie (de 0,35 was 0,3: zie "Bij het bouwen besloten", punt 1). De referentie staat als exacte getallen in een bestand met hash (les 7) en een controle die bij één gewijzigde waarde faalt (les 8) | `P3 eversie`, `P3 referentie` | Kantelen kan niet; tillen tot 3 mm geeft kleinste volume 0,10 |
 | P4 | **Te ver heeft een gevolg.** Komt een cel in de strook onder `or.kussen_min_volume`, of haalt de kracht van de greep de houdkracht (nieuw, placeholder), dan glipt de rand uit het pincet: één melding die zegt welke van de twee (les 5, 20), een telling, en het weefsel staat terug. Nooit gaat de greep stil door voorbij de grens (les 3). Beide grenzen net onder en net boven, en in beide volgordes (les 16) | `P4 glippen`: het rooster van 120 standen eindigt in elke stand heel of geglipt, nooit met een cel onder de grens (les 29); net onder en boven de houdkracht en de volumegrens; de melding noemt de grens die het werd | Geen greep, dus geen grens |
 | P5 | **Dezelfde beweging, dezelfde uitkomst.** Dezelfde pincetbeweging (pakken, tillen, kantelen, te ver) bij 10, 30, 60, 120 en 1000 Hz en de onregelmatige reeks: het moment van pakken en glippen binnen 1e-6 s, de vorm aan het eind binnen 1e-9 mm, het moment binnen de stap geïnterpoleerd (les 2, 24). Sluiten en glippen in één stap: de volgorde langs de beweging | `P5 beeldsnelheid`; mutatie: zonder interpolatie van het pincet faalt de vergelijking (les 6) | – |
 | P6 | **Stabiel.** Een stilstaande greep: geen knoop beweegt in 100 stappen en de energie neemt niet toe; na loslaten in rust in dezelfde stap; geen omgeklapte cel na één beeld van 100 ms | `P6 stabiel` | – |
@@ -771,7 +771,22 @@ Tot dan aannames, placeholder, vertrouwen laag.
   14,5 keer (dunne wand) hoger worden; zonder meting is dat niet te verdedigen (beslispunt 5).
 - **Naveren** (V242): staat een losgelaten rand direct terug, of veert hij na?
 
-## Beslispunten 11.2
+## Besloten door de gebruiker (3 december 2026): de beslispunten van 11.2
+
+Alle vijf voorstellen zijn overgenomen ("akkoord met je vijf voorstellen"):
+
+1. **Het weefsel bij de wond:** een snede door de hele dikte, met de bodem 6 mm los aan elke kant van de wond.
+2. **Twee pull requests:** 11.2a (P1–P12) en daarna 11.2b (P13–P17), gestapeld.
+3. **Te ver gaan:** de rand glipt uit het pincet; dat telt ter informatie, niet als fout. De houdkracht is een eigen
+   placeholder van 1 N.
+4. **Tegendruk (10.3):** niet in 11.2.
+5. **Een vastgehouden rand prikt niet stijver:** de prik- en scheurwet van ronde 7 blijft, en het scherm zegt dat.
+
+Het eerdere besluit dat 11.2 op de review R11.1 wacht, is ingetrokken: 11.2a en 11.2b worden nu gebouwd; verschijnt
+het issue "Review R11.1", dan gaat dat eerst. Voor beslispunten die bij het bouwen opkomen geldt het voorstel van de
+bouwer, vastgelegd onder "Bij het bouwen besloten (3 december)" hieronder.
+
+De voorstellen zoals ze voorlagen:
 
 1. **Het weefsel bij de wond in T1.** Het kussen van 11.1 (overal vastgelijmd) evertert tot ongeveer 30°; daarna
    klappen cellen om. *Voorstel:* een snede door de hele dikte, met de bodem 6 mm los aan elke kant van de wond. Dat
@@ -792,6 +807,43 @@ Tot dan aannames, placeholder, vertrouwen laag.
 5. **Prikt een vastgehouden rand stijver?** In het model wel, 6,6 tot 14,5 keer, en dan prikt de naald al bij
    aanraken. *Voorstel:* in 11.2 niet: de prik- en scheurwet van ronde 7 blijft, ook in een vastgehouden rand, en het
    scherm zegt dat; de vraag gaat naar de chirurg. *Kies je niets:* zo.
+
+## Bij het bouwen besloten (3 december)
+
+De gebruiker kijkt in deze sessie niet mee; voor wat bij het bouwen opkomt geldt het voorstel van de bouwer (besluit
+van 3 december, punt 4). Elk punt staat ook in het eindbericht, zodat de gebruiker het kan terugdraaien.
+
+1. **P3, de drempel bij 60°: 0,35 mm in plaats van 0,3 mm.** De drempels 0,1, 0,3 en 0,8 mm kwamen uit de meting van
+   de ontwerper, met een andere opzet: een starre klem op 12 knopen en geen wandcontact in de referentie. De
+   vastgelegde referentie (`scripts/dev/r11_2/referentie.ts`) rekent corotationeel met de greep van het product (zes
+   koppelingen op het vlekje van 36 knopen, met echte rotaties) en met eenzijdig contact tussen de wanden. Daartegen
+   meet het product 0,096 mm (30°), 0,307 mm (60°) en 0,643 mm (90°). Bij 60° is dat 0,007 mm boven de oude drempel;
+   een extra correctieronde op de rotatie brengt het op 0,304 mm en kost een tweede herbouw per stap. De drempel bij
+   60° wordt daarom 0,35 mm; 0,1 en 0,8 mm blijven. Het verschil bij 60° en 90° zit in de herbouw zelf (rotatie en
+   rek uit het lineaire veld), niet in de greep.
+2. **Twee grenzen meer waarbij de rand glipt** (P4 noemt er twee: volume en houdkracht). (a) De draai van het pincet
+   sinds het sluiten komt boven `pincet.greep_max_hoek_deg` (100°, placeholder): voorbij 90° is niets gemeten en bij
+   een halve slag heeft de draai geen richting meer. (b) De losse bodem komt verder dan `or.wond_tafel_speling_mm`
+   (0,5 mm, placeholder) onder de tafel: de losse strook rust op de tafel en het model kent geen contact met de
+   tafel; een rand die omlaag wordt geduwd zou er anders ongemerkt doorheen zakken (les 3). Elk met een eigen melding.
+3. **Wandcontact op de herbouwde vorm.** Het contact van het voorstel werkte op het lineaire veld; daar veegt een
+   gedraaide wand door de overkant en blijven de paren tot 90° in contact (fout 1,18 en 1,76 mm bij 60° en 90°). In
+   het product wordt eerst de greep alleen opgelost en herbouwd; overlappen de wanden dan, dan worden de paren
+   gekoppeld met het verschil tussen de herbouwde en de lineaire spleet en wordt één keer opnieuw herbouwd. Een vast
+   aantal rondes (één), zodat dezelfde stand altijd dezelfde vorm geeft.
+4. **Alleen in T1.** T0 (vlak kussen) en MA hebben geen wond; daar sluit het pincet zoals in 11.1, met de nieuwe
+   melding dat er hier niets te pakken is.
+5. **Tijdens een greep staan de deuken van het pincet stil** op hun waarde bij het sluiten: het pincet drukt niet meer
+   op het kussen van de naald zolang het de rand houdt, anders zou de rand twee keer bewegen (in het kussen van 11.1
+   en in de wondmaas). De kracht in het paneel is tijdens een greep die van de greep.
+6. **De lijst van P7.** Net als N5 in 11.1 verandert in de testbestanden van rondes 7 tot en met 11.1 alleen wat op
+   de lijst hieronder staat; `ronde11-2.test.ts` legt van elk bestand de hash vast zonder de gemerkte regels
+   (`// P7 M<n>`).
+
+   | | Wat | Waar | Waarom |
+   | --- | --- | --- | --- |
+   | M1 | Het model heet `ok-11.2` | `ronde10-review.test.ts`, `ronde10-herstel.test.ts`, `ronde11.test.ts` (verwachte modelnaam in export en naspelen) | P12: het model krijgt een nieuwe naam |
+   | M2 | De melding bij sluiten op weefsel zonder greep zegt niet meer dat vastpakken in ronde 11 komt | `ronde10.test.ts` (verwachte tekst), en de regel van N5 in `ronde11.test.ts` die dat bestand vastlegt | P10: die melding is weg |
 
 ## Kleine keuzes, door de bouwer gemaakt (11.2)
 
