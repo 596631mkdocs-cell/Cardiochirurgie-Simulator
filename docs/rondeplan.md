@@ -26,7 +26,7 @@ staat in `docs/tijdpad-R2.md`. Nieuwe rondes staan elk in een eigen bestand in
 | 6b-B | IC | Kalibratie met de vragenlijst | wacht op de ingevulde vragenlijst | hieronder (ronde 6b) |
 | 8c | IC | Vrij oefenen in de IC: wat als | 8c.1 en 8c.2 in main; herstel na review R8c in PR #39; 8c.3 gebouwd, gestapeld op #39, wacht op speelmoment | `docs/rondes/ronde-8c.md` |
 | 10 | OK | Twee instrumenten tegelijk: het pincet (desktop; VR ligt stil) | 10.0 en 10.1 in `main`; 10.2–10.4 na ronde 11 | `docs/rondes/ronde-10.md` |
-| 11 | OK | Weefsel dat echt vervormt | meting en criteria van 11.1 klaar; wacht op de modelkeuze (quasi-statisch of XPBD) | `docs/rondes/ronde-11.md` |
+| 11 | OK | Weefsel dat echt vervormt | 11.1 quasi-statisch gebouwd (besluit 3 december), PR #46 in review | `docs/rondes/ronde-11.md` |
 | 12 | OK | Draad en knopen | na 11 | hieronder |
 | 13 | OK | Canulatie met tabaksbuidelhechting | wacht op de chirurg | hieronder |
 | 17 | IC | De patiënt aan bed (na het speelmoment van 2 december) | criteria van 17.1 klaar en besloten (1a, 2a+d, 3a, 4a, 5a); klaar om te bouwen | `docs/rondes/ronde-17.md` |
@@ -449,7 +449,7 @@ bediening voor twee handen op de desktop (VR ligt stil, besluit van de gebruiker
 
 ## Ronde 11 — Weefsel dat echt vervormt
 
-Doel: een vervormbaar weefsel (§10.7, XPBD): randen die meebewegen en everteren, draadspanning die de randen naar
+Doel: een vervormbaar weefsel (§10.7; 11.1 quasi-statisch, besluit 3 december 2026): randen die meebewegen en everteren, draadspanning die de randen naar
 elkaar trekt, gaten met een grootte die lekken in de virtuele drukproef, en verschillende weefsels (kussen, dun atrium,
 kwetsbare aorta, prothese). Nog te detailleren.
 

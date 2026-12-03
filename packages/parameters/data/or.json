@@ -619,6 +619,312 @@
      90
     ]
    ]
+  },
+  {
+   "id": "or.stap_per_s",
+   "description": "Vaste rekenstappen van de OK-fysica per seconde; de pose wordt tussen twee beelden geïnterpoleerd",
+   "unit": "1/s",
+   "source": "Meting ronde 11 (docs/rondes/ronde-11.md, A3): voorstel van de subagent fysica-ontwerper, eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     120,
+     60,
+     1000
+    ]
+   ]
+  },
+  {
+   "id": "or.stap_plafond",
+   "description": "Hooguit zoveel rekenstappen per beeld; een langer beeld wordt in zoveel gelijke stappen afgespeeld en niet ingehaald",
+   "unit": "n",
+   "source": "Meting ronde 11 (docs/rondes/ronde-11.md, A3): voorstel van de subagent fysica-ontwerper, eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     12,
+     3,
+     40
+    ]
+   ]
+  },
+  {
+   "id": "or.kussen_e_n_mm2",
+   "description": "Elasticiteitsmodulus van het oefenkussen (lineair elastisch, quasi-statisch); bepaalt de vorm van de vervorming, niet de naalddrempels",
+   "unit": "N/mm²",
+   "source": "Meting ronde 11 (A260): gekozen zodat de ruwe stijfheid onder de punt in de orde van or.indent_k1_n_mm ligt; geen meting van een kussen",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.05,
+     0.01,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "or.kussen_nu",
+   "description": "Poisson-getal van het oefenkussen",
+   "unit": "–",
+   "source": "Meting ronde 11 (A260); geen meting van een kussen",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.45,
+     0.3,
+     0.49
+    ]
+   ]
+  },
+  {
+   "id": "or.kussen_houddiepte_mm",
+   "description": "Een naald in een gat trekt het weefsel tot deze diepte mee (het vlekje van een gat)",
+   "unit": "mm",
+   "source": "Meting ronde 11 (docs/rondes/ronde-11.md, A3): voorstel van de subagent fysica-ontwerper, eigen modelkeuze, geen bron gecontroleerd; de halve dikte van het kussen",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2,
+     0.5,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "or.kussen_cel_t1_mm",
+   "description": "Celgrootte van de maas in de fijne zone, taak T1 (besluit 30 november: 1 mm, terugval 1,33 mm)",
+   "unit": "mm",
+   "source": "Meting ronde 11 (docs/rondes/ronde-11.md, A3): voorstel van de subagent fysica-ontwerper, eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     0.5,
+     1.35
+    ]
+   ]
+  },
+  {
+   "id": "or.kussen_cel_t0_mm",
+   "description": "Celgrootte van de maas in de fijne zone, taak T0 (de fijne zone dekt daar het hele doelgebied)",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 11.1 (A266); eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2,
+     1,
+     2.7
+    ]
+   ]
+  },
+  {
+   "id": "or.kussen_cel_max_per_breedte",
+   "description": "Grootste cel in de fijne zone als deel van de vlekbreedte (2 × or.tent_sigma_mm); grover lost het vlekje niet op (N7)",
+   "unit": "–",
+   "source": "Meting ronde 11 (A3: cellen van 4 mm lossen het vlekje niet op, 2 mm wel); eigen modelkeuze",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.9,
+     0.5,
+     0.9
+    ]
+   ]
+  },
+  {
+   "id": "or.kussen_marge_sigma",
+   "description": "De fijne zone reikt zoveel σ (or.tent_sigma_mm) voorbij het werkgebied: het bereik van een vlekje",
+   "unit": "σ",
+   "source": "Meting ronde 11 (docs/rondes/ronde-11.md, A3): voorstel van de subagent fysica-ontwerper, eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     3,
+     3,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "or.kussen_grove_cellen",
+   "description": "Aantal grove cellen van de fijne zone tot elke rand van het kussen, geometrisch groeiend",
+   "unit": "n",
+   "source": "Meting ronde 11 (docs/rondes/ronde-11.md, A3): voorstel van de subagent fysica-ontwerper, eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     3,
+     2,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "or.kussen_breedte_mm",
+   "description": "Breedte van het oefenkussen (langs de wond), zoals getekend",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 11.1 (A266); eigen modelkeuze, geen bron gecontroleerd; de maat die het OK-scherm al tekende",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     40,
+     80
+    ]
+   ]
+  },
+  {
+   "id": "or.kussen_diepte_mm",
+   "description": "Diepte van het oefenkussen (dwars op de wond), zoals getekend",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 11.1 (A266); eigen modelkeuze, geen bron gecontroleerd; de maat die het OK-scherm al tekende",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     40,
+     30,
+     60
+    ]
+   ]
+  },
+  {
+   "id": "or.kussen_toplaag_mm",
+   "description": "Dikte van de bovenste laag cellen van de maas (drie lagen: de toplaag, tot de halve dikte, tot de bodem)",
+   "unit": "mm",
+   "source": "Meting ronde 11 (docs/rondes/ronde-11.md, A3): voorstel van de subagent fysica-ontwerper, eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.75,
+     0.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "or.kussen_werk_t1_x_mm",
+   "description": "Breedte van het werkgebied van T1 langs de wond, rond het midden; de markeringen moeten erin liggen",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 11.1 (A266); eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     12,
+     8,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "or.kussen_werk_t1_z_mm",
+   "description": "Diepte van het werkgebied van T1 dwars op de wond, rond het midden",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 11.1 (A266); eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     9,
+     7,
+     14
+    ]
+   ]
+  },
+  {
+   "id": "or.kussen_rooster_mm",
+   "description": "Afstand van het rooster waarop de vlekjes worden voorbereid; een vlekje ertussen is een mengsel van de vier omliggende",
+   "unit": "mm",
+   "source": "Aanname bouwer ronde 11.1 (A266); eigen modelkeuze, geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.25,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "or.kussen_min_volume",
+   "description": "Kleinste volume van een cel in het getekende kussen, als deel van het volume in rust; bij een grotere verplaatsing dan het lineaire model kan tonen wordt de getekende vervorming evenredig verkleind tot deze grens (krachten en drempels blijven die van de volle verplaatsing)",
+   "unit": "–",
+   "source": "Aanname (voorstel fysica-ontwerper, ronde 11.1): numerieke grens van de tekening, geen weefseleigenschap; geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.1,
+     0.02,
+     0.3
+    ]
+   ]
   }
  ]
 }
