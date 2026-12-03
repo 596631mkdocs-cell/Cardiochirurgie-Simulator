@@ -97,3 +97,12 @@
 .icu-panel.off { display: none; }
 .dock-slot { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .dock-slot[hidden] { display: none; }
+
+/* From PR #38: the resuscitation bar and the stopped clock above the monitor, in its column. */
+.icu-main .monitor-wrap { gap: var(--s1); }
+.monitor-wrap > .resus-bar, .monitor-wrap > .hold-bar { flex: none; }
+.hold-bar { padding: var(--s1) var(--s3); border-radius: var(--r); background: var(--panel-2); border: 1px solid var(--line-strong); font-size: var(--fs-sm); font-weight: 600; }
+/* Prescribing: the orders at the foot of the drawer, scrolling on their own; a running pump is marked. */
+.modal-foot > .rx-orders { flex: 1 1 100%; max-height: clamp(90px, 22vh, 200px); overflow: auto; }
+.rx-orders .rx-h { margin-top: 0; }
+.badge.run-badge { color: #8fe3b0; border-color: #2f6b47; }

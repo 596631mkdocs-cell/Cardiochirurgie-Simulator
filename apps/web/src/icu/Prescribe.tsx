@@ -29,7 +29,18 @@ export function PrescribeDialog({ runner, onAct, onClose }: { runner: ScenarioRu
   const [first, setFirst] = useState(runningNow);
   const items = FORMULARY.filter((f) => (cat === 'alle' || f.category === cat) && matches(f, query)).sort((a, b) => Number(first.has(b.id)) - Number(first.has(a.id)));
   return (
-    <Modal title="Voorschrijven" onClose={onClose} wide>
+    <Modal
+      title="Voorschrijven"
+      onClose={onClose}
+      wide
+      footer={
+        // From PR #38: the orders stay in view at the foot of the drawer, however long the list above.
+        <section className="rx-orders" aria-label="Opdrachten">
+          <h3 className="rx-h">Opdrachten</h3>
+          <OrderList runner={runner} onAct={onAct} />
+        </section>
+      }
+    >
       <p className="muted small">
         Een opdracht gaat naar de verpleegkundige: klaarmaken, controleren en toedienen. Het effect begint bij de start, niet bij de opdracht. Doseringen per kg
         lichaamsgewicht ({fmt(runner.weightKg)} kg). Bereiken en tijden zijn placeholders.
@@ -51,10 +62,6 @@ export function PrescribeDialog({ runner, onAct, onClose }: { runner: ScenarioRu
         <tbody>{items.map((f) => <RxRow key={f.id} item={f} runner={runner} onAct={onAct} />)}</tbody>
       </table>
       {items.length === 0 && <p className="muted">Niets gevonden in deze categorie. Zoek op een andere naam of kies "Alle".</p>}
-      <section aria-label="Opdrachten">
-        <h3 className="rx-h">Opdrachten</h3>
-        <OrderList runner={runner} onAct={onAct} />
-      </section>
     </Modal>
   );
 }
@@ -65,6 +72,8 @@ function RxRow({ item, runner, onAct, standby }: { item: FormularyItem; runner: 
   const fluid = item.kind === 'fluid';
   const drug = info ? (item.id as DrugId) : null;
   const current = drug && item.kind === 'infusion' ? runner.snap.infusions[drug] ?? 0 : 0;
+  // From PR #38: a running pump is recognisable in the prescribing list (the medication tab lists only running ones).
+  const on = !standby && item.kind === 'infusion' && current > 0;
   const fp = runner.patient.p.fluid;
   const start = fluid ? (w >= 40 ? 500 : Math.round(fp.presetMlKg * w)) : info ? (current > 0 ? current : info.usual[0]) : null;
   const [dose, setDose] = useState(start === null ? '' : fluid ? String(start) : doseText(start));
@@ -103,9 +112,10 @@ function RxRow({ item, runner, onAct, standby }: { item: FormularyItem; runner: 
     setDone(`Opgedragen: ${plan?.label ?? item.label}`);
   };
   return (
-    <tr data-item={item.id} className={confirm && valid ? 'warnrow' : undefined}>
+    <tr data-item={item.id} className={[confirm && valid ? 'warnrow' : '', on ? 'running' : ''].filter(Boolean).join(' ') || undefined}>
       <th scope="row">
         <span className="rx-name">{item.label}</span>
+        {on && <span className="badge run-badge">loopt</span>}
         {ready && <span className="badge ok-badge">ligt klaar</span>}
         {!item.modelled && <span className="badge warn-badge">niet gemodelleerd</span>}
         <div className="muted small">
