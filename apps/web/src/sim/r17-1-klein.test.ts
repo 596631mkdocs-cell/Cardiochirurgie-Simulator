@@ -1,0 +1,45 @@
+// IC 17.1, the two small points left open after the counter-reading (docs/verslag-ronde-17.md): a resumed pump is
+// "hervat" in the lists of rewinding and what-if too, not "naar <dose>".
+import { describe, expect, it } from 'vitest';
+import { scenarioById } from '@dsim/content';
+import { ScenarioRunner, type RunnerAction, type Scenario } from '@dsim/scenario';
+import { describeChange, finalize, rewindChoices, whatIfChoices } from './session';
+
+const NORA_STANDBY: RunnerAction = { type: 'infusion_set', drug: 'noradrenaline', dose: 0, standby: true };
+const nora = (dose: number): RunnerAction => ({ type: 'infusion_set', drug: 'noradrenaline', dose });
+
+function run() {
+  const r = new ScenarioRunner(scenarioById('V1') as Scenario);
+  r.act(NORA_STANDBY);
+  r.runFor(120);
+  r.act(nora(0.06)); // resume
+  r.runFor(120);
+  r.act(nora(0.1)); // an ordinary change
+  r.runFor(120);
+  r.act({ type: 'infusion_set', drug: 'dobutamine', dose: 5 }); // a new syringe
+  r.runFor(60);
+  r.finish();
+  return finalize(r);
+}
+
+describe('IC 17.1 · hervatten in de lijsten van terugzetten en wat-als', () => {
+  const fr = run();
+  it('wat-als: stand-by, hervat, wijziging en nieuwe spuit heten elk wat ze waren', () => {
+    const texts = whatIfChoices(fr).map((c) => c.text);
+    expect(texts).toEqual(['noradrenaline op stand-by', 'noradrenaline hervat (0,06)', 'noradrenaline naar 0,10', 'dobutamine naar 5,0']);
+  });
+  it('terugzetten en de beschrijving van een wijziging zeggen ook "hervat"', () => {
+    expect(rewindChoices(fr).map((c) => c.text)).toContain('noradrenaline hervat (0,06)');
+    expect(describeChange(fr, { kind: 'weglaten', index: 1 })).toMatch(/^Weglaten: noradrenaline hervat \(0,06\)/);
+  });
+  it('een ingetrokken hervatting heet in de lijst nog steeds wat ze was toen ze werd opgedragen', () => {
+    const r = new ScenarioRunner(scenarioById('V1') as Scenario);
+    r.act(NORA_STANDBY);
+    r.runFor(120);
+    r.act(nora(0.06));
+    r.step();
+    r.act({ type: 'order_cancel', orderId: r.orders[1]!.id });
+    r.runFor(60);
+    expect(whatIfChoices(finalize(r)).map((c) => c.text).slice(0, 2)).toEqual(['noradrenaline op stand-by', 'noradrenaline hervat (0,06)']);
+  });
+});

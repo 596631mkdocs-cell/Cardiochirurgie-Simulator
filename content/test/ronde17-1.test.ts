@@ -483,6 +483,47 @@ describe('F10 · S1–S8 stoppen en stand-by', () => {
     expect(r.snap.infusions.dobutamine).toBe(5);
     expect(r.lumenOf('dobutamine')).toBe(lumen);
   });
+  it('S3 (open punt verslag): stand-by op een pomp die niet loopt, geeft geen opdracht en een melding; de patiënt merkt niets', () => {
+    const plain = new ScenarioRunner(sc('V1'));
+    const r = new ScenarioRunner(sc('V1'));
+    r.act({ type: 'infusion_set', drug: 'milrinon', dose: 0, standby: true });
+    r.step();
+    plain.step();
+    expect(r.orders.length).toBe(0);
+    expect(r.standbyDose('milrinon')).toBe(null);
+    expect(r.log.some((l) => /op stand-by/.test(l.text))).toBe(false);
+    expect(r.log.filter((l) => l.kind === 'waarschuwing' && /Stand-by niet uitgevoerd: Milrinon loopt niet/.test(l.text)).length).toBe(1);
+    expect(r.runlog.actions.length).toBe(1);
+    r.runFor(300);
+    plain.runFor(300);
+    expect(r.snap).toEqual(plain.snap);
+    // A second stand-by on a pump already on stand-by is refused as well; the kept dose stays.
+    const q = new ScenarioRunner(sc('V1'));
+    q.act(NORA_STANDBY);
+    q.runFor(60);
+    q.act(NORA_STANDBY);
+    q.step();
+    expect(q.orders.length).toBe(1);
+    expect(q.standbyDose('noradrenaline')).toBe(0.06);
+    // A stand-by while a new syringe is pending is an order (the pump is about to run).
+    const p = new ScenarioRunner(sc('V1'));
+    p.act({ type: 'infusion_set', drug: 'milrinon', dose: 0.3 });
+    p.step();
+    p.act({ type: 'infusion_set', drug: 'milrinon', dose: 0, standby: true });
+    p.step();
+    expect(p.orders.length).toBe(2);
+    expect(p.standbyDose('milrinon')).toBe(0.3);
+  });
+  it('S6 (open punt verslag): de runner weet per handeling uit het runlog welke opdracht ze werd', () => {
+    const r = new ScenarioRunner(sc('V1'));
+    r.act(NORA_STANDBY);
+    r.runFor(120);
+    r.act(nora(0.06));
+    r.runFor(60);
+    r.act({ type: 'drug_bolus', drug: 'calcium', dose: 10 });
+    r.runFor(60);
+    expect([0, 1, 2, 3].map((i) => r.orderKindAt(i))).toEqual(['infuus_standby', 'infuus_hervat', 'bolus', null]);
+  });
   it('S5: voor de herkenning is stand-by stoppen en hervatten het zetten van die dosis', () => {
     const k7 = sc('K7');
     const stop = scoreRun(k7, playScript(k7, [{ t: 120, action: { type: 'infusion_set', drug: 'adrenaline', dose: 0 } }]));

@@ -251,9 +251,9 @@ export function rewindChoices(run: FinishedRun): RewindChoice[] {
   const log = run.runner.runlog;
   const end = log.end_step ?? 0;
   const out: RewindChoice[] = [];
-  for (const a of log.actions) {
+  for (const [i, a] of log.actions.entries()) {
     if (a.step >= end) continue;
-    const text = describeAction(a.action, run.scenario, run.scenario.patient.weight_kg);
+    const text = describeAction(a.action, run.scenario, run.scenario.patient.weight_kg, run.runner.orderKindAt(i));
     const last = out[out.length - 1];
     if (last && last.step === a.step) last.text = `${last.text}; ${text}`;
     else out.push({ step: a.step, t: a.step * log.dt, text });
@@ -368,7 +368,7 @@ export function whatIfChoices(run: FinishedRun): WhatIfChoice[] {
   return log.actions.map((a, index) => {
     const f = doseField(a.action);
     const options = a.action.type === 'defibrillate' ? shockEnergies(run.runner) : null;
-    return { index, t: a.t, text: describeAction(a.action, run.scenario, w), dose: f ? { field: f, value: (a.action as unknown as Record<string, number>)[f] as number, unit: doseUnit(a.action), options } : null };
+    return { index, t: a.t, text: describeAction(a.action, run.scenario, w, run.runner.orderKindAt(index)), dose: f ? { field: f, value: (a.action as unknown as Record<string, number>)[f] as number, unit: doseUnit(a.action), options } : null };
   });
 }
 
@@ -460,7 +460,7 @@ export function describeChange(run: FinishedRun, c: WhatIfChange): string {
   const log = run.runner.runlog;
   const a = log.actions[c.index];
   if (!a) return '';
-  const text = describeAction(a.action, run.scenario, run.scenario.patient.weight_kg);
+  const text = describeAction(a.action, run.scenario, run.scenario.patient.weight_kg, run.runner.orderKindAt(c.index));
   if (c.kind === 'weglaten') return `Weglaten: ${text} (${mmss(a.t)})`;
   if (c.kind === 'verplaatsen') return `Naar ${mmss(c.step * log.dt)}: ${text} (was ${mmss(a.t)})`;
   return `Andere dosis: ${text} (${mmss(a.t)}) wordt ${String(c.value).replace('.', ',')} ${doseUnit(a.action)}`.trim();
