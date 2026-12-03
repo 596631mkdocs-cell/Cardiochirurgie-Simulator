@@ -22,11 +22,11 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
   van 8c.2 toont modelwaarden. Verslag: "8c.3" in `docs/verslag-ronde-8c.md`. Aannames A468–A469, vragen V355–V356.
   Tegenlezing T1–T3 verwerkt. **Let op:** PR #42 is samengevoegd in `ronde-8c-herstel-r8c` nádat #39 al in `main`
   zat; 8c.3 staat daardoor nog niet in `main`. Main (tot #44) is op 2026-12-03 binnengehaald op de branch, zonder
-  conflict. Er is een nieuwe pull request `ronde-8c-3-naast-elkaar` → `main` nodig. Review: wacht op R8c.3 van Astra.
+  conflict. Nieuwe pull request: #45 (`ronde-8c-3-naast-elkaar` → `main`). Review: wacht op R8c.3 van Astra.
 
 ## Volgende stap
 
-1. **8c.3:** nieuwe pull request naar `main` (zie hierboven); review R8c.3 van Astra afwachten en verwerken;
+1. **8c.3:** pull request #45 naar `main`; review R8c.3 van Astra afwachten en verwerken;
    speelmoment van de gebruiker. Daarmee is ronde 8c af.
 3. Open uit 8c.2 (zie "Wat nog niet klopt" in het verslag):
    - verschuiving van trekkingen binnen één stap;
