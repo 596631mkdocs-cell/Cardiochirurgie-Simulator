@@ -168,7 +168,25 @@ Tot dan schrijft de bouwer verdedigbare placeholders, als zodanig gemarkeerd (aa
    op dosis, en wat is het risico bij doorspuiten?
 5. Bij beslispunt 2a: welke aanwijzing hoort per casus in voorgeschiedenis of verslag, en welke is te veel?
 
-## Beslispunten
+## Besluiten van de gebruiker (3 december 2026)
+
+1a, 2a + d, 3a (met een aanvulling), 4a, 5a.
+
+- **2d (nieuw): om een aanwijzing vragen, op elk niveau, standaard uit.** Naast 2a krijgt de cursist de mogelijkheid
+  om tijdens het spelen naar de aanwijzingen te vragen, ook als specialist. De mogelijkheid staat standaard uit en gaat
+  aan in de instellingen. Criteria H7–H9 hieronder.
+- **3a met de aanvulling "alle runs opslaan als trainingsdata".** Nu bewaart de app alleen de laatste 20 runs
+  (`apps/web/src/sim/session.ts:480`, `localStorage`). Alles bewaren raakt opslag en export, niet alleen 17.1, en valt
+  buiten het IC-spoor; het staat als eigen voorstel in `docs/sporen/ic-17.md` (open punt 1) en wordt niet in 17.1
+  gebouwd. Het runlogveld voor stand-by (3a) is wel zo gekozen dat zulke runs later volledig na te spelen zijn.
+
+| | Criterium (door 2d) | Test | `main` nu |
+| --- | --- | --- | --- |
+| H7 | Instelling "Aanwijzingen op verzoek" staat standaard uit; uit is er tijdens het spelen geen knop en verandert er niets (N1 geldt ongewijzigd) | `icu/ronde17-1.test.ts` "H7: standaard uit"; e2e "R17.1 aanwijzing uit" | geen instelling |
+| H8 | Aan, op elk niveau (co-assistent, aios, specialist): een knop "Aanwijzing" toont de volgende nog niet getoonde zin uit `clues` (zonder het waarom, dat blijft voor de debrief); geen blinde term (B1) | `ronde17-1.test.ts` "H8: één aanwijzing per vraag, op elk niveau"; e2e "R17.1 aanwijzing aan" | n.v.t. |
+| H9 | Elke vraag om een aanwijzing staat in het runlog en in de debrief ("aanwijzing gevraagd om 4:12"); de score verandert er niet door; replay, terugzetten en wat als blijven exact (zoals S7) | `ronde17-1.test.ts` "H9: vraag in runlog en debrief, score gelijk" | n.v.t. |
+
+## Beslispunten (beantwoord, zie hierboven)
 
 1. **Hoeveel casussen in 17.1.** a) alle elf casussen (voorstel): F1 geldt voor elke casus, en het schema kan de
    velden dan verplicht maken; b) alleen V1 nu, de rest in een later subdoel, met optionele velden. Zonder keuze: a.
