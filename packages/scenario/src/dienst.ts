@@ -8,7 +8,8 @@
  * from the ICU runner's own clock, so the screen, the queue and the debrief read the same bookkeeping.
  */
 import { z } from 'zod';
-import { ScenarioRunner, type LogEntry, type RunnerAction } from './runner';
+import { ScenarioRunner, TEST_NAME, type LogEntry, type RunnerAction } from './runner';
+import type { InterpretableTest } from '@dsim/physio-engine';
 import type { Level, Scenario } from './schema';
 
 /**
@@ -384,8 +385,12 @@ export class Dienst {
         const ep = [...this.runner.alarmEpisodes].reverse().find((x) => x.id === e.ref);
         this.voegToe({ taak: 'ic', soort: 'alarm', stap, prioriteit: prio, alarm: e.ref, tekst: ep?.label ?? 'alarm' });
       } else if (e.kind === 'uitslag') {
-        const name = /^Uitslag beschikbaar: (.*?) \(afgenomen/.exec(e.text)?.[1] ?? 'onderzoek';
-        this.voegToe({ taak: 'ic', soort: 'uitslag', stap, tekst: `Uitslag beschikbaar: ${name}` });
+        // Two texts in the runner: a result that comes later ("Uitslag beschikbaar: <name> (afgenomen …)") and one that is
+        // ready at once ("Bevinding: <test>"). The queue names the test, without the time it was taken.
+        const later = /^Uitslag beschikbaar: (.*?) \(afgenomen/.exec(e.text)?.[1];
+        const direct = /^Bevinding: (.*)$/.exec(e.text)?.[1];
+        const tekst = later !== undefined ? `Uitslag beschikbaar: ${later}` : `Bevinding beschikbaar: ${TEST_NAME[direct as InterpretableTest] ?? direct ?? 'onderzoek'}`;
+        this.voegToe({ taak: 'ic', soort: 'uitslag', stap, tekst });
       } else this.voegToe({ taak: 'ic', soort: 'oproep', stap, tekst: oproepTekst(this.runner, e.ref) });
     }
   }

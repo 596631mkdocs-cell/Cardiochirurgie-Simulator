@@ -157,6 +157,13 @@ describe('D4: wat er op de IC gebeurt als je weg bent', () => {
     expect(kort.runner.status).toBe('beëindigd');
     expect(kort.wachtrij.some((x) => x.soort === 'ic_einde')).toBe(false);
   });
+  it('een directe bevinding noemt het onderzoek, geen algemeen "onderzoek" (eigen mutatieproef)', () => {
+    const d = speel(new Dienst(D1, ctx), [focus(0, 'mdo')], 20);
+    // De runner logt een bevinding die meteen klaar is als "Bevinding: <test>" (runner.ts, labaanvraag); hier nagebootst.
+    d.runner.log.push({ t: d.runner.t, kind: 'uitslag', text: 'Bevinding: echo', ref: '99' });
+    d.stap();
+    expect(d.wachtrij.at(-1)?.tekst).toBe('Bevinding beschikbaar: echo');
+  });
   it('ook wat de IC logt als de dienst door de cursist wordt beëindigd, telt', () => {
     const d = speel(new Dienst(D1, ctx), [focus(0, 'mdo')], 400);
     d.beeindig();
@@ -371,6 +378,9 @@ describe('D9: elke beeldreeks dezelfde dienst, ook met deelstappen', () => {
     const inv = new DeelstapInvoer<number>(120);
     expect(inv.index(12, 1)).toBe(1440);
     expect(inv.index(13 + 5 / 120, 1)).toBe(1565);
+    // Een stempel binnen een deelstap hoort bij die deelstap, ook vlak voor de volgende grens (afronden is fout).
+    expect(inv.index(9.999, 1)).toBe(1199);
+    expect(inv.index(0.75 / 120, 1)).toBe(0);
     expect(() => new DeelstapInvoer<number>(0)).toThrow();
   });
   it('de klok verliest of wint geen tijd door afronding: 600 brokken van 1/60 s zijn 10 stappen', () => {
