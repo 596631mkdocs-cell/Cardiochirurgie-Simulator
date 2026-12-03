@@ -1,0 +1,373 @@
+{
+ "beschrijving": "Ronde 6b-A.6: voorstel van het afstelscript. Verandert niets aan model, register of casussen. Placeholder: doelen zijn eigen keuze of tweeling, geen klinische waarheid.",
+ "casus": "V1",
+ "commit": "6cf075f418b32edc37df5bcc8aad7dc5d061b752",
+ "model": {
+  "engine_version": "0.6.0",
+  "register": "b385028c75478b4f6f8eae9d79e8e2f15af765f31ccb4bf361d0a5e6ca8ab3ac",
+  "scenario": "91d0ede78f0d6e5b9dee6020ca576de61c930c71b4ce45fe96affacc89fae6fa",
+  "doelen": "ff19bc00fd96b5a4e32a2dbcf3ec049a8e5193f0a1e9fec69c7e599f2dac579c"
+ },
+ "instellingen": {
+  "starts": [
+   [
+    0.5,
+    0.65,
+    0.6666666666666666,
+    0.35294117647058826,
+    0.6,
+    0.3333333333333333
+   ],
+   [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  ],
+  "budget_per_start": 150,
+  "j_stap": 0.05,
+  "te_bepalen_sd": 0.25
+ },
+ "zoekruimte": [
+  {
+   "id": "ernst",
+   "bereik": [
+    0.8,
+    1.2
+   ],
+   "register": 1
+  },
+  {
+   "id": "baro.a_v",
+   "bereik": [
+    0.05,
+    0.25
+   ],
+   "register": 0.18
+  },
+  {
+   "id": "hemo.stressed_fraction",
+   "bereik": [
+    0.2,
+    0.35
+   ],
+   "register": 0.3
+  },
+  {
+   "id": "hemo.msfp0",
+   "bereik": [
+    8,
+    25
+   ],
+   "register": 14
+  },
+  {
+   "id": "baro.gain",
+   "bereik": [
+    1,
+    6
+   ],
+   "register": 4
+  },
+  {
+   "id": "hemo.beta_rv",
+   "bereik": [
+    0.5,
+    2
+   ],
+   "register": 1
+  }
+ ],
+ "zoekruns": [
+  {
+   "start": [
+    0.5,
+    0.6499999999999999,
+    0.6666666666666665,
+    0.3529411764705883,
+    0.6000000000000001,
+    0.3333333333333335
+   ],
+   "x": [
+    0.5497335071023395,
+    0.7795899267994031,
+    0.364879325645175,
+    0.4008201632389028,
+    0.30426354956246815,
+    0.6894565949315812
+   ],
+   "kosten": 0.030369052938323836,
+   "evaluaties": 151
+  },
+  {
+   "start": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "x": [
+    0.28112275236627227,
+    0.5764627322641336,
+    0.5135167512854677,
+    0.8449949794232978,
+    0.2797865187450457,
+    0.7220283834800103
+   ],
+   "kosten": 0.0023068966450414344,
+   "evaluaties": 152
+  }
+ ],
+ "beste": {
+  "x": [
+   0.28112275236627227,
+   0.5764627322641336,
+   0.5135167512854677,
+   0.8449949794232978,
+   0.2797865187450457,
+   0.7220283834800103
+  ],
+  "waarden": [
+   {
+    "id": "ernst",
+    "value": 0.9124491009465089
+   },
+   {
+    "id": "baro.a_v",
+    "value": 0.1652925464528267
+   },
+   {
+    "id": "hemo.stressed_fraction",
+    "value": 0.27702751269282017
+   },
+   {
+    "id": "hemo.msfp0",
+    "value": 22.364914650196063
+   },
+   {
+    "id": "baro.gain",
+    "value": 2.3989325937252284
+   },
+   {
+    "id": "hemo.beta_rv",
+    "value": 1.5830425752200155
+   }
+  ],
+  "kosten": 0.0023068966450414344
+ },
+ "afgewezen": 0,
+ "evaluaties": 315,
+ "doelen": [
+  {
+   "id": "T1-1",
+   "split": "kalibratie",
+   "veld": "waarde",
+   "model": 3.683333333333333,
+   "typisch": 3.6666666666666665,
+   "z": 0.022727272727272645,
+   "binnen": true
+  },
+  {
+   "id": "T1-2",
+   "split": "kalibratie",
+   "veld": "waarde",
+   "model": 56.07288267544732,
+   "typisch": 55.96521595565692,
+   "z": 0.009619074808511626,
+   "binnen": true
+  },
+  {
+   "id": "T1-3",
+   "split": "kalibratie",
+   "veld": "waarde",
+   "model": 104.81572990144319,
+   "typisch": 105.58522306151846,
+   "z": -0.03643943431491979,
+   "binnen": true
+  },
+  {
+   "id": "T1-4",
+   "split": "kalibratie",
+   "veld": "waarde",
+   "model": 2.4864446425446127,
+   "typisch": 2.4891846438154777,
+   "z": -0.0055038128201389674,
+   "binnen": true
+  },
+  {
+   "id": "T1-5",
+   "split": "kalibratie",
+   "veld": "waarde",
+   "model": 64.4882946572375,
+   "typisch": 64.44840194657002,
+   "z": 0.0030949340451110023,
+   "binnen": true
+  },
+  {
+   "id": "T1-5",
+   "split": "kalibratie",
+   "veld": "begin_min",
+   "model": 1.7666666666666666,
+   "typisch": 1.7833333333333334,
+   "z": -0.01666666666666683,
+   "binnen": true
+  },
+  {
+   "id": "T1-5",
+   "split": "kalibratie",
+   "veld": "maximaal_min",
+   "model": 8.55,
+   "typisch": 8.55,
+   "z": 0,
+   "binnen": true
+  },
+  {
+   "id": "T1-6",
+   "split": "kalibratie",
+   "veld": "waarde",
+   "model": 63.65902515664284,
+   "typisch": 63.56703033542468,
+   "z": 0.007236048367583655,
+   "binnen": true
+  },
+  {
+   "id": "T1-7",
+   "split": "toets",
+   "veld": "waarde",
+   "model": 2.6967110359574162,
+   "typisch": 2.690134907739633,
+   "z": 0.012222673663806994,
+   "binnen": true
+  }
+ ],
+ "bepaalbaarheid": [
+  {
+   "id": "ernst",
+   "sd": 2.528016205321433,
+   "sd_alleen": 0.0993945028197653,
+   "te_bepalen": false,
+   "reden": "samenhang: de doelen zien deze waarde vooral samen met baro.a_v (correlatie 1.00)"
+  },
+  {
+   "id": "baro.a_v",
+   "sd": 13.533145936720745,
+   "sd_alleen": 0.16563053972806502,
+   "te_bepalen": false,
+   "reden": "samenhang: de doelen zien deze waarde vooral samen met ernst (correlatie 1.00)"
+  },
+  {
+   "id": "hemo.stressed_fraction",
+   "sd": 19.189711190045372,
+   "sd_alleen": 0.14714627992249776,
+   "te_bepalen": false,
+   "reden": "samenhang: de doelen zien deze waarde vooral samen met baro.a_v (correlatie 1.00)"
+  },
+  {
+   "id": "hemo.msfp0",
+   "sd": 19.491701107020944,
+   "sd_alleen": 0.30803790879534587,
+   "te_bepalen": false,
+   "reden": "geen invloed: de doelen verschuiven te weinig met deze waarde"
+  },
+  {
+   "id": "baro.gain",
+   "sd": 0.6401760829703405,
+   "sd_alleen": 0.05807166970716439,
+   "te_bepalen": false,
+   "reden": "samenhang: de doelen zien deze waarde vooral samen met hemo.msfp0 (correlatie 0.99)"
+  },
+  {
+   "id": "hemo.beta_rv",
+   "sd": 0.6592547521894787,
+   "sd_alleen": 0.315207077679308,
+   "te_bepalen": false,
+   "reden": "geen invloed: de doelen verschuiven te weinig met deze waarde"
+  }
+ ],
+ "richtingen": [
+  {
+   "sd": 0.045081757960720906,
+   "gewichten": {
+    "ernst": -0.4512163111250889,
+    "baro.a_v": 0.26998281231327026,
+    "hemo.stressed_fraction": 0.3047542216711484,
+    "hemo.msfp0": -0.14566871432157147,
+    "baro.gain": 0.7752014625157604,
+    "hemo.beta_rv": 0.09209399646569912
+   }
+  }
+ ],
+ "rekentijd_s": 158,
+ "tweeling": {
+  "x": [
+   0.3,
+   0.7,
+   0.3,
+   0.7,
+   0.3,
+   0.7
+  ],
+  "per_waarde": [
+   {
+    "id": "ernst",
+    "waar": 0.3,
+    "gevonden": 0.28112275236627227,
+    "verschil": 0.018877247633727723,
+    "te_bepalen": false,
+    "teruggevonden": null
+   },
+   {
+    "id": "baro.a_v",
+    "waar": 0.7,
+    "gevonden": 0.5764627322641336,
+    "verschil": 0.12353726773586637,
+    "te_bepalen": false,
+    "teruggevonden": null
+   },
+   {
+    "id": "hemo.stressed_fraction",
+    "waar": 0.3,
+    "gevonden": 0.5135167512854677,
+    "verschil": 0.2135167512854677,
+    "te_bepalen": false,
+    "teruggevonden": null
+   },
+   {
+    "id": "hemo.msfp0",
+    "waar": 0.7,
+    "gevonden": 0.8449949794232978,
+    "verschil": 0.14499497942329787,
+    "te_bepalen": false,
+    "teruggevonden": null
+   },
+   {
+    "id": "baro.gain",
+    "waar": 0.3,
+    "gevonden": 0.2797865187450457,
+    "verschil": 0.020213481254954313,
+    "te_bepalen": false,
+    "teruggevonden": null
+   },
+   {
+    "id": "hemo.beta_rv",
+    "waar": 0.7,
+    "gevonden": 0.7220283834800103,
+    "verschil": 0.02202838348001035,
+    "te_bepalen": false,
+    "teruggevonden": null
+   }
+  ],
+  "per_richting": [
+   {
+    "sd": 0.045081757960720906,
+    "verschil": 0.005472843827716838,
+    "teruggevonden": true
+   }
+  ]
+ }
+}

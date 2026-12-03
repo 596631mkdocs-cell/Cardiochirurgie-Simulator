@@ -1,0 +1,451 @@
+{
+ "beschrijving": "Ronde 6b-A.6: voorstel van het afstelscript. Verandert niets aan model, register of casussen. Placeholder: doelen zijn eigen keuze of tweeling, geen klinische waarheid.",
+ "casus": "V2",
+ "commit": "6cf075f418b32edc37df5bcc8aad7dc5d061b752",
+ "model": {
+  "engine_version": "0.6.0",
+  "register": "b385028c75478b4f6f8eae9d79e8e2f15af765f31ccb4bf361d0a5e6ca8ab3ac",
+  "scenario": "6537481625a6e9f041faf8b407ea485f7f82eebbd432d3df77998805faffde70",
+  "doelen": "f99c27be6a56790a6abc4cebe1c4617c380e0bd142ce49beef1da461025c99f2"
+ },
+ "instellingen": {
+  "starts": [
+   [
+    0.1538461538461538,
+    0.3333333333333333,
+    0.3333333333333333,
+    0.4999999999999999,
+    0.3333333333333333,
+    0.35294117647058826
+   ],
+   [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  ],
+  "budget_per_start": 150,
+  "j_stap": 0.05,
+  "te_bepalen_sd": 0.25
+ },
+ "zoekruimte": [
+  {
+   "id": "peri.vref_ml_kg",
+   "bereik": [
+    1.2,
+    2.5
+   ],
+   "register": 1.4
+  },
+  {
+   "id": "reexpl.open_s",
+   "bereik": [
+    300,
+    1200
+   ],
+   "register": 600
+  },
+  {
+   "id": "peri.p0",
+   "bereik": [
+    0.5,
+    2
+   ],
+   "register": 1
+  },
+  {
+   "id": "peri.drain_strip_gain",
+   "bereik": [
+    0.2,
+    0.8
+   ],
+   "register": 0.5
+  },
+  {
+   "id": "peri.evac_tau_s",
+   "bereik": [
+    60,
+    600
+   ],
+   "register": 240
+  },
+  {
+   "id": "hemo.msfp0",
+   "bereik": [
+    8,
+    25
+   ],
+   "register": 14
+  }
+ ],
+ "zoekruns": [
+  {
+   "start": [
+    0.15384615384615374,
+    0.3333333333333335,
+    0.3333333333333335,
+    0.5,
+    0.3333333333333335,
+    0.3529411764705883
+   ],
+   "x": [
+    0.28713433364928287,
+    0.6990034466206438,
+    0.2836634382254002,
+    0.5892251609960244,
+    0.21315224861604953,
+    0.6979293178728012
+   ],
+   "kosten": 0.00009085567141839535,
+   "evaluaties": 151
+  },
+  {
+   "start": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "x": [
+    0.38731974038414396,
+    0.699821747254914,
+    0.4271791114015122,
+    0.7098176354095758,
+    0.30749175948958785,
+    0.6986144557904925
+   ],
+   "kosten": 0.000017737296112474103,
+   "evaluaties": 151
+  }
+ ],
+ "beste": {
+  "x": [
+   0.38731974038414396,
+   0.699821747254914,
+   0.4271791114015122,
+   0.7098176354095758,
+   0.30749175948958785,
+   0.6986144557904925
+  ],
+  "waarden": [
+   {
+    "id": "peri.vref_ml_kg",
+    "value": 1.7035156624993872
+   },
+   {
+    "id": "reexpl.open_s",
+    "value": 929.8395725294225
+   },
+   {
+    "id": "peri.p0",
+    "value": 1.1407686671022683
+   },
+   {
+    "id": "peri.drain_strip_gain",
+    "value": 0.6258905812457456
+   },
+   {
+    "id": "peri.evac_tau_s",
+    "value": 226.04555012437743
+   },
+   {
+    "id": "hemo.msfp0",
+    "value": 19.87644574843837
+   }
+  ],
+  "kosten": 0.000017737296112474103
+ },
+ "afgewezen": 0,
+ "evaluaties": 314,
+ "doelen": [
+  {
+   "id": "A1",
+   "split": "kalibratie",
+   "veld": "waarde",
+   "model": 22.833333333333332,
+   "typisch": 22.833333333333332,
+   "z": 0,
+   "binnen": true
+  },
+  {
+   "id": "A2",
+   "split": "toets",
+   "veld": "waarde",
+   "model": 35.516666666666666,
+   "typisch": 35.05,
+   "z": 0.0665715644317644,
+   "binnen": true
+  },
+  {
+   "id": "A3",
+   "split": "kalibratie",
+   "veld": "waarde",
+   "model": 14.825490888658656,
+   "typisch": 14.827407924843786,
+   "z": -0.0006464502072267528,
+   "binnen": true
+  },
+  {
+   "id": "A5",
+   "split": "kalibratie",
+   "veld": "waarde",
+   "model": 305.61007966203965,
+   "typisch": 305.85949922899806,
+   "z": -0.004077355249504075,
+   "binnen": true
+  },
+  {
+   "id": "A6",
+   "split": "toets",
+   "veld": "waarde",
+   "model": 60.3545416471247,
+   "typisch": 60.27403955390542,
+   "z": 0.0066780071333433855,
+   "binnen": true
+  },
+  {
+   "id": "A6",
+   "split": "toets",
+   "veld": "begin_min",
+   "model": 0.03333333333333333,
+   "typisch": 0.03333333333333333,
+   "z": 0,
+   "binnen": true
+  },
+  {
+   "id": "A6",
+   "split": "toets",
+   "veld": "maximaal_min",
+   "model": 1.2,
+   "typisch": 0.6,
+   "z": 0.6,
+   "binnen": false
+  },
+  {
+   "id": "A7",
+   "split": "toets",
+   "veld": "waarde",
+   "model": 14.466666666666667,
+   "typisch": 13.85,
+   "z": 0.22262334536702788,
+   "binnen": true
+  },
+  {
+   "id": "A9",
+   "split": "kalibratie",
+   "veld": "waarde",
+   "model": 180.03310821756975,
+   "typisch": 180.0631215027482,
+   "z": -0.000833410109965168,
+   "binnen": true
+  },
+  {
+   "id": "A11",
+   "split": "toets",
+   "veld": "waarde",
+   "model": 68.14714768524047,
+   "typisch": 68.09865209461907,
+   "z": 0.003560686528275038,
+   "binnen": true
+  },
+  {
+   "id": "A11",
+   "split": "toets",
+   "veld": "begin_min",
+   "model": 0.016666666666666666,
+   "typisch": 0.016666666666666666,
+   "z": 0,
+   "binnen": true
+  },
+  {
+   "id": "A11",
+   "split": "toets",
+   "veld": "maximaal_min",
+   "model": 0.26666666666666666,
+   "typisch": 0.26666666666666666,
+   "z": 0,
+   "binnen": true
+  },
+  {
+   "id": "A12",
+   "split": "kalibratie",
+   "veld": "waarde",
+   "model": 15.5,
+   "typisch": 15.5,
+   "z": 0,
+   "binnen": true
+  }
+ ],
+ "bepaalbaarheid": [
+  {
+   "id": "peri.vref_ml_kg",
+   "sd": {
+    "$getal": "Infinity"
+   },
+   "sd_alleen": 0.11765820384881948,
+   "te_bepalen": false,
+   "reden": "samenhang: de doelen zien deze waarde vooral samen met peri.p0 (correlatie 1.00)"
+  },
+  {
+   "id": "reexpl.open_s",
+   "sd": 0.20666666666666694,
+   "sd_alleen": 0.20666666666666691,
+   "te_bepalen": true,
+   "reden": null
+  },
+  {
+   "id": "peri.p0",
+   "sd": {
+    "$getal": "Infinity"
+   },
+   "sd_alleen": 0.17723053867935198,
+   "te_bepalen": false,
+   "reden": "samenhang: de doelen zien deze waarde vooral samen met peri.vref_ml_kg (correlatie 1.00)"
+  },
+  {
+   "id": "peri.drain_strip_gain",
+   "sd": {
+    "$getal": "Infinity"
+   },
+   "sd_alleen": 0.16357263837665045,
+   "te_bepalen": false,
+   "reden": "samenhang: de doelen zien deze waarde vooral samen met peri.evac_tau_s (correlatie 1.00)"
+  },
+  {
+   "id": "peri.evac_tau_s",
+   "sd": {
+    "$getal": "Infinity"
+   },
+   "sd_alleen": 0.1366002651619296,
+   "te_bepalen": false,
+   "reden": "samenhang: de doelen zien deze waarde vooral samen met peri.drain_strip_gain (correlatie 1.00)"
+  },
+  {
+   "id": "hemo.msfp0",
+   "sd": {
+    "$getal": "Infinity"
+   },
+   "sd_alleen": 0.26685492999833477,
+   "te_bepalen": false,
+   "reden": "geen invloed: de doelen verschuiven te weinig met deze waarde"
+  }
+ ],
+ "richtingen": [
+  {
+   "sd": 0.08564815279951035,
+   "gewichten": {
+    "peri.vref_ml_kg": 0.6463213558240225,
+    "reexpl.open_s": 0,
+    "peri.p0": -0.4305143285215582,
+    "peri.drain_strip_gain": 0.3732892414533613,
+    "peri.evac_tau_s": -0.45457648735899914,
+    "hemo.msfp0": 0.22570218718248353
+   }
+  },
+  {
+   "sd": 0.12220206201666385,
+   "gewichten": {
+    "peri.vref_ml_kg": 0.4732212788153,
+    "reexpl.open_s": 0,
+    "peri.p0": -0.3095585443641904,
+    "peri.drain_strip_gain": -0.5238710306999854,
+    "peri.evac_tau_s": 0.6161350162683489,
+    "hemo.msfp0": 0.1617773587646683
+   }
+  },
+  {
+   "sd": 0.20666666666666691,
+   "gewichten": {
+    "peri.vref_ml_kg": 0,
+    "reexpl.open_s": 1,
+    "peri.p0": 0,
+    "peri.drain_strip_gain": 0,
+    "peri.evac_tau_s": 0,
+    "hemo.msfp0": 0
+   }
+  }
+ ],
+ "rekentijd_s": 362,
+ "tweeling": {
+  "x": [
+   0.3,
+   0.7,
+   0.3,
+   0.7,
+   0.3,
+   0.7
+  ],
+  "per_waarde": [
+   {
+    "id": "peri.vref_ml_kg",
+    "waar": 0.3,
+    "gevonden": 0.38731974038414396,
+    "verschil": 0.08731974038414397,
+    "te_bepalen": false,
+    "teruggevonden": null
+   },
+   {
+    "id": "reexpl.open_s",
+    "waar": 0.7,
+    "gevonden": 0.699821747254914,
+    "verschil": 0.00017825274508598277,
+    "te_bepalen": true,
+    "teruggevonden": true
+   },
+   {
+    "id": "peri.p0",
+    "waar": 0.3,
+    "gevonden": 0.4271791114015122,
+    "verschil": 0.12717911140151222,
+    "te_bepalen": false,
+    "teruggevonden": null
+   },
+   {
+    "id": "peri.drain_strip_gain",
+    "waar": 0.7,
+    "gevonden": 0.7098176354095758,
+    "verschil": 0.009817635409575809,
+    "te_bepalen": false,
+    "teruggevonden": null
+   },
+   {
+    "id": "peri.evac_tau_s",
+    "waar": 0.3,
+    "gevonden": 0.30749175948958785,
+    "verschil": 0.007491759489587857,
+    "te_bepalen": false,
+    "teruggevonden": null
+   },
+   {
+    "id": "hemo.msfp0",
+    "waar": 0.7,
+    "gevonden": 0.6986144557904925,
+    "verschil": 0.0013855442095074277,
+    "te_bepalen": false,
+    "teruggevonden": null
+   }
+  ],
+  "per_richting": [
+   {
+    "sd": 0.08564815279951035,
+    "verschil": 0.0016307028517581674,
+    "teruggevonden": true
+   },
+   {
+    "sd": 0.12220206201666385,
+    "verschil": 0.001200789502700107,
+    "teruggevonden": true
+   },
+   {
+    "sd": 0.20666666666666691,
+    "verschil": 0.00017825274508598277,
+    "teruggevonden": true
+   }
+  ]
+ }
+}

@@ -877,3 +877,17 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A481** (review R6b-A.4 B5) Of een kalibratievraag op een waarde reageert, telt over elk antwoord dat de vergelijking
   weegt: de hoofdwaarde en, bij vragen met tijden, begint na en maximaal na. Een tijd telt pas bij een verschuiving van
   ten minste 10 % en ten minste 1 minuut (de kleinste breedte van het protocol).
+- **A432** (ronde 6b-A.6) Het afstelscript telt een doel waarop het model geen antwoord geeft (het moment uit de vraag
+  komt niet) als z = 10; een combinatie die het model weigert of die de geldigheidsregel van 6b-A.4 breekt, kost 100 per
+  kalibratiedoel en wordt geteld. Zo kan de zoeker over de rand kijken zonder te stoppen; het zijn zoekkeuzes, geen
+  klinische getallen.
+- **A433** (ronde 6b-A.6) "Te bepalen" is een lineaire benadering rond de oplossing: als elk antwoord op één
+  bandbreedte na bekend is, is de standaardafwijking √((JᵀJ)⁻¹)ᵢᵢ hooguit een kwart van het bereik. Bij een sterk
+  niet-lineair beloop (een kanteling binnen het bereik) kan een waarde die zo "te bepalen" heet toch op twee plaatsen
+  passen; de tweelingproef en twee beginpunten vangen dat deels.
+- **A434** (ronde 6b-A.6) De tweelingdoelen leggen laag en hoog op 10 % onder en boven het modelantwoord; een tijd
+  (begint na, maximaal na) krijgt een halve breedte van ten minste een halve minuut, zodat de breedte van het protocol
+  (minstens 1 minuut) geldt. Een modelantwoord van precies 0 geeft geen tweelingdoel.
+- **A435** (ronde 6b-A.6) V1 heeft geen vragen in de vragenlijst; de tweelingproef gebruikt zeven eigen vragen in
+  hetzelfde formaat (`content/test/r6bA6-vragen.ts`, herkomst "eigen keuze"). Ze zijn geen voorstel voor een
+  vragenlijst over V1.
