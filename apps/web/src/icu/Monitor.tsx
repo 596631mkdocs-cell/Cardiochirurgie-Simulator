@@ -8,6 +8,16 @@ import { Prov } from '../prov';
 import { P } from '../ui';
 import { fmt, gas } from './format';
 
+/**
+ * Register values behind the spontaneous respiratory rate (review R6b-A.3 B5): the CO2 drive and its damping, and
+ * below the PaO2 threshold the hypoxic drive with its shift to rapid and shallow breathing (the tidal-volume floor is
+ * a multiple of the anatomical dead space).
+ */
+const RR_PROV_IDS = [
+  'spont.rr0', 'spont.rr_exponent', 'spont.co2_gain', 'spont.resp_depression',
+  'spont.hypoxic_threshold', 'spont.hypoxic_gain', 'spont.hypoxic_pattern_scale', 'spont.hypoxic_vt_floor', 'co2.vd_anat_per_kg',
+];
+
 export const COLORS = {
   ecg: '#3ddc84',
   abp: '#ff6b6b',
@@ -148,7 +158,7 @@ export function BedsideMonitor({ runner, runtime, units, alarms, scales, paused 
           </Tile>, SWEEP_SLOW)
         : row('resp', 'resp', COLORS.co2, 'Resp', ` · impedantie · ${spontaneous ? 'spontane ademhaling' : 'beademd'}`, RESP_RANGE[0], RESP_RANGE[1], `Ademhalingscurve, frequentie ${fmt(d.rr)} per minuut`,
           <Tile label="AF /min" limits={spontaneous ? <Prov ids={['alarm.rr_low', 'alarm.rr_high']} label="alarmgrenzen AF">{fmt(a.rrLow)} – {fmt(a.rrHigh)}</Prov> : undefined} color={COLORS.co2} alarm={co2Alarm}>
-            <Prov ids={['spont.rr0', 'spont.co2_gain', 'spont.resp_depression']} label="ademfrequentie"><span className="nval lg">{fmt(d.rr)}</span></Prov>
+            <Prov ids={RR_PROV_IDS} label="ademfrequentie"><span className="nval lg">{fmt(d.rr)}</span></Prov>
           </Tile>, SWEEP_SLOW)}
       <div className="mbottom">
         {has('temp') && (

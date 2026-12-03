@@ -104,7 +104,7 @@
       "id": "spont.hypoxic_gain", "description": "Relatieve toename van de ventilatie per mmHg PaO2 onder de drempel", "unit": "/mmHg",
       "source": "Aanname bouwer R1a", "confidence": "low",
       "reviewed_by": null, "reviewed_on": null, "validation_status": "placeholder",
-      "rows": [["alle", 0.03, 0.01, 0.035]]
+      "rows": [["alle", 0.03, 0.01, 0.03]]
     },
     {
       "id": "spont.hypoxic_pattern_scale", "description": "Hoeveel mmHg PaO2 onder de hypoxische drempel het teugvolume met een factor e dichter bij zijn ondergrens brengt (snel en oppervlakkig ademen bij gelijk ademminuutvolume); kleiner is een sterkere reactie", "unit": "mmHg",

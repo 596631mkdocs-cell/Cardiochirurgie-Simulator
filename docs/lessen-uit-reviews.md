@@ -90,9 +90,14 @@ waar het vandaan komt.
     maal de duur. Een end-to-endcontrole toetst de tijd die de beelden beslaan, of wat erin staat, niet hoeveel het
     er zijn; dezelfde familie als les 19. (CI van PR #8: drempel 300, op de runners 275 tot 390 beelden bij 4 tot 8
     beelden per seconde.)
-31. **Wat samen in één stap gebeurt, hoort niet vanzelf bij elke handeling in die stap.** Ken een melding of uitkomst
+31. **Toets een terugkoppeling ook na een omschakeling en lang genoeg.** Een lus die stabiel is als de patiënt er al in
+    start, kan na omschakelen een ander werkpunt vinden; meet daarom ook het venster aan het eind van een uur, en
+    toets combinaties van registergrenzen als twee waarden samen een voorwaarde bepalen (vloer tegen teugvolume in
+    rust). Een tekst die als achtergrond dient, zeg dan voor welk pad hij geldt en toets de gegenereerde debrief per pad.
+    (Review R6b-A.3, B1–B3.)
+32. **Wat samen in één stap gebeurt, hoort niet vanzelf bij elke handeling in die stap.** Ken een melding of uitkomst
     toe aan de handeling die haar gaf, of toon haar één keer bij het tijdstip; toets met twee handelingen in één stap,
     in beide volgordes. Zoek ook het laatste moment: een toestand ná de laatste stap telt mee. (Review R8c, B3 en B4.)
-32. **Een kenmerk is geen identiteit, een herberekening geen bewijs.** Twee pogingen kunnen dezelfde hash hebben: sla
+33. **Een kenmerk is geen identiteit, een herberekening geen bewijs.** Twee pogingen kunnen dezelfde hash hebben: sla
     op per poging. Een ingelezen bestand houdt zijn eigen versie, hash en controle; reken ze niet stil opnieuw uit en
     laat volgende stappen (terugzetten, vergelijken) van het bestand zelf uitgaan. (Review R8c, B1 en B2.)

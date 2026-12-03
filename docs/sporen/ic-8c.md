@@ -8,7 +8,7 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
 - **8c.1 (een run exact terugzetten):** samengevoegd in `main` (PR #25).
 - **8c.2 (één handeling anders):** samengevoegd in `main` (PR #31).
 - **Review R8c (issue #35, B1–B8):** alle acht nagespeeld en verwerkt op `ronde-8c-herstel-r8c` (vanaf `main`). B3 was
-  blokkerend. Verslag: "Review R8c verwerkt" in `docs/verslag-ronde-8c.md`; aannames A463–A466; lessen 31 en 32.
+  blokkerend. Verslag: "Review R8c verwerkt" in `docs/verslag-ronde-8c.md`; aannames A463–A466; lessen 32 en 33 (na de merge met main: 31 is van R6b-A.3).
   Pull request: zie `pnpm stand`. De reviewer moet B3 opnieuw bekijken (blokkerend).
 - **Eerder (8c.2):**
   - Besluiten 1a, 2a, 3a en 4a zoals voorgesteld.
