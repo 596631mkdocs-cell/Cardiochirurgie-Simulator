@@ -247,6 +247,12 @@ function DebriefView({ run }: { run: FinishedRun }) {
                 </ol>
               </Panel>
             )}
+            {/* IC round 17.1 (H6, H9): which sentences of the handover were a clue and why; and when the learner asked for one. */}
+            <Panel title="Aanwijzingen in de overdracht" className="dpanel">
+              <ul className="bullets" data-testid="debrief-clues">{d.clues.map((c) => <li key={c.text}><strong>{c.text}</strong> {c.why}</li>)}</ul>
+              {d.clueRequests.length > 0 && <ul className="bullets" data-testid="debrief-clue-requests">{d.clueRequests.map((c) => <li key={c.t}>{c.text}</li>)}</ul>}
+              <p className="muted small">De aanwijzingen zijn een eerste opzet (placeholder), nog niet door een clinicus beoordeeld. Vragen om een aanwijzing telt niet mee in de score.</p>
+            </Panel>
             <Panel title="Algemene leerpunten van dit scenario" className="dpanel">
               <ul className="bullets">{d.learningPoints.map((x) => <li key={x}>{x}</li>)}</ul>
             </Panel>

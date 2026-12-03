@@ -109,6 +109,121 @@
       "sternotomy": true
     }
   },
+  "handover": {
+    "form": "telefoon",
+    "reason": [
+      {
+        "text": "de patiënt net is overgenomen na een moeizame ingreep en ze de opname met je wil doorlopen."
+      },
+      {
+        "text": "De MAP is {map}, de CVD {cvp} en de PAP {pap}."
+      }
+    ],
+    "question": "Kun je nu komen voor de opname, en zeggen welke onderzoeken je erbij wilt?"
+  },
+  "history": {
+    "conditions": [
+      "Aortaklepstenose, ernstig",
+      "Eénvatslijden",
+      "Hartfalen, NYHA III"
+    ],
+    "medication": [
+      "furosemide",
+      "spironolacton",
+      "metoprolol",
+      "acetylsalicylzuur"
+    ],
+    "allergies": [
+      "jodiumhoudend contrast (benauwdheid)"
+    ],
+    "function": "Linkerkamerfunctie verminderd (ejectiefractie 35 %); kortademig bij lichte inspanning."
+  },
+  "or_report": {
+    "procedure": "Aortaklepvervanging met een mechanische klep en CABG ×1 (veneuze graft op de RCA).",
+    "times": "Pomptijd 170 min, afklemtijd 135 min.",
+    "weaning": "Tweede poging nodig om van de bypass te komen; daarna met lage dosis noradrenaline.",
+    "blood": "Geen donorbloed. Protamine volledig gegeven.",
+    "echo": "Klepprothese goed; linkerkamer aan het eind matig, slechter dan vóór de ingreep.",
+    "particulars": "Lange afklemtijd. Koude extremiteiten bij vertrek van de OK.",
+    "transfer": "Bij de start van je dienst lopen {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
+  },
+  "clues": [
+    {
+      "text": "Tweede poging nodig om van de bypass te komen; daarna met lage dosis noradrenaline.",
+      "why": "Moeizaam afgaan van de bypass wijst op een hart dat na de afklemtijd zwakker pompt."
+    },
+    {
+      "text": "Klepprothese goed; linkerkamer aan het eind matig, slechter dan vóór de ingreep.",
+      "why": "De echo liet al een verminderde pompfunctie zien; die kan de eerste uren verder dalen."
+    }
+  ],
+  "access": [
+    {
+      "id": "art",
+      "kind": "arterielijn",
+      "site": "a. radialis links",
+      "lumens": []
+    },
+    {
+      "id": "cvc",
+      "kind": "cvc",
+      "site": "v. subclavia links",
+      "lumens": [
+        "distaal",
+        "mediaal",
+        "proximaal"
+      ]
+    },
+    {
+      "id": "pac",
+      "kind": "pac",
+      "site": "via een introducer in de v. jugularis interna rechts",
+      "lumens": []
+    },
+    {
+      "id": "piv1",
+      "kind": "perifeer_infuus",
+      "site": "onderarm links",
+      "lumens": [
+        "enkel"
+      ]
+    },
+    {
+      "id": "pacing",
+      "kind": "pacedraden",
+      "site": "epicardiaal, atriaal en ventriculair",
+      "lumens": []
+    },
+    {
+      "id": "drain_med",
+      "kind": "drain",
+      "site": "mediastinaal",
+      "lumens": []
+    },
+    {
+      "id": "drain_pl",
+      "kind": "drain",
+      "site": "pleura links",
+      "lumens": []
+    },
+    {
+      "id": "tube",
+      "kind": "tube",
+      "site": "oraal",
+      "lumens": []
+    },
+    {
+      "id": "kath",
+      "kind": "katheter",
+      "site": "blaas",
+      "lumens": []
+    }
+  ],
+  "pump_lumens": {
+    "noradrenaline": "cvc/distaal",
+    "propofol": "cvc/mediaal",
+    "onderhoud": "piv1/enkel"
+  },
   "monitor": {
     "channels": [
       "ecg",

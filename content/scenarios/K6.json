@@ -96,6 +96,104 @@
       "sternotomy": true
     }
   },
+  "handover": {
+    "form": "aan_bed",
+    "reason": [
+      {
+        "text": "dat ze je het kind overdraagt bij je ronde, vier uur na de operatie."
+      }
+    ],
+    "question": "Wil je het beleid voor de komende uren met me doornemen?"
+  },
+  "history": {
+    "conditions": [
+      "Perimembraneus VSD met overcirculatie",
+      "Hartfalen, met sondevoeding"
+    ],
+    "medication": [
+      "furosemide",
+      "captopril"
+    ],
+    "allergies": [
+      "geen bekende allergieën"
+    ],
+    "function": "Voor de operatie snel moe en zweterig bij het drinken."
+  },
+  "or_report": {
+    "procedure": "Sluiting van het VSD met een patch via het rechteratrium.",
+    "times": "Pomptijd 80 min, afklemtijd 50 min.",
+    "weaning": "Van de bypass met milrinon en lage dosis adrenaline. Kort een trage, wisselende geleiding bij het loskomen, vanzelf hersteld.",
+    "blood": "Bypass gevuld met erytrocyten. Protamine volledig gegeven.",
+    "echo": "Geen restshunt; goede functie van beide kamers.",
+    "particulars": "Hechtingen van de patch dicht bij de rand van het defect, onder de tricuspidalisklep.",
+    "transfer": "Bij de start van je dienst lopen {dose:milrinon}, {dose:adrenaline} en {dose:morfine}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair; de pacemaker is aangesloten en staat stand-by."
+  },
+  "clues": [
+    {
+      "text": "Kort een trage, wisselende geleiding bij het loskomen, vanzelf hersteld.",
+      "why": "Een geleidingsstoornis die op de OK al even optrad, kan op de IC terugkomen."
+    },
+    {
+      "text": "Hechtingen van de patch dicht bij de rand van het defect, onder de tricuspidalisklep.",
+      "why": "Daar loopt de geleidingsbundel: zwelling rond de hechtingen kan de geleiding onderbreken."
+    }
+  ],
+  "access": [
+    {
+      "id": "art",
+      "kind": "arterielijn",
+      "site": "a. radialis links",
+      "lumens": []
+    },
+    {
+      "id": "cvc",
+      "kind": "cvc",
+      "site": "v. jugularis interna rechts",
+      "lumens": [
+        "distaal",
+        "mediaal",
+        "proximaal"
+      ]
+    },
+    {
+      "id": "piv1",
+      "kind": "perifeer_infuus",
+      "site": "voet links",
+      "lumens": [
+        "enkel"
+      ]
+    },
+    {
+      "id": "pacing",
+      "kind": "pacedraden",
+      "site": "epicardiaal, atriaal en ventriculair",
+      "lumens": []
+    },
+    {
+      "id": "drain_med",
+      "kind": "drain",
+      "site": "mediastinaal",
+      "lumens": []
+    },
+    {
+      "id": "tube",
+      "kind": "tube",
+      "site": "nasaal",
+      "lumens": []
+    },
+    {
+      "id": "kath",
+      "kind": "katheter",
+      "site": "blaas",
+      "lumens": []
+    }
+  ],
+  "pump_lumens": {
+    "milrinon": "cvc/distaal",
+    "adrenaline": "cvc/mediaal",
+    "morfine": "cvc/proximaal",
+    "onderhoud": "piv1/enkel"
+  },
   "monitor": {
     "channels": [
       "ecg",

@@ -102,6 +102,116 @@
       "sternotomy": true
     }
   },
+  "handover": {
+    "form": "telefoon",
+    "reason": [
+      {
+        "text": "de patiënt net van de OK is overgenomen en ze wil dat je hem beoordeelt."
+      },
+      {
+        "text": "De MAP is nu {map} en de CVD {cvp}."
+      }
+    ],
+    "question": "Wil je komen kijken en zeggen welke doelen je voor de nacht wilt?"
+  },
+  "history": {
+    "conditions": [
+      "Drievatslijden met stabiele angina pectoris",
+      "Hypertensie",
+      "Diabetes mellitus type 2, met tabletten"
+    ],
+    "medication": [
+      "acetylsalicylzuur",
+      "metoprolol",
+      "atorvastatine",
+      "metformine",
+      "hydrochloorthiazide (diureticum)"
+    ],
+    "allergies": [
+      "geen bekende allergieën"
+    ],
+    "function": "Goede linkerkamerfunctie; zelfstandig, wandelt dagelijks."
+  },
+  "or_report": {
+    "procedure": "CABG ×3 (LIMA op LAD, veneuze grafts op RCA en circumflexus), on-pump.",
+    "times": "Pomptijd 95 min, afklemtijd 70 min.",
+    "weaning": "Vlot van de bypass, met lage dosis noradrenaline.",
+    "blood": "Geen donorbloed; cell saver teruggegeven. Protamine volledig gegeven.",
+    "echo": "Goede functie van beide kamers, geen klepafwijkingen.",
+    "particulars": "Vochtbalans op de OK licht negatief. Ruime diurese na de bypass.",
+    "transfer": "Bij de start van je dienst lopen {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten. Actief opwarmen met een warmtedeken."
+  },
+  "clues": [
+    {
+      "text": "Vochtbalans op de OK licht negatief.",
+      "why": "Weinig reserve in de vulling: bij opwarmen en vaatverwijding zakt de voorbelasting snel."
+    },
+    {
+      "text": "Ruime diurese na de bypass.",
+      "why": "Verlies dat niet in de drains te zien is; samen met het diureticum thuis een reden om de vulling te volgen."
+    }
+  ],
+  "access": [
+    {
+      "id": "art",
+      "kind": "arterielijn",
+      "site": "a. radialis links",
+      "lumens": []
+    },
+    {
+      "id": "cvc",
+      "kind": "cvc",
+      "site": "v. jugularis interna rechts",
+      "lumens": [
+        "distaal",
+        "mediaal",
+        "proximaal"
+      ]
+    },
+    {
+      "id": "piv1",
+      "kind": "perifeer_infuus",
+      "site": "onderarm links",
+      "lumens": [
+        "enkel"
+      ]
+    },
+    {
+      "id": "pacing",
+      "kind": "pacedraden",
+      "site": "epicardiaal, atriaal en ventriculair",
+      "lumens": []
+    },
+    {
+      "id": "drain_med",
+      "kind": "drain",
+      "site": "mediastinaal",
+      "lumens": []
+    },
+    {
+      "id": "drain_pl",
+      "kind": "drain",
+      "site": "pleura links",
+      "lumens": []
+    },
+    {
+      "id": "tube",
+      "kind": "tube",
+      "site": "oraal",
+      "lumens": []
+    },
+    {
+      "id": "kath",
+      "kind": "katheter",
+      "site": "blaas",
+      "lumens": []
+    }
+  ],
+  "pump_lumens": {
+    "noradrenaline": "cvc/distaal",
+    "propofol": "cvc/mediaal",
+    "onderhoud": "piv1/enkel"
+  },
   "monitor": {
     "channels": [
       "ecg",

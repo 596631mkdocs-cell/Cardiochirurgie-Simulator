@@ -109,6 +109,113 @@
       "sternotomy": true
     }
   },
+  "handover": {
+    "form": "aan_bed",
+    "reason": [
+      {
+        "text": "dat ze je het kind overdraagt bij je ronde, drie uur na de operatie."
+      },
+      {
+        "text": "De temperatuur loopt op: nu {temp} °C.",
+        "when": [
+          {
+            "variable": "temp",
+            "op": ">=",
+            "value": 37.5
+          }
+        ]
+      }
+    ],
+    "question": "Wil je dat ik iets aan de temperatuur doe?"
+  },
+  "history": {
+    "conditions": [
+      "Tetralogie van Fallot",
+      "Hypoxemische aanvallen bij huilen"
+    ],
+    "medication": [
+      "propranolol"
+    ],
+    "allergies": [
+      "geen bekende allergieën"
+    ],
+    "function": "Voor de operatie saturatie rond 80 %; groeit langs de onderste lijn."
+  },
+  "or_report": {
+    "procedure": "Correctie: VSD-patch, resectie van het infundibulum en een transannulaire patch.",
+    "times": "Pomptijd 130 min, afklemtijd 90 min.",
+    "weaning": "Van de bypass met adrenaline en milrinon; de adrenaline moest daarna omhoog.",
+    "blood": "Bypass gevuld met erytrocyten; na de bypass plasma en trombocyten. Protamine volledig gegeven.",
+    "echo": "Geen restshunt, vrije uitstroom naar de longen, lekkage van de pulmonalisklep zoals te verwachten.",
+    "particulars": "Uitgebreide resectie van spier rond de uitstroom van de rechterkamer. Temperatuur liep aan het eind al op.",
+    "transfer": "Bij de start van je dienst lopen {dose:adrenaline}, {dose:milrinon} en {dose:morfine}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
+  },
+  "clues": [
+    {
+      "text": "Uitgebreide resectie van spier rond de uitstroom van de rechterkamer.",
+      "why": "Bewerking dicht bij de AV-knoop prikkelt het weefsel rond de knoop."
+    },
+    {
+      "text": "Van de bypass met adrenaline en milrinon; de adrenaline moest daarna omhoog.",
+      "why": "Catecholamines en koorts stimuleren een snel ritme vanuit de AV-knoop."
+    }
+  ],
+  "access": [
+    {
+      "id": "art",
+      "kind": "arterielijn",
+      "site": "a. radialis rechts",
+      "lumens": []
+    },
+    {
+      "id": "cvc",
+      "kind": "cvc",
+      "site": "v. femoralis rechts (lies)",
+      "lumens": [
+        "distaal",
+        "mediaal",
+        "proximaal"
+      ]
+    },
+    {
+      "id": "piv1",
+      "kind": "perifeer_infuus",
+      "site": "hand links",
+      "lumens": [
+        "enkel"
+      ]
+    },
+    {
+      "id": "pacing",
+      "kind": "pacedraden",
+      "site": "epicardiaal, atriaal en ventriculair",
+      "lumens": []
+    },
+    {
+      "id": "drain_med",
+      "kind": "drain",
+      "site": "mediastinaal",
+      "lumens": []
+    },
+    {
+      "id": "tube",
+      "kind": "tube",
+      "site": "nasaal",
+      "lumens": []
+    },
+    {
+      "id": "kath",
+      "kind": "katheter",
+      "site": "blaas",
+      "lumens": []
+    }
+  ],
+  "pump_lumens": {
+    "adrenaline": "cvc/distaal",
+    "milrinon": "cvc/mediaal",
+    "morfine": "cvc/proximaal",
+    "onderhoud": "piv1/enkel"
+  },
   "monitor": {
     "channels": [
       "ecg",

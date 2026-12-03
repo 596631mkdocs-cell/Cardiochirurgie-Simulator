@@ -27,9 +27,11 @@ export interface Settings {
   rhythmLabels: boolean;
   /** Round 6: a start from the case list gives a new patient, or the standard patient (the case as described). */
   patients: 'nieuw' | 'standaard';
+  /** IC round 17.1 (H7, beslispunt 2d): a button that gives one clue of the handover at a time; off by default. */
+  cluesOnRequest: boolean;
 }
 
-const DEFAULT_SETTINGS: Settings = { level: 'aios', lang: 'nl', units: 'nl', sound: false, volume: 0.6, night: false, provenance: false, rhythmLabels: true, patients: 'nieuw' };
+export const DEFAULT_SETTINGS: Settings = { level: 'aios', lang: 'nl', units: 'nl', sound: false, volume: 0.6, night: false, provenance: false, rhythmLabels: true, patients: 'nieuw', cluesOnRequest: false };
 
 export type DemoStep = 'lab' | 'scenario' | 'debrief' | 'review';
 export interface DemoState {

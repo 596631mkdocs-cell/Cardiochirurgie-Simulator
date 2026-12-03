@@ -870,3 +870,38 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   zuurstof noemt de voorwaarde: de extra ademprikkel verdwijnt pas als de PaO2 boven de drempel komt (patiënt 0 op
   420 s: neusbril 4 L/min → PaO2 42,9, AF 33,9; high flow 60 L/min FiO2 1 → PaO2 66,8, AF 15,0). Dit vervangt de
   formulering "met zuurstof verdwijnt de snelle ademhaling" van A421.
+- **A470** (IC 17.1, F1) Reden en vraag van de verpleegkundige per casus zijn eigen tekst (placeholder). Casussen
+  waarvan de aanleiding pas na 40–45 s komt (V5, V8, K1, K6, K7), beginnen aan bed: de verpleegkundige draagt over bij
+  de ronde. Het script verschuift niet (N1). Elke bewering over de toestand heeft een voorwaarde op t = 0 of noemt
+  alleen een getal van de monitor (R5).
+- **A471** (IC 17.1, F2) Voorgeschiedenis (ziekten, thuismedicatie, allergieën, functie) en OK-verslag (ingreep,
+  tijden, afgaan van de bypass, bloedproducten en protamine, echo, bijzonderheden, overdracht) zijn verdedigbare
+  placeholders in eigen woorden, geen tekst uit een richtlijn of een echt verslag. Pomp- en afklemtijden en
+  bloedproducten zijn getypt: het model kent ze niet. Doses, temperatuur, drains, beademing en onderhoud komen uit
+  het model via sjablonen (H3).
+- **A472** (IC 17.1, H6, 2a) De aanwijzingen per casus (twee per casus) zijn feiten die bij het beloop passen, nooit de
+  diagnose of iets wat per patiënt getrokken is. Het waarom staat alleen in de debrief.
+- **A473** (IC 17.1, F3) Toegangen per casus: volwassenen een arterielijn (a. radialis links), een CVC met drie lumens
+  (v. jugularis interna rechts, of v. subclavia links naast een PA-katheter via de jugularis), één perifeer infuus,
+  epicardiale pacedraden, een mediastinale en een linker pleuradrain, tube en blaaskatheter. Zuigelingen: arterielijn,
+  CVC met drie lumens in de lies (K1, K7) of de hals (K6), K1 een transthoracale PA-lijn, één perifeer infuus. Het
+  onderhoudsinfuus loopt perifeer, de pompen op de CVC. Eén pomp per lumen; geen menging op één lumen.
+- **A474** (IC 17.1, L4) Een middel dat tijdens het spelen start, krijgt het eerste vrije lumen in de volgorde van de
+  lijst. Stoppen geeft het lumen vrij zodra de pomp stilstaat; stand-by houdt het vast. Zonder vrij lumen loopt het
+  middel toch ("geen vrij lumen; in het echt eerst een extra toegang (niet gemodelleerd)"); een later vrijgekomen lumen
+  gaat niet alsnog naar dat middel.
+- **A475** (IC 17.1, F10) Stand-by gebruikt de vertraging van stoppen (`order.delay_infusion_stop_s`), hervatten die
+  van een dosiswijziging (`order.delay_infusion_change_s`). De pomp bewaart de dosis waarop hij liep, of die van een
+  nog niet gestarte opdracht. Geen tijdslimiet aan een stand-by binnen een casus. Een ingetrokken stand-by, hervatting
+  of stop zet de stand-by terug zoals hij was.
+- **A476** (IC 17.1, L5, 5a) De tekening aan bed leidt de plek van een toegang af uit de tekst van de plaats (hals,
+  subclavia, lies, transthoracaal, arm of voet); een vochtbolus loopt in de tekening via de toegang van het onderhoud.
+- **A477** (IC 17.1, tegenlezing T1/T3) De stand-by van een pomp volgt uit de opdrachten voor dat middel die niet zijn
+  ingetrokken, in volgorde, vanaf de dosis op t = 0. Een ingetrokken opdracht telt dus nergens meer mee: niet voor de
+  bewaarde dosis, niet voor "hervat" of "wijzigen", en niet voor de vraag of de pomp al loopt (een ingetrokken nieuw
+  middel is opnieuw opgedragen weer een nieuwe spuit). De overdracht en het OK-verslag noemen waarden uit het model
+  "bij de start van je dienst", nooit "bij aankomst".
+- **A478** (IC 17.1, herstel na de tegenlezingen) Een stand-by wordt geweigerd, met een melding en zonder opdracht, als
+  de pomp na de opdrachten die nog wachten niet loopt (nooit gestart, een stop of stand-by wacht nog, al op stand-by),
+  en altijd op iNO (dat loopt via de ventilator). Wie een start intrekt waar een wachtende stand-by op leunt, trekt de
+  stand-by mee in. Of in het echt een stop of een latere stand-by moet winnen, is niet nagegaan (V363).

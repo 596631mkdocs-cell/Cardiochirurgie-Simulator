@@ -107,6 +107,115 @@
       "sternotomy": true
     }
   },
+  "handover": {
+    "form": "aan_bed",
+    "reason": [
+      {
+        "text": "dat ze je het kind overdraagt nu je bij je ronde langskomt."
+      },
+      {
+        "text": "Ze gaat de tube zo uitzuigen."
+      }
+    ],
+    "question": "Wil je dat ik vóór het uitzuigen nog iets geef?"
+  },
+  "history": {
+    "conditions": [
+      "Groot perimembraneus VSD",
+      "Groeiachterstand (gewicht onder de derde percentiel)",
+      "Trisomie 21"
+    ],
+    "medication": [
+      "furosemide",
+      "spironolacton",
+      "ijzerdruppels"
+    ],
+    "allergies": [
+      "geen bekende allergieën"
+    ],
+    "function": "Voor de operatie snel moe bij het drinken; sondevoeding aanvullend."
+  },
+  "or_report": {
+    "procedure": "Patchsluiting van het VSD via het rechteratrium.",
+    "times": "Pomptijd 85 min, afklemtijd 55 min.",
+    "weaning": "Van de bypass met milrinon; in het begin hoge druk in de longslagader, daarna gezakt.",
+    "blood": "Bypass gevuld met erytrocyten; na de bypass plasma. Protamine volledig gegeven.",
+    "echo": "Geen restshunt; rechterkamer goed, geschatte druk in de longslagader halfsysteem.",
+    "particulars": "Bij elke prikkel op de OK steeg de druk in de longslagader kort. Transthoracale PA-lijn geplaatst voor de bewaking.",
+    "transfer": "Bij de start van je dienst lopen {dose:milrinon}, {dose:midazolam} en {dose:morfine}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten. iNO staat klaar bij de ventilator."
+  },
+  "clues": [
+    {
+      "text": "Bij elke prikkel op de OK steeg de druk in de longslagader kort.",
+      "why": "De longvaten reageren sterk op prikkels zoals uitzuigen: een reden om de sedatie te verdiepen vóór zo’n prikkel."
+    },
+    {
+      "text": "Trisomie 21",
+      "why": "Kinderen met trisomie 21 hebben vaker reactieve longvaten."
+    }
+  ],
+  "access": [
+    {
+      "id": "art",
+      "kind": "arterielijn",
+      "site": "a. femoralis rechts",
+      "lumens": []
+    },
+    {
+      "id": "cvc",
+      "kind": "cvc",
+      "site": "v. femoralis links (lies)",
+      "lumens": [
+        "distaal",
+        "mediaal",
+        "proximaal"
+      ]
+    },
+    {
+      "id": "pac",
+      "kind": "pac",
+      "site": "transthoracaal",
+      "lumens": []
+    },
+    {
+      "id": "piv1",
+      "kind": "perifeer_infuus",
+      "site": "hand links",
+      "lumens": [
+        "enkel"
+      ]
+    },
+    {
+      "id": "pacing",
+      "kind": "pacedraden",
+      "site": "epicardiaal, atriaal en ventriculair",
+      "lumens": []
+    },
+    {
+      "id": "drain_med",
+      "kind": "drain",
+      "site": "mediastinaal",
+      "lumens": []
+    },
+    {
+      "id": "tube",
+      "kind": "tube",
+      "site": "nasaal",
+      "lumens": []
+    },
+    {
+      "id": "kath",
+      "kind": "katheter",
+      "site": "blaas",
+      "lumens": []
+    }
+  ],
+  "pump_lumens": {
+    "milrinon": "cvc/distaal",
+    "midazolam": "cvc/mediaal",
+    "morfine": "cvc/proximaal",
+    "onderhoud": "piv1/enkel"
+  },
   "monitor": {
     "channels": [
       "ecg",

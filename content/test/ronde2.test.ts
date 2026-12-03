@@ -1,6 +1,6 @@
 // Ronde 2, de patiënt aan bed: acceptatiecriteria B1, B2 en B4 (docs/rondeplan.md). B3 (scherm) staat in e2e/run.mjs.
 import { describe, expect, it } from 'vitest';
-import { EXAM_LABEL, EXAM_PARTS, examDuration, examFindings, findBlindTerms, handoverText, playScript, publicCard, ScenarioRunner, type ExamPart, type LogEntry, type RunnerAction, type Scenario } from '@dsim/scenario';
+import { dossierView, EXAM_LABEL, EXAM_PARTS, examDuration, examFindings, findBlindTerms, handoverText, handoverView, playScript, publicCard, ScenarioRunner, type ExamPart, type LogEntry, type RunnerAction, type Scenario } from '@dsim/scenario';
 import { scoreRun } from '@dsim/scoring';
 import { RUN_SCRIPTS, SCENARIOS, scenarioById } from '../index';
 
@@ -32,7 +32,11 @@ describe('B1: de casus verklapt zichzelf niet', () => {
     const allTerms = SCENARIOS.flatMap((s) => s.blind_terms);
     for (const s of SCENARIOS) {
       const c = publicCard(s);
-      const text = [c.heading, c.title, ...c.lines, handoverText(s)].join(' ');
+      // Ronde 17.1 (R4, H5): ook de reden en de vraag van de verpleegkundige, de voorgeschiedenis en het OK-verslag.
+      const r = new ScenarioRunner(s);
+      const h = handoverView(r);
+      const d = dossierView(r);
+      const text = [c.heading, c.title, ...c.lines, handoverText(s), h.opening, h.reason, h.question, h.historyLine, ...d.history.map((x) => x.text), ...d.report.map((x) => x.text)].join(' ');
       expect(findBlindTerms(text, allTerms), s.id).toEqual([]);
       expect(text).not.toContain(s.title);
       for (const o of s.learning_objectives) expect(text).not.toContain(o);
