@@ -329,3 +329,106 @@ Noot: de aannames A455–A462 uit 8c.2 worden in verslag en vragen genoemd, maar
 
 Mutatieproeven van de tegenlezer: B3 (2 tests rood), B4 (3), B6 (1), B7 (3), B8 (2). Voor B1 en B5 geen mutatie.
 
+# 8c.3 — Beide beloops naast elkaar
+
+Branch `ronde-8c-3-naast-elkaar`, gestapeld op `ronde-8c-herstel-r8c` (PR #39). Besluiten 1a (grafieken in het paneel
+"Wat als"), 2a (tabel en grafiek allebei modelwaarden uit de trend), 3a (CI, tegenlezer en speelmoment).
+
+## Wat er veranderde
+
+- Onder de uitkomst van een variant staat per reeks van de debrief (MAP, HF, CVD, SaO2, CI, lactaat, en PAP of PaCO2
+  als de casus die heeft) een grafiek: je run doorgetrokken, de variant gestippeld, over 0:00 tot het einde van je run.
+- Alles komt uit één zuivere functie, `whatIfSeries` (`apps/web/src/sim/whatifChart.ts`), die het paneel en
+  `window.dsim.whatIfTrend()` allebei lezen. De punten zijn de trendpunten van `res.original` en `res.runner`.
+- Per reeks in woorden één van drie: "De lijnen vallen samen: in het model geen verschil in deze waarde", "Verschil te
+  klein om te zien (grootste verschil …)" of "Anders vanaf mm:ss, grootste verschil … op mm:ss". Eindigt de variant
+  eerder, dan staat er "(tot mm:ss, waar de variant eindigt)" bij.
+- Markeringen: de wijziging (oud en nieuw moment), de start van een opdracht in run en variant (uit de log), "Opdracht
+  in de variant niet gegeven" of "niet gestart", de kansuitkomsten en het eerste ritmeverschil (de woorden van de lijst
+  van 8c.2), en het einde van de variant. Banden: "gelijk aan je run tot mm:ss" (grijs), circulatiestilstand in je run
+  (rood) en in de variant (oranje). `LineChart` kreeg daarvoor één optionele prop: een eigen kleur per band.
+- Onder elke grafiek een uitklapbare tabel met tijd, je run en variant, uit dezelfde punten.
+- De tabel van 8c.2 toont nu modelwaarden (het laatste trendpunt): HF, MAP, SaO2 (was SpO2 van de monitor) en lactaat.
+  Bij circulatiestilstand staat dat bij de afloop. Precies die test (H10 in `whatif.test.ts`) en de twee e2e-regels
+  die de tabel lezen, zijn aangepast, zoals N14 vooraf noemde.
+
+## Criteria
+
+| | Test | Uitkomst |
+| --- | --- | --- |
+| N1 | `ronde8c3.test.ts`, 22 voorbeeldruns, 370 varianten | de lijn van de run is bit voor bit de trend van de debrief; beide lijnen zijn de trendpunten |
+| N2 | `ronde8c3.test.ts` (V7-goed, handeling 5 weg: einde 25:11, buiten het raster; dt 1, 0,5, 2) en `whatifChart.test.ts` | gekoppeld op tijd |
+| N3 | `ronde8c3.test.ts` | over 370 varianten nooit een verschil vóór de wijziging |
+| N4 | `whatifChart.test.ts` (V3-goed, vasopressine 7:00 weg en 60 s later) | oud en nieuw moment, start in run en variant, "niet gegeven" |
+| N5 | `whatifChart.test.ts` (grens 0 en 1 decimaal, net onder, op en boven; een verschil over een afrondingsgrens) en telling | 370 varianten: **gelijk 166, anders 204**; per reeks gelijk 1365, te klein 276, anders 1319 |
+| N6 | `whatifChart.test.ts` (V8-schadelijk zonder compressies: variant overleden 10:40) | lijn stopt op 10:40, run loopt door tot 30:41 |
+| N7 | `whatifChart.test.ts` | banden uit de trend, apart per kant |
+| N8 | `whatifChart.test.ts` (V8-goed, schok 1:12 weg) | elke kansuitkomst en het ritmeverschil als markering |
+| N9 | e2e | titel, legenda in woorden, placeholdermarkering, geen "veilig" |
+| N10 | `whatif.test.ts` H10, e2e | tabel = laatste trendpunt |
+| N11 | `whatifChart.test.ts`, e2e | elk punt van beide lijnen in de tabel |
+| N12 | `whatif.test.ts`, e2e | A dan B toont B; na een weigering geen grafieken, `whatIfTrend()` geeft `null` |
+| N13 | e2e | aantal grafieken en de woorden gelijk aan `window.dsim.whatIfTrend()` |
+| N14 | alle tests | alleen de vooraf genoemde tabeltest gewijzigd; `whatIf`, runlog en engine onveranderd |
+
+De telling bij N5 wijkt af van de proef in de criteria (159 gelijk, 18 te klein). Gelijk: de varianten "andere
+schokenergie" gebruiken sinds review R8c B7 een aangeboden stand, en die geeft in het model dezelfde uitkomst. Te klein:
+na tegenlezing T1 geldt "te klein om te zien" alleen als nergens een ander getal op het scherm staat; per variant heeft
+nu elke variant met een verschil minstens één reeks die zichtbaar anders is.
+
+## Mutatieproeven (N15)
+
+| Mutatie | Rood |
+| --- | --- |
+| M1 koppelen op volgnummer | eerst **niet** rood; daarna een gerichte N2-test in `whatifChart.test.ts` toegevoegd, die nu rood wordt |
+| M2 vergelijken op afgeronde waarden | N5 |
+| M3 grens `<` wordt `≤` | N5 (vóór T1; de grens is nu "geen ander getal op het scherm", getoetst met net onder, op en boven en 4,4 tegen 4,6) |
+| M4 laatste waarde van de variant doortrekken | N6 |
+| M5 stilstand uit de monitor | n.v.t.: `whatIfSeries` kent alleen de trend |
+| M6 grafieken laten staan na een weigering | niet als mutatie gedraaid; de e2e (N12) leest `whatIfTrend()` na een weigering |
+| M7 tabel uit `display` | H10 (2 tests) |
+
+## Tegenlezing
+
+| | Bevinding | Ernst | Verwerkt |
+| --- | --- | --- | --- |
+| T1 | "Te klein om te zien" terwijl de tabel twee getallen toonde (157 van 370 varianten; V1-goed CVD 4 tegen 5) | belangrijk | Hersteld: "te klein" alleen als geen getoond getal verschilt. Tests eerst rood (4,4 tegen 4,6; de V1-goed-proef) |
+| T2 | "Daarna loopt alleen je run door" ook als de run op hetzelfde moment eindigde (281 van 308); de N6-test stopte vóór de bewering | belangrijk | Hersteld: "De variant eindigt ook om …" bij hetzelfde einde; de N6-test gebruikt een variant die echt niet verder is doorgerekend. Tests eerst rood |
+| T3 | Bij stilstand stond de waarde in de tabel naast het label, niet in plaats ervan (V1-schadelijk: SaO2 96 bij een overleden patiënt) | klein | Hersteld: HF, MAP en SaO2 tonen "– (stilstand)"; lactaat blijft. Test eerst rood; e2e aangepast |
+| — | `lastChart` bleef na het verlaten van de debrief staan (niet nagespeeld door de tegenlezer) | — | Hersteld: wordt leeggemaakt als het paneel verdwijnt |
+
+Mutaties door de tegenlezer: N5 (`<` → `≤`), N2 (volgnummer) en N10 (`display`) werden rood.
+
+## Eigen controle
+
+- Schermafdruk van V8-schadelijk zonder compressies: titel, legenda, einde en stilstand in woorden; MAP "Anders vanaf
+  1:10, grootste verschil 32 mmHg op 2:30"; lactaat "grootste verschil 0,3 mmol/L op 10:40".
+- Op telefoonbreedte (390 px) scrolt de pagina niet horizontaal. De laatste waarde rechts van een grafiek valt daar
+  deels buiten beeld (bestaand gedrag van `LineChart`).
+- Duur in de browser niet apart gemeten; de e2e rekent en tekent binnen de bestaande wachttijd van 15 s.
+
+## Lessen uit de reviews, punt voor punt
+
+| Les | Hier |
+| --- | --- |
+| 1, 28 Scherm = boekhouding | Gedaan: één functie voor scherm en `window.dsim`; tabel = laatste trendpunt |
+| 2 Elke tijdstap | Gedaan: N2 bij dt 1, 0,5 en 2 |
+| 5 Benoem de toestand | Gedaan: drie toestanden, nooit "veilig"; een eerder einde staat erbij |
+| 6, 8, 26 Test kan rood | Gedaan: tests eerst rood (module ontbrak); mutatietabel; M1 leidde tot een extra test |
+| 7, 18 Exact, onafgerond | Gedaan: `bitDiff` en `Object.is` op de onafgeronde waarden |
+| 14 Getallen uit de uitvoer | Gedaan: 166, 18, 186 uit deze sessie |
+| 15 Toestand die eindigt | Gedaan: N12 |
+| 16 Twee grenzen | Gedaan: net onder, op en boven bij 0 en 1 decimaal |
+| 17 Vrijstelling vooraf | Gedaan: alleen de tabeltest, zoals N14 noemde |
+| 19, 30 E2E | Gedaan: geen drempel op duur of beeldaantal |
+| 22 Melding en handeling | Gedaan: markeringen met de woorden van de lijst van 8c.2 |
+| 27 Andere uitkomst, andere versie | N.v.t.: `whatIf` en de engine veranderen niet |
+| 32, 33 (R8c) | Gedaan: de lijnen koppelen op tijd; niets wordt opnieuw berekend |
+| Overige (OK-meetkunde, scanners, bronnen) | N.v.t. |
+
+## Wat nog niet klopt
+
+- Tijdens circulatiestilstand tonen de lijnen modelwaarden (SaO2 rond 94 % zonder circulatie), zoals de tijdlijn van de
+  debrief. De band en de tabel zeggen dat er een stilstand is; of de lijn leeg moet blijven, is een vraag (V355).
+- De markeringen staan in alle grafieken; bij veel kansuitkomsten wordt het druk.
+

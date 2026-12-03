@@ -24,7 +24,7 @@ staat in `docs/tijdpad-R2.md`. Nieuwe rondes staan elk in een eigen bestand in
 | 1–9, 5b, 8b | IC en OK | Zie de secties hieronder | klaar | dit bestand |
 | 6b-A | IC | Wat van de kalibratie zonder vragenlijst kan | 6b-A.1 en 6b-A.2 samengevoegd (restpunten in PR #19); 6b-A.3 criteria klaar, wacht op beslissingen | `docs/rondes/ronde-6b-A.md` |
 | 6b-B | IC | Kalibratie met de vragenlijst | wacht op de ingevulde vragenlijst | hieronder (ronde 6b) |
-| 8c | IC | Vrij oefenen in de IC: wat als | 8c.1 gebouwd, in review | `docs/rondes/ronde-8c.md` |
+| 8c | IC | Vrij oefenen in de IC: wat als | 8c.1 en 8c.2 in main; herstel na review R8c in PR #39; 8c.3 gebouwd, gestapeld op #39, wacht op speelmoment | `docs/rondes/ronde-8c.md` |
 | 10 | OK | Twee instrumenten tegelijk: het pincet (desktop; VR ligt stil) | 10.0 en 10.1 in `main`; 10.2–10.4 na ronde 11 | `docs/rondes/ronde-10.md` |
 | 11 | OK | Weefsel dat echt vervormt | meting en criteria van 11.1 klaar; wacht op de modelkeuze (quasi-statisch of XPBD) | `docs/rondes/ronde-11.md` |
 | 12 | OK | Draad en knopen | na 11 | hieronder |
