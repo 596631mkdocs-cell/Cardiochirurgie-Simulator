@@ -11,7 +11,7 @@ en het prototype van de fysica-ontwerper in `scripts/dev/r11_2/`. Geen productco
 - **Wacht op de gebruiker:** beslispunten 1–5 van 11.2 (weefsel bij de wond, twee pull requests, wat te ver gaan
   kost, tegendruk 10.3, verstijving). Het bericht van 3 december had de keuzes nog niet ingevuld (er stond een lege
   plek); de punten zijn dus nog open.
-- **Besloten door de gebruiker (3 december):** de criteria gaan als eigen pull request (alleen docs, review: de CI).
+- **Besloten door de gebruiker (3 december):** de criteria gaan als eigen pull request (#51, alleen docs, review: de CI).
   **11.2 wordt pas gebouwd na de review R11.1 van Astra**; verwerk die eerst met `review-verwerken R11.1`, daarna
   `ronde-bouw 11.2a` vanaf `main`.
 
