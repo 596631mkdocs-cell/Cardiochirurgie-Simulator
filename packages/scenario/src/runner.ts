@@ -1,6 +1,8 @@
 import { applyOverrides, defaultRegister, resolveParameters, sampleParameters, triangular, type ResolvedParameters } from '@dsim/parameters';
 import {
   activeAlarms,
+  applyAction,
+  type EngineEvent,
   createAlarmState,
   createMonitor,
   createPatient,
@@ -477,7 +479,10 @@ export interface ActionTrace {
   labRng?: number;
   /** The order number of an action that became an order. */
   orderId?: number;
-  /** What it gave: the log lines it wrote when it was carried out, and the engine events of that step (engine actions). */
+  /**
+   * What it gave: the log lines it wrote when it was carried out, and the engine events its own engine actions raised
+   * when the engine applied them (review R8c B3: not the events of other actions in that step, nor of the step itself).
+   */
   log: string[];
   events: string[];
   /** The rhythm and whether there was an arrest when it was carried out. */
@@ -493,6 +498,11 @@ export interface RunTrace {
   stateAt: string[];
   /** By the action's place in the runlog of the run being followed (or of this run). */
   actions: (ActionTrace | undefined)[];
+  /**
+   * Review R8c B3: engine events that belong to no single learner action: those of the step itself (ROSC, an arrest,
+   * a conversion) and those of the scenario's timeline and of orders that started.
+   */
+  stepEvents: EngineEvent[];
 }
 
 /** Round 8c.2: what a variant follows: the original's chance state per step and what each of its actions got. */
@@ -630,7 +640,7 @@ export class ScenarioRunner {
     this.display = m.display;
     this.alarms = createAlarmState();
     this.labRng = deriveSeed(seed, 'lab');
-    if (opts.trace) this.trace = { rngAt: [], monitorAt: [], stateAt: [], actions: [] };
+    if (opts.trace) this.trace = { rngAt: [], monitorAt: [], stateAt: [], actions: [], stepEvents: [] };
     if (opts.follow) {
       const ids = (k: 'labId' | 'orderId') => Math.max(0, ...opts.follow!.actions.map((x) => x?.[k] ?? 0));
       this.follow = { plan: opts.follow, labMax: ids('labId'), orderMax: ids('orderId'), labExtra: 0, orderExtra: 0 };
@@ -1334,8 +1344,8 @@ export class ScenarioRunner {
     const origins = this.queueOrigin;
     this.queue = [];
     this.queueOrigin = [];
-    // Round 8c.2: the actions of this step that handed the engine something (their engine events are theirs).
-    const engineOrigins: number[] = [];
+    // Round 8c.2: the actions of this step that handed the engine something, with their place in engineActions.
+    const engineOrigins: { origin: number; from: number; to: number }[] = [];
     for (let qi = 0; qi < queued.length; qi++) {
       const a = queued[qi] as RunnerAction;
       const origin = origins[qi] ?? this.runlog.actions.length;
@@ -1372,8 +1382,9 @@ export class ScenarioRunner {
         this.log.push(ok ? { t, kind: 'interpretatie', text: this.describeInterpretation(a) } : { t, kind: 'waarschuwing', text: `Interpretatie niet vastgelegd: uitslag ${a.labId} is (nog) niet beschikbaar.` });
       } else this.log.push({ t, kind: 'actie', text: describeAction(a, this.scenario, this.weightKg) });
       const toEngine = this.handle(a);
+      const from = engineActions.length;
       engineActions.push(...toEngine);
-      if (toEngine.length) engineOrigins.push(origin);
+      if (toEngine.length) engineOrigins.push({ origin, from, to: engineActions.length });
       if (tr) tr.log = this.log.slice(logFrom).map((e) => e.text);
       this.curOrigin = null;
     }
@@ -1384,13 +1395,23 @@ export class ScenarioRunner {
       engineActions.push(...this.startOrder(o, t));
     }
     const eventsFrom = this.patient.events.length;
+    // Review R8c B3: which engine events each learner action raised. The engine applies its actions one after the other
+    // before it integrates the step, so applying them in the same order to a copy shows the events of each; the copy is
+    // thrown away and the step itself is computed as always (a traced run is the same run).
+    const own = this.trace ? this.actionEvents(engineActions, engineOrigins) : null;
     this.patient = engineStep(this.patient, dt, engineActions);
-    if (this.trace && engineOrigins.length) {
-      const events = this.patient.events.slice(eventsFrom).map((e) => e.message);
+    if (this.trace && own) {
+      const all = this.patient.events.slice(eventsFrom);
+      const same = own.applied.length <= all.length && own.applied.every((e, k) => e.code === all[k]?.code && e.message === all[k]?.message);
       for (const o of engineOrigins) {
-        const x = this.trace.actions[o];
-        if (x) x.events = events;
+        const x = this.trace.actions[o.origin];
+        if (x) x.events = same ? (own.byOrigin.get(o.origin) ?? []) : [];
       }
+      // Events not raised by a learner action: shown once at their moment. Should the copy ever differ from the step,
+      // nothing is attributed and every event of the step counts as the step's own.
+      const mine = new Set<number>();
+      if (same) for (const k of own.attributed) mine.add(k);
+      all.forEach((e, k) => { if (!mine.has(k)) this.trace?.stepEvents.push({ ...e }); });
     }
     this.snap = snapshot(this.patient);
     const m = measure(this.snap, this.monitor, this.mp, dt, this.weightKg);
@@ -1502,6 +1523,30 @@ export class ScenarioRunner {
   }
 
   /** Round 8c.2: note on the action being carried out what it got (a number, a draw). */
+  /**
+   * Review R8c B3: the engine events of the action phase of a step, applied to a copy of the patient: the messages per
+   * learner action, the events in the order the engine raises them, and which of them a learner action raised.
+   */
+  private actionEvents(engineActions: EngineAction[], origins: { origin: number; from: number; to: number }[]) {
+    const copy = structuredClone(this.patient);
+    const start = copy.events.length;
+    const byOrigin = new Map<number, string[]>();
+    const attributed: number[] = [];
+    engineActions.forEach((a, k) => {
+      const before = copy.events.length;
+      applyAction(copy, a);
+      const o = origins.find((x) => k >= x.from && k < x.to);
+      if (!o) return;
+      const msgs = byOrigin.get(o.origin) ?? [];
+      for (let j = before; j < copy.events.length; j++) {
+        msgs.push((copy.events[j] as EngineEvent).message);
+        attributed.push(j - start);
+      }
+      byOrigin.set(o.origin, msgs);
+    });
+    return { applied: copy.events.slice(start), byOrigin, attributed };
+  }
+
   private traceAction(x: Partial<ActionTrace>) {
     if (!this.trace || this.curOrigin === null) return;
     const tr = this.trace.actions[this.curOrigin];
