@@ -901,3 +901,7 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   bewaarde dosis, niet voor "hervat" of "wijzigen", en niet voor de vraag of de pomp al loopt (een ingetrokken nieuw
   middel is opnieuw opgedragen weer een nieuwe spuit). De overdracht en het OK-verslag noemen waarden uit het model
   "bij de start van je dienst", nooit "bij aankomst".
+- **A478** (IC 17.1, herstel na de tegenlezingen) Een stand-by wordt geweigerd, met een melding en zonder opdracht, als
+  de pomp na de opdrachten die nog wachten niet loopt (nooit gestart, een stop of stand-by wacht nog, al op stand-by),
+  en altijd op iNO (dat loopt via de ventilator). Wie een start intrekt waar een wachtende stand-by op leunt, trekt de
+  stand-by mee in. Of in het echt een stop of een latere stand-by moet winnen, is niet nagegaan (V363).

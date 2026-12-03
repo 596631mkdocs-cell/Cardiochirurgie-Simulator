@@ -86,6 +86,39 @@ De subagent `tegenlezer` las commit `51f07bb` blind. Wat hij vond en wat ermee g
   staan hieronder: een stand-by op een pomp die niet loopt geeft via de API nog een opdracht zonder gevolg (de app biedt
   dat niet aan), en de lijsten bij terugzetten en wat-als noemen een hervatting "naar 0,06" in plaats van "hervat".
 
+## Herstel na het openen van de pull request (3 december)
+
+De twee kleine open punten zijn hersteld, elk met een test die eerst faalde:
+
+- **Stand-by op een pomp die niet loopt.** De runner weigert een stand-by als de pomp na de wachtende opdrachten niet
+  loopt (`standbyRefusal` en `foldPump` in `runner.ts`). Er komt dan geen opdracht, wel een melding: "Stand-by niet
+  uitgevoerd: … loopt niet." of "… staat al op stand-by.". Op iNO wordt een stand-by altijd geweigerd, omdat iNO via de
+  ventilator loopt. Wie een start intrekt waar een wachtende stand-by op leunt, trekt die stand-by ook in. Een stand-by
+  geeft de engine altijd dosis 0.
+- **"Hervat" in de lijsten.** De runner onthoudt per handeling in zijn eigen runlog wat ze werd (`orderKindAt`). Ook
+  in een wat-als-variant volgt dat het eigen runlog. Dat gebruiken de lijsten bij terugzetten en wat-als, de tekst van
+  een wijziging, de vlaggen en de markering in de grafiek: "noradrenaline hervat (0,06)" en "milrinon op stand-by
+  (niet uitgevoerd)".
+
+Twee tegenlezingen (beide blind, zonder elkaars bevindingen) lazen commit `4d17fef` en gaven elk criterium een
+mutatieproef:
+
+- **Lezer A:**
+  - Bevindingen: T1 (stand-by terwijl een stop wacht), T2 (stand-by die blijft na het intrekken van de start), T3
+    (tweede stand-by binnen 15 s), T4 (vlag en grafiek zeiden "naar"), T5 (`orderKindAt` gebruikte in een variant de
+    index van het origineel) en T6 (testgaten). Alle zijn verwerkt in `f460aac`, met tests die op `4d17fef` faalden.
+  - T7 (les 27) staat hierboven onder "Wat nog niet klopt".
+  - Mutatieproeven: 21; daarvan bleven er 7 groen, en 3 daarvan waren zonder effect.
+- **Lezer B (tweede model):**
+  - Gedeelde bevindingen: T1, T3 en T5, dezelfde als bij lezer A.
+  - Nieuwe bevindingen: T2 (een geweigerde stand-by heette in de lijsten "op stand-by"), T6 (een stand-by met een dosis
+    gaf de patiënt die dosis; stand-by op iNO zette iNO uit) en T8 (meldingstekst en een dubbele punt in de tekst van
+    wat-als). Verwerkt in de commit na `f460aac`, met tests die op `f460aac` faalden.
+  - T4 (testgaten): verwerkt met de tests voor de grens rond een wachtende stop (14, 15 en 16 s na de stop), een andere
+    wachtende pomp, hervatten met één decimaal en `describeChange` op andere indices.
+  - T7: zie hierboven.
+  - Mutatieproeven: 34; daarvan bleven er 12 groen, 1 daarvan gelijkwaardig.
+
 ## Wat nog niet klopt
 
 - **Alle tekst is een eerste opzet**: reden, vraag, voorgeschiedenis, OK-verslag, toegangen en aanwijzingen. Geen
@@ -93,8 +126,11 @@ De subagent `tegenlezer` las commit `51f07bb` blind. Wat hij vond en wat ermee g
 - **Een vrijgekomen lumen gaat niet alsnog** naar een middel dat zonder lumen startte (A474). Een extra toegang
   aanleggen kan niet.
 - **Doorspuiten en wat in de lijn achterblijft** zijn niet gemodelleerd. Dat staat als label bij stoppen en stand-by.
-- **Een stand-by op een pomp die niet loopt** geeft via de API (niet in de app) een opdracht zonder gevolg. Bij
-  terugzetten en wat-als heet een hervatting "naar <dosis>" (`describeAction` kent de toestand van de pomp niet).
+- **Exact naspelen van runlogs van vóór de herstelcommit (les 27).** Een runlog met een stand-by op een pomp die niet
+  (meer) loopt, speelt na het herstel anders na: de stand-by geeft geen opdracht meer, dus de verpleegkundige is eerder
+  vrij. Engine- en scenarioversie blijven gelijk (N2, besluit 4a). Dat is aanvaardbaar omdat stand-by alleen op deze
+  branch bestaat: er zijn geen exporten van vóór het herstel buiten deze bouwsessie. De app meldt zo'n verschil bij
+  inlezen als "Replaycontrole mislukt".
 - **De tekening aan bed** leidt de plek af uit de tekst van de plaats (A476). Een nieuwe plaatsnaam valt terug op de arm.
 - **Drie tests falen al op de basis en op `main`** (CI van `main` `0838203` rood). Het gaat om
   `r6bA4.test.ts` S2 en S3 ("bestand hoort bij dit model") en `prioriteit.test.ts`. De oorzaak: OK 11.1 zette 17
