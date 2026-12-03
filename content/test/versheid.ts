@@ -1,0 +1,25 @@
+// Decision of the user (3 December 2026): the freshness checks of the sensitivity analysis of round 6b-A.4
+// (docs/kalibratie/R6bA4-gevoeligheid.{json,md}) and of the priority list (docs/kalibratie/prioriteit.md) do not
+// block the CI. They warn. The 6b-A chat owns these files and runs them again after every merged pull request that
+// changes the register (docs/sporen/ic-6b.md). Tests that check the files against themselves or the code stay hard.
+
+/** What to run when the analysis no longer matches model, register or cases. */
+export const OPNIEUW_ANALYSE = 'npx vite-node scripts/dev/r6bA4_gevoeligheid.ts (ongeveer 40 min), daarna npx vite-node scripts/dev/prioriteit.ts';
+/** What to run when only the priority list is stale. */
+export const OPNIEUW_PRIORITEIT = 'npx vite-node scripts/dev/prioriteit.ts';
+
+/** Every warning given in this process (for tests of this module). */
+export const gegeven: string[] = [];
+
+/**
+ * Warn, do not fail, when a stored file is no longer fresh. In GitHub Actions the warning also becomes an annotation
+ * on the run. Returns whether the check held.
+ */
+export function versheid(wat: string, klopt: boolean, opdracht: string, detail = ''): boolean {
+  if (klopt) return true;
+  const tekst = `Niet meer vers: ${wat}${detail ? ` (${detail})` : ''}. Eigenaar: de 6b-A-chat. Draai opnieuw: ${opdracht}`;
+  gegeven.push(tekst);
+  console.warn(`WAARSCHUWING ${tekst}`);
+  if (process.env.GITHUB_ACTIONS) console.log(`::warning title=Versheid r6bA4/prioriteit::${tekst}`);
+  return false;
+}

@@ -20,6 +20,21 @@ stand staat in `docs/sporen/ic.md` en `docs/sporen/ic-8c.md`.
 - **Geldend: vragenlijst R6-3 en vastlegging v4** (besluit gebruiker 3 december: R6-3 + v4 met nieuwe vraag B14).
   12 kalibratievragen, 7 toetsvragen. R6-1, R6-2, v1, v2 en v3 staan ongewijzigd, als vervangen.
 
+## Eigenaarschap en versheid (besluit gebruiker, 3 december 2026)
+
+- Deze chat (6b-A) is de enige eigenaar van `docs/kalibratie/R6bA4-gevoeligheid.{json,md}` en
+  `docs/kalibratie/prioriteit.md`.
+- De versheidscontrole blokkeert de CI niet meer, maar waarschuwt (`content/test/versheid.ts`; in GitHub Actions ook als
+  annotatie "Versheid r6bA4/prioriteit"). Dat geldt voor: de vingerafdruk van het bestand, de steekproef die runs
+  opnieuw rekent, de screening tegen het register, kandidaten en keuze tegen casus en register, de variatielijsten, de
+  ongeldige V7-trekkingen, het rapport en de prioriteitenlijst. Wat het bestand tegen zichzelf of tegen de code toetst,
+  blijft een harde test.
+- **Na elke samengevoegde PR die het register verandert** (ook model, casussen of voorbeeldruns): `main` binnenhalen,
+  `npx vite-node scripts/dev/r6bA4_gevoeligheid.ts` (ongeveer 40 min, op de achtergrond), dan
+  `npx vite-node scripts/dev/prioriteit.ts`, `pnpm check`, en de bijgewerkte bestanden in een eigen PR (alleen CI) naar
+  `main`. Verandert daardoor de keuze in V2 of V7, kijk dan of de vragenlijst R6-3 de gekozen waarden nog dekt
+  (`r6bA4-vragenlijst.test.ts` blijft hard) en leg de gebruiker een besluit voor.
+
 ## Volgende stap
 
 1. **PR #53** (https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/53) staat open naar `main`, volledige review door Astra.
@@ -37,6 +52,6 @@ stand staat in `docs/sporen/ic.md` en `docs/sporen/ic-8c.md`.
 
 ## Let op bij #49
 
-Komt #49 (herstel R8c.3, raakt `runner.ts`) eerder in `main`: haal `main` binnen in deze branch, draai
+Valt onder de regel hierboven. Komt #49 (herstel R8c.3, raakt `runner.ts`) eerder in `main`: haal `main` binnen in deze branch, draai
 `npx vite-node scripts/dev/r6bA4_gevoeligheid.ts` (ongeveer 40 min) en `npx vite-node scripts/dev/prioriteit.ts`
 opnieuw, en daarna `pnpm check`. De vingerafdruk van de analyse dekt de runner niet; alleen de steekproeftest merkt het.

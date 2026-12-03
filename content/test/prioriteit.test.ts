@@ -3,13 +3,15 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { leesResultaat } from './r6bA4-analyse';
 import { prioriteiten, prioriteitRapport } from './prioriteit';
+import { OPNIEUW_PRIORITEIT, versheid } from './versheid';
 
 const doc = leesResultaat();
 
 describe('prioriteit voor de expertbeoordeling', () => {
-  it('het bestand is gelijk aan wat analyse en register geven', () => {
+  it('het bestand is gelijk aan wat analyse en register geven (anders een waarschuwing)', () => {
     const md = readFileSync(new URL('../../docs/kalibratie/prioriteit.md', import.meta.url), 'utf8');
-    expect(md).toBe(prioriteitRapport(doc));
+    // Freshness (decision 3 December): a stale list warns, it does not fail; the 6b-A chat runs it again.
+    versheid('prioriteit.md tegen de analyse en het register', md === prioriteitRapport(doc), OPNIEUW_PRIORITEIT);
   });
   it('elke gekozen waarde van elke casus staat in de lijst (behalve de ernst), en de rangorde volgt de regel', () => {
     const rijen = prioriteiten(doc);

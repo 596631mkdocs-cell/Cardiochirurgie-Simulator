@@ -12,6 +12,7 @@ import {
   trekkingen, type CasusResultaat, type Uitkomst,
 } from './r6bA4-analyse';
 import { exactJson } from '../../packages/physio-engine/test/exact';
+import { OPNIEUW_ANALYSE, versheid } from './versheid';
 
 const MD = new URL('../../docs/kalibratie/R6bA4-gevoeligheid.md', import.meta.url);
 const doc = leesResultaat();
@@ -55,7 +56,8 @@ describe('S2: volledige screening', () => {
   it('screening dekt elke waarde met een bereik', () => {
     for (const s of SCENARIOS) {
       const c = casus(s.id);
-      expect(Object.keys(c.screening).sort()).toEqual(screeningIds(s).sort());
+      // Freshness (decision 3 December): a register value that gained or lost a range warns, it does not fail.
+      versheid(`screening van ${s.id} tegen het register`, exactJson(Object.keys(c.screening).sort()) === exactJson(screeningIds(s).sort()), OPNIEUW_ANALYSE);
       if (s.variability.course) expect(Object.keys(c.screening)).toContain(ERNST);
       for (const [id, r] of Object.entries(c.screening)) {
         for (const kant of ['lo', 'hi'] as const) {
@@ -68,9 +70,11 @@ describe('S2: volledige screening', () => {
   });
 });
 
-describe('S3: exact herhaalbaar en vers', () => {
+describe('S3: exact herhaalbaar en vers (versheid waarschuwt, besluit 3 december)', () => {
   it('bestand hoort bij dit model', () => {
-    expect(doc.model).toEqual(modelVingerafdruk());
+    const nu = modelVingerafdruk();
+    const anders = (Object.keys(nu) as (keyof typeof nu)[]).filter((k) => exactJson(nu[k]) !== exactJson(doc.model[k]));
+    versheid('R6bA4-gevoeligheid.json tegen model, register, casussen en voorbeeldruns', anders.length === 0, OPNIEUW_ANALYSE, anders.length ? `anders: ${anders.join(', ')}` : '');
   });
   // One test per case, so that no single test blocks the worker for minutes (CI of this branch).
   it.each(SCENARIOS.map((s) => [s.id, s] as const))('steekproef gelijk aan het bestand: %s', (_id, s) => {
@@ -85,7 +89,7 @@ describe('S3: exact herhaalbaar en vers', () => {
           if (r[kant].fout || r[kant].ongeldig) continue;
           const v = kant === 'lo' ? r.bereik[0] : r.bereik[1];
           const nu = { geen: speel(s, 'geen', 0, [{ id, value: v }]), goed: speel(s, 'goed', 0, [{ id, value: v }]) };
-          expect(exactJson(nu), `${s.id} ${id} ${kant}`).toBe(exactJson({ geen: r[kant].geen, goed: r[kant].goed }));
+          versheid(`steekproef ${s.id} ${id} ${kant}`, exactJson(nu) === exactJson({ geen: r[kant].geen, goed: r[kant].goed }), OPNIEUW_ANALYSE);
         }
       }
     }
@@ -93,9 +97,10 @@ describe('S3: exact herhaalbaar en vers', () => {
   it('de keuze volgt uit de code: kandidaten, bepalend en gekozen opnieuw afgeleid uit het bestand (tegenlezing T4)', () => {
     for (const s of SCENARIOS) {
       const c = casus(s.id);
-      expect(kandidaten(s, c.screening), s.id).toEqual(c.kandidaten);
+      // kandidaten and kies read the case (variation list) and the register (measurable) as they are now: freshness.
+      versheid(`kandidaten van ${s.id}`, exactJson(kandidaten(s, c.screening)) === exactJson(c.kandidaten), OPNIEUW_ANALYSE);
       expect(Object.keys(c.bevestiging).sort(), s.id).toEqual([...c.kandidaten].sort());
-      expect(exactJson(kies(s, c.referentie, c.screening, c.bevestiging)), s.id).toBe(exactJson(c.gekozen));
+      versheid(`keuze van ${s.id}`, exactJson(kies(s, c.referentie, c.screening, c.bevestiging)) === exactJson(c.gekozen), OPNIEUW_ANALYSE);
       expect(c.samenspel.ids, s.id).toEqual(c.gekozen.map((g) => g.id));
       for (const [id, r] of Object.entries(c.screening)) {
         const e = [r.lo, r.hi].filter((k) => k.geen && k.goed).map((k) => effect(c.referentie, { geen: k.geen as Uitkomst, goed: k.goed as Uitkomst }));
@@ -160,7 +165,7 @@ describe('S5: bevestigd over patiënten', () => {
     for (const s of SCENARIOS) {
       const c = casus(s.id);
       for (const s2 of s.variability.sample) {
-        if (!gemeten(s, s2.id)) expect(Object.keys(c.bevestiging), `${s.id} ${s2.id}`).toContain(s2.id);
+        if (!gemeten(s, s2.id)) versheid(`variatielijst van ${s.id}: ${s2.id}`, s2.id in c.bevestiging, OPNIEUW_ANALYSE);
       }
       for (const [id, b] of Object.entries(c.bevestiging)) {
         expect(b.per_variant.length, `${s.id} ${id}`).toBe(VARIANTEN.length);
@@ -239,7 +244,7 @@ describe('S7: de keuze per casus', () => {
 describe('S8–S10, S13: rapport', () => {
   const md = readFileSync(MD, 'utf8');
   it('rapport gelijk aan de gegenereerde tekst', () => {
-    expect(md).toBe(rapport(doc));
+    versheid('R6bA4-gevoeligheid.md tegen het bestand en het register', md === rapport(doc), 'npx vite-node scripts/dev/r6bA4_gevoeligheid.ts --rapport');
     expect(md).toContain('geen klinische waarheid');
     expect(readFileSync(new URL('../../docs/sensitivity.md', import.meta.url), 'utf8')).toContain('R6bA4-gevoeligheid.md');
   });
@@ -316,7 +321,7 @@ describe('Review R6b-A.4', () => {
       const fout = tr.filter((i) => ongeldig(v7, i) !== undefined);
       // With the candidate list before the fix the reviewer counted 34 (reproduced); the new list draws other values.
       expect(fout.length).toBeGreaterThan(0);
-      expect(c7.samenspel.ongeldig).toBe(fout.length);
+      versheid('ongeldige trekkingen van V7 tegen het register', c7.samenspel.ongeldig === fout.length, OPNIEUW_ANALYSE);
       expect(c7.samenspel.trekkingen + c7.samenspel.geweigerd + c7.samenspel.ongeldig).toBe(N_TREKKINGEN);
       for (const inst of tr.filter((i) => ongeldig(v7, i) === undefined)) {
         const v = new ScenarioRunner(casusMet(v7, inst)).params.values;
@@ -363,5 +368,17 @@ describe('Review R6b-A.4', () => {
       expect(v6.klein_aantal).toBe(true);
       expect(v6.r2_t_goed).toBeLessThan(R2_MIN);
     });
+  });
+});
+
+describe('versheid: waarschuwen in plaats van falen (besluit gebruiker, 3 december 2026)', () => {
+  it('een verouderd bestand geeft een waarschuwing met de opdracht om opnieuw te draaien, geen fout', async () => {
+    const { versheid: v, gegeven } = await import('./versheid');
+    const voor = gegeven.length;
+    expect(v('proef', true, 'x')).toBe(true);
+    expect(gegeven.length).toBe(voor);
+    expect(v('proef', false, OPNIEUW_ANALYSE)).toBe(false);
+    expect(gegeven[gegeven.length - 1]).toContain('r6bA4_gevoeligheid.ts');
+    expect(gegeven[gegeven.length - 1]).toContain('6b-A');
   });
 });
