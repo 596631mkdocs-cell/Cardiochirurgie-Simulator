@@ -1,6 +1,6 @@
 # Werkstand IC-spoor
 
-Bijgewerkt: 2026-12-03, na het opnieuw draaien van 6b-A.4 na review R6b-A.3 (Opus 5.5).
+Bijgewerkt: 2026-12-03, na het samenvoegen van #43 in #37 en de controle na `main` c758d0c (Opus 5.5).
 
 ## Waar we zijn
 
@@ -13,9 +13,8 @@ Bijgewerkt: 2026-12-03, na het opnieuw draaien van 6b-A.4 na review R6b-A.3 (Opu
   de escalaties van de casus: MAP +0,7 mmHg na 1 min, +4,0 na 5, +7,0 aan het eind van de bolus, +5,1 na 40 min;
   slagvolume +12 mL. In V1 zoals de casus lijkt het effect +57 mmHg, omdat de casus zonder vocht decompenseert. Vraag
   voor de intensivist: grootte en duur (het effect halveert niet binnen 40 minuten).
-- **`docs/kalibratie/prioriteit.md`** (lijst voor de expertbeoordeling, F15) op branch `ronde-6b-A-prioriteit`,
-  opnieuw gegenereerd uit de analyse na het herstel van R6b-A.3; PR https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/43 met #37 als basis
-  (alleen docs en scripts, alleen CI). Samenvoegen na #37.
+- **`docs/kalibratie/prioriteit.md`** (lijst voor de expertbeoordeling, F15): gegenereerd uit de analyse na het
+  herstel van R6b-A.3; PR #43 is op 3 december samengevoegd in de branch van #37 en gaat dus met #37 mee naar `main`.
 
 - **6b-A.4 (gevoeligheidsanalyse per casus): gebouwd** op `ronde-6b-A-gevoeligheid` (basis `main`, laatst
   samengevoegd 4d370a7), besluiten 1a, 2b, 3a, 4c. PR https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/37 (volledige review door Astra).
@@ -31,6 +30,10 @@ Bijgewerkt: 2026-12-03, na het opnieuw draaien van 6b-A.4 na review R6b-A.3 (Opu
     afgeleid). A423–A428, V314–V316. Verslag: `docs/verslag-ronde-6b-A.md` (deel 6b-A.4).
   - Na het herstel van R6b-A.3 (PR #40) opnieuw gedraaid (3 december): alleen de rij van `spont.hypoxic_gain`
     verandert; keuze, samenspel en R² zijn gelijk; v3 en R6-2 blijven ongewijzigd.
+  - `main` c758d0c (met het herstel van 8c in `runner.ts`) is in #37 binnengehaald (6184141). Nagespeeld: alle 62
+    tests van 6b-A.4 en de prioriteitenlijst slagen, ook de steekproef die runs opnieuw rekent; de analyse hoeft niet
+    opnieuw. Let op: de vingerafdruk van de analyse dekt de code van de runner niet, alleen de steekproef merkt een
+    gedragswijziging daar.
 
 - **6b-A.3 (ademprikkel bij hypoxemie): gebouwd** op `ronde-6b-A-ademprikkel` (basis `main` e572d7c), besluiten 1b
   en 2a. Snel en oppervlakkig ademen onder de PaO2-drempel bij gelijk ademminuutvolume; alleen V6 verandert (39 runs),
@@ -62,7 +65,8 @@ Bijgewerkt: 2026-12-03, na het opnieuw draaien van 6b-A.4 na review R6b-A.3 (Opu
 
 ## Volgende stap
 
-1. **PR #37 (6b-A.4)**: review door Astra (issue "Review R6b-A.4"); daarna verwerken met de skill `review-verwerken`.
+1. **PR #37 (6b-A.4, met daarin #43)**: review door Astra (issue "Review R6b-A.4"); daarna verwerken met de skill
+   `review-verwerken`. Niets nieuws beginnen tot dan (besluit gebruiker, 3 december).
    Draai na een wijziging aan analyse, model, register, casussen of voorbeeldruns de analyse opnieuw
    (`npx vite-node scripts/dev/r6bA4_gevoeligheid.ts`, ongeveer een uur, op de achtergrond); de test "bestand hoort bij
    dit model" faalt anders.
