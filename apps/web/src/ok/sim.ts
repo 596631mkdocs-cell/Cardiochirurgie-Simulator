@@ -877,6 +877,8 @@ export class OrSim {
     if (withForceps && fTo && this.opts.forceps && this.forceps) {
       const end = { ...copyPose(fTo), open: Math.max(0, Math.min(this.opts.forceps.maxOpening, fTo.open)) };
       if (this.started) this.forcepsPath += dist(this.forceps.p, end.p);
+      const tips = end.open > 0 ? forcepsTips(end) : [end.p];
+      this.closeCheck(this.forceps, end, Math.max(0, ...tips.map((q) => -q[1])));
       this.forceps = end;
     }
     const tip = this.tip();
@@ -1018,13 +1020,20 @@ export class OrSim {
     });
     this.forcepsForce = indentForce(this.p, deepest);
     if (this.forcepsForce > this.forcepsPeak) this.forcepsPeak = this.forcepsForce;
+    this.closeCheck(prev, next, deepest);
+    return dents;
+  }
+
+  /** Round 10.1: closing grasps nothing yet; the simulation says so, once per closure. */
+  private closeCheck(prev: ForcepsPose, next: ForcepsPose, deepest: number) {
+    const spec = this.opts.forceps;
+    if (!spec) return;
     if (prev.open > 0 && next.open === 0) {
       this.forcepsClosures++;
       // Round the needle: the working point within half a point's width of the needle.
       if (this.forcepsToNeedle(next.p) <= spec.tipWidth / 2) this.log('pincet', 'Het pincet sluit zich om de naald, maar pakt de naald nog niet: opvangen en overgeven komen in subdoel 10.2.');
       if (deepest > 0) this.log('pincet', 'Het pincet sluit op het weefsel, maar pakt het weefsel nog niet vast: vastpakken en everteren komen in ronde 11.');
     }
-    return dents;
   }
 
   /** Round 10.1: distance from a point to the needle (the part of its circle that the needle occupies), mm. */

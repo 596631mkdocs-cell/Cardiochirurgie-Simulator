@@ -483,6 +483,23 @@ describe('Ronde 11.1 N9: bek, schacht en pincet duwen eenzijdig', () => {
   });
 });
 
+describe('Ronde 11.1 N1: het pincet tussen twee stappen', () => {
+  it('sluiten telt en wordt gemeld, ook in een beeld zonder eigen stap; aan het eind van het beeld staat het pincet waar de hand het zette', () => {
+    // Found while building (e2e of 10.1): a closure in a frame whose last step fell before its end was lost.
+    for (const dt of [1 / 240, FRAME]) {
+      const f = forcepsAttempt();
+      const at: Vec3 = [-9, -0.5, 6];
+      for (let i = 0; i < 4; i++) f.sim.update(dt, f.sim.c, f.sim.theta, 0, 0, { ...f.base, p: at, open: 4 });
+      const n = f.sim.events.length;
+      f.sim.update(dt, f.sim.c, f.sim.theta, 0, 0, { ...f.base, p: at, open: 0 });
+      for (let i = 0; i < 3; i++) f.sim.update(dt, f.sim.c, f.sim.theta, 0, 0, { ...f.base, p: at, open: 0 });
+      expect(f.sim.forcepsClosures, `${dt}`).toBe(1);
+      expect(f.sim.events.slice(n).filter((e) => e.kind === 'pincet').length, `${dt}`).toBe(1);
+      expect(f.sim.forceps?.open).toBe(0);
+    }
+  });
+});
+
 describe('Ronde 11.1 N10: wat het scherm toont, telt de debrief', () => {
   it('N10 paneel en debrief: de grootste paneelwaarde is de debriefwaarde; de tekening komt uit dezelfde stap', () => {
     for (const rate of [10, 60]) {
