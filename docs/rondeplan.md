@@ -29,7 +29,7 @@ staat in `docs/tijdpad-R2.md`. Nieuwe rondes staan elk in een eigen bestand in
 | 11 | OK | Weefsel dat echt vervormt | 11.1 quasi-statisch gebouwd (besluit 3 december), PR #46 in review | `docs/rondes/ronde-11.md` |
 | 12 | OK | Draad en knopen | na 11 | hieronder |
 | 13 | OK | Canulatie met tabaksbuidelhechting | wacht op de chirurg | hieronder |
-| 15 | IC en OK | De dienstmodus (M6): één klok met een taakwachtrij | 15.1: criteria in PR #52 (alleen docs); bouwen na ronde 14 | `docs/rondes/ronde-15.md` |
+| 15 | IC en OK | De dienstmodus (M6): één klok met een taakwachtrij | 15.1: criteria in PR #52 (alleen docs); bouw gestapeld op #50 | `docs/rondes/ronde-15.md` |
 | U3 | UI | IC aan bed (B) en voorschrijven (B), met F6, F7 en F10 uit het speelmoment van 2 december | samengevoegd (#41); aanvulling U3.11–U3.15 uit #38 in review | `docs/rondes/ronde-U3.md` |
 
 ## Ronde 1 — Eerlijke beoordeling en terugkoppeling (klaar)

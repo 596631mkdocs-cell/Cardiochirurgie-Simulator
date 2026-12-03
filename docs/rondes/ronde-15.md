@@ -4,10 +4,10 @@ Deze ronde bestaat uit vier subdoelen (`docs/tijdpad-R2.md`, stap 7, mijlpaal M6
 **15.1**: één klok met een taakwachtrij, eerst met een IC-patiënt en een MDO. Opgesteld 3 december 2026 op
 `claude/fervent-franklin-3ib92g` (vanaf `main` 0838203). Er is nog niets gebouwd.
 
-**Besluiten (3 december 2026).** Het antwoord van de gebruiker bevatte geen ingevulde keuze; daarom geldt per punt wat
-"zonder keuze" zegt: 1a (de losse MDO-casussen met een begintijd), 2 het voorstel (overdracht, SBAR en interpretatie
-zetten de klok stil, het MDO niet, altijd 1×), 3 het voorstel (IC bouwt 15.1, OK leest het contract mee), 4 15.1 wacht
-op ronde 14, zoals in het tijdpad. Een andere keuze kan nog tot het bouwen begint.
+**Besluiten (3 december 2026).** 1a: de losse MDO-casussen (M1–M3) met een begintijd op de dienstklok. 2: het
+voorstel (overdracht, SBAR en interpretatie zetten de hele dienst stil, het MDO niet, altijd 1×). 3: het voorstel (het
+IC-spoor bouwt 15.1, het OK-spoor leest het taakcontract mee). 4: het voorstel, 15.1 vóór ronde 14. Gebouwd op een branch
+vanaf `claude/hopeful-mayer-sw7afz` (PR #50, 17.1 raakt hetzelfde IC-scherm), met #50 als basis. Review: volledig.
 
 ## Samenvatting 15.1 (voor de gebruiker)
 
@@ -87,8 +87,8 @@ Niet:
 - **De OK** rekent sinds 11.1 in vaste stappen (`stepsPerS` uit het register; `apps/web/src/ok/sim.ts:712`) en
   interpoleert de stand van de hand tussen twee beelden (`sim.ts:862`). Een OK-taak moet dus binnen één dienststap van
   1 s veel deelstappen kunnen nemen, met invoer die tussen twee beelden valt.
-- **Nummers**: het IC-spoor gebruikte A400–A431, A450–A469, V300–V318 en V350–V356. Voor ronde 15 neem ik het blok
-  A470–A489 en V360–V369.
+- **Nummers**: het IC-spoor gebruikte A400–A431, A450–A469, V300–V318 en V350–V356. Voor ronde 15 geldt het blok
+  A490–A509 en V370–V379.
 
 ## Verdeling over de sporen (voorstel, beslispunt 3)
 
@@ -130,7 +130,7 @@ opnieuw rood gemaakt (les 6); de mutatietabel komt in het verslag.
 
 ## Vooraf door experts vast te leggen
 
-Tot er antwoord is, zijn het aannames (A470 en verder), placeholder.
+Tot er antwoord is, zijn het aannames (A490 en verder), placeholder.
 
 1. **Wat een dienstdoende tijdens een MDO van de IC hoort.** Elk alarm via de centrale bewaking, alleen wat de
    verpleegkundige doorbelt, of alleen hoge prioriteit? En hoe snel? In 15.1 komt elk alarm direct in de wachtrij (eigen
@@ -182,4 +182,4 @@ Tot er antwoord is, zijn het aannames (A470 en verder), placeholder.
 | Geen score in 15.1; wel de stappen die 15.3 nodig heeft (ontstaan, gezien, wissel) | Score op prioriteren is 15.3 |
 | Je tekst in het MDO blijft staan als je weggaat; in de log komt alleen het voorgelegde besluit | Een concept is schermtoestand, geen handeling |
 | De IC-taak eindigt zoals de casus (gestabiliseerd, overleden, tijd verstreken); de dienst loopt door tot het MDO besloten is, je de dienst beëindigt of de duur om is | Elke taak houdt haar eigen einde; de dienst eindigt pas als alles klaar is |
-| Nummers: A470–A489, V360–V369 | Vrij blok in de reeks van het IC-spoor (A432–A449 blijven voor 6b-A) |
+| Nummers: A490–A509, V370–V379 | Blok van ronde 15, toegewezen door de gebruiker (3 december) |
