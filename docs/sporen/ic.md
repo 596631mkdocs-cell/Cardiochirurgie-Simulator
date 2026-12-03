@@ -1,20 +1,20 @@
 # Werkstand IC-spoor
 
-Bijgewerkt: 2026-12-01, na het bouwen van 6b-A.4 (Opus 5.5).
+Bijgewerkt: 2026-12-03, na het opnieuw draaien van 6b-A.4 na review R6b-A.3 (Opus 5.5).
 
 ## Waar we zijn
 
-- **Na 6b-A.4, op `ronde-6b-A-prioriteit`** (gestapeld op PR #37, alleen docs en scripts; nog geen PR):
-  - `docs/kalibratie/prioriteit.md`: de registerwaarden geordend naar invloed op het beloop, overzicht en per casus, als
-    lijst voor de expertbeoordeling (F15). Gegenereerd met `scripts/dev/prioriteit.ts` uit het resultaat van 6b-A.4; een
-    test eist dat het bestand erbij past. 80 van de 830 waarden zijn in ten minste één casus bepalend; bovenaan
-    `baro.gain` (gekozen in 6 casussen), `isch.cpp_rel_crit`, `arrest.noflow_death_s`.
-  - `scripts/dev/f14_vocht_V1.ts` en `docs/kalibratie/F14-vocht-V1.md` (F14, alleen meten): 500 mL kristalloïd in 10
-    minuten in V1. Zonder lek en zonder de escalaties van de casus stijgt de MAP geleidelijk mee met het inlopen
-    (+0,7 mmHg na 1 min, +4,0 na 5, +7,0 na 10) en zakt daarna langzaam (+5,1 na 40 min); slagvolume +12 mL na 10 min.
-    Met het lek van de casus vrijwel gelijk in het begin. In V1 zoals de casus lijkt het effect +57 mmHg, maar dat komt
-    doordat de casus zonder bolus op 780 s decompenseert, niet door het vocht. Een snelle reactie zonder vertraging en
-    een effect dat in 40 minuten nauwelijks halveert: dat is de vraag voor de intensivist (grootte en duur).
+- **Review R6b-A.3 (issue #34) verwerkt** in [PR #40](https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/40), samengevoegd in `main` 136f903; review en antwoord in issue #34. T1–T4 van de tegenlezing verwerkt.
+  B1–B5 verwerkt, elk eerst als falende test: V6-samenvatting en -beperking (B1, B4), bereik `spont.hypoxic_gain`
+  0,01–0,03 (B2, A429), `hypoxicShiftLimits` en een geldigheidsmelding bij de start (B3, A430), herkomst van de AF
+  (B5). Geen run verandert bij de standaardwaarden. Vragen V317–V318. 6b-A.4 is daarna opnieuw gedraaid (zie hieronder).
+- **F14** (speelmoment V1, 2 december): meting van een kristalloïdbolus in V1 op branch `ic-f14-vochtbolus` (vanaf
+  `main`, alleen `scripts/dev/f14_vocht_V1.ts` en `docs/kalibratie/F14-vocht-V1.md`; nog geen PR). Zonder lek en zonder
+  de escalaties van de casus: MAP +0,7 mmHg na 1 min, +4,0 na 5, +7,0 aan het eind van de bolus, +5,1 na 40 min;
+  slagvolume +12 mL. In V1 zoals de casus lijkt het effect +57 mmHg, omdat de casus zonder vocht decompenseert. Vraag
+  voor de intensivist: grootte en duur (het effect halveert niet binnen 40 minuten).
+- **`docs/kalibratie/prioriteit.md`** (lijst voor de expertbeoordeling, F15) op branch `ronde-6b-A-prioriteit`,
+  opnieuw gegenereerd uit de analyse na het herstel van R6b-A.3; PR met #37 als basis (alleen docs en scripts).
 
 - **6b-A.4 (gevoeligheidsanalyse per casus): gebouwd** op `ronde-6b-A-gevoeligheid` (basis `main`, laatst
   samengevoegd 4d370a7), besluiten 1a, 2b, 3a, 4c. PR https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/37 (volledige review door Astra).
@@ -28,6 +28,8 @@ Bijgewerkt: 2026-12-01, na het bouwen van 6b-A.4 (Opus 5.5).
     Geldend is nu v3.
   - Tegenlezing T1–T6 verwerkt (het eindmoment telt mee; dekking per geldige grens; keuze in de test opnieuw
     afgeleid). A423–A428, V314–V316. Verslag: `docs/verslag-ronde-6b-A.md` (deel 6b-A.4).
+  - Na het herstel van R6b-A.3 (PR #40) opnieuw gedraaid (3 december): alleen de rij van `spont.hypoxic_gain`
+    verandert; keuze, samenspel en R² zijn gelijk; v3 en R6-2 blijven ongewijzigd.
 
 - **6b-A.3 (ademprikkel bij hypoxemie): gebouwd** op `ronde-6b-A-ademprikkel` (basis `main` e572d7c), besluiten 1b
   en 2a. Snel en oppervlakkig ademen onder de PaO2-drempel bij gelijk ademminuutvolume; alleen V6 verandert (39 runs),
@@ -90,5 +92,5 @@ Bijgewerkt: 2026-12-01, na het bouwen van 6b-A.4 (Opus 5.5).
 
 ## Nummers
 
-Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A422, V313 (6b-A.3); 6b-A.4: A423–A428, V314–V316; daarvoor A418, V308 (A414–A417 en V306–V307 bij de review van
+Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A431, V318 (review R6b-A.3; A423–A428 en V314–V316 op de branch van 6b-A.4); A422, V313 (6b-A.3); daarvoor A418, V308 (A414–A417 en V306–V307 bij de review van
 6b-A.1).

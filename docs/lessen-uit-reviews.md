@@ -90,3 +90,8 @@ waar het vandaan komt.
     maal de duur. Een end-to-endcontrole toetst de tijd die de beelden beslaan, of wat erin staat, niet hoeveel het
     er zijn; dezelfde familie als les 19. (CI van PR #8: drempel 300, op de runners 275 tot 390 beelden bij 4 tot 8
     beelden per seconde.)
+31. **Toets een terugkoppeling ook na een omschakeling en lang genoeg.** Een lus die stabiel is als de patiënt er al in
+    start, kan na omschakelen een ander werkpunt vinden; meet daarom ook het venster aan het eind van een uur, en
+    toets combinaties van registergrenzen als twee waarden samen een voorwaarde bepalen (vloer tegen teugvolume in
+    rust). Een tekst die als achtergrond dient, zeg dan voor welk pad hij geldt en toets de gegenereerde debrief per pad.
+    (Review R6b-A.3, B1–B3.)
