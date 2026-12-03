@@ -67,7 +67,7 @@ async function uiAct(p, a) {
         await p.waitForTimeout(60);
         if (await row.getByText(/^Opgedragen/).count()) break;
       }
-      await d.getByRole('button', { name: 'Klaar' }).click();
+      await d.getByRole('button', { name: 'Sluiten' }).click(); // U3: the prescribing drawer has one close button
       return;
     }
     case 'vent_set': {
@@ -234,7 +234,7 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
   await np.locator('.ntile.alarm-medium, .ntile.alarm-high').first().waitFor({ timeout: 10000 });
   await np.getByRole('button', { name: 'Simulatie pauzeren' }).click(); // measure a still state, not a race with the clock
   const look = await np.evaluate(() => ({
-    panel: getComputedStyle(document.querySelector('.abtn')).backgroundColor, // var(--panel-2)
+    panel: getComputedStyle(document.querySelector('.werkbalk')).backgroundColor, // var(--panel), U3 tool bar
     ink: getComputedStyle(document.querySelector('.screen.icu')).color,
     night: document.querySelector('.screen.icu')?.classList.contains('night'),
     filter: getComputedStyle(document.querySelector('.screen.icu')).filter,
@@ -247,7 +247,7 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
     anim: getComputedStyle(document.querySelector('.ntile.alarm-medium .nval, .ntile.alarm-high .nval')).animationName,
     cut: (() => { const m = document.querySelector('.alarmbar .alarm-main'); return m ? m.scrollWidth > m.clientWidth + 1 || m.scrollHeight > m.clientHeight + 1 : null; })(),
   }));
-  check('U1: nachtstand zonder filter maar met donkerder vlakken, tekst en monitor (alarmtegel niet), 15 px, één rood voor HOOG, alarmbalk even fel, alarmwaarde knippert niet, alarmtekst niet afgekapt', look.night === true && look.filter === 'none' && look.size === '15px' && /brightness/.test(look.wave) && /brightness/.test(look.calm) && look.loud === 'none' && look.rea === 'rgb(212, 43, 36)' && look.panel === 'rgb(19, 25, 32)' && look.ink === 'rgb(185, 193, 203)' && /rgb\((246, 196, 67|212, 43, 36)\)/.test(look.bar) && look.anim === 'none' && look.cut === false, JSON.stringify(look));
+  check('U1: nachtstand zonder filter maar met donkerder vlakken, tekst en monitor (alarmtegel niet), 15 px, één rood voor HOOG, alarmbalk even fel, alarmwaarde knippert niet, alarmtekst niet afgekapt', look.night === true && look.filter === 'none' && look.size === '15px' && /brightness/.test(look.wave) && /brightness/.test(look.calm) && look.loud === 'none' && look.rea === 'rgb(212, 43, 36)' && look.panel === 'rgb(13, 17, 22)' && look.ink === 'rgb(185, 193, 203)' && /rgb\((246, 196, 67|212, 43, 36)\)/.test(look.bar) && look.anim === 'none' && look.cut === false, JSON.stringify(look));
   // On a narrower screen the alarm text wraps on words, not per letter, and the header keeps its height.
   const narrow = [];
   for (const [w, h] of [[1280, 720], [1024, 700]]) {
@@ -261,6 +261,145 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
   // 1280 px: one header row. 1024 px: the alarm bar moves to its own row, so the header may be taller there.
   check('U1: smaller scherm: alarmtekst niet afgekapt, minstens 100 px breed, hooguit drie regels, niets over de klok, kop ≤ 80 px (1280) en ≤ 130 px (1024)', narrow.every((x, i) => !x.cut && !x.overlap && x.text >= 100 && x.lines <= 3 && x.head <= (i === 0 ? 80 : 130)), JSON.stringify(narrow));
   await nctx.close();
+}
+{
+  // UI round U3 (proposal B, docs/ui/README.md §2): one tool bar on the left, one panel beside a monitor that stays
+  // large; prescribing is a drawer beside the monitor; the medication tab (F10), trends with the patient's own
+  // baseline (F6) and a cartoon whose pumps can be recognised (F7). Own context, V1 (two pumps and maintenance).
+  const uctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+  const up = await uctx.newPage();
+  up.setDefaultTimeout(8000);
+  up.on('pageerror', (e) => errors.push(e.message));
+  try {
+    await up.goto(file + '#/ic/V1');
+    await up.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+    await up.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+    const geo = () => up.evaluate(() => {
+      const w = (s) => document.querySelector(s)?.getBoundingClientRect() ?? null;
+      const main = w('.icu-main');
+      const mon = w('.bedside');
+      const c = mon ? document.elementFromPoint(mon.left + mon.width / 2, mon.top + mon.height / 2) : null;
+      return { main: main?.width ?? 0, mon: mon?.width ?? 0, monFree: !!c?.closest('.bedside'), back: document.querySelectorAll('.modal-back').length, bar: w('.werkbalk') };
+    });
+    const kijken = up.getByRole('tablist', { name: 'Kijken' });
+    const tabs = (await kijken.getByRole('tab').evaluateAll((ts) => ts.map((x) => x.querySelector('.wlab')?.textContent ?? x.textContent ?? ''))).map((x) => x.replace(/\s+/g, ' ').trim()); // the glyphs are decoration
+    const acts = (await up.getByRole('navigation', { name: 'Acties' }).getByRole('button').evaluateAll((bs) => bs.map((x) => x.getAttribute('aria-label') ?? x.textContent)));
+    const g0 = await geo();
+    const reaInBar = await up.locator('.werkbalk').getByRole('button', { name: 'Reanimatiesein geven' }).count();
+    check('U3: werkbalk links met kijken, handelen en het reanimatiesein apart', g0.bar !== null && g0.bar.left < 20 && g0.bar.width <= 110 && tabs.map((x) => x.split(' (')[0]).join('|') === 'Aan bed|Overzicht|Medicatie|Trends|Uitslagen|Logboek|Patiënt' && acts.join('|') === 'Voorschrijven|Beademing en zuurstof|Onderzoek|Ritme en reanimatie|Pacing|Procedures en besluiten|Collega bellen' && reaInBar === 1, `${tabs.join('|')} / ${acts.join('|')} / rea ${reaInBar}`);
+    const bedSel = await kijken.getByRole('tab', { name: 'Aan bed' }).getAttribute('aria-selected');
+    check('U3: aan bed: patiënt en onderzoek in het paneel, monitor houdt minstens 55 % van de breedte', bedSel === 'true' && (await up.locator('section.bedview svg.pt-figure').isVisible()) && g0.mon >= 0.55 * g0.main && g0.monFree, `monitor ${Math.round(g0.mon)} van ${Math.round(g0.main)} px`);
+    // F7: one recognisable syringe pump per running infusion, named, on the pole; the maintenance fluid on its own pump.
+    const fig = async () => up.evaluate(() => {
+      const r = window.dsim.runner();
+      const run = Object.entries(r.snap.infusions).filter(([d, v]) => d !== 'ino' && v > 0).map(([d]) => d).sort();
+      const pumps = [...document.querySelectorAll('svg.pt-figure [data-pump]')];
+      // Tegenlezing T2: the name must be readable on screen, not only present in the DOM (at least 10 px high at 1366 px).
+    const textH = Math.min(...pumps.map((g) => g.querySelector('text')?.getBoundingClientRect().height ?? 0));
+    return { run, drawn: pumps.map((g) => g.getAttribute('data-pump')).filter((x) => x !== 'onderhoud').sort(), syringes: pumps.filter((g) => g.querySelector('.syringe')).length, named: pumps.filter((g) => (g.textContent ?? '').trim().length > 0).length, n: pumps.length, maint: pumps.some((g) => g.getAttribute('data-pump') === 'onderhoud'), textH: Math.round(textH * 10) / 10 };
+    });
+    const f0 = await fig();
+    await up.evaluate(() => { const r = window.dsim.runner(); r.act({ type: 'infusion_set', drug: 'dobutamine', dose: 5 }); r.runFor(400); });
+    await up.waitForTimeout(700);
+    const f1 = await fig();
+    check('U3 (F7): elke lopende pomp als herkenbare spuitpomp met naam; een nieuwe spuit verschijnt aan de paal', f0.run.length >= 2 && f0.drawn.join() === f0.run.join() && f0.syringes === f0.run.length && f0.named === f0.n && f0.maint && f0.textH >= 10 && f1.drawn.join() === f1.run.join() && f1.drawn.includes('dobutamine'), `${JSON.stringify(f0)} → ${f1.drawn.join(',')}`);
+    // Prescribing: a drawer beside the monitor, not a modal over it; what runs comes first; one way to close.
+    await up.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Voorschrijven' }).click();
+    const rx = up.getByRole('dialog', { name: 'Voorschrijven' });
+    const g1 = await geo();
+    const firstRows = await rx.locator('tbody tr').evaluateAll((rs) => rs.slice(0, 3).map((x) => x.getAttribute('data-item')));
+    const tilesCut = await up.evaluate(() => [...document.querySelectorAll('.mrow .ntile')].filter((t) => t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1).map((t) => t.querySelector('.ntile-head')?.textContent));
+    check('U3: voorschrijven als lade naast de monitor: monitor zichtbaar en onbedekt, geen achtergrond, elke tegel past', (await rx.isVisible()) && (await rx.getAttribute('aria-modal')) !== 'true' && g1.back === 0 && g1.monFree && g1.mon >= 0.45 * g1.main && tilesCut.length === 0, `monitor ${Math.round(g1.mon)} van ${Math.round(g1.main)} px; afgekapt: ${tilesCut.join(',')}`);
+    check('U3: voorschrijven: wat loopt staat bovenaan; één sluitknop', ['noradrenaline', 'propofol', 'dobutamine'].every((x) => firstRows.includes(x)) && (await rx.getByRole('button', { name: 'Klaar' }).count()) === 0 && (await rx.getByRole('button', { name: 'Sluiten' }).count()) === 1, firstRows.join(','));
+    // Tegenlezing T6: a pump that starts while the drawer is open does not reorder the rows under the cursor.
+    const order0 = await rx.locator('tbody tr').evaluateAll((rs) => rs.map((x) => x.getAttribute('data-item')).join());
+    await up.evaluate(() => { const r = window.dsim.runner(); r.act({ type: 'infusion_set', drug: 'milrinon', dose: 0.25 }); r.runFor(600); });
+    await up.waitForTimeout(700);
+    const order1 = await rx.locator('tbody tr').evaluateAll((rs) => rs.map((x) => x.getAttribute('data-item')).join());
+    check('U3 (T6): de rijen van voorschrijven verspringen niet als een pomp start terwijl de lade open is', order0 === order1 && (await up.evaluate(() => (window.dsim.runner().snap.infusions.milrinon ?? 0) > 0)));
+    await rx.getByRole('button', { name: 'Sluiten' }).click();
+    check('U3: na sluiten terug in het paneel van daarvoor (aan bed)', (await rx.count()) === 0 && (await up.locator('section.bedview').isVisible()));
+    // Closing the panel gives the monitor the room; "Aan bed" brings the patient back.
+    await up.getByRole('tabpanel').getByRole('button', { name: 'Sluiten' }).click();
+    const g2 = await geo();
+    const noneSel = (await kijken.getByRole('tab', { selected: true }).count()) === 0;
+    await kijken.getByRole('tab', { name: 'Aan bed' }).click();
+    check('U3: paneel dicht: monitor over bijna de hele breedte; "Aan bed" opent het weer', g2.mon >= 0.85 * g2.main && noneSel && (await up.locator('section.bedview').isVisible()), `${Math.round((100 * g2.mon) / g2.main)} %`);
+    // F10: the medication tab: what runs now, with dose and rate; change the dose or stop at once; stand-by has a place.
+    await kijken.getByRole('tab', { name: 'Medicatie' }).click();
+    const med = up.getByRole('tabpanel', { name: 'Medicatie' });
+    const medRows = await med.locator('tr[data-item]').evaluateAll((rs) => rs.map((x) => x.getAttribute('data-item')).sort());
+    const runNow = await up.evaluate(() => Object.entries(window.dsim.runner().snap.infusions).filter(([d, v]) => d !== 'ino' && v > 0).map(([d]) => d).sort());
+    const medText = await med.innerText();
+    const sb = med.getByRole('button', { name: /^Stand-by/ });
+    check('U3 (F10): medicatietab toont elke lopende pomp met dosis en mL/u, het onderhoud, en een plek voor stand-by (nog niet in de simulator)', medRows.join() === runNow.join() && /Onderhoud/i.test(medText) && (await sb.count()) === runNow.length && (await sb.first().isDisabled()) && /stand-by[^.]*nog niet/i.test(medText), `${medRows.join(',')}`);
+    // Tegenlezing T8: the column "Nu" gives what the pump does now, in mL/h, for every running row.
+    const nowCells = await med.locator('tr[data-item] td:nth-child(2)').allInnerTexts();
+    check('U3 (F10, T8): per lopende pomp staat in "Nu" de huidige dosis met mL/u', nowCells.length === medRows.length && nowCells.every((x) => /mL\/u/.test(x)), nowCells.join(' | '));
+    const nora = med.locator('tr[data-item="noradrenaline"]');
+    await nora.getByLabel(/^Dosis Noradrenaline in/).fill('0,1');
+    await nora.getByRole('button', { name: /^(Opdragen|Toch opdragen)$/ }).click();
+    await med.locator('tr[data-item="propofol"]').getByRole('button', { name: 'Stop' }).click();
+    await up.waitForTimeout(300);
+    const q = await up.evaluate(() => window.dsim.runner().queued().map((a) => `${a.type}:${a.drug}:${a.dose}`));
+    const ordersInTab = await med.locator('section[aria-label="Opdrachten"]').innerText();
+    check('U3 (F10): dosis aanpassen en stoppen vanuit de medicatietab gaan als opdracht naar de verpleegkundige', q.includes('infusion_set:noradrenaline:0.1') && q.includes('infusion_set:propofol:0') && /Noradrenaline/.test(ordersInTab), `${q.join(' | ')}`);
+    // Tegenlezing T5: switching panels keeps a half-written SBAR; only "Sluiten" discards it.
+    await up.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Collega bellen' }).click();
+    const call = up.getByRole('dialog', { name: 'Collega bellen (SBAR)' });
+    await call.getByPlaceholder('Patiënt, ingreep, beloop').fill('Dag 0 na CABG');
+    await kijken.getByRole('tab', { name: 'Uitslagen' }).click();
+    await up.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Collega bellen' }).click();
+    const kept = await call.getByPlaceholder('Patiënt, ingreep, beloop').inputValue();
+    await call.getByRole('button', { name: 'Sluiten' }).click();
+    await up.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Collega bellen' }).click();
+    const fresh = await call.getByPlaceholder('Patiënt, ingreep, beloop').inputValue();
+    await call.getByRole('button', { name: 'Sluiten' }).click();
+    check('U3 (T5): wisselen van paneel bewaart een half geschreven SBAR; sluiten gooit hem weg', kept === 'Dag 0 na CABG' && fresh === '', `${kept} / ${fresh}`);
+    // Tegenlezing T4: messages never lie over the panel or its buttons (they sit on the monitor).
+    await up.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Onderzoek', exact: true }).click();
+    await up.evaluate(() => { const r = window.dsim.runner(); for (const test of ['abg', 'vbg', 'coag']) r.act({ type: 'lab_request', test }); r.runFor(400); });
+    await up.locator('.toast').first().waitFor({ timeout: 5000 });
+    const toastOver = await up.evaluate(() => {
+      const hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+      const panel = document.querySelector('.icu-panel')?.getBoundingClientRect();
+      const bar = document.querySelector('.werkbalk')?.getBoundingClientRect();
+      return [...document.querySelectorAll('.toast')].filter((t) => { const r = t.getBoundingClientRect(); return (panel && hit(r, panel)) || (bar && hit(r, bar)); }).length;
+    });
+    check('U3 (T4): meldingen liggen niet over het paneel of de werkbalk', toastOver === 0, `${toastOver} over het paneel`);
+    await up.getByRole('dialog', { name: 'Onderzoek aanvragen' }).getByRole('button', { name: 'Sluiten' }).click();
+    // F6: trend curves of the monitored values with the patient's own value at arrival as reference.
+    await up.evaluate(() => window.dsim.runner().runFor(300));
+    await kijken.getByRole('tab', { name: 'Trends' }).click();
+    await up.waitForTimeout(400);
+    const tr = await up.evaluate(() => {
+      const r = window.dsim.runner();
+      const cards = [...document.querySelectorAll('[role="tabpanel"] .trend-card')];
+      return { ids: cards.map((c) => c.getAttribute('data-trend')), dashed: cards.filter((c) => c.querySelector('path[stroke-dasharray]')).length, base: cards.map((c) => c.getAttribute('data-baseline')), hr0: Math.round(r.trend[0].hr), map0: Math.round(r.trend[0].map), text: document.querySelector('[role="tabpanel"]')?.textContent ?? '', ch: r.channels };
+    });
+    check('U3 (F6): trends van HF, MAP en CVD met de eigen waarde bij aankomst als gestippelde referentie, eerlijk gelabeld', tr.ids.slice(0, 3).join() === 'hr,map,cvp' && tr.dashed === tr.ids.length && tr.base[0] === String(tr.hr0) && tr.base[1] === String(tr.map0) && /bij aankomst/.test(tr.text) && /model/i.test(tr.text), JSON.stringify({ ids: tr.ids, base: tr.base, hr0: tr.hr0, map0: tr.map0 }));
+    // Tegenlezing T1: with an alarm (the header grows) every button of the tool bar stays in view, at 1366 and 1024 px.
+    const allIn = () => up.evaluate(() => {
+      const box = document.querySelector('.werkbalk').getBoundingClientRect();
+      return [...document.querySelectorAll('.werkbalk .wbtn')].filter((x) => { const r = x.getBoundingClientRect(); return r.top < box.top - 1 || r.bottom > box.bottom + 1; }).map((x) => x.getAttribute('aria-label') ?? x.textContent);
+    });
+    const alarmOn = await up.evaluate(() => window.dsim.runner().activeAlarms().length > 0);
+    const out1366 = await allIn();
+    await up.setViewportSize({ width: 1024, height: 768 });
+    await up.waitForTimeout(300);
+    const out1024 = await allIn();
+    check('U3 (T1): met een alarm staat elke knop van de werkbalk in beeld (1366×768 en 1024×768)', alarmOn && out1366.length === 0 && out1024.length === 0, `${out1366.join(',')} / ${out1024.join(',')}`);
+    // At 1024 px the tool bar, a panel and the monitor still fit side by side.
+    await up.setViewportSize({ width: 1024, height: 700 });
+    await kijken.getByRole('tab', { name: 'Aan bed' }).click();
+    await up.waitForTimeout(300);
+    const g3 = await geo();
+    const over = await up.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check('U3: 1024 px: werkbalk, paneel en monitor naast elkaar, niets breder dan het scherm', g3.monFree && g3.mon >= 0.45 * g3.main && over <= 0, `monitor ${Math.round(g3.mon)} van ${Math.round(g3.main)} px, overloop ${over}`);
+  } catch (e) {
+    check('U3: de controles van U3 liepen door tot het eind', false, String(e.message).split('\n')[0]);
+  }
+  await uctx.close();
 }
 check('startmenu: drie niveaus, geen MDO-niveau (ronde 5b)', (await p.getByRole('radiogroup', { name: 'Niveau' }).getByRole('radio').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'Co-assistent|AIOS / ANIOS|Specialist');
 await p.getByRole('radio', { name: /^Co-assistent/ }).click();
@@ -311,16 +450,13 @@ for (const sc of scripts) {
   // cannot be used earlier: the handover is a modal dialog.
   await p.getByRole('button', { name: 'Simulatie pauzeren' }).click();
   if (sc === scripts[0]) {
+    // UI round U3: the bed is the first panel; the monitor is never smaller than the panel (the U3 checks measure more).
     const w = await p.evaluate(() => {
       const main = document.querySelector('.icu-main')?.getBoundingClientRect().width ?? 0;
       const mon = document.querySelector('.monitor-wrap')?.getBoundingClientRect().width ?? 0;
       return { main, mon, bed: !!document.querySelector('section.bedview svg.pt-figure') };
     });
-    check('aan bed: patiënt zichtbaar, monitor als paneel (niet schermvullend)', w.bed && w.mon > 0 && w.mon <= 0.5 * w.main, `monitor ${Math.round(w.mon)} van ${Math.round(w.main)} px`);
-    await p.getByRole('button', { name: 'Monitor vergroten' }).click();
-    const big = await p.evaluate(() => (document.querySelector('.monitor-wrap')?.getBoundingClientRect().width ?? 0) / (document.querySelector('.icu-main')?.getBoundingClientRect().width ?? 1));
-    await p.getByRole('button', { name: 'Terug naar bed' }).click();
-    check('aan bed: monitor vergroten en terug naar bed', big > 0.6 && (await p.locator('section.bedview').isVisible()), `${Math.round(big * 100)} %`);
+    check('aan bed: patiënt zichtbaar in het paneel, monitor ernaast en groter', w.bed && w.mon >= 0.5 * w.main, `monitor ${Math.round(w.mon)} van ${Math.round(w.main)} px`);
   }
   barLabels.add(JSON.stringify(await p.getByRole('navigation', { name: 'Acties' }).getByRole('button').allInnerTexts()));
   if (sc === scripts[0]) {
@@ -344,9 +480,13 @@ for (const sc of scripts) {
   }
   // B1: during play nothing names what the learner has to recognise (logbook included).
   if (await p.evaluate(() => window.dsim.runner().status === 'running')) {
-    await p.getByRole('tab', { name: 'Logboek' }).click();
-    await p.waitForTimeout(150);
-    const hits = blindHits(await playText(p), terms[sc.scenario]);
+    // U3 (tegenlezing T8): every view panel, not only the log (before U3 the bed and the overview were always in view).
+    const hits = [];
+    for (const name of ['Aan bed', 'Overzicht', 'Medicatie', 'Trends', /^Uitslagen/, 'Logboek', 'Patiënt']) {
+      await p.getByRole('tab', { name }).click();
+      await p.waitForTimeout(100);
+      for (const h of blindHits(await playText(p), terms[sc.scenario])) if (!hits.includes(h)) hits.push(h);
+    }
     await p.getByRole('tab', { name: 'Overzicht' }).click();
     check(`blind ${sc.id}: tijdens het spelen geen diagnose in beeld`, hits.length === 0, hits.join(', '));
   }
@@ -464,6 +604,8 @@ await p.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 
 const rx = p.getByRole('dialog', { name: 'Voorschrijven' });
 // UI round U1: an open dialog does not cover or dim the training banner.
 // The banner must also stay above overlays that do reach the top (the provenance pop-up is a portal at z-index 120).
+// U3: prescribing is a panel without a backdrop now; the confirmation to end is a modal with one.
+await p.getByRole('button', { name: 'Beëindigen', exact: true }).click();
 check('U1: trainingsbalk blijft boven een open dialoog en boven elke overlay', await p.evaluate(() => {
   const bn = document.querySelector('.training-banner');
   const r = bn.getBoundingClientRect();
@@ -472,6 +614,7 @@ check('U1: trainingsbalk blijft boven een open dialoog en boven elke overlay', a
   const back = document.querySelector('.modal-back').getBoundingClientRect();
   return !!el && !!el.closest('.training-banner') && cs.position !== 'static' && Number(cs.zIndex) > 120 && back.top >= r.bottom - 1;
 }));
+await p.getByRole('button', { name: 'Doorgaan met spelen' }).click();
 await rx.getByLabel('Zoek middel of product').fill('adenosine');
 const adeno = rx.locator('tr[data-item="adenosine"]');
 check('voorschrijven: één paneel, doorzoekbaar, met niet-gemodelleerde middelen gemarkeerd', (await rx.locator('tbody tr').count()) === 1 && (await adeno.getByText('niet gemodelleerd').count()) === 1);
@@ -492,8 +635,9 @@ await dobu.getByRole('button', { name: 'Opdragen' }).click();
 const armedOk = (await dobu.getByRole('button', { name: 'Toch opdragen' }).count()) === 1 && (await dobu.getByText(/gemodelleerde bereik/).count()) > 0;
 await dobu.getByRole('button', { name: 'Toch opdragen' }).click();
 check('voorschrijven: boven het gemodelleerde bereik eerst een waarschuwing en een bevestiging', armedOk);
-await rx.getByRole('button', { name: 'Klaar' }).click();
+await rx.getByRole('button', { name: 'Sluiten' }).click();
 const delayNew = await p.evaluate(() => window.dsim.runner().mp.order.infusionNew);
+await p.getByRole('tab', { name: 'Overzicht' }).click(); // U3: the orders are in the overview panel
 const ordersBox = p.locator('section[aria-label="Opdrachten"]').first();
 await p.waitForTimeout(700);
 const pausedText = await ordersBox.innerText();
@@ -542,6 +686,7 @@ check('overleg: zonder de kernwaarden vraagt de collega ernaar, zonder advies', 
 // Two new syringes: one nurse works them one after the other; withdraw the first, ask a second nurse.
 await p.evaluate(() => { const r = window.dsim.runner(); r.act({ type: 'infusion_set', drug: 'dobutamine', dose: 2.5 }); r.act({ type: 'infusion_set', drug: 'milrinon', dose: 0.25 }); r.runFor(1); });
 await p.waitForTimeout(700);
+await p.getByRole('tab', { name: 'Overzicht' }).click(); // U3: the orders and the team are in the overview panel
 const box5 = p.locator('section[aria-label="Opdrachten"]').first();
 const starts = await p.evaluate(() => window.dsim.runner().orders.slice(-2).map((o) => o.readyAt - o.t));
 check('opdrachten: één verpleegkundige werkt ze na elkaar af', starts.length === 2 && starts[1] > starts[0], starts.join(' en '));
@@ -612,6 +757,7 @@ await p.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 
 const pd = p.getByRole('dialog', { name: 'Procedures en besluiten' });
 await pd.getByRole('button', { name: 'Team bijeenroepen voor een besluit' }).click();
 await pd.getByRole('button', { name: 'Klaar' }).click();
+await p.getByRole('tab', { name: 'Overzicht' }).click(); // U3: the team is in the overview panel
 await p.waitForTimeout(700);
 const team5b = await p.locator('section[aria-label="Team"]').innerText().catch(() => '');
 check('MDO op verzoek: het team komt bij elkaar, met de verwachte tijd', /komt bij elkaar voor een besluit \(MDO\), ca\. \d{2}:\d{2}/.test(team5b), team5b.replace(/\n/g, ' | '));
