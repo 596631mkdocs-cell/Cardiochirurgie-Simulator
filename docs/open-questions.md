@@ -345,6 +345,15 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
 - **V313** Bij atelectase met hypoxemie en tachypneu na extubatie: is de PaCO2 in de eerste tien minuten meestal laag
   (hyperventilatie), of normaal? Het model houdt hem nu eerst normaal en laat hem pas later licht dalen, omdat het
   snellere, oppervlakkigere ademen meer dode ruimte ventileert (A422). Het klassieke leerbeeld is een lage PaCO2.
+- **V314** De gevoeligheidsanalyse (6b-A.4) is zo goed als de registerbereiken. Zijn de bereiken van de gekozen waarden
+  per casus redelijk voor een patiënt na hartchirurgie (bijvoorbeeld `peri.vref_ml_kg` 1,2–2,5 mL/kg,
+  `o2.shunt_base`, `rhythm.avb_escape_rate`, `coag.plt_adequate` 80–150 ×10⁹/L)? Lijst per casus in
+  `docs/kalibratie/R6bA4-gevoeligheid.md` (A424).
+- **V315** Proces- en teamtijden (`order.delay_oxygen_s`, `reexpl.open_s`, `resternotomy.duration_s`): wie op de
+  afdeling kan ze inschatten, en horen ze in de vragenlijst? In V2 bepaalt `reexpl.open_s` het beloop met goed spel; A12
+  vraagt ernaar. A10 (resternotomie) verviel in R6-2.
+- **V316** Een geldigheidsgrens die het beloop stuurt (`safety.res_rel_max` in K1): hoe hoog kan de PVR bij een
+  pulmonale hypertensieve crisis worden ten opzichte van de uitgangswaarde? Invoer voor 6b-A.5.
 - **V352** (didactisch, ronde 8c.2) In wat als gebeuren je latere handelingen op dezelfde seconde, ook als de patiënt
   er in de variant anders bij ligt (een schok terwijl er geen VF meer is). Is dat leerzaam, of verwart het ("die schok
   had ik dan nooit gegeven")? Zie A459.

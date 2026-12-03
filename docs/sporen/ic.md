@@ -1,14 +1,39 @@
 # Werkstand IC-spoor
 
-Bijgewerkt: 2026-12-02, na het verwerken van review R6b-A.3 (Opus 5.5).
+Bijgewerkt: 2026-12-03, na het samenvoegen van #43 in #37 en de controle na `main` c758d0c (Opus 5.5).
 
 ## Waar we zijn
 
-- **Review R6b-A.3 (issue #34) verwerkt** op `claude/bold-fermat-24ezme` (basis `main` 4d370a7), [PR #40](https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/40) naar `main`, review en antwoord in issue #34. T1–T4 van de tegenlezing verwerkt.
+- **Review R6b-A.3 (issue #34) verwerkt** in [PR #40](https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/40), samengevoegd in `main` 136f903; review en antwoord in issue #34. T1–T4 van de tegenlezing verwerkt.
   B1–B5 verwerkt, elk eerst als falende test: V6-samenvatting en -beperking (B1, B4), bereik `spont.hypoxic_gain`
   0,01–0,03 (B2, A429), `hypoxicShiftLimits` en een geldigheidsmelding bij de start (B3, A430), herkomst van de AF
-  (B5). Geen run verandert bij de standaardwaarden. Vragen V317–V318. **Na het samenvoegen moet 6b-A.4 (PR #37) de
-  gevoeligheidsanalyse opnieuw draaien** (de vingerafdruk van het register verandert); de lijst staat in de PR.
+  (B5). Geen run verandert bij de standaardwaarden. Vragen V317–V318. 6b-A.4 is daarna opnieuw gedraaid (zie hieronder).
+- **F14** (speelmoment V1, 2 december): meting van een kristalloïdbolus in V1 op branch `ic-f14-vochtbolus` (vanaf
+  `main`, alleen `scripts/dev/f14_vocht_V1.ts` en `docs/kalibratie/F14-vocht-V1.md`; nog geen PR). Zonder lek en zonder
+  de escalaties van de casus: MAP +0,7 mmHg na 1 min, +4,0 na 5, +7,0 aan het eind van de bolus, +5,1 na 40 min;
+  slagvolume +12 mL. In V1 zoals de casus lijkt het effect +57 mmHg, omdat de casus zonder vocht decompenseert. Vraag
+  voor de intensivist: grootte en duur (het effect halveert niet binnen 40 minuten).
+- **`docs/kalibratie/prioriteit.md`** (lijst voor de expertbeoordeling, F15): gegenereerd uit de analyse na het
+  herstel van R6b-A.3; PR #43 is op 3 december samengevoegd in de branch van #37 en gaat dus met #37 mee naar `main`.
+
+- **6b-A.4 (gevoeligheidsanalyse per casus): gebouwd** op `ronde-6b-A-gevoeligheid` (basis `main`, laatst
+  samengevoegd 4d370a7), besluiten 1a, 2b, 3a, 4c. PR https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/37 (volledige review door Astra).
+  - Analyse `content/test/r6bA4-analyse.ts`, script `scripts/dev/r6bA4_gevoeligheid.ts` (46 minuten op 4 kernen),
+    resultaat en rapport `docs/kalibratie/R6bA4-gevoeligheid.{json,md}`. Het model verandert niet (nulmeting r6bA3
+    identiek, `ENGINE_VERSION` 0.6.0).
+  - Per casus hooguit zes gekozen waarden; alleen in V1 en V6 verklaren ze het beloop lineair voor 70 % of meer, elders
+    hangt het via kantelpunten van deze waarden af (A428).
+  - **Vragenlijst R6-2** (`content/kalibratie/R6-vragen-v2.json`) en **vastlegging v3** vervangen R6-1 en v2 (die
+    blijven ongewijzigd staan): 9 kalibratievragen (A1, A3, A5, A9, A12; B2, B3, B6, nieuw B13) en de 7 toetsvragen.
+    Geldend is nu v3.
+  - Tegenlezing T1–T6 verwerkt (het eindmoment telt mee; dekking per geldige grens; keuze in de test opnieuw
+    afgeleid). A423–A428, V314–V316. Verslag: `docs/verslag-ronde-6b-A.md` (deel 6b-A.4).
+  - Na het herstel van R6b-A.3 (PR #40) opnieuw gedraaid (3 december): alleen de rij van `spont.hypoxic_gain`
+    verandert; keuze, samenspel en R² zijn gelijk; v3 en R6-2 blijven ongewijzigd.
+  - `main` c758d0c (met het herstel van 8c in `runner.ts`) is in #37 binnengehaald (6184141). Nagespeeld: alle 62
+    tests van 6b-A.4 en de prioriteitenlijst slagen, ook de steekproef die runs opnieuw rekent; de analyse hoeft niet
+    opnieuw. Let op: de vingerafdruk van de analyse dekt de code van de runner niet, alleen de steekproef merkt een
+    gedragswijziging daar.
 
 - **6b-A.3 (ademprikkel bij hypoxemie): gebouwd** op `ronde-6b-A-ademprikkel` (basis `main` e572d7c), besluiten 1b
   en 2a. Snel en oppervlakkig ademen onder de PaO2-drempel bij gelijk ademminuutvolume; alleen V6 verandert (39 runs),
@@ -17,7 +42,7 @@ Bijgewerkt: 2026-12-02, na het verwerken van review R6b-A.3 (Opus 5.5).
   `fysica-ontwerper` (één inzet). Tegenlezing T1–T5 verwerkt (A422, V313).
 
 - Rondes 1–6 zijn klaar. Ronde 6b-B (kalibratie met de vragenlijst) wacht op de ingevulde vragenlijst. De geldende
-  vastlegging van de voorspelling is nu v2 (`docs/kalibratie/R6-modelvoorspelling-v2.json`, zie hieronder).
+  vastlegging van de voorspelling is na 6b-A.4 v3 (`docs/kalibratie/R6-modelvoorspelling-v3.json`, voor R6-2).
 - De gebruiker koos de inhoud van **ronde 6b-A**: alle vier subdoelen, in de volgorde van `docs/tijdpad-R2.md`.
 - **PR #5 (6b-A.1) is samengevoegd** in `main`. PR #6 (6b-A.2) heeft nu `main` als basis.
 - **Review R6b-A.2 (issue #14) verwerkt:** B1–B6 hersteld, elk eerst als falende test; het bijeffect van de
@@ -40,24 +65,25 @@ Bijgewerkt: 2026-12-02, na het verwerken van review R6b-A.3 (Opus 5.5).
 
 ## Volgende stap
 
-1. PR van 6b-A.3: review door Astra (issue "Review R6b-A.3"); daarna verwerken met de skill `review-verwerken`.
-2. Speelmoment: V6 onbehandeld en met high flow (de frequentie stijgt tot boven 30 rond minuut 6 en daalt met zuurstof).
-3. **Stapelen:** met één open IC-PR mag hooguit één subdoel erbovenop: 6b-A.4 (gevoeligheidsanalyse), eerst de
-   criteria met de skill `ronde-criteria`. Let daar op: de registerbereiken zijn nu stabiel per grens getoetst (H7),
-   combinaties alleen in een proef.
-
-- **8c:** review van 8c.1 afwachten. Daarna de criteria van 8c.2 (één handeling anders), met als open ontwerpvraag of
-  beide takken hetzelfde toeval krijgen (kansuitkomsten worden per trekking genomen, `model.ts` `draw`). Een bewaard
-  of geïmporteerd runlog heeft in de app nog geen weg naar de debrief (tegenlezing T4).
+1. **PR #37 (6b-A.4, met daarin #43)**: review door Astra (issue "Review R6b-A.4"); daarna verwerken met de skill
+   `review-verwerken`. Niets nieuws beginnen tot dan (besluit gebruiker, 3 december).
+   Draai na een wijziging aan analyse, model, register, casussen of voorbeeldruns de analyse opnieuw
+   (`npx vite-node scripts/dev/r6bA4_gevoeligheid.ts`, ongeveer een uur, op de achtergrond); de test "bestand hoort bij
+   dit model" faalt anders.
+2. **Stapelen:** met één open IC-PR mag hooguit één subdoel erbovenop: de criteria van **6b-A.5** (bevindingen aan de
+   rand, invoer S13 in het rapport: goede voorbeeldruns die aan een registergrens niet meer stabiliseren, de
+   geldigheidsgrenzen in K1 en K7, startdrukken die niet los kunnen bewegen, en in V2 het vaste startvolume in het
+   pericard waardoor de casus aan de rand al onder MAP 60 begint).
+3. Speelmoment: V6 onbehandeld en met high flow (nog open uit 6b-A.3).
+4. PaCO2 bij shunt in V6 (tegenlezing T1 van 6b-A.3): besloten 30 november 2026, blijft zo (0a).
 
 ## Te beslissen door de gebruiker
 
-0. **PaCO2 bij shunt in V6 (tegenlezing T1).** Het model geeft eerst een normale PaCO2, het klassieke leerbeeld is een lage.
-   a) zo laten, teksten passen nu (voorstel); b) extra ontwerpronde (tweede inzet fysica-ontwerper). Zonder keuze: a.
 1. **Getallen in `scenario` en `scoring`** (scoreweging, debriefvensters, teamgewichten; lijst in het verslag van
-   6b-A.1). Zonder keuze: niet nu.
-2. **De vorm van het polsdeficit bij AF** (kwadraat) als exponent in het register? Zonder keuze: blijft in de code.
-3. **Vragenlijst uitzetten.** Bij V2 en V7, twee of drie clinici. Geldend is v2; verandert het model in V2 of V7 vóór
+   6b-A.1). Besloten 30 november 2026: niet nu.
+2. **De vorm van het polsdeficit bij AF** (kwadraat) als exponent in het register? Besloten 30 november 2026: niet
+   nu, blijft in de code.
+3. **Vragenlijst uitzetten.** Besloten 30 november 2026: niet nu. Bij V2 en V7, twee of drie clinici. Geldend is na 6b-A.4 de vragenlijst R6-2 met vastlegging v3; verandert het model in V2 of V7 vóór
    de antwoorden, dan eerst een nieuwe vastlegging.
 
 ## Bewaarde verwijzing

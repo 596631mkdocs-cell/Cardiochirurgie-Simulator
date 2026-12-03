@@ -1,7 +1,8 @@
 # Ronde 6b-A — Wat van de kalibratie zonder vragenlijst kan (IC-spoor)
 
 Deze ronde bestaat uit vier subdoelen (`docs/tijdpad-R2.md`, stap 2). Dit bestand bevat **6b-A.1** en **6b-A.2**
-(samengevoegd; restpunten van de review in PR #19) en de criteria van **6b-A.3** (onderaan). 6b-A.4 volgt.
+(samengevoegd; restpunten van de review in PR #19), **6b-A.3** (samengevoegd, PR #26) en de criteria van **6b-A.4**
+(onderaan).
 
 ## Samenvatting 6b-A.2 (voor de gebruiker)
 
@@ -376,3 +377,193 @@ Besloten op 30 november 2026: 1b en 2a. Basis: `main` e572d7c (PR #19 is samenge
 
    *Voorstel:* a, nu. b past beter bij de chirurg aan het bed ("hij blijft snel ademen ondanks zuurstof") en kan na
    antwoord op V311 als eigen subdoel. *Niets gekozen:* a.
+
+Na het bouwen, besloten op 30 november 2026 (tegenlezing T1): de PaCO2 bij shunt in V6 blijft zoals het model hem
+geeft (eerst normaal, niet laag); de teksten passen daarbij. Geen tweede ontwerpronde.
+
+## 6b-A.4 — Gevoeligheidsanalyse per casus
+
+### Samenvatting 6b-A.4 (voor de gebruiker)
+
+1. Wat er komt: per casus de hooguit zes registerwaarden die het beloop bepalen, met hoe sterk, binnen hun bereik.
+   Herhaalbaar met één script; de uitkomst staat exact in een bestand en leesbaar in `docs/kalibratie/`.
+2. Het model verandert niet: elke run blijft bit voor bit gelijk (nulmeting r6bA3).
+3. Eerste proef (alle ~800 waarden, onder- en bovengrens, 11 casussen): per casus raken 2 tot 27 waarden het beloop met
+   10 % of meer; 700 tot 796 doen niets. "Overleden of gestabiliseerd" is daarvoor te grof.
+4. Bij V2 en V7 staan de sterkste al bij een vraag van de vragenlijst; voor negen casussen bestaat nog geen vraag.
+5. Bevinding: in V1, V4 en V6 stabiliseert de goede voorbeeldrun niet meer als één waarde aan de rand van haar bereik
+   staat (5 tot 10 waarden per casus). Ook een veiligheidsgrens (K1) en de wachttijd voor zuurstof (V6) sturen het beloop.
+6. Besloten (1 december 2026): het beloop wordt gemeten met doorlopende maten plus de afloop (1a).
+7. Besloten: de vragenlijst wordt nu aangepast aan de uitkomst, als nieuwe versie naast de oude, met een nieuwe
+   vastlegging v3 vóór iemand invult (2b). De vragen gaan over V2 en V7, zoals nu.
+8. Besloten: de variatielijsten blijven (3a). De bevindingen aan de rand worden opgelost in een eigen subdoel 6b-A.5,
+   direct na 6b-A.4 en vóór de kalibratie (4c).
+
+### Wat het subdoel wel en niet is
+
+- **Wel:** een script dat per casus elke registerwaarde binnen haar bereik verschuift en meet wat er met het beloop
+  gebeurt, onbehandeld en met de goede voorbeeldrun; een bevestiging over de 13 vaste patiëntnummers en met
+  gezamenlijke trekkingen; per casus de paar bepalende waarden, ingedeeld naar wie ze kan beantwoorden; een
+  dekkingstabel voor de vragenlijst R6-1; daarna een nieuwe versie van de vragenlijst (R6-2, over V2 en V7) die over
+  de bepalende waarden gaat, met een nieuwe vastlegging v3 (keuze 2b); een vergelijking met de variatielijsten van
+  ronde 6; de bevindingen aan de rand als lijst voor 6b-A.5.
+- **Niet:** het model, het register (waarden of bereiken), de variatielijsten of de voorbeeldruns aanpassen (dat
+  laatste in 6b-A.5); vragen over de negen andere casussen in de vragenlijst opnemen (die staan als concept in het
+  rapport); kalibreren (dat is 6b-B); iets in de app tonen (dat is het UI-spoor); een volledige variantieontleding
+  over alle ~800 waarden (te duur, zie kleine keuzes).
+
+### Eerst zelf gekeken (stand `main` 584b0ba, engine 0.6.0)
+
+- **Er is al een gevoeligheidsanalyse** (`pnpm sensitivity`, `scripts/sensitivity.ts`, `docs/sensitivity.md`, 22
+  november, engine van vóór 6b-A). Die verschuift elke waarde van 13 groepen ±20 %, zonder casus: één gescript
+  volumeverlies op L3, twee populaties. ±20 % kan buiten het registerbereik vallen (les 9) en zegt niets per casus.
+- **Wat een casus leest, onderscheidt niets.** Bij het aanmaken leest de engine 540 van de 824 waarden, in elke casus
+  dezelfde (gemeten met een proxy, `scripts/dev/_tmp/probe_a4_tijd.ts`, niet gecommit). Alleen rekenen laat zien wat
+  telt.
+- **Rekentijd.** Eén run van de standaardpatiënt duurt 22 ms (V8 onbehandeld) tot 892 ms (V7 onbehandeld, 5867 s
+  simulatie). De proef hieronder (per casus ~800 waarden × onder- en bovengrens × onbehandeld en goed, ~3200 runs)
+  draaide met de 11 casussen tegelijk op 4 kernen: 425 s (V8) tot 2405 s (V7), in totaal 40 minuten.
+- **Proef** (`scripts/dev/_tmp/probe_a4_oat.ts`, niet gecommit): elke opgeloste waarde met een bereik op de onder- en
+  bovengrens van het register voor de populatie van de casus, de rest gelijk, standaardpatiënt. Effect = grootste
+  relatieve verschuiving van het moment van overlijden (onbehandeld) of stabiliseren (goed spel), plus 1 als de afloop
+  kantelt.
+
+| Casus | Waarden | Exact geen effect | Effect ≥ 10 % | Afloop kantelt (onbehandeld / goed) | Fout aan de rand | Sterkste in de proef |
+| --- | --- | --- | --- | --- | --- | --- |
+| V1 | 799 | 722 | 21 | 0 / 10 | 2 | `hemo.stressed_fraction`, `hemo.pit_transmission`, `baro.a_v`, `baro.gain`, `hemo.k_rv` |
+| V2 | 798 | 723 | 8 | 1 / 0 | 3 | `peri.vref_ml_kg`, `reexpl.open_s`, `peri.p0`, `peri.evac_tau_s`, `peri.drain_strip_gain` |
+| V3 | 798 | 714 | 19 | 11 / 1 | 3 | `baro.gain`, `isch.cpp_rel_floor`, `isch.contractility_loss`, `drug.noradrenaline.svr.hill`, `drug.vasopressine.svr.ec50` |
+| V4 | 796 | 722 | 14 | 2 / 6 | 5 | `o2.vo2_per_kg`, `o2.shunt_base`, `drug.dobutamine.contractility.emax` en `.ec50` |
+| V5 | 797 | 791 | 6 | 6 / 1 | 4 | `hemo.tsys_hr_exponent`, `hemo.beta_lv`, `isch.cpp_rel_crit`, `hemo.beta_fail_gain`, `hemo.afterload_floor` |
+| V6 | 799 | 724 | 11 | 0 / 5 | 2 | `o2.shunt_base`, `o2.recruit_peep50`, `o2.atel_max_recruitable`, `co2.paco2_0`, `order.delay_oxygen_s` |
+| V7 | 799 | 703 | 24 | 15 / 4 | 2 | `coag.plt_crit`, `coag.plt_adequate`, `coag.fib_crit`, `bleed.med_max_ml_kg_h`, `coag.w_fib`, `coag.fib_rise_per_mg_kg` |
+| V8 | 798 | 796 | 2 | 0 / 1 | 3 | `arrest.noflow_death_s` (en de startwaarde CVD) |
+| K1 | 799 | 700 | 27 | 2 / 1 | 2 | `drug.ino.pvr.emax`, `safety.res_rel_max`, `pvr.ph_sensitivity`, `sed.stress_block`, `pvr.stress_gain` |
+| K6 | 799 | 752 | 14 | 5 / 1 | 2 | `rhythm.avb_escape_rate`, `baro.a_svr`, `isch.tau_on`, `arrest.noflow_death_s`, `baro.gain` |
+| K7 | 799 | 732 | 17 | 16 / 1 | 2 | `rhythm.atrial_kick`, `isch.cpp_rel_floor`, `hemo.tau_fill`, `hemo.tsys_hr_exponent` |
+
+  Gemeten startwaarden (`hemo.map0`, `hemo.hr0`, `hemo.cvp0`, `hemo.lap0`) staan in de proef vaak bovenaan, maar
+  die leest een clinicus uit de casus; ze staan hierboven niet bij "sterkste".
+- **De afloop is een te grove maat.** In K6 stabiliseert goed spel bij 798 van de 799 waarden op precies t = 431 s:
+  de voorbeeldrun heeft vaste tijden. In V3 en K7 ligt het overlijden zonder behandeling vlak bij de tijdslimiet,
+  waardoor 11 en 16 waarden de afloop laten kantelen met hetzelfde effect (gelijke scores van 1,18 en 1,11); de
+  rangorde is dan willekeurig.
+- **Goed spel ligt dicht bij een kantelpunt** in V1 (10 waarden), V4 (6) en V6 (5): aan de rand van één bereik
+  stabiliseert de goede voorbeeldrun niet meer vóór de tijdslimiet. V4 hangt aan SvO2 ≥ 55 % in de
+  stabilisatievoorwaarde, dus aan `o2.vo2_per_kg` en `o2.shunt_base`.
+- **Fouten aan de rand.** Een startdruk die alleen beweegt, maakt een tegenstrijdige set; het model weigert dat
+  terecht (les 11). Voorbeelden: `hemo.mpap0` op 10 ligt onder de LAP ("PVR = −0,19"), `hemo.spap0` op 18 onder de
+  mPAP, `hemo.msfp0` op 8 onder de CVD; in V4 ook `hemo.map0` en `hemo.cvp0`. Allemaal gemeten startwaarden.
+- **Kans telt niet bij één patiënt.** In V8 hebben `rhythm.vf_shock_p0` (0,5–0,9) en `rhythm.vf_shock_decay_min`
+  exact geen effect bij de standaardpatiënt: de trekking van de eerste schok valt bij elke waarde in het bereik
+  hetzelfde uit. Een kansparameter is alleen over meerdere patiëntnummers (eigen trekkingen) te beoordelen.
+- **V5: de casuseigen waarden van de variatielijst doen niets bij de standaardpatiënt.** `rhythm.atrial_kick`,
+  `rhythm.amio_rate_reduction`, `rhythm.amio_conversion_per_min` en `rhythm.af_cv_success` hebben op beide grenzen
+  exact geen effect: de goede run cardioverteert op t = 150 en 200 s (de trekking slaagt bij elke kans in het bereik)
+  en geeft amiodaron pas daarna; zonder behandeling blijft de patiënt tot de tijdslimiet in AF. Het beloop van V5 hangt
+  in de proef aan de vulling en ischemie bij hoge frequentie (`hemo.tsys_hr_exponent`, `hemo.beta_lv`).
+- **Wat niet in het register staat, telt ook.** De grootte van de gebeurtenissen in de tijdlijn (de bloeding in V2,
+  de atelectase in V6) is data van de casus. Ronde 6 schaalt die met de ernst van het beloop
+  (`variability.course.spread`); die ernst hoort in de analyse.
+- **Ook niet-fysiologische waarden sturen het beloop.** K1: met `safety.res_rel_max` op 5 (de grens voor de
+  hoogste PVR) overleeft de onbehandelde patiënt; op 10 en 20 niet. V6: `order.delay_oxygen_s` verschuift het
+  stabiliseren met goed spel van 808 naar 1397 s. V2: `reexpl.open_s` (in de vragenlijst als A12).
+- **Dekking van de vragenlijst bij V2.** De vijf sterkste waarden staan in `informeert` van A1, A3, A5 (pericard),
+  A9 (strippen, evacuatie) en A12 (re-exploratie). Bij V7 ook: `bleed.med_max_ml_kg_h` (B1), `coag.fib_crit` en
+  `coag.w_fib` (B2), `coag.plt_crit` en `coag.plt_adequate` (B3), `coag.fib_rise_per_mg_kg` (B6). Andersom vraagt B4
+  naar `coag.temp_loss_per_c`, dat in de proef het beloop nauwelijks raakt (goed spel stabiliseert op 2095 en 2098 s
+  tegen 2096); die waarde staat wel in de variatielijst van V7. In V7 liggen goed spel en overlijden zonder behandeling
+  ver uit elkaar (2096 tegen 5867 s), maar de afloop kantelt bij 15 waarden zonder behandeling (dicht bij de limiet van
+  5400 s) en bij 4 met goed spel.
+- **Variatielijsten.** De lijsten van ronde 6 bevatten in elke casus `hemo.hr0`, `hemo.map0` en `baro.gain`, plus twee
+  tot vier casuseigen waarden. Bij V2 staat `peri.vref_ml_kg` erin, `peri.p0` niet; bij V6 staat geen enkele
+  `o2.*`-waarde in de lijst, terwijl die in de proef het sterkst zijn.
+
+### Kleine keuzes, door de bouwer gemaakt
+
+| Keuze | Waarom |
+| --- | --- |
+| Twee stappen: eerst screenen (elke waarde los, onder- en bovengrens, standaardpatiënt), dan de kandidaten bevestigen over de 13 vaste patiëntnummers en met gezamenlijke trekkingen | Een gezamenlijke methode over ~800 waarden kost per casus tienduizenden runs; de screening van alle 11 casussen kostte in de proef 40 minuten op 4 kernen. De bevestiging vangt kans (V8) en samenspel |
+| Bereik = registerbereik voor de populatie van de casus, ook als de casus zelf een waarde zet | Les 9; de vraag aan een clinicus gaat over dat bereik. Valt de waarde van de casus erbuiten, dan staat dat in het rapport |
+| Gemeten startwaarden (`patient.baseline`) niet in de rangschikking, wel apart vermeld | De clinicus leest ze uit de casus; ze zijn geen kalibratiedoel. Zo verdwijnen ook de fouten van startdrukken die los bewegen |
+| Elke bepalende waarde krijgt een soort: modelwaarde, proces- of teamtijd, veiligheids- of geldigheidsgrens | Wie de vraag kan beantwoorden verschilt; een veiligheidsgrens die het beloop stuurt is een bevinding, geen kalibratiedoel |
+| De ernst van het beloop telt mee als extra "waarde", in het bereik 1 ± `course.spread` | De tijdlijn van de casus bepaalt de bloeding en de atelectase |
+| Bepalend in de screening: effect ≥ 10 % op een meetmaat of een kantelende afloop; kandidaten hooguit 25 per casus; gekozen hooguit 6 | Proef: 2–27 waarden boven 10 %; zes is wat een vragenlijst per casus kan dragen |
+| Script `scripts/dev/r6bA4_gevoeligheid.ts` met `--controle`, verdeeld over de kernen (worker threads); uitvoer `docs/kalibratie/R6bA4-gevoeligheid.json` (exact) en `.md` (leesbaar, gegenereerd) | Zelfde opzet als de nulmeting; met de bevestiging erbij ongeveer een uur op vier kernen |
+| `pnpm sensitivity` en `docs/sensitivity.md` blijven; het oude rapport krijgt bovenaan een verwijzing naar het nieuwe | Ander doel (één uitdaging); `docs/open-questions.md` verwijst ernaar |
+| Review: volledige blinde review door Astra | Na keuze 2b verandert de vooraf vastgelegde vragenlijst en voorspelling; dat moet iemand anders dan de bouwer nalezen, ook al verandert het model niet |
+| De nieuwe vragenlijst gaat alleen over V2 en V7, zoals R6-1 | Zo blijven de modeltegenhangers (`content/kalibratie.ts`) en het protocol van de vastlegging bruikbaar; vragen voor andere casussen vragen nieuwe meetsoorten en zijn een eigen subdoel |
+| De zeven toetsvragen blijven ongewijzigd; alleen kalibratievragen veranderen | Een toetsvraag gaat over het beloop als geheel, niet over één waarde; zo blijft de toets vergelijkbaar met de vastlegging v2 |
+| Eén pull request, in twee stappen gecommit: eerst de analyse, dan de vragenlijst en vastlegging | De vragen volgen uit de uitkomst; de reviewer ziet de analyse los van de vragen |
+| Branch vanaf `main` | De open IC-PR #25 (8c.1) raakt dit niet |
+| Geen inzet van `fysica-ontwerper` | Geen nieuw mechanisme of nieuwe kalibratie; de methode is standaard |
+
+### Acceptatiecriteria
+
+Tests in `content/test/r6bA4.test.ts`. "Nu" is `main` 584b0ba.
+
+| | Acceptatiecriterium | Test | Nu |
+| --- | --- | --- | --- |
+| S1 | **Meetmaten vooraf vastgelegd** (les 17, keuze 1a). Per casus, in het script als data en vóór de eerste volledige run gecommit: de kernvoorwaarden zijn de voorwaarden van `stabilized` uit de casus zelf. B1 (onbehandeld): de eerste kernvariabele, gemiddeld op 5, 10 en 15 minuten (na overlijden de laatste waarde). B2 (goed spel): de gemiddelde relatieve afstand tot alle kernvoorwaarden over de hele run. B3: de afloop (onbehandeld of goed) is anders dan bij de standaardwaarde. *Bij het bouwen verfijnd:* B2 loopt over de tijdslimiet van de casus (na stabiliseren 0, na overlijden het laatste tekort); een waarde die niet te lezen is, telt als volledig niet gehaald. Zonder behandeling telt een andere afloop (B3) alleen als ook het eindmoment ten minste 10 % verschuift: in V7 telde `baro.a_v` (0,1 % effect) als bepalend omdat de stilstand nét vóór of nét na de tijdslimiet begon (overleden op 5867 s tegen "tijd verstreken" op 5400 s). *Na de tegenlezing (T1, T2):* het effect telt ook de relatieve verschuiving van het eindmoment mee, zonder behandeling (overlijden) en met goed spel (stabiliseren): B1 keek alleen naar de eerste 15 minuten en B2 haalde zonder kanteling bijna nooit de drempel (V6 `order.delay_oxygen_s`: stabiliseren +68 %, effect 2 %). Dat is de doorlopende vorm van de afloop (keuze 1a). Het effect op B2 is de verschuiving gedeeld door de B2 *zonder* behandeling van dezelfde patiënt, niet door die van goed spel: in V6 is die laatste 0,006 en kreeg `o2.shunt_base` daardoor effect 72 (rooktest). | "meetmaten per casus uit de stabilisatievoorwaarden" | bestaat niet |
+| S2 | **Volledige screening.** Per casus elke opgeloste registerwaarde met een bereik (onder- < bovengrens) en de ernst van het beloop, op beide grenzen, onbehandeld en goed. Het bestand bevat per waarde de onafgeronde B1, B2 en de afloop (les 18), of de foutmelding van het model. Geen waarde ontbreekt. | "screening dekt elke waarde met een bereik" | bestaat niet |
+| S3 | **Exact herhaalbaar en vers** (les 7, 8). Het bestand noemt engineversie, casusversies, een vingerafdruk van het register en de commit. `--controle` rekent alles opnieuw, meldt bij een verschil de plek en stopt met foutcode 1; geprobeerd met één gewijzigde waarde. De test rekent per casus de gekozen waarden en twee waarden zonder effect opnieuw en vergelijkt exact; hij faalt als engineversie, casusversie of register niet meer kloppen met het bestand (dan opnieuw draaien). | "steekproef gelijk aan het bestand", "bestand hoort bij dit model" | bestaat niet |
+| S4 | **De analyse ziet een effect en ziet geen effect** (les 6). In V2 is `peri.vref_ml_kg` bepalend; een waarde die V2 niet gebruikt (`drug.milrinon.contractility.ec50`) heeft exact nul effect op B1, B2 en B3. Mutatieproef bij de eigen controle: de drempel van 10 % naar 100 %, B1 weggelaten, de ernst weggelaten; elke test die erop rust wordt rood. | "bekend effect en bekend nul-effect" | proef: klopt |
+| S5 | **Bevestigd over patiënten.** *Bij het bouwen verfijnd:* de kandidaten zijn de bepalende waarden uit de screening plus altijd de variatielijst van de casus (zonder gemeten startwaarden), omdat een kanswaarde als de schokkans bij de standaardpatiënt nul kan geven. Elke kandidaat is ook doorgerekend bij de 12 vaste patiëntnummers (13 uitkomsten per grens). Een waarde is bepalend als de mediaan van het effect over de 13 ≥ 10 % is of de afloop bij ten minste 3 van de 13 kantelt. In V8 krijgen de schokkans en de afname daarvan zo een eigen uitkomst, niet nul door één trekking. | "kandidaten over 13 patiëntnummers" | bestaat niet |
+| S6 | **De paar verklaren het beloop.** Per casus 200 gezamenlijke trekkingen (uniform binnen het bereik) van alle kandidaten. Een lineair model op de gekozen waarden (gestandaardiseerd) verklaart per meetmaat ten minste 70 % van de variantie (R²). Haalt een casus dat niet met zes, dan staat er "geen klein aantal waarden bepaalt dit beloop", met de R²; dat wordt niet verborgen. Trekkingen die het model weigert, worden geteld en gemeld. | "R² per casus en het label passen bij de regel" | bestaat niet |
+| S7 | **De keuze per casus.** *Bij het bouwen verfijnd (tussenresultaat V4):* gerangschikt naar een gewicht, het mediaan effect waarbij een kantelende afloop telt als ten minste 100 % (in V4 kantelt goed spel bij alle 13 patiënten door het dobutamine-effect, terwijl het mediaan effect 6 % is); en "gemeten startwaarde" is een waarde die de casus zet én die het register meetbaar noemt (`measurable`), zodat `o2.vo2_per_kg` en `o2.shunt_base` meedoen. Hooguit zes waarden; elk id bestaat in het register, is `placeholder`, is geen gemeten startwaarde en heeft een soort (modelwaarde, proces- of teamtijd, veiligheids- of geldigheidsgrens). Per waarde: wat lager en hoger met het beloop doet, in woorden uit de meting. | "keuze per casus volgt de regels" | bestaat niet |
+| S8 | **Rapport.** `docs/kalibratie/R6bA4-gevoeligheid.md` is gegenereerd uit het JSON-bestand (de test genereert opnieuw en vergelijkt). Het zegt bovenaan dat het de gevoeligheid van het model toont binnen placeholderbereiken, geen klinische waarheid. Per casus: de keuze, R², de kantelingen, de fouten aan de rand met de reden, en de niet-fysiologische bepalers apart. `docs/sensitivity.md` verwijst ernaar. | "rapport gelijk aan de gegenereerde tekst" | bestaat niet |
+| S9 | **Dekking van de vragenlijst.** Per kalibratievraag van R6-1: noemt `informeert` een gekozen waarde van V2 of V7? Per gekozen waarde van V2 en V7: welke vraag dekt haar, of "geen". De tabel komt uit de bestanden. Voor de negen andere casussen per gekozen waarde één conceptregel: wat een clinicus kan inschatten (richting, grootteorde, tijd), alleen in het rapport. | "dekkingstabel uit de bestanden" | bestaat niet |
+| S9b | **Nieuwe vragenlijst R6-2** (keuze 2b). Een nieuw bestand `content/kalibratie/R6-vragen-v2.json` met `vervangt` en `reden`; R6-1 blijft ongewijzigd staan en is gemarkeerd als vervangen. Elke gekozen waarde van V2 en V7 van de soort modelwaarde of proces- of teamtijd wordt door ten minste één kalibratievraag gedekt. Elke kalibratievraag dekt ten minste één gekozen waarde, of staat erin met een reden in het bestand (bijvoorbeeld B4 over `coag.temp_loss_per_c`, dat in de proef nauwelijks telt). De zeven toetsvragen zijn letterlijk gelijk aan R6-1. Elke vraag heeft een modeltegenhanger die het model kan uitrekenen. *Bij het bouwen aangescherpt:* een vraag dekt een waarde pas als haar modelantwoord ook echt verschuift (ten minste 10 % van het antwoord) tussen de onder- en bovengrens van die waarde; een naam in `informeert` alleen is niet genoeg. *Na de tegenlezing (T3, T5):* gemeten als de grootste afwijking van het antwoord bij de registerwaarde, over de grenzen waarbij de casus niet al voorbij het moment van de vraag begint (in V2 begint de casus bij `peri.vref_ml_kg` 1,2 en `peri.p0` 2 al onder MAP 60); en elke kalibratievraag moet zo reageren op een gekozen waarde die ze noemt. | "R6-2 dekt de gekozen waarden van V2 en V7", "toetsvragen gelijk aan R6-1"; bestaand `content/test/ronde6.test.ts` | bestaat niet |
+| S9c | **Vastlegging v3, vóór iemand invult.** Een nieuwe voorspelling `docs/kalibratie/R6-modelvoorspelling-v3.json` voor R6-2, met vingerafdruk, datum, commit en `vervangt`/`reden`; v1 en v2 blijven ongewijzigd (hun vingerafdrukken in de bestaande test). `R6-vooraf-vastgelegd.md` krijgt een deel "Opnieuw vastgelegd (v3)" met wat er veranderde en een verschillentabel per vraag, gegenereerd uit de bestanden (les 18). De test eist dat het model nu v3 voorspelt. Wat het model bij de toetsvragen voorspelt, is gelijk aan v2 (het model verandert niet). | `content/test/ronde6.test.ts` uitgebreid; "toetsvoorspelling gelijk aan v2" | bestaat niet |
+| S10 | **Variatielijsten** (keuze 3a). Per casus: bepalend en in de lijst, alleen in de lijst, alleen bepalend. Uit de bestanden; de lijsten veranderen niet. | "vergelijking met de variatielijsten" | bestaat niet |
+| S11 | **Het model verandert niet.** De nulmeting r6bA3 is identiek (`r6bA1_nulmeting.ts --naam r6bA3 --controle`); `ENGINE_VERSION` blijft 0.6.0; geen wijziging in `packages/*/src` of `content/scenarios`. | bestaand `content/test/r6bA3.test.ts` en de engine-nulmetingstest | slaagt (bewaakt) |
+| S12 | **Klaar volgens de werkafspraken.** `pnpm check` groen; aannames vanaf A423, vragen vanaf V314 (niet A450–A469 en V350–V359, dat blok is van 8c); verslag met rekentijd en aantallen uit deze sessie (les 14); werkstand; tegenlezing vóór de PR. | CI | – |
+| S13 | **Lijst voor 6b-A.5** (keuze 4c). Het rapport noemt per casus de bevindingen aan de rand, elk met de meting: goed spel dat niet meer stabiliseert (welke waarde, welke grens, wat er gebeurt), geldigheidsgrenzen die het beloop sturen, en startdrukken die het model aan de rand weigert. Dat is de invoer voor de criteria van 6b-A.5; in 6b-A.4 verandert er niets aan. | "rapport noemt de bevindingen aan de rand" | bestaat niet |
+
+### Vooraf door experts vast te leggen
+
+Niets houdt het bouwen tegen: de analyse verandert geen waarde. De nieuwe vragenlijst R6-2 schrijf ik in eigen
+woorden; een clinicus leest haar na vóór ze wordt uitgezet (dat was al zo voor R6-1). Nieuwe vragen:
+- **V314** De analyse is zo goed als de registerbereiken. Zijn de bereiken van de gekozen waarden per casus redelijk
+  voor een patiënt na hartchirurgie (bijvoorbeeld `peri.vref_ml_kg`, `o2.shunt_base`, `rhythm.avb_escape_rate`)?
+- **V315** Proces- en teamtijden die het beloop bepalen (`order.delay_oxygen_s`, `reexpl.open_s`): wie op de
+  afdeling kan die inschatten, en horen ze in dezelfde vragenlijst?
+- **V316** Een geldigheidsgrens die het beloop stuurt (`safety.res_rel_max` in K1): hoe hoog kan de PVR bij een
+  pulmonale hypertensieve crisis worden ten opzichte van de uitgangswaarde?
+
+### Beslispunten 6b-A.4
+
+Besloten op 1 december 2026: 1a, 2b en 3a. Bij 4 wilde de gebruiker het liefst nu oplossen, maar vond na de
+kalibratie ook goed; de bouwer koos een derde weg (4c): een eigen subdoel 6b-A.5 direct na 6b-A.4. Zie onder punt 4.
+
+1. **Wat "het beloop" is.**
+   - a. Doorlopende maten uit de casus zelf (B1: de kernwaarde zonder behandeling; B2: hoe ver goed spel van stabiel
+     blijft) plus de afloop (B3).
+   - b. Alleen de afloop en het moment van overlijden of stabiliseren, zoals in de proef.
+
+   *Voorstel:* a. De proef laat zien dat b in K6, V3 en K7 geen rangorde geeft. *Niets gekozen:* a.
+2. **De vragenlijst.** De tijdpadregel zegt "de vragenlijst gaat alleen daarover", maar R6-1 is vooraf vastgelegd
+   (vingerafdruk, v2) en je koos "nu niet uitzetten".
+   - a. R6-1 blijft zoals hij is. 6b-A.4 levert een dekkingstabel voor V2 en V7 en een conceptlijst voor de andere
+     casussen. Een volgende vragenlijst voor de andere casussen wordt een eigen subdoel.
+   - b. R6-1 nu aanpassen aan de uitkomst, met een nieuwe vastlegging v3.
+
+   *Voorstel:* a. V2 en V7 zijn in de proef al goed gedekt, en een derde vastlegging hoort pas als de analyse af is. *Niets
+   gekozen:* a.
+3. **Variatielijsten van ronde 6.**
+   - a. Nu niet aanpassen; alleen het verschil melden (S10).
+   - b. Aanpassen aan de uitkomst. Dan verandert elk patiëntnummer van de geraakte casussen, komt er een nieuwe
+     nulmeting, en raakt het bij V2 en V7 de spreiding die 6b-B uit de vragenlijst wil halen.
+
+   *Voorstel:* a; b past na 6b-B. *Niets gekozen:* a.
+4. **De bevindingen aan de rand** (goed spel dat in V1, V4 en V6 kantelt; de veiligheidsgrens in K1; startdrukken die
+   los niet kunnen).
+   - a. Melden als aanname en vraag (V314–V316), niets aanpassen in dit subdoel.
+   - b. In dit subdoel ook de goede voorbeeldruns robuuster maken en de startdrukken samen laten bewegen.
+
+   *Voorstel:* a. b verandert voorbeeldruns en dus de nulmeting, en hoort bij de kalibratie. *Niets gekozen:* a.
+   - c. *(gekozen)* Een eigen subdoel **6b-A.5**, direct na 6b-A.4, met de lijst uit S13 als invoer: de goede
+     voorbeeldruns robuust over de registerbereiken, een besluit over de geldigheidsgrens in K1, en startdrukken die
+     samen bewegen. Waarom niet na de kalibratie: die wacht op ingevulde vragenlijsten en kan lang duren, en een
+     voorbeeldrun die aan de rand faalt maakt ook de kalibratie minder betrouwbaar. Waarom niet in 6b-A.4: dan
+     verandert de nulmeting midden in de analyse, en de analyse moet opnieuw.

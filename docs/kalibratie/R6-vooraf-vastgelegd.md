@@ -8,9 +8,11 @@ een apart bestand dat de invuller pas na het invullen ziet.
 
 | Onderdeel | Bestand | SHA-256 |
 | --- | --- | --- |
-| Vragenlijst R6-1 | `content/kalibratie/R6-vragen.json` | `8703e05a731191eeae06221e0c018f39af23f60a6b8e8b8fc0843ed957eca98f` |
+| Vragenlijst R6-1. **Vervangen** op 1 december 2026 door R6-2; ongewijzigd bewaard | `content/kalibratie/R6-vragen.json` | `8703e05a731191eeae06221e0c018f39af23f60a6b8e8b8fc0843ed957eca98f` |
 | Modelvoorspelling, eerste vastlegging (25 november 2026). **Vervangen** op 28 november 2026 door v2; ongewijzigd bewaard | `docs/kalibratie/R6-modelvoorspelling.json` | `c26533fc6908f83782d8ce9ff652bed72502465094e81b4c7cbf4029b5394c27` |
-| Modelvoorspelling v2 (geldend sinds 28 november 2026) | `docs/kalibratie/R6-modelvoorspelling-v2.json` | `3e64c69d6a4b54464a77ba4bcb5438c4d6c8d2ef4704e8e097acec1a64c242bd` |
+| Modelvoorspelling v2 (28 november 2026, voor R6-1). **Vervangen** op 1 december 2026 door v3; ongewijzigd bewaard | `docs/kalibratie/R6-modelvoorspelling-v2.json` | `3e64c69d6a4b54464a77ba4bcb5438c4d6c8d2ef4704e8e097acec1a64c242bd` |
+| Vragenlijst R6-2 (geldend sinds 1 december 2026) | `content/kalibratie/R6-vragen-v2.json` | `045950b80575b3bf4a0762e5b21dd0e98442ed591aa234629ef158eefe911045` |
+| Modelvoorspelling v3 (geldend sinds 1 december 2026, voor R6-2) | `docs/kalibratie/R6-modelvoorspelling-v3.json` | `4befd3145580649bfd6cab0b9ac0e019cacc4e6b68aeb87a70d2ad9730037dc1` |
 
 De eerste vastlegging rekende met het model van release R2.5b: engine 0.4.0, scenario's V2 en V7 versie 0.7.0,
 commit `9386fd1`. De geldende vastlegging (v2) rekent met engine 0.5.0, V2 versie 0.8.0 en V7 versie 0.9.0, commit
@@ -120,3 +122,55 @@ er zeven: B5 ontbrak, omdat het verschil wegviel in de afronding (review R6b-A.2
 zijn vingerafdruk. In de tabel "Wat vastligt" staat het als vervangen; v2 noemt in zijn velden `vervangt` en `reden`
 welke vastlegging hij vervangt en waarom. De vergelijking straks gebruikt alleen v2.
 
+## Opnieuw vastgelegd op 1 december 2026 (v3)
+
+**Waarom.** De gevoeligheidsanalyse van ronde 6b-A.4 (`docs/kalibratie/R6bA4-gevoeligheid.md`) bepaalde per casus
+welke registerwaarden het beloop sturen. De gebruiker koos op 1 december 2026 om de vragenlijst daarop aan te passen
+(keuze 2b), vóór iemand haar invult. De vragenlijst R6-2 vervangt R6-1; de voorspelling v3 vervangt v2. Beide oude
+bestanden blijven ongewijzigd staan.
+
+**Wat er veranderde.**
+- De kalibratievragen gaan alleen nog over waarden die het beloop van V2 en V7 bepalen. Een vraag telt pas als haar
+  modelantwoord ten minste 10 % verschuift aan een grens van zo'n waarde waarbij de casus niet al voorbij het moment
+  van de vraag begint (getoetst in `content/test/r6bA4-vragenlijst.test.ts`). Waar een vraag aantoonbaar op een
+  bepalende waarde reageert die ze nog niet noemde, staat die nu in `informeert`.
+- Negen kalibratievragen vervallen (A4, A8, A10, B1, B4, B7, B8, B9, B12), één komt erbij (B13: wat één eenheid
+  trombocyten scheelt als heparine en fibrinogeen al gecorrigeerd zijn; alleen dan hangt het antwoord in het model af
+  van `coag.plt_adequate`).
+- De zeven toetsvragen zijn letterlijk gelijk aan R6-1, en hun voorspelling is exact gelijk aan v2: het model is niet
+  veranderd. De regel van de toets (5 van 7 tussen laag en hoog) blijft.
+- Er zijn nu 9 kalibratievragen (A1, A3, A5, A9 en A12 over V2; B2, B3, B6 en B13 over V7) en 7 toetsvragen.
+- R6-2 en v3 zijn tijdens het bouwen één keer opnieuw gemaakt, na de tegenlezing (het eindmoment telt mee in de
+  analyse; A12 kwam terug, A4 verviel). Die eerdere versie heeft de branch niet verlaten en niemand heeft haar gezien.
+
+**Hoe opnieuw te maken.** `npx vite-node scripts/dev/kalibratie_voorspel.ts --schrijf` schrijft v3 (en overschrijft
+nooit een bestaand bestand); de tabel hieronder komt uit `npx vite-node scripts/dev/kalibratie_vragenlijst_verschil.ts`.
+Een test eist dat de tabel precies de vragen van R6-2 en de vervallen vragen bevat, met doel en status.
+
+| Vraag | Doel | Status | Wat er veranderde | Voorspelling v3 (onafgerond) |
+| --- | --- | --- | --- | --- |
+| A1 | kalibratie | gelijk | – | 12,75 |
+| A2 | toets | gelijk | – | 23,566666666666666 |
+| A3 | kalibratie | gelijk | – | 12,881391239147762 |
+| A5 | kalibratie | gelijk | – | 244,39575273792985 |
+| A6 | toets | gelijk | – | 60,098543089723265 |
+| A7 | toets | gelijk | – | 11 |
+| A9 | kalibratie | gewijzigd | informeert: + `peri.vref_ml_kg`, `peri.p0` | 107,75681717105003 |
+| A11 | toets | gelijk | – | 69,1854658979501 |
+| A12 | kalibratie | gelijk | – | 10 |
+| B2 | kalibratie | gewijzigd | informeert: + `bleed.med_max_ml_kg_h` | 67,9046905355644 |
+| B3 | kalibratie | gewijzigd | informeert: + `coag.w_fib` | 81,30718441966425 |
+| B5 | toets | gelijk | – | 121,79061157786099 |
+| B6 | kalibratie | gelijk | – | 0,7547999999999999 |
+| B13 | kalibratie | nieuw | nieuwe vraag | -48,52943328243532 |
+| B10 | toets | gelijk | – | 56,667610624730536 |
+| B11 | toets | gelijk | – | 120,52767342329518 |
+| A4 | kalibratie | vervallen | antwoord reageert op geen bepalende waarde | – |
+| A8 | kalibratie | vervallen | antwoord reageert op geen bepalende waarde | – |
+| A10 | kalibratie | vervallen | antwoord reageert op geen bepalende waarde | – |
+| B1 | kalibratie | vervallen | antwoord reageert op geen bepalende waarde | – |
+| B4 | kalibratie | vervallen | antwoord reageert op geen bepalende waarde | – |
+| B7 | kalibratie | vervallen | antwoord reageert op geen bepalende waarde | – |
+| B8 | kalibratie | vervallen | antwoord reageert op geen bepalende waarde | – |
+| B9 | kalibratie | vervallen | antwoord reageert op geen bepalende waarde | – |
+| B12 | kalibratie | vervallen | antwoord reageert op geen bepalende waarde | – |

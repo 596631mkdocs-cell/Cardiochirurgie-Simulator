@@ -399,3 +399,123 @@ Tegenlezing (subagent `tegenlezer`):
 
 Gevolg voor 6b-A.4 (PR #37): het bereik van `spont.hypoxic_gain`, de tekst van V6 en de waarschuwing bij de start
 veranderen. De gevoeligheidsanalyse en de vastlegging v3 moeten na het samenvoegen opnieuw draaien; zie de PR.
+
+## 6b-A.4 — Gevoeligheidsanalyse per casus
+
+Criteria: `docs/rondes/ronde-6b-A.md` (S1–S13). Besluiten 1a, 2b, 3a en 4c (1 december 2026). Basis `main` 1c1bf2c, daarna `main` 8f5412d samengevoegd (raakt engine, register en casussen niet). Geen
+inzet van de fysica-ontwerper. Het model verandert niet: de nulmeting r6bA3 is identiek (S11). De getallen hieronder
+komen uit deze sessie.
+
+### Wat er veranderde
+
+- **Analyse** (`content/test/r6bA4-analyse.ts`, script `scripts/dev/r6bA4_gevoeligheid.ts`): per casus een screening van
+  elke registerwaarde met een bereik (807–808 per casus, met de ernst van het beloop), op beide grenzen, zonder
+  behandeling en met de goede voorbeeldrun; een bevestiging van de kandidaten bij de 13 vaste patiëntnummers; 200
+  gezamenlijke trekkingen per casus voor de R². De laatste volledige run duurde 46 minuten op 4 kernen (V8 164 s, V7 2080 s);
+  het resultaat is 7 MB exacte JSON (`docs/kalibratie/R6bA4-gevoeligheid.json`) en een gegenereerd rapport
+  (`.md`). Geen enkele trekking werd door het model geweigerd.
+- **Uitkomst** (keuze per casus, gerangschikt; vierde en laatste run, 46 minuten):
+
+| Casus | Gekozen | R² B1 / B2 gekozen | R² alle kandidaten | Klein aantal |
+| --- | --- | --- | --- | --- |
+| V1 | ernst, `baro.a_v`, `hemo.stressed_fraction`, `hemo.msfp0`, `baro.gain`, `hemo.beta_rv` | 0,88 / 0,72 | 0,95 / 0,83 | ja |
+| V2 | `peri.vref_ml_kg`, `reexpl.open_s`, `peri.p0`, `peri.drain_strip_gain`, `peri.evac_tau_s`, ernst | 0,70 / 0,66 | 0,73 / 0,66 | nee |
+| V3 | `baro.gain`, ernst, `isch.cpp_rel_crit`, `baro.a_svr`, `hemo.t_sys0`, `hemo.tsys_hr_exponent` | 0,70 / 0,39 | 0,83 / 0,53 | nee |
+| V4 | `drug.dobutamine.contractility.ec50` en `.emax`, `o2.vo2_per_kg`, `o2.shunt_base`, `drug.dobutamine.hr.emax`, `drug.dobutamine.svr.emax` | 0,02 / 0,71 | 0,99 / 0,80 | nee |
+| V5 | `hemo.beta_lv`, `hemo.tsys_hr_exponent`, `hemo.t_sys0`, `hemo.beta_fail_gain`, `isch.cpp_rel_crit`, `baro.gain` | 0,59 / 0,35 | 0,61 / 0,38 | nee |
+| V6 | ernst, `o2.atel_tau_recruit`, `o2.shunt_base`, `o2.vo2_per_kg`, `o2.atel_max_recruitable`, `o2.recruit_peep50` | 0,87 / 0,86 | 0,88 / 0,91 | ja |
+| V7 | `bleed.med_max_ml_kg_h`, `coag.plt_crit`, `coag.fib_crit`, `coag.plt_adequate`, `coag.fib_rise_per_mg_kg`, `coag.w_fib` | 0,66 / 0,25 | 0,91 / 0,28 | nee |
+| V8 | `arrest.noflow_death_s`, `baro.a_v`, `hemo.stressed_fraction`, `baro.gain`, `rhythm.vf_shock_p0` | 0,94 / 0,33 | 0,94 / 0,33 | nee |
+| K1 | `drug.ino.pvr.emax`, `pvr.ph_sensitivity`, `sed.stress_block`, `pvr.stress_gain`, `co2.vd_alv_lowflow`, `arrest.noflow_death_s` | 0,19 / 0,39 | 0,59 / 0,54 | nee |
+| K6 | `rhythm.avb_escape_rate`, `baro.a_svr`, `baro.gain`, `isch.tau_on`, `isch.cpp_rel_crit`, `arrest.noflow_death_s` | 0,65 / 0,93 | 0,76 / 0,99 | nee |
+| K7 | `hemo.t_sys0`, `hemo.tsys_hr_exponent`, `isch.cpp_rel_crit`, `baro.gain`, `hemo.beta_lv`, `rhythm.atrial_kick` | 0,38 / 0,09 | 0,45 / 0,13 | nee |
+
+  Alleen in V1 en V6 verklaren de gekozen waarden lineair 70 % of meer van B1 en B2. In V4 verklaren alle kandidaten
+  samen B1 wel (0,99): daar zijn het meer dan zes waarden. Elders halen ook alle kandidaten samen het niet: het beloop
+  hangt via kantelpunten van deze waarden af, niet lineair (A428). Dat staat per casus in het rapport.
+- **Vragenlijst R6-2 en vastlegging v3** (keuze 2b): 9 kalibratievragen (A1, A3, A5, A9, A12; B2, B3, B6 en nieuw B13)
+  en de 7 toetsvragen van R6-1. Elke gekozen modelwaarde en procestijd van V2 en V7 wordt gedekt door een vraag waarvan
+  het modelantwoord ten minste 10 % verschuift aan een geldige grens van die waarde, en elke kalibratievraag reageert
+  zo op een gekozen waarde die ze noemt (getest). Vervallen: A4, A8, A10, B1, B4, B7, B8, B9, B12. De toetsvoorspelling is exact gelijk aan v2. R6-1, v1 en v2 staan ongewijzigd, als vervangen.
+- **Rapport aan de rand** (keuze 4c, invoer voor 6b-A.5): 33 regels "goed spel kantelt", 30 "het model weigert"
+  (startdrukken die los van elkaar bewegen) en twee geldigheidsgrenzen met effect (`safety.res_rel_max` in K1, 6 %;
+  `safety.contractility_max` in K7, 0,5 %). Daarbij, uit de tegenlezing (T3): in V2 begint de casus bij
+  `peri.vref_ml_kg` 1,2 en `peri.p0` 2 al onder MAP 60, omdat het startvolume in het pericard (170 mL) vastligt.
+- `docs/sensitivity.md` (en `scripts/sensitivity.ts`) verwijzen naar het nieuwe rapport.
+
+### Opnieuw gedraaid na het herstel van review R6b-A.3 (PR #40, 3 december 2026)
+
+PR #40 veranderde de bovengrens van `spont.hypoxic_gain` (0,035 → 0,03), de teksten van V6 en voegde een
+geldigheidsmelding bij een spontane start toe. De analyse is daarna volledig opnieuw gedraaid op `main` 136f903 plus
+deze branch. Vergeleken met het vorige resultaat, per casus:
+
+- Alleen de screeningsrij van `spont.hypoxic_gain` verandert (het bereik, en de uitkomst aan de bovengrens, die nu
+  gelijk is aan de standaardwaarde). Het effect van die waarde is in elke casus gelijk gebleven (V6 0,3 %, elders 0).
+- Referentie, kandidaten, bevestiging, gekozen waarden en samenspel zijn in alle elf casussen exact gelijk.
+- De vingerafdruk van het register verandert; die van engine, casussen, voorbeeldruns en vragenlijst niet.
+- De vastlegging v3 blijft: het model voorspelt na het herstel exact dezelfde waarden voor alle 16 vragen van R6-2
+  (`kalibratie_voorspel.ts --schrijf`: "bestaat al ... nog exact dezelfde waarden"). R6-2 hoeft niet te veranderen.
+
+### Afwijkingen van het plan, bij het bouwen
+
+Alle vier vastgelegd in het rondebestand, elk met de meting die ertoe leidde:
+1. Het effect op B2 schaalt met de B2 zonder behandeling (rooktest: in V6 gaf B2 van goed spel 0,006 een effect van 72).
+2. De variatielijst van een casus gaat altijd mee als kandidaat (een kanswaarde als de schokkans is bij de
+   standaardpatiënt nul; over de 13 patiënten kantelt V8 bij 3 van de 13).
+3. "Gemeten" is in de casus gezet én meetbaar in het register; een kanteling telt als 100 % bij de rangorde (V4).
+4. Zonder behandeling telt een andere afloop alleen als het eindmoment ook 10 % verschuift (V7: `baro.a_v`, 0,1 %
+   effect, was bepalend door een stilstand rond de tijdslimiet). Daardoor viel de veiligheidsgrens van K1 uit de
+   rangorde; het rapport meldt nu elke geldigheidsgrens met enig effect.
+
+5. Na de tegenlezing (T1, T2): het eindmoment zonder behandeling en met goed spel telt als doorlopende maat mee. Daardoor
+   kwamen procestijden en `arrest.noflow_death_s` in beeld (V2 `reexpl.open_s`; V8, K1, K6 de tijd tot overlijden na
+   een stilstand), en kwam A12 terug in R6-2 terwijl A4 verviel.
+
+Vier volledige runs waren nodig (na de tussenresultaten van V1–V4, na de tweede run en na de tegenlezing); alleen de
+laatste staat in de repository. R6-2 en v3 zijn één keer opnieuw gemaakt; de eerste versie heeft de branch niet
+verlaten.
+
+### Tegenlezing
+
+| | Bevinding | Gedaan |
+| --- | --- | --- |
+| T1 | B2 haalde zonder kanteling bijna nooit 10 %; procestijden telden niet (V6 wachttijd zuurstof: stabiliseren +68 %, effect 2 %) | verwerkt: het eindmoment telt mee; test "effect: … stabiliseren 60 % later" |
+| T2 | B1 zag een later overlijden niet (K1 `pvr.stress_gain`: +51 %, effect 7 %) | verwerkt met T1 |
+| T3 | In V2 begint de casus aan de rand van `peri.vref_ml_kg` en `peri.p0` al onder MAP 60; A4 "dekte" alleen daardoor | verwerkt: zo'n grens telt niet bij de dekking (`momentVan`); A4 vervalt; gemeld voor 6b-A.5 |
+| T4 | Tests lazen het resultaat maar konden een andere selectieregel niet merken; `vast`-pad ongetest; voorbeeldruns niet in de vingerafdruk | verwerkt: de keuze wordt in de test opnieuw afgeleid; twee tests voor `casusMet`; voorbeeldruns in de vingerafdruk |
+| T5 | Dekking alleen op naam per vraag; het verschil tussen hoog en laag mist een U-vorm | verwerkt: afwijking van de referentie per geldige grens; elke kalibratievraag moet zo reageren |
+| T6 | "Exact geen effect" en "stuurt het beloop" waar de getallen iets anders zeiden | verwerkt: eindmoment telt mee; een geldigheidsgrens staat met haar effect |
+
+### Eigen controle (lessen uit reviews)
+
+| Les | Hier |
+| --- | --- |
+| 1 wat het scherm toont | niet van toepassing: geen scherm |
+| 2 tijdstap | niet van toepassing: de analyse gebruikt dt van de casus (1 s), net als de nulmeting |
+| 3 grens houdt tegen | niet van toepassing: geen nieuwe grens in het model |
+| 4 drempel volgt de maat | gedaan: effecten zijn relatief (B1 tegen de eigen waarde, B2 tegen de B2 zonder behandeling) |
+| 5 benoem de toestand | gedaan: "bepalend", "kantelt", "geweigerd" en "geen klein aantal" zijn aparte toestanden |
+| 6 test kan rood worden | gedaan: vijf mutaties (drempel 100 %, B1 weg, ernst weg, klokrand telt mee, B13 weg), elk een rode test; na de tegenlezing ook de selectieregel (wordt nu in de test opnieuw afgeleid) |
+| 7 exacte referenties | gedaan: het resultaat is exacte JSON (`exact.ts`); S3 vergelijkt een herberekende steekproef exact |
+| 8 controle die kan falen | gedaan: `--controle` vergelijkt alles en stopt met code 1 bij een verschil (zoals de nulmeting) |
+| 9 proeven binnen het bereik | gedaan: alleen registergrenzen; de ernst binnen 1 ± `course.spread` |
+| 10 scanners lopen alles af | niet van toepassing: geen brontekstscan |
+| 11 deler is positief | gedaan: een B2 van nul zonder behandeling geeft effect oneindig, geen deling door nul; bereiken met onder = boven worden niet gescreend |
+| 12 structureel of modelkeuze | gedaan: drempels van de analyse staan als benoemde constanten met uitleg en als aanname (A425); geen modelgetal in code |
+| 13 geen bron zonder nalezen | gedaan: geen bron genoemd; alle keuzes "eigen keuze, geen bron gecontroleerd" |
+| 14 getallen uit de uitvoer | gedaan: tabellen hierboven uit `R6bA4-gevoeligheid.md` en de log van de run |
+| 15 toestand die eindigt | niet van toepassing |
+| 16 twee grenzen | gedaan: elke waarde op beide grenzen; de dekking van R6-2 op beide grenzen |
+| 17 vrijstelling vooraf | gedaan: het model verandert niet; nulmeting r6bA3 identiek |
+| 18 verschillen onafgerond | gedaan: v3-tabel en vragenlijsttabel uit de bestanden, onafgerond |
+| 19 e2e racet niet | niet van toepassing: geen e2e-wijziging |
+| 20 tekst volgt de toestand | gedaan: de woorden per waarde in het rapport komen uit dezelfde screening als de getallen |
+
+### Wat nog niet klopt
+
+- De analyse meet het model binnen placeholderbereiken; ze zegt niets over echte patiënten (V314).
+- Een lineaire R² is een grove maat voor een beloop met kantelpunten; in 9 van de 11 casussen haalt het "klein aantal"
+  de grens niet. Een maat die kantelpunten beter vangt (bijvoorbeeld een beslisboom of Sobol op de kandidaten) is
+  mogelijk, maar duurder.
+- De goede voorbeeldruns liggen dicht bij een kantelpunt (V1, V4, V6, V7): dat is 6b-A.5.
+- De steekproef van S3 rekent per casus opnieuw (samen ongeveer 75 s); de volledige `--controle` duurt een uur en draait niet in de CI.
