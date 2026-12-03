@@ -96,3 +96,8 @@ waar het vandaan komt.
 32. **Een kenmerk is geen identiteit, een herberekening geen bewijs.** Twee pogingen kunnen dezelfde hash hebben: sla
     op per poging. Een ingelezen bestand houdt zijn eigen versie, hash en controle; reken ze niet stil opnieuw uit en
     laat volgende stappen (terugzetten, vergelijken) van het bestand zelf uitgaan. (Review R8c, B1 en B2.)
+31. **Toets een terugkoppeling ook na een omschakeling en lang genoeg.** Een lus die stabiel is als de patiënt er al in
+    start, kan na omschakelen een ander werkpunt vinden; meet daarom ook het venster aan het eind van een uur, en
+    toets combinaties van registergrenzen als twee waarden samen een voorwaarde bepalen (vloer tegen teugvolume in
+    rust). Een tekst die als achtergrond dient, zeg dan voor welk pad hij geldt en toets de gegenereerde debrief per pad.
+    (Review R6b-A.3, B1–B3.)

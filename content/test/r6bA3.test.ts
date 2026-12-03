@@ -97,7 +97,7 @@ describe('ronde 6b-A.3 · H10 V6 noemt wat niet gemodelleerd is', () => {
   it('V6 noemt dat de snelle ademhaling alleen uit het zuurstoftekort komt en dat ademarbeid en uitputting ontbreken', () => {
     const text = (scenarioById('V6')?.known_limitations ?? []).join(' ');
     expect(text).toMatch(/zuurstoftekort/);
-    expect(text).toMatch(/met zuurstof/i);
+    expect(text).toMatch(/Brengt extra zuurstof de PaO2 boven de drempel/);
     expect(text).toMatch(/[Aa]demarbeid, vermoeidheid en uitputting worden niet gemodelleerd/);
   });
 });

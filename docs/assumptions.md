@@ -812,3 +812,36 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A603** (UI, U1.1) Rood voor HOOG is één tint: `--al-high` (#d42b24) voor vlakken, randen en knoppen; als tekst op
   donker dezelfde tint lichter, `--al-high-text` (#ff6a5f, 6,2 : 1), omdat #d42b24 als tekst het contrast niet haalt.
   Het oude `--alarm-high` wijst naar die teksttint.
+- **A429** (review R6b-A.3 B2, tegenlezing T3) Het bereik van `spont.hypoxic_gain` is verder ingeperkt tot 0,01–0,03;
+  de waarde blijft 0,03. Bij high flow loopt een lus ademminuutvolume → meegezogen kamerlucht → FiO2 → PaO2 →
+  ademprikkel, met een knik waar de ingestelde flow gelijk is aan de piekinspiratoire flow. Na omschakelen van
+  kamerlucht naar high flow (3,5 × ademminuutvolume, FiO2 1, atelectase 0,5) wisselde de AF van de neonaat bij 0,035 tot
+  na een uur elke seconde (198 omkeringen in 200 s, piek-piek 0,89/min). Dat wisselen per seconde komt uit de koppeling
+  met een vertraging van één stap (FiO2 uit het ademminuutvolume en de prikkel uit de PaO2 van de vorige stap). Bij een
+  kleinere stap (0,5 en 0,25 s) of met FiO2 uit het ademminuutvolume van dezelfde stap verdwijnt het wisselen, maar
+  blijft er een trage cyclus van ongeveer 55 s met een grotere uitslag (tot 1,3/min). Die cyclus is een eigenschap van
+  het model zelf rond de knik, waarschijnlijk samen met de trage PaCO2; het mechanisme is niet verder ontleed. Bij 0,03
+  is er bij geen enkele stapgrootte een cyclus. Proeven bij 0,03: 560 combinaties (vier leeftijden, zeven
+  parametersets, flow 2–5 × ademminuutvolume, atelectase 0,3–0,6, 2400 s) zonder slingeren, bij 0,0325 ook geen,
+  bij 0,035 twee; de tegenlezer vond in 600 willekeurige combinaties van dertien waarden (vijf leeftijden, flow
+  1,5–6 ×, 3600 s) en 816 runs rond de knik ook geen. De grens hangt niet alleen van de versterking af, maar ook van
+  hoe sterk de PaO2 op de FiO2 reageert en van de ingestelde FiO2. Een sterkere hypoxische prikkel vraagt eerst een
+  geleidelijker model voor het meezuigen van kamerlucht (V318). Geen run verandert.
+- **A430** (review R6b-A.3 B3, tegenlezing T1) De verschuiving naar snel en oppervlakkig ademen maakt het teugvolume
+  alleen kleiner als de ondergrens (`spont.hypoxic_vt_floor` × dode ruimte) onder het teugvolume van spontane
+  ademhaling in rust ligt (uit `spont.rr0`, `co2.vd_anat_per_kg` en de PaCO2 in rust), én als de verschuiving bij het
+  begin van de hypoxemie zwaarder weegt dan de groei van het teugvolume door de prikkel: (1 − vloer/rust) / schaal >
+  (1 − `spont.rr_exponent`) × `spont.hypoxic_gain`. Alleen de eerste voorwaarde was niet genoeg (tegenlezer: neonaat
+  rr0 60, dode ruimte 3, vloer 1,75, schaal 20: VT 18,47 → 18,78 mL zonder markering). Beide samen hielden in elke
+  proef stand (alle hoeken per leeftijd; willekeurige waarden van zeven bereiken bij vijf leeftijden en atelectase 0,2,
+  0,3 en 0,5: 472 hypoxemische runs, geen enkele met een groter teugvolume), maar zijn geen bewijs. Een combinatie die
+  er niet aan voldoet, meldt de engine bij een spontane start als "Model buiten geldigheid" (`hypoxicShiftLimits`); bij
+  een beademde start niet, want de spontane tak draait dan nooit. Met de standaardwaarden geen markering (de kleinste
+  marge: neonaat 0,0197 tegen 0,0120 per mmHg). In de ondersteunde hoeken blijft de PaCO2 30–47 mmHg; met een zwakke
+  prikkel (0,01) en de sterkste verschuiving loopt hij bij kind en volwassene op tot ongeveer 46 mmHg, omdat het
+  oppervlakkige ademen meer dode ruimte ventileert bij bijna gelijk ademminuutvolume (V317).
+- **A431** (review R6b-A.3 B1 en B4) De samenvatting van V6 beschrijft het beloop zonder behandeling en zegt erbij dat een
+  opioïd of sedativum de PaCO2 wel laat stijgen; ze is één tekst voor elke run, geen tekst per run. De beperking over
+  zuurstof noemt de voorwaarde: de extra ademprikkel verdwijnt pas als de PaO2 boven de drempel komt (patiënt 0 op
+  420 s: neusbril 4 L/min → PaO2 42,9, AF 33,9; high flow 60 L/min FiO2 1 → PaO2 66,8, AF 15,0). Dit vervangt de
+  formulering "met zuurstof verdwijnt de snelle ademhaling" van A421.
