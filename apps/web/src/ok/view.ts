@@ -598,7 +598,13 @@ export class OrView {
       let dx = 0;
       let dy = 0;
       let dz = 0;
-      if (deformed) {
+      if (deformed && sim.kussen) {
+        // Round 11.1: the surface of the pad's mesh, as the simulation solved it in its last step.
+        const u = sim.kussen.oppervlak(x, z);
+        dx = u[0];
+        dy = u[1];
+        dz = u[2];
+      } else if (deformed) {
         if (d.tent) dy -= d.tent.depth * Math.exp(-((x - d.tent.p[0]) ** 2 + (z - d.tent.p[2]) ** 2) / s2);
         for (const g of d.drags) {
           const n = Math.hypot(g.d[0], g.d[1], g.d[2]);
@@ -613,6 +619,9 @@ export class OrView {
         // Round 10.1: a dent under each point of the forceps, as deep as the point is (the points never show below the surface).
         for (const q of d.forceps) dent = Math.min(dent, -q.depth * Math.exp(-((x - q.p[0]) ** 2 + (z - q.p[2]) ** 2) / shaft2));
         dy += dent;
+      }
+      if (deformed) {
+        // The thread's pull on the exit hole stays a drawn addition (round 7); the pad's mesh does not carry the thread yet.
         if (d.bridge) {
           const k = bridgeShift * Math.exp(-((x - d.bridge.p[0]) ** 2 + (z - d.bridge.p[2]) ** 2) / s2);
           dx += d.bridge.d[0] * k;

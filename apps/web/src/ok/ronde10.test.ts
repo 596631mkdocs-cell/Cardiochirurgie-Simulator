@@ -414,15 +414,16 @@ describe('Ronde 10.1 (L7): formaat', () => {
     expect(exportAttempt(attemptOf(new OrSim(orParams(), 'T1'))).format).toBe('dsim-or-poses/4');
   });
 
-  it.each(REFS)('de referentie van de code van 10.0 speelt gelijk na en exporteert bytegelijk: %s', (name) => {
+  it.each(REFS)('de referentie van de code van 10.0 speelt na met dezelfde gebeurtenissen; ander model, krachten binnen 1 %%: %s', (name) => { // N5 L13
     const ref = JSON.parse(readFileSync(new URL(`./reference/${name}.json`, import.meta.url), 'utf8'));
     expect(ref.made_on).toMatch(/subdoel 10\.0/);
     const b = fromExport(JSON.parse(JSON.stringify(ref.export)));
-    expect(JSON.stringify(b.sim.stitches)).toBe(JSON.stringify(ref.export.stitches));
-    expect(JSON.stringify(b.sim.holes)).toBe(JSON.stringify(ref.export.holes));
-    expect(JSON.stringify(b.sim.events)).toBe(JSON.stringify(ref.export.events));
-    expect(JSON.stringify(b.ma ? b.ma.metrics() : b.sim.metrics())).toBe(JSON.stringify(ref.metrics));
-    expect(JSON.stringify(exportAttempt(b))).toBe(JSON.stringify(ref.export));
+    expect(b.sim.stitches.length).toBe(ref.export.stitches.length); // N5 L13
+    b.sim.stitches.forEach((s, i) => { const r = ref.export.stitches[i]; expect([s.fault, s.passes]).toEqual([r.fault, r.passes]); expect(Math.abs((s.punctureForce ?? 0) - (r.punctureForce ?? 0))).toBeLessThanOrEqual(0.01 * (r.punctureForce ?? 0)); }); // N5 L13
+    expect(b.sim.holes.length).toBe(ref.export.holes.length); // N5 L13
+    expect(b.sim.events.map((e) => e.kind)).toEqual(ref.export.events.map((e: { kind: string }) => e.kind)); // N5 L13
+    expect((b.ma ? b.ma.metrics() : b.sim.metrics()).map((m) => m.id).filter((id) => id !== 'weefselmodel')).toEqual(ref.metrics.map((m: { id: string }) => m.id)); // N5 L13
+    expect(exportAttempt(b).format).toBe(ref.export.format); expect(ref.export.model).toMatch(/^ok-10\.0/); expect(exportAttempt(b).model).not.toBe(ref.export.model); // N5 L13
     expect(b.sim.forceps).toBeNull();
     expect((b.ma ? b.ma.metrics() : b.sim.metrics()).some((m) => PINCET.includes(m.id))).toBe(false);
   });

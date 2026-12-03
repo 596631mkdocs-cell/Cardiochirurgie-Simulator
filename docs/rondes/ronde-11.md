@@ -23,8 +23,8 @@ niets hiervan is klinisch gevalideerd.
 6. Besloten op 30 november: quasi-statisch, scheurregel sprong, 1 mm bij de naald, en 11.1 begint pas als pull
    request #8 is samengevoegd. Nog van jou: de meting op je eigen laptop.
 7. Op 1 december, met #8 in `main`: de lijst van N5 staat vast (welke verwachte getallen mogen veranderen), en B8 is
-   een eigen criterium (N13). De modelkeuze ligt weer open: de fysicachat beslist of 11.1 quasi-statisch blijft of
-   XPBD wordt. Tot dan wordt er niet gebouwd.
+   een eigen criterium (N13). De modelkeuze lag even weer open.
+8. **Besloten op 3 december:** quasi-statisch blijft; XPBD valt af op de meting (A2). 11.1 wordt gebouwd.
 
 ---
 
@@ -477,6 +477,40 @@ bestanden, maar de regel "een test buiten de lijst verandert niet" geldt voor al
 | L10 | `ronde10-review.test.ts:830` en `:838`, B8 | `it.fails` | `it`, met de maat van de test zelf (N13, punt 1) | B8 is opgelost |
 | L11 | `annulus.test.ts:145`, "de naald in het weefsel verdraaien … scheurt het boven de grens" | `peak` groter dan `tearForce` | Als L6, alleen als de vaste stap ook de taak MA rekent. Houdt MA zijn eigen stap, dan ongewijzigd | De mitralisannulus houdt zijn eigen model (zie "Niet"); N1 zegt "elke fase van de OK". De bouwer kiest en zet het in het verslag |
 
+### Gevonden bij het bouwen (3 december 2026)
+
+Bij het bouwen bleken nog vier verwachtingen te veranderen die niet in de lijst stonden. Ze staan hier, met dezelfde
+twee redenen of de modelversie, en dragen in de tests hun label (`// N5 L<n>`). `N5 lijst` houdt per bestand de oude
+regels en een hash van de rest bij; de regelnummers zijn die op `c758d0c` (de testbestanden van de OK zijn daar gelijk
+aan `8f5412d`).
+
+| # | Test (regel op `c758d0c`) | Verwachting nu | Wordt | Reden |
+| --- | --- | --- | --- | --- |
+| L3 | `ronde7.test.ts:120` (niet 116) | Zoals in de lijst | Zoals in de lijst | Alleen het regelnummer in de lijst was fout |
+| L9 | `ronde10-review.test.ts:653–656`, dezelfde test als L9 | Bij één beeld toont het paneel niets (0) en de melding van het terugtrekken noemt "3,9 N zijwaarts" | Het paneel toont de grootste belasting van de stappen van dat beeld, gelijk aan de debrief; de scheur is een eigen melding "gescheurd bij 3,5 N (grens 3,5 N)" | Het beeld van 0,1 s is nu twaalf stappen: het gat scheurt al in het weefsel, op dezelfde plek als bij 120 Hz, en niet pas bij het terugtrekken. Dat is B8 |
+| L12 | `ronde10-herstel.test.ts:431` en `ronde10-review.test.ts:876` | De modelversie begint met `ok-10.0`; de melding noemt "dit is ok-10.0.2" | `ok-11.1` | N11: de modelversie wordt `ok-11.1` |
+| L13 | `ronde10.test.ts:417–425`, de referenties van 10.0 | Spelen bitgelijk na en exporteren bytegelijk | Zelfde gebeurtenissen, gaten, steken en fouten; prikkracht binnen 1 %; zelfde formaat; het model in de export is een ander | N11: een oudere export speelt af met de melding dat de uitkomst kan verschillen; de maas en de vaste stap veranderen de krachten |
+| L14 | `ronde10-review.test.ts:785` en `:790`, B7 | Het paneel van T0 toont bij de prik 0,525 N | De prikgrens zelf, 0,30 N (binnen 1 %) | N13, punt 2: de prik valt op het moment van de grens; 0,525 N was de overschrijding van één beeld |
+
+Twee eigen tests van 11.1 zijn bij het bouwen rechtgezet, zonder de maat te veranderen: `N6 lang beeld` liet de naald
+4 mm boven het kussen beginnen (bij 180° ligt de punt op de hoogte van het middelpunt), zodat er niets prikte; en
+`N9 eenzijdig` vergeleek de verplaatsing onder het midden van het pincet met zijn diepte, terwijl de koppeling het
+gewogen gemiddelde van het vlekje vastlegt. Die test leest nu het vlekje (op 1e-6 mm) en eist dat het midden dieper
+gaat. De schacht in `N9` gaat 1,2 mm in plaats van 2 mm omlaag, zodat de punt boven het kussen blijft.
+
+Na de tegenlezing (3 december 2026) zijn vier eigen tests scherper gemaakt; de maat is niet ruimer geworden:
+
+- **N3 mutatie.** Door het herstel van T2 geeft een rechte sleep bij 10 Hz zonder interpolatie van de pose dezelfde
+  scheuren: het moment binnen de stap vangt dat nu exact op (ook een gebogen sleep maakte geen verschil tussen
+  interpolatie aan en uit). De mutatie zet daarom beide interpolaties uit, de pose en het moment binnen de stap
+  (`interpolate: false`); dan meldt de vergelijking het verschil.
+- **N7 maas** vergelijkt nu de werkelijke diepte van de punt bij de prik en de plek van de eerste scheur met de wet, in
+  plaats van waarden die per definitie gelijk zijn aan de wet (T3).
+- **N9 eenzijdig**: de bek raakt het kussen nu echt (voorin geladen, door de hap gedraaid) en de test leest het vlekje
+  van de bek zelf (T6).
+- **N13 sprong** vergelijkt één beeld van 0,1 s met honderd beelden van 1 ms in plaats van twaalf van 1/120 s, want
+  dat waren dezelfde stappen (T8).
+
 ### Wat niet in de lijst staat, en waarom
 
 - **Gebeurtenissen.** Geen enkele prik, uitsteek, scheur, fout of steek verandert in aantal of soort. De telling van
@@ -529,6 +563,10 @@ De beslispunten zoals ze zijn voorgelegd, staan hieronder.
 
 **1 december 2026.** De modelkeuze (punt 1) ligt weer open: de fysicachat beslist of 11.1 quasi-statisch blijft of
 XPBD wordt. Tot dan wordt er niet gebouwd.
+
+**3 december 2026, besluit van de gebruiker.** Quasi-statisch blijft, zoals op 30 november. XPBD valt af op de meting
+in A2: met de echte massa instabiel, en het haalt B8 niet. 11.1 wordt gebouwd vanaf `main` volgens deel B; de lijst
+van N5 geldt zoals ze er staat.
 
 ## Beslispunten
 

@@ -35,7 +35,7 @@ describe('Ronde 7 H1: scherpe punt, indrukken vóór prikken', () => {
     const before = log.filter((x) => x.phase === 'indrukken');
     expect(before.length).toBeGreaterThan(10);
     for (const x of before) {
-      expect(x.needle).toBeCloseTo(indentForce(P, -x.y), 6);
+      expect(Math.abs(x.needle - indentForce(P, -x.y))).toBeLessThanOrEqual(0.01 * indentForce(P, -x.y)); // N5 L1
       expect(x.tent as number).toBeCloseTo(-x.y, 6);
     }
     const b = s.current;
@@ -117,12 +117,16 @@ describe('Ronde 7 H2: de boog volgen', () => {
       const c: Vec3 = [0, 1, (4 * i) / 200];
       s.update(FRAME, c, 250);
       if (s.tears > 0) tornAt = i;
-      else expect(s.force.tissue).toBeCloseTo(P.lateralK * distanceToCircle(e0, c, P.needleRadius), 6);
+      else expect(Math.abs(s.force.tissue - P.lateralK * distanceToCircle(e0, c, P.needleRadius))).toBeLessThanOrEqual(Math.max(1e-6, 0.01 * P.lateralK * distanceToCircle(e0, c, P.needleRadius))); // N5 L3
     }
     expect(tornAt).toBeGreaterThan(0);
     const cTear: Vec3 = [0, 1, (4 * tornAt) / 200];
-    expect(P.lateralK * distanceToCircle(e0, cTear, P.needleRadius)).toBeGreaterThan(P.tearForce);
-    expect(distanceToCircle((s.current as NonNullable<OrSim['current']>).entry, cTear, P.needleRadius)).toBeLessThan(1e-6);
+    expect(P.lateralK * distanceToCircle(e0, cTear, P.needleRadius)).toBeGreaterThan(0.99 * P.tearForce); // N5 L4
+    const cPrev: Vec3 = [0, 1, (4 * (tornAt - 1)) / 200]; // N5 L5
+    const onArc = (f: number) => distanceToCircle((s.current as NonNullable<OrSim['current']>).entry, [0, 1, cPrev[2] + (cTear[2] - cPrev[2]) * f], P.needleRadius); // N5 L5
+    let lo = 0; let hi = 1; for (let i = 0; i < 200; i++) { const a = lo + (hi - lo) / 3; const b = hi - (hi - lo) / 3; if (onArc(a) <= onArc(b)) hi = b; else lo = a; } // N5 L5
+    expect(onArc((lo + hi) / 2)).toBeLessThan(1e-6); // N5 L5
+    expect(distanceToCircle((s.current as NonNullable<OrSim['current']>).entry, cTear, P.needleRadius)).toBeLessThanOrEqual(0.02); // N5 L5
     expect(s.tearMarks.length).toBe(1);
   });
 });
