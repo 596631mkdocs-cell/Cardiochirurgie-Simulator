@@ -114,10 +114,10 @@
         "text": "dat ze je het kind overdraagt nu je bij je ronde langskomt."
       },
       {
-        "text": "Ze wil de tube zo uitzuigen; er zit wat slijm."
+        "text": "Ze gaat de tube zo uitzuigen."
       }
     ],
-    "question": "Mag ik de tube nu uitzuigen, of wil je eerst nog iets?"
+    "question": "Wil je dat ik vóór het uitzuigen nog iets geef?"
   },
   "history": {
     "conditions": [
@@ -142,7 +142,7 @@
     "blood": "Bypass gevuld met erytrocyten; na de bypass plasma. Protamine volledig gegeven.",
     "echo": "Geen restshunt; rechterkamer goed, geschatte druk in de longslagader halfsysteem.",
     "particulars": "Bij elke prikkel op de OK steeg de druk in de longslagader kort. Transthoracale PA-lijn geplaatst voor de bewaking.",
-    "transfer": "Overgenomen met {dose:milrinon}, {dose:midazolam} en {dose:morfine}; {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten. iNO staat klaar bij de ventilator."
+    "transfer": "Bij de start van je dienst lopen {dose:milrinon}, {dose:midazolam} en {dose:morfine}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten. iNO staat klaar bij de ventilator."
   },
   "clues": [
     {

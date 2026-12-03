@@ -145,7 +145,7 @@
     "blood": "Geen donorbloed. Protamine volledig gegeven.",
     "echo": "Klepprothese goed; linkerkamer aan het eind matig, slechter dan vóór de ingreep.",
     "particulars": "Lange afklemtijd. Koude extremiteiten bij vertrek van de OK.",
-    "transfer": "Overgenomen met {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
+    "transfer": "Bij de start van je dienst lopen {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
   },
   "clues": [
     {

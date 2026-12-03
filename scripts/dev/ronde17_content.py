@@ -5,7 +5,7 @@
 import json
 from pathlib import Path
 
-ADULT_TRANSFER = 'Overgenomen met {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten.'
+ADULT_TRANSFER = 'Bij de start van je dienst lopen {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten.'
 
 
 def adult_access(cvc_site, extra=None, pac=False, tube=True, piv2=False, pleura=True):
@@ -184,7 +184,7 @@ CASES = {
             'blood': 'Geen donorbloed. Protamine volledig gegeven.',
             'echo': 'Goede functie van beide kamers.',
             'particulars': 'Linkerpleura geopend bij het vrijleggen van de LIMA. Moeizame intubatie bij de inleiding.',
-            'transfer': 'Op de IC geëxtubeerd na een korte beademingsperiode; nu {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Pijnstilling met morfine op verzoek. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten.',
+            'transfer': 'Op de IC geëxtubeerd na een korte beademingsperiode; bij de start van je dienst {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Pijnstilling met morfine op verzoek. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten.',
         },
         'clues': [
             {'text': 'Obstructief slaapapneusyndroom, met CPAP thuis', 'why': 'Thuis al positieve druk nodig voor de nacht: na de operatie zakken longdelen bij hem sneller in.'},
@@ -211,7 +211,7 @@ CASES = {
             'blood': 'Vier eenheden erytrocyten, twee eenheden plasma en één eenheid trombocyten. Protamine gegeven; op de OK geen nieuwe stollingstest.',
             'echo': 'Klepprothese goed, goede functie van beide kamers.',
             'particulars': 'Na protamine bleef het diffuus bloeden; twee keer nagekeken zonder chirurgische bron. Veel kristalloïd tijdens de lange ingreep.',
-            'transfer': 'Overgenomen met {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten.',
+            'transfer': 'Bij de start van je dienst lopen {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten.',
         },
         'clues': [
             {'text': 'Protamine gegeven; op de OK geen nieuwe stollingstest.', 'why': 'Of de heparine helemaal is opgeheven, is niet gecontroleerd.'},
@@ -223,7 +223,7 @@ CASES = {
     'V8': {
         'handover': {'form': 'aan_bed', 'reason': [
             {'text': 'dat ze je de patiënt overdraagt bij je ronde, zes uur na de operatie.'},
-            {'text': 'Ze zag kort geleden enkele extra slagen op de monitor.'},
+            {'text': 'De MAP is {map}, de hartfrequentie {hr}.'},
         ], 'question': 'Wil je zeggen of je nog iets extra wilt laten controleren?'},
         'history': {
             'conditions': ['Drievatslijden', 'Myocardinfarct (2023)', 'Diabetes mellitus type 2, met insuline'],
@@ -250,8 +250,8 @@ CASES = {
     'K1': {
         'handover': {'form': 'aan_bed', 'reason': [
             {'text': 'dat ze je het kind overdraagt nu je bij je ronde langskomt.'},
-            {'text': 'Ze wil de tube zo uitzuigen; er zit wat slijm.'},
-        ], 'question': 'Mag ik de tube nu uitzuigen, of wil je eerst nog iets?'},
+            {'text': 'Ze gaat de tube zo uitzuigen.'},
+        ], 'question': 'Wil je dat ik vóór het uitzuigen nog iets geef?'},
         'history': {
             'conditions': ['Groot perimembraneus VSD', 'Groeiachterstand (gewicht onder de derde percentiel)', 'Trisomie 21'],
             'medication': ['furosemide', 'spironolacton', 'ijzerdruppels'],
@@ -265,7 +265,7 @@ CASES = {
             'blood': 'Bypass gevuld met erytrocyten; na de bypass plasma. Protamine volledig gegeven.',
             'echo': 'Geen restshunt; rechterkamer goed, geschatte druk in de longslagader halfsysteem.',
             'particulars': 'Bij elke prikkel op de OK steeg de druk in de longslagader kort. Transthoracale PA-lijn geplaatst voor de bewaking.',
-            'transfer': 'Overgenomen met {dose:milrinon}, {dose:midazolam} en {dose:morfine}; {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten. iNO staat klaar bij de ventilator.',
+            'transfer': 'Bij de start van je dienst lopen {dose:milrinon}, {dose:midazolam} en {dose:morfine}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten. iNO staat klaar bij de ventilator.',
         },
         'clues': [
             {'text': 'Bij elke prikkel op de OK steeg de druk in de longslagader kort.', 'why': 'De longvaten reageren sterk op prikkels zoals uitzuigen: een reden om de sedatie te verdiepen vóór zo’n prikkel.'},
@@ -300,7 +300,7 @@ CASES = {
             'blood': 'Bypass gevuld met erytrocyten. Protamine volledig gegeven.',
             'echo': 'Geen restshunt; goede functie van beide kamers.',
             'particulars': 'Hechtingen van de patch dicht bij de rand van het defect, onder de tricuspidalisklep.',
-            'transfer': 'Overgenomen met {dose:milrinon}, {dose:adrenaline} en {dose:morfine}; {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair; de pacemaker is aangesloten en staat stand-by.',
+            'transfer': 'Bij de start van je dienst lopen {dose:milrinon}, {dose:adrenaline} en {dose:morfine}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair; de pacemaker is aangesloten en staat stand-by.',
         },
         'clues': [
             {'text': 'Kort een trage, wisselende geleiding bij het loskomen, vanzelf hersteld.', 'why': 'Een geleidingsstoornis die op de OK al even optrad, kan op de IC terugkomen.'},
@@ -335,7 +335,7 @@ CASES = {
             'blood': 'Bypass gevuld met erytrocyten; na de bypass plasma en trombocyten. Protamine volledig gegeven.',
             'echo': 'Geen restshunt, vrije uitstroom naar de longen, lekkage van de pulmonalisklep zoals te verwachten.',
             'particulars': 'Uitgebreide resectie van spier rond de uitstroom van de rechterkamer. Temperatuur liep aan het eind al op.',
-            'transfer': 'Overgenomen met {dose:adrenaline}, {dose:milrinon} en {dose:morfine}; {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten.',
+            'transfer': 'Bij de start van je dienst lopen {dose:adrenaline}, {dose:milrinon} en {dose:morfine}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten.',
         },
         'clues': [
             {'text': 'Uitgebreide resectie van spier rond de uitstroom van de rechterkamer.', 'why': 'Bewerking dicht bij de AV-knoop prikkelt het weefsel rond de knoop.'},

@@ -126,7 +126,7 @@
     "blood": "Bypass gevuld met erytrocyten. Protamine volledig gegeven.",
     "echo": "Geen restshunt; goede functie van beide kamers.",
     "particulars": "Hechtingen van de patch dicht bij de rand van het defect, onder de tricuspidalisklep.",
-    "transfer": "Overgenomen met {dose:milrinon}, {dose:adrenaline} en {dose:morfine}; {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair; de pacemaker is aangesloten en staat stand-by."
+    "transfer": "Bij de start van je dienst lopen {dose:milrinon}, {dose:adrenaline} en {dose:morfine}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair; de pacemaker is aangesloten en staat stand-by."
   },
   "clues": [
     {

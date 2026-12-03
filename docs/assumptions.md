@@ -896,3 +896,8 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   of stop zet de stand-by terug zoals hij was.
 - **A476** (IC 17.1, L5, 5a) De tekening aan bed leidt de plek van een toegang af uit de tekst van de plaats (hals,
   subclavia, lies, transthoracaal, arm of voet); een vochtbolus loopt in de tekening via de toegang van het onderhoud.
+- **A477** (IC 17.1, tegenlezing T1/T3) De stand-by van een pomp volgt uit de opdrachten voor dat middel die niet zijn
+  ingetrokken, in volgorde, vanaf de dosis op t = 0. Een ingetrokken opdracht telt dus nergens meer mee: niet voor de
+  bewaarde dosis, niet voor "hervat" of "wijzigen", en niet voor de vraag of de pomp al loopt (een ingetrokken nieuw
+  middel is opnieuw opgedragen weer een nieuwe spuit). De overdracht en het OK-verslag noemen waarden uit het model
+  "bij de start van je dienst", nooit "bij aankomst".

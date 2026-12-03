@@ -448,7 +448,7 @@ export function IcuRun({ id }: { id: string }) {
             {(() => {
               const cb = clueButton(settings, runner);
               return cb && (
-                <button className="wbtn clue-btn" data-testid="clue-btn" aria-label={`${cb.label} (nog ${cb.left})`} onClick={() => act({ type: 'clue_request' })} disabled={ended}>
+                <button className="wbtn clue-btn" data-testid="clue-btn" aria-label={`${cb.label} (nog ${cb.left})`} onClick={() => act({ type: 'clue_request' })} disabled={ended || cb.left === 0}>
                   <span className="wglyph" aria-hidden="true">?</span><span className="wlab">{cb.label}</span>
                 </button>
               );

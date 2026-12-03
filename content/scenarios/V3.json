@@ -145,7 +145,7 @@
     "blood": "Eén eenheid erytrocyten tijdens de bypass. Protamine volledig gegeven.",
     "echo": "Geen restlekkage van de mitralisklep; goede functie van beide kamers.",
     "particulars": "Lange bypasstijd. Patiënt voelde aan het eind warm en goed doorbloed aan.",
-    "transfer": "Overgenomen met {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
+    "transfer": "Bij de start van je dienst lopen {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
   },
   "clues": [
     {

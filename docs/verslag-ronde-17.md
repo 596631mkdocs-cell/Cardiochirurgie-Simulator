@@ -59,6 +59,33 @@ Trainingssimulatie, geen klinisch hulpmiddel; alle nieuwe tekst is placeholder e
 | K7 | aan bed | Uitgebreide resectie van spier rond de uitstroom van de rechterkamer. | Bewerking dicht bij de AV-knoop prikkelt het weefsel rond de knoop. |
 |  |  | Van de bypass met adrenaline en milrinon; de adrenaline moest daarna omhoog. | Catecholamines en koorts stimuleren een snel ritme vanuit de AV-knoop. |
 
+## Tegenlezing
+
+De subagent `tegenlezer` las commit `51f07bb` blind. Wat hij vond en wat ermee gebeurde:
+
+- **T1 (S2):** een stand-by bewaarde de dosis van een wijziging die daarna werd ingetrokken (0,2 in plaats van 0,06).
+  Wie hervatte op die dosis, kreeg een schadelijke handeling op zijn naam. **Verwerkt:** de stand-by volgt nu uit de
+  opdrachten die niet zijn ingetrokken (A477). Test "S2 (tegenlezing T1)" was rood op `51f07bb` en is nu groen.
+- **T2 (H3):** het OK-verslag noemde de waarden op t = 0 "bij aankomst", ook als t = 0 uren na aankomst ligt (V2, V5,
+  V7, V8, K6, K7). **Verwerkt:** de tekst zegt nu "bij de start van je dienst" en "temperatuur nu". Test "H3
+  (tegenlezing T2)" was rood en is nu groen.
+- **T3 (S3, les 15):** wie eerst de stand-by en daarna de stop introk, hield een stand-by op een lopende pomp.
+  **Verwerkt:** dezelfde afleiding als bij T1. De test speelt beide volgordes en was rood.
+- **T4 (L4):** een ingetrokken nieuw middel dat opnieuw werd opgedragen, telde als "wijzigen" (30 s) en kreeg geen
+  lumen. De oorzaak lag al vóór 17.1 in de basis: een ingetrokken opdracht telde als wachtend. **Verwerkt:** die telt
+  nu niet meer mee, en elk middel dat gaat lopen zonder lumen krijgt het eerste vrije. De test was rood. De 462 runs
+  van N1 bleven gelijk (`--controle`, 136 s).
+- **T5 (R5):** de toets herkende "extra slagen" (V8) en "slijm" (K1) niet als bewering. **Verwerkt:** de woordenlijst
+  is uitgebreid, en wat het model aan bed niet kan tonen (slijm, plassen, onrust), mag niet als bewering in de reden.
+  V8 noemt nu de MAP en de hartfrequentie van de monitor; K1 zegt "Ze gaat de tube zo uitzuigen". R5 was rood.
+- **T6 (K1, les 22):** de vraag "Mag ik de tube nu uitzuigen, of wil je eerst nog iets?" beloofde een keuze die het
+  script niet geeft: het uitzuigen komt toch. **Verwerkt:** de vraag is nu "Wil je dat ik vóór het uitzuigen nog iets
+  geef?". Medicatie geven kan echt; het moment van uitzuigen ligt vast. Het oordeel over de tekst ligt bij de chirurg
+  (V360).
+- **Klein:** de knop Aanwijzing is uitgeschakeld als er geen aanwijzing meer is (verwerkt). Twee punten blijven open en
+  staan hieronder: een stand-by op een pomp die niet loopt geeft via de API nog een opdracht zonder gevolg (de app biedt
+  dat niet aan), en de lijsten bij terugzetten en wat-als noemen een hervatting "naar 0,06" in plaats van "hervat".
+
 ## Wat nog niet klopt
 
 - **Alle tekst is een eerste opzet**: reden, vraag, voorgeschiedenis, OK-verslag, toegangen en aanwijzingen. Geen
@@ -66,6 +93,8 @@ Trainingssimulatie, geen klinisch hulpmiddel; alle nieuwe tekst is placeholder e
 - **Een vrijgekomen lumen gaat niet alsnog** naar een middel dat zonder lumen startte (A474). Een extra toegang
   aanleggen kan niet.
 - **Doorspuiten en wat in de lijn achterblijft** zijn niet gemodelleerd. Dat staat als label bij stoppen en stand-by.
+- **Een stand-by op een pomp die niet loopt** geeft via de API (niet in de app) een opdracht zonder gevolg. Bij
+  terugzetten en wat-als heet een hervatting "naar <dosis>" (`describeAction` kent de toestand van de pomp niet).
 - **De tekening aan bed** leidt de plek af uit de tekst van de plaats (A476). Een nieuwe plaatsnaam valt terug op de arm.
 - **Drie tests falen al op de basis en op `main`** (CI van `main` `0838203` rood). Het gaat om
   `r6bA4.test.ts` S2 en S3 ("bestand hoort bij dit model") en `prioriteit.test.ts`. De oorzaak: OK 11.1 zette 17
@@ -113,11 +142,14 @@ Trainingssimulatie, geen klinisch hulpmiddel; alle nieuwe tekst is placeholder e
 
 Uitvoer van deze sessie:
 
-- `pnpm test`: 1777 van 1780 tests geslaagd, 56 testbestanden. De 3 die falen zijn de drie tests die ook op de basis
-  falen (zie "Wat nog niet klopt"). Nieuw zijn 39 tests in `content/test/ronde17-1.test.ts` en 6 in
-  `apps/web/src/icu/ronde17-1.test.ts`. Op de basis faalden 33 van de 39 inhoudstests en alle 6 webtests (de import
-  bestond nog niet).
+- `pnpm test` (na de tegenlezing): 1781 van 1784 tests geslaagd, 56 testbestanden. De 3 die falen, falen ook op de
+  basis (zie "Wat nog niet klopt"). Nieuw zijn 43 tests in `content/test/ronde17-1.test.ts` en 6 in
+  `apps/web/src/icu/ronde17-1.test.ts`. Op de basis faalden 33 van de eerste 39 inhoudstests en alle 6 webtests (de
+  import bestond nog niet). De vijf tests van de tegenlezing faalden op `51f07bb`.
 - `pnpm lint`, `pnpm typecheck` en `pnpm build` zijn groen.
 - End-to-end: 332 van 332 controles geslaagd. In de eerste volledige ronde faalde U3.14: de extra alinea met het label
   duwde bij 1024×700 de rijen uit beeld. Het label staat nu in de bestaande alinea van de lade.
-- `npx vite-node scripts/dev/r17_1_referentie.ts --controle`: 462 runs in 156 s, gelijk aan de referentie.
+- `npx vite-node scripts/dev/r17_1_referentie.ts --controle`: 462 runs, gelijk aan de referentie, vóór (156 s) en na
+  (136 s) de verwerking van de tegenlezing.
+- Na de tegenlezing faalden eerst twee end-to-endcontroles. De controle van K1 verwachtte nog de oude vraag. De controle
+  op "Hervatten" racete met het hertekenen na de stap: ze wacht nu tot de knop weg is (les 19). Daarna 332 van 332.

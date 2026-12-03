@@ -141,7 +141,7 @@
     "blood": "Geen donorbloed. Protamine volledig gegeven.",
     "echo": "Goede functie van beide kamers.",
     "particulars": "Linkerpleura geopend bij het vrijleggen van de LIMA. Moeizame intubatie bij de inleiding.",
-    "transfer": "Op de IC geëxtubeerd na een korte beademingsperiode; nu {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Pijnstilling met morfine op verzoek. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
+    "transfer": "Op de IC geëxtubeerd na een korte beademingsperiode; bij de start van je dienst {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Pijnstilling met morfine op verzoek. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
   },
   "clues": [
     {

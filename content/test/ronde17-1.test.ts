@@ -26,12 +26,14 @@ const nora = (dose: number): RunnerAction => ({ type: 'infusion_set', drug: 'nor
 
 /** What a claim in the nurse's reason is about, and the variables that can make it true (R5). */
 const CLAIMS: { what: string; words: RegExp; vars: string[] }[] = [
-  { what: 'ritme', words: /ritme|frequentie|hartslag|pols|tachy|brady/i, vars: ['hr', 'rhythm'] },
+  { what: 'ritme', words: /ritme|frequentie|hartslag|pols|tachy|brady|slagen|extrasystol/i, vars: ['hr', 'rhythm'] },
   { what: 'druk', words: /druk|tensie|MAP\b|CVD/i, vars: ['map', 'sbp', 'dbp', 'cvp', 'pap'] },
   { what: 'drains', words: /drain|bloed|lekt/i, vars: ['drainRate'] },
   { what: 'ademhaling', words: /adem|saturatie|zuurstof|benauwd|kortademig|SpO2/i, vars: ['spo2_display', 'rr', 'sao2'] },
   { what: 'huid', words: /huid|koud|klam|bleek|grauw|marmer/i, vars: ['temp', 'tempPeriph'] },
   { what: 'temperatuur', words: /temperatuur|koorts|warm/i, vars: ['temp'] },
+  // Tegenlezing T5: what the model cannot show at the bed is not claimed at all (no variable makes it true).
+  { what: 'niet in het model', words: /slijm|plas|urine|diurese|onrust/i, vars: [] },
 ];
 /** A placeholder answers for the claim of its category ("de MAP is {map}" is true by construction). */
 const PLACEHOLDER_OF: Record<string, string> = { map: 'druk', cvp: 'druk', pap: 'druk', hr: 'ritme', spo2: 'ademhaling', drain: 'drains', temp: 'temperatuur' };
@@ -142,6 +144,16 @@ describe('F2 · H1–H6 voorgeschiedenis, OK-verslag en aanwijzingen', () => {
       const d = dossierView(new ScenarioRunner(s));
       expect(d.history.map((x) => x.label)).toEqual(['Ziekten', 'Thuismedicatie', 'Allergieën', 'Functie vóór de operatie']);
       expect(d.report.map((x) => x.label)).toEqual(['Ingreep', 'Tijden', 'Afgaan van de bypass', 'Bloedproducten en protamine', 'Echo aan het eind', 'Bijzonderheden', 'Overdracht naar de IC']);
+    }
+  });
+  it('H3 (tegenlezing T2): wat uit de startstand komt, heet de stand bij de start van de dienst, niet die bij aankomst', () => {
+    for (const s of SCENARIOS) {
+      const r = new ScenarioRunner(s);
+      for (const [k, text] of Object.entries(s.or_report)) {
+        if (templateVariables(text).length === 0) continue;
+        expect(text, `${s.id} ${k}`).not.toMatch(/aankomst|overgenomen met/i);
+      }
+      expect(dossierView(r).report.map((x) => x.text).join(' '), s.id).not.toMatch(/bij aankomst \d/i);
     }
   });
   it('H2: de overdracht noemt de voorgeschiedenis in één regel en verwijst naar het verslag', () => {
@@ -422,6 +434,54 @@ describe('F10 · S1–S8 stoppen en stand-by', () => {
     r.step();
     expect(r.standbyDose('noradrenaline')).toBe(null);
     expect(r.planOrder(nora(0.1))!.kind).toBe('infuus_wijzigen');
+  });
+  it('S2 (tegenlezing T1): stand-by na een wijziging die wordt ingetrokken, bewaart de dosis waarop de pomp liep', () => {
+    const r = new ScenarioRunner(sc('V1'));
+    r.act(nora(0.2));
+    r.step();
+    r.act(NORA_STANDBY);
+    r.step();
+    r.act({ type: 'order_cancel', orderId: r.orders[0]!.id });
+    r.step();
+    expect(r.standbyDose('noradrenaline')).toBe(0.06);
+    r.runFor(100);
+    expect(r.snap.infusions.noradrenaline ?? 0).toBe(0);
+    expect(r.standbyDose('noradrenaline')).toBe(0.06);
+    expect(r.planOrder(nora(0.06))!.label).toMatch(/hervat \(0,06/);
+  });
+  it('S3 (tegenlezing T3): stand-by en stop intrekken, in beide volgordes: de pomp loopt zonder stand-by', () => {
+    for (const order of [[0, 1], [1, 0]]) {
+      const r = new ScenarioRunner(sc('V1'));
+      r.act(NORA_STANDBY);
+      r.act(NORA_STOP);
+      r.step();
+      const ids = r.orders.map((o) => o.id);
+      for (const i of order) {
+        r.act({ type: 'order_cancel', orderId: ids[i]! });
+        r.step();
+      }
+      r.runFor(60);
+      expect(r.snap.infusions.noradrenaline, `volgorde ${order.join()}`).toBe(0.06);
+      expect(r.standbyDose('noradrenaline'), `volgorde ${order.join()}`).toBe(null);
+      expect(r.planOrder(nora(0.1))!.kind, `volgorde ${order.join()}`).toBe('infuus_wijzigen');
+    }
+  });
+  it('L4 (tegenlezing T4): een ingetrokken nieuw middel, opnieuw opgedragen, is een nieuwe spuit met een vrij lumen', () => {
+    const s = sc('V1');
+    const r = new ScenarioRunner(s);
+    const dobu: RunnerAction = { type: 'infusion_set', drug: 'dobutamine', dose: 5 };
+    r.act(dobu);
+    r.step();
+    const lumen = r.lumenOf('dobutamine');
+    expect(lumen).not.toBe(null);
+    r.act({ type: 'order_cancel', orderId: r.orders[0]!.id });
+    r.step();
+    expect(r.lumenOf('dobutamine')).toBe(null);
+    expect(r.planOrder(dobu)!.kind).toBe('infuus_nieuw');
+    r.act(dobu);
+    r.runFor(400);
+    expect(r.snap.infusions.dobutamine).toBe(5);
+    expect(r.lumenOf('dobutamine')).toBe(lumen);
   });
   it('S5: voor de herkenning is stand-by stoppen en hervatten het zetten van die dosis', () => {
     const k7 = sc('K7');

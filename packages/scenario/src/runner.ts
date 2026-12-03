@@ -613,8 +613,6 @@ export class ScenarioRunner {
   readonly start: StartState;
   /** Round 17.1 (F10): pumps on stand-by, with the dose they keep. */
   private standby: Partial<Record<string, number>> = {};
-  /** Round 17.1: per order that changed a stand-by, what it was before (a withdrawn order puts it back). */
-  private standbyBefore = new Map<number, number | undefined>();
   /** Round 17.1 (L3, L4): the lumen each pump runs on (drug id or "onderhoud" → "access/lumen"). */
   private lumens = new Map<string, string>();
   /** Round 17.1 (H8): the clues given on request, in order. */
@@ -787,7 +785,8 @@ export class ScenarioRunner {
       case 'infusion_set': {
         if (a.drug === 'ino') return null;
         const def = DRUGS[a.drug];
-        const pending = this.orders.some((o) => o.startedAt === null && o.action.type === 'infusion_set' && o.action.drug === a.drug && o.action.dose > 0);
+        // Tegenlezing 17.1 T4: a withdrawn order does not make the pump "running".
+        const pending = this.orders.some((o) => o.startedAt === null && o.cancelledAt === null && o.action.type === 'infusion_set' && o.action.drug === a.drug && o.action.dose > 0);
         const running = this.patient.drugs[a.drug].rate > 0 || pending;
         // Round 17.1 (F10): stand-by stops the pump as stopping does (the same delay); a pump on stand-by resumes as a
         // change of dose, since the syringe is still in it (S2).
@@ -889,24 +888,39 @@ export class ScenarioRunner {
     return this.handle(a.type === 'infusion_set' && a.standby ? { type: 'infusion_set', drug: a.drug, dose: a.dose } : a);
   }
 
-  /** Round 17.1: what an order does to the pumps when it is given: stand-by kept or ended, a lumen for a new drug. */
+  /**
+   * Round 17.1: what an order does to the pumps when it is given or withdrawn. The stand-by of a drug follows from the
+   * orders that are not withdrawn, in the order they were given, starting from the dose at t = 0 (tegenlezing T1, T3):
+   * a stand-by keeps the dose the pump runs at, or is about to run at, after the orders before it; a resume or a stop
+   * ends it. A drug that will run and has no lumen gets the first free one (L4, T4).
+   */
   private noteOrder(o: Order): void {
     const a = o.action;
     if (a.type !== 'infusion_set') return;
-    const before = this.standby[a.drug];
-    if (o.kind === 'infuus_standby') {
-      // The pump keeps the dose it runs at, or the one it was about to run at.
-      const pending = [...this.orders].reverse().find((x) => x !== o && x.startedAt === null && x.cancelledAt === null && x.action.type === 'infusion_set' && x.action.drug === a.drug);
-      const rate = this.patient.drugs[a.drug].rate;
-      const kept = pending && pending.action.type === 'infusion_set' && pending.action.dose > 0 ? pending.action.dose : rate > 0 ? rate : before;
-      if (kept !== undefined) this.standby[a.drug] = kept;
-    } else if (o.kind === 'infuus_hervat' || o.kind === 'infuus_stop') delete this.standby[a.drug];
-    else if (o.kind === 'infuus_nieuw' && !this.lumens.has(a.drug)) {
+    this.recomputeStandby(a.drug);
+    if (a.dose > 0 && !a.standby && o.cancelledAt === null && !this.lumens.has(a.drug)) {
       const used = new Set(this.lumens.values());
       const free = lumenKeys(this.scenario).find((k) => !used.has(k));
       if (free) this.lumens.set(a.drug, free);
     }
-    if (this.standby[a.drug] !== before) this.standbyBefore.set(o.id, before);
+  }
+
+  private recomputeStandby(drug: InfusionSetAction['drug']): void {
+    let dose = this.start.snap.infusions[drug] ?? 0;
+    let kept: number | undefined;
+    for (const x of this.orders) {
+      if (x.cancelledAt !== null || x.action.type !== 'infusion_set' || x.action.drug !== drug) continue;
+      const xa = x.action as InfusionSetAction;
+      if (xa.standby) {
+        if (dose > 0) kept = dose;
+        dose = 0;
+      } else {
+        kept = undefined;
+        dose = xa.dose;
+      }
+    }
+    if (kept === undefined) delete this.standby[drug];
+    else this.standby[drug] = kept;
   }
 
   /** Round 17.1 (L4): a pump that no longer runs, waits or stands by gives its lumen back. */
@@ -1741,12 +1755,8 @@ export class ScenarioRunner {
         const o = this.orders.find((x) => x.id === a.orderId);
         if (!o || o.startedAt !== null || o.cancelledAt !== null) return [];
         o.cancelledAt = this.t;
-        // Round 17.1: a withdrawn stand-by, resume or stop leaves the pump as it was.
-        if (this.standbyBefore.has(o.id) && o.action.type === 'infusion_set') {
-          const was = this.standbyBefore.get(o.id);
-          if (was === undefined) delete this.standby[o.action.drug];
-          else this.standby[o.action.drug] = was;
-        }
+        // Round 17.1: a withdrawn stand-by, resume or stop leaves the pump as the other orders make it (T3).
+        if (o.action.type === 'infusion_set') this.recomputeStandby(o.action.drug);
         this.log.push({ t: this.t, kind: 'opdracht', text: `Ingetrokken: ${o.label} (opgedragen ${this.clock(o.t)})`, ref: `ingetrokken:${o.id}` });
         this.reschedule();
         return [];

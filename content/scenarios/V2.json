@@ -157,7 +157,7 @@
     "blood": "Twee eenheden trombocyten na de bypass. Protamine volledig gegeven.",
     "echo": "Klepprothese goed, geen lekkage langs de klep; linkerkamer licht verminderd.",
     "particulars": "Diffuus bloedverlies na de bypass, afgenomen na de trombocyten. Pericard open gelaten.",
-    "transfer": "Overgenomen met {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
+    "transfer": "Bij de start van je dienst lopen {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
   },
   "clues": [
     {

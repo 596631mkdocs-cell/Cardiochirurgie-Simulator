@@ -152,7 +152,7 @@
     "blood": "Geen donorbloed. Protamine volledig gegeven.",
     "echo": "Klepprothese goed; vergrote linkerboezem.",
     "particulars": "Kaliumgehalte aan het eind aan de lage kant, aangevuld.",
-    "transfer": "Overgenomen met {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
+    "transfer": "Bij de start van je dienst lopen {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
   },
   "clues": [
     {

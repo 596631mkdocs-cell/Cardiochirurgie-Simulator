@@ -104,7 +104,7 @@
         "text": "dat ze je de patiënt overdraagt bij je ronde, zes uur na de operatie."
       },
       {
-        "text": "Ze zag kort geleden enkele extra slagen op de monitor."
+        "text": "De MAP is {map}, de hartfrequentie {hr}."
       }
     ],
     "question": "Wil je zeggen of je nog iets extra wilt laten controleren?"
@@ -134,7 +134,7 @@
     "blood": "Geen donorbloed. Protamine volledig gegeven.",
     "echo": "Linkerkamer matig verminderd, zoals vóór de operatie.",
     "particulars": "Kalium en magnesium aan het eind aan de lage kant, deels aangevuld.",
-    "transfer": "Overgenomen met {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
+    "transfer": "Bij de start van je dienst lopen {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
   },
   "clues": [
     {

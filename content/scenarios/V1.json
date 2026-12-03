@@ -139,7 +139,7 @@
     "blood": "Geen donorbloed; cell saver teruggegeven. Protamine volledig gegeven.",
     "echo": "Goede functie van beide kamers, geen klepafwijkingen.",
     "particulars": "Vochtbalans op de OK licht negatief. Ruime diurese na de bypass.",
-    "transfer": "Overgenomen met {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten. Actief opwarmen met een warmtedeken."
+    "transfer": "Bij de start van je dienst lopen {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten. Actief opwarmen met een warmtedeken."
   },
   "clues": [
     {

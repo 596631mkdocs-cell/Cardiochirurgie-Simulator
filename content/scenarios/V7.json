@@ -157,7 +157,7 @@
     "blood": "Vier eenheden erytrocyten, twee eenheden plasma en één eenheid trombocyten. Protamine gegeven; op de OK geen nieuwe stollingstest.",
     "echo": "Klepprothese goed, goede functie van beide kamers.",
     "particulars": "Na protamine bleef het diffuus bloeden; twee keer nagekeken zonder chirurgische bron. Veel kristalloïd tijdens de lange ingreep.",
-    "transfer": "Overgenomen met {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
+    "transfer": "Bij de start van je dienst lopen {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
   },
   "clues": [
     {

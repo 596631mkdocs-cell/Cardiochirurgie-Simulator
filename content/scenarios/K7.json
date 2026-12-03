@@ -148,7 +148,7 @@
     "blood": "Bypass gevuld met erytrocyten; na de bypass plasma en trombocyten. Protamine volledig gegeven.",
     "echo": "Geen restshunt, vrije uitstroom naar de longen, lekkage van de pulmonalisklep zoals te verwachten.",
     "particulars": "Uitgebreide resectie van spier rond de uitstroom van de rechterkamer. Temperatuur liep aan het eind al op.",
-    "transfer": "Overgenomen met {dose:adrenaline}, {dose:milrinon} en {dose:morfine}; {vent}. Temperatuur bij aankomst {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
+    "transfer": "Bij de start van je dienst lopen {dose:adrenaline}, {dose:milrinon} en {dose:morfine}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
   },
   "clues": [
     {

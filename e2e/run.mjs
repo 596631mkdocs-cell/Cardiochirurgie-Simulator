@@ -535,6 +535,8 @@ const barLabels = new Set();
     const plan = await q.evaluate(() => { const r = window.dsim.runner(); r.step(); const o = r.orders[r.orders.length - 1]; return { kind: o.kind, wait: o.readyAt - o.t, change: r.mp.order.infusionChange, label: o.label }; });
     await q.evaluate(() => window.dsim.runner().runFor(60));
     await q.waitForTimeout(400);
+    // Lesson 19: the row redraws after the step that took the order; wait for it instead of racing the render.
+    await med.locator('tr[data-item="noradrenaline"]').getByRole('button', { name: 'Hervatten' }).waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
     const after = await q.evaluate(() => ({ rate: window.dsim.runner().snap.infusions.noradrenaline ?? 0, kept: window.dsim.runner().standbyDose('noradrenaline') }));
     check('R17.1 stand-by V1: hervatten gaat als een dosiswijziging naar de dosis van vóór de stand-by', plan.kind === 'infuus_hervat' && plan.wait === plan.change && plan.label === 'Noradrenaline hervat (0,06 µg/kg/min)' && after.rate === 0.06 && after.kept === null && (await med.locator('tr[data-item="noradrenaline"]').getByRole('button', { name: 'Hervatten' }).count()) === 0, `${JSON.stringify(plan)} → ${JSON.stringify(after)}`);
     // H7: the clue button is off by default.
@@ -581,7 +583,7 @@ const barLabels = new Set();
     await q.getByRole('button', { name: 'Simulatie pauzeren' }).click();
     const lines2 = await q.locator('svg.pt-figure [data-line]').evaluateAll((ls) => ls.map((x) => `${x.getAttribute('data-line')}>${x.getAttribute('data-to')}`));
     const hubs2 = await q.locator('svg.pt-figure [data-access-place]').evaluateAll((ls) => ls.map((x) => x.getAttribute('data-access-place')).sort());
-    check('R17.1 toegangen K1: aan bed vertelt de verpleegkundige; geen lijn in de hals, de pomplijnen gaan naar de lies', /^Aan bed vertelt de verpleegkundige dat ze je het kind overdraagt/.test(k1[0] ?? '') && k1[k1.length - 1] === 'Mag ik de tube nu uitzuigen, of wil je eerst nog iets?' && !hubs2.includes('hals') && lines2.filter((x) => x.endsWith('>lies')).length === 3 && lines2.includes('onderhoud>arm'), `${k1[0]} / ${lines2.join()} / ${hubs2.join()}`);
+    check('R17.1 toegangen K1: aan bed vertelt de verpleegkundige; geen lijn in de hals, de pomplijnen gaan naar de lies', /^Aan bed vertelt de verpleegkundige dat ze je het kind overdraagt/.test(k1[0] ?? '') && k1[k1.length - 1] === 'Wil je dat ik vóór het uitzuigen nog iets geef?' && !hubs2.includes('hals') && lines2.filter((x) => x.endsWith('>lies')).length === 3 && lines2.includes('onderhoud>arm'), `${k1[0]} / ${lines2.join()} / ${hubs2.join()}`);
   } catch (e) {
     check('R17.1: de controles van R17.1 liepen door tot het eind', false, String(e.message).split('\n')[0]);
   }
