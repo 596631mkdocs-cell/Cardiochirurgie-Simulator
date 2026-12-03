@@ -22,8 +22,7 @@ stand staat in `docs/sporen/ic.md` en `docs/sporen/ic-8c.md`.
 
 ## Volgende stap
 
-1. Pull request openen voor deze branch (`node scripts/werk/pr.mjs --base main ...`) na een groene `pnpm check`, met
-   volledige review door Astra (de keuze en de vragenlijst veranderen). Vóór de PR de tegenlezer laten lezen.
+1. **PR #53** (https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/53) staat open naar `main`, volledige review door Astra.
 2. Daarna pas 6b-A.5 (bevindingen aan de rand); let op: het IC-spoor heeft al twee open PR's (#49, #50).
 
 ## Open escalaties
@@ -35,3 +34,9 @@ stand staat in `docs/sporen/ic.md` en `docs/sporen/ic-8c.md`.
 - V360: fibrinogeendrempels bij de zuigeling gelijk (1,5 / 1,5 g/L) en overlappende bereiken. Voorstel: vraag aan de
   stollingsexpert; de engine laat een omgekeerde combinatie dan ook melden. Zonder keuze: alleen de analyse sluit ze
   uit, het model blijft zoals het is.
+
+## Let op bij #49
+
+Komt #49 (herstel R8c.3, raakt `runner.ts`) eerder in `main`: haal `main` binnen in deze branch, draai
+`npx vite-node scripts/dev/r6bA4_gevoeligheid.ts` (ongeveer 40 min) en `npx vite-node scripts/dev/prioriteit.ts`
+opnieuw, en daarna `pnpm check`. De vingerafdruk van de analyse dekt de runner niet; alleen de steekproeftest merkt het.
