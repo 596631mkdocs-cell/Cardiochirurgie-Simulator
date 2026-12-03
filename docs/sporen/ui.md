@@ -6,7 +6,7 @@ Bijgewerkt: 3 december 2026.
 
 U1, U1.1 en U3 zijn samengevoegd (U3 als #41). #38, een tweede bouw van U3 door een andere sessie, is gesloten als
 vervangen; wat daar beter was (U3.11–U3.15: reanimatiebalk boven de monitor, klokbalk bij bellen, sein één keer,
-twee meldingen, opdrachten onderaan voorschrijven, label "loopt") staat in een kleine pull request op branch
+twee meldingen, opdrachten onderaan voorschrijven, label "loopt") staat in pull request #44 op branch
 `claude/magical-brahmagupta-fvp6mo`. Criteria onderaan `docs/rondes/ronde-U3.md`; verslag en tegenlezing in
 `docs/verslag-ui-3.md`.
 
