@@ -134,7 +134,7 @@ export interface OrParams {
  */
 export const OK_MODEL = 'ok-11.1';
 /** Round 11.1: what the debrief says about the tissue model (N12). */
-export const WEEFSEL_NOTE = 'Het kussen is quasi-statisch en lineair elastisch gerekend: een maas van tetraëders waarin elke rekenstap een evenwicht is, zonder massa en zonder naveren (losgelaten staat het direct terug). Krachten en drempels zijn modelwaarden uit het register (placeholder). De kracht onder de naaldpunt en op de gaten wordt via de maas uitgelezen, elke last alsof hij alleen op het kussen staat; de bek, de schacht en het pincet houden de wet van ronde 7 bij hun diepte. Een tweede instrument verandert de krachten op de naald niet. Grote vervormingen (meer dan enkele millimeters) zijn met een lineair model niet betrouwbaar: wordt een cel van de maas te plat, dan tekent het scherm een kleinere vervorming dan de belasting zou geven; de krachten in het paneel blijven die van de volle belasting.';
+export const WEEFSEL_NOTE = 'Het kussen is quasi-statisch en lineair elastisch gerekend: een maas van tetraëders waarin elke rekenstap een evenwicht is, zonder massa en zonder naveren (losgelaten staat het direct terug). Krachten en drempels zijn modelwaarden uit het register (placeholder). De kracht onder de naaldpunt en op de gaten wordt via de maas uitgelezen, elke last alsof hij alleen op het kussen staat; de bek, de schacht en het pincet houden de wet van ronde 7 bij hun diepte. Buiten het werkgebied is de maas grof; daar gelden voor de punt en de gaten ook de krachten van ronde 7 bij hun eigen indrukking. Een tweede instrument verandert de krachten op de naald niet. Grote vervormingen (meer dan enkele millimeters) zijn met een lineair model niet betrouwbaar: wordt een cel van de maas te plat, dan tekent het scherm een kleinere vervorming dan de belasting zou geven; de krachten in het paneel blijven die van de volle belasting.';
 /** T0: the targets are spread over this field around the middle of the pad (mm). */
 export const T0_FIELD = { x: 36, z: 22 };
 
@@ -319,6 +319,11 @@ const SLIT_SAMPLES = 12;
 const START_CLEAR = 1e-9;
 /** Round 11.1, structural: a step falls on a frame boundary within this fraction of a step (rounding of the frame times). */
 const STEP_EPS = 1e-6;
+/**
+ * Structural: the most times a hole tears again within one fixed step (review tegenlezing T2). Each tear moves the hole's
+ * end by at least the tear length of the register, so this covers a drag of that many tear lengths in 1/120 s.
+ */
+const TEARS_PER_STEP_CAP = 64;
 /** Structural: the shortest time a speed is divided by (s), as before round 11. */
 const SPEED_DT_MIN = 1e-3;
 /** Round 9: rounds of moving a let-go needle back onto its own track, and the smallest move that is reported (mm). */
@@ -657,6 +662,10 @@ export class OrSim {
   /** Round 11.1: the pad (null in task MA, which keeps its own model), the values of the pad and the fixed step. */
   readonly kussen: KussenToestand | null = null;
   readonly kp: KussenParams;
+  /** Round 11.1 (tegenlezing T4): the work area, where the pad is fine enough to read forces through. */
+  private work: { x0: number; x1: number; z0: number; z1: number } | null = null;
+  /** Real over equivalent indentation of the tip at its last reading (tegenlezing T5: the depth that is reported). */
+  private tipRatio = 1;
   /** Round 11.1: fixed steps taken since the task started; where the steps started, how many are due, the last one. */
   stepsTaken = 0;
   private stepT0 = 0;
@@ -700,7 +709,30 @@ export class OrSim {
     this.hand = this.pose();
     this.handForceps = this.forceps;
     this.kp = { ...kussenParams(), ...opts.kussen };
-    if (task !== 'MA') this.kussen = new KussenToestand(meshFor(meshSpec(this.kp, task, this.workArea(), p.tentSigma, p.thickness, KUSSEN_IDS), KUSSEN_IDS), this.kp.minVolume);
+    if (this.kp.stepsPerS <= 0 || !Number.isFinite(this.kp.stepsPerS)) throw new KussenFout(`De vaste stap moet een positief aantal per seconde zijn (${this.kp.stepsPerS}): ${KUSSEN_IDS.stepsPerS}.`);
+    if (!Number.isInteger(this.kp.maxSteps) || this.kp.maxSteps < 1) throw new KussenFout(`Het plafond van stappen per beeld moet een geheel getal van minstens één zijn (${this.kp.maxSteps}): ${KUSSEN_IDS.maxSteps}.`);
+    if (task !== 'MA') {
+      this.work = this.workArea();
+      this.kussen = new KussenToestand(meshFor(meshSpec(this.kp, task, this.work, p.tentSigma, p.thickness, KUSSEN_IDS), KUSSEN_IDS), this.kp.minVolume);
+    }
+  }
+
+  /**
+   * Round 11.1 (tegenlezing T4): whether a load at (x, z) is read through the pad. Beyond the work area the pad grows
+   * coarse and its stiffness is that of the mesh, not of the tissue (up to twice the law); there the pressed load keeps
+   * the law of round 7 at its own deviation, and the pad only gives way under it.
+   */
+  /**
+   * Round 11.1 (N13): where within this step a load reaches a limit; at the end of the step when interpolation is switched
+   * off (the mutation of N3, which also takes the pose of the frame's end for every step).
+   */
+  private cross(prev: number, from: number, now: number, limit: number): number {
+    return this.kp.interpolate === false ? 1 : crossAt(prev, from, now, limit);
+  }
+
+  private readHere(x: number, z: number): boolean {
+    const w = this.work;
+    return !!w && x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1;
   }
 
   /**
@@ -788,7 +820,9 @@ export class OrSim {
     const k = this.kussen;
     if (!k || depth === 0) return Math.abs(depth);
     k.couple(role, { role, comp: 1, deep: false, x: at[0], z: at[2], target: -depth, oneSided: true });
-    return k.tipEquivalent(role, role, at[0], at[2]);
+    const eq = this.readHere(at[0], at[2]) ? k.tipEquivalent(role, role, at[0], at[2]) : Math.abs(depth);
+    if (role === 'tip' && eq > 0) this.tipRatio = Math.abs(depth) / eq;
+    return eq;
   }
 
   /**
@@ -803,7 +837,7 @@ export class OrSim {
     const g = keep ? `gat${idx}` : 'los';
     const roles = [`${g}x`, `${g}y`, `${g}z`] as const;
     roles.forEach((role, comp) => k.couple(g, { role, comp: comp as 0 | 1 | 2, deep: true, x: q[0], z: q[2], target: (on[comp] as number) - (q[comp] as number), oneSided: false }));
-    const e = k.holeEquivalent(g, roles, q[0], q[2]);
+    const e = this.readHere(q[0], q[2]) ? k.holeEquivalent(g, roles, q[0], q[2]) : d;
     if (!keep) k.clear(g);
     return e;
   }
@@ -1358,14 +1392,14 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
         const thr = punctureThreshold(p, angle);
         if (t[1] < 0 && angle >= p.skidAngle && f >= thr) {
           // The pad gives way the moment the force reaches the threshold, within this step: that is what is shown.
-          const a = crossAt(this.tipPrev, this.tipFrom, f, thr);
+          const a = this.cross(this.tipPrev, this.tipFrom, f, thr);
           this.kussen?.clear('tip');
           this.note('punt', thr);
           this.force = { tissue: thr, needle: thr, kind: 'indrukken' };
           this.pricked = true;
           this.pricks++;
           this.addHole(at);
-          this.log('prik', `Naaldpunt door het oppervlak geprikt na ${nl(indentFor(p, thr), 1)} mm indrukken (${nl(thr, 2)} N); T0 vraagt alleen aanraken.`, this.within(a));
+          this.log('prik', `Naaldpunt door het oppervlak geprikt na ${nl(indentFor(p, thr) * this.tipRatio, 1)} mm indrukken (${nl(thr, 2)} N); T0 vraagt alleen aanraken.`, this.within(a));
         } else {
           this.note('punt', f);
           this.force = { tissue: f, needle: f, kind: 'indrukken' };
@@ -1641,11 +1675,12 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     if (!flat && t[1] < 0 && f >= thr) {
       // The pad gives way the moment the force reaches the threshold (round 11.1, N13: at that moment within the fixed
       // step, read from the force of the last step and this one); a deeper tip is motion, not force.
-      const a = crossAt(this.tipPrev, this.tipFrom, f, thr);
+      const a = this.cross(this.tipPrev, this.tipFrom, f, thr);
       this.note('punt', thr);
       this.force = { tissue: thr, needle: thr, kind: 'indrukken' };
       const at: Vec3 = [...press.p];
-      const depth = indentFor(p, thr);
+      // Tegenlezing T5: the depth the tip really went in at that moment, as drawn (the law's depth where the pad reads it).
+      const depth = indentFor(p, thr) * this.tipRatio;
       const when = this.within(a);
       this.startPass(at, press.angle, depth, thr, this.addHole(at));
       (this.current as Stitch).tStart = Math.min((this.current as Stitch).tStart, when);
@@ -1734,7 +1769,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     const advancing = !!last && dot([tip[0] - last[0], tip[1] - last[1], tip[2] - last[2]], t) > 0;
     const out = !flat && t[1] > 0 && advancing && f >= thr;
     // Round 11.1 (N2): two limits in one step: what comes first along the way of the step happens first.
-    const aOut = out ? crossAt(this.liftPrev, this.liftFrom, f, thr) : Infinity;
+    const aOut = out ? this.cross(this.liftPrev, this.liftFrom, f, thr) : Infinity;
     const aTear = this.tearFraction();
     let lat = raw;
     if (aTear <= aOut) lat = this.tearCheck(raw);
@@ -2018,7 +2053,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
   private tearFraction(): number {
     const p = this.p;
     let first = Infinity;
-    for (const [idx, load] of this.holeLoad) if (load > p.tearForce) first = Math.min(first, crossAt(this.latPrev.get(idx) ?? 0, 0, load, p.tearForce));
+    for (const [idx, load] of this.holeLoad) if (load > p.tearForce) first = Math.min(first, this.cross(this.latPrev.get(idx) ?? 0, 0, load, p.tearForce));
     return first;
   }
 
@@ -2032,36 +2067,47 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     const s = this.current;
     if (!s) return lat;
     const p = this.p;
-    const torn: { idx: number; a: number }[] = [];
-    for (const [idx, load] of this.holeLoad) if (load > p.tearForce) torn.push({ idx, a: crossAt(this.latPrev.get(idx) ?? 0, 0, load, p.tearForce) });
+    let torn: { idx: number; a: number }[] = [];
+    for (const [idx, load] of this.holeLoad) if (load > p.tearForce) torn.push({ idx, a: this.cross(this.latPrev.get(idx) ?? 0, 0, load, p.tearForce) });
     if (!torn.length) {
       s.peakForce = Math.max(s.peakForce, lat);
       this.peakForce = Math.max(this.peakForce, lat);
       return lat;
     }
-    torn.sort((a, b) => a.a - b.a);
-    this.tears++;
-    this.log('scheur', this.tearText(p.tearForce), this.within((torn[0] as { a: number }).a));
     const from = this.lastPose;
     const now = this.pose();
-    for (const { idx, a } of torn) {
-      const hole = this.holes[idx];
-      if (!hole) continue;
-      // The overloaded hole tears into a slit, from where the needle pressed on it to where the needle passed then.
-      const at = mixPose(from, now, a);
-      const frame = needleFrame(at.yaw, at.roll);
-      const { q } = nearestOnSlit(hole, at.c, p.needleRadius, frame);
-      const to = this.surfaceOnCircle(q, at.c, frame);
-      this.tearMarks.push({ from: [...q], to });
-      if (planar(q, hole[0] as Vec3) < planar(q, hole[hole.length - 1] as Vec3)) hole.unshift(to);
-      else hole.push(to);
-      if (idx === this.entryIdx) s.entry = to;
-      if (idx === this.exitIdx && s.exit) s.exit = to;
+    let after = 0;
+    // Review tegenlezing T2: a hole torn open to where the needle was at that moment carries the rest of the step's way
+    // again; it tears again within the step, at the moment that rest reaches the tear force, until the load stays below.
+    for (let round = 0; torn.length && round < TEARS_PER_STEP_CAP; round++) {
+      torn.sort((a, b) => a.a - b.a);
+      this.tears++;
+      this.log('scheur', this.tearText(p.tearForce), this.within((torn[0] as { a: number }).a));
+      for (const { idx, a } of torn) {
+        const hole = this.holes[idx];
+        if (!hole) continue;
+        // The overloaded hole tears into a slit, from where the needle pressed on it to where the needle passed then.
+        const at = mixPose(from, now, a);
+        const frame = needleFrame(at.yaw, at.roll);
+        const { q } = nearestOnSlit(hole, at.c, p.needleRadius, frame);
+        const to = this.surfaceOnCircle(q, at.c, frame);
+        this.tearMarks.push({ from: [...q], to });
+        if (planar(q, hole[0] as Vec3) < planar(q, hole[hole.length - 1] as Vec3)) hole.unshift(to);
+        else hole.push(to);
+        if (idx === this.entryIdx) s.entry = to;
+        if (idx === this.exitIdx && s.exit) s.exit = to;
+      }
+      // What the torn holes carry now, from their new ends: from nothing at their moment to this at the end of the step.
+      const when = new Map(torn.map((x) => [x.idx, x.a]));
+      this.holeLoad.clear();
+      this.deform.drags = [];
+      after = this.lateral();
+      torn = [];
+      for (const [idx, load] of this.holeLoad) {
+        const a0 = when.get(idx);
+        if (a0 !== undefined && a0 < 1 && load > p.tearForce) torn.push({ idx, a: this.cross(0, a0, load, p.tearForce) });
+      }
     }
-    // What the torn holes carry now, from their new ends: the start of the next step.
-    this.holeLoad.clear();
-    this.deform.drags = [];
-    const after = this.lateral();
     const shown = Math.max(p.tearForce, after);
     s.peakForce = Math.max(s.peakForce, shown);
     this.peakForce = Math.max(this.peakForce, shown);

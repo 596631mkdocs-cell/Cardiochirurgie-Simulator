@@ -58,7 +58,10 @@ export interface KussenParams {
   minVolume: number;
   /** Structural, for tests: the whole pad at the fine cell size (no grading). */
   uniform?: boolean;
-  /** Structural, for the mutation test of N3 only: false plays every step of a frame at the pose at the end of the frame. */
+  /**
+   * Structural, for the mutation test of N3 only: false plays every step of a frame at the pose at the end of the frame,
+   * and a limit reached within a step at the end of that step.
+   */
   interpolate?: boolean;
 }
 
