@@ -1,0 +1,232 @@
+// Round 6b-A.6: acceptance criteria A1–A7 of the tuning script (docs/rondes/ronde-6b-A.md, 6b-A.6).
+import { existsSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { ENGINE_VERSION } from '@dsim/physio-engine';
+import { REGISTER_FILES } from '@dsim/parameters';
+import { ScenarioRunner, type Scenario } from '@dsim/scenario';
+import { SCENARIOS, scenarioById } from '../index';
+import { KALIBRATIE_R6_3, voorspel } from '../kalibratie';
+import { casusMet, leesResultaat } from './r6bA4-analyse';
+import {
+  PROEFCASUSSEN, RAPPORT_PAD, STRAF_PER_DOEL, TE_BEPALEN_SD, TERUGVIND_MARGE, TIJD_BREEDTE_MIN, TWEELING_PATROON, Z_ONTBREEKT,
+  bepaalbaarheid, breedte, doelenPad, doelfouten, eigen, evalueer, leesDoelen, leesVoorstel, nelderMead, naarWaarden, rapport,
+  spiegel, vingerafdruk, voorstelPad, zWaarde, zoekdoelen, zoekruimte, type Doel, type DoelenBestand,
+} from './r6bA6-afstel';
+import { TWEELING_VRAGEN } from './r6bA6-vragen';
+import { sha256Exact } from '../../packages/physio-engine/test/exact';
+import { versheid } from './versheid';
+
+const OPNIEUW = 'npx vite-node scripts/dev/r6bA6_afstellen.ts --casus <casus> (minuten, op de achtergrond)';
+
+describe('6b-A.6 A1: doelen als data, vooraf', () => {
+  for (const c of PROEFCASUSSEN) {
+    it(`${c}: doelenbestand bestaat en is geldig`, () => {
+      expect(existsSync(doelenPad(c)), `${c}: doelen-${c}.json`).toBe(true);
+      const d = leesDoelen(c);
+      expect(d.casus).toBe(c);
+      expect(doelfouten(d)).toEqual([]);
+      expect(d.doelen.every((g) => g.herkomst_antwoord === 'tweeling')).toBe(true);
+      expect(zoekdoelen(d.doelen).length).toBeGreaterThan(0);
+    });
+  }
+  it('V2: de vragen zijn die van vragenlijst R6-3, ongewijzigd', () => {
+    const d = leesDoelen('V2');
+    const r63 = KALIBRATIE_R6_3.vragen.filter((q) => q.model.casus === 'V2');
+    expect(d.doelen.map((g) => g.vraag)).toEqual(r63);
+    expect(d.doelen.every((g) => g.herkomst_vraag === 'vragenlijst')).toBe(true);
+  });
+  it('V1: de vragen zijn de eigen vragen uit r6bA6-vragen.ts', () => {
+    expect(leesDoelen('V1').doelen.map((g) => g.vraag)).toEqual(TWEELING_VRAGEN.V1?.map((x) => x.vraag));
+  });
+  it('doelfouten vangt een fout doelenbestand (mutaties)', () => {
+    const goed: DoelenBestand = leesDoelen('V2');
+    const mut = (f: (d: DoelenBestand) => void) => {
+      const d = structuredClone(goed);
+      f(d);
+      return doelfouten(d);
+    };
+    expect(mut((d) => ((d as { placeholder: unknown }).placeholder = false))).not.toEqual([]);
+    expect(mut((d) => ((d.doelen[0] as Doel).vraag.model.casus = 'V7'))).not.toEqual([]);
+    expect(mut((d) => ((d.doelen[0] as Doel).antwoord.waarde = { typisch: 5, laag: 6, hoog: 7 }))).not.toEqual([]);
+    expect(mut((d) => ((d.doelen[0] as Doel).antwoord.waarde = { typisch: 5, laag: 4 }))).not.toEqual([]);
+    expect(mut((d) => delete (d.doelen[0] as Doel).antwoord.waarde)).not.toEqual([]);
+    expect(mut((d) => ((d.doelen[0] as Doel).herkomst_antwoord = 'gevoel' as never))).not.toEqual([]);
+    expect(mut((d) => d.doelen.push(structuredClone(d.doelen[0] as Doel)))).not.toEqual([]);
+    expect(mut((d) => ((d.doelen[0] as Doel).antwoord.begin_min = { typisch: 1 }))).not.toEqual([]); // A1 asks no times
+  });
+});
+
+describe('6b-A.6 A2: zoekruimte uit 6b-A.4', () => {
+  for (const c of PROEFCASUSSEN) {
+    it(`${c}: de gekozen waarden van de analyse, met hun registerbereik`, () => {
+      const z = zoekruimte(c);
+      expect(z.map((x) => x.id)).toEqual(leesResultaat().casussen[c]?.gekozen.map((g) => g.id));
+      const s = scenarioById(c) as Scenario;
+      const info = new ScenarioRunner(s).params.info;
+      for (const w of z) {
+        if (w.id === 'ernst') {
+          const sp = s.variability.course?.spread as number;
+          expect(w.bereik).toEqual([1 - sp, 1 + sp]);
+          continue;
+        }
+        expect(w.bereik).toEqual([info[w.id]?.range_low, info[w.id]?.range_high]);
+        expect(w.register).toBe(info[w.id]?.value);
+      }
+    });
+  }
+  it('een waarde die 6b-A.4 niet koos, of een waarde buiten het bereik, geeft een fout', () => {
+    expect(() => zoekruimte('V2', ['hemo.hr0'])).toThrow(/niet gekozen/);
+    const z = zoekruimte('V2');
+    expect(() => naarWaarden(z, z.map(() => 1.01))).toThrow(/buiten het bereik/);
+    expect(() => naarWaarden(z, z.map(() => -0.01))).toThrow(/buiten het bereik/);
+    expect(naarWaarden(z, z.map(() => 1)).map((x) => x.value)).toEqual(z.map((w) => w.bereik[1]));
+  });
+});
+
+describe('6b-A.6 A3: de maat van de vastlegging', () => {
+  it('z volgens het protocol (handgerekend)', () => {
+    expect(zWaarde('waarde', 13, { typisch: 10, laag: 8, hoog: 14 })).toBeCloseTo(0.5, 12);
+    expect(zWaarde('waarde', 7, { typisch: 10, laag: 8, hoog: 14 })).toBeCloseTo(-0.5, 12);
+    expect(zWaarde('waarde', 15, { typisch: 10 })).toBeCloseTo(1, 12); // A118: width = half the typical answer
+    expect(breedte('begin_min', { typisch: 1 })).toBe(TIJD_BREEDTE_MIN); // half of 1 min, at least one minute
+    expect(zWaarde('begin_min', 3, { typisch: 1 })).toBeCloseTo(2, 12);
+    expect(zWaarde('maximaal_min', 12, { typisch: 10, laag: 9.8, hoog: 10.2 })).toBeCloseTo(2, 12); // 0.4 → 1 min
+    expect(zWaarde('maximaal_min', 12, { typisch: 10, laag: 8, hoog: 12 })).toBeCloseTo(0.5, 12);
+    expect(zWaarde('waarde', null, { typisch: 10 })).toBe(Z_ONTBREEKT);
+  });
+  it('een toetsdoel in de zoekset geeft een fout; toetsdoelen tellen niet mee in de kosten', () => {
+    const d = leesDoelen('V2');
+    const z = zoekruimte('V2');
+    expect(() => evalueer('V2', z, z.map(() => 0.5), d.doelen)).toThrow(/toetsdoel/);
+    expect(zoekdoelen(d.doelen).every((g) => g.vraag.split === 'kalibratie')).toBe(true);
+  });
+});
+
+describe('6b-A.6: zoeker en bepaalbaarheid (mutatieproeven op bekende functies)', () => {
+  it('spiegel houdt elk punt in [0, 1]', () => {
+    expect([spiegel(-0.1), spiegel(1.1), spiegel(0.4), spiegel(2.3), spiegel(-1.2)].map((x) => Number(x.toFixed(12)))).toEqual([0.1, 0.9, 0.4, 0.3, 0.8]);
+  });
+  it('Nelder–Mead vindt het minimum binnen en aan de rand van de doos', () => {
+    const r = nelderMead((x) => ((x[0] as number) - 0.3) ** 2 + ((x[1] as number) - 0.8) ** 2, [0.5, 0.5], 400);
+    expect(Math.abs((r.x[0] as number) - 0.3)).toBeLessThan(1e-3);
+    expect(Math.abs((r.x[1] as number) - 0.8)).toBeLessThan(1e-3);
+    const rand = nelderMead((x) => ((x[0] as number) - 1.4) ** 2, [0.5], 400);
+    expect(rand.x[0]).toBeGreaterThan(0.99);
+    expect(rand.x[0]).toBeLessThanOrEqual(1);
+    // deterministic
+    expect(nelderMead((x) => ((x[0] as number) - 0.3) ** 2 + ((x[1] as number) - 0.8) ** 2, [0.5, 0.5], 400)).toEqual(r);
+  });
+  it('eigen ontbindt een symmetrische matrix', () => {
+    const a = [[4, 1, 0], [1, 3, 1], [0, 1, 2]];
+    const { waarden, vectoren } = eigen(a);
+    for (let k = 0; k < 3; k++) {
+      for (let i = 0; i < 3; i++) {
+        const av = a[i]!.reduce((s, aij, j) => s + aij * (vectoren[j]![k] as number), 0);
+        expect(av).toBeCloseTo((waarden[k] as number) * (vectoren[i]![k] as number), 10);
+      }
+    }
+  });
+  it('bepaalbaarheid: los te bepalen, zonder invloed, en samenhang', () => {
+    const los = bepaalbaarheid(['a', 'b'], [[10, 0], [0, 10]]);
+    expect(los.map((b) => b.te_bepalen)).toEqual([true, true]);
+    expect(los[0]?.sd).toBeCloseTo(0.1, 12);
+    const zonder = bepaalbaarheid(['a', 'b'], [[10, 0], [0, 0]]);
+    expect(zonder.map((b) => b.te_bepalen)).toEqual([true, false]);
+    expect(zonder[1]?.reden).toMatch(/geen invloed/);
+    const samen = bepaalbaarheid(['a', 'b'], [[10, 10]]); // one target sees only a + b
+    expect(samen.map((b) => b.te_bepalen)).toEqual([false, false]);
+    expect(samen[0]?.reden).toMatch(/samenhang.*b/);
+    const zwak = bepaalbaarheid(['a', 'b'], [[10, 10], [10, 11]]); // almost the same direction
+    expect(zwak.every((b) => b.sd > TE_BEPALEN_SD)).toBe(true);
+    // the border of the rule
+    expect(bepaalbaarheid(['a'], [[1 / TE_BEPALEN_SD]])[0]?.te_bepalen).toBe(true);
+    expect(bepaalbaarheid(['a'], [[0.99 / TE_BEPALEN_SD]])[0]?.te_bepalen).toBe(false);
+  });
+});
+
+describe('6b-A.6 A4: tweelingproef', () => {
+  for (const c of PROEFCASUSSEN) {
+    it(`${c}: elke waarde die het script te bepalen noemt, is teruggevonden; de andere hebben een reden`, () => {
+      expect(existsSync(voorstelPad(c)), `voorstel-${c}.json`).toBe(true);
+      const v = leesVoorstel(c);
+      const d = leesDoelen(c);
+      expect(v.tweeling?.x).toEqual(d.tweeling?.x);
+      expect(d.tweeling?.x).toEqual(v.zoekruimte.map((_, i) => TWEELING_PATROON[i % TWEELING_PATROON.length]));
+      const pw = v.tweeling?.per_waarde ?? [];
+      expect(pw.length).toBe(v.zoekruimte.length);
+      expect(pw.some((p) => p.te_bepalen), `${c}: geen enkele waarde te bepalen: de proef zegt niets`).toBe(true);
+      for (const [i, p] of pw.entries()) {
+        expect(p.te_bepalen).toBe(v.bepaalbaarheid[i]?.te_bepalen);
+        if (p.te_bepalen) expect(p.verschil, `${c} ${p.id}`).toBeLessThanOrEqual(TERUGVIND_MARGE);
+        else expect(v.bepaalbaarheid[i]?.reden, `${c} ${p.id}`).toMatch(/geen invloed|samenhang/);
+      }
+    });
+  }
+  it('kleine tweeling die hier rekent: V2, reexpl.open_s uit A12', () => {
+    const z = zoekruimte('V2', ['reexpl.open_s']);
+    const q = KALIBRATIE_R6_3.vragen.find((x) => x.id === 'A12');
+    if (!q) throw new Error('A12 ontbreekt');
+    const waar = 0.3;
+    const p = voorspel(q, (s) => casusMet(s, naarWaarden(z, [waar])));
+    const m = p.waarde as number;
+    const doel: Doel = { vraag: q, herkomst_vraag: 'vragenlijst', herkomst_antwoord: 'tweeling', antwoord: { waarde: { typisch: m, laag: 0.9 * m, hoog: 1.1 * m } } };
+    const f = (x: number[]) => evalueer('V2', z, x, [doel]).kosten;
+    expect(f([waar])).toBe(0);
+    expect(f([0.7])).toBeGreaterThan(1); // a wrong sign or width would not give this
+    const r = nelderMead(f, [0.5], 40);
+    expect(Math.abs((r.x[0] as number) - waar)).toBeLessThanOrEqual(TERUGVIND_MARGE);
+    // one target removed: nothing left to find, the cost is flat
+    expect(evalueer('V2', z, [0.7], []).kosten).toBe(0);
+  });
+});
+
+describe('6b-A.6 A5–A6: het script verandert niets, herhaalbaar en vers', () => {
+  for (const c of PROEFCASUSSEN) {
+    it(`${c}: het voorstel noemt waarmee het gemaakt is`, () => {
+      const v = leesVoorstel(c);
+      const d = leesDoelen(c);
+      expect(v.casus).toBe(c);
+      expect(v.commit).toMatch(/^[0-9a-f]{40}$/);
+      expect(v.model.doelen).toBe(sha256Exact(d)); // the targets themselves: hard
+      const nu = vingerafdruk(c, d);
+      versheid(`voorstel-${c}.json tegen model en register`, v.model.engine_version === ENGINE_VERSION && v.model.register === nu.register && v.model.scenario === nu.scenario, OPNIEUW);
+    });
+    it(`${c}: één evaluatie opnieuw gerekend is exact gelijk aan het voorstel`, () => {
+      const v = leesVoorstel(c);
+      const d = leesDoelen(c);
+      const nu = vingerafdruk(c, d);
+      const e = evalueer(c, v.zoekruimte, v.beste.x, d.doelen, false);
+      const vers = v.model.engine_version === ENGINE_VERSION && v.model.register === nu.register && v.model.scenario === nu.scenario;
+      if (vers) expect(e.doelen).toEqual(v.doelen);
+      else versheid(`voorstel-${c}.json: steekproef`, JSON.stringify(e.doelen) === JSON.stringify(v.doelen), OPNIEUW);
+      expect(v.beste.waarden).toEqual(naarWaarden(v.zoekruimte, v.beste.x));
+    });
+  }
+  it('rekenen verandert geen casus en geen register', () => {
+    const voor = [sha256Exact(SCENARIOS), sha256Exact(REGISTER_FILES)];
+    const z = zoekruimte('V2');
+    const d = leesDoelen('V2');
+    evalueer('V2', z, z.map(() => 0.9), zoekdoelen(d.doelen));
+    expect([sha256Exact(SCENARIOS), sha256Exact(REGISTER_FILES)]).toEqual(voor);
+  });
+  it('een geweigerde of ongeldige combinatie krijgt de straf en wordt genoemd', () => {
+    const z = zoekruimte('V2');
+    const d = leesDoelen('V2');
+    const i = z.findIndex((w) => w.id === 'hemo.msfp0');
+    expect(i).toBeGreaterThanOrEqual(0);
+    const x = z.map((w, k) => (k === i ? 0 : 0.5)); // hemo.msfp0 at its lower bound: the model refuses (6b-A.4)
+    const e = evalueer('V2', z, x, zoekdoelen(d.doelen));
+    expect(e.afgewezen).toMatch(/geweigerd|ongeldig/);
+    expect(e.kosten).toBe(STRAF_PER_DOEL * zoekdoelen(d.doelen).length);
+  });
+});
+
+describe('6b-A.6 A7: eerlijk rapport', () => {
+  it('het rapport is gelijk aan de gegenereerde tekst en zegt wat het is', () => {
+    const tekst = rapport(PROEFCASUSSEN.map((c) => leesVoorstel(c)));
+    expect(readFileSync(RAPPORT_PAD, 'utf8')).toBe(tekst);
+    expect(tekst).toMatch(/Placeholder/);
+    expect(tekst).toMatch(/geen klinische\s*(>\s*)?waarheid/);
+    for (const c of PROEFCASUSSEN) for (const w of leesVoorstel(c).zoekruimte) expect(tekst).toContain(`\`${w.id}\``);
+  });
+});
