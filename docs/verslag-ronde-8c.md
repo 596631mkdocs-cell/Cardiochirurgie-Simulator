@@ -423,7 +423,7 @@ Mutaties door de tegenlezer: N5 (`<` → `≤`), N2 (volgnummer) en N10 (`displa
 | 19, 30 E2E | Gedaan: geen drempel op duur of beeldaantal |
 | 22 Melding en handeling | Gedaan: markeringen met de woorden van de lijst van 8c.2 |
 | 27 Andere uitkomst, andere versie | N.v.t.: `whatIf` en de engine veranderen niet |
-| 31, 32 (R8c) | Gedaan: de lijnen koppelen op tijd; niets wordt opnieuw berekend |
+| 32, 33 (R8c) | Gedaan: de lijnen koppelen op tijd; niets wordt opnieuw berekend |
 | Overige (OK-meetkunde, scanners, bronnen) | N.v.t. |
 
 ## Wat nog niet klopt
