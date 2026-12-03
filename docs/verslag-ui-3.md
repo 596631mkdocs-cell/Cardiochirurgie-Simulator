@@ -112,11 +112,11 @@ Controles: elk punt een end-to-endcontrole "U3.1x (uit #38)"; op de bouw van `ma
 
 | | Bevinding | Verwerkt |
 | --- | --- | --- |
-| T1 | Bij 1024×700 met twaalf opdrachten drukte de voet de lijst helemaal weg | Voet hooguit 14 % van de hoogte; e2e bij 1024×700 met tien opdrachten eist een zichtbaar middel |
-| T2 | De reanimatiebalk liep in de smallere kolom over twee regels; monitor bij 1366×768 kleiner dan op `main` | Compacte balk op één regel; e2e eist ≤ 44 px |
+| T1 | Bij 1024×700 met twaalf opdrachten drukte de voet de lijst helemaal weg | Voet hooguit 14 % van de hoogte; e2e bij 1024×700 met tien opdrachten eist de naam van een middel in beeld |
+| T2 | De reanimatiebalk liep in de smallere kolom over twee regels; monitor bij 1366×768 kleiner dan op `main` | Compacte balk (12 px, kop zonder hoofdletters) op één regel: 36 px hoog bij 1366 (was 66); e2e eist ≤ 44 px |
 | T3 | Een tip (niet in het logboek) werd binnen een seconde verdrongen | Een tip wijkt als laatste |
 | T4 | Uitgeschakelde reanimatieknop zonder uitleg zolang het sein in de wachtrij staat | Label "Sein gegeven, klok staat stil"; e2e |
 | T5 | Een niet-gemodelleerd infuus krijgt geen "loopt" | Criterium U3.15 zegt nu "gemodelleerde pomp"; de opdracht toont al "gevolg onbekend" |
 | T6 | Tests meten de klokbalk achter een ander paneel en de nieuwe uitslagen niet | e2e wisselt naar Logboek (balk weg); telt alleen nieuwe uitslagen |
 
-Nog open: de knop "Tweede verpleegkundige vragen" valt bij veel opdrachten in het scrollvak van de voet.
+Nog open (ook op `main`): bij 1024×700 neemt het filter van voorschrijven 214 px en een rij 185 px, dus past er geen hele rij zonder scrollen; alleen de naam van het eerste middel. Verder valt de knop "Tweede verpleegkundige vragen" valt bij veel opdrachten in het scrollvak van de voet.

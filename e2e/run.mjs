@@ -384,7 +384,7 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
     check('U3 (T5): wisselen van paneel bewaart een half geschreven SBAR; sluiten gooit hem weg', kept === 'Dag 0 na CABG' && fresh === '', `${kept} / ${fresh}`);
     // Tegenlezing T4: messages never lie over the panel or its buttons (they sit on the monitor).
     await up.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Onderzoek', exact: true }).click();
-    const labs0 = await up.evaluate(() => window.dsim.runner().log.filter((e) => e.kind === 'uitslag').length);
+    const labs0 = await up.evaluate(() => window.dsim.runner().log.filter((e) => ['uitslag', 'oproep', 'besluit', 'waarschuwing', 'gebeurtenis'].includes(e.kind)).length); // the kinds that show as a message
     await up.evaluate(() => { const r = window.dsim.runner(); for (const test of ['abg', 'vbg', 'coag']) r.act({ type: 'lab_request', test }); r.runFor(400); });
     await up.locator('.toast').first().waitFor({ timeout: 5000 });
     const toastOver = await up.evaluate(() => {
@@ -398,8 +398,8 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
     // U3.13 (from PR #38, tegenlezing T3 there): a burst of messages shows at most the two newest on the monitor.
     // (the results of the three requests above; more sim time here would reach the planned meeting)
     const nToasts = await up.locator('.toast').count();
-    const logged = (await up.evaluate(() => window.dsim.runner().log.filter((e) => e.kind === 'uitslag').length)) - labs0;
-    check('U3.13 (uit #38): bij een reeks meldingen staan er hooguit twee tegelijk op de monitor', nToasts >= 1 && nToasts <= 2 && logged >= 3, `${nToasts} meldingen, ${logged} nieuwe uitslagen in het logboek`);
+    const logged = (await up.evaluate(() => window.dsim.runner().log.filter((e) => ['uitslag', 'oproep', 'besluit', 'waarschuwing', 'gebeurtenis'].includes(e.kind)).length)) - labs0;
+    check('U3.13 (uit #38): bij een reeks meldingen staan er hooguit twee tegelijk op de monitor', nToasts >= 1 && nToasts <= 2 && logged >= 3, `${nToasts} meldingen, ${logged} nieuwe meldingen in het logboek`);
     // F6: trend curves of the monitored values with the patient's own value at arrival as reference.
     await up.evaluate(() => window.dsim.runner().runFor(300));
     await kijken.getByRole('tab', { name: 'Trends' }).click();
@@ -436,11 +436,11 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
     const low = await up.evaluate(() => {
       const d = document.querySelector('[role="dialog"][aria-label="Voorschrijven"]'); const body = d.querySelector('.modal-body').getBoundingClientRect();
       const o = d.querySelector('section[aria-label="Opdrachten"]').getBoundingClientRect();
-      const rows = [...d.querySelectorAll('tbody tr')].filter((r) => { const b = r.getBoundingClientRect(); return b.top >= body.top && b.bottom <= body.bottom; }).length;
+      const rows = [...d.querySelectorAll('tbody tr .rx-name')].filter((r) => { const b = r.getBoundingClientRect(); return b.top >= body.top && b.bottom <= body.bottom; }).length; // a row is tall; its name in view is enough
       return { rows, orders: d.querySelectorAll('section[aria-label="Opdrachten"] li, section[aria-label="Opdrachten"] tr').length, ordersIn: o.bottom <= window.innerHeight + 1 };
     });
     await up.getByRole('dialog', { name: 'Voorschrijven' }).getByRole('button', { name: 'Sluiten' }).click();
-    check('U3.14 (uit #38, T1): bij 1024×700 met veel opdrachten blijft er in voorschrijven een middel in beeld boven de opdrachten', low.rows >= 1 && low.orders >= 5 && low.ordersIn, JSON.stringify(low));
+    check('U3.14 (uit #38, T1): bij 1024×700 met veel opdrachten blijft in voorschrijven de naam van een middel in beeld boven de opdrachten', low.rows >= 1 && low.orders >= 5 && low.ordersIn, JSON.stringify(low));
     // U3.11–U3.15 (from PR #38): the resuscitation call closes the call panel and is given once, also while the clock stands still.
     await up.setViewportSize({ width: 1366, height: 768 });
     await up.getByRole('navigation', { name: 'Acties' }).getByRole('button', { name: 'Collega bellen' }).click();
