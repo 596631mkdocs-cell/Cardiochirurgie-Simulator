@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { type LabTest, type O2Device } from '@dsim/physio-engine';
 import { heardList, heardRequest, heardValues, MODEL_LIMITS, sbarQuality, shockEnergies, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
 import { Prov } from '../prov';
@@ -7,18 +7,27 @@ import { DEVICE_LABEL, doseText, fmt, NOT_MODELLED_TESTS, TEST_LABEL } from './f
 
 export type DialogId = 'rx' | 'vent' | 'test' | 'call' | 'rhythm' | 'pacing' | 'proc' | 'mdo';
 
+/**
+ * UI round U3 (proposal B): on the ICU screen an action opens as a panel beside the monitor, not as a modal over it.
+ * Inside this context a Modal renders docked: same title, content and buttons, no backdrop, the monitor stays in view.
+ */
+export const DockContext = createContext(false);
+
 export function Modal({ title, onClose, children, footer, wide }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+  const docked = useContext(DockContext);
   const ref = useRef<HTMLDivElement>(null);
   // The parent re-renders several times per second (running simulation); keep the latest onClose in a
   // ref so focus is set once on open and never pulled away while the user types.
   const close = useRef(onClose);
   close.current = onClose;
+  const dockedRef = useRef(docked);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     const first = ref.current?.querySelector<HTMLElement>('input, select, textarea, button:not(.modal-x)');
     first?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close.current();
+      // A docked panel closes on Escape only when the focus is in it (a modal on top keeps its own Escape).
+      if (e.key === 'Escape' && (!dockedRef.current || ref.current?.contains(document.activeElement))) close.current();
     };
     document.addEventListener('keydown', onKey);
     return () => {
@@ -26,6 +35,18 @@ export function Modal({ title, onClose, children, footer, wide }: { title: strin
       prev?.focus?.();
     };
   }, []);
+  if (docked) {
+    return (
+      <div className="modal dock" role="dialog" aria-label={title} ref={ref}>
+        <div className="modal-head">
+          <h2>{title}</h2>
+          <button className="btn modal-x" onClick={onClose} aria-label="Sluiten">Sluiten</button>
+        </div>
+        <div className="modal-body">{children}</div>
+        {footer && <div className="modal-foot">{footer}</div>}
+      </div>
+    );
+  }
   return (
     <div className="modal-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className={`modal${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
@@ -209,7 +230,7 @@ export function CallDialog({ runner, onAct, onClose }: DlgProps) {
       <p className="muted small">
         Je collega neemt na <Prov ids={['team.phone_answer_s']} label="tijd tot antwoord">{fmt(runner.params.values['team.phone_answer_s'] ?? 0)} s</Prov> op en kent alleen wat jij vertelt: de waarden die je noemt en je vraag, niet de monitor.
         Ontbreken waarden die je collega nodig heeft, of een vraag, dan volgt een wedervraag in plaats van advies{q.complete ? '' : ` (SBAR nog leeg of te summier: ${q.missing.join(', ')})`}.
-        Bij een circulatiestilstand: gebruik het reanimatiesein bovenin. De klok staat stil zolang dit venster open is: typen duurt langer dan spreken.
+        Bij een circulatiestilstand: gebruik het reanimatiesein linksonder in de werkbalk. De klok staat stil zolang dit venster open is: typen duurt langer dan spreken.
       </p>
     </Modal>
   );

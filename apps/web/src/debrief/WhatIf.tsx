@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { stepAt, type WhatIfChange } from '@dsim/scenario';
 import { mmss } from '../charts/LineChart';
-import { currentWhatIf, describeChange, WHATIF_EXPLAIN, WHATIF_LABEL, whatIfChoices, whatIfRun, whatIfSummary, type FinishedRun, type WhatIfSide } from '../sim/session';
+import { clearWhatIf, currentWhatIf, describeChange, WHATIF_EXPLAIN, WHATIF_LABEL, whatIfChoices, whatIfChangeText, whatIfFlagText, whatIfRun, whatIfSummary, type FinishedRun, type WhatIfSide } from '../sim/session';
 import { Panel } from '../ui';
 
 /** Parse m:ss or mm:ss (or plain seconds) into seconds; null when it is not a time. */
@@ -44,19 +44,24 @@ export function WhatIfPanel({ run }: { run: FinishedRun }) {
   const [, setTick] = useState(0);
   const res = currentWhatIf(run);
   const choice = choices.find((c) => c.index === index) ?? null;
+  // Review R8c B5: input that cannot be read is refused as any other change: the previous variant goes.
+  const refuse = (reason: string) => {
+    clearWhatIf(run);
+    setError(reason);
+  };
   const go = () => {
     let change: WhatIfChange;
     if (kind === 'verplaatsen') {
       const t = parseTime(time);
       if (t === null) {
-        setError('Geef een tijd als m:ss, bijvoorbeeld 4:30.');
+        refuse('Geef een tijd als m:ss, bijvoorbeeld 4:30.');
         return;
       }
       change = { kind, index, step: stepAt(t, run.runner.runlog.dt) };
     } else if (kind === 'dosis') {
       const v = Number(dose.replace(',', '.'));
       if (dose.trim() === '' || !Number.isFinite(v)) {
-        setError('Geef de dosis als getal.');
+        refuse(choice?.dose?.options ? 'Kies een energie.' : 'Geef de dosis als getal.');
         return;
       }
       change = { kind, index, value: v };
@@ -96,7 +101,16 @@ export function WhatIfPanel({ run }: { run: FinishedRun }) {
                 <span className="muted small">tot uiterlijk {mmss(Math.max(0, (run.runner.runlog.end_step ?? 1) - 1) * run.runner.runlog.dt)}</span>
               </span>
             )}
-            {kind === 'dosis' && choice?.dose && (
+            {kind === 'dosis' && choice?.dose?.options && (
+              <span className="whatif-input">
+                <select aria-label="Nieuwe energie" data-testid="whatif-shock" value={dose} onChange={(e) => setDose(e.target.value)}>
+                  <option value="">Kies een energie</option>
+                  {choice.dose.options.filter((j) => j !== choice.dose?.value).map((j) => <option key={j} value={String(j)}>{j} J</option>)}
+                </select>
+                <span className="muted small">de standen van de defibrillator in de IC (was {choice.dose.value} J)</span>
+              </span>
+            )}
+            {kind === 'dosis' && choice?.dose && !choice.dose.options && (
               <span className="whatif-input">
                 <input aria-label="Nieuwe dosis" data-testid="whatif-dose" value={dose} onChange={(e) => setDose(e.target.value)} placeholder={String(choice.dose.value).replace('.', ',')} inputMode="decimal" />
                 <span className="muted small">{choice.dose.unit} (was {String(choice.dose.value).replace('.', ',')})</span>
@@ -114,6 +128,7 @@ export function WhatIfPanel({ run }: { run: FinishedRun }) {
         {res && sum && (
           <div className="whatif-result" data-testid="whatif-result">
             <p className="small" data-testid="whatif-change">{describeChange(run, res.change)}</p>
+            {whatIfChangeText(res) && <p className="small" data-testid="whatif-change-result">{whatIfChangeText(res)}</p>}
             <p data-testid="whatif-headline"><strong>{sum.headline}</strong></p>
             <table className="whatif-table small">
               <thead><tr><th /><th>Afloop</th><th>HF</th><th>MAP</th><th>SpO2</th><th>Lactaat</th></tr></thead>
@@ -130,6 +145,12 @@ export function WhatIfPanel({ run }: { run: FinishedRun }) {
                 <ul className="bullets small">{res.chance.map((c) => <li key={c.t}>{mmss(c.t)}: in je run {c.original ?? 'niets'}; in de variant {c.variant ?? 'niets'}.</li>)}</ul>
               </>
             )}
+            {res.events.length > 0 && (
+              <>
+                <p className="small"><strong>Gebeurtenissen die anders vielen</strong> (op dat moment, niet door één handeling):</p>
+                <ul className="bullets small" data-testid="whatif-events">{res.events.map((c) => <li key={c.t}>{mmss(c.t)}: in je run {c.original ?? 'niets'}; in de variant {c.variant ?? 'niets'}.</li>)}</ul>
+              </>
+            )}
             {res.runOutOfModel.length > 0 && (
               <ul className="bullets small warn">{res.runOutOfModel.map((x) => <li key={`r${x.t}${x.reason}`}>Je run zelf ging buiten het model vanaf {mmss(x.t)}: {x.reason}. Run en variant zijn vanaf dan allebei niet betrouwbaar.</li>)}</ul>
             )}
@@ -143,9 +164,7 @@ export function WhatIfPanel({ run }: { run: FinishedRun }) {
               <ul className="bullets small">
                 {res.flags.map((f) => (
                   <li key={f.index} data-testid="whatif-flag">
-                    {mmss(f.t)} · {f.text}: {f.kind === 'niet_uitgevoerd'
-                      ? f.index === res.change.index ? 'de verplaatste handeling is niet uitgevoerd; de variant was toen al afgelopen.' : 'niet meer uitgevoerd; de variant was toen al afgelopen.'
-                      : <>in je run: {f.original.join(' ') || 'niets'}; in de variant: {f.variant.join(' ') || 'niets'}.{f.context ? ` De patiënt lag er anders bij: in je run ${f.context.original}, in de variant ${f.context.variant}.` : ''}</>}
+                    {mmss(f.t)} · {f.text}: {whatIfFlagText(res, f)}
                   </li>
                 ))}
               </ul>

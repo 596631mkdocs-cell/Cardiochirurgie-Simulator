@@ -1,25 +1,24 @@
 # Werkstand UI-spoor
 
-Bijgewerkt: 1 december 2026.
+Bijgewerkt: 3 december 2026.
 
 ## Waar we zijn
 
-U1 (basis en startmenu A) is samengevoegd (#28). U1.1 werkt de restpunten uit het verslag af (alarmtekst nooit
-afgekapt, nachtstand dimt de monitor, één rood voor HOOG, casuslijst zonder hoofdknop per kaart, IC op 15 px, `pnpm
-stand` kent het UI-spoor), op branch `claude/relaxed-edison-gatidk` met een nieuwe pull request. Verslag onderaan
-`docs/verslag-ui-1.md`.
+U1, U1.1 en U3 zijn samengevoegd (U3 als #41). #38, een tweede bouw van U3 door een andere sessie, is gesloten als
+vervangen; wat daar beter was (U3.11–U3.15: reanimatiebalk boven de monitor, klokbalk bij bellen, sein één keer,
+twee meldingen, opdrachten onderaan voorschrijven, label "loopt") staat in pull request #44 op branch
+`claude/magical-brahmagupta-fvp6mo`. Criteria onderaan `docs/rondes/ronde-U3.md`; verslag en tegenlezing in
+`docs/verslag-ui-3.md`.
 
-- De basis staat nog in `apps/web/src/basis.css` (A601): #31 (IC) heeft `icu.css` open.
+- De basis staat nog in `apps/web/src/basis.css` (A601); U3 voegt `apps/web/src/ic-bed.css` toe (na `basis.css`).
 
 ## Volgende stap
 
-1. Na de review (CI en het speelmoment van de gebruiker): U2 wordt nu het IC-scherm of de debrief, niet meer het
-   startmenu (dat zit in U1). Volgorde zoals eerder voorgesteld:
-   - U3: IC aan bed (B) en voorschrijven (B); kan nu, #25 is samengevoegd.
-   - U4: debrief (B); kan nu.
-   - OK (B) na PR #8.
-2. Als #31 is samengevoegd: `basis.css` in `styles.css` en `icu.css` opnemen en de oude tokens opruimen (eigen kleine
-   PR).
+1. Review van de aanvulling U3.11–U3.15: de CI en het speelmoment (U3 en de aanvulling samen spelen: V1 en V8).
+2. Daarna U4: debrief (B).
+3. Eigen kleine PR: `basis.css` en `ic-bed.css` opnemen in `styles.css` en `icu.css` (#31 is samengevoegd).
+4. Als IC 17.1 stand-by levert: de knop Stand-by in de medicatietab aanzetten (staat er nu uit, met uitleg). Als IC
+   17.3 het 12-afleidingen-ECG levert: een plek voor het grote ECG (F8), als kijkpaneel of venster.
 
 ## Open escalaties
 
@@ -27,9 +26,12 @@ Geen.
 
 ## Te beslissen door de gebruiker
 
-1. Speelmoment U1: is het startmenu zo goed, en is de nieuwe alarmkleur (HOOG donkerrood met wit, MIDDEL amber)
-   duidelijk genoeg? Zonder antwoord blijft het zo.
+1. Speelmoment U3: werkt de werkbalk met één paneel naast de monitor? Zonder antwoord blijft het zo.
+2. V400: referentielijn in de trends bij aankomst (zo gebouwd) of de preoperatieve waarde zodra 17.1 die geeft?
+   Zonder antwoord: bij aankomst.
+3. Volgorde in de werkbalk (A605): handelen boven, kijken eronder (zo gebouwd), of "Aan bed" helemaal bovenaan zoals
+   in de mockup? Zonder antwoord blijft het zo.
 
 ## Nummers
 
-Aannames A600–A699, vragen V400–V499. Uitgedeeld: A600–A603 (A600 vervallen).
+Aannames A600–A699, vragen V400–V499. Uitgedeeld: A600–A607 (A600 vervallen), V400–V401.
