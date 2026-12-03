@@ -17,7 +17,7 @@ de criteria van **17.1** (overdracht en uitgangssituatie). 17.2–17.5 volgen, e
    model, niet uit een tweede tekst. Wat per patiënt getrokken is, staat er nooit in.
 6. Het beloop verandert niet: alle voorbeeldruns geven bit voor bit dezelfde uitkomst; geen nieuwe engineversie.
 7. Beslissingen van jou: hoeveel casussen nu (1), of het verslag aanwijzingen bevat (2), het runlogveld voor stand-by
-   (3), de scenarioversie (4), en of 17.1 op de UI-ronde U3 wacht (5).
+   (3), de scenarioversie (4), en wie de cartoon van U3 aanpast (5).
 
 ## Wat 17.1 wel en niet is
 
@@ -27,11 +27,12 @@ Wel:
 - de lopende pompen met dosis, concentratie, mL/u en het lumen waarop ze lopen;
 - stand-by en hervatten als handeling in de runner, in het runlog, het logboek, de debrief, de herkenning van
   handelingen en het terugzetten en wat-als van 8c;
-- een eenvoudige weergave in de bestaande panelen (overdracht, patiëntdossier, infuuspompen, voorschrijven), zodat de
+- een eenvoudige weergave in de panelen die U3 neerzette (overdracht, tab Patiënt, tab Medicatie, infuuspompen, voorschrijven), zodat de
   gebruiker het kan spelen en de end-to-endtest het ziet (les 25).
 
 Niet:
-- de medicatietab, trendcurves en een nieuwe indeling van het bedscherm: dat is U3 (UI-spoor);
+- de medicatietab, trendcurves en een nieuwe indeling van het bedscherm: dat is U3 (UI-spoor, in `main` sinds #41 en
+  #44); 17.1 vult alleen in wat U3 openliet (de knop Stand-by, lumen en toegangen);
 - een beperking op lumens (geen vrij lumen, dus eerst een extra infuus prikken): de toegangen zijn in 17.1 een
   overzicht, de app zegt eerlijk wat niet gemodelleerd is;
 - wat er in de lijn achterblijft na stoppen of stand-by (doorspuiten geeft een bolus): niet gemodelleerd, en dat staat
@@ -40,7 +41,7 @@ Niet:
   aan bed (17.5);
 - een verandering in de fysiologie, het register of de scoreweging.
 
-## Eerst zelf gekeken (stand `main`, 4d370a7; nagespeeld op `main` 136f903 met dezelfde uitkomst)
+## Eerst zelf gekeken (stand `main`, 4d370a7; nagespeeld op `main` 136f903 en c758d0c met dezelfde uitkomst)
 
 Probe op V1, patiënt nr. 354 (dezelfde als het speelmoment), eerste 300 s, met de runner zelf; daarna alle elf
 casussen met patiënt nr. 354 op t = 0, 60 en 300 s (probe in `.werk/`, niet gecommit).
@@ -80,11 +81,13 @@ casussen met patiënt nr. 354 op t = 0, 60 en 300 s (probe in `.werk/`, niet gec
   `modelVingerafdruk`) en de vastlegging v2/v3 wordt getoetst op de versies van V2 en V7
   (`content/test/ronde6.test.ts:309-310`). Een nieuwe versie vraagt dus een nieuwe vastlegging en een nieuwe
   analyse (ongeveer een uur), en maakt eerder bewaarde runs niet meer terug te zetten (`rewind.ts:31`).
-- **UI-ronde U3 (open pull requests #38 en #41, twee uitwerkingen van hetzelfde voorstel).** #41 heeft een tab
-  Medicatie (`MedicationPanel` in `Prescribe.tsx`) met een knop "Stand-by" die uit staat, met de tekst dat hij met IC
-  17.1 komt (U3.7). De cartoon tekent elke pomp aan de infuuspaal met een lijn naar "de centrale lijn in de hals"
-  (U3.6), voor elke casus. Beide raken `screens/Icu.tsx`, `icu/Prescribe.tsx`, `icu/Bedside.tsx` en `e2e/run.mjs`,
-  dezelfde bestanden als 17.1.
+- **UI-ronde U3 (in `main`: #41 en de aanvulling #44; #38 is gesloten).** De tab Medicatie (`MedicationPanel`,
+  `apps/web/src/icu/Prescribe.tsx:255-290`) toont per lopende pomp dezelfde rij als voorschrijven, met een knop
+  "Stand-by" die uit staat (`Prescribe.tsx:186`) en de tekst "Stand-by zetten … kan nog niet in de simulator; dat komt
+  met IC-ronde 17.1" (`Prescribe.tsx:283`). De cartoon (`apps/web/src/icu/Bedside.tsx:89` en `:124`) trekt in elke
+  casus elke pomplijn naar "de centrale lijn in de hals", ook bij de zuigelingen. De overdracht is ongewijzigd
+  (`apps/web/src/screens/Icu.tsx:538-541`: "belt je over de patiënt", dan `story`). Op c758d0c geeft de probe
+  hetzelfde: stoppen 15 s, opnieuw starten 180 s als "(nieuwe spuit)"; `ENGINE_VERSION` 0.6.0.
 
 ## Acceptatiecriteria
 
@@ -121,7 +124,7 @@ mutatie (les 6).
 | L2 | `findingsHints` (wat het onderzoek over lijnen zegt) komt uit dezelfde lijst, niet meer uit de monitorkanalen | `ronde17-1.test.ts` "L2: één bron voor lijnen" | afgeleid uit kanalen (`runner.ts:826`) |
 | L3 | Elke startpomp en het onderhoudsinfuus staan op een lumen dat bestaat; nooit meer pompen dan lumens bij de start | `ronde17-1.test.ts` "L3: startpompen hebben een lumen" | geen lumen |
 | L4 | Een middel dat tijdens het spelen start, krijgt het eerste vrije lumen. Is er geen vrij lumen, dan staat er "geen vrij lumen; in het echt eerst een extra toegang (niet gemodelleerd)" en loopt het middel wel | `ronde17-1.test.ts` "L4: nieuw middel op een vrij lumen"; `icu/ronde17-1.test.ts` | n.v.t. |
-| L5 | Het pompenpaneel (bij 5a: de tab Medicatie) toont per pomp het lumen; het dossier toont de toegangen. Bij 5a tekent de cartoon van U3 de lijnen naar de toegang uit de lijst, niet altijd naar "de hals" | e2e "R17.1 toegangen V1" | geen lumen, geen toegangen; #41 tekent alles naar de hals |
+| L5 | De tab Medicatie en het pompenpaneel tonen per pomp het lumen; het dossier (tab Patiënt) toont de toegangen. Bij 5a tekent de cartoon elke pomplijn naar de toegang waarop de pomp loopt (uit dezelfde lijst, les 1); een casus zonder centrale lijn in de hals tekent er geen | e2e "R17.1 toegangen V1" en "R17.1 toegangen K1" | geen lumen, geen toegangen; de cartoon tekent alles naar de hals |
 
 ### F10 — Stoppen en stand-by
 
@@ -130,7 +133,7 @@ mutatie (les 6).
 | S1 | Stand-by op een lopende pomp zet de stand na dezelfde vertraging als stoppen (15 s) op 0. Voor de engine is het hetzelfde als stoppen: de toestand van de patiënt is bit voor bit gelijk aan een run met stoppen op hetzelfde moment, tot er iets anders gebeurt | `ronde17-1.test.ts` "S1: stand-by is voor de patiënt stoppen" | geen stand-by |
 | S2 | Hervatten vanuit stand-by is een eigen opdracht (`infuus_hervat`) met de vertraging van een dosiswijziging (`order.delay_infusion_change_s`, nu 30 s), standaard op de dosis van vóór de stand-by; een andere dosis mag. Na stoppen blijft opnieuw starten een nieuwe spuit (180 s) | `ronde17-1.test.ts` "S2: hervatten gaat als een wijziging, stoppen niet" | herstart na stoppen 180 s, "(nieuwe spuit)" |
 | S3 | Een toestand die eindigt verdwijnt ook (les 15): stand-by → hervatten → stand-by → stoppen → starten. Na stoppen is de stand-by weg en is starten weer een nieuwe spuit; het paneel volgt elke stap | `ronde17-1.test.ts` "S3: heen en terug" | n.v.t. |
-| S4 | Een pomp op stand-by staat als "stand-by" met de bewaarde dosis en een knop "Hervatten"; een gestopte pomp verdwijnt (zoals nu). Bij 5a: de knop "Stand-by" in de tab Medicatie van U3 gaat aan en de tekst "kan nog niet" verdwijnt; bij 5b: stoppen en stand-by staan in het pompenpaneel | e2e "R17.1 stand-by V1"; `icu/ronde17-1.test.ts` | alleen "Stop" in het voorschrijfscherm (in #41 een knop Stand-by die uit staat) |
+| S4 | Een pomp op stand-by staat als "stand-by" met de bewaarde dosis en een knop "Hervatten"; een gestopte pomp verdwijnt (zoals nu). De knop "Stand-by" in de tab Medicatie gaat aan en de tekst "kan nog niet" verdwijnt; een pomp op stand-by blijft in de tab staan | e2e "R17.1 stand-by V1" (vervangt de U3-controle op de uitgezette knop); `icu/ronde17-1.test.ts` | knop Stand-by staat uit, met "kan nog niet" |
 | S5 | Voor de herkenning is stand-by gelijk aan stoppen (dosis 0) en hervatten gelijk aan het zetten van die dosis. K7 `catecholamines_omlaag` telt stand-by van adrenaline zoals stoppen; V1 `vasopressor_zonder_vulling` telt hervatten op ≥ 0,15 zoals ophogen | `ronde17-1.test.ts` "S5: herkenning gelijk aan stoppen en zetten" | n.v.t. |
 | S6 | Logboek en debrief zeggen "noradrenaline op stand-by" en "noradrenaline hervat (0,06 µg/kg/min)", niet "gestopt" of "nieuwe spuit" | `ronde17-1.test.ts` "S6: woorden in logboek en debrief" | n.v.t. |
 | S7 | Een runlog met stand-by speelt exact na (uitkomsthash live = replay), en terugzetten (8c.1) en één handeling anders (8c.2) werken op een run met stand-by: terugzetten na de stand-by en hervatten geeft exact dezelfde run | `ronde17-1.test.ts` "S7: replay, terugzetten en wat als met stand-by" | n.v.t. |
@@ -183,12 +186,12 @@ Tot dan schrijft de bouwer verdedigbare placeholders, als zodanig gemarkeerd (aa
    geldig en bewaarde runs blijven terug te zetten; een oude run toont bij naspelen de nieuwe overdracht. b) alle elf
    versies omhoog: dan eerst een vastlegging v4 (alleen de versies verschillen) en de analyse van 6b-A.4 opnieuw
    (ongeveer een uur), en eerder bewaarde runs zijn niet meer terug te zetten. Zonder keuze: a.
-5. **Volgorde met U3 (UI-spoor).** U3 ligt er inmiddels: #38 en #41 zijn twee uitwerkingen, #41 met de tab Medicatie
-   en een knop Stand-by die op 17.1 wacht. 17.1 raakt dezelfde bestanden. a) 17.1 wacht tot jij één van de twee U3's
-   hebt gekozen en die is samengevoegd, en bouwt daarop: stand-by zet de knop van U3 aan, lumen en toegangen komen in
-   de tab Medicatie en de cartoon (voorstel). Het IC-spoor heeft nu drie open pull requests (#37, #39, #42) en mag
-   volgens CLAUDE.md toch alleen criteria schrijven, dus de wachttijd kost niets. b) 17.1 bouwt nu vanaf `main` met
-   een eenvoudige weergave in de oude panelen; de U3 die later komt, moet die overnemen. Zonder keuze: a.
+5. **De cartoon van U3 (buiten het IC-spoor).** De cartoon trekt nu elke pomplijn naar een centrale lijn in de hals,
+   in elke casus. Met de toegangen uit 17.1 klopt dat niet meer voor elke casus (bij een zuigeling kan de lijn
+   bijvoorbeeld in de lies of transthoracaal zitten; vraag 3 hieronder). a) 17.1 past `icu/Bedside.tsx` klein aan:
+   de lijnen gaan naar de toegang uit de lijst, met een end-to-endcontrole; het UI-spoor hoort het via de werkstand
+   (voorstel). b) 17.1 levert alleen de gegevens (toegang en plaats per pomp); het UI-spoor tekent het in een eigen
+   ronde. Tot dan zegt de cartoon "lijnen schematisch" en klopt hij niet met de lijst. Zonder keuze: a.
 
 ## Kleine keuzes, door de bouwer gemaakt
 
@@ -205,3 +208,4 @@ Tot dan schrijft de bouwer verdedigbare placeholders, als zodanig gemarkeerd (aa
 | Voorwaarden bij de reden (R5) in dezelfde vorm als `when` van de collega-antwoorden | Bestaand schema (`ConditionSchema`); geen nieuwe taal |
 | Casussen waarvan de aanleiding later komt, beginnen aan bed; het script verschuift niet | Een verschoven melding verandert het beloop en de voorbeeldruns (N1) |
 | Deze versie vervangt de criteria op `claude/peaceful-johnson-dg8smk` (2 december, niet gebouwd) | Dezelfde opdracht, nu bijgewerkt voor U3 en R5; die branch kan weg |
+| 17.1 bouwt vanaf `main` met U3 erin; geen wachttijd meer | U3 is samengevoegd (#41, #44) en het IC-spoor heeft nog één open pull request (#37) |
