@@ -82,3 +82,23 @@ export function speelAf(duur: number, dt: (i: number) => number, stapPerS: numbe
     t = t1;
   }
 }
+
+/** Length of the free tail in the pull proofs (mm): enough for half a second at 100 mm/s. */
+export const STAART = 200;
+
+/**
+ * The pull proof as a line for the particle rope: a straight tail out of the entry hole, the track nodes, and the
+ * straight piece to the hand at `afstand` mm from the exit hole in direction u. Returns the line and where the thread
+ * nodes of the tissue are in it.
+ */
+export function trekLijn(w: Weefsel, u: V3, afstand: number, staart: number): { lijn: V3[]; knoopIn: number[]; hand: V3 } {
+  const phi0 = Math.asin(STEEK.hap / STEEK.straal);
+  const e = w.rust(0);
+  const x = w.rust(w.knopen.length - 1);
+  const lijn: V3[] = [[e[0], e[1] + staart * Math.sin(phi0), e[2] - staart * Math.cos(phi0)]];
+  const knoopIn: number[] = [];
+  w.knopen.forEach((_, q) => { knoopIn.push(lijn.length); lijn.push(w.rust(q)); });
+  const hand: V3 = [x[0] + afstand * u[0], x[1] + afstand * u[1], x[2] + afstand * u[2]];
+  lijn.push(hand);
+  return { lijn, knoopIn, hand };
+}

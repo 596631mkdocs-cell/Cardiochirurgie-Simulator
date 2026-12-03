@@ -15,6 +15,8 @@ import { luLosOp, type DraadPar } from './spandraad';
 import { Weefsel, norm, sub, type V3 } from './weefsel';
 
 const DIM = 3;
+/** Two eyelets stay at least this far apart along the chain (in segments). */
+const MARGE = 0.05;
 
 export interface TouwOpties {
   /** Distance between two particles (mm). */
@@ -42,8 +44,9 @@ export interface Oog {
   /** Share of the drag of the track before and after this eyelet. */
   deelA: number;
   deelB: number;
-  /** Slide in the last substep (mm, + towards the b end). */
+  /** Slide in the last substep (mm, + towards the b end), and the slide speed over the last whole step (mm/s). */
   slip: number;
+  snelheid: number;
 }
 
 export interface TouwUit {
@@ -114,6 +117,7 @@ export class Touw {
       deelA: q > 0 ? (cum[idx]! - cum[knoopIn[q - 1]!]!) / track : 0,
       deelB: q + 1 < knoopIn.length ? (cum[knoopIn[q + 1]!]! - cum[idx]!) / track : 0,
       slip: 0,
+      snelheid: 0,
     }));
     this.U = new Float64Array(w.n);
     this.F = new Float64Array(w.n);
@@ -205,19 +209,25 @@ export class Touw {
         this.ogen.forEach((o, q) => {
           const { i } = idx[q]!;
           const t = this.segRichting(i);
-          const Ta = Math.max(0, -lam[Math.max(0, i - 1)]! / dt2);
-          const Tb = Math.max(0, -lam[Math.min(n - 2, i + 1)]! / dt2);
-          const ta = this.segRichting(Math.max(0, i - 1)); const tb = this.segRichting(Math.min(n - 2, i + 1));
-          const beta = Math.acos(Math.max(-1, Math.min(1, ta[0] * tb[0] + ta[1] * tb[1] + ta[2] * tb[2])));
-          const e = Math.exp((o.gat ? par.muGat : par.muKanaal) * beta);
-          const D = par.sleep + (par.sleepSnelheid * Math.abs(o.slip)) / dt;
-          const ft = (this.lamOog[DIM * o.k]! * t[0] + this.lamOog[DIM * o.k + 1]! * t[1] + this.lamOog[DIM * o.k + 2]! * t[2]) / dt2;
-          const grensB = Ta * (e - 1) + o.deelB * D;
-          const grensA = Tb * (e - 1) + o.deelA * D;
+          // Coulomb at the eyelet from its own normal force (the same multiplier, so both sides of the comparison come
+          // from one solve): round a hole edge this is the capstan law of ronde 7 to first order in µβ.
+          const lx = this.lamOog[DIM * o.k]!; const ly = this.lamOog[DIM * o.k + 1]!; const lz = this.lamOog[DIM * o.k + 2]!;
+          const ft = (lx * t[0] + ly * t[1] + lz * t[2]) / dt2;
+          const fn = Math.hypot(lx / dt2 - ft * t[0], ly / dt2 - ft * t[1], lz / dt2 - ft * t[2]);
+          const mu = o.gat ? par.muGat : par.muKanaal;
+          const D = par.sleep + par.sleepSnelheid * o.snelheid;
+          const grensB = mu * fn + o.deelB * D;
+          const grensA = mu * fn + o.deelA * D;
           let over = 0;
           if (-ft > grensB) over = ft + grensB; else if (ft > grensA) over = ft - grensA;
           if (over !== 0) {
-            for (let c = 0; c < DIM; c++) this.lamOog[DIM * o.k + c] = this.lamOog[DIM * o.k + c]! - over * dt2 * t[c]!;
+            const { i: ii, a: aa } = idx[q]!;
+            for (let c = 0; c < DIM; c++) {
+              this.lamOog[DIM * o.k + c] = this.lamOog[DIM * o.k + c]! - over * dt2 * t[c]!;
+              // Take back the part of the correction the eyelet cannot hold.
+              x[DIM * ii + c] = x[DIM * ii + c]! - wInv[ii]! * (1 - aa) * over * dt2 * t[c]!;
+              x[DIM * (ii + 1) + c] = x[DIM * (ii + 1) + c]! - wInv[ii + 1]! * aa * over * dt2 * t[c]!;
+            }
             // Let the chain pass: the eyelet takes the place on the chain that lies where the tissue node is.
             const r = w.rust(o.k);
             const { a } = idx[q]!;
@@ -229,6 +239,10 @@ export class Touw {
               rt += ((1 - a) * x[DIM * i + c]! + a * x[DIM * (i + 1) + c]! - r[c]! - this.offset[row]! + sl) * t[c]!;
             }
             o.s -= rt / l0;
+            // The eyelets keep their order along the chain.
+            const lo = q > 0 ? this.ogen[q - 1]!.s + MARGE : 1;
+            const hi = q + 1 < this.ogen.length ? this.ogen[q + 1]!.s - MARGE : n - 2 - MARGE;
+            o.s = Math.max(lo, Math.min(hi, o.s));
           }
         });
       }
@@ -241,6 +255,7 @@ export class Touw {
         }
       }
       this.ogen.forEach((o, q) => { o.slip = (o.s - sSub[q]!) * l0; });
+      if (ss === sub_) this.ogen.forEach((o, q) => { o.snelheid = (Math.abs(o.s - sStart[q]!) * l0) / h; });
       if (opt.snelheid) {
         const keep = Math.max(0, 1 - opt.demping * dt);
         for (let i = 0; i < DIM * n; i++) v[i] = ((x[i]! - xOud[i]!) / dt) * keep;

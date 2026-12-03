@@ -241,14 +241,24 @@ export class Spandraad {
   }
 
   private herstel(b: { U: Float64Array; rust: Float64Array; richting: Int8Array; steun: V3[][] }) {
-    this.U = b.U; this.rust = b.rust; this.richting = b.richting; this.steun = b.steun;
+    this.U = Float64Array.from(b.U); this.rust = Float64Array.from(b.rust); this.richting = Int8Array.from(b.richting); this.steun = b.steun.map((v) => v.slice());
   }
 
   private deel(h: number, vanA: Eind, vanB: Eind, doelA: Eind, doelB: Eind, diepte: number): StapUit {
     const voor = this.bewaar();
     this.eindA = doelA; this.eindB = doelB;
-    const uit = this.probeer(h);
+    let uit = this.probeer(h);
     this.delen++;
+    // The pattern of stick and slip of the last step may have no equilibrium now (an end was let go, a hand turned
+    // back): try once more from all nodes sticking.
+    if (!uit.geconvergeerd && this.richting.some((r) => r !== 0)) {
+      this.herstel(voor);
+      this.richting = new Int8Array(this.pad.length);
+      const opnieuw = this.probeer(h);
+      this.delen++;
+      opnieuw.newton += uit.newton;
+      uit = opnieuw;
+    }
     if (uit.geconvergeerd || diepte >= DIEPTE) return uit;
     const half = (van: Eind, doel: Eind): Eind | null => {
       if (van.soort !== 'hand' || doel.soort !== 'hand') return van.soort === doel.soort ? doel : null;
