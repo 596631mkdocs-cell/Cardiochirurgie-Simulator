@@ -2,7 +2,7 @@
 // the course of the cases, from the sensitivity analysis of round 6b-A.4. Generated from the stored result and the
 // register; a test keeps the file equal to what this function makes.
 import { defaultRegister, type RegisterEntry } from '@dsim/parameters';
-import { KALIBRATIE_R6_2 } from '../kalibratie';
+import { KALIBRATIE_R6_3 } from '../kalibratie';
 import { SCENARIOS } from '../index';
 import { ERNST, noemt, soortVan, type Resultaat } from './r6bA4-analyse';
 
@@ -45,9 +45,9 @@ export function prioriteiten(doc: Resultaat): Rij[] {
   return [...rijen.values()].sort((a, b) => b.gekozen.length - a.gekozen.length || b.bepalend.length - a.bepalend.length || b.gewicht - a.gewicht || a.id.localeCompare(b.id));
 }
 
-/** Which questions of the questionnaire in force (R6-2) name this value. */
+/** Which questions of the questionnaire in force (R6-3) name this value. */
 function vragenVoor(id: string): string[] {
-  return KALIBRATIE_R6_2.vragen.filter((q) => q.split === 'kalibratie' && q.informeert.some((e) => noemt(e, id))).map((q) => q.id);
+  return KALIBRATIE_R6_3.vragen.filter((q) => q.split === 'kalibratie' && q.informeert.some((e) => noemt(e, id))).map((q) => q.id);
 }
 
 export function prioriteitRapport(doc: Resultaat): string {
@@ -61,7 +61,7 @@ export function prioriteitRapport(doc: Resultaat): string {
   L.push('**Wie het beantwoordt.** De soort zegt het: een modelwaarde vraagt een intensivist of cardioloog (richting, grootteorde, tijdsverloop); een proces- of teamtijd vraagt de afdeling; een geldigheidsgrens is een bevinding voor het model, geen kalibratiedoel.', '');
   const rijen = prioriteiten(doc);
   L.push('## Overzicht', '');
-  L.push('| # | Waarde | Soort | Gekozen in | Bepalend in | Gewicht | Vraag in R6-2 | Beschrijving | Waarde (bereik) per populatie | Bron | Vertrouwen | Status |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+  L.push('| # | Waarde | Soort | Gekozen in | Bepalend in | Gewicht | Vraag in R6-3 | Beschrijving | Waarde (bereik) per populatie | Bron | Vertrouwen | Status |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   rijen.forEach((r, i) => {
     const t = registerTekst(reg.byId.get(r.id));
     const gek = r.gekozen.length ? r.gekozen.map((g) => `${g.casus} (${g.rang})`).join(', ') : '–';
