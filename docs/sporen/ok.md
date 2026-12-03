@@ -2,8 +2,7 @@
 
 Bijgewerkt: 2026-12-03 (11.1 gebouwd, quasi-statisch), daarvoor 2026-12-01 (voorbereiding 11.1, alleen docs).
 Branch: `claude/nifty-cannon-aqzq5e` (vanaf `main` `c758d0c`): 11.1, het vervormbare kussen met de vaste stap. Model
-van de OK-fysica: `ok-11.1`. Pull request naar `main`: zie `pnpm stand` (titel "OK 11.1: vervormbaar kussen en vaste
-stap").
+van de OK-fysica: `ok-11.1`. Pull request: #46 naar `main` (wacht op de CI en de review door Astra).
 
 ## Waar we zijn
 
