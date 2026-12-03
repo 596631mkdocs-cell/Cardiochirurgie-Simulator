@@ -583,7 +583,7 @@ describe('F10 · S1–S8 stoppen en stand-by', () => {
     r.act(nora(0.06)); // resume
     r.runFor(120);
     r.finish();
-    expect([0, 1, 2].map((i) => r.orderKindAt(i))).toEqual([null, 'infuus_standby', 'infuus_hervat']);
+    expect([0, 1, 2].map((i) => r.orderKindAt(i))).toEqual(['geweigerd', 'infuus_standby', 'infuus_hervat']);
     const base = prepareWhatIf(sc('V1'), r.runlog);
     if (!base.ok) throw new Error(base.reason);
     const left = whatIf(base.base, { kind: 'weglaten', index: 0 });
@@ -600,6 +600,50 @@ describe('F10 · S1–S8 stoppen en stand-by', () => {
     if (!moved.ok) throw new Error(moved.reason);
     expect(moved.changeResult?.variant?.join(' ')).toMatch(/Stand-by niet uitgevoerd: Milrinon loopt niet/);
     expect(moved.changeResult?.original.join(' ')).toMatch(/Stand-by niet uitgevoerd: Milrinon loopt niet/);
+  });
+  it('S3 (herstel, lezer B, T1/T4/T6/T8): stop dan stand-by op elk moment, een andere wachtende pomp, iNO en een dosis bij stand-by', () => {
+    const msgs = (r: ScenarioRunner) => r.log.filter((l) => l.kind === 'waarschuwing' && l.text.startsWith('Stand-by niet uitgevoerd')).map((l) => l.text);
+    // T1: stop at 60 s; a stand-by 14, 15 and 16 s later (the stop is carried out at 75 s) is refused every time.
+    for (const dt of [14, 15, 16]) {
+      const r = new ScenarioRunner(sc('V1'));
+      r.runFor(60);
+      r.act(NORA_STOP);
+      r.runFor(dt);
+      r.act(NORA_STANDBY);
+      r.runFor(120);
+      expect(r.orders.map((o) => o.kind), `${dt} s`).toEqual(['infuus_stop']);
+      expect(msgs(r), `${dt} s`).toEqual(['Stand-by niet uitgevoerd: Noradrenaline loopt niet.']);
+    }
+    // T4 (M7): another pump that waits does not make this one run.
+    const o = new ScenarioRunner(sc('V1'));
+    o.act({ type: 'infusion_set', drug: 'dobutamine', dose: 5 });
+    o.step();
+    o.act({ type: 'infusion_set', drug: 'milrinon', dose: 0, standby: true });
+    o.step();
+    expect(o.orders.length).toBe(1);
+    expect(msgs(o)).toEqual(['Stand-by niet uitgevoerd: Milrinon loopt niet.']);
+    // T8: a pump already on stand-by says so.
+    const q = new ScenarioRunner(sc('V1'));
+    q.act(NORA_STANDBY);
+    q.runFor(60);
+    q.act(NORA_STANDBY);
+    q.step();
+    expect(msgs(q)).toEqual(['Stand-by niet uitgevoerd: Noradrenaline staat al op stand-by.']);
+    // T6: iNO runs at the ventilator: no stand-by, and it keeps running.
+    const n = new ScenarioRunner(sc('V1'));
+    n.act({ type: 'infusion_set', drug: 'ino', dose: 20 });
+    n.runFor(10);
+    n.act({ type: 'infusion_set', drug: 'ino', dose: 0, standby: true });
+    n.runFor(60);
+    expect(n.snap.infusions.ino).toBe(20);
+    expect(msgs(n)).toEqual(['Stand-by niet uitgevoerd: Stikstofmonoxide (iNO) loopt via de ventilator, niet via een pomp.']);
+    expect(n.orderKindAt(1)).toBe('geweigerd');
+    // T6: a stand-by that carries a dose still stops the pump and keeps the dose it ran at.
+    const d = new ScenarioRunner(sc('V1'));
+    d.act({ type: 'infusion_set', drug: 'noradrenaline', dose: 0.2, standby: true });
+    d.runFor(60);
+    expect(d.snap.infusions.noradrenaline ?? 0).toBe(0);
+    expect(d.standbyDose('noradrenaline')).toBe(0.06);
   });
   it('S6 (open punt verslag): de runner weet per handeling uit het runlog welke opdracht ze werd', () => {
     const r = new ScenarioRunner(sc('V1'));

@@ -199,8 +199,10 @@ export function earlierReviews(run: FinishedRun, store: ReviewStore = browserSto
 export function whatIfChangeText(res: WhatIfResult): string | null {
   const c = res.changeResult;
   if (!c) return null;
-  const v = c.variant === null ? 'niet uitgevoerd' : c.variant.join(' ') || 'niets';
-  return `Je gewijzigde handeling gaf in de variant: ${v}. In je run: ${c.original.join(' ') || 'niets'}.`;
+  // IC 17.1 (tegenlezing B, T8): a log line that ends with a full stop does not get a second one.
+  const clip = (x: string) => x.replace(/\.$/, '');
+  const v = c.variant === null ? 'niet uitgevoerd' : clip(c.variant.join(' ')) || 'niets';
+  return `Je gewijzigde handeling gaf in de variant: ${v}. In je run: ${clip(c.original.join(' ')) || 'niets'}.`;
 }
 
 /** Review R8c B1, B2: what a review records of the run: its label, the versions and hash it rests on, and the check. */

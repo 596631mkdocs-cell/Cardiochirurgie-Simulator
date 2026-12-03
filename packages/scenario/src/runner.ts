@@ -240,12 +240,12 @@ const TREND_EVERY_S = 10; // §8.6: trends with one point per 10 s
 
 const fmtNum = (v: number, d = 0) => (Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '–');
 
-export function describeAction(a: RunnerAction, s: Scenario, weightKg: number, kind: OrderKind | null = null): string {
+export function describeAction(a: RunnerAction, s: Scenario, weightKg: number, kind: OrderKind | 'geweigerd' | null = null): string {
   switch (a.type) {
     case 'fluid_bolus':
       return `Vochtbolus ${a.fluid === 'ery' ? 'erytrocyten' : a.fluid} ${fmtNum(a.volumeMl)} mL (${fmtNum(a.volumeMl / weightKg, 1)} mL/kg) in ${fmtNum(a.durationS / 60)} min`;
     case 'infusion_set':
-      if (a.standby) return `${a.drug} op stand-by`;
+      if (a.standby) return kind === 'geweigerd' ? `${a.drug} op stand-by (niet uitgevoerd)` : `${a.drug} op stand-by`;
       // IC 17.1: a resume is named as such where the order is known (rewind and what-if lists).
       if (kind === 'infuus_hervat' && a.dose > 0) return `${a.drug} hervat (${fmtNum(a.dose, a.dose < 1 ? 2 : 1)})`;
       return a.dose > 0 ? `${a.drug === 'ino' ? 'iNO' : a.drug} naar ${fmtNum(a.dose, a.dose < 1 ? 2 : 1)}` : `${a.drug === 'ino' ? 'iNO' : a.drug} gestopt`;
@@ -619,6 +619,8 @@ export class ScenarioRunner {
   private lumens = new Map<string, string>();
   /** IC 17.1: per index in the runlog, the kind of order the action became (rewind and what-if lists name it). */
   private actionOrders = new Map<number, OrderKind>();
+  /** IC 17.1 (tegenlezing B, T2): the runlog indices of stand-bys that were refused. */
+  private refusedActions = new Set<number>();
   /** Round 17.1 (H8): the clues given on request, in order. */
   private clueLog: { t: number; text: string }[] = [];
   /** Round 6: the patient variant (0: the standard patient) and how severe the course is for this patient (1: as described). */
@@ -702,9 +704,25 @@ export class ScenarioRunner {
     return holds(c, this.start.snap, this.start.display);
   }
 
-  /** IC 17.1: the kind of order the action at this index of the runlog became, or null when it gave no order. */
-  orderKindAt(index: number): OrderKind | null {
+  /**
+   * IC 17.1: the kind of order the action at this index of the runlog became, "geweigerd" for a refused stand-by, or
+   * null when it gave no order.
+   */
+  orderKindAt(index: number): OrderKind | 'geweigerd' | null {
+    if (this.refusedActions.has(index)) return 'geweigerd';
     return this.actionOrders.get(index) ?? null;
+  }
+
+  /**
+   * IC 17.1: why a stand-by is refused, or null. iNO runs at the ventilator, not on a pump (tegenlezing B, T6); a pump on
+   * stand-by already, or one that will not run after the orders that wait, keeps nothing (lezer A T1/T3, lezer B T8).
+   */
+  private standbyRefusal(drug: InfusionSetAction['drug']): string | null {
+    const label = DRUGS[drug].label.nl;
+    if (drug === 'ino') return `Stand-by niet uitgevoerd: ${label} loopt via de ventilator, niet via een pomp.`;
+    if (this.pumpRunsOrWaits(drug)) return null;
+    const f = this.foldPump(drug);
+    return f.kept !== undefined ? `Stand-by niet uitgevoerd: ${label} staat al op stand-by.` : `Stand-by niet uitgevoerd: ${label} loopt niet.`;
   }
 
   /**
@@ -903,7 +921,7 @@ export class ScenarioRunner {
       this.log.push({ t, kind: 'waarschuwing', text: `Gevolg onbekend: ${o.label} (${nlNumber(Math.round(a.volumeMl / this.weightKg))} mL/kg) ligt boven het gemodelleerde bereik (tot ${max}). Wat dit volume doet, berekent het model niet betrouwbaar; het beloop vanaf nu is niet betrouwbaar.`, ref: `buiten_model:${o.id}` });
     }
     // Round 17.1 (S1): for the engine a stand-by is a stop.
-    return this.handle(a.type === 'infusion_set' && a.standby ? { type: 'infusion_set', drug: a.drug, dose: a.dose } : a);
+    return this.handle(a.type === 'infusion_set' && a.standby ? { type: 'infusion_set', drug: a.drug, dose: 0 } : a);
   }
 
   /**
@@ -1496,8 +1514,10 @@ export class ScenarioRunner {
       this.runlog.actions.push({ step: this.stepIndex, t, action: a });
       // IC 17.1 (open point of the counter-reading): a stand-by needs a pump that runs or is about to run; otherwise
       // nothing happens to the patient and the log says so, instead of "op stand-by" for a pump that never ran.
-      if (a.type === 'infusion_set' && a.standby && !this.pumpRunsOrWaits(a.drug)) {
-        this.log.push({ t, kind: 'waarschuwing', text: `Stand-by niet uitgevoerd: ${DRUGS[a.drug].label.nl} loopt niet.` });
+      const refusal = a.type === 'infusion_set' && a.standby ? this.standbyRefusal(a.drug) : null;
+      if (refusal) {
+        this.refusedActions.add(this.runlog.actions.length - 1);
+        this.log.push({ t, kind: 'waarschuwing', text: refusal });
         if (tr) tr.log = this.log.slice(logFrom).map((e) => e.text);
         this.curOrigin = null;
         continue;
@@ -1848,7 +1868,7 @@ export class ScenarioRunner {
       }
       case 'infusion_set':
         // Round 17.1 (S1): for the engine a stand-by is a stop (iNO is set directly, without an order).
-        return [a.standby ? { type: 'infusion_set', drug: a.drug, dose: a.dose } : a];
+        return [a.standby ? { type: 'infusion_set', drug: a.drug, dose: 0 } : a];
       default:
         return [a];
     }
