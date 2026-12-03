@@ -14,7 +14,8 @@ Bijgewerkt: 2026-12-03, na het opnieuw draaien van 6b-A.4 na review R6b-A.3 (Opu
   slagvolume +12 mL. In V1 zoals de casus lijkt het effect +57 mmHg, omdat de casus zonder vocht decompenseert. Vraag
   voor de intensivist: grootte en duur (het effect halveert niet binnen 40 minuten).
 - **`docs/kalibratie/prioriteit.md`** (lijst voor de expertbeoordeling, F15) op branch `ronde-6b-A-prioriteit`,
-  opnieuw gegenereerd uit de analyse na het herstel van R6b-A.3; PR met #37 als basis (alleen docs en scripts).
+  opnieuw gegenereerd uit de analyse na het herstel van R6b-A.3; PR https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/43 met #37 als basis
+  (alleen docs en scripts, alleen CI). Samenvoegen na #37.
 
 - **6b-A.4 (gevoeligheidsanalyse per casus): gebouwd** op `ronde-6b-A-gevoeligheid` (basis `main`, laatst
   samengevoegd 4d370a7), besluiten 1a, 2b, 3a, 4c. PR https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/37 (volledige review door Astra).
