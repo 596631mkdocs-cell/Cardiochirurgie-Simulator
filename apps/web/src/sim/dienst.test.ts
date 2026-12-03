@@ -1,0 +1,122 @@
+// Ronde 15.1, de dienst in de app: urimeter, wachtrijtekst, stilstand, overzicht en herkomst van de IC-run
+// (docs/rondes/ronde-15.md, D10, D11, D12, D14, D16). De kern staat in content/test/ronde15.test.ts.
+import { describe, expect, it } from 'vitest';
+import { findBlindTerms, playScript, type Dienst } from '@dsim/scenario';
+import { RUN_SCRIPTS, SCENARIOS, scenarioById } from '@dsim/content';
+import { hourIndex } from './session';
+import { dienstNoot, dienstOverzicht, klokStilRedenen, sluitDienst, startDienst, uurStart, wachtrijRegel } from './dienst';
+
+const speel = (d: Dienst, tot: number, plan: { stap: number; doe: (x: Dienst) => void }[] = []) => {
+  while (d.status === 'loopt' && d.stapIndex < tot) {
+    for (const p of plan) if (p.stap === d.stapIndex) p.doe(d);
+    d.stap();
+  }
+  return d;
+};
+
+describe('D11: urimeter over een uur weg van de IC', () => {
+  it('het begin van het uur is de urine in de eerste stap van dat uur, ook als de IC toen niet in beeld was', () => {
+    const d = startDienst('D1');
+    d.stil('overdracht', false);
+    // V6 begint om 10:45: het hele uur valt op 900 s. Om 600 s weg naar het MDO, terug om 1200 s.
+    speel(d, 1200, [{ stap: 600, doe: (x) => x.kies('mdo') }]);
+    const s = scenarioById('V6')!;
+    expect(hourIndex(s, 900)).toBe(hourIndex(s, 899) + 1);
+    const alone = playScript(s, [], { maxSeconds: 900 });
+    expect(alone.t).toBe(900);
+    expect(uurStart(d)).toEqual({ idx: hourIndex(s, 900), cum: alone.snap.urineCum });
+    d.kies('ic');
+    expect(uurStart(d).cum).not.toBe(d.runner.snap.urineCum);
+  });
+  it('ook in het eerste uur: het begin is de urine bij de start (0:00), zoals de losse IC bij 1×', () => {
+    const d = startDienst('D1');
+    expect(uurStart(d)).toEqual({ idx: hourIndex(d.runner.scenario, 0), cum: d.runner.snap.urineCum });
+  });
+});
+
+describe('D12: de wachtrij in de app noemt geen blinde term', () => {
+  it('met "Monitor benoemt ritmes" uit noemt geen regel een blinde term, in elke basiscasus', () => {
+    for (const s of SCENARIOS.filter((x) => x.mdo?.moment === undefined)) {
+      const d = startDienst('D1', { ic: { scenario: s.id, patient: 0 }, duur_s: s.end_conditions.time_limit_s + 600, mdo: { casus: 'M2', begin_s: 60 } });
+      d.stil('overdracht', false);
+      d.kies('mdo');
+      const acties = RUN_SCRIPTS.find((x) => x.scenario === s.id && x.kind === 'schadelijk')?.actions ?? [];
+      speel(d, Number.POSITIVE_INFINITY, acties.map((a) => ({ stap: a.t, doe: (x) => x.handel({ taak: 'ic', actie: a.action }) })));
+      const tekst = d.wachtrij.map((x) => wachtrijRegel(d, x, false)).join(' ');
+      expect(findBlindTerms(tekst, s.blind_terms), s.id).toEqual([]);
+    }
+  });
+  it('een regel noemt kloktijd, taak en tekst; een alarm met zijn prioriteit', () => {
+    const d = startDienst('D1');
+    d.stil('overdracht', false);
+    speel(d, 700, [{ stap: 0, doe: (x) => x.kies('mdo') }]);
+    const a = d.wachtrij.find((x) => x.soort === 'alarm')!;
+    expect(wachtrijRegel(d, a, true)).toMatch(new RegExp(`^${d.klok(a.stap)} · IC · Alarm \\((hoog|middel|laag)\\): ${a.tekst}$`));
+    const m = d.wachtrij.find((x) => x.soort === 'mdo_begin')!;
+    expect(wachtrijRegel(d, m, true)).toBe(`10:50 · MDO · ${m.tekst}`);
+  });
+});
+
+describe('D10 en D14: wat de klok stilzet, in de dienst en los', () => {
+  const base = { dialog: null, mdoOpen: false, handover: false, interpretLab: false };
+  it('los: belvenster, MDO-venster, open MDO aan bed, overdracht en interpretatie zetten de klok stil (zoals nu)', () => {
+    expect(klokStilRedenen(base, false)).toEqual([]);
+    expect(klokStilRedenen({ ...base, dialog: 'call' }, false)).toEqual(['bellen']);
+    expect(klokStilRedenen({ ...base, dialog: 'mdo' }, false)).toEqual(['mdo']);
+    expect(klokStilRedenen({ ...base, mdoOpen: true }, false)).toEqual(['mdo']);
+    expect(klokStilRedenen({ ...base, handover: true }, false)).toEqual(['overdracht']);
+    expect(klokStilRedenen({ ...base, interpretLab: true }, false)).toEqual(['interpretatie']);
+    expect(klokStilRedenen({ ...base, dialog: 'rx' }, false)).toEqual([]);
+  });
+  it('in de dienst: bellen en interpretatie; de overdracht hoort bij de dienst zelf; een MDO aan bed bestaat er niet', () => {
+    expect(klokStilRedenen({ ...base, dialog: 'call' }, true)).toEqual(['bellen']);
+    expect(klokStilRedenen({ ...base, interpretLab: true }, true)).toEqual(['interpretatie']);
+    expect(klokStilRedenen({ ...base, handover: true }, true)).toEqual([]);
+    expect(klokStilRedenen({ ...base, dialog: 'call', interpretLab: true }, true)).toEqual(['bellen', 'interpretatie']);
+  });
+  it('een nieuwe dienst begint stil voor de overdracht', () => {
+    const d = startDienst('D1');
+    expect(d.stilOm).toEqual(['overdracht']);
+    expect(d.verstreken(1)).toBe(0);
+  });
+});
+
+describe('D16: overzicht uit de log', () => {
+  it('elk tijdstip in het overzicht is een stap uit de dienst, omgerekend met de klok van de IC', () => {
+    const d = startDienst('D1');
+    d.stil('overdracht', false);
+    speel(d, 1000, [
+      { stap: 300, doe: (x) => x.kies('mdo') },
+      { stap: 350, doe: (x) => x.handel({ taak: 'mdo', actie: { type: 'voorleggen', keuze: 'correctie', waarom: 'Twee aanvallen ondanks medicatie.' } }) },
+      { stap: 420, doe: (x) => x.kies('ic') },
+    ]);
+    d.beeindig();
+    const rows = dienstOverzicht(d);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) {
+      expect(Number.isInteger(r.stap)).toBe(true);
+      expect(r.klok).toBe(d.runner.clock(r.stap * d.dt));
+      if (r.gezien !== null) expect(r.gezienKlok).toBe(d.runner.clock(r.gezien * d.dt));
+    }
+    // Precies de items van de wachtrij, de wisselingen uit de log, het besluit en het einde; op volgorde van stap.
+    expect(rows.filter((r) => r.bron === 'wachtrij').length).toBe(d.wachtrij.length);
+    expect(rows.filter((r) => r.bron === 'wissel').map((r) => r.stap)).toEqual(d.log.regels.filter((x) => x.soort === 'focus').map((x) => x.stap));
+    expect(rows.find((r) => r.bron === 'besluit')?.stap).toBe(d.mdo.besluit?.stap);
+    expect(rows.at(-1)?.bron).toBe('einde');
+    expect(rows.at(-1)?.stap).toBe(d.log.eind_stap);
+    expect(rows.map((r) => r.stap)).toEqual([...rows.map((r) => r.stap)].sort((a, b) => a - b));
+  });
+  it('de IC-debrief van een run uit de dienst zegt dat hij in een dienst is gespeeld', () => {
+    const d = startDienst('D1');
+    d.stil('overdracht', false);
+    speel(d, 200);
+    d.beeindig();
+    const run = sluitDienst(d);
+    expect(run.runner).toBe(d.runner);
+    expect(run.dienst).toEqual({ id: 'D1', titel: d.preset.titel });
+    expect(dienstNoot(run)).toMatch(/dienst/i);
+    expect(run.label).toContain('dienst D1');
+    // Een tweede keer sluiten geeft dezelfde run, geen tweede poging.
+    expect(sluitDienst(d)).toBe(run);
+  });
+});
