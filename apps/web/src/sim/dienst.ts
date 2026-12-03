@@ -123,6 +123,8 @@ export interface OverzichtRegel {
   tekst: string;
   gezien: number | null;
   gezienKlok: string | null;
+  /** Seconds from arising to seen (the clock shows minutes only). */
+  gezienNaS: number | null;
 }
 
 const FOCUS_NL: Record<string, string> = { ic: 'Naar de IC', mdo: 'Naar het MDO', overzicht: 'Naar het overzicht' };
@@ -132,15 +134,15 @@ export function dienstOverzicht(d: Dienst, namesRhythms = true): OverzichtRegel[
   const klok = (k: number) => d.klok(k);
   const rows: OverzichtRegel[] = [];
   for (const x of d.wachtrij) {
-    rows.push({ stap: x.stap, klok: klok(x.stap), bron: 'wachtrij', taak: x.taak, tekst: wachtrijRegel(d, x, namesRhythms).split(' · ').slice(2).join(' · '), gezien: x.gezien, gezienKlok: x.gezien === null ? null : klok(x.gezien) });
+    rows.push({ stap: x.stap, klok: klok(x.stap), bron: 'wachtrij', taak: x.taak, tekst: wachtrijRegel(d, x, namesRhythms).split(' · ').slice(2).join(' · '), gezien: x.gezien, gezienKlok: x.gezien === null ? null : klok(x.gezien), gezienNaS: x.gezien === null ? null : (x.gezien - x.stap) * d.dt });
   }
-  for (const r of d.log.regels) if (r.soort === 'focus') rows.push({ stap: r.stap, klok: klok(r.stap), bron: 'wissel', taak: 'dienst', tekst: FOCUS_NL[r.focus] ?? r.focus, gezien: null, gezienKlok: null });
+  for (const r of d.log.regels) if (r.soort === 'focus') rows.push({ stap: r.stap, klok: klok(r.stap), bron: 'wissel', taak: 'dienst', tekst: FOCUS_NL[r.focus] ?? r.focus, gezien: null, gezienKlok: null, gezienNaS: null });
   const b = d.mdo.besluit;
-  if (b) rows.push({ stap: b.stap, klok: klok(b.stap), bron: 'besluit', taak: 'mdo', tekst: `Voorstel aan het MDO: ${MDO_CASES.find((c) => c.id === d.mdo.casus.id)?.options.find((o) => o.id === b.keuze)?.label ?? b.keuze}`, gezien: null, gezienKlok: null });
+  if (b) rows.push({ stap: b.stap, klok: klok(b.stap), bron: 'besluit', taak: 'mdo', tekst: `Voorstel aan het MDO: ${MDO_CASES.find((c) => c.id === d.mdo.casus.id)?.options.find((o) => o.id === b.keuze)?.label ?? b.keuze}`, gezien: null, gezienKlok: null, gezienNaS: null });
   if (d.log.eind_stap !== null) {
     const k = d.log.eind_stap;
     const mdo = d.mdo.status === 'niet afgerond' ? ' Het MDO is niet afgerond.' : '';
-    rows.push({ stap: k, klok: klok(k), bron: 'einde', taak: 'dienst', tekst: `Einde van de dienst (${d.log.eind_reden}).${mdo}`, gezien: null, gezienKlok: null });
+    rows.push({ stap: k, klok: klok(k), bron: 'einde', taak: 'dienst', tekst: `Einde van de dienst (${d.log.eind_reden}).${mdo}`, gezien: null, gezienKlok: null, gezienNaS: null });
   }
   // Stable: rows of the same step keep the order above (queue, switch, decision, end of the shift).
   return rows.map((x, i) => ({ x, i })).sort((a, b) => a.x.stap - b.x.stap || a.i - b.i).map((y) => y.x);

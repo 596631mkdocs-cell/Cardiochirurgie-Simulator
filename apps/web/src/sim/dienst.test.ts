@@ -96,7 +96,10 @@ describe('D16: overzicht uit de log', () => {
     for (const r of rows) {
       expect(Number.isInteger(r.stap)).toBe(true);
       expect(r.klok).toBe(d.runner.clock(r.stap * d.dt));
-      if (r.gezien !== null) expect(r.gezienKlok).toBe(d.runner.clock(r.gezien * d.dt));
+      if (r.gezien !== null) {
+        expect(r.gezienKlok).toBe(d.runner.clock(r.gezien * d.dt));
+        expect(r.gezienNaS).toBe((r.gezien - r.stap) * d.dt);
+      } else expect(r.gezienNaS).toBeNull();
     }
     // Precies de items van de wachtrij, de wisselingen uit de log, het besluit en het einde; op volgorde van stap.
     expect(rows.filter((r) => r.bron === 'wachtrij').length).toBe(d.wachtrij.length);
