@@ -10,6 +10,7 @@ import { REGISTER_FILES } from '@dsim/parameters';
 import { ENGINE_VERSION, Rng, deriveSeed } from '@dsim/physio-engine';
 import { ScenarioRunner, getVariable, scaleSeverity, type Condition, type RunnerAction, type Scenario } from '@dsim/scenario';
 import kalibratieR6 from '../kalibratie/R6-vragen.json';
+import kalibratieR6v3 from '../kalibratie/R6-vragen-v3.json';
 import { RUN_SCRIPTS, SCENARIOS } from '../index';
 import { VARIANTS } from './r6bA1-runs';
 import { exact, sha256Exact } from '../../packages/physio-engine/test/exact';
@@ -122,6 +123,11 @@ export interface Samenspel {
    */
   r2_t_geen: number;
   r2_t_goed: number;
+  /**
+   * Tegenlezing T4 (PR #53): whether the end time varies over the draws at all. Without spread the R² is 1 by
+   * convention, with nothing to explain; the report then says so instead of showing 1.
+   */
+  spreiding_t: { geen: boolean; goed: boolean };
   /** How the good-play runs of the draws ended: outcome → count. */
   afloop_goed: Record<string, number>;
   /** S6: the chosen values explain at least R2_MIN of B1 and of B2 (not of the end time). */
@@ -452,16 +458,17 @@ export function regressieR2(x: number[][], y: number[]): number {
 
 /** Step 3: joint draws of all candidates; how much of B1 and B2 do the chosen few explain? */
 /** The joint draws of step 3, in order (the same seed for every run of the analysis). */
-export function trekkingen(s: Scenario, kand: string[]): Instelling[][] {
+/** The joint draws of a case; `n` fewer than N_TREKKINGEN only in tests (the first n of the same sequence). */
+export function trekkingen(s: Scenario, kand: string[], n = N_TREKKINGEN): Instelling[][] {
   const rng = new Rng(deriveSeed(s.variability.seed, `r6bA4:${s.id}`));
   const ranges = new Map(kand.map((id) => [id, bereikVan(s, id).bereik]));
-  return Array.from({ length: N_TREKKINGEN }, () => kand.map((id) => {
+  return Array.from({ length: n }, () => kand.map((id) => {
     const [lo, hi] = ranges.get(id) as [number, number];
     return { id, value: lo + rng.uniform() * (hi - lo) };
   }));
 }
 
-export function samenspel(s: Scenario, kand: string[], gekozen: string[]): Samenspel {
+export function samenspel(s: Scenario, kand: string[], gekozen: string[], n = N_TREKKINGEN): Samenspel {
   const ranges = new Map(kand.map((id) => [id, bereikVan(s, id).bereik]));
   const xs: number[][] = [];
   const alle: number[][] = [];
@@ -472,7 +479,7 @@ export function samenspel(s: Scenario, kand: string[], gekozen: string[]): Samen
   const afloop_goed: Record<string, number> = {};
   let geweigerd = 0;
   let nOngeldig = 0;
-  for (const inst of trekkingen(s, kand)) {
+  for (const inst of trekkingen(s, kand, n)) {
     if (ongeldig(s, inst)) {
       nOngeldig++;
       continue;
@@ -501,7 +508,7 @@ export function samenspel(s: Scenario, kand: string[], gekozen: string[]): Samen
   const r2_b2 = regressieR2(xs, b2);
   return {
     ids: gekozen, trekkingen: xs.length, geweigerd, ongeldig: nOngeldig, r2_b1, r2_b2, r2_alle_b1: regressieR2(alle, b1), r2_alle_b2: regressieR2(alle, b2),
-    r2_t_geen: regressieR2(xs, tGeen), r2_t_goed: regressieR2(xs, tGoed), afloop_goed, klein_aantal: Math.min(r2_b1, r2_b2) >= R2_MIN,
+    r2_t_geen: regressieR2(xs, tGeen), r2_t_goed: regressieR2(xs, tGoed), spreiding_t: { geen: new Set(tGeen).size > 1, goed: new Set(tGoed).size > 1 }, afloop_goed, klein_aantal: Math.min(r2_b1, r2_b2) >= R2_MIN,
   };
 }
 
@@ -598,7 +605,13 @@ export function schrijfbaar(doc: Resultaat): string {
 // ---- Report (S8–S10, S13) ----
 
 interface Vraag { id: string; split: string; informeert: string[]; model: { casus: string } }
-const VRAGEN = (kalibratieR6 as unknown as { vragen: Vraag[] }).vragen;
+/**
+ * Tegenlezing T5 (PR #53): the coverage in the report is that of the questionnaire in force (R6-3). The fingerprint of
+ * the analysis keeps R6-1: the analysis itself does not read the questions.
+ */
+const VRAGEN = (kalibratieR6v3 as unknown as { vragen: Vraag[] }).vragen;
+/** The R² of the end time, or "geen spreiding" when it does not vary (tegenlezing T4). */
+const r2t = (x: Samenspel, spel: Spel) => (x.spreiding_t[spel] ? getal(spel === 'geen' ? x.r2_t_geen : x.r2_t_goed) : 'geen spreiding');
 
 /** Does an `informeert` entry of a question name this value? (exact id, or a group with `.*`) */
 export function noemt(entry: string, id: string): boolean {
@@ -633,7 +646,7 @@ export function rapport(doc: Resultaat): string {
     const scr = Object.values(c.screening);
     const nul = scr.filter((r) => r.vergelijkingen === 2 && r.effect === 0 && !r.kantelt).length;
     const bep = Object.values(c.bevestiging).filter((b) => b.bepalend).length;
-    L.push(`| ${id} | ${scr.length} | ${nul} | ${c.kandidaten.length} | ${bep} | ${c.gekozen.length} | ${getal(c.samenspel.r2_b1)} / ${getal(c.samenspel.r2_b2)} | ${getal(c.samenspel.r2_alle_b1)} / ${getal(c.samenspel.r2_alle_b2)} | ${getal(c.samenspel.r2_t_geen)} / ${getal(c.samenspel.r2_t_goed)} | ${c.samenspel.klein_aantal ? 'ja' : 'nee'} |`);
+    L.push(`| ${id} | ${scr.length} | ${nul} | ${c.kandidaten.length} | ${bep} | ${c.gekozen.length} | ${getal(c.samenspel.r2_b1)} / ${getal(c.samenspel.r2_b2)} | ${getal(c.samenspel.r2_alle_b1)} / ${getal(c.samenspel.r2_alle_b2)} | ${r2t(c.samenspel, 'geen')} / ${r2t(c.samenspel, 'goed')} | ${c.samenspel.klein_aantal ? 'ja' : 'nee'} |`);
   }
   L.push('');
   for (const id of ids) {
@@ -646,11 +659,11 @@ export function rapport(doc: Resultaat): string {
     for (const g of c.gekozen) L.push(`| \`${g.id}\` | ${soortKort(g.soort)} | ${getal(g.bereik[0])}–${getal(g.bereik[1])} | ${pct(g.mediaan_effect).replace('+', '')} | ${g.kantelingen} van 13 | ${g.lager} | ${g.hoger} |`);
     if (!c.gekozen.length) L.push('| (geen) | | | | | | |');
     const afloop = Object.entries(c.samenspel.afloop_goed).sort(([a], [b]) => a.localeCompare(b)).map(([k, n]) => `${n} ${k}`).join(', ');
-    L.push('', `Samenspel: ${c.samenspel.trekkingen} trekkingen met een uitkomst, ${c.samenspel.geweigerd} door het model geweigerd, ${c.samenspel.ongeldig} ongeldige combinaties (niet gedraaid). R² op de gekozen waarden: B1 ${getal(c.samenspel.r2_b1)}, B2 ${getal(c.samenspel.r2_b2)}, eindmoment zonder behandeling ${getal(c.samenspel.r2_t_geen)}, eindmoment met goed spel ${getal(c.samenspel.r2_t_goed)}. Afloop met goed spel: ${afloop || '–'}.`, '');
+    L.push('', `Samenspel: ${c.samenspel.trekkingen} trekkingen met een uitkomst, ${c.samenspel.geweigerd} door het model geweigerd, ${c.samenspel.ongeldig} ongeldige combinaties (niet gedraaid). R² op de gekozen waarden: B1 ${getal(c.samenspel.r2_b1)}, B2 ${getal(c.samenspel.r2_b2)}, eindmoment zonder behandeling ${r2t(c.samenspel, 'geen')}, eindmoment met goed spel ${r2t(c.samenspel, 'goed')}. Afloop met goed spel: ${afloop || '–'}.`, '');
   }
   // S9: coverage of the questionnaire.
   L.push('## Dekking van de vragenlijst', '');
-  L.push('Welke kalibratievraag van R6-1 noemt een gekozen waarde in `informeert`? Uit `content/kalibratie/R6-vragen.json`.', '');
+  L.push('Welke kalibratievraag van de geldende vragenlijst R6-3 noemt een gekozen waarde in `informeert`? Uit `content/kalibratie/R6-vragen-v3.json`. Of de vraag ook op de waarde reageert, toetst `content/test/r6bA4-vragenlijst.test.ts` (S9b).', '');
   L.push('| Casus | Gekozen waarde | Soort | Gedekt door |', '| --- | --- | --- | --- |');
   for (const id of ['V2', 'V7']) {
     const c = doc.casussen[id];

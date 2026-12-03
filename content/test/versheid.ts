@@ -23,3 +23,14 @@ export function versheid(wat: string, klopt: boolean, opdracht: string, detail =
   if (process.env.GITHUB_ACTIONS) console.log(`::warning title=Versheid r6bA4/prioriteit::${tekst}`);
   return false;
 }
+
+/**
+ * Tegenlezing T1 (PR #53): the warning is for a file that is stale because model, register, cases or example runs
+ * changed (`vers` false: the fingerprint of the file differs from the current one). When the fingerprint still matches,
+ * a difference is no staleness but an error in the code that made or checks the file: then this fails.
+ */
+export function versOfFout(vers: boolean, wat: string, klopt: boolean, opdracht: string, detail = ''): boolean {
+  if (klopt) return true;
+  if (vers) throw new Error(`Bestand hoort bij dit model, maar wijkt af: een fout in de code, geen veroudering. ${wat}${detail ? ` (${detail})` : ''}`);
+  return versheid(wat, klopt, opdracht, detail);
+}

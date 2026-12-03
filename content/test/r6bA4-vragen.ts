@@ -21,9 +21,16 @@ export function velden(q: KalibratieVraag): Veld[] {
   return q.tijden ? ['waarde', 'begin_min', 'maximaal_min'] : ['waarde'];
 }
 
-function verschuiving(veld: Veld, ref: number | null, x: number | null): number {
+/**
+ * The relative shift of one answer. A time is measured against at least TIJD_MIN_MIN, like the width of the protocol
+ * (tegenlezing T6, PR #53): a reference of one simulation step would otherwise turn a shift to 39 minutes into 2354×.
+ */
+export function verschuiving(veld: Veld, ref: number | null, x: number | null): number {
   if (x === null || ref === null) return x === ref ? 0 : Number.POSITIVE_INFINITY;
-  if (veld !== 'waarde' && Math.abs(x - ref) < TIJD_MIN_MIN) return 0;
+  if (veld !== 'waarde') {
+    if (Math.abs(x - ref) < TIJD_MIN_MIN) return 0;
+    return Math.abs(x - ref) / Math.max(Math.abs(ref), TIJD_MIN_MIN);
+  }
   if (ref === 0) return x === 0 ? 0 : Number.POSITIVE_INFINITY;
   return Math.abs(x - ref) / Math.abs(ref);
 }
