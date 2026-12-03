@@ -134,7 +134,7 @@ export interface OrParams {
  */
 export const OK_MODEL = 'ok-11.1';
 /** Round 11.1: what the debrief says about the tissue model (N12). */
-export const WEEFSEL_NOTE = 'Het kussen is quasi-statisch en lineair elastisch gerekend: een maas van tetraëders waarin elke rekenstap een evenwicht is, zonder massa en zonder naveren (losgelaten staat het direct terug). Krachten en drempels zijn modelwaarden uit het register (placeholder). De kracht onder de naaldpunt en op de gaten wordt via de maas uitgelezen, elke last alsof hij alleen op het kussen staat; de bek, de schacht en het pincet houden de wet van ronde 7 bij hun diepte. Een tweede instrument verandert de krachten op de naald niet. Grote vervormingen (meer dan enkele millimeters) zijn met een lineair model niet betrouwbaar.';
+export const WEEFSEL_NOTE = 'Het kussen is quasi-statisch en lineair elastisch gerekend: een maas van tetraëders waarin elke rekenstap een evenwicht is, zonder massa en zonder naveren (losgelaten staat het direct terug). Krachten en drempels zijn modelwaarden uit het register (placeholder). De kracht onder de naaldpunt en op de gaten wordt via de maas uitgelezen, elke last alsof hij alleen op het kussen staat; de bek, de schacht en het pincet houden de wet van ronde 7 bij hun diepte. Een tweede instrument verandert de krachten op de naald niet. Grote vervormingen (meer dan enkele millimeters) zijn met een lineair model niet betrouwbaar: wordt een cel van de maas te plat, dan tekent het scherm een kleinere vervorming dan de belasting zou geven; de krachten in het paneel blijven die van de volle belasting.';
 /** T0: the targets are spread over this field around the middle of the pad (mm). */
 export const T0_FIELD = { x: 36, z: 22 };
 
@@ -700,7 +700,7 @@ export class OrSim {
     this.hand = this.pose();
     this.handForceps = this.forceps;
     this.kp = { ...kussenParams(), ...opts.kussen };
-    if (task !== 'MA') this.kussen = new KussenToestand(meshFor(meshSpec(this.kp, task, this.workArea(), p.tentSigma, p.thickness, KUSSEN_IDS), KUSSEN_IDS));
+    if (task !== 'MA') this.kussen = new KussenToestand(meshFor(meshSpec(this.kp, task, this.workArea(), p.tentSigma, p.thickness, KUSSEN_IDS), KUSSEN_IDS), this.kp.minVolume);
   }
 
   /**

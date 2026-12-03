@@ -54,6 +54,8 @@ export interface KussenParams {
   workT1Z: number;
   /** Spacing of the lattice of patch kernels (mm). */
   lattice: number;
+  /** The drawn state keeps every tetrahedron at least this fraction of its rest volume (0 to 1). */
+  minVolume: number;
   /** Structural, for tests: the whole pad at the fine cell size (no grading). */
   uniform?: boolean;
   /** Structural, for the mutation test of N3 only: false plays every step of a frame at the pose at the end of the frame. */
@@ -108,6 +110,8 @@ const TET = 4;
 const MAT = 9;
 /** Volume of a tetrahedron is |det| / 6. */
 const SIX = 6;
+/** Halvings to place the scale at which a tetrahedron reaches the smallest drawn volume (to rounding). */
+const SCALE_HALVINGS = 60;
 
 /** A mesh failing a start check names the register id of the value to change. */
 export class KussenFout extends Error {}
@@ -176,6 +180,7 @@ export function meshSpec(k: KussenParams, task: 'T0' | 'T1', work: { x0: number;
   if (!(cell > 0) || cell > k.cellMaxPerWidth * 2 * sigma) throw new KussenFout(`Cel van ${cell} mm lost het vlekje (breedte ${2 * sigma} mm) niet op: ${cellId} hooguit ${k.cellMaxPerWidth} × de vlekbreedte.`);
   if (!(k.lattice > 0) || k.lattice > cell) throw new KussenFout(`Het rooster van de vlekjes (${k.lattice} mm) moet fijner zijn dan de cel: ${ids.lattice}.`);
   if (!(k.topLayer > 0) || k.topLayer >= thickness / 2) throw new KussenFout(`De toplaag (${k.topLayer} mm) moet dunner zijn dan de halve dikte: ${ids.topLayer}.`);
+  if (!(k.minVolume > 0) || !(k.minVolume < 1)) throw new KussenFout(`Het kleinste getekende volume (${k.minVolume}) ligt buiten (0; 1): ${ids.minVolume}.`);
   if (!(k.holdDepth > 0) || k.holdDepth > thickness) throw new KussenFout(`De houddiepte (${k.holdDepth} mm) ligt buiten het kussen: ${ids.holdDepth}.`);
   const m = k.marginSigma * sigma;
   const zone = { x0: work.x0 - m, x1: work.x1 + m, z0: work.z0 - m, z1: work.z1 + m };
@@ -576,6 +581,46 @@ export class Mesh {
     return f;
   }
 
+  /**
+   * The largest scale s ≤ 1 for which the displacement s·u leaves every tetrahedron at least `min` of its rest volume, all
+   * the way from rest. The displacement gradient H is constant in a tetrahedron, so its volume ratio along the way is the
+   * cubic det(I + s·H) = 1 + s·tr H + s²·(sum of the principal minors of H) + s³·det H: the first crossing is found per
+   * tetrahedron, exactly, without a second solve. Linear elasticity has no such limit of its own (it lets a cell pass
+   * through itself); this is the limit of what the linear pad can show.
+   */
+  drawScale(u: Float64Array, min: number): number {
+    const T = this.tets;
+    const B = this.B;
+    const dof = this.dof;
+    let s = 1;
+    for (let t = 0; t < this.vol.length; t++) {
+      const d0 = dof[T[TET * t] as number] as number;
+      const d1 = dof[T[TET * t + 1] as number] as number;
+      const d2 = dof[T[TET * t + 2] as number] as number;
+      const d3 = dof[T[TET * t + 3] as number] as number;
+      // Displacement of the three other corners relative to the first (a glued node does not move).
+      const x0 = d0 < 0 ? 0 : (u[d0] as number); const y0 = d0 < 0 ? 0 : (u[d0 + 1] as number); const z0 = d0 < 0 ? 0 : (u[d0 + 2] as number);
+      const ax = (d1 < 0 ? 0 : (u[d1] as number)) - x0; const ay = (d1 < 0 ? 0 : (u[d1 + 1] as number)) - y0; const az = (d1 < 0 ? 0 : (u[d1 + 2] as number)) - z0;
+      const bx = (d2 < 0 ? 0 : (u[d2] as number)) - x0; const by = (d2 < 0 ? 0 : (u[d2 + 1] as number)) - y0; const bz = (d2 < 0 ? 0 : (u[d2 + 2] as number)) - z0;
+      const cx = (d3 < 0 ? 0 : (u[d3] as number)) - x0; const cy = (d3 < 0 ? 0 : (u[d3 + 1] as number)) - y0; const cz = (d3 < 0 ? 0 : (u[d3 + 2] as number)) - z0;
+      const o = MAT * t;
+      const b00 = B[o] as number; const b01 = B[o + 1] as number; const b02 = B[o + 2] as number;
+      const b10 = B[o + DIM] as number; const b11 = B[o + DIM + 1] as number; const b12 = B[o + DIM + 2] as number;
+      const b20 = B[o + 2 * DIM] as number; const b21 = B[o + 2 * DIM + 1] as number; const b22 = B[o + 2 * DIM + 2] as number;
+      // H[i][c] = Σ_a (u_a − u_0)_i · ∂N_a/∂x_c.
+      const h00 = ax * b00 + bx * b10 + cx * b20; const h01 = ax * b01 + bx * b11 + cx * b21; const h02 = ax * b02 + bx * b12 + cx * b22;
+      const h10 = ay * b00 + by * b10 + cy * b20; const h11 = ay * b01 + by * b11 + cy * b21; const h12 = ay * b02 + by * b12 + cy * b22;
+      const h20 = az * b00 + bz * b10 + cz * b20; const h21 = az * b01 + bz * b11 + cz * b21; const h22 = az * b02 + bz * b12 + cz * b22;
+      const tr = h00 + h11 + h22;
+      const minors = h00 * h11 - h01 * h10 + h00 * h22 - h02 * h20 + h11 * h22 - h12 * h21;
+      const det = h00 * (h11 * h22 - h12 * h21) - h01 * (h10 * h22 - h12 * h20) + h02 * (h10 * h21 - h11 * h20);
+      // A lower bound on [0, s]: every term at its most negative. Nearly every tetrahedron stops here.
+      if (1 + s * (Math.min(0, tr) + s * (Math.min(0, minors) + s * Math.min(0, det))) >= min) continue;
+      s = holdsUpTo(tr, minors, det, min, s);
+    }
+    return s;
+  }
+
   /** Smallest deformed volume of a tetrahedron as a fraction of its rest volume. */
   smallestVolume(u: Float64Array): number {
     const x = Float64Array.from(this.X);
@@ -595,6 +640,39 @@ export class Mesh {
     }
     return min;
   }
+}
+
+/**
+ * The largest s ≤ cap with 1 + a·s + b·s² + c·s³ ≥ min on the whole of [0, s]. The cubic is monotone between the points
+ * where it turns; in the first piece that ends below `min` the crossing is placed by halving.
+ */
+function holdsUpTo(a: number, b: number, c: number, min: number, cap: number): number {
+  const p = (s: number) => 1 + s * (a + s * (b + s * c));
+  // Where the cubic turns: the roots of a + 2·b·s + 3·c·s², in the form that does not cancel.
+  const turns: number[] = [];
+  const disc = b * b - 3 * a * c;
+  if (disc > 0) {
+    const q = -(b + (b < 0 ? -1 : 1) * Math.sqrt(disc));
+    if (c !== 0) turns.push(q / (3 * c));
+    if (q !== 0) turns.push(a / q);
+  }
+  const ends = turns.filter((v) => v > 0 && v < cap).sort((x, y) => x - y);
+  ends.push(cap);
+  let lo = 0;
+  for (const hi of ends) {
+    if (p(hi) < min) {
+      let x0 = lo;
+      let x1 = hi;
+      for (let i = 0; i < SCALE_HALVINGS; i++) {
+        const m = (x0 + x1) / 2;
+        if (p(m) >= min) x0 = m;
+        else x1 = m;
+      }
+      return x0;
+    }
+    lo = hi;
+  }
+  return cap;
 }
 
 function dotFrom(a: Float64Array, b: Float64Array, from: number, to: number): number {
@@ -649,8 +727,10 @@ export class KussenToestand {
   private blends = new Map<string, Blend>();
   private u: Float64Array | null = null;
   private joint: Entry[] = [];
+  private scale = 1;
 
-  constructor(readonly mesh: Mesh) {}
+  /** `minVolume`: the smallest volume ratio of a tetrahedron in the drawn state (register); 0 draws without a limit. */
+  constructor(readonly mesh: Mesh, readonly minVolume = 0) {}
 
   get kRefTip(): number { return this.mesh.kRefTip; }
   get kRefLat(): number { return this.mesh.kRefLat; }
@@ -755,8 +835,25 @@ export class KussenToestand {
     for (const g of this.groups.values()) for (const c of g.values()) all.push({ ...c });
     this.solve(all);
     this.joint = all;
-    this.u = this.mesh.displacement(all.map((c) => ({ b: c.b, lam: c.lam })));
-    return this.u;
+    const u = this.mesh.displacement(all.map((c) => ({ b: c.b, lam: c.lam })));
+    // The linear pad cannot show a displacement of the order of its own thickness: a cell would pass through itself. What
+    // is drawn is then the same load scaled down to where the worst cell keeps `minVolume`: still an exact equilibrium (the
+    // model is linear), of couplings that follow their instruments for the fraction `scale`. The forces of the
+    // instruments are not read from this state (see `force`): they stay those of the full displacement.
+    const s = this.minVolume > 0 && all.length ? this.mesh.drawScale(u, this.minVolume) : 1;
+    if (s < 1) {
+      for (let f = 0; f < u.length; f++) u[f] = (u[f] as number) * s;
+      for (const c of all) { c.lam *= s; c.target *= s; }
+    }
+    this.scale = s;
+    this.u = u;
+    return u;
+  }
+
+  /** The fraction of the instruments' displacement that is drawn: 1, or less where the linear pad cannot show all of it. */
+  begrenzing(): number {
+    this.state();
+    return this.scale;
   }
 
   /** Displacement of every free dof (mm), in the order of the mesh. */

@@ -11,6 +11,7 @@ import { attemptOf, exportAttempt, readExport } from './attempt';
 import type { ForcepsPose } from './forceps';
 import { padBite } from './holder';
 import { forcepsSpec, holderSpec, needleSpec, withNeedle, type NeedleId } from './needles';
+import { KussenToestand } from './kussen';
 import { KUSSEN_IDS, kussenParams, orParams } from './params';
 import { indentFor, indentForce, OK_MODEL, OrSim, punctureThreshold, type OrOptions, type OrParams, type Vec3 } from './sim';
 import { bite, FRAME, P, ready } from './test-helpers';
@@ -225,6 +226,8 @@ describe('Ronde 11.1 N4: elke stap is een evenwicht', () => {
       const e = k!.evenwicht();
       expect(e.rest, label).toBeLessThanOrEqual(1e-8);
       expect(e.volg, label).toBeLessThanOrEqual(1e-9);
+      // Drawn in full: the patch follows the instrument itself, not a scaled-down target.
+      expect(k!.begrenzing(), label).toBe(1);
     };
     const s = ready();
     let n = 0;
@@ -337,6 +340,54 @@ describe('Ronde 11.1 N6: stabiel', () => {
     t.update(FRAME, [0, -P.thickness - 0.5, -3.5 + 4], 180);
     expect(t.kussen!.kleinsteVolume()).toBeGreaterThan(0);
     expect(t.holes.length).toBe(1);
+  });
+
+  it('N6 begrensd: een gat tot de scheurafstand in elke richting en een druk tot voorbij de dikte klappen geen cel om; de uitlezing blijft bitgelijk', () => {
+    const s = ready();
+    const mesh = s.kussen!.mesh;
+    const min = s.kussen!.minVolume;
+    expect(min).toBeGreaterThan(0);
+    const roles = ['gx', 'gy', 'gz'] as const;
+    const tear = P.tearForce / P.lateralK;
+    let limited = 0;
+    for (const [x, z] of [[0, 0], [0.37, 0.21], [0, -3.5], [3.1, 2.6]] as const) {
+      for (let a = 0; a < 12; a++) for (let b = -4; b <= 4; b++) {
+        const el = (b * Math.PI) / 8;
+        const az = (a * Math.PI) / 6;
+        const d = [tear * Math.cos(el) * Math.cos(az), tear * Math.sin(el), tear * Math.cos(el) * Math.sin(az)];
+        const [k, free] = [min, 0].map((mv) => {
+          const q = new KussenToestand(mesh, mv);
+          q.begin();
+          roles.forEach((role, comp) => q.couple('g', { role, comp: comp as 0 | 1 | 2, deep: true, x, z, target: d[comp] as number, oneSided: false }));
+          return q;
+        }) as [KussenToestand, KussenToestand];
+        const label = `gat ${x},${z} richting ${a},${b}`;
+        expect(k.kleinsteVolume(), label).toBeGreaterThanOrEqual(min * (1 - 1e-9));
+        expect(k.holeEquivalent('g', roles, x, z), label).toBe(free.holeEquivalent('g', roles, x, z));
+        const e = k.evenwicht();
+        expect(e.rest, label).toBeLessThanOrEqual(1e-8);
+        expect(e.volg, label).toBeLessThanOrEqual(1e-9);
+        // Sideways and upwards the whole drag is drawn; only a drag into the pad is drawn smaller.
+        if (b >= 0) expect(k.begrenzing(), label).toBe(1);
+        else if (k.begrenzing() < 1) limited++;
+        expect(k.vlekVerplaatsing('gy'), label).toBeCloseTo(k.begrenzing() * (d[1] as number), 9);
+      }
+    }
+    expect(limited).toBeGreaterThan(0);
+    for (const depth of [1, 2, P.thickness, 3 * P.thickness]) {
+      const [k, free] = [min, 0].map((mv) => {
+        const q = new KussenToestand(mesh, mv);
+        q.begin();
+        q.couple('p', { role: 'p', comp: 1, deep: false, x: 0.37, z: 0.21, target: -depth, oneSided: true });
+        return q;
+      }) as [KussenToestand, KussenToestand];
+      expect(k.kleinsteVolume(), `druk ${depth}`).toBeGreaterThanOrEqual(min * (1 - 1e-9));
+      expect(k.tipEquivalent('p', 'p', 0.37, 0.21), `druk ${depth}`).toBe(free.tipEquivalent('p', 'p', 0.37, 0.21));
+      expect(k.evenwicht().rest, `druk ${depth}`).toBeLessThanOrEqual(1e-8);
+      expect(k.begrenzing() === 1, `druk ${depth}`).toBe(depth <= 1);
+      // Without the limit the same press turns cells inside out from about 1,6 mm.
+      expect(free.kleinsteVolume() > 0, `druk ${depth} zonder grens`).toBe(depth <= 1);
+    }
   });
 });
 

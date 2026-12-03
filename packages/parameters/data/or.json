@@ -907,6 +907,24 @@
      1
     ]
    ]
+  },
+  {
+   "id": "or.kussen_min_volume",
+   "description": "Kleinste volume van een cel in het getekende kussen, als deel van het volume in rust; bij een grotere verplaatsing dan het lineaire model kan tonen wordt de getekende vervorming evenredig verkleind tot deze grens (krachten en drempels blijven die van de volle verplaatsing)",
+   "unit": "–",
+   "source": "Aanname (voorstel fysica-ontwerper, ronde 11.1): numerieke grens van de tekening, geen weefseleigenschap; geen bron gecontroleerd",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.1,
+     0.02,
+     0.3
+    ]
+   ]
   }
  ]
 }

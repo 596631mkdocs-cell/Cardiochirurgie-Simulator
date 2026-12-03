@@ -70,6 +70,7 @@ export const KUSSEN_IDS: Record<Exclude<keyof KussenParams, 'uniform' | 'interpo
   workT1X: 'or.kussen_werk_t1_x_mm',
   workT1Z: 'or.kussen_werk_t1_z_mm',
   lattice: 'or.kussen_rooster_mm',
+  minVolume: 'or.kussen_min_volume',
 };
 
 /** Round 11.1: the pad and the fixed step from the register. */
