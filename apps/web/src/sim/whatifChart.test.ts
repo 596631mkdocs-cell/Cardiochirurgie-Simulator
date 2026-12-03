@@ -2,10 +2,11 @@
 // come from one pure function (`whatIfSeries`) that the panel and `window.dsim` both read.
 import { describe, expect, it } from 'vitest';
 import { RUN_SCRIPTS, scenarioById } from '@dsim/content';
-import { playScript, type RunnerAction, type Scenario, type TrendPoint, type WhatIfResult } from '@dsim/scenario';
+import { playScript, ScenarioRunner, type RunnerAction, type Scenario, type WhatIfResult } from '@dsim/scenario';
 import { trendDefs } from '../debrief/timeline';
-import { finalize, whatIfRun } from './session';
-import { arrestBands, lineState, whatIfSeries } from './whatifChart';
+import { finalize, whatIfCells, whatIfRun, whatIfSummary } from './session';
+import { pointAtOrBefore } from '../charts/LineChart';
+import { arrestPeriods, lineState, tijd, whatIfSeries } from './whatifChart';
 
 type Script = { t: number; action: RunnerAction }[];
 const FORBIDDEN = /veilig|geen effect|had niet uitgemaakt/i;
@@ -125,17 +126,17 @@ describe('ronde 8c.3 · N5 over alle reeksen: "te klein" toont nooit twee versch
 });
 
 describe('ronde 8c.3 · N7 circulatiestilstand als band', () => {
-  const tp = (t: number, arrest: boolean) => ({ t, arrest }) as TrendPoint;
-  it('perioden uit de trend, apart voor run en variant; alleen in de run of alleen in de variant', () => {
-    expect(arrestBands([tp(0, false), tp(10, true), tp(20, true), tp(30, false)], 'run')).toEqual([{ t0: 10, t1: 30, label: 'Circulatiestilstand in je run', side: 'run' }]);
-    expect(arrestBands([tp(0, false), tp(10, false)], 'run')).toEqual([]);
-    expect(arrestBands([tp(0, false), tp(10, true), tp(15, true)], 'variant')).toEqual([{ t0: 10, t1: 15, label: 'Circulatiestilstand in de variant', side: 'variant' }]);
+  it('perioden uit de toestand per moment, apart voor run en variant (review R8c.3 B2: niet meer uit de trendpunten)', () => {
+    expect(arrestPeriods([false, true, true, false], 10, 'run')).toEqual([{ t0: 0, t1: 20, label: 'Circulatiestilstand in je run', side: 'run' }]);
+    expect(arrestPeriods([false, false], 10, 'run')).toEqual([]);
+    expect(arrestPeriods([false, false, true, true], 5, 'variant')).toEqual([{ t0: 5, t1: 15, label: 'Circulatiestilstand in de variant', side: 'variant' }]);
   });
-  it('V8-schadelijk: de banden zijn die van beide trends', () => {
+  it('V8-schadelijk: de banden zijn die van beide toestandsreeksen', () => {
     const res = variant('V8-schadelijk', { kind: 'weglaten', index: 0 });
     const c = chart(res);
-    expect(c.bands.filter((b) => b.side === 'run')).toEqual(arrestBands(res.original.trend, 'run'));
-    expect(c.bands.filter((b) => b.side === 'variant')).toEqual(arrestBands(res.runner.trend, 'variant'));
+    const dt = res.original.runlog.dt;
+    expect(c.bands.filter((b) => b.side === 'run')).toEqual(arrestPeriods(res.arrestAt.original, dt, 'run'));
+    expect(c.bands.filter((b) => b.side === 'variant')).toEqual(arrestPeriods(res.arrestAt.variant, dt, 'variant'));
     expect(c.bands.some((b) => b.side === 'variant')).toBe(true);
     expect(c.arrest).toMatch(/circulatiestilstand/i);
   });
@@ -159,5 +160,115 @@ describe('ronde 8c.3 · N11 de tabel onder elke grafiek', () => {
       for (const [t, v] of l.variant) expect(l.rows.find((r) => r.t === t)?.variant).toBe(v);
       expect(l.rows.length).toBe(new Set([...l.run, ...l.variant].map(([t]) => t)).size);
     }
+  });
+});
+
+// Review R8c.3 (issue #48): the reviewer's probes, on the data the panel reads.
+describe('review R8c.3', () => {
+  const V8 = () => scenarioById('V8') as Scenario;
+  function probe(script: Script, opts: Parameters<typeof playScript>[2], change: Parameters<typeof whatIfRun>[1]): WhatIfResult {
+    const run = finalize(playScript(V8(), script, opts), 'eigen run');
+    const res = whatIfRun(run, change);
+    if (!res.ok) throw new Error(res.reason);
+    return res;
+  }
+  const skinAt5 = () => probe([{ t: 5, action: { type: 'exam', part: 'huid' } as RunnerAction }], { dt: 1, maxSeconds: 45 }, { kind: 'weglaten', index: 0 });
+
+  it('B1: een variant die bij de tijdsgrens nog loopt, krijgt een laatste trendpunt op dat moment; de eindtabel toont haar stilstand', () => {
+    const res = skinAt5();
+    expect(res.runner.t).toBe(45);
+    expect(res.runner.trend.at(-1)?.t).toBe(45);
+    expect(res.runner.snap.arrest).toBe(true);
+    const sum = whatIfSummary(res);
+    expect(sum.variant.arrest).toBe(true);
+    expect(sum.run.arrest).toBe(true);
+    for (const side of [sum.run, sum.variant]) {
+      const cells = whatIfCells(side);
+      expect([cells.hr, cells.map, cells.sao2]).toEqual(['– (stilstand)', '– (stilstand)', '– (stilstand)']);
+    }
+    // The chart's last point of either side is the moment that side reached; the table has no empty cell there.
+    for (const l of chart(res).lines) {
+      expect(l.run.at(-1)?.[0]).toBe(45);
+      expect(l.variant.at(-1)?.[0]).toBe(45);
+      const last = l.rows.at(-1)!;
+      expect(last.t).toBe(45);
+      expect(last.variant).not.toBeNull();
+    }
+  });
+
+  it('B2: een korte stilstand tussen twee trendpunten krijgt een band en staat in de tekst; periodes uit de toestandsovergangen', () => {
+    const res = probe([{ t: 41, action: { type: 'defibrillate', joules: 150, sync: false } as RunnerAction }], { dt: 1, maxSeconds: 60, variant: 1 }, { kind: 'weglaten', index: 0 });
+    // The engine logs the arrest at 0:40 and the return of the circulation at 0:41.
+    expect(res.original.log.some((l) => l.t === 40 && /Circulatiestilstand/.test(l.text))).toBe(true);
+    const c = chart(res);
+    expect(c.bands.filter((b) => b.side === 'run').map((b) => [b.t0, b.t1])).toEqual([[40, 41]]);
+    expect(c.bands.filter((b) => b.side === 'variant').map((b) => [b.t0, b.t1])).toEqual([[40, 60]]);
+    expect(c.arrest).toBe('Circulatiestilstand: in je run 0:40–0:41; in de variant 0:40–1:00.');
+  });
+
+  it('B2: periodes uit toestanden per stap (een overgang heet naar het begin van de stap waarin ze viel)', () => {
+    expect(arrestPeriods([false, false, true, false], 1, 'run').map((b) => [b.t0, b.t1])).toEqual([[1, 2]]);
+    expect(arrestPeriods([true, true, false], 0.5, 'run').map((b) => [b.t0, b.t1])).toEqual([[0, 0.5]]);
+    expect(arrestPeriods([false, true, true], 1, 'variant').map((b) => [b.t0, b.t1])).toEqual([[0, 2]]);
+    expect(arrestPeriods([false, false], 1, 'run')).toEqual([]);
+  });
+
+  it('B3: beide lijnen hebben een punt op het moment van de wijziging, met dezelfde waarde; vóór dat moment verschillen ze nergens', () => {
+    const res = probe([{ t: 69, action: { type: 'cpr', on: true } as RunnerAction }], { dt: 1, maxSeconds: 80 }, { kind: 'weglaten', index: 0 });
+    const c = chart(res);
+    expect(c.sameUntil).toBe(69);
+    const map = c.lines.find((l) => l.id === 'map')!;
+    const r69 = map.run.find(([t]) => t === 69);
+    const v69 = map.variant.find(([t]) => t === 69);
+    expect(r69).toBeDefined();
+    expect(v69).toEqual(r69);
+    // Drawn as straight segments: at 1:07 both lines lie between the points of 1:00 and 1:09, which are equal.
+    for (const [t, v] of map.variant) if (t <= 69) expect(map.run.find(([u]) => u === t)?.[1]).toBe(v);
+    expect(map.state.kind === 'anders' && map.state.from).toBe(70);
+    // The point at 1:09 is the run's own state then: replayed from 0:00 with the run's actions, independent of what-if.
+    const log = res.original.runlog;
+    const again = new ScenarioRunner(res.original.scenario, { seed: log.seed, layer: log.layer, dt: log.dt, level: log.level, variant: log.variant ?? 0 });
+    while (again.stepIndex < res.fromStep) again.step();
+    expect(again.trendPoint()).toEqual(res.atChange);
+  });
+
+  it('B3, B4: de cursor geeft de laatste meting op of vóór het moment, met haar tijd; na het einde van een lijn geen waarde', () => {
+    const pts: [number, number][] = [[60, 16], [69, 16.5], [70, 37]];
+    expect(pointAtOrBefore(pts, 67)).toEqual([60, 16]);
+    expect(pointAtOrBefore(pts, 69.5)).toEqual([69, 16.5]);
+    expect(pointAtOrBefore(pts, 70)).toEqual([70, 37]);
+    expect(pointAtOrBefore(pts, 70.5)).toBeNull();
+    expect(pointAtOrBefore(pts, 59)).toBeNull();
+  });
+
+  it('B4: de tijdas van Wat als eindigt bij het einde van de eigen run', () => {
+    const c = chart(skinAt5());
+    expect(c.x1).toBe(45);
+  });
+
+  it('B5: een verplaatste handeling na het einde van de variant heet in de markering gepland en niet uitgevoerd', () => {
+    const res = variant('V8-schadelijk', { kind: 'verplaatsen', index: 0, step: 1200 });
+    expect(res.end).toMatchObject({ kind: 'eigen_einde', t: 640 });
+    const labels = chart(res).markers.filter((m) => m.kind === 'action').map((m) => m.label);
+    expect(labels).toContain('Variant: Borstcompressies gestart gepland op 20:00, niet uitgevoerd: de variant eindigde al om 10:40');
+    expect(labels.some((l) => /^Variant: Borstcompressies gestart \(20:00\)$/.test(l))).toBe(false);
+  });
+
+  it('B5: een verplaatsing die wél wordt uitgevoerd, houdt de gewone markering', () => {
+    const res = variant('V8-schadelijk', { kind: 'verplaatsen', index: 0, step: 70 });
+    expect(chart(res).markers.map((m) => m.label)).toContain('Variant: Borstcompressies gestart (1:10)');
+  });
+
+  it('B7: één tijdnotatie; 69,5 s en 70 s zijn verschillend te lezen', () => {
+    expect(tijd(69.5)).toBe('1:09,5');
+    expect(tijd(70)).toBe('1:10');
+    expect(tijd(78.5)).toBe('1:18,5');
+    expect(tijd(640)).toBe('10:40');
+    const res = probe([{ t: 69.5, action: { type: 'cpr', on: true } as RunnerAction }], { dt: 0.5, maxSeconds: 78.5 }, { kind: 'weglaten', index: 0 });
+    const c = chart(res);
+    expect(c.markers.find((m) => m.kind === 'action')?.label).toBe('Je run: Borstcompressies gestart (1:09,5)');
+    expect(c.end).toBe('De variant is niet verder doorgerekend dan je run (1:18,5).');
+    expect(whatIfSummary(res).headline).toMatch(/op 1:18,5\./);
+    expect(c.bands.find((b) => b.side === 'gelijk')?.label).toBe('Gelijk aan je run tot 1:09,5');
   });
 });

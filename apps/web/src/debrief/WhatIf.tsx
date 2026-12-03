@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { stepAt, type WhatIfChange } from '@dsim/scenario';
-import { LineChart, mmss, type Band, type Marker } from '../charts/LineChart';
+import { LineChart, type Band, type Marker } from '../charts/LineChart';
 import { useApp } from '../store';
 import { P } from '../ui';
 import { trendDefs } from './timeline';
-import { whatIfSeries, type WhatIfChart } from '../sim/whatifChart';
+import { tijd as mmss, whatIfSeries, type WhatIfChart } from '../sim/whatifChart';
 import { clearWhatIf, currentWhatIf, describeChange, WHATIF_EXPLAIN, WHATIF_LABEL, whatIfChoices, whatIfCells, whatIfChangeText, whatIfFlagText, whatIfRun, whatIfSummary, type FinishedRun, type WhatIfSide } from '../sim/session';
 import { Panel } from '../ui';
 import type { WhatIfResult } from '@dsim/scenario';
@@ -39,7 +39,7 @@ function SideRow({ side, label, v }: { side: 'run' | 'variant'; label: string; v
 let lastChart: WhatIfChart | null = null;
 if (typeof window !== 'undefined') {
   const w = window as unknown as { dsim?: Record<string, unknown> };
-  if (w.dsim) w.dsim.whatIfTrend = () => (lastChart ? lastChart.lines.map((l) => ({ id: l.id, run: l.run.length, variant: l.variant.length, state: l.state, text: l.text })) : null);
+  if (w.dsim) w.dsim.whatIfTrend = () => (lastChart ? lastChart.lines.map((l) => ({ id: l.id, run: l.run.length, variant: l.variant.length, state: l.state, text: l.text, runPts: l.run, variantPts: l.variant, sameUntil: lastChart?.sameUntil ?? 0, x1: lastChart?.x1 ?? 0 })) : null);
 }
 
 const BAND_COLOR: Record<'run' | 'variant' | 'gelijk', string> = { gelijk: '#a8b0ba', run: '#ff8a80', variant: '#ffcc80' };
@@ -73,7 +73,9 @@ function WhatIfCharts({ res }: { res: WhatIfResult }) {
                 { id: 'variant', label: 'Variant', color, dashed: true, points: l.variant },
               ]}
               x0={0}
-              x1={Math.max(60, c.x1)}
+              x1={c.x1 > 0 ? c.x1 : 1}
+              formatT={mmss}
+              cursor="measured"
               height={110}
               decimals={l.decimals}
               markers={markers}

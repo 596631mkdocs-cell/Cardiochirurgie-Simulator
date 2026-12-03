@@ -1,5 +1,5 @@
 import { rhythmLabel, type RhythmKind } from '@dsim/physio-engine';
-import { describeAction, ScenarioRunner, type ActionTrace, type EndReason, type LoggedAction, type RunLog, type RunnerAction, type RunTrace } from './runner';
+import { describeAction, ScenarioRunner, type ActionTrace, type EndReason, type LoggedAction, type RunLog, type RunnerAction, type RunTrace, type TrendPoint } from './runner';
 import { checkRunlog, type RewindRefusal } from './rewind';
 import type { Scenario } from './schema';
 
@@ -98,6 +98,16 @@ export interface WhatIfResult {
    * otherwise: each shown once at its time, not under an action of that step.
    */
   events: WhatIfChance[];
+  /**
+   * Review R8c.3 B3: the patient at the start of step `fromStep`, before the change: the same in run and variant (both
+   * have the same course up to then). The charts draw both lines through it, so that they part only after the change.
+   */
+  atChange: TrendPoint;
+  /**
+   * Review R8c.3 B2: circulatory arrest per moment k·dt (k = 0 … the last step reached), from the state at the start of
+   * every step and after the last one; for the run and for the variant.
+   */
+  arrestAt: { original: boolean[]; variant: boolean[] };
   /** The first time the rhythm or an arrest differs from the run, after the last step included (review R8c B4), or null. */
   rhythmFrom: number | null;
   /** Unknown consequences ("gevolg onbekend") the variant has and the run has not. */
@@ -138,7 +148,18 @@ function playActions(r: ScenarioRunner, actions: Planned[], end: number, onStep?
   }
 }
 
-const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+/**
+ * Review R8c.3 B7: the one time notation of what-if (texts, markers, axis, table, cursor): minutes and seconds, and the
+ * part of a second when a moment has one (half steps), so that 69,5 s and 70 s read differently.
+ */
+export function tijd(t: number): string {
+  const centi = Math.round(t * 100);
+  const whole = Math.floor(centi / 100);
+  const part = centi - whole * 100;
+  const base = `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+  return part === 0 ? base : `${base},${String(part).padStart(2, '0').replace(/0$/, '')}`;
+}
+const mmss = tijd;
 
 /** Refuse a change that is not one, or that falls outside the run; null when it is valid. */
 function checkChange(log: RunLog, c: WhatIfChange, original: ScenarioRunner): string | null {
@@ -220,10 +241,17 @@ export function whatIf(base: WhatIfBase, change: WhatIfChange, opts: { onStep?: 
   const end = log.end_step as number;
   const actions = variantActions(log, change);
   const runner = new ScenarioRunner(scenario, { ...runnerOpts(log), trace: true, follow: { rngAt: trace.rngAt, actions: trace.actions } });
-  playActions(runner, actions, end, opts.onStep);
   const dt = log.dt;
   const old = log.actions[change.index] as LoggedAction;
   const fromStep = change.kind === 'verplaatsen' ? Math.min(change.step, old.step) : old.step;
+  // Before fromStep the variant is the run (same actions, same chance state), so it always reaches that step.
+  const at: { point: TrendPoint | null } = { point: null };
+  playActions(runner, actions, end, (r) => {
+    if (at.point === null && r.stepIndex === fromStep) at.point = r.trendPoint();
+    opts.onStep?.(r);
+  });
+  // Review R8c.3 B1: a variant still going at the end of the run gets its last trend point there.
+  if (runner.status === 'running') runner.closeTrend();
 
   // Later actions: what they gave in the run and in the variant (beslispunt 3a). The changed action itself is the change.
   const flags: WhatIfFlag[] = [];
@@ -273,6 +301,7 @@ export function whatIf(base: WhatIfBase, change: WhatIfChange, opts: { onStep?: 
     }
   }
 
+  const arrestOf = (states: string[]) => states.map((x) => x.endsWith('|1'));
   const seen = new Set(original.outOfModel.map((x) => `${x.t}\u0000${x.reason}`));
   return {
     ok: true,
@@ -286,6 +315,8 @@ export function whatIf(base: WhatIfBase, change: WhatIfChange, opts: { onStep?: 
     changeResult,
     chance,
     events,
+    atChange: at.point ?? runner.trendPoint(),
+    arrestAt: { original: arrestOf(oStates), variant: arrestOf(vStates) },
     rhythmFrom,
     outOfModel: runner.outOfModel.filter((x) => !seen.has(`${x.t}\u0000${x.reason}`)).map((x) => ({ ...x })),
     runOutOfModel: original.outOfModel.map((x) => ({ ...x })),

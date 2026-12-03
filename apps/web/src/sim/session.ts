@@ -1,7 +1,7 @@
 import { DRUGS, ENGINE_VERSION, EXAM_LABEL, type ExamPart, optionLabel, type InterpretableTest } from '@dsim/physio-engine';
 import { RUN_SCRIPTS, scenarioById, SCENARIOS } from '@dsim/content';
 import {
-  checkRunlog, describeAction, doseField, playScript, prepareRewind, prepareWhatIf, replay, rewindTo, ScenarioRunner, shockEnergies, whatIf, type DoseField, type Level, type RewindSource,
+  checkRunlog, describeAction, tijd, doseField, playScript, prepareRewind, prepareWhatIf, replay, rewindTo, ScenarioRunner, shockEnergies, whatIf, type DoseField, type Level, type RewindSource,
   type RunLog, type Scenario, type TrendPoint, formularyItem, MDO_LABEL, type MdoOption, type WhatIfBase, type WhatIfChange, type WhatIfFlag, type WhatIfResult,
 } from '@dsim/scenario';
 import { buildDebrief, scoreRun, type Debrief, type ScoreReport } from '@dsim/scoring';
@@ -402,9 +402,9 @@ export function clearWhatIf(run: FinishedRun) {
 /** Review R8c B6: the line of a later action that played out differently, or was not carried out, in words. */
 export function whatIfFlagText(res: WhatIfResult, f: WhatIfFlag): string {
   if (f.kind === 'niet_uitgevoerd') {
-    const end = mmss(res.runner.t);
+    const end = tijd(res.runner.t);
     return f.index === res.change.index
-      ? `in de variant gepland om ${mmss(f.t)}, maar niet uitgevoerd: de variant eindigde al om ${end}.`
+      ? `in de variant gepland om ${tijd(f.t)}, maar niet uitgevoerd: de variant eindigde al om ${end}.`
       : `niet meer uitgevoerd: de variant eindigde al om ${end}.`;
   }
   const ctx = f.context ? ` De patiënt lag er anders bij: in je run ${f.context.original}, in de variant ${f.context.variant}.` : '';
@@ -433,8 +433,8 @@ export function whatIfSummary(res: WhatIfResult): { run: WhatIfSide; variant: Wh
     const p = r.trend[r.trend.length - 1] as TrendPoint;
     return { status, t: r.t, hr: p.hr, map: p.map, sao2: p.sao2, lactate: p.lactate, arrest: p.arrest };
   };
-  const runStatus = `${res.originalEnd.reason} op ${mmss(res.originalEnd.t)}`;
-  const varStatus = res.end.kind === 'niet_doorgerekend' ? `niet verder doorgerekend dan je run (${mmss(res.end.t)})` : `${res.end.reason} op ${mmss(res.end.t)}`;
+  const runStatus = `${res.originalEnd.reason} op ${tijd(res.originalEnd.t)}`;
+  const varStatus = res.end.kind === 'niet_doorgerekend' ? `niet verder doorgerekend dan je run (${tijd(res.end.t)})` : `${res.end.reason} op ${tijd(res.end.t)}`;
   // The same end, or (tegenlezing T1) a run the learner ended and a variant still going at that same moment.
   const same = res.end.kind === 'eigen_einde'
     ? res.end.reason === res.originalEnd.reason && res.end.t === res.originalEnd.t
@@ -461,9 +461,9 @@ export function describeChange(run: FinishedRun, c: WhatIfChange): string {
   const a = log.actions[c.index];
   if (!a) return '';
   const text = describeAction(a.action, run.scenario, run.scenario.patient.weight_kg);
-  if (c.kind === 'weglaten') return `Weglaten: ${text} (${mmss(a.t)})`;
-  if (c.kind === 'verplaatsen') return `Naar ${mmss(c.step * log.dt)}: ${text} (was ${mmss(a.t)})`;
-  return `Andere dosis: ${text} (${mmss(a.t)}) wordt ${String(c.value).replace('.', ',')} ${doseUnit(a.action)}`.trim();
+  if (c.kind === 'weglaten') return `Weglaten: ${text} (${tijd(a.t)})`;
+  if (c.kind === 'verplaatsen') return `Naar ${tijd(c.step * log.dt)}: ${text} (was ${tijd(a.t)})`;
+  return `Andere dosis: ${text} (${tijd(a.t)}) wordt ${String(c.value).replace('.', ',')} ${doseUnit(a.action)}`.trim();
 }
 
 // Saved runlogs (local only, §11).

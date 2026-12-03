@@ -43,12 +43,19 @@ interface Props {
   showTable?: boolean;
   /** Hide the per-chart legend when a shared legend is shown for a stack of small multiples. */
   legend?: boolean;
+  /**
+   * Review R8c.3 B3, B4: 'measured' reads at the cursor the last point at or before it, with that point's time, and no
+   * value after a series has ended (what-if); 'nearest' (default) the nearest point.
+   */
+  cursor?: 'nearest' | 'measured';
 }
 
 const SURFACE = '#11151b';
 const GRID = '#262c35';
 const MUTED = '#a8b0ba';
 const TEXT = '#e8ecf1';
+/** Review R8c.3 B2: a short period (one step on a long axis) stays visible as a band at least this wide. */
+const MIN_BAND_PX = 3;
 
 function niceTicks(lo: number, hi: number, count = 3): number[] {
   const span = hi - lo || 1;
@@ -81,6 +88,21 @@ function valueAt(points: [number, number][], t: number): number | null {
   const a = points[lo] as [number, number];
   const b = points[hi] as [number, number];
   return Math.abs(t - a[0]) <= Math.abs(b[0] - t) ? a[1] : b[1];
+}
+
+/**
+ * Review R8c.3 B3, B4: the last point at or before t, or null before the first point and after the last one (a series
+ * that has ended has no value any more). Never a value from later than the cursor.
+ */
+export function pointAtOrBefore(points: readonly [number, number][], t: number): [number, number] | null {
+  let found: [number, number] | null = null;
+  for (const pt of points) {
+    if (pt[0] > t) break;
+    found = pt;
+  }
+  const last = points[points.length - 1];
+  if (!found || !last || t > last[0]) return null;
+  return found;
 }
 
 /** Single-axis line chart with crosshair tooltip, legend for ≥2 series and selective end labels. */
@@ -154,6 +176,7 @@ export function LineChart(p: Props) {
         width={w}
         height={h}
         role="img"
+        data-scale={JSON.stringify({ padL, iw, padT, ih, x0: p.x0, x1: p.x1, y0, y1 })}
         aria-label={`${p.title}${p.unit ? ` (${p.unit})` : ''}. ${summary}`}
         onMouseMove={(e) => { const t = tToX(e.clientX); setHoverT(t); p.onHoverT?.(t); }}
         onMouseLeave={() => { setHoverT(null); p.onHoverT?.(null); }}
@@ -175,7 +198,7 @@ export function LineChart(p: Props) {
           </g>
         )}
         {(p.bands ?? []).map((b, i) => (
-          <rect key={i} x={sx(Math.max(b.t0, p.x0))} y={padT} width={Math.max(0, sx(Math.min(b.t1, p.x1)) - sx(Math.max(b.t0, p.x0)))} height={ih} fill={b.color ?? '#6fb3ff'} opacity={0.1}>
+          <rect key={i} data-band={b.label} x={sx(Math.max(b.t0, p.x0))} y={padT} width={Math.max(b.t1 > b.t0 ? MIN_BAND_PX : 0, sx(Math.min(b.t1, p.x1)) - sx(Math.max(b.t0, p.x0)))} height={ih} fill={b.color ?? '#6fb3ff'} opacity={0.1}>
             <title>{b.label}</title>
           </rect>
         ))}
@@ -194,7 +217,7 @@ export function LineChart(p: Props) {
           </g>
         ))}
         {p.series.map((s) => (
-          <path key={s.id} d={path(s.points)} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dashed ? '5 4' : undefined} />
+          <path key={s.id} data-series={s.id} d={path(s.points)} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dashed ? '5 4' : undefined} />
         ))}
         {p.series.length <= 4 &&
           p.series.map((s, i) => {
@@ -213,11 +236,16 @@ export function LineChart(p: Props) {
       </svg>
       {shownT !== null && shownT !== undefined && shownT >= p.x0 && shownT <= p.x1 && (
         <div className="tooltip" style={{ left: Math.min(w - 150, sx(shownT) + 10), top: padT }}>
-          <div className="tooltip-t">{fmtT(shownT)}</div>
+          <div className="tooltip-t">{p.cursor === 'measured' ? `cursor ${fmtT(Math.floor(shownT))}` : fmtT(shownT)}</div>
           {p.series.map((s) => (
             <div key={s.id} className="tooltip-row">
               <span className="key" style={{ background: s.color }} />
-              {s.label}: <strong>{formatNumber(valueAt(s.points, shownT), dec)}</strong>
+              {s.label}: {p.cursor === 'measured' ? (() => {
+                const pt = pointAtOrBefore(s.points, shownT);
+                const end = s.points[s.points.length - 1];
+                if (pt) return <><strong>{formatNumber(pt[1], dec)}</strong> <span className="muted">(gemeten {fmtT(pt[0])})</span></>;
+                return <span className="muted">{end && shownT > end[0] ? `geen waarde: lijn geëindigd om ${fmtT(end[0])}` : 'geen waarde'}</span>;
+              })() : <strong>{formatNumber(valueAt(s.points, shownT), dec)}</strong>}
             </div>
           ))}
         </div>

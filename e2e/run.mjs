@@ -1489,6 +1489,47 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
     const rows = await p.locator('[data-testid="whatif-chart-table"]').first().locator('tbody tr').count();
     check('ronde 8c.3 (N9, N13): per waarde een grafiek met je run en de variant; de woorden komen uit dezelfde functie', await charts.isVisible() && Array.isArray(trend) && trend.length === (await p.locator('.whatif-chart').count()) && trend.length === texts.length && texts.join('|') === trend.map((x) => x.text).join('|') && /Je run en de variant naast elkaar: modelberekening met placeholderwaarden, geen voorspelling/.test(head) && /Doorgetrokken lijn = je run, gestippelde lijn = variant/.test(head) && !/veilig|geen effect|had niet uitgemaakt/i.test(head), `${trend?.length} grafieken; ${texts[0]}`);
     const map = trend.find((x) => x.id === 'map');
+    // Review R8c.3 B6: what is drawn, read back from the SVG: per chart the path of the run and of the variant must be
+    // the expected points under the chart's own scale, and the drawn lines may not part before the change.
+    const drawn = await p.evaluate(() => [...document.querySelectorAll('[data-testid^="whatif-chart-"].whatif-chart')].map((el) => {
+      const svg = el.querySelector('svg[data-scale]');
+      return { id: el.getAttribute('data-testid').replace('whatif-chart-', ''), scale: JSON.parse(svg?.getAttribute('data-scale') ?? 'null'), run: el.querySelector('path[data-series="run"]')?.getAttribute('d') ?? null, variant: el.querySelector('path[data-series="variant"]')?.getAttribute('d') ?? null };
+    }));
+    const pathOf = (pts, sc) => pts.filter(([t, v]) => t >= sc.x0 - 1 && t <= sc.x1 + 1 && Number.isFinite(v)).map(([t, v], i) => `${i ? 'L' : 'M'}${(sc.padL + ((t - sc.x0) / Math.max(1e-9, sc.x1 - sc.x0)) * sc.iw).toFixed(1)} ${(sc.padT + (1 - (v - sc.y0) / Math.max(1e-9, sc.y1 - sc.y0)) * sc.ih).toFixed(1)}`).join('');
+    const parse = (d) => [...(d ?? '').matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    const bad = [];
+    for (const x of trend) {
+      const g = drawn.find((d) => d.id === x.id);
+      if (!g || !g.scale) { bad.push(`${x.id}: geen grafiek`); continue; }
+      const rp = parse(g.run);
+      const vp = parse(g.variant);
+      if (rp.length !== x.run || vp.length !== x.variant) bad.push(`${x.id}: ${rp.length}/${x.run} run- en ${vp.length}/${x.variant} variantpunten getekend`);
+      if (g.run !== pathOf(x.runPts, g.scale) || g.variant !== pathOf(x.variantPts, g.scale)) bad.push(`${x.id}: getekende lijn wijkt af van de gegevens`);
+      // The first drawn point where the lines part: never before the change.
+      const sameX = g.scale.padL + (x.sameUntil / g.scale.x1) * g.scale.iw;
+      const ry = new Map(rp.map(([px, py]) => [px, py]));
+      const part = vp.find(([px, py]) => ry.has(px) && ry.get(px) !== py);
+      if (part && part[0] < sameX - 0.1) bad.push(`${x.id}: lijnen uiteen op x=${part[0]} vóór de wijziging (x=${sameX.toFixed(1)})`);
+      if (x.state.kind === 'anders' && !part) bad.push(`${x.id}: "anders", maar de getekende lijnen vallen samen`);
+    }
+    check('review R8c.3 (B6): de getekende lijnen van run en variant zijn de punten van de gegevens; ze lopen niet uiteen vóór de wijziging', bad.length === 0 && drawn.length === trend.length, bad.slice(0, 3).join('; ') || `${drawn.length} grafieken, MAP ${map.run}/${map.variant} punten getekend`);
+    // Review R8c.3 B4: the axis ends at the run's end; after the variant's end the cursor gives no value for it.
+    const mapChart = p.locator('[data-testid="whatif-chart-map"]');
+    const axisEnd = (await mapChart.locator('svg[data-scale] > text').evaluateAll((els) => els.map((e) => e.textContent))).at(-1);
+    const sc = drawn.find((d) => d.id === 'map').scale;
+    await mapChart.scrollIntoViewIfNeeded();
+    const hoverAt = async (t) => {
+      const box = await mapChart.locator('svg[data-scale]').boundingBox();
+      await p.mouse.move(box.x + sc.padL + (t / sc.x1) * sc.iw, box.y + sc.padT + sc.ih / 2);
+      await p.waitForTimeout(50);
+      return (await mapChart.locator('.tooltip').innerText()).replace(/\s+/g, ' ');
+    };
+    const lastVar = map.variantPts.at(-1);
+    const px = (sc.x1 - sc.x0) / sc.iw;
+    const atEnd = await hoverAt(lastVar[0] - 2 * px);
+    const after = await hoverAt(lastVar[0] + 3 * px);
+    await p.mouse.move(0, 0);
+    check('review R8c.3 (B4): de as eindigt bij het einde van je run; na het einde van de variant geeft de cursor voor haar geen waarde', axisEnd === sum.run.status.replace(/^.* op /, '') && /Variant: \d+ \(gemeten 10:[0-3]0\)/.test(atEnd) && /Variant: geen waarde: lijn geëindigd om 10:40/.test(after) && /Je run: \d+ \(gemeten /.test(after), `as tot ${axisEnd} (run: ${sum.run.status}); op het einde: ${atEnd}; erna: ${after}`);
     check('ronde 8c.3 (N6, N11): de variant stopt op haar einde (10:40), de tabel heeft elk tijdstip van beide lijnen', /De variant eindigt om 10:40: overleden/.test(head) && map.variant < map.run && rows >= map.run, `MAP: run ${map.run} punten, variant ${map.variant}, tabel ${rows} rijen`);
   }
   const headline = await p.locator('[data-testid="whatif-headline"]').innerText();
