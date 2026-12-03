@@ -97,3 +97,18 @@
 .icu-panel.off { display: none; }
 .dock-slot { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .dock-slot[hidden] { display: none; }
+
+/* From PR #38: the resuscitation bar and the stopped clock above the monitor, in its column. */
+.icu-main .monitor-wrap { gap: var(--s1); }
+.monitor-wrap > .resus-bar, .monitor-wrap > .hold-bar { flex: none; }
+/* Tegenlezing T2: in the monitor's column the bar stays one line at 1366 px, so the monitor loses little height. */
+.monitor-wrap > .resus-bar { gap: 2px 6px; padding: 3px var(--s2); font-size: 12px; }
+.monitor-wrap > .resus-bar strong { font-size: var(--fs-sm); text-transform: none; letter-spacing: 0; }
+.monitor-wrap > .resus-bar .tab { font-size: 16px; }
+.monitor-wrap > .resus-bar .btn { min-height: 28px; padding: 0 6px; font-size: 12px; }
+.hold-bar { padding: var(--s1) var(--s3); border-radius: var(--r); background: var(--panel-2); border: 1px solid var(--line-strong); font-size: var(--fs-sm); font-weight: 600; }
+/* Prescribing: the orders at the foot of the drawer, scrolling on their own; a running pump is marked. */
+/* Tegenlezing T1: the foot stays small on a low screen, so the list above keeps rows in view. */
+.modal-foot > .rx-orders { flex: 1 1 100%; max-height: clamp(56px, 14vh, 150px); overflow: auto; }
+.rx-orders .rx-h { margin-top: 0; }
+.badge.run-badge { color: #8fe3b0; border-color: #2f6b47; }

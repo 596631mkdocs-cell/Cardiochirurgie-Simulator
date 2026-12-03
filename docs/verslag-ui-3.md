@@ -89,3 +89,34 @@ T2, T4, T5, T6 en T8 faalden eerst op de bouw van vóór het herstel (zeven FAIL
 | T6 | Rijen in voorschrijven verspringen als een pomp start terwijl de lade open is | Volgorde vast bij openen en bij zoeken of categorie kiezen. e2e "U3 (T6)" |
 | T7 | Belpaneel: "reanimatiesein bovenin" klopt niet meer | Alleen de plaats: "linksonder in de werkbalk" |
 | T8 | HF op 0 tijdens VF; etCO2-voorwaarde niet getest; "mL/u" in "Nu" ontbrak; blindcontrole alleen het logboek; telling "onderweg" verborgen | Gat in de HF-trend tijdens een stilstand; Vitest voor etCO2; mL/u van de lopende dosis in "Nu" met e2e per rij; blindcontrole over alle kijkpanelen; "onderweg" voor schermlezers |
+
+## Aanvulling uit pull request #38 (U3.11–U3.15)
+
+Pull request #38 bouwde U3 tegelijk met #41; na het samenvoegen van #41 botsten 14 bestanden. De gebruiker koos:
+#38 sluiten en wat daar beter was overnemen. Overgenomen:
+
+- **U3.11** De reanimatiebalk staat boven de monitor, in de kolom van de monitor (stond onder het hele scherm).
+- **U3.12** Een balk "De klok staat stil zolang je belt" boven de monitor zolang het belpaneel in beeld is. Het
+  reanimatiesein sluit het belpaneel en gaat één keer uit: op `main` kon het in pauze of tijdens het bellen twee keer
+  in de wachtrij komen (nagespeeld: twee seinen in de runlog). De knop zegt dan "Sein gegeven, klok staat stil".
+- **U3.13** Hooguit twee meldingen tegelijk op de monitor (was vier); een tip wijkt als laatste.
+- **U3.14** De opdrachten onderaan de voorschrijflade, met een eigen scrollvak.
+- **U3.15** Label "loopt" bij lopende gemodelleerde pompen in voorschrijven.
+
+Niet overgenomen uit #38: de kolom "Nu" weghalen (de medicatietab gebruikt hem voor mL/u), de knop "Wijzigen" (de
+end-to-endcontroles en de voorbeeldruns spelen via "Opdragen"), het stilzetten van de golven tijdens het bellen.
+
+Controles: elk punt een end-to-endcontrole "U3.1x (uit #38)"; op de bouw van `main` falen ze alle zes.
+
+### Tegenlezing van de aanvulling
+
+| | Bevinding | Verwerkt |
+| --- | --- | --- |
+| T1 | Bij 1024×700 met twaalf opdrachten drukte de voet de lijst helemaal weg | Voet hooguit 14 % van de hoogte; e2e bij 1024×700 met tien opdrachten eist de naam van een middel in beeld |
+| T2 | De reanimatiebalk liep in de smallere kolom over twee regels; monitor bij 1366×768 kleiner dan op `main` | Compacte balk (12 px, kop zonder hoofdletters) op één regel: 36 px hoog bij 1366 (was 66); e2e eist ≤ 44 px |
+| T3 | Een tip (niet in het logboek) werd binnen een seconde verdrongen | Een tip wijkt als laatste |
+| T4 | Uitgeschakelde reanimatieknop zonder uitleg zolang het sein in de wachtrij staat | Label "Sein gegeven, klok staat stil"; e2e |
+| T5 | Een niet-gemodelleerd infuus krijgt geen "loopt" | Criterium U3.15 zegt nu "gemodelleerde pomp"; de opdracht toont al "gevolg onbekend" |
+| T6 | Tests meten de klokbalk achter een ander paneel en de nieuwe uitslagen niet | e2e wisselt naar Logboek (balk weg); telt alleen nieuwe uitslagen |
+
+Nog open (ook op `main`): bij 1024×700 neemt het filter van voorschrijven 214 px en een rij 185 px, dus past er geen hele rij zonder scrollen; alleen de naam van het eerste middel. Verder valt de knop "Tweede verpleegkundige vragen" valt bij veel opdrachten in het scrollvak van de voet.

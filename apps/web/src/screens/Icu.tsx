@@ -139,6 +139,17 @@ interface Toast {
 }
 
 const SPEEDS = [1, 2, 4, 8];
+// Messages shown at once on the monitor: a burst must not cover it (layout, not clinical; from PR #38). All stay in the log.
+const MAX_TOASTS = 2;
+// A tip is not in the log, so it gives way last (tegenlezing T3): the oldest other message goes first.
+function capToasts(ts: Toast[]): Toast[] {
+  const out = [...ts];
+  while (out.length > MAX_TOASTS) {
+    const k = out.findIndex((x) => x.kind !== 'tip');
+    out.splice(k < 0 ? 0 : k, 1);
+  }
+  return out;
+}
 
 /**
  * UI round U3 (proposal B, docs/ui/README.md §2): one tool bar on the left. Acting (top) opens the action as a panel
@@ -254,7 +265,7 @@ export function IcuRun({ id }: { id: string }) {
           else if (e.kind === 'besluit' || e.kind === 'waarschuwing' || e.kind === 'gebeurtenis') add.push({ id: ++toastId, kind: e.kind, text: e.text });
         }
         if (add.length) {
-          setToasts((ts) => [...ts, ...add].slice(-4));
+          setToasts((ts) => capToasts([...ts, ...add]));
           for (const a of add) window.setTimeout(() => setToasts((ts) => ts.filter((x) => x.id !== a.id)), 9000);
         }
       }
@@ -264,7 +275,7 @@ export function IcuRun({ id }: { id: string }) {
           if (runner.t >= h.t_s && !shownHints.current.has(k)) {
             shownHints.current.add(k);
             const id = ++toastId;
-            setToasts((ts) => [...ts, { id, kind: 'tip', text: `Tip: ${h.text}` }].slice(-4));
+            setToasts((ts) => capToasts([...ts, { id, kind: 'tip', text: `Tip: ${h.text}` }]));
             window.setTimeout(() => setToasts((ts) => ts.filter((x) => x.id !== id)), 20000);
           }
         });
@@ -366,6 +377,10 @@ export function IcuRun({ id }: { id: string }) {
   // Resuscitation call: one action, separate from consulting a colleague.
   const rea = runner.calls.filter((c) => c.who === 'reanimatieteam');
   const reaState = rea.some((c) => !c.delivered) ? 'onderweg' : rea.length ? 'aan bed' : null;
+  // Paused or calling, the signal waits in the queue: it must not be given twice (from PR #38).
+  const reaQueued = runner.queued().some((a) => a.type === 'rea_alarm');
+  // The clock stands still while the call panel is open; the screen says so above the monitor.
+  const callHold = dialog === 'call' && !ended;
 
   return (
     <ParamsContext.Provider value={runner.params}>
@@ -437,9 +452,9 @@ export function IcuRun({ id }: { id: string }) {
               ))}
             </div>
             </div>
-            <button className="wbtn rea-btn" onClick={() => act({ type: 'rea_alarm' })} disabled={ended || reaState === 'onderweg'} aria-label="Reanimatiesein geven">
+            <button className="wbtn rea-btn" onClick={() => { if (dialog === 'call') setDialog(null); act({ type: 'rea_alarm' }); }} disabled={ended || reaState === 'onderweg' || reaQueued} aria-label="Reanimatiesein geven">
               <span className="wglyph" aria-hidden="true">✚</span>
-              <span className="wlab">{reaState === 'onderweg' ? 'Rea-team onderweg' : reaState === 'aan bed' ? 'Rea-team aan bed' : 'Reanimatie\u00adsein'}</span>
+              <span className="wlab">{reaQueued ? 'Sein gegeven, klok staat stil' : reaState === 'onderweg' ? 'Rea-team onderweg' : reaState === 'aan bed' ? 'Rea-team aan bed' : 'Reanimatie\u00adsein'}</span>
             </button>
           </div>
           {/* One element in the same place whether open or not, so the kept action panels are never remounted. */}
@@ -488,6 +503,18 @@ export function IcuRun({ id }: { id: string }) {
             )}
           </div>
           <div className="monitor-wrap">
+            {/* From PR #38: the resuscitation bar and the stopped clock sit above the monitor, in its column. */}
+            {arrest.active && recognised && !ended && (
+              <div className="resus-bar" role="alert">
+                <strong>Circulatiestilstand</strong>
+                <span className="tab">{hms(runner.t - arrest.since)}</span>
+                <span>compressies {runner.snap.cpr ? 'lopen' : 'gestopt'} · {arrest.shocks} {arrest.shocks === 1 ? 'schok' : 'schokken'}</span>
+                <button className="btn" onClick={() => act({ type: 'cpr', on: !runner.snap.cpr })}>{runner.snap.cpr ? 'Compressies stoppen' : 'Compressies starten'}</button>
+                <button className="btn" onClick={() => act({ type: 'rhythm_check' })}>Ritmecontrole</button>
+                <button className="btn danger" onClick={() => setDialog('rhythm')}>Defibrillator en medicatie</button>
+              </div>
+            )}
+            {callHold && <div className="hold-bar" role="status">De klok staat stil zolang je belt: typen duurt langer dan spreken.</div>}
             <BedsideMonitor runner={runner} runtime={runtime} units={settings.units} alarms={alarms} scales={scales} paused={paused} />
             {/* Messages sit on the monitor, above its bottom row, never over the panel and its buttons (tegenlezing T4). */}
             <div className="toasts" aria-live="polite">
@@ -495,16 +522,6 @@ export function IcuRun({ id }: { id: string }) {
             </div>
           </div>
         </main>
-        {arrest.active && recognised && !ended && (
-          <div className="resus-bar" role="alert">
-            <strong>Circulatiestilstand</strong>
-            <span className="tab">{hms(runner.t - arrest.since)}</span>
-            <span>compressies {runner.snap.cpr ? 'lopen' : 'gestopt'} · {arrest.shocks} {arrest.shocks === 1 ? 'schok' : 'schokken'}</span>
-            <button className="btn" onClick={() => act({ type: 'cpr', on: !runner.snap.cpr })}>{runner.snap.cpr ? 'Compressies stoppen' : 'Compressies starten'}</button>
-            <button className="btn" onClick={() => act({ type: 'rhythm_check' })}>Ritmecontrole</button>
-            <button className="btn danger" onClick={() => setDialog('rhythm')}>Defibrillator en medicatie</button>
-          </div>
-        )}
         {runner.mdoOpen && dialog !== 'mdo' && !ended && (
           <div className="mdo-bar" role="status">
             <strong>Overleg (MDO)</strong>
