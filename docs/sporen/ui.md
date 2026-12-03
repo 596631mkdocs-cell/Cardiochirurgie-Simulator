@@ -1,20 +1,20 @@
 # Werkstand UI-spoor
 
-Bijgewerkt: 2 december 2026.
+Bijgewerkt: 3 december 2026.
 
 ## Waar we zijn
 
-U1 en U1.1 (basis en startmenu A) zijn samengevoegd. U3 (IC aan bed B en voorschrijven B, met F6, F7 en F10 uit het
-speelmoment van 2 december) is gebouwd op branch `claude/magical-brahmagupta-fvp6mo`, met een pull request naar
-`main`. Criteria: `docs/rondes/ronde-U3.md`; verslag met tegenlezing: `docs/verslag-ui-3.md`; schermafdrukken:
-`docs/ui/u3/na/`. `pnpm check` groen (1560 tests, e2e 303/303).
+U1, U1.1 en U3 zijn samengevoegd (U3 als #41). #38, een tweede bouw van U3 door een andere sessie, is gesloten als
+vervangen; wat daar beter was (U3.11–U3.15: reanimatiebalk boven de monitor, klokbalk bij bellen, sein één keer,
+twee meldingen, opdrachten onderaan voorschrijven, label "loopt") staat in een kleine pull request op branch
+`claude/magical-brahmagupta-fvp6mo`. Criteria onderaan `docs/rondes/ronde-U3.md`; verslag en tegenlezing in
+`docs/verslag-ui-3.md`.
 
 - De basis staat nog in `apps/web/src/basis.css` (A601); U3 voegt `apps/web/src/ic-bed.css` toe (na `basis.css`).
 
 ## Volgende stap
 
-1. Review U3: de CI en het speelmoment van de gebruiker (IC-dienst V1 spelen: werkbalk, voorschrijven naast de
-   monitor, tab Medicatie, tab Trends, de cartoon).
+1. Review van de aanvulling U3.11–U3.15: de CI en het speelmoment (U3 en de aanvulling samen spelen: V1 en V8).
 2. Daarna U4: debrief (B).
 3. Eigen kleine PR: `basis.css` en `ic-bed.css` opnemen in `styles.css` en `icu.css` (#31 is samengevoegd).
 4. Als IC 17.1 stand-by levert: de knop Stand-by in de medicatietab aanzetten (staat er nu uit, met uitleg). Als IC

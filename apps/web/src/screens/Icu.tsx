@@ -141,6 +141,15 @@ interface Toast {
 const SPEEDS = [1, 2, 4, 8];
 // Messages shown at once on the monitor: a burst must not cover it (layout, not clinical; from PR #38). All stay in the log.
 const MAX_TOASTS = 2;
+// A tip is not in the log, so it gives way last (tegenlezing T3): the oldest other message goes first.
+function capToasts(ts: Toast[]): Toast[] {
+  const out = [...ts];
+  while (out.length > MAX_TOASTS) {
+    const k = out.findIndex((x) => x.kind !== 'tip');
+    out.splice(k < 0 ? 0 : k, 1);
+  }
+  return out;
+}
 
 /**
  * UI round U3 (proposal B, docs/ui/README.md §2): one tool bar on the left. Acting (top) opens the action as a panel
@@ -256,7 +265,7 @@ export function IcuRun({ id }: { id: string }) {
           else if (e.kind === 'besluit' || e.kind === 'waarschuwing' || e.kind === 'gebeurtenis') add.push({ id: ++toastId, kind: e.kind, text: e.text });
         }
         if (add.length) {
-          setToasts((ts) => [...ts, ...add].slice(-MAX_TOASTS));
+          setToasts((ts) => capToasts([...ts, ...add]));
           for (const a of add) window.setTimeout(() => setToasts((ts) => ts.filter((x) => x.id !== a.id)), 9000);
         }
       }
@@ -266,7 +275,7 @@ export function IcuRun({ id }: { id: string }) {
           if (runner.t >= h.t_s && !shownHints.current.has(k)) {
             shownHints.current.add(k);
             const id = ++toastId;
-            setToasts((ts) => [...ts, { id, kind: 'tip', text: `Tip: ${h.text}` }].slice(-MAX_TOASTS));
+            setToasts((ts) => capToasts([...ts, { id, kind: 'tip', text: `Tip: ${h.text}` }]));
             window.setTimeout(() => setToasts((ts) => ts.filter((x) => x.id !== id)), 20000);
           }
         });
@@ -445,7 +454,7 @@ export function IcuRun({ id }: { id: string }) {
             </div>
             <button className="wbtn rea-btn" onClick={() => { if (dialog === 'call') setDialog(null); act({ type: 'rea_alarm' }); }} disabled={ended || reaState === 'onderweg' || reaQueued} aria-label="Reanimatiesein geven">
               <span className="wglyph" aria-hidden="true">✚</span>
-              <span className="wlab">{reaState === 'onderweg' ? 'Rea-team onderweg' : reaState === 'aan bed' ? 'Rea-team aan bed' : 'Reanimatie\u00adsein'}</span>
+              <span className="wlab">{reaQueued ? 'Sein gegeven, klok staat stil' : reaState === 'onderweg' ? 'Rea-team onderweg' : reaState === 'aan bed' ? 'Rea-team aan bed' : 'Reanimatie\u00adsein'}</span>
             </button>
           </div>
           {/* One element in the same place whether open or not, so the kept action panels are never remounted. */}

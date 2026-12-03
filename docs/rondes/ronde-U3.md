@@ -35,8 +35,8 @@ meldingstekst.
 
 | | Criterium | Controle |
 | --- | --- | --- |
-| U3.11 | De reanimatiebalk staat boven de monitor, in de kolom van de monitor, en laat de monitor vrij | e2e "U3.11 (uit #38) …" (V8-goed) |
-| U3.12 | Zolang het belpaneel open is, staat boven de monitor dat de klok stilstaat; het reanimatiesein sluit het belpaneel en gaat één keer uit, ook als het in de wachtrij staat | e2e "U3.12 (uit #38) …" (2) |
-| U3.13 | Bij een reeks meldingen staan er hooguit twee tegelijk op de monitor; alle staan in het logboek | e2e "U3.13 (uit #38) …" |
-| U3.14 | De opdrachten staan onderaan de voorschrijflade en blijven in beeld, hoe lang de lijst erboven ook is | e2e "U3.14 (uit #38) …" |
-| U3.15 | In voorschrijven draagt elke lopende pomp het label "loopt", een stilstaande niet | e2e "U3.15 (uit #38) …" |
+| U3.11 | De reanimatiebalk staat boven de monitor, in de kolom van de monitor, op één regel bij 1366 px, en laat de monitor vrij | e2e "U3.11 (uit #38) …" (V8-goed) |
+| U3.12 | Zolang het belpaneel open is, staat boven de monitor dat de klok stilstaat; het reanimatiesein sluit het belpaneel en gaat één keer uit, ook als het in de wachtrij staat; de knop zegt dan "Sein gegeven, klok staat stil". Achter een ander paneel loopt de klok en staat de balk er niet | e2e "U3.12 (uit #38) …" (2) |
+| U3.13 | Bij een reeks meldingen staan er hooguit twee tegelijk op de monitor; een tip wijkt als laatste (hij staat niet in het logboek), de andere staan in het logboek | e2e "U3.13 (uit #38) …" |
+| U3.14 | De opdrachten staan onderaan de voorschrijflade en blijven in beeld; bij 1024×700 met veel opdrachten blijft er boven de opdrachten een middel in beeld | e2e "U3.14 (uit #38) …" |
+| U3.15 | In voorschrijven draagt elke lopende gemodelleerde pomp het label "loopt", een stilstaande niet (een niet-gemodelleerd infuus heeft geen loopstand in het model; de opdracht toont "gevolg onbekend") | e2e "U3.15 (uit #38) …" |
