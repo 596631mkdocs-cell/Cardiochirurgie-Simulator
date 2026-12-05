@@ -7,7 +7,7 @@ import { bestGrasp, driveIdeal, jawLowest, padBite, pronate } from '../ok/holder
 import { needleSpec, TASK_NEEDLES, type NeedleId } from '../ok/needles';
 import { SKID_TEXT } from '../ok/pad';
 import type { DrawSizes } from '../ok/scale';
-import { needleFrame, needlePoint, needleTangent, OrSim, padPredictions, PHASE_NL, punctureThreshold, surfaceAngle, WEEFSEL_NOTE, type TaskId, type Vec3 } from '../ok/sim';
+import { needleFrame, needlePoint, needleTangent, OrSim, padPredictions, PHASE_NL, PINCET_GRENZEN, punctureThreshold, surfaceAngle, WEEFSEL_NOTE, wondNote, type TaskId, type Vec3 } from '../ok/sim';
 import { OrView } from '../ok/view';
 import { download } from '../storage';
 import { AppHeader, CopyButton, Disclaimer, P, Panel, Segmented } from '../ui';
@@ -190,7 +190,16 @@ function ForcepsPanel({ sim }: { sim: OrSim }) {
       <p className="small" role="status" data-testid="ok-forceps">
         Pincet: {f.open <= 0 ? 'dicht' : f.open >= spec.maxOpening ? `open (${nl(f.open, 1)} mm)` : `${nl(f.open, 1)} mm open`}; {low >= 0 ? `punten ${nl(low, 1)} mm boven het weefsel` : `drukt het weefsel ${nl(-low, 1)} mm in (${nl(sim.forcepsForce, 2)} N, modelwaarde)`}.
       </p>
-      <p className="small muted" data-testid="ok-forceps-limits">Het pincet beweegt, opent en sluit (C) en drukt het weefsel in. Het pakt de naald nog niet (subdoel 10.2), verandert de prikkracht nog niet (subdoel 10.3) en pakt geen weefsel vast (ronde 11). De instrumenten raken elkaar nog niet: ze gaan door elkaar heen. De grens voor te hard drukken komt in subdoel 10.3; tot dan telt drukken niet als fout. Punt {nl(spec.tipWidth, 1)} × {nl(spec.tipThickness, 1)} mm, grootste opening {nl(spec.maxOpening, 0)} mm: aannames zonder bron, alle placeholder. {sim.forcepsClosures}× gesloten.</p>
+      <p className="small muted" data-testid="ok-forceps-limits">{PINCET_GRENZEN} Punt {nl(spec.tipWidth, 1)} × {nl(spec.tipThickness, 1)} mm, grootste opening {nl(spec.maxOpening, 0)} mm: aannames zonder bron, alle placeholder. {sim.forcepsClosures}× gesloten.</p>
+      {/* Round 11.2a (P9, P10): the grasp on a wound edge, and what the wound's model does and does not do. */}
+      {sim.wond && (
+        <p className="small" role="status" data-testid="ok-greep">
+          {sim.greep
+            ? `Greep: het pincet houdt de ${sim.greep.zijde === 'A' ? 'insteekkant' : 'uitsteekkant'} van de wond vast. Eversiehoek bij het pincet ${nl(sim.greep.hoek, 0)}°, til ${nl(sim.greep.til, 1)} mm, kracht van de greep ${nl(sim.greep.kracht, 2)} N (modelwaarden; bij ${nl(sim.wp.holdForce, 1)} N glipt de rand).`
+            : 'Greep: het pincet houdt geen wondrand vast.'} {sim.grepen}× gepakt, {sim.geglipt}× geglipt.
+        </p>
+      )}
+      {sim.wond && <p className="small muted" data-testid="ok-wondmodel">{wondNote(sim.wp)}</p>}
     </Panel>
   );
 }
@@ -508,6 +517,8 @@ export function OkSim() {
         return true;
       },
       project: (p: Vec3) => viewRef.current?.project(p) ?? null,
+      // Round 11.2a: how far the wound is drawn open now (mm between its two edges).
+      woundGap: () => viewRef.current?.woundGap ?? 0,
       plan: (u: number, r: number, depth: number, tilt = 0, dir: 1 | -1 = 1) => {
         const m = maRef.current;
         return m ? planBite(m.annulus, m.sim.p.needleRadius, u, r, depth, tilt, dir) : null;
