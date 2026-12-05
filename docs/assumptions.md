@@ -870,3 +870,23 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   zuurstof noemt de voorwaarde: de extra ademprikkel verdwijnt pas als de PaO2 boven de drempel komt (patiënt 0 op
   420 s: neusbril 4 L/min → PaO2 42,9, AF 33,9; high flow 60 L/min FiO2 1 → PaO2 66,8, AF 15,0). Dit vervangt de
   formulering "met zuurstof verdwijnt de snelle ademhaling" van A421.
+- **A281** (review R11.1, B1) Liggen twee of meer koppelingen van het kussen op dezelfde vlek, of is een vlek precies
+  een menging van twee andere (drie instrumenten op één roosterlijn), dan is de gezamenlijke oplossing niet eenduidig.
+  Het getekende kussen wordt dan opgelost met elke koppeling als zeer stijve veer (relatieve meegeving 1e-6, structureel)
+  in plaats van als harde voorwaarde: voorwaarden die overeenkomen worden gehaald (twee instrumenten op dezelfde plek
+  geven de deuk van de diepste), voorwaarden die elkaar tegenspreken (dezelfde vlek van onderen getild en van boven
+  gedrukt) komen halverwege uit. De krachten per instrument veranderen niet: die leest elk instrument alleen. Eigen
+  modelkeuze; wat weefsel doet dat tussen twee instrumenten klem zit, is niet gemodelleerd (V250).
+- **A282** (review R11.1, B2) De risicostructuren van de annulus worden beoordeeld aan het eind van elke fysicastap
+  waarin de naald in het weefsel zit, op de stand van die stap. Tussen twee stappen (1/120 s; langer bij een beeld
+  boven het plafond van 12 stappen) wordt de weg van de naald niet geveegd: een structuur die dunner is dan de
+  verplaatsing van één stap kan nog gemist worden.
+- **A283** (review R11.1, B3) In T0 telt de eerste aanraking: de plek en het tijdstip waarop de punt binnen de stap de
+  aanraakhoogte (0,2 mm boven het oppervlak) bereikte. Het gat van een prik ligt waar de punt was toen de kracht de
+  prikgrens haalde. De taak eindigt na de stap van de laatste aanraking, zodat een prik in dezelfde beweging nog telt.
+- **A284** (review R11.1, B4; vervangt de eerste zin van A270) Het paneel toont twee waarden: de belasting van het
+  weefsel nu (die van de laatste fysicastap, de stap van de getekende maas) en de grootste belasting binnen dit beeld
+  (de zwaarste stap van het beeld). De debrief telt de grootste waarde van de poging.
+- **A285** (review R11.1, B5) Het tijdstip van een grens binnen een fysicastap volgt de vastgelegde weg van de hand:
+  de standen aan elk beeldeinde binnen de stap, geprojecteerd op de rechte weg tussen de stand van de vorige en van
+  deze stap. De weg zelf blijft binnen een stap die rechte lijn; een bocht tussen twee stappen wordt niet gevolgd.

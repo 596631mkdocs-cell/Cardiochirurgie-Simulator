@@ -1,8 +1,16 @@
 # Werkstand OK-spoor
 
-Bijgewerkt: 2026-12-03 (11.1 gebouwd, quasi-statisch), daarvoor 2026-12-01 (voorbereiding 11.1, alleen docs).
-Branch: `claude/nifty-cannon-aqzq5e` (vanaf `main` `c758d0c`): 11.1, het vervormbare kussen met de vaste stap. Model
-van de OK-fysica: `ok-11.1`. Pull request: #46 naar `main` (wacht op de CI en de review door Astra).
+Bijgewerkt: 2026-12-05 (review R11.1 verwerkt), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch).
+Branch van deze stand: `ronde-11-1-herstel-r11-1` (vanaf `main` `0838203`): het herstel van review R11.1 (issue #57),
+zeven bevindingen. Model van de OK-fysica: `ok-11.1`.
+
+Branches van dit spoor:
+
+| Branch | Wat | Pull request |
+| --- | --- | --- |
+| `ronde-11-1-herstel-r11-1` | Review R11.1 verwerkt (B1–B7) | naar `main`; volledige review (blokkerende B1: de reviewer kijkt opnieuw) |
+| `ronde-11-2-randen` | Criteria 11.2 (alleen docs) | #51 naar `main` |
+| `ronde-11-2a-snede-greep` | 11.2a: de snede en de greep van het pincet (model en tests klaar; scherm, paneel en end-to-end nog niet) | nog geen; basis `ronde-11-2-randen` |
 
 ## Waar we zijn
 
@@ -19,6 +27,17 @@ van de OK-fysica: `ok-11.1`. Pull request: #46 naar `main` (wacht op de CI en de
   - paneel en debrief zeggen dat het weefsel quasi-statisch en lineair is gerekend.
   Verslag: `docs/verslag-ronde-11.md`. Aannames A266–A274, vragen V244–V246. De tegenlezing vond acht punten
   (T1–T8); alle verwerkt met een test die eerst faalt of bij een mutatie rood wordt.
+- **11.1 staat in `main`** (pull request #46, `0838203`). **Review R11.1 (issue #57) is verwerkt** op
+  `ronde-11-1-herstel-r11-1`: B1 (samenvallende contacten gaven NaN), B2 (risico's van MA per stap), B3 (T0: eerste
+  aanraking en gat op de plek van de prik), B4 (paneel: belasting nu en piek van het beeld apart), B5 (de test bood de
+  genoemde snelheid niet aan; tijdstip binnen een stap), B6 (N5 mist geen bestand meer), B7 (de N8-meting). Elk met
+  een test die op `main` faalde; verslag onder "Review R11.1 verwerkt" in `docs/verslag-ronde-11.md`. Aannames
+  A281–A285, vraag V250, lessen 36–38.
+- **N8 is met de herziene meting niet gehaald** op de meetmachine van de sessie (koud B p95 24,4 ms, warm 9,8 ms;
+  grens 8 ms). Zie "Te beslissen", punt 3.
+- **11.2a** (de snede en de greep) is gebouwd tot en met het model en zijn 26 tests op `ronde-11-2a-snede-greep`
+  (`1db4251`); het scherm, het paneel, de end-to-endcontroles, de tijdmeting, de twee tegenlezingen en het verslag
+  volgen nadat dit herstel in de stapel is gehaald (de referentie van P7 wordt dan opnieuw gemaakt).
 - **Ronde 10.2 tot en met 10.4** wachten tot 11.1 in `main` staat; de criteria van 10.2 en 10.3 worden dan opnieuw
   voorgelegd, op het nieuwe weefsel.
 
@@ -42,13 +61,14 @@ van de OK-fysica: `ok-11.1`. Pull request: #46 naar `main` (wacht op de CI en de
 
 ## Volgende stap
 
-1. **Review van 11.1 door Astra** (modelgedrag verandert: volledige blinde review). Daarna de review verwerken met
-   `review-verwerken`.
-2. **Speelmoment 11.1** van de gebruiker: T1 en T0 spelen op de laptop; voelt de huid nu echt, en haalt de laptop
+1. Pull request van het herstel naar `main`; antwoord in issue #57. De reviewer kijkt opnieuw naar B1 (blokkerend).
+2. Het herstel in de stapel halen (`ronde-11-2-randen`, `ronde-11-2a-snede-greep`), de referenties van P7 en van de
+   oude export opnieuw maken en P7 draaien.
+3. 11.2a afmaken (scherm, paneel, end-to-end, meting, twee tegenlezingen, verslag, pull request op `ronde-11-2-randen`),
+   daarna 11.2b gestapeld op 11.2a.
+4. **Speelmoment 11.1** van de gebruiker: T1 en T0 spelen op de laptop; voelt de huid nu echt, en haalt de laptop
    minstens 30 beelden per seconde in T1 (N8)?
-3. Na samenvoegen: `ronde-criteria 10.2` opnieuw, op het nieuwe weefsel.
-4. Stapelen mag hooguit één subdoel: alleen criteria of metingen zolang 11.1 open staat en er nog een tweede pull
-   request van dit spoor komt.
+5. `main` binnenhalen (merge, geen rebase) zodra pull request #49 erin staat.
 
 Niet zelf samenvoegen.
 
@@ -59,8 +79,12 @@ Niet zelf samenvoegen.
    Kies je niets: zo blijft het, en N4 geldt voor de getekende (geschaalde) toestand.
 2. **De review van 10.1.** 10.1 is zonder review door Astra in `main` gekomen. Voorstel: meenemen in de review van
    11.1. Kies je niets: zo gebeurt het.
-3. **Rekentijd (N8).** Op deze machine zonder GPU p95 ongeveer 8,2 ms per beeld van 60 Hz, op de grens van 8 ms.
-   Voorstel: beslissen na de meting op je laptop bij het speelmoment. Kies je niets: zo blijft het.
+3. **Rekentijd (N8), na de herziene meting van review R11.1 (B7).** Op de meetmachine zonder GPU: een beeld van twee
+   stappen met de uitlezing van de maas kost koud p95 24,4 ms en warm 9,8 ms (grens 8 ms); de reviewer mat op zijn
+   machine 9,6 ms in de eerste ronde en 3,7–3,8 ms daarna. Voorstel: een klein subdoel "11.1 rekentijd" dat (a) de
+   kernen van het werkgebied vooraf rekent tijdens de ruisvloer en (b) de uitlezing optelt uit bewaarde kernen in
+   plaats van per beeld terug te substitueren; (b) verandert de getekende maas op afrondingsniveau en vraagt daarom
+   nieuwe referenties. Kies je niets: het blijft zoals het is tot je speelmoment op de laptop, en N8 blijft open.
 4. De releasenaam in de app (`apps/web/src/i18n.ts`, "Release R2.9 · ronde 9") delen de sporen; niet aangepast.
 5. De vragen V240–V246 in `docs/open-questions.md`; voor 11.1 vooral V241 (één scheur of meerdere), V242 (naveren),
    V244 (tekengrens) en V245 (2,2 % aan de rand).
@@ -88,6 +112,7 @@ Niet zelf samenvoegen.
 ## Nummers
 
 Aannames A200–A399, vragen V200–V299. Uitgedeeld: A200–A221 en V200–V208 (rondes 9 en 10), A260–A265 en V240–V243
-(de meting voor ronde 11), A266–A274 en V244–V246 (11.1). Volgende vrije nummers: **A275 en V247**; A222–A259 en V209–V239 blijven ongebruikt, zodat
-de volgorde niet terugspringt. De lessen van het OK-spoor uit de review van R10.0 zijn 21–29 in
-`docs/lessen-uit-reviews.md`.
+(de meting voor ronde 11), A266–A274 en V244–V246 (11.1), A275–A280 en V247–V249 (11.2a, op zijn eigen branch),
+A281–A285 en V250 (review R11.1). Volgende vrije nummers: **A286 en V251**; A222–A259 en V209–V239 blijven
+ongebruikt, zodat de volgorde niet terugspringt. De lessen van het OK-spoor: 21–29 (review R10.0) en 36–38 (review
+R11.1) in `docs/lessen-uit-reviews.md`; 34 en 35 zijn van het IC-spoor (pull requests #49 en #53).

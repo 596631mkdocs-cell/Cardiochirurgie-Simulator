@@ -83,7 +83,8 @@ Headless Chromium met softwarerendering op de meetmachine van deze sessie (geen 
 - **Elke last alleen**: de punt, elk gat, bek, schacht en pincet worden elk uitgelezen alsof ze alleen op het kussen
   staan; de tekening is het gezamenlijke evenwicht. Een gat naast de drukkende punt verandert de prikkracht dus niet.
 - **Het oppervlak onder een drukkende punt** zakt ongeveer 1,7 keer de puntdiepte (het vlekje volgt de punt gemiddeld).
-- **N8** ligt op de grens (8,2 ms p95 op deze machine); de GPU-meting op de laptop ontbreekt.
+- **N8** is met de herziene meting van review R11.1 (B7) op deze machine niet gehaald: zie "Review R11.1 verwerkt".
+  De 8,2 ms van de eerste meting miste de uitlezing van de maas; de GPU-meting op de laptop ontbreekt.
 - Het tekenen leest de maas alleen als de vervorming verandert (sleutel op de vervorming van de simulatie).
 
 ## Eigen controle (docs/lessen-uit-reviews.md)
@@ -145,6 +146,7 @@ Blind, op `da106ea` tegen `c758d0c`. Acht bevindingen, alle verwerkt.
 Niet nagespeeld, door de tegenlezer noch door mij: de risicolaag van MA (`checkRisks`) controleert per beeld en niet
 per stap, zoals vóór 11.1. Een risicostructuur die tussen twee beelden wordt geraakt en weer verlaten, kan zo gemist
 worden; dat staat open voor de review.
+(Review R11.1, B2: nagespeeld en hersteld; de risicolaag oordeelt nu per fysicastap.)
 
 ## Modelwissels
 
@@ -153,3 +155,76 @@ worden; dat staat open voor de review.
   houddiepte 0,5–2 mm, ν 0,3, toplaag 0,4 en 1,5 mm (alle nog omgeklapt). Opgeleverd: oorzaak (de lineaire oplossing,
   niet de maas; fijnere lagen of een breder vlekje helpen niet) en de begrenzer van de getekende toestand met test.
   Overgenomen; de OK-tests en de volledige controle zijn daarna groen.
+
+## Review R11.1 verwerkt (5 december 2026)
+
+Issue #57, op `main` `0838203`. Branch `ronde-11-1-herstel-r11-1`. De vier proeven die de reviewer als script gaf
+(B1–B4) gaven hier exact zijn uitkomsten; B5 en B7 zijn nagespeeld met zijn beeldreeks en opstelling. Alle zeven
+bevindingen zijn verwerkt, elk met een test die op `main` faalde.
+
+| # | Wat er was | Wat er nu is | Test (faalde op `main`) |
+| --- | --- | --- | --- |
+| B1 | Naaldpunt en pincet op dezelfde vlek: twee gelijke rijen in de gezamenlijke oplossing, pivot nul, energie NaN, 6210 coördinaten niet eindig | Een pivot onder 1e-9 van zijn diagonaal meldt een afhankelijke set; die wordt zacht opgelost (A281). Een set zonder afhankelijkheid is bitgelijk aan voorheen; de krachten per instrument veranderen niet | `B1 proef`, `B1 bijna` (0 tot 0,01 mm ernaast, zes dieptecombinaties), `B1 andere volgorde en drie`, `B1 afhankelijk zonder samenvallen`, `B1 tegengesteld`, `B1 twee gaten`, `B1 in de simulatie` (T0 en T1) |
+| B2 | MA keek per beeld naar de risicostructuren: 12 mm door de sinus coronarius in één beeld van 100 ms gaf geen treffer (+1,374 mm), in twaalf beelden wel (−3,389 mm) | Na elke fysicastap, met het tijdstip van die stap (A282) | `B2 door de structuur`, `B2 insteek en erdoor`, `B2 erdoor en eruit`: treffer, tijdstip en vrije afstand gelijk bij 1, 2, 3, 5 en 12 beelden en een onregelmatige reeks |
+| B3 | T0 oordeelde aan het eind van de stap: "Doel 1 geraakt (0,0 mm)" en het gat op het doel, terwijl de aanraking 7,2 mm en de prik 4,61 mm ernaast vielen | De eerste aanraking op haar eigen plek en tijdstip; het gat waar de punt was bij de prik; gebeurtenissen in tijdsvolgorde (A283) | `B3 proef`, `B3 omgekeerd`, `B3 tussenin`, `B3 laatste doel`, `B3 recht omlaag` |
+| B4 | Het paneel hield de zwaarste stap van het beeld vast bij de maas van de laatste stap: vlak kussen, 0,063 N | `sim.force` is de laatste stap, `sim.forcePeak` de zwaarste van het beeld; het paneel noemt beide (A284) | `B4 proef`, `B4 beeldsnelheid`, `B4 grens binnen het beeld`; end-to-end: beide rijen in het paneel |
+| B5 | `T2 snelle sleep` bood bij 500–3000 mm/s steeds 432 mm/s aan; bij echte 3000 mm/s kregen de scheuren de tijden 2,673, 5,359 en 8,046 ms (de punt was er na 0,770, 1,543 en 2,317 ms) | De testhulp kapt het laatste beeld op het eindtijdstip af en de test leest de aangeboden snelheid terug; het tijdstip binnen een stap volgt de vastgelegde weg van de hand (A285) | `T2 snelle sleep` (36–3000 mm/s bij 60 en 1000 Hz, elk scheurtijdstip tegen de vastgelegde beweging), `T2 wisselende snelheid binnen één stap` (vijf beeldreeksen) |
+| B6 | N5 bleef groen als een heel testbestand ontbrak | N5 vergelijkt de namen met de verwachte verzameling | `N5 volledig`: ontbrekend, onbekend, veranderd en een label buiten de lijst |
+| B7 | De N8-meting stopte na `sim.update` en miste de gezamenlijke oplossing (die pas bij de eerste uitlezing van de maas wordt gerekend); in de opstelling van de pull request prikte de naald in plaats van te glijden | Het script meet beelden van precies twee stappen met één uitlezing, in de opstelling van de reviewer, koud en warm, opwarming apart, en stopt met een foutcode als de naald niet glijdt | Het script controleert zichzelf (twee stappen per beeld, fase, gegleden afstand, pincet drukt) |
+
+### N8 opnieuw gemeten
+
+`scripts/dev/r11_fysica_ok.mjs --rondes=5` op de build van deze branch, headless Chromium met softwarerendering op
+de meetmachine van deze sessie (4 kernen, geen GPU); 85 beelden per ronde na zes beelden opwarming. A is alleen
+`sim.update`, B met één uitlezing van de maas (de maat voor N8).
+
+| | A p95 | B mediaan | B p95 | B hoogste | beelden boven 8 ms |
+| --- | --- | --- | --- | --- | --- |
+| Koud (elke vlek onder de instrumenten is nieuw) | 19,8 ms | 13,0 ms | **24,4 ms** | 33,6 ms | 314 van 425 |
+| Warm (hetzelfde stuk nog een keer) | 4,4 ms | 5,7 ms | **9,8 ms** | 23,6 ms | 78 van 425 |
+
+Opwarming (hoogste van de eerste zes beelden per ronde): koud B 26 tot 43 ms, warm B 8 tot 13 ms. De naald gleed in
+elke ronde (fase indrukken, 11,9 tot 12,0 mm, gebeurtenis "glijdt", geen insteek); het pincet drukte 1,30 N.
+
+**N8 (hooguit 8 ms p95) is op deze machine niet gehaald**, koud niet en warm net niet. De reviewer mat op zijn
+machine p95 A/B 7,1/9,6 ms in de eerste ronde en 1,3/3,8 en 1,2/3,7 ms daarna. Waar de tijd zit: (1) de eerste keer
+dat een instrument een roosterpunt van het kussen bezoekt, wordt de kern van dat punt opgelost (één voorwaartse
+substitutie over de hele maas per kern; koud ongeveer anderhalve kern per beeld); (2) elke uitlezing van de
+gezamenlijke toestand kost één terugwaartse substitutie over de hele maas (het verschil tussen A en B, warm
+ongeveer 3 ms). Beide zijn rekenwerk, geen modelgedrag. Niet in deze herstelronde opgelost; het voorstel staat in
+de werkstand (kernen van het werkgebied vooraf rekenen tijdens de ruisvloer; de uitlezing uit bewaarde kernen
+optellen in plaats van per beeld terug te substitueren).
+
+### Wat hierdoor verandert voor de gebruiker
+
+- Geen NaN-kussen meer als de naaldpunt en het pincet op dezelfde plek staan.
+- In MA telt een structuur die binnen één beeld wordt geraakt en weer verlaten.
+- In T0 beslist de plek van de eerste aanraking, niet waar de punt aan het eind van de stap was.
+- Het paneel heeft een rij erbij: "Grootste belasting binnen dit beeld". "Belasting van het weefsel nu" hoort bij
+  het kussen dat getekend is.
+- Tijdstempels van prik, uitsteek, scheur, doel en mis kunnen bij een beeldsnelheid die geen deler van 120 Hz is
+  een fractie van een stap (hooguit 8,3 ms) verschuiven; bij 10, 30, 60 en 120 Hz zijn ze bitgelijk aan voorheen.
+
+### Wat nog niet klopt
+
+- N8, zie boven.
+- A282: tussen twee stappen wordt de weg van de naald niet geveegd.
+- A281: weefsel dat klem zit tussen twee instrumenten is niet gemodelleerd (V250).
+- Vlak boven de grens van A281 (twee tegengestelde vlekken 0,0001 mm uit elkaar) tekent het kussen bijna vlak
+  (de begrenzer van A271 schaalt de vervorming terug); daaronder komt het halverwege uit. Zonder betekenis voor het
+  oefenen, maar het is een sprong.
+
+### Buiten het spoor geraakt
+
+- `apps/web/src/screens/Ok.tsx`: twee rijen in het paneel (B4: "Belasting van het weefsel nu" en "Grootste belasting
+  binnen dit beeld", `data-testid="ok-load-peak"`).
+- `e2e/run.mjs`: één controle (B4).
+
+### Eigen controle (lessen 36–38, nieuw uit deze review)
+
+36. Twee voorwaarden op dezelfde plek: gedaan (B1, zeven tests).
+37. Elke laag per stap: gedaan voor de risico's van MA, T0, het paneel en de tijdstempels. Nagelopen op andere
+    plekken die na een beeld oordelen: het pincet staat aan het eind van een beeld waar de hand het zette en een
+    sluiting telt bij het eind van het beeld (A270, ongewijzigd, staat in het paneel van het pincet); `AnnulusTask.sync`
+    loopt nu ook per stap.
+38. Test en meting: gedaan (B5 leest de aangeboden snelheid terug; B7 controleert zichzelf; B6 vergelijkt de namen).
