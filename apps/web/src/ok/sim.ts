@@ -136,7 +136,7 @@ export interface OrParams {
  */
 export const OK_MODEL = 'ok-11.1.1';
 /** Round 11.1: what the debrief says about the tissue model (N12). */
-export const WEEFSEL_NOTE = 'Het kussen is quasi-statisch en lineair elastisch gerekend: een maas van tetraëders waarin elke rekenstap een evenwicht is, zonder massa en zonder naveren (losgelaten staat het direct terug). Krachten en drempels zijn modelwaarden uit het register (placeholder). De kracht onder de naaldpunt en op de gaten wordt via de maas uitgelezen, elke last alsof hij alleen op het kussen staat; de bek, de schacht en het pincet houden de wet van ronde 7 bij hun diepte. Buiten het werkgebied is de maas grof; daar gelden voor de punt en de gaten ook de krachten van ronde 7 bij hun eigen indrukking. Een tweede instrument verandert de krachten op de naald niet. Grote vervormingen (meer dan enkele millimeters) zijn met een lineair model niet betrouwbaar: wordt een cel van de maas te plat, dan tekent het scherm een kleinere vervorming dan de belasting zou geven; de krachten in het paneel blijven die van de volle belasting.';
+export const WEEFSEL_NOTE = 'Het kussen is quasi-statisch en lineair elastisch gerekend: een maas van tetraëders waarin elke rekenstap een evenwicht is, zonder massa en zonder naveren (losgelaten staat het direct terug). Krachten en drempels zijn modelwaarden uit het register (placeholder). De kracht onder de naaldpunt en op de gaten wordt via de maas uitgelezen, elke last alsof hij alleen op het kussen staat; de bek, de schacht en het pincet houden de wet van ronde 7 bij hun diepte. Buiten het werkgebied is de maas grof; daar gelden voor de punt en de gaten ook de krachten van ronde 7 bij hun eigen indrukking. Een tweede instrument verandert de krachten op de naald niet. Grote vervormingen (meer dan enkele millimeters) zijn met een lineair model niet betrouwbaar: wordt een cel van de maas te plat, dan tekent het scherm een kleinere vervorming dan de belasting zou geven; de krachten in het paneel blijven die van de volle belasting. Waar twee instrumenten elkaar vlak naast elkaar tegenwerken (het ene tilt, het andere drukt), is het getekende kussen een benadering: het komt ertussenin uit en volgt de instrumenten daar niet precies; wat weefsel doet dat tussen twee instrumenten klem zit, is niet gemodelleerd.';
 /** T0: the targets are spread over this field around the middle of the pad (mm). */
 export const T0_FIELD = { x: 36, z: 22 };
 
@@ -720,6 +720,8 @@ export class OrSim {
   private trail: { t: number; pose: NeedlePose }[] = [];
   /** The way of the hand over the step being played, as (moment, fraction of the way); empty without a frame end inside it. */
   private stepWay: { t: number; s: number }[] = [];
+  /** The way of the needle in the last physics step, with the moments of the hand (see `pathOf`). */
+  stepPath: { t: number; pose: NeedlePose }[] = [];
   /** Round 11.1: the hand's pose (and the forceps') at the end of the last frame: the start of this frame's motion. */
   private hand: NeedlePose;
   private handForceps: ForcepsPose | null = null;
@@ -849,7 +851,11 @@ export class OrSim {
   }
 
   private log(kind: OrEvent['kind'], text: string, t = this.t) {
-    this.events.push({ t, kind, text });
+    // Kept in the order of their moments (review R11.1, second tegenlezing): something judged after a step, such as a
+    // risk structure, can have happened before a limit of that same step.
+    let i = this.events.length;
+    while (i > 0 && (this.events[i - 1] as OrEvent).t > t) i--;
+    this.events.splice(i, 0, { t, kind, text });
   }
 
   /**
@@ -954,7 +960,9 @@ export class OrSim {
       this.stepLen = ts - this.lastStepT;
       this.t = ts;
       this.stepWay = smooth ? wayOf(this.trail, ts, q) : [];
+      const before = this.pose();
       this.step(this.stepLen, q, fq);
+      this.stepPath = this.pathOf(before, q, ts);
       this.lastStepT = ts;
       this.trail = [{ t: ts, pose: q }];
       this.stepsTaken++;
@@ -1479,6 +1487,21 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
    * since the last step, then the needle now. If the needle was not where the hand was at the last step (the tissue or
    * the jaws held it), only the straight way from its own last pose is known.
    */
+  /**
+   * Review R11.1 (second tegenlezing): the way the needle went in the step just taken, for whoever judges after the step
+   * (the risk structures of the annulus): from its pose before the step by the poses of the hand at the frame ends inside
+   * the step to its pose now, each with its moment. Only when the needle was with the hand at both ends; otherwise (the
+   * holder stopped it, it was let go, the simulation placed it) the straight way from before to now.
+   */
+  private pathOf(before: NeedlePose, hand: NeedlePose, t: number): { t: number; pose: NeedlePose }[] {
+    const now = this.pose();
+    const same = (a: NeedlePose, b: NeedlePose) => Math.abs(a.c[0] - b.c[0]) + Math.abs(a.c[1] - b.c[1]) + Math.abs(a.c[2] - b.c[2])
+      + Math.abs(a.theta - b.theta) + Math.abs(a.yaw - b.yaw) + Math.abs(a.roll - b.roll) < POSE_EPS;
+    const first = this.trail[0];
+    if (first && this.trail.length > 1 && same(first.pose, before) && same(hand, now)) return [...this.trail, { t, pose: now }];
+    return [{ t: this.stepStart, pose: before }, { t, pose: now }];
+  }
+
   private needleWay(): { t: number; pose: NeedlePose }[] {
     const now = { t: this.t, pose: this.pose() };
     const first = this.trail[0];
@@ -1660,7 +1683,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
    * lateral load of that moment is recorded like every load that is shown, and above the tear force the hole tears out to
    * where the needle left (`to`, by default where the needle passes the surface nearest to the hole).
    */
-  private leaveByEntry(pose: NeedlePose, to?: Vec3) {
+  private leaveByEntry(pose: NeedlePose, to?: Vec3, when = this.t) {
     const p = this.p;
     const s = this.current as Stitch;
     const { load: read, h } = this.holeLoadAt(this.entryIdx, pose);
@@ -1675,7 +1698,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
       const end = to ?? this.surfaceOnCircle(h.q, pose.c, h.frame);
       const hole = this.holes[this.entryIdx] as Vec3[];
       this.tears++;
-      this.log('scheur', this.tearText(load));
+      this.log('scheur', this.tearText(load), when);
       this.tearMarks.push({ from: [...h.q], to: [...end] });
       if (planar(h.q, hole[0] as Vec3) < planar(h.q, hole[hole.length - 1] as Vec3)) hole.unshift([...end]);
       else hole.push([...end]);
@@ -1690,7 +1713,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
       ? `Naald uit het weefsel getrokken; het insteekgat is daarbij ${nl(dragged, 1)} mm uitgescheurd (${nl(load, 1)} N zijwaarts, grens ${nl(p.tearForce, 1)} N): een scheur zonder steek.`
       : dragged > RELAX_SHOWN
       ? `Naald teruggetrokken door het insteekgat, dat de naald ${nl(dragged, 1)} mm had meegetrokken (${nl(load, 1)} N zijwaarts op dat moment): een gat zonder steek, en weefsel dat opzij is getrokken.`
-      : 'Naald langs de boog teruggetrokken door het insteekgat: geen nieuwe kracht, wel een gat zonder steek.');
+      : 'Naald langs de boog teruggetrokken door het insteekgat: geen nieuwe kracht, wel een gat zonder steek.', when);
   }
 
   /**
@@ -1858,7 +1881,8 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     // Review R10.0 (B5): a tip makes an exit only with its point leading and pointing up. A tip that comes up in any
     // other way on the side of its entry hole leaves by that hole (it cannot cut backwards or sideways).
     if (!x.cuts && this.atEntrySide(x)) {
-      this.leaveByEntry(x.pose, at);
+      // At the moment the hand had the tip at the surface (review R11.1, second tegenlezing), not at the end of the step.
+      this.leaveByEntry(x.pose, at, this.within(x.f));
       return;
     }
     const hole = this.holeNear(at);

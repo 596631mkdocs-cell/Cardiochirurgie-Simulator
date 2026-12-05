@@ -264,6 +264,29 @@ describe('Review R11.1 B1: samenvallende contactvoorwaarden', () => {
     }
   });
 
+  it('B1 één instrument met twee koppelingen op dezelfde vlek (tweede tegenlezing): de kracht blijft eindig en wordt gedeeld', () => {
+    const { sim } = make('T0');
+    const base = sim.kussen!;
+    const [x, z] = [0.37, -3.5];
+    const alone = pressed(base, [{ x, z, depth: 0.3 }]).force('i0', 'i0');
+    expect(Math.abs(alone)).toBeGreaterThan(1e-3);
+    const k = new KussenToestand(base.mesh, base.minVolume);
+    k.begin();
+    for (const role of ['a', 'b']) k.couple('g', { role, comp: 1, deep: false, x, z, target: -0.3, oneSided: false });
+    // The two rows of this one instrument are the same: no single hard solution. Together they carry what one would.
+    const [a, b] = [k.force('g', 'a'), k.force('g', 'b')];
+    expect(Number.isFinite(a) && Number.isFinite(b)).toBe(true);
+    expect(Math.abs(a + b - alone)).toBeLessThanOrEqual(1e-5 * Math.abs(alone));
+    expect(Math.abs(a - b)).toBeLessThanOrEqual(1e-9 * Math.abs(alone));
+  });
+
+  it('B1 label (tweede tegenlezing): het paneel zegt dat het getekende kussen een benadering is waar instrumenten elkaar tegenwerken', () => {
+    const { sim } = make('T1');
+    const note = sim.metrics().find((m) => m.id === 'weefselmodel')?.note ?? '';
+    expect(note).toMatch(/tegenwerken/);
+    expect(note).toMatch(/klem zit, is niet gemodelleerd/);
+  });
+
   it('B1 in de simulatie: het pincet op, vlak naast en dieper of ondieper dan de naaldpunt, in T0 en T1', () => {
     for (const task of ['T0', 'T1'] as const) {
       for (const d of [0, 1e-12, 1e-7, 1e-3]) for (const dy of [0, -0.2, 0.05]) {
