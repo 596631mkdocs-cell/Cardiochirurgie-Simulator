@@ -1,6 +1,6 @@
 # Werkstand OK-spoor
 
-Bijgewerkt: 2026-12-05 (review R11.1 verwerkt), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch).
+Bijgewerkt: 2026-12-05 (review R11.1 verwerkt, twee tegenlezingen verwerkt, `main` met #49 binnengehaald), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch).
 Branch van deze stand: `ronde-11-1-herstel-r11-1` (vanaf `main` `0838203`): het herstel van review R11.1 (issue #57),
 zeven bevindingen. Model van de OK-fysica: `ok-11.1.1`.
 
@@ -32,7 +32,13 @@ Branches van dit spoor:
   aanraking en gat op de plek van de prik), B4 (paneel: belasting nu en piek van het beeld apart), B5 (de test bood de
   genoemde snelheid niet aan; tijdstip binnen een stap), B6 (N5 mist geen bestand meer), B7 (de N8-meting). Elk met
   een test die op `main` faalde; verslag onder "Review R11.1 verwerkt" in `docs/verslag-ronde-11.md`. Aannames
-  A281–A285, vraag V250, lessen 36–38.
+  A281–A285 en A289, vraag V250, lessen 36–39.
+- **Twee tegenlezingen van het herstel**, beide met de subagent `tegenlezer` (de lezing op het tweede model brak af op
+  de verbruiksgrens van dat model). De eerste vond T1–T8 (onder meer: een sprong bij tegengestelde contacten vlak naast
+  elkaar, de risicolaag miste een passage binnen één stap, het model hoorde anders te heten: nu `ok-11.1.1`); de tweede
+  zes punten (het tijdstip van een risicotreffer volgde de stap en niet de hand). Alles verwerkt met een test die
+  eerst faalde, op twee na die met een proef zijn afgewezen of vastgelegd: de waarde van de pivotgrens, en het gat van
+  een prik bij een geknikte weg binnen één stap (A283).
 - **N8 is met de herziene meting niet gehaald** op de meetmachine van de sessie (koud B p95 19,3 ms, warm 8,3 ms;
   grens 8 ms). Zie "Te beslissen", punt 3.
 - **11.2a** (de snede en de greep) is gebouwd tot en met het model en zijn 26 tests op `ronde-11-2a-snede-greep`
@@ -61,14 +67,15 @@ Branches van dit spoor:
 
 ## Volgende stap
 
-1. Pull request van het herstel naar `main`; antwoord in issue #57. De reviewer kijkt opnieuw naar B1 (blokkerend).
-2. Het herstel in de stapel halen (`ronde-11-2-randen`, `ronde-11-2a-snede-greep`), de referenties van P7 en van de
-   oude export opnieuw maken en P7 draaien.
+1. Pull request van het herstel naar `main` (PR_HERSTEL); antwoord in issue #57. De reviewer kijkt opnieuw naar B1
+   (blokkerend).
+2. Het herstel staat in `ronde-11-2a-snede-greep` (P7 bitgelijk gebleven, de export van P12 opnieuw gemaakt); het moet
+   nog in `ronde-11-2-randen` (#51).
 3. 11.2a afmaken (scherm, paneel, end-to-end, meting, twee tegenlezingen, verslag, pull request op `ronde-11-2-randen`),
    daarna 11.2b gestapeld op 11.2a.
 4. **Speelmoment 11.1** van de gebruiker: T1 en T0 spelen op de laptop; voelt de huid nu echt, en haalt de laptop
    minstens 30 beelden per seconde in T1 (N8)?
-5. `main` binnenhalen (merge, geen rebase) zodra pull request #49 erin staat.
+5. `main` met #49 is binnengehaald in het herstel en in 11.2a (merge, geen rebase).
 
 Niet zelf samenvoegen.
 
@@ -108,12 +115,16 @@ Niet zelf samenvoegen.
 
 ## Open escalaties
 
-(geen) `fysica-ontwerper` is voor 11.1 één keer ingezet (de omgeklapte tekening bij N6); één inzet blijft over.
+- De tweede tegenlezing op het tweede model (besluit van 3 december, punt 3) brak af op de verbruiksgrens van dat
+  model ("resets Dec 8"). Zoals het besluit zegt, is de tegenlezer daarna twee keer gedraaid; dat staat in elke pull
+  request. Tot de grens voorbij is, geldt dat ook voor 11.2a en 11.2b.
+- `fysica-ontwerper` is voor 11.1 één keer ingezet (de omgeklapte tekening bij N6).
 
 ## Nummers
 
 Aannames A200–A399, vragen V200–V299. Uitgedeeld: A200–A221 en V200–V208 (rondes 9 en 10), A260–A265 en V240–V243
 (de meting voor ronde 11), A266–A274 en V244–V246 (11.1), A275–A280 en V247–V249 (11.2a, op zijn eigen branch),
-A281–A285 en V250 (review R11.1). Volgende vrije nummers: **A286 en V251**; A222–A259 en V209–V239 blijven
-ongebruikt, zodat de volgorde niet terugspringt. De lessen van het OK-spoor: 21–29 (review R10.0) en 36–38 (review
-R11.1) in `docs/lessen-uit-reviews.md`; 34 en 35 zijn van het IC-spoor (pull requests #49 en #53).
+A286–A288 (11.2a, na het herstel), A281–A285, A289 en V250 (review R11.1). Volgende vrije nummers: **A290 en V251**;
+A222–A259 en V209–V239 blijven ongebruikt, zodat de volgorde niet terugspringt. De lessen van het OK-spoor: 21–29
+(review R10.0) en 36–39 (review R11.1) in `docs/lessen-uit-reviews.md`; 34 en 35 zijn van het IC-spoor (pull
+requests #49 en #53).

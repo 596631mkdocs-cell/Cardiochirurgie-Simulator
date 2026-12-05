@@ -214,10 +214,13 @@ optellen in plaats van per beeld terug te substitueren).
 ### Wat nog niet klopt
 
 - N8, zie boven.
-- A282: binnen een stap is de weg van de naald een rechte menging van twee standen; een structuur dunner dan 0,25 mm
-  kan nog gemist worden.
+- A282: de risicolaag volgt de weg van de hand, de fysica binnen een stap alleen de rechte weg: een uitstap die binnen
+  één stap heen en terug gaat, geeft een treffer maar geen scheur. Een structuur dunner dan 0,25 mm kan nog gemist
+  worden.
 - A283: een beweging die binnen één fysicastap het weefsel in en weer uit gaat (alleen boven 120 Hz) geeft in T0 de
   aanraking, maar geen prik en geen gat.
+- A283: knikt de weg binnen één fysicastap, dan ligt het gat van een prik op de rechte lijn van de stap en niet op de
+  echte weg (1,7 mm bij een knik van 2,5 mm in beelden van een halve stap; 0,35 mm bij 144 Hz).
 - A281: weefsel dat klem zit tussen twee instrumenten is niet gemodelleerd (V250). Contacten die elkaar tegenwerken
   worden getekend met een meegeving; de drie getallen daarvan zijn keuzes voor de tekening, zonder bron.
 - A281: twee instrumenten die elkaar op 0,7 tot 2 mm tegenwerken (tegendruk met het pincet vlak naast een uittentende
@@ -277,6 +280,28 @@ Mutatieproeven op de nieuwe tak van het kussen (elk teruggedraaid):
 
 De tweede tegenlezing zou volgens het besluit van 3 december op het tweede model draaien; die brak af op de
 verbruiksgrens van dat model. Ze is daarom opnieuw gedaan met de subagent `tegenlezer` zoals hij is, blind voor de
-eerste. Zie hieronder.
+eerste.
 
-TWEEDE_TEGENLEZING_HIER
+### Tweede tegenlezing van het herstel
+
+Dezelfde subagent, blind voor de eerste, op commit `d66e139` (na de eerste tegenlezing). Hij speelde de proeven uit
+het issue na (B1: 0,0043 N·mm, geen niet-eindige coördinaat; B2: treffer bij 1 en 12 beelden, −3,490 mm, 22,92 ms;
+B3: "Naast het doel (7,2 mm)", gat op de plek van de prik; B4: nu 0 N, piek 0,0628 N; B6: "ontbreekt") en gaf B1–B6
+en de nieuwe mechanismen elk een mutatieproef (33 mutaties; 30 rood, 3 groen: de twee van punt 5 en een gelijkwaardige
+kortsluiting in `touchAt`). Zes punten, geen blokkerend.
+
+| # | Wat hij vond | Wat ermee gedaan is |
+| --- | --- | --- |
+| 1 (belangrijk) | Het tijdstip van een risicotreffer volgde de stap, niet de hand: 4 ms stilhouden en dan 12 mm in 1 ms gaf de treffer op 1,91 ms, vóór de hand bewoog; de lijst van gebeurtenissen stond niet op tijd; scheur en terugtrekken via het insteekgat vielen aan het eind van de stap | Verwerkt (A282, A285). De risicolaag loopt de vastgelegde weg van de hand af; `leaveByEntry` krijgt het moment van de doorgang; de lijst blijft gesorteerd. Tests `B2 het tijdstip volgt de hand` (vijf gevallen), `B2 eruit via het insteekgat`; `B2 binnen één stap` deelt nu door de duur van de beweging zelf |
+| 2 (klein) | T0, een geknikte weg binnen één stap: de aanraking volgt de echte weg, het gat ligt op de rechte lijn (1,735 mm ernaast; 0,347 mm bij 144 Hz) | Nagespeeld, klopt. Niet opgelost: het vraagt een fysicastap die de beeldeinden volgt, en dat is het ontwerp van de vaste stap (A285). Vastgelegd in A283 en onder "Wat nog niet klopt" |
+| 3 (klein) | Heen en terug door een structuur binnen één stap liet geen treffer achter | Verwerkt met punt 1: test `B2 heen en terug binnen één stap` |
+| 4 (klein) | Contacten die elkaar tegenwerken gaven al op 1 tot 2 mm mee, en ook in een gewone hap (de bek naast het insteekgat, 0,195 mm); het paneel zei niets over het meegeven | Het eerste had ik zelf al gevonden en hersteld (drempel 8, test `B1 gewone hap`). Het label is toegevoegd aan de tekst van het weefselmodel in paneel en debrief (test `B1 label`) |
+| 5 (klein) | De kwadratische overgang wordt niet gemeten; het zachte pad voor één instrument met afhankelijke koppelingen is vanuit de simulatie onbereikbaar | Overgang: afgewezen; lineair en kwadratisch zijn beide zonder sprong, de test eist geen sprong en niet de vorm. Zachte pad: test `B1 één instrument met twee koppelingen op dezelfde vlek` op het kussen zelf; zonder dat pad rood |
+| 6 (informatie) | N8 op zijn machine: koud 20,6 ms, warm 8,5 ms (B p95) | Komt overeen met de meting hierboven; N8 blijft open |
+
+Mutatieproeven op wat hierna veranderde (elk teruggedraaid): het tijdstip van de treffer op het eind van de stap
+(vier B2-tests rood), alleen de rechte weg (vier rood), de lijst niet gesorteerd (twee rood), terugtrekken weer aan
+het eind van de stap (één rood), het zachte pad voor één instrument uit (één rood).
+
+Het model en de tests van 11.1 zelf (N1–N13) kregen in deze lezing geen eigen mutatieproef; alleen waar ze met B1–B7
+samenvallen.
