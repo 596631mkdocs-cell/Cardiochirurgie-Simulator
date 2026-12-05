@@ -101,12 +101,12 @@ waar het vandaan komt.
 33. **Een kenmerk is geen identiteit, een herberekening geen bewijs.** Twee pogingen kunnen dezelfde hash hebben: sla
     op per poging. Een ingelezen bestand houdt zijn eigen versie, hash en controle; reken ze niet stil opnieuw uit en
     laat volgende stappen (terugzetten, vergelijken) van het bestand zelf uitgaan. (Review R8c, B1 en B2.)
+34. **Elke kant van een vergelijking eindigt op haar eigen eindmoment, en een lijn verschilt niet vóór haar oorzaak.**
+    Toets het laatste punt van beide kanten (ook een kant die van buitenaf stopt), korte toestanden tussen twee
+    trendpunten, een cursor vóór de wijziging en na het einde, en lees in de browsertest wat er werkelijk getekend is.
+    (Review R8c.3, B1–B4 en B6.)
 35. **Een weigering aan één kant is geen uitkomst voor de hele rij; een geldigheidsregel hoort bij elke trekking.**
     Bewaar per grens of per trekking waarom er geen uitkomst is, reken met de vergelijkingen die er wel zijn, en tel
     verworpen combinaties apart. Toets waarden die samen een voorwaarde bepalen (kritisch onder adequaat) ook in de
     gezamenlijke trekkingen. Beoordeel een vraag op elk antwoord dat de vergelijking gebruikt (ook begint na en
     maximaal na), en schrijf bij een label voor welke maten en welke keuze het geldt. (Review R6b-A.4, B1–B5.)
-34. **Elke kant van een vergelijking eindigt op haar eigen eindmoment, en een lijn verschilt niet vóór haar oorzaak.**
-    Toets het laatste punt van beide kanten (ook een kant die van buitenaf stopt), korte toestanden tussen twee
-    trendpunten, een cursor vóór de wijziging en na het einde, en lees in de browsertest wat er werkelijk getekend is.
-    (Review R8c.3, B1–B4 en B6.)
