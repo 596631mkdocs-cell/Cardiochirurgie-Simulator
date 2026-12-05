@@ -41,7 +41,7 @@ type P7Scenario = (typeof P7_SCENARIOS)[number];
 const P7_FILE = new URL('./reference/r11-2-zonder-greep.json', import.meta.url);
 /**
  * sha256 of the reference file, made on the base before any change of round 11.2a: the code of 11.1 with the fixes of
- * review R11.1 (commit 900f1c8; `sim.force` is the load of the last step there, B4).
+ * review R11.1 (commit 900f1c8, and bit-identical on its final commit 9b07314; `sim.force` is the load of the last step there, B4).
  */
 const P7_HASH = '9672868f2096791c85b4503f19043f1dc26180c9f10e032593d7a3d2e352e685';
 /** Where the drawing is sampled: the whole pad, with the wound's own line (z = 0) and both its edges. */
@@ -144,19 +144,19 @@ describe('Ronde 11.2a P7: zonder greep verandert niets', () => {
 /**
  * P7, the list: the test files of rounds 7 to 11.1 change only in the lines of the list in docs/rondes/ronde-11.md
  * ("Bij het bouwen besloten", point 6), each marked `// P7 M<n>`. Without those lines every file is what it was on the
- * base (11.1 with the fixes of review R11.1, commit 900f1c8) without the same lines; the hash of the rest is fixed here.
+ * base (11.1 with the fixes of review R11.1, commit 9b07314) without the same lines; the hash of the rest is fixed here.
  */
-const P7_LIST: Record<string, { rows: string[]; hash: string }> = {
-  'annulus.test.ts': { rows: [], hash: '8782bee27e9223b0bd6eadbeecb1ca15f185e22fcc1a38f175fb804112ce0827' },
-  'ronde10-herstel.test.ts': { rows: ['M1'], hash: '72a00e8d1b53a6719344c90ccb4477516e50f6c001e27287175d9a084d195af2' },
-  'ronde10-review.test.ts': { rows: ['M1'], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0' },
-  'ronde10.test.ts': { rows: ['M2', 'M4'], hash: '7ca31e673d887a59d04ae57246ab8674aa941964faec6d4be47cb48047051dd4' },
-  'ronde11-review.test.ts': { rows: [], hash: '40e56735ff1a44a0e40d89d3631909cd5bba0bcd70e89fa1d28a0c1ff4fc5205' },
-  'ronde11.test.ts': { rows: ['M1', 'M3'], hash: '853c7b04bb6d1330b435662cd040d224902ed920c4033c2e1d464d03ce96dcec' },
-  'ronde7.test.ts': { rows: [], hash: '51a7274cd98f5800ad2b631093dccfe31ee01322ac16d1c65f8910c056feaaab' },
-  'ronde8b.test.ts': { rows: [], hash: '15a0a7715d087cb32d5239e5a660c2c1a7efc1cf15d8209b35e8606b446ee4df' },
-  'ronde9.test.ts': { rows: [], hash: '75c825630d0729670d84d73a1b1c732937d90d5db1041bcb308b946cd77dba8a' },
-  'sim.test.ts': { rows: [], hash: 'dc23cb02a6e7c75f0cf66c5253dc381c33caf56e2f86d6e7e7c6e9391e9259e1' },
+const P7_LIST: Record<string, { rows: string[]; hash: string; marked: string }> = {
+  'annulus.test.ts': { rows: [], hash: '8782bee27e9223b0bd6eadbeecb1ca15f185e22fcc1a38f175fb804112ce0827', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
+  'ronde10-herstel.test.ts': { rows: ['M1'], hash: '72a00e8d1b53a6719344c90ccb4477516e50f6c001e27287175d9a084d195af2', marked: '9543fa8a6b8a6b89aae5308435721bb95886de5669320254fb4281474bb60eb9' },
+  'ronde10-review.test.ts': { rows: ['M1'], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: '66d5ada00c2cca8c244f100658996f1f2804c9cdd38bba3b5a896d913d28919c' },
+  'ronde10.test.ts': { rows: ['M2', 'M4'], hash: '7ca31e673d887a59d04ae57246ab8674aa941964faec6d4be47cb48047051dd4', marked: 'f5ca3af6b4a7b674b3c558026505212d87cd10127486de933ccab3d93cb72a39' },
+  'ronde11-review.test.ts': { rows: ['M1'], hash: '7177be3ca92a8e2cca556b28a17858ff3201a2816abeef2947270e1b4cedbdc8', marked: '8c6b01b65521da270c08567c7bd4c46e0036d896d2617f31d26b1551cbbbe3f7' },
+  'ronde11.test.ts': { rows: ['M1', 'M3'], hash: '7e1f863f1e50cde6aeb76dc4833d6a0f1cfbf185f9fcb9af645d92632651e3c1', marked: 'c233a8279c48742eeb237f2b2f9b929aef9ef477199ada28af9e0971240bf9fa' },
+  'ronde7.test.ts': { rows: [], hash: '51a7274cd98f5800ad2b631093dccfe31ee01322ac16d1c65f8910c056feaaab', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
+  'ronde8b.test.ts': { rows: [], hash: '15a0a7715d087cb32d5239e5a660c2c1a7efc1cf15d8209b35e8606b446ee4df', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
+  'ronde9.test.ts': { rows: [], hash: '75c825630d0729670d84d73a1b1c732937d90d5db1041bcb308b946cd77dba8a', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
+  'sim.test.ts': { rows: [], hash: 'dc23cb02a6e7c75f0cf66c5253dc381c33caf56e2f86d6e7e7c6e9391e9259e1', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
 };
 
 describe('Ronde 11.2a P7: de lijst van wat mag veranderen', () => {
@@ -171,6 +171,9 @@ describe('Ronde 11.2a P7: de lijst van wat mag veranderen', () => {
       expect(rows, f).toEqual([...(P7_LIST[f] as { rows: string[] }).rows].sort());
       const rest = lines.filter((l) => !/\/\/ .*P7 M\d+/.test(l)).join('\n');
       expect(createHash('sha256').update(rest).digest('hex'), f).toBe((P7_LIST[f] as { hash: string }).hash);
+      // The marked lines themselves are fixed too (review R11.1, tegenlezing T7): an added line with a mark of the list
+      // could switch an expectation off.
+      expect(createHash('sha256').update(marked.join('\n')).digest('hex'), `${f}: gemerkte regels`).toBe((P7_LIST[f] as { marked: string }).marked);
     }
   });
 });
@@ -977,7 +980,7 @@ describe('Ronde 11.2a P11: register en startfouten', () => {
 
 /** P12: an attempt of round 11.1 in which the forceps closed on a wound edge and then lifted and tilted (nothing was grasped then). */
 const P12_FILE = new URL('./reference/r11-1-pincet-op-rand.json', import.meta.url);
-const P12_HASH = '5bfc5f13e600d57ea897bb852ccaaead83f3bbc2549e0daf6160775d0937a0ba';
+const P12_HASH = '091c2ef47146d64f6dbc567eed2e323d5cf85ed27540ccce9981e314a346b61a';
 function p12Attempt() {
   const f = forcepsAttempt();
   const { sim, base } = f;
@@ -1054,10 +1057,10 @@ describe('Ronde 11.2a P12: naspelen', () => {
     const file = readFileSync(P12_FILE, 'utf8');
     expect(createHash('sha256').update(file).digest('hex')).toBe(P12_HASH);
     const old = JSON.parse(file) as { model: string; format: string; events: { kind: string; text: string }[] };
-    expect([old.model, old.format]).toEqual(['ok-11.1', 'dsim-or-poses/6']);
+    expect([old.model, old.format]).toEqual(['ok-11.1.1', 'dsim-or-poses/6']);
     expect(old.events.filter((e) => e.kind === 'pincet').map((e) => e.text)).toEqual(['Het pincet sluit op het weefsel, maar pakt het weefsel nog niet vast: vastpakken en everteren komen in ronde 11.']);
     const r = readExport(file);
-    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-11\.1; dit is ok-11\.2\)/);
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-11\.1\.1; dit is ok-11\.2\)/);
     expect(r.note).toMatch(/kan verschillen van de oorspronkelijke poging/);
     // Now the same inputs grasp the edge, evert it and let it go.
     expect(r.same).toBe(false);
