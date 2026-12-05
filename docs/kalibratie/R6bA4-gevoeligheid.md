@@ -2,7 +2,7 @@
 
 Gegenereerd door `npx vite-node scripts/dev/r6bA4_gevoeligheid.ts` uit `R6bA4-gevoeligheid.json`; niet met de hand bewerken.
 
-Model: engine 0.6.0, commit `54ca9e2`.
+Model: engine 0.6.0, commit `cdf7ff0`.
 
 **Wat dit is.** Dit rapport toont de gevoeligheid van het model binnen de bereiken van het register. Alle waarden en bereiken zijn placeholder; het is geen klinische waarheid. Het zegt welke waarden het beloop van een casus in het model bepalen, en dus waar het oordeel van een clinicus het meeste uitmaakt.
 
@@ -18,17 +18,17 @@ Meetmaten, uit de stabilisatievoorwaarden van de casus zelf: **B1** de eerste ke
 
 | Casus | Gescreend | Exact geen effect | Kandidaten | Bepalend | Gekozen | R² B1 / B2 (gekozen) | R² B1 / B2 (alle kandidaten) | Klein aantal bepaalt het beloop |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| V1 | 808 | 705 | 19 | 14 | 6 | 0,882 / 0,718 | 0,945 / 0,831 | ja |
-| V2 | 808 | 694 | 10 | 9 | 6 | 0,699 / 0,655 | 0,734 / 0,662 | nee |
-| V3 | 808 | 699 | 19 | 18 | 6 | 0,701 / 0,387 | 0,827 / 0,525 | nee |
-| V4 | 808 | 699 | 17 | 15 | 6 | 0,0221 / 0,709 | 0,989 / 0,796 | nee |
-| V5 | 808 | 720 | 10 | 6 | 6 | 0,594 / 0,351 | 0,61 / 0,38 | nee |
-| V6 | 808 | 716 | 15 | 10 | 6 | 0,868 / 0,861 | 0,876 / 0,908 | ja |
-| V7 | 808 | 677 | 15 | 12 | 6 | 0,663 / 0,247 | 0,912 / 0,279 | nee |
-| V8 | 807 | 735 | 6 | 5 | 5 | 0,941 / 0,325 | 0,941 / 0,33 | nee |
-| K1 | 808 | 687 | 21 | 17 | 6 | 0,192 / 0,39 | 0,585 / 0,543 | nee |
-| K6 | 807 | 703 | 17 | 14 | 6 | 0,65 / 0,928 | 0,762 / 0,987 | nee |
-| K7 | 808 | 677 | 14 | 10 | 6 | 0,379 / 0,0922 | 0,445 / 0,125 | nee |
+| V1 | 825 | 722 | 19 | 14 | 6 | 0,882 / 0,718 | 0,945 / 0,831 | ja |
+| V2 | 825 | 711 | 10 | 9 | 6 | 0,699 / 0,655 | 0,734 / 0,662 | nee |
+| V3 | 825 | 716 | 19 | 18 | 6 | 0,701 / 0,387 | 0,827 / 0,525 | nee |
+| V4 | 825 | 716 | 17 | 15 | 6 | 0,0221 / 0,709 | 0,989 / 0,796 | nee |
+| V5 | 825 | 737 | 10 | 6 | 6 | 0,594 / 0,351 | 0,61 / 0,38 | nee |
+| V6 | 825 | 733 | 15 | 10 | 6 | 0,868 / 0,861 | 0,876 / 0,908 | ja |
+| V7 | 825 | 694 | 15 | 12 | 6 | 0,663 / 0,247 | 0,912 / 0,279 | nee |
+| V8 | 824 | 752 | 6 | 5 | 5 | 0,941 / 0,325 | 0,941 / 0,33 | nee |
+| K1 | 825 | 704 | 21 | 17 | 6 | 0,192 / 0,39 | 0,585 / 0,543 | nee |
+| K6 | 824 | 720 | 17 | 14 | 6 | 0,65 / 0,928 | 0,762 / 0,987 | nee |
+| K7 | 825 | 694 | 14 | 10 | 6 | 0,379 / 0,0922 | 0,445 / 0,125 | nee |
 
 ## V1: Hypovolemie na CABG
 

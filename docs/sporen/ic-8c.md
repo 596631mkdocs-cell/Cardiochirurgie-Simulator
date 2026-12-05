@@ -1,7 +1,7 @@
 # Werkstand IC-spoor, ronde 8c (wat als)
 
 Eigen werkstand voor ronde 8c, naast `docs/sporen/ic.md`. Daar werkt tegelijk een tweede IC-chat aan 6b-A.4, en dit
-bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 2026-12-03.
+bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 2026-12-05 (merge met main na #49).
 
 ## Waar we zijn
 
@@ -24,16 +24,20 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
   zat; 8c.3 staat daardoor nog niet in `main`. Main (tot #44) is op 2026-12-03 binnengehaald op de branch, zonder
   conflict. Nieuwe pull request: #45 (`ronde-8c-3-naast-elkaar` → `main`). Review: wacht op R8c.3 van Astra.
 
+- **Review R8c.3 (issue #48, B1–B7):** 8c.3 zit in `main` (#45). Alle zeven nagespeeld en verwerkt op
+  `ronde-8c-herstel-r8c3` (vanaf `main`). B1 was blokkerend. Verslag: "Review R8c.3 verwerkt" in
+  `docs/verslag-ronde-8c.md`; aanname A570; les 34. Tegenlezing T1–T5 verwerkt. Pull request #49, samengevoegd in
+  `main` (e5ffe7a), met de analyse R6b-A.4 en `prioriteit.md` opnieuw gedraaid.
+
 ## Volgende stap
 
-1. **8c.3:** pull request #45 naar `main`; review R8c.3 van Astra afwachten en verwerken;
-   speelmoment van de gebruiker. Daarmee is ronde 8c af.
+1. **R8c.3:** #49 staat in `main`. Nog open: de tweede tegenlezing (Fable) van het herstel en het speelmoment van de
+   gebruiker. Daarmee is ronde 8c af.
+2. **Meting overdraagbaarheid:** pull request #56 (zie onder); daarna het besluit over het herstel.
 3. Open uit 8c.2 (zie "Wat nog niet klopt" in het verslag):
    - verschuiving van trekkingen binnen één stap;
    - een plotselinge stilstand heet nu niet "kans";
-   - overdraagbaarheid: de reviewer zag op Node 24 een andere replayhash dan op Node 22 (V1, geen handelingen). Een
-     gepaarde replay van hetzelfde JSON-bestand in de ondersteunde browsers zou de reikwijdte bepalen; nog niet gedaan;
-   - A455–A462 worden genoemd maar staan niet in `docs/assumptions.md`.
+   - overdraagbaarheid: gemeten in #56 (Node 22, Node 24, Chromium); Firefox en Safari nog door de gebruiker.
 4. De tegenlezing (T1–T7) is verwerkt.
 
 ## Te beslissen door de gebruiker
@@ -45,19 +49,19 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
 
 ## Open escalaties
 
-(geen)
+- Tegenlezingen die op de verbruiksgrens afbraken (zie "Meting overdraagbaarheid"): opnieuw draaien.
 
 ## Nummers
 
-Blok van ronde 8c: A450–A469 en V350–V359. Uitgedeeld: A450–A469 en V350–V356. Het A-blok van 8c is op; een volgende aanname vraagt een nieuw blok uit A400–A599.
+Blok van ronde 8c: A450–A469 en V350–V359; tweede A-blok A570–A579 (gekozen ver van de andere IC-chats, die vanaf
+A423 oplopen). Besluit van 3 december: 8c heeft A570–A579 en V357–V359. Uitgedeeld: A450–A469, A570, A571 en V350–V357.
 
 ## Meting overdraagbaarheid (3 december)
 
-- Branch `ronde-8c-meting-replay-node` (vanaf `main`, alleen scripts en docs): waarom Node 24 een andere replayhash
+- Branch `ronde-8c-meting-replay-node`, pull request #56 (vanaf `main`, alleen scripts en docs): waarom Node 24 een andere replayhash
   geeft. Uitkomst in `docs/meting-replay-omgevingen.md`: één bit uit `Math.pow` in `p50Effective` na stap 5; in
   Chromium 158 ook `exp`, `log`, `log10`, `cos` en `tanh`. 0 van 33 runs dezelfde hash, 33 van 33 dezelfde afloop.
   Voorstel A (eigen `dmath`) met criteria E1–E8, niet gebouwd. A455–A462 teruggezet; A571, V357.
-- Nummers op deze branch: A571, V357 (A570 is van #49).
 - Tegenlezingen (besluit van 3 december: twee, Opus en Fable): beide voor de meting, en de tweede (Fable) voor #49,
   braken af op de verbruiksgrens (3 december, ~22:45 UTC, herstel 23:00 UTC), zonder bevindingen. Zonder hen verder.
   Eigen controles in de plaats: de vingerafdruk omvat de hele runner; dezelfde omgeving tweemaal geeft geen verschil;

@@ -1,4 +1,6 @@
-import { describeAction, type TrendPoint, type WhatIfResult } from '@dsim/scenario';
+import { describeAction, tijd, type TrendPoint, type WhatIfResult } from '@dsim/scenario';
+
+export { tijd };
 
 /**
  * Round 8c.3 (docs/rondes/ronde-8c.md, N1–N8, N11): run and variant side by side. One pure function turns a what-if
@@ -58,7 +60,7 @@ export interface WhatIfChart {
   arrest: string | null;
 }
 
-const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const mmss = tijd;
 /** A value as the panel shows it: rounded to the series' decimals (the table and the chart labels). */
 export const shown = (x: number, decimals: number) => x.toFixed(decimals);
 const nl = (x: number, d: number) => x.toFixed(d).replace('.', ',');
@@ -102,20 +104,24 @@ function lineText(s: LineState, unit: string, decimals: number, variantEnd: numb
   return `Anders vanaf ${mmss(s.from)}, grootste verschil ${diff}${u} op ${mmss(s.maxAt)}.`;
 }
 
-/** N7: the periods with an arrest in a trend, from the first point with one to the first point without (or the end). */
-export function arrestBands(trend: readonly Pick<TrendPoint, 't' | 'arrest'>[], side: 'run' | 'variant'): ChartBand[] {
+/**
+ * N7, review R8c.3 B2: the periods of circulatory arrest, from the state per moment k·dt (the start of every step and
+ * after the last one), not from the trend points: an arrest between two trend points is a period as well. A change
+ * between moment k−1 and k happened in step k−1 and carries that step's time, as the engine's own messages do.
+ */
+export function arrestPeriods(states: readonly boolean[], dt: number, side: 'run' | 'variant'): ChartBand[] {
   const out: ChartBand[] = [];
   const label = side === 'run' ? 'Circulatiestilstand in je run' : 'Circulatiestilstand in de variant';
+  const at = (k: number) => Math.max(0, k - 1) * dt;
   let start: number | null = null;
-  for (const p of trend) {
-    if (p.arrest && start === null) start = p.t;
-    if (!p.arrest && start !== null) {
-      out.push({ t0: start, t1: p.t, label, side });
+  states.forEach((arrest, k) => {
+    if (arrest && start === null) start = at(k);
+    if (!arrest && start !== null) {
+      out.push({ t0: start, t1: at(k), label, side });
       start = null;
     }
-  }
-  const last = trend[trend.length - 1];
-  if (start !== null && last) out.push({ t0: start, t1: last.t, label, side });
+  });
+  if (start !== null && states.length > 0) out.push({ t0: start, t1: (states.length - 1) * dt, label, side });
   return out;
 }
 
@@ -125,9 +131,15 @@ export function whatIfSeries(res: WhatIfResult, defs: readonly ChartDef[]): What
   const dt = o.runlog.dt;
   const sameUntil = res.fromStep * dt;
   const variantEnd = res.end.kind === 'eigen_einde' && res.end.t < o.t ? res.end.t : null;
+  // Review R8c.3 B3: both lines pass through the patient at the moment of the change (the same in both), so that drawn
+  // as straight segments they part only after it, not from the trend point before it.
+  const withChange = (trend: readonly TrendPoint[]) =>
+    trend.some((p) => p.t === sameUntil) ? [...trend] : [...trend, res.atChange].sort((a, b) => a.t - b.t);
+  const runTrend = withChange(o.trend);
+  const varTrend = withChange(v.trend);
   const lines = defs.map((d): WhatIfLine => {
-    const run = o.trend.map((p) => [p.t, d.get(p)] as [number, number]);
-    const variant = v.trend.map((p) => [p.t, d.get(p)] as [number, number]);
+    const run = runTrend.map((p) => [p.t, d.get(p)] as [number, number]);
+    const variant = varTrend.map((p) => [p.t, d.get(p)] as [number, number]);
     const state = lineState(run, variant, d.decimals);
     const byT = new Map<number, { t: number; run: number | null; variant: number | null }>();
     for (const [t, x] of run) byT.set(t, { t, run: x, variant: null });
@@ -144,7 +156,13 @@ export function whatIfSeries(res: WhatIfResult, defs: readonly ChartDef[]): What
   if (a) {
     const text = describeAction(a.action, scenario, scenario.patient.weight_kg);
     markers.push({ t: a.t, label: `Je run: ${text} (${mmss(a.t)})`, kind: 'action' });
-    if (res.change.kind === 'verplaatsen') markers.push({ t: res.change.step * dt, label: `Variant: ${text} (${mmss(res.change.step * dt)})`, kind: 'action' });
+    if (res.change.kind === 'verplaatsen') {
+      // Review R8c.3 B5: a moved action the variant never reached was planned, not carried out.
+      const tNew = res.change.step * dt;
+      const done = v.trace?.actions[res.change.index] !== undefined;
+      const label = done ? `Variant: ${text} (${mmss(tNew)})` : `Variant: ${text} gepland op ${mmss(tNew)}, niet uitgevoerd: de variant eindigde al om ${mmss(v.t)}`;
+      markers.push({ t: tNew, label, kind: 'action' });
+    }
     if (res.change.kind === 'dosis') markers.push({ t: a.t, label: `Variant: andere dosis (${mmss(a.t)})`, kind: 'action' });
     const id = o.trace?.actions[res.change.index]?.orderId;
     if (id !== undefined) {
@@ -164,8 +182,8 @@ export function whatIfSeries(res: WhatIfResult, defs: readonly ChartDef[]): What
   if (res.end.kind === 'eigen_einde') markers.push({ t: res.end.t, label: `Variant: ${res.end.reason} om ${mmss(res.end.t)}`, kind: 'harm' });
 
   // N3, N7: the part before the change, and the periods of arrest of each side.
-  const runArrest = arrestBands(o.trend, 'run');
-  const varArrest = arrestBands(v.trend, 'variant');
+  const runArrest = arrestPeriods(res.arrestAt.original, dt, 'run');
+  const varArrest = arrestPeriods(res.arrestAt.variant, dt, 'variant');
   const bands: ChartBand[] = [];
   if (sameUntil > 0) bands.push({ t0: 0, t1: sameUntil, label: `Gelijk aan je run tot ${mmss(sameUntil)}`, side: 'gelijk' });
   bands.push(...runArrest, ...varArrest);
