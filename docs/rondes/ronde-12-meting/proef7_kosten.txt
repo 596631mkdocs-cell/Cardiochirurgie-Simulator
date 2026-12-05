@@ -1,0 +1,10 @@
+| steken | draadknopen | onbekenden (verplaatsingen) | opstart (ms) | waarvan de maas ontbinden (ms) | per draadknoop (ms) | route | ms per stap (gemiddeld / traagste) | Newton per stap | spanning aan de hand (N) | stappen zonder evenwicht |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 6 | 18 | 733 | 444 | 48 | uit | 2,40 / 25,7 | 3,6 | 0,498 | 0 |
+| 1 | 6 | 18 | 733 | 444 | 48 | aan | 2,65 / 10,1 | 3,6 | 0,498 | 0 |
+| 2 | 12 | 36 | 937 | 473 | 39 | uit | 9,01 / 69,5 | 4,0 | 1,608 | 0 |
+| 2 | 12 | 36 | 937 | 473 | 39 | aan | 7,29 / 50,3 | 4,0 | 1,532 | 0 |
+| 3 | 18 | 54 | 1347 | 548 | 44 | uit | 15,12 / 79,9 | 3,9 | 1,609 | 0 |
+| 3 | 18 | 54 | 1347 | 548 | 44 | aan | 18,98 / 60,9 | 4,2 | 1,530 | 0 |
+
+Alle controles geslaagd
