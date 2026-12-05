@@ -321,15 +321,15 @@ const N5_LIST: Record<string, { rows: string[]; old: number[]; hash: string }> =
   'annulus.test.ts': { rows: ['L11'], old: [145], hash: '1ee6f733fd483cfb9c35432e74d192ff90f9488de56e0f833fd05c72a56ed52e' },
   'ronde10-herstel.test.ts': { rows: ['L7', 'L12'], old: [171, 431], hash: '72500cbfea94fc1c31191148bef55e5492b7d84446edfa6e6c8a15cd524a178a' },
   'ronde10-review.test.ts': { rows: ['L8', 'L9', 'L10', 'L12', 'L14'], old: [650, 653, 654, 655, 656, 657, 785, 790, 830, 838, 876], hash: '8b5e7ab8ce5b55b2a276150f3ced58ade468ed13d73d53cd4f6a2632aea53bb0' },
-  'ronde10.test.ts': { rows: ['L13'], old: [417, 421, 422, 423, 424, 425], hash: 'afd138c55acfff1ce254f670e733cca0e2a52f6ff90fb852abccab44c5094292' },
+  'ronde10.test.ts': { rows: ['L13', 'L15'], old: [257, 258, 417, 421, 422, 423, 424, 425, 462], hash: '79dd992ffd798f203c1ecbd4c760ff7b6bfb8bdcdd00a4107a35ef9824418b98' }, // P7 M3
   'ronde7.test.ts': { rows: ['L1', 'L3', 'L4', 'L5'], old: [38, 120, 124, 125], hash: 'f51adb21596713a2a46739c5b4da34253f6d832b822c02eba5a2383cbb91659b' },
   'sim.test.ts': { rows: ['L6'], old: [42, 140], hash: 'c65d347d3cda938f46fafdeb44e25a896750259d9a63475564233e9d7a0227e1' },
 };
 describe('Ronde 11.1 N5: de lijst van wat mag veranderen', () => {
   it('N5 lijst: buiten de gemarkeerde regels zijn de testbestanden van de OK ongewijzigd', () => {
     const dir = new URL('./', import.meta.url);
-    const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts') && f !== 'ronde11.test.ts');
-    const allowed = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14']);
+    const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts') && f !== 'ronde11.test.ts' && f !== 'ronde11-2.test.ts'); // P7 M3
+    const allowed = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14', 'L15']); // P7 M3
     for (const f of files) {
       const lines = readFileSync(new URL(f, dir), 'utf8').split('\n');
       const marked = lines.filter((l) => /\/\/ N5 L\d+/.test(l));
@@ -621,8 +621,8 @@ describe('Ronde 11.1 N10: wat het scherm toont, telt de debrief', () => {
 });
 
 describe('Ronde 11.1 N11: naspelen', () => {
-  it('N11 replay: een poging speelt uit haar export exact opnieuw af, met en zonder pincet; het model heet ok-11.1', () => {
-    expect(OK_MODEL).toBe('ok-11.1');
+  it('N11 replay: een poging speelt uit haar export exact opnieuw af, met en zonder pincet; het model heet ok-11.2', () => { // P7 M1
+    expect(OK_MODEL).toBe('ok-11.2'); // P7 M1
     for (const withForceps of [false, true]) {
       const f = forcepsAttempt(withForceps ? {} : { forceps: undefined });
       const plan = padBite(f.p, f.sim.marker(0).entry[0], 2);
@@ -630,7 +630,7 @@ describe('Ronde 11.1 N11: naspelen', () => {
       for (let th = plan.phiE - 8; th < plan.phiE + 40; th += 1) f.sim.update(1 / 45, [plan.c[0], plan.c[1], plan.c[2] + 0.02 * (th - plan.phiE)], th, 0, 0, { ...f.base, p: [-9, 0, 6], open: 0 });
       f.sim.finish();
       const json = exportAttempt(attemptOf(f.sim));
-      expect(json.model).toBe('ok-11.1');
+      expect(json.model).toBe('ok-11.2'); // P7 M1
       const r = readExport(JSON.stringify(json));
       expect(r.note).toBeNull();
       expect(r.same).toBe(true);
@@ -648,7 +648,7 @@ describe('Ronde 11.1 N11: naspelen', () => {
   it('N11 oude export: een export van ronde 10 speelt af met de melding dat de uitkomst kan verschillen', () => {
     const ref = JSON.parse(readFileSync(new URL('./reference/r10-0-kussen-formaat5.json', import.meta.url), 'utf8'));
     const r = readExport(JSON.stringify(ref.export));
-    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-10\.0\.2; dit is ok-11\.1\)/);
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-10\.0\.2; dit is ok-11\.2\)/); // P7 M1
     expect(r.attempt.sim.kussen).not.toBeNull();
   });
 });

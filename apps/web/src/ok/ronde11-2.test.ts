@@ -3,15 +3,18 @@
  * forceps pulls on a mesh of its own with a cut on the wound (wond.ts); the needle keeps the pad of round 11.1.
  */
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { attemptOf, exportAttempt } from './attempt';
+import { defaultRegister } from '@dsim/parameters';
+import { attemptOf, exportAttempt, readExport } from './attempt';
 import type { ForcepsPose } from './forceps';
 import { padBite } from './holder';
 import { forcepsSpec, holderSpec, needleSpec, withNeedle } from './needles';
-import { orParams } from './params';
-import { OrSim, type OrOptions, type OrParams, type Vec3 } from './sim';
+import { KussenFout } from './kussen';
+import { KUSSEN_IDS, kussenParams, orParams, WOND_IDS, wondParams } from './params';
+import { OK_MODEL, OrSim, PINCET_GRENZEN, wondNote, type OrOptions, type OrParams, type Vec3 } from './sim';
 import { FRAME } from './test-helpers';
+import type { WondParams, Zijde } from './wond';
 
 /** A T1 attempt with the forceps, past the noise floor, needle parked high (as in ronde11.test.ts). */
 function forcepsAttempt(opts: Partial<OrOptions> = {}) {
@@ -91,6 +94,7 @@ function p7Trace(name: P7Scenario, draw?: (sim: OrSim, x: number, z: number) => 
   const rest = { ...json, model: undefined, events: json.events.map((e) => (e.kind === 'pincet' ? { ...e, text: null } : e)) };
   return {
     sameDrawing,
+    grepen: sim.grepen,
     trace: {
       frames: k,
       // The text of a forceps message may change in round 11.2a (P10); its moment and kind may not.
@@ -111,7 +115,13 @@ function p7Trace(name: P7Scenario, draw?: (sim: OrSim, x: number, z: number) => 
 describe('Ronde 11.2a P7: zonder greep verandert niets', () => {
   it('P7 ongewijzigd: pincet erboven, drukkend (open en dicht) en sluitend naast de hap: krachten, gebeurtenissen, export en tekening bitgelijk aan 11.1', () => {
     const out: Record<string, unknown> = {};
-    for (const name of P7_SCENARIOS) out[name] = p7Trace(name).trace;
+    for (const name of P7_SCENARIOS) {
+      // What the view draws (tekenpunt, on either side of the wound) is the pad of 11.1 itself, bit for bit.
+      const r = p7Trace(name, (sim, x, z) => sim.tekenpunt(x, z, z > 0 ? 'B' : 'A'));
+      expect(r.sameDrawing, name).toBe(true);
+      expect(r.grepen, name).toBe(0);
+      out[name] = r.trace;
+    }
     const body = JSON.stringify({ base: 'ok-11.1, commit 7ccdfe4', scenarios: out });
     if (process.env.R11_2_SCHRIJF === 'p7') writeFileSync(P7_FILE, body);
     const file = readFileSync(P7_FILE, 'utf8');
@@ -128,8 +138,803 @@ describe('Ronde 11.2a P7: zonder greep verandert niets', () => {
   }, 120_000);
 });
 
+/**
+ * P7, the list: the test files of rounds 7 to 11.1 change only in the lines of the list in docs/rondes/ronde-11.md
+ * ("Bij het bouwen besloten", point 6), each marked `// P7 M<n>`. Without those lines every file is what it was on the
+ * base (commit 7ccdfe4) without the same lines; the hash of the rest is fixed here.
+ */
+const P7_LIST: Record<string, { rows: string[]; hash: string }> = {
+  'annulus.test.ts': { rows: [], hash: '00124bb11727b640cbdb6efc1510861d913c3b547b3ff29c5ffc1c5b4d1d50c3' },
+  'ronde10-herstel.test.ts': { rows: ['M1'], hash: '873c238cdb25c30fa60a16c0f4c44f58afbf1c4d45207d716aebfb8ffc323480' },
+  'ronde10-review.test.ts': { rows: ['M1'], hash: '6794ced2048b02d87b8b9d48ea4f914e6fb12cfe8c3be89d5a8e0dea65331f86' },
+  'ronde10.test.ts': { rows: ['M2', 'M4'], hash: '7ca31e673d887a59d04ae57246ab8674aa941964faec6d4be47cb48047051dd4' },
+  'ronde11.test.ts': { rows: ['M1', 'M3'], hash: 'fbbe6ea0fc23c9b3d91be38bcb3bcb13ce71ae8e9e6f10ad40e87b141ffad0f2' },
+  'ronde7.test.ts': { rows: [], hash: '51a7274cd98f5800ad2b631093dccfe31ee01322ac16d1c65f8910c056feaaab' },
+  'ronde8b.test.ts': { rows: [], hash: '15a0a7715d087cb32d5239e5a660c2c1a7efc1cf15d8209b35e8606b446ee4df' },
+  'ronde9.test.ts': { rows: [], hash: '75c825630d0729670d84d73a1b1c732937d90d5db1041bcb308b946cd77dba8a' },
+  'sim.test.ts': { rows: [], hash: 'dc23cb02a6e7c75f0cf66c5253dc381c33caf56e2f86d6e7e7c6e9391e9259e1' },
+};
+
+describe('Ronde 11.2a P7: de lijst van wat mag veranderen', () => {
+  it('P7 lijst: buiten de gemerkte regels zijn de testbestanden van rondes 7 tot en met 11.1 ongewijzigd', () => {
+    const dir = new URL('./', import.meta.url);
+    const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts') && f !== 'ronde11-2.test.ts');
+    expect(files.sort()).toEqual(Object.keys(P7_LIST).sort());
+    for (const f of files) {
+      const lines = readFileSync(new URL(f, dir), 'utf8').split('\n');
+      const marked = lines.filter((l) => /\/\/ .*P7 M\d+/.test(l));
+      const rows = [...new Set(marked.map((l) => (l.match(/P7 (M\d+)/) as RegExpMatchArray)[1] as string))].sort();
+      expect(rows, f).toEqual([...(P7_LIST[f] as { rows: string[] }).rows].sort());
+      const rest = lines.filter((l) => !/\/\/ .*P7 M\d+/.test(l)).join('\n');
+      expect(createHash('sha256').update(rest).digest('hex'), f).toBe((P7_LIST[f] as { hash: string }).hash);
+    }
+  });
+});
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+
+const PARK: Vec3 = [0, 12, -4];
+const RATES = [10, 30, 60, 120, 1000] as const;
+const IRREGULAR_MS = [4, 31, 12, 50, 8];
+type Frames = number | 'reeks';
+
+/** Frame durations (s) covering `span` seconds: a fixed rate, or the irregular sequence with the last frame cut to fit. */
+function frames(rate: Frames, span: number): number[] {
+  if (rate !== 'reeks') return Array.from({ length: Math.round(span * rate) }, () => 1 / rate);
+  const out: number[] = [];
+  let t = 0;
+  for (let i = 0; t < span - 1e-12; i++) {
+    const d = Math.min((IRREGULAR_MS[i % IRREGULAR_MS.length] as number) / 1000, span - t);
+    out.push(d);
+    t += d;
+  }
+  return out;
+}
+
+const mixPose = (a: ForcepsPose, b: ForcepsPose, f: number): ForcepsPose => {
+  const m = (x: number, y: number) => x + (y - x) * f;
+  return { p: [m(a.p[0], b.p[0]), m(a.p[1], b.p[1]), m(a.p[2], b.p[2])], yaw: m(a.yaw, b.yaw), pitch: m(a.pitch, b.pitch), turn: m(a.turn, b.turn), open: m(a.open, b.open) };
+};
+
+/**
+ * The forceps goes in a straight line (every part of its pose linear in time) from one pose to the next in `span`
+ * seconds, with the frames of `rate`; the needle stays parked. The last frame ends exactly on `to`.
+ */
+function go(sim: OrSim, from: ForcepsPose, to: ForcepsPose, span = 0.2, rate: Frames = 60, each?: () => void): ForcepsPose {
+  const ds = frames(rate, span);
+  let t = 0;
+  ds.forEach((d, i) => {
+    t += d;
+    sim.update(d, PARK, 200, 0, 0, i === ds.length - 1 ? to : mixPose(from, to, Math.min(1, t / span)));
+    each?.();
+  });
+  return to;
+}
+const still = (sim: OrSim, at: ForcepsPose, n: number, each?: () => void) => { for (let i = 0; i < n; i++) { sim.update(FRAME, PARK, 200, 0, 0, at); each?.(); } };
+
+/** The forceps upright over an edge: the hand towards the tissue of that edge, so that lowering the pitch everts it. */
+const upright = (side: Zijde, p: Vec3, open: number): ForcepsPose => ({ p, yaw: side === 'A' ? 90 : 270, pitch: 90, turn: 0, open });
+const sign = (side: Zijde) => (side === 'A' ? -1 : 1);
+
+/** A T1 attempt in which the forceps has just closed on the edge of `side` at x, its working point at height y. */
+function grasped(side: Zijde = 'A', x = 0, y = 0, opts: Partial<OrOptions> = {}, into = 1) {
+  const f = forcepsAttempt(opts);
+  const p0: Vec3 = [x, y, sign(side) * into];
+  let at = go(f.sim, f.base, upright(side, [x, 2, p0[2]], 4));
+  at = go(f.sim, at, upright(side, p0, 4), 0.1);
+  at = go(f.sim, at, upright(side, p0, 0), 0.1);
+  return { ...f, at, p0, side };
+}
+
+/** Distance from the grasped patch's centre back to the hinge of the eversion path (mm), as in the reference. */
+const HINGE = 3;
+/**
+ * The forceps on the hinge path: the grasped patch turned θ outwards about a line along the wound, HINGE mm behind the
+ * centre of the patch (lifting and tilting together). The forceps moves as a rigid body with the patch.
+ */
+function hingePose(g: { sim: OrSim; p0: Vec3; side: Zijde }, theta: number): ForcepsPose {
+  const c = (g.sim.wond as NonNullable<OrSim['wond']>).plek?.c ?? g.p0;
+  const sg = sign(g.side);
+  const h: Vec3 = [c[0], c[1], c[2] + sg * HINGE];
+  const phi = (sg * theta * Math.PI) / 180;
+  const dy = g.p0[1] - h[1];
+  const dz = g.p0[2] - h[2];
+  return { p: [g.p0[0], h[1] + dy * Math.cos(phi) - dz * Math.sin(phi), h[2] + dy * Math.sin(phi) + dz * Math.cos(phi)], yaw: g.side === 'A' ? 90 : 270, pitch: 90 - theta, turn: 0, open: 0 };
+}
+/** Where the centre of the patch must be at θ on the hinge path. */
+function hingeCentre(c: Vec3, side: Zijde, theta: number): Vec3 {
+  const sg = sign(side);
+  const phi = (sg * theta * Math.PI) / 180;
+  const dz = -sg * HINGE;
+  return [c[0], c[1] - dz * Math.sin(phi), c[2] + sg * HINGE + dz * Math.cos(phi)];
+}
+
+const wondOf = (sim: OrSim) => sim.wond as NonNullable<OrSim['wond']>;
+const pincet = (sim: OrSim) => sim.events.filter((e) => e.kind === 'pincet');
+const lastText = (sim: OrSim) => (pincet(sim).slice(-1)[0] as { text: string }).text;
+const atRest = (sim: OrSim) => {
+  const w = wondOf(sim);
+  const x = w.knopen();
+  let worst = 0;
+  for (let i = 0; i < x.length; i++) worst = Math.max(worst, Math.abs((x[i] as number) - (w.mesh.X[i] as number)));
+  return worst;
+};
+const sha = (a: ArrayLike<number>) => createHash('sha256').update(bytes(a)).digest('hex');
+const metric = (sim: OrSim, id: string) => sim.metrics().find((m) => m.id === id);
+
+describe('Ronde 11.2a P1: een snede', () => {
+  it('P1 snede: een rand die het pincet 1 mm optilt gaat mee en laat de overkant liggen, aan beide kanten', () => {
+    for (const side of ['A', 'B'] as const) {
+      const other: Zijde = side === 'A' ? 'B' : 'A';
+      // The cut itself: without the contact between the walls the far side does not move at all.
+      const cut = grasped(side, 0, 0, { wond: { contactReach: 0 } });
+      // And as it is built: the lifted wall leans against the far wall and pushes it aside a little (built decision 7).
+      const g = grasped(side);
+      for (const [name, h, far] of [['snede', cut, 0.01], ['met contact', g, 0.15]] as const) {
+        go(h.sim, h.at, { ...h.at, p: [h.p0[0], 1, h.p0[2]] });
+        expect(h.sim.greep?.zijde, `${side} ${name}`).toBe(side);
+        expect(h.sim.greep?.til, `${side} ${name}`).toBeCloseTo(1, 9);
+        // The lifted edge, 0,6 mm from the wound and on the wound itself; the far side at the same places.
+        expect(h.sim.tekenpunt(0, sign(side) * 0.6, side)[1], `${side} ${name}`).toBeGreaterThan(0.9);
+        expect(h.sim.tekenpunt(0, 0, side)[1], `${side} ${name}`).toBeGreaterThan(0.9);
+        for (const z of [0, 0.6, 2]) {
+          const u = h.sim.tekenpunt(0, sign(other) * z, other);
+          expect(Math.hypot(u[0], u[1], u[2]), `${side} ${name}: overkant op ${z}`).toBeLessThan(far);
+        }
+      }
+      expect(wondOf(g.sim).gemeten().contact, side).toBeGreaterThan(0);
+      expect(wondOf(g.sim).overlap(), side).toBeLessThanOrEqual(0.05);
+    }
+  }, 60_000);
+});
+
+describe('Ronde 11.2a P2: vastpakken en loslaten', () => {
+  it('P2 pakken: net binnen de hap pakt het pincet de rand van die kant, net buiten niet; op het oppervlak wel, erboven niet', () => {
+    const w = wondParams();
+    const tip = forcepsSpec('T1').tipWidth;
+    const reach = w.graspBite + tip / 2;
+    for (const side of ['A', 'B'] as const) {
+      const inside = grasped(side, 0, -0.3, {}, reach - 0.01);
+      expect(inside.sim.grepen, side).toBe(1);
+      expect(inside.sim.greep?.zijde, side).toBe(side);
+      expect(wondOf(inside.sim).vast, side).toBe(side);
+      expect(lastText(inside.sim), side).toMatch(/pakt de rand van de wond vast/);
+      expect(lastText(inside.sim), side).toMatch(side === 'A' ? /insteekkant/ : /uitsteekkant/);
+      const outside = grasped(side, 0, -0.3, {}, reach + 0.01);
+      expect(outside.sim.grepen, side).toBe(0);
+      expect(outside.sim.greep, side).toBeNull();
+      expect(wondOf(outside.sim).vast, side).toBeNull();
+      expect(lastText(outside.sim), side).toMatch(/sluit op het weefsel, maar pakt niets vast/);
+      expect(lastText(outside.sim), side).toContain(`binnen ${reach.toFixed(2).replace('.', ',')} mm van de wond`);
+      expect(outside.sim.forcepsClosures, side).toBe(1);
+    }
+    // On the surface it grasps; a hundredth of a millimetre above it, it closes in the air.
+    expect(grasped('A', 0, 0).sim.grepen).toBe(1);
+    const air = grasped('A', 0, 0.01);
+    expect(air.sim.grepen).toBe(0);
+    expect(pincet(air.sim).length).toBe(0);
+    // Beyond the fine part of the mesh the model cannot hold a patch, and says so.
+    const end = grasped('A', 14, -0.3);
+    expect(end.sim.grepen).toBe(0);
+    expect(lastText(end.sim)).toMatch(/uiteinden van de wond/);
+  }, 60_000);
+
+  it('P2 samen: melding, toestand, paneel en telling komen en gaan in dezelfde stap; openen zet het weefsel terug', () => {
+    const g = grasped('A', 0, -0.3);
+    const { sim } = g;
+    expect(pincet(sim).length).toBe(1);
+    expect([sim.grepen, sim.greep !== null, wondOf(sim).vast, sim.forcepsClosures]).toEqual([1, true, 'A', 1]);
+    expect(pincet(sim)[0]?.t).toBe(sim.t);
+    const lifted = go(sim, g.at, { ...g.at, p: [0, 1.2, -1.5], pitch: 60 });
+    expect(atRest(sim)).toBeGreaterThan(1);
+    expect(sim.greep?.hoek).toBeCloseTo(30, 9);
+    const tOpen = sim.t;
+    // One frame in which the forceps starts to open: free at the start of that frame, and at rest in its first step.
+    sim.update(FRAME, PARK, 200, 0, 0, { ...lifted, open: 0.5 });
+    expect(sim.greep).toBeNull();
+    expect(wondOf(sim).vast).toBeNull();
+    expect(atRest(sim)).toBe(0);
+    expect(pincet(sim).length).toBe(2);
+    expect(lastText(sim)).toMatch(/laat de wondrand los/);
+    expect(lastText(sim)).toMatch(/direct terug/);
+    expect(pincet(sim)[1]?.t).toBeCloseTo(tOpen, 12);
+    expect([sim.grepen, sim.geglipt]).toEqual([1, 0]);
+    for (const [x, z] of [[0, -1], [0, 0], [1, -0.5]] as const) expect(Object.is(sim.tekenpunt(x, z, 'A')[1], sim.kussen!.oppervlak(x, z)[1])).toBe(true);
+  }, 60_000);
+
+  it('P2 één en twee beelden: sluiten en in het volgende beeld weer openen pakt en laat los; een beeld langer dicht houdt vast', () => {
+    for (const closed of [0, 1]) {
+      const f = forcepsAttempt();
+      const p0: Vec3 = [0, -0.3, -1];
+      const open = go(f.sim, go(f.sim, f.base, upright('A', [0, 2, -1], 4)), upright('A', p0, 4), 0.1);
+      const shut = upright('A', p0, 0);
+      f.sim.update(FRAME, PARK, 200, 0, 0, shut);
+      expect([f.sim.grepen, f.sim.greep !== null], `${closed}`).toEqual([1, true]);
+      const tClose = f.sim.t;
+      for (let i = 0; i < closed; i++) {
+        f.sim.update(FRAME, PARK, 200, 0, 0, shut);
+        expect(f.sim.greep, `${closed}`).not.toBeNull();
+      }
+      const tOpen = f.sim.t;
+      f.sim.update(FRAME, PARK, 200, 0, 0, open);
+      expect(f.sim.greep, `${closed}`).toBeNull();
+      expect(atRest(f.sim), `${closed}`).toBe(0);
+      expect(pincet(f.sim).map((e) => [/pakt de rand/.test(e.text), /laat de wondrand los/.test(e.text)]), `${closed}`).toEqual([[true, false], [false, true]]);
+      expect(pincet(f.sim).map((e) => e.t), `${closed}`).toEqual([tClose, tOpen]);
+      expect([f.sim.grepen, f.sim.geglipt, f.sim.forcepsClosures], `${closed}`).toEqual([1, 0, 1]);
+    }
+  }, 60_000);
+
+  it('P2 geen sprong: bij sluiten, vasthouden zonder bewegen en openen is de tekening die van het kussen van 11.1 (1e-9 mm)', () => {
+    const g = grasped('A', 0, -0.4);
+    const { sim } = g;
+    const grid: [number, number, Zijde][] = [];
+    for (let x = -6; x <= 6; x += 1) for (let z = -4; z <= 4; z += 0.5) { if (z <= 0) grid.push([x, z, 'A']); if (z >= 0) grid.push([x, z, 'B']); }
+    const jump = () => Math.max(...grid.map(([x, z, side]) => { const a = sim.tekenpunt(x, z, side); const b = sim.kussen!.oppervlak(x, z); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }));
+    expect(sim.greep).not.toBeNull();
+    // The dent of the closed forceps is there (the pad of 11.1), and the grasp adds nothing to it.
+    expect(sim.kussen!.oppervlak(0, -1)[1]).toBeLessThan(-0.3);
+    expect(jump()).toBeLessThan(1e-9);
+    const pad = sha(sim.kussen!.knopen());
+    still(sim, g.at, 5, () => {
+      expect(jump()).toBeLessThan(1e-9);
+      expect(sha(sim.kussen!.knopen())).toBe(pad);
+    });
+    // Opening without having moved: the dent is that of the forceps where it is, as without a grasp.
+    // The same forceps on a pad whose wound is too short to be grasped here.
+    const twin = forcepsAttempt({ wond: { length: 2 } });
+    let at = go(twin.sim, twin.base, upright('A', [0, 2, -1], 4));
+    at = go(twin.sim, at, upright('A', g.p0, 4), 0.1);
+    at = go(twin.sim, at, upright('A', g.p0, 0), 0.1);
+    expect(twin.sim.grepen).toBe(0);
+    still(twin.sim, at, 5);
+    for (const s of [sim, twin.sim]) s.update(FRAME, PARK, 200, 0, 0, { ...g.at, open: 1 });
+    expect(sim.greep).toBeNull();
+    expect(jump()).toBe(0);
+    expect(sha(sim.kussen!.knopen())).toBe(sha(twin.sim.kussen!.knopen()));
+  }, 60_000);
+});
+
+/** P3: the corotational reference (scripts/dev/r11_2/referentie.ts). */
+const P3_FILE = new URL('./reference/r11-2-corot.json', import.meta.url);
+const P3_HASH = '6ec2b3e36caa14bf0a28a639e825673d49b078e74a2db0a10d80ea5556fac64e';
+/** Largest distance to the reference at 30°, 60° and 90° (mm); 0,35 was 0,3 (docs/rondes/ronde-11.md, built decision 1). */
+const P3_NEAR = [0.1, 0.35, 0.8];
+interface Corot { angles: number[]; hinge: number; grasp: { x: number; side: Zijde }; centre: Vec3; nodes: number[][] }
+
+describe('Ronde 11.2a P3: everteren tot 90°', () => {
+  const reference = () => {
+    const file = readFileSync(P3_FILE, 'utf8');
+    return { file, ref: JSON.parse(file) as Corot };
+  };
+  /** Largest distance between the wound of the sim and the reference at angle index q. */
+  const distance = (sim: OrSim, ref: Corot, q: number, nodes = ref.nodes) => {
+    const m = wondOf(sim).mesh;
+    const idx = new Map<string, number>();
+    for (let a = 0; a < m.n; a++) idx.set(`${m.X[3 * a]},${m.X[3 * a + 1]},${m.X[3 * a + 2]},${a >= m.n0 ? 1 : 0}`, a);
+    const x = wondOf(sim).knopen();
+    let worst = 0;
+    for (const row of nodes) {
+      const a = idx.get(`${row[0]},${row[1]},${row[2]},${row[3]}`);
+      expect(a, row.slice(0, 4).join(';')).toBeDefined();
+      const o = 3 * (a as number);
+      worst = Math.max(worst, Math.hypot((x[o] as number) - (row[4 + 3 * q] as number), (x[o + 1] as number) - (row[5 + 3 * q] as number), (x[o + 2] as number) - (row[6 + 3 * q] as number)));
+    }
+    return worst;
+  };
+
+  it('P3 eversie: langs de scharnierbaan tot 30°, 60° en 90° blijft de maas heel, volgt het midden van de greep het pincet en ligt de vorm bij de referentie; aan beide kanten', () => {
+    const { ref } = reference();
+    expect(ref.angles).toEqual([30, 60, 90]);
+    expect(ref.hinge).toBe(HINGE);
+    const seen: Record<string, number[]> = {};
+    for (const side of ['A', 'B'] as const) {
+      const g = grasped(side);
+      const c = wondOf(g.sim).plek?.c as Vec3;
+      if (side === 'A') for (let i = 0; i < 3; i++) expect(c[i]).toBe(ref.centre[i]);
+      let at = g.at;
+      seen[side] = [];
+      ref.angles.forEach((theta, q) => {
+        at = go(g.sim, at, hingePose(g, theta), 0.5);
+        expect(g.sim.greep, `${side} ${theta}`).not.toBeNull();
+        expect(g.sim.greep?.hoek, `${side} ${theta}`).toBeCloseTo(theta, 9);
+        const v = wondOf(g.sim).kleinsteVolume();
+        expect(v.min, `${side} ${theta}`).toBeGreaterThanOrEqual(0.3);
+        expect(v.max, `${side} ${theta}`).toBeLessThanOrEqual(2);
+        const want = hingeCentre(c, side, theta);
+        const mid = wondOf(g.sim).midden() as Vec3;
+        expect(Math.hypot(mid[0] - want[0], mid[1] - want[1], mid[2] - want[2]), `${side} ${theta}`).toBeLessThan(1e-9);
+        // Side B is the mirror image of side A: the same reference, mirrored in the plane of the wound.
+        const d = side === 'A' ? distance(g.sim, ref, q) : mirrored(g.sim, ref, q);
+        (seen[side] as number[]).push(d);
+        expect(d, `${side} ${theta}`).toBeLessThan(P3_NEAR[q] as number);
+        // And the shape is really turned: far from the reference of another angle.
+        if (side === 'A') expect(distance(g.sim, ref, (q + 1) % 3), `${side} ${theta}`).toBeGreaterThan(1);
+      });
+      expect(g.sim.geglipt, side).toBe(0);
+    }
+    // The two sides agree with each other (the mesh is symmetric in the wound).
+    (seen.A as number[]).forEach((d, q) => expect(Math.abs(d - ((seen.B as number[])[q] as number)), `${q}`).toBeLessThan(1e-6));
+  }, 120_000);
+
+  /** The reference mirrored in z = 0, for side B: a node of side B's wall is the copy's twin on the grid. */
+  function mirrored(sim: OrSim, ref: Corot, q: number): number {
+    const nodes = ref.nodes.map((row) => {
+      const out = [...row];
+      out[2] = -(row[2] as number) + 0;
+      // On the plane of the wound the copy (side A, flag 1) and the grid node (side B, flag 0) change places.
+      if (row[2] === 0) out[3] = (row[3] as number) === 1 ? 0 : 1;
+      for (let k = 0; k < 3; k++) out[6 + 3 * k] = -(row[6 + 3 * k] as number);
+      return out;
+    }).filter((row) => {
+      // Outside the cut the plane has single nodes (flag 0 on both sides).
+      const m = wondOf(sim).mesh;
+      return !(row[2] === 0 && row[3] === 1 && !(Math.abs(row[0] as number) < m.spec.x1 - 1e-9));
+    });
+    return distance(sim, ref, q, nodes);
+  }
+
+  it('P3 referentie: het bestand is het vastgelegde (hash), en één gewijzigde waarde laat de vergelijking falen', () => {
+    const { file, ref } = reference();
+    expect(createHash('sha256').update(file).digest('hex')).toBe(P3_HASH);
+    expect(ref.nodes.length).toBe(864);
+    const g = grasped('A');
+    go(g.sim, g.at, hingePose(g, 30), 0.5);
+    const d = distance(g.sim, ref, 0);
+    expect(d).toBeLessThan(P3_NEAR[0] as number);
+    // One coordinate of one node moved by 0,2 mm: the comparison sees it.
+    for (const [node, col] of [[0, 4], [431, 5], [863, 6]] as const) {
+      const bent = ref.nodes.map((row, i) => (i === node ? row.map((v, k) => (k === col ? v + 0.2 : v)) : row));
+      expect(distance(g.sim, ref, 0, bent), `${node}`).toBeGreaterThan(P3_NEAR[0] as number);
+    }
+    // And the shape of 30° does not pass for that of 60° or 90°.
+    expect(distance(g.sim, ref, 1)).toBeGreaterThan(P3_NEAR[1] as number);
+    expect(distance(g.sim, ref, 2)).toBeGreaterThan(P3_NEAR[2] as number);
+  }, 60_000);
+});
+
+describe('Ronde 11.2a P4: te ver heeft een gevolg', () => {
+  /** What the grasp measures at 30° on the hinge path, with the limits of the register. */
+  const measured = () => {
+    const g = grasped('A');
+    go(g.sim, g.at, hingePose(g, 30));
+    expect(g.sim.greep).not.toBeNull();
+    const m = wondOf(g.sim).gemeten();
+    return { kracht: m.kracht, volume: m.volume, tafel: m.onderTafel, draai: g.sim.greep?.hoek as number };
+  };
+  const LIMITS: { name: string; text: RegExp; opts: (v: ReturnType<typeof measured>, f: number) => Partial<OrOptions> }[] = [
+    { name: 'houdkracht', text: /de kracht van de greep haalde de houdkracht/, opts: (v, f) => ({ wond: { holdForce: v.kracht * f } }) },
+    // The volume falls: the limit just above what is reached lets the edge slip.
+    { name: 'volume', text: /een cel van de maas onder de volumegrens/, opts: (v, f) => ({ kussen: { minVolume: v.volume / f } }) },
+    { name: 'hoek', text: /het pincet draaide meer dan/, opts: (v, f) => ({ wond: { maxAngle: v.draai * f } }) },
+    { name: 'tafel', text: /in de tafel geduwd/, opts: (v, f) => ({ wond: { tableSlack: v.tafel * f } }) },
+  ];
+
+  it('P4 glippen: elke grens net boven wat de greep bereikt houdt, net eronder glipt de rand met de melding van die grens', () => {
+    const v = measured();
+    expect(v.kracht).toBeGreaterThan(0.05);
+    expect(v.volume).toBeLessThan(0.95);
+    expect(v.tafel).toBeGreaterThan(0.05);
+    for (const lim of LIMITS) {
+      const keep = grasped('A', 0, 0, lim.opts(v, 1 + 1e-6));
+      go(keep.sim, keep.at, hingePose(keep, 30));
+      expect(keep.sim.greep, lim.name).not.toBeNull();
+      expect(keep.sim.geglipt, lim.name).toBe(0);
+      const slip = grasped('A', 0, 0, lim.opts(v, 1 - 1e-6));
+      const before = slip.sim.t;
+      go(slip.sim, slip.at, hingePose(slip, 30));
+      expect(slip.sim.greep, lim.name).toBeNull();
+      expect(wondOf(slip.sim).vast, lim.name).toBeNull();
+      expect(slip.sim.geglipt, lim.name).toBe(1);
+      expect(atRest(slip.sim), lim.name).toBe(0);
+      const told = pincet(slip.sim).filter((e) => /glipt uit het pincet/.test(e.text));
+      expect(told.length, lim.name).toBe(1);
+      expect((told[0] as { text: string }).text, lim.name).toMatch(lim.text);
+      for (const other of LIMITS) if (other !== lim) expect((told[0] as { text: string }).text, lim.name).not.toMatch(other.text);
+      // In the last step of the way, just before its end.
+      expect((told[0] as { t: number }).t, lim.name).toBeGreaterThan(before + 0.2 - 1 / 120);
+      expect((told[0] as { t: number }).t, lim.name).toBeLessThanOrEqual(before + 0.2 + 1e-9);
+      // The forceps is still closed: nothing is grasped again until it opens and closes.
+      still(slip.sim, hingePose(slip, 30), 3);
+      expect([slip.sim.grepen, slip.sim.geglipt, slip.sim.greep], lim.name).toEqual([1, 1, null]);
+    }
+  }, 120_000);
+
+  it('P4 volgorde: halen twee grenzen in één stap, dan telt de grens die langs de beweging het eerst kwam, op haar moment', () => {
+    // One step from rest to 60° on the hinge path.
+    const jump = (opts: Partial<OrOptions>) => {
+      const g = grasped('A', 0, 0, opts);
+      const t0 = g.sim.t;
+      g.sim.update(1 / 120, PARK, 200, 0, 0, hingePose(g, 60));
+      return { ...g, t0 };
+    };
+    const free = jump({});
+    expect(free.sim.greep).not.toBeNull();
+    const end = wondOf(free.sim).gemeten();
+    const cases: [number, number, RegExp][] = [[0.5, 0.8, /houdkracht/], [0.9, 0.4, /volumegrens/]];
+    for (const [aF, aV, text] of cases) {
+      const opts = { wond: { holdForce: aF * end.kracht }, kussen: { minVolume: 1 - aV * (1 - end.volume) } };
+      const s = jump(opts);
+      expect(s.sim.greep).toBeNull();
+      expect(s.sim.geglipt).toBe(1);
+      const ev = pincet(s.sim).slice(-1)[0] as { t: number; text: string };
+      expect(ev.text).toMatch(text);
+      expect(Math.abs(ev.t - (s.t0 + Math.min(aF, aV) / 120))).toBeLessThan(1e-9);
+      // What the debrief keeps never passes the limit (lesson 3).
+      expect(s.sim.greepPiek.kracht).toBeLessThanOrEqual(opts.wond.holdForce);
+      expect(s.sim.greepPiek.kracht).toBeCloseTo(Math.min(aF, aV) * end.kracht, 9);
+      expect(s.sim.greepPiek.hoek).toBeCloseTo(Math.min(aF, aV) * 60, 9);
+    }
+  }, 60_000);
+
+  it('P4 rooster: 120 standen (kantelen, tillen, terugtrekken) eindigen heel of geglipt, nooit met een cel onder de grens', () => {
+    const f = forcepsAttempt();
+    const { sim } = f;
+    const min = kussenParams().minVolume;
+    const w = wondParams();
+    const p0: Vec3 = [0, 0, -1];
+    let at = go(sim, f.base, upright('A', [0, 2, -1], 4));
+    let held = 0;
+    let slipped = 0;
+    const why: Record<string, number> = {};
+    for (const theta of [0, 18, 36, 54, 72, 90]) for (const lift of [0, 1.25, 2.5, 3.75, 5]) for (const back of [-1, 0.33, 1.67, 3]) {
+      // Open where it is, go to the edge, close, and move to the stand in a straight line.
+      sim.update(FRAME, PARK, 200, 0, 0, { ...at, open: 4 });
+      sim.update(FRAME, PARK, 200, 0, 0, upright('A', p0, 4));
+      sim.update(FRAME, PARK, 200, 0, 0, upright('A', p0, 0));
+      const n = sim.geglipt;
+      expect(sim.greep, `${theta} ${lift} ${back}`).not.toBeNull();
+      at = go(sim, upright('A', p0, 0), { ...upright('A', [0, lift, -1 - back], 0), pitch: 90 - theta }, 0.1, 60, () => {
+        // In every frame on the way: held within the limits, or let go and at rest.
+        const m = wondOf(sim).gemeten();
+        if (sim.greep) {
+          expect(wondOf(sim).kleinsteVolume().min, `${theta} ${lift} ${back}`).toBeGreaterThanOrEqual(min);
+          expect(m.kracht, `${theta} ${lift} ${back}`).toBeLessThan(w.holdForce);
+          expect(m.onderTafel, `${theta} ${lift} ${back}`).toBeLessThanOrEqual(w.tableSlack);
+        } else expect(atRest(sim), `${theta} ${lift} ${back}`).toBe(0);
+      });
+      if (sim.greep) held++;
+      else {
+        slipped++;
+        expect(sim.geglipt, `${theta} ${lift} ${back}`).toBe(n + 1);
+        const text = lastText(sim);
+        expect(text, `${theta} ${lift} ${back}`).toMatch(/glipt uit het pincet/);
+        const key = (/houdkracht|volumegrens|draaide|tafel/.exec(text) as RegExpExecArray)[0];
+        why[key] = (why[key] ?? 0) + 1;
+      }
+    }
+    expect(held + slipped).toBe(120);
+    expect(sim.grepen).toBe(120);
+    expect(sim.geglipt).toBe(slipped);
+    // Both happen, and the count is what the report says (docs/verslag-ronde-11.md).
+    expect([held, slipped, why]).toEqual(P4_GRID);
+  }, 300_000);
+});
+/** P4: held, slipped and the limits that were reached in the grid of 120 stands (measured; a change of the model shows here). */
+const P4_GRID: [number, number, Record<string, number>] = [79, 41, { houdkracht: 17, volumegrens: 23, tafel: 1 }];
+
+/** P5: one motion of the forceps: to the edge, close, lift and tilt, and on until the edge slips. Every part linear. */
+function p5(rate: Frames, opts: Partial<OrOptions> = {}) {
+  const f = forcepsAttempt({ wond: { holdForce: 0.4 }, ...opts });
+  const { sim } = f;
+  const t0 = sim.t;
+  let at = go(sim, f.base, upright('A', [0, 2, -1], 4), 0.2, rate);
+  at = go(sim, at, upright('A', [0, -0.3, -1], 4), 0.2, rate);
+  at = go(sim, at, upright('A', [0, -0.3, -1], 0), 0.1, rate);
+  at = go(sim, at, { ...at, pitch: 40, p: [0, 1.7, -2.5] }, 0.4, rate);
+  const shape = Float64Array.from(wondOf(sim).knopen());
+  const mid = { greep: sim.greep ? { ...sim.greep } : null, peak: { ...sim.greepPiek } };
+  go(sim, at, { ...at, p: [0, 6, -8] }, 0.3, rate);
+  const find = (re: RegExp) => pincet(sim).find((e) => re.test(e.text))?.t;
+  return { sim, shape, mid, pak: (find(/pakt de rand/) as number) - t0, glip: (find(/glipt uit het pincet/) as number) - t0 };
+}
+
+describe('Ronde 11.2a P5: dezelfde beweging, dezelfde uitkomst', () => {
+  it('P5 beeldsnelheid: pakken en glippen op hetzelfde moment (1e-6 s) en dezelfde vorm (1e-9 mm) bij 10, 30, 60, 120 en 1000 Hz en de onregelmatige reeks', () => {
+    const ref = p5(1000);
+    expect(ref.pak).toBeCloseTo(0.5, 9);
+    expect(ref.glip).toBeGreaterThan(0.9);
+    expect(ref.glip).toBeLessThan(1.2);
+    expect(ref.mid.greep?.hoek).toBeCloseTo(50, 9);
+    expect(lastText(ref.sim)).toMatch(/houdkracht/);
+    // The moment of slipping lies within a step, not on one.
+    const inStep = (ref.glip * 120) % 1;
+    expect(Math.min(inStep, 1 - inStep)).toBeGreaterThan(1e-3);
+    for (const rate of [...RATES.filter((r) => r !== 1000), 'reeks'] as Frames[]) {
+      const r = p5(rate);
+      expect(Math.abs(r.pak - ref.pak), `${rate}`).toBeLessThan(1e-6);
+      expect(Math.abs(r.glip - ref.glip), `${rate}`).toBeLessThan(1e-6);
+      let worst = 0;
+      for (let i = 0; i < ref.shape.length; i++) worst = Math.max(worst, Math.abs((r.shape[i] as number) - (ref.shape[i] as number)));
+      expect(worst, `${rate}`).toBeLessThan(1e-9);
+      expect(Math.abs((r.mid.greep?.kracht as number) - (ref.mid.greep?.kracht as number)), `${rate}`).toBeLessThan(1e-9);
+      for (const key of ['hoek', 'til', 'kracht'] as const) expect(Math.abs(r.sim.greepPiek[key] - ref.sim.greepPiek[key]), `${rate} ${key}`).toBeLessThan(1e-9);
+      expect([r.sim.grepen, r.sim.geglipt], `${rate}`).toEqual([1, 1]);
+    }
+  }, 120_000);
+
+  it('P5 mutatie: zonder interpolatie van het pincet valt het pakken en het glippen bij 10 Hz op een ander moment', () => {
+    const ref = p5(1000);
+    const off = p5(10, { kussen: { interpolate: false }, wond: { holdForce: 0.4 } });
+    expect(Math.abs(off.pak - ref.pak)).toBeGreaterThan(0.01);
+    expect(Math.abs(off.glip - ref.glip)).toBeGreaterThan(1e-3);
+  }, 60_000);
+
+  it('P5 één stap: sluit het pincet tussen twee stappen en glipt de rand in dezelfde stap, dan staat het pakken eerst en het glippen op zijn moment daarna', () => {
+    const run = (hold: number) => {
+      const f = forcepsAttempt({ wond: { holdForce: hold } });
+      const { sim } = f;
+      let at = go(sim, f.base, upright('A', [0, 2, -1], 4));
+      at = go(sim, at, upright('A', [0, 0, -1], 4), 0.1);
+      const steps = sim.stepsTaken;
+      const t0 = sim.t;
+      const ms = (pose: ForcepsPose) => sim.update(1 / 1000, PARK, 200, 0, 0, pose);
+      ms(at);
+      ms(at);
+      // The third millisecond closes it; from then the hand lifts 1 mm per millisecond.
+      ms(upright('A', [0, 0, -1], 0));
+      expect(sim.stepsTaken).toBe(steps);
+      for (let k = 1; sim.stepsTaken === steps; k++) ms(upright('A', [0, k, -1], 0));
+      return { sim, t0 };
+    };
+    const free = run(10);
+    expect(free.sim.greep).not.toBeNull();
+    const end = wondOf(free.sim).gemeten().kracht;
+    const s = run(end / 2);
+    expect(s.sim.greep).toBeNull();
+    const ev = pincet(s.sim);
+    expect(ev.map((e) => [/pakt de rand/.test(e.text), /glipt/.test(e.text)])).toEqual([[true, false], [false, true]]);
+    const tClose = s.t0 + 0.003;
+    expect(Math.abs((ev[0] as { t: number }).t - tClose)).toBeLessThan(1e-9);
+    // The force ran from 0 at closing to `end` at the step: half of it lies half way between the two.
+    const tStep = s.t0 + 1 / 120;
+    expect(Math.abs((ev[1] as { t: number }).t - (tClose + (tStep - tClose) / 2))).toBeLessThan(1e-9);
+    expect((ev[1] as { t: number }).t).toBeGreaterThan((ev[0] as { t: number }).t);
+    expect(s.sim.greepPiek.kracht).toBeCloseTo(end / 2, 12);
+  }, 60_000);
+});
+
+describe('Ronde 11.2a P6: stabiel', () => {
+  it('P6 stabiel: een stilstaande greep beweegt niet en wint geen energie in 100 stappen; na loslaten in rust; geen omgeklapte cel na één beeld van 100 ms', () => {
+    const g = grasped('A');
+    const at = go(g.sim, g.at, hingePose(g, 45), 0.3);
+    const w = wondOf(g.sim);
+    const shape = sha(w.knopen());
+    const energy = w.energie();
+    expect(energy).toBeGreaterThan(0.01);
+    const steps = g.sim.stepsTaken;
+    still(g.sim, at, 50, () => {
+      expect(sha(w.knopen())).toBe(shape);
+      expect(w.energie()).toBeLessThanOrEqual(energy);
+    });
+    expect(g.sim.stepsTaken - steps).toBe(100);
+    g.sim.update(FRAME, PARK, 200, 0, 0, { ...at, open: 2 });
+    expect(atRest(g.sim)).toBe(0);
+    expect(w.energie()).toBe(0);
+    // One frame of 100 ms from rest to 90° on the hinge path, and one to a pose far beyond what the model shows.
+    for (const far of [false, true]) {
+      const h = grasped('A');
+      const steps0 = h.sim.stepsTaken;
+      h.sim.update(0.1, PARK, 200, 0, 0, far ? { ...hingePose(h, 90), p: [0, 8, -12], turn: 70 } : hingePose(h, 90));
+      expect(h.sim.stepsTaken - steps0).toBe(kussenParams().maxSteps);
+      const v = wondOf(h.sim).kleinsteVolume();
+      expect(v.min, `${far}`).toBeGreaterThan(0);
+      expect(Number.isFinite(v.max), `${far}`).toBe(true);
+      if (far) {
+        expect(h.sim.greep).toBeNull();
+        expect(atRest(h.sim)).toBe(0);
+        expect(h.sim.geglipt).toBe(1);
+      } else expect(h.sim.greep?.hoek).toBeCloseTo(90, 9);
+    }
+  }, 120_000);
+});
+
+describe('Ronde 11.2a P8: de wanden gaan niet door elkaar', () => {
+  it('P8 contact: een rand die 1,5 mm over de wond wordt geduwd overlapt de andere wand hoogstens 0,05 mm; zonder contact ruim meer', () => {
+    for (const side of ['A', 'B'] as const) {
+      const g = grasped(side);
+      go(g.sim, g.at, { ...g.at, p: [0, 0, g.p0[2] - sign(side) * 1.5] });
+      expect(g.sim.greep, side).not.toBeNull();
+      expect(wondOf(g.sim).gemeten().contact, side).toBeGreaterThan(0);
+      expect(wondOf(g.sim).overlap(), side).toBeLessThanOrEqual(0.05);
+      // The mutation: no reach for the contact, and the walls pass through each other.
+      const none = grasped(side, 0, 0, { wond: { contactReach: 0, holdForce: 3 } });
+      go(none.sim, none.at, { ...none.at, p: [0, 0, none.p0[2] - sign(side) * 1.5] });
+      expect(none.sim.greep, side).not.toBeNull();
+      expect(wondOf(none.sim).overlap(), side).toBeGreaterThan(0.5);
+    }
+  }, 60_000);
+});
+
+describe('Ronde 11.2a P9: wat het scherm toont, telt de debrief', () => {
+  /** Grasp, evert to 50° with a lift, come half way back, let go; then a second grasp that slips. */
+  const attempt = (rate: Frames) => {
+    const f = forcepsAttempt({ wond: { holdForce: 0.4 } });
+    const { sim } = f;
+    const shown = { hoek: 0, til: 0, kracht: 0 };
+    const see = () => { if (sim.greep) for (const k of ['hoek', 'til', 'kracht'] as const) shown[k] = Math.max(shown[k], sim.greep[k]); };
+    let at = go(sim, f.base, upright('A', [0, 2, -1], 4), 0.2, rate, see);
+    at = go(sim, at, upright('A', [0, 0, -1], 0), 0.1, rate, see);
+    at = go(sim, at, { ...at, pitch: 40, p: [0, 1.7, -2.5] }, 0.4, rate, see);
+    at = go(sim, at, { ...at, pitch: 65, p: [0, 0.8, -1.7] }, 0.2, rate, see);
+    at = go(sim, at, { ...at, open: 4 }, 0.1, rate, see);
+    at = go(sim, at, upright('A', [0, 0, -1], 4), 0.1, rate, see);
+    at = go(sim, at, upright('A', [0, 0, -1], 0), 0.1, rate, see);
+    go(sim, at, { ...at, p: [0, 7, -9] }, 0.4, rate, see);
+    return { sim, shown };
+  };
+
+  it('P9 paneel en debrief: de grootste hoek, til en kracht die het paneel toonde staan in de debrief, met de grepen en keren geglipt; ter informatie, geen fout', () => {
+    const a = attempt(120);
+    const { sim, shown } = a;
+    expect([sim.grepen, sim.geglipt]).toEqual([2, 1]);
+    // At 120 Hz every step is a frame: what the panel showed while the edge was held is what the debrief keeps, or less
+    // (the step in which the edge slipped is not shown as held).
+    expect(shown.hoek).toBeCloseTo(50, 9);
+    expect(sim.greepPiek.hoek).toBe(shown.hoek);
+    expect(sim.greepPiek.til).toBeGreaterThanOrEqual(shown.til);
+    expect(sim.greepPiek.kracht).toBe(0.4);
+    expect(shown.kracht).toBeLessThan(0.4);
+    expect(metric(sim, 'pincet_grepen')?.value).toBe(2);
+    expect(metric(sim, 'pincet_geglipt')?.value).toBe(1);
+    expect(metric(sim, 'pincet_greep_hoek')?.value).toBe(sim.greepPiek.hoek);
+    expect(metric(sim, 'pincet_greep_til')?.value).toBe(sim.greepPiek.til);
+    expect(metric(sim, 'pincet_greep_kracht')?.value).toBe(sim.greepPiek.kracht);
+    for (const id of ['pincet_grepen', 'pincet_geglipt', 'pincet_greep_hoek', 'pincet_greep_til', 'pincet_greep_kracht']) expect(metric(sim, id)?.target, id).toMatch(/ter informatie/);
+    expect(metric(sim, 'pincet_geglipt')?.target).toMatch(/telt niet als fout/);
+    expect(metric(sim, 'pincet_greep_kracht')?.target).toMatch(/houdkracht, modelgrens zonder bron/);
+    expect(metric(sim, 'fouten')?.value).toBe(0);
+    expect(metric(sim, 'fouten')?.note).not.toMatch(/glip/);
+    // The same motion at 10 Hz: the debrief is written per step, not per frame.
+    const slow = attempt(10);
+    for (const k of ['hoek', 'til', 'kracht'] as const) expect(Math.abs(slow.sim.greepPiek[k] - sim.greepPiek[k]), k).toBeLessThan(1e-9);
+    expect([slow.sim.grepen, slow.sim.geglipt]).toEqual([2, 1]);
+    expect(slow.shown.hoek).toBeLessThanOrEqual(slow.sim.greepPiek.hoek);
+  }, 60_000);
+
+  it('P9 zonder greep: de regels staan er met nul en zonder waarde; zonder pincet of in T0 staan ze er niet', () => {
+    const f = forcepsAttempt();
+    expect(metric(f.sim, 'pincet_grepen')?.value).toBe(0);
+    expect(metric(f.sim, 'pincet_greep_hoek')?.value).toBeNull();
+    expect(metric(f.sim, 'pincet_greep_kracht')?.value).toBeNull();
+    const none = forcepsAttempt({ forceps: undefined });
+    expect(none.sim.wond).toBeNull();
+    expect(none.sim.metrics().some((m) => /^pincet_/.test(m.id))).toBe(false);
+    const spec = needleSpec('pp5_h13_rond');
+    const t0 = new OrSim({ ...withNeedle(orParams(), spec), noiseFloorS: 1 }, 'T0', 4242, { needle: spec, holder: holderSpec(), forceps: forcepsSpec('T0') });
+    expect(t0.wond).toBeNull();
+    expect(t0.metrics().some((m) => /^pincet_gre|^pincet_wond|^pincet_geglipt/.test(m.id))).toBe(false);
+  });
+});
+
+describe('Ronde 11.2a P10: eerlijk gelabeld', () => {
+  it('P10 label: paneel en debrief zeggen wat de snede en de greep wel en niet zijn; de melding over ronde 11 is weg', () => {
+    const w = wondParams();
+    const note = wondNote(w);
+    expect(note).toMatch(/quasi-statisch/);
+    expect(note).toMatch(/losgelaten staat de rand direct terug, zonder naveren/);
+    expect(note).toMatch(/modelgrens zonder bron/);
+    expect(note).toContain(`houdkracht (${w.holdForce.toFixed(1).replace('.', ',')} N)`);
+    expect(note).toMatch(/De naald voelt de gekantelde rand nog niet \(subdoel 11\.2b\)/);
+    expect(note).toMatch(/De naald merkt de snede niet: hij gaat eronder door als door heel weefsel/);
+    expect(note).toMatch(/scheurt niet/);
+    expect(note).toMatch(/modelwaarden \(placeholder\)/);
+    const f = forcepsAttempt();
+    expect(metric(f.sim, 'pincet_wond')?.note).toBe(note);
+    expect(metric(f.sim, 'pincet_gesloten')?.target).not.toMatch(/pakt nog niets vast/);
+    expect(PINCET_GRENZEN).toMatch(/pakt het die vast/);
+    expect(PINCET_GRENZEN).toMatch(/pakt de naald nog niet \(subdoel 10\.2\)/);
+    for (const text of [note, PINCET_GRENZEN]) expect(text).not.toMatch(/ronde 11\b(?!\.)/);
+    // Closing on tissue without a wound edge: the simulation says why nothing is grasped, in every task.
+    const far = grasped('A', 0, -0.3, {}, 6);
+    expect(lastText(far.sim)).toMatch(/pakt niets vast/);
+    expect(lastText(far.sim)).not.toMatch(/ronde 11|nog niet vast/);
+    const spec = needleSpec('pp5_h13_rond');
+    const t0 = new OrSim({ ...withNeedle(orParams(), spec), noiseFloorS: 1 }, 'T0', 4242, { needle: spec, holder: holderSpec(), forceps: forcepsSpec('T0') });
+    const base = forcepsSpec('T0').start;
+    for (let i = 0; i < 80; i++) t0.update(FRAME, PARK, 200, 0, 0, base);
+    go(t0, go(t0, base, upright('A', [0, -0.3, -1], 4)), upright('A', [0, -0.3, -1], 0), 0.1);
+    expect(lastText(t0)).toMatch(/pakt niets vast: in deze taak is er geen wondrand/);
+    // Before the task has started nothing is grasped either, and the simulation says so.
+    const early = new OrSim({ ...withNeedle(orParams(), spec), noiseFloorS: 1 }, 'T1', 4242, { needle: spec, holder: holderSpec(), forceps: forcepsSpec('T1') });
+    early.update(FRAME, PARK, 200, 0, 0, upright('A', [0, -0.3, -1], 4));
+    early.update(FRAME, PARK, 200, 0, 0, upright('A', [0, -0.3, -1], 0));
+    expect(early.grepen).toBe(0);
+    expect(lastText(early)).toMatch(/de taak is nog niet begonnen/);
+  }, 60_000);
+});
+
+describe('Ronde 11.2a P11: register en startfouten', () => {
+  it('P11 register: elke waarde van de wond en de greep staat als placeholder met "geen bron" of een besluit in het register, binnen haar bereik', () => {
+    const reg = defaultRegister();
+    const data = JSON.parse(readFileSync(new URL('../../../../packages/parameters/data/or.json', import.meta.url), 'utf8')) as { parameters: { id: string; validation_status: string; source: string; confidence: string; rows: [string, number, number, number][] }[] };
+    const w = wondParams();
+    expect(Object.keys(WOND_IDS).sort()).toEqual(Object.keys(w).sort());
+    for (const [key, id] of Object.entries(WOND_IDS) as [keyof WondParams, string][]) {
+      expect(reg.byId.get(id)?.[0]?.value, id).toBe(w[key]);
+      const e = data.parameters.find((x) => x.id === id);
+      expect(e?.validation_status, id).toBe('placeholder');
+      expect(e?.confidence, id).toBe('low');
+      expect(e?.source, id).toMatch(/geen bron/);
+      const row = e?.rows[0] as [string, number, number, number];
+      expect(row[2] <= row[1] && row[1] <= row[3], id).toBe(true);
+    }
+    // The decisions of 3 December.
+    expect([w.depth, w.free, w.holdForce]).toEqual([orParams().thickness, 6, 1]);
+  });
+
+  it('P11 startfouten: een maat of deler van nul of minder geeft een startfout met het id van de waarde', () => {
+    const bad: [keyof WondParams, number][] = [
+      ['length', 0], ['length', 60], ['depth', 0], ['free', -1], ['free', 20], ['graspSigma', 0], ['graspSigma', 0.2], ['graspBite', 0], ['graspBite', 0.5], ['graspDepth', 0], ['graspDepth', 5],
+      ['holdForce', 0], ['holdForce', -1], ['maxAngle', 0], ['maxAngle', 180], ['contactReach', -1], ['stripAlong', 0], ['stripInto', 2], ['stripAcross', -1], ['tableSlack', -0.1],
+    ];
+    const spec = needleSpec('pp5_h13_rond');
+    const p: OrParams = { ...withNeedle(orParams(), spec), noiseFloorS: 1 };
+    for (const [key, value] of bad) {
+      let message = '';
+      try {
+        new OrSim(p, 'T1', 4242, { needle: spec, holder: holderSpec(), forceps: forcepsSpec('T1'), wond: { [key]: value } });
+      } catch (e) {
+        message = (e as Error).message;
+        expect(e, `${key} ${value}`).toBeInstanceOf(KussenFout);
+      }
+      expect(message, `${key} ${value}`).toContain(WOND_IDS[key]);
+    }
+    for (const value of [Number.NaN, Number.POSITIVE_INFINITY]) expect(() => new OrSim(p, 'T1', 4242, { needle: spec, holder: holderSpec(), forceps: forcepsSpec('T1'), wond: { holdForce: value, graspSigma: value } }), `${value}`).toThrow(/or\.greep_/);
+    // A grid without a plane of nodes on the wound cannot be cut.
+    expect(() => new OrSim(p, 'T1', 4242, { needle: spec, holder: holderSpec(), forceps: forcepsSpec('T1'), kussen: { workT1Z: 9.5 } })).toThrow(new RegExp(`${KUSSEN_IDS.cellT1.replace('.', '\\.')}|${KUSSEN_IDS.workT1Z.replace('.', '\\.')}`));
+    // Without a forceps there is no wound to build, and nothing to complain about.
+    expect(() => new OrSim(p, 'T1', 4242, { needle: spec, holder: holderSpec(), wond: { holdForce: 0 } })).not.toThrow();
+  });
+
+  it('N12 scan: geen klinisch getal in wond.ts en in wat 11.2a aan sim.ts toevoegde, ook niet als rekenuitdrukking', () => {
+    const dir = new URL('./', import.meta.url);
+    const allowed = [0, 1, 2, 3, 4, 6, 9, 12];
+    let seen = 0;
+    const scan = (where: string, lines: string[]) => {
+      lines.forEach((l, i) => {
+        if (/^\s*(\/\/|\*|\/\*\*)/.test(l)) return;
+        seen++;
+        if (/^\s*(export )?const [A-Z][A-Z_0-9]+ = /.test(l)) {
+          const rhs = l.slice(l.indexOf('=') + 1).replace(/'[^']*'|`[^`]*`/g, '');
+          expect(/\d\s*[*/+]|[*/+]\s*\d|\d\s*-\s*\d/.test(rhs), `${where}: ${l.trim()}`).toBe(false);
+          const above = lines.slice(0, i).reverse().find((x) => !/^\s*(export )?const [A-Z][A-Z_0-9]+ = /.test(x)) ?? '';
+          expect(/^\s*(\*\/|\/\/|\/\*\*)/.test(above), `${where}: ${l.trim()}`).toBe(true);
+          return;
+        }
+        const nums = (l.replace(/'[^']*'|`[^`]*`/g, '').match(/(?<![\w.])\d+(\.\d+)?(e-?\d+)?(?![\w])/g) ?? []).map(Number);
+        expect(nums.filter((x) => !allowed.includes(x)), `${where}: ${l.trim()}`).toEqual([]);
+        expect(/Number\(\s*'/.test(l), `${where}: ${l.trim()}`).toBe(false);
+      });
+    };
+    scan('wond.ts', readFileSync(new URL('wond.ts', dir), 'utf8').split('\n'));
+    expect(seen).toBeGreaterThan(500);
+    const sim = readFileSync(new URL('sim.ts', dir), 'utf8').split('\n');
+    const body = (head: RegExp) => {
+      const i = sim.findIndex((l) => head.test(l));
+      expect(i, String(head)).toBeGreaterThan(-1);
+      const indent = (/^\s*/.exec(sim[i] as string) as RegExpExecArray)[0];
+      const j = sim.findIndex((l, k) => k > i && l === `${indent}}`);
+      return sim.slice(i, j + 1);
+    };
+    for (const head of [/^ {2}private stepForceps\(/, /^ {2}private closeCheck\(/, /^ {2}private pak\(/, /^ {2}private laatLos\(/, /^ {2}private beweegGreep\(/, /^ {2}tekenpunt\(/, /^ {2}wondwand\(/, /^ {2}greepMetrics\(/]) scan(`sim.ts ${head.source}`, body(head));
+    for (const name of ['WOND_PREP']) {
+      const i = sim.findIndex((l) => l.startsWith(`const ${name} = `));
+      expect(i, name).toBeGreaterThan(0);
+      scan(`sim.ts ${name}`, sim.slice(i - 1, i + 1));
+    }
+    // The texts of the wound carry their numbers from the register, not as digits.
+    for (const head of [/^export const wondNote = /, /^export const PINCET_GRENZEN = /]) {
+      const l = sim.find((x) => head.test(x)) as string;
+      expect(l, String(head)).toBeDefined();
+      expect((l.replace(/\$\{[^}]*\}/g, '').match(/\d+(,\d+)? (N|mm|°)/g) ?? []), String(head)).toEqual([]);
+    }
+  });
+});
+
 /** P12: an attempt of round 11.1 in which the forceps closed on a wound edge and then lifted and tilted (nothing was grasped then). */
 const P12_FILE = new URL('./reference/r11-1-pincet-op-rand.json', import.meta.url);
+const P12_HASH = '5bfc5f13e600d57ea897bb852ccaaead83f3bbc2549e0daf6160775d0937a0ba';
 function p12Attempt() {
   const f = forcepsAttempt();
   const { sim, base } = f;
@@ -143,9 +948,85 @@ function p12Attempt() {
   return sim;
 }
 
-describe('Ronde 11.2a P12: de referentie-export van 11.1', () => {
-  it('schrijft de export op de basis (alleen met R11_2_SCHRIJF=export)', () => {
+describe('Ronde 11.2a P12: naspelen', () => {
+  it('schrijft de export van 11.1 op de basis (alleen met R11_2_SCHRIJF=export)', () => {
     if (process.env.R11_2_SCHRIJF !== 'export') return;
     writeFileSync(P12_FILE, JSON.stringify(exportAttempt(attemptOf(p12Attempt()))));
   });
+
+  it('P12 replay: een poging met een hap van de naald en grepen (everteren, glippen, opnieuw pakken, loslaten) speelt uit haar export exact na; formaat 6, model ok-11.2', () => {
+    expect(OK_MODEL).toBe('ok-11.2');
+    const f = forcepsAttempt();
+    const { sim } = f;
+    const plan = padBite(f.p, sim.marker(0).entry[0], 2);
+    // The forceps takes the far edge at the last marker while the needle makes its bite at the first.
+    const x = sim.marker(2).exit[0];
+    const up = upright('B', [x, 2, 1], 4);
+    const shut = upright('B', [x, -0.2, 1], 0);
+    // Turned further than the model shows: the edge slips.
+    const far = { ...shut, pitch: -30, p: [x, 3, 4] as Vec3 };
+    const way: [ForcepsPose, number][] = [[up, 20], [upright('B', [x, -0.2, 1], 4), 10], [shut, 6], [{ ...shut, pitch: 50, p: [x, 1.5, 2.3] }, 40], [far, 40], [{ ...far, open: 4 }, 6], [upright('B', [x, -0.2, 1], 4), 12], [shut, 6], [{ ...shut, pitch: 70, p: [x, 0.8, 1.4] }, 30], [{ ...shut, pitch: 70, p: [x, 0.8, 1.4], open: 4 }, 6]];
+    let k = 0;
+    let leg = 0;
+    let from = f.base;
+    const forceps = (): ForcepsPose => {
+      while (leg < way.length && k >= (way[leg] as [ForcepsPose, number])[1]) { from = (way[leg] as [ForcepsPose, number])[0]; k = 0; leg++; }
+      if (leg >= way.length) return from;
+      const [to, n] = way[leg] as [ForcepsPose, number];
+      k++;
+      return k === n ? to : mixPose(from, to, k / n);
+    };
+    for (let i = 1; i <= 40; i++) sim.update(FRAME, [plan.c[0], plan.c[1] + 10 - (10 * i) / 40, plan.c[2]], plan.phiE - 8, 0, 0, forceps());
+    for (let th = plan.phiE - 8; th < plan.phiX + 15; th += 1) sim.update(1 / 45, [plan.c[0], plan.c[1], plan.c[2]], th, 0, 0, forceps());
+    for (let i = 0; i < 60; i++) sim.update(FRAME, [plan.c[0], plan.c[1], plan.c[2]], plan.phiX + 14, 0, 0, forceps());
+    expect(leg).toBe(way.length);
+    expect([sim.grepen, sim.geglipt, sim.greep]).toEqual([2, 1, null]);
+    expect(sim.events.some((e) => e.kind === 'insteek')).toBe(true);
+    // A third grasp is still held when the learner ends the task.
+    let at = go(sim, from, upright('A', [x, 0, -1], 4), 0.1);
+    at = go(sim, at, upright('A', [x, 0, -1], 0), 0.1);
+    go(sim, at, { ...at, pitch: 55, p: [x, 1.2, -1.8] }, 0.3);
+    expect(sim.greep?.zijde).toBe('A');
+    sim.finish();
+    const json = exportAttempt(attemptOf(sim));
+    expect(json.format).toBe('dsim-or-poses/6');
+    expect(json.model).toBe('ok-11.2');
+    // Grasping follows from open and closed: the inputs carry nothing new.
+    expect([...new Set(json.input.flatMap((e) => Object.keys(e)))].sort()).toEqual(['c', 'dt', 'f', 'k', 'roll', 'theta', 'yaw']);
+    const r = readExport(JSON.stringify(json));
+    expect(r.note).toBeNull();
+    expect(r.same).toBe(true);
+    const b = r.attempt.sim;
+    expect(JSON.stringify([b.events, b.greep, b.greepPiek, b.grepen, b.geglipt, b.forcepsPeak, b.loadPeaks, b.metrics()])).toBe(JSON.stringify([sim.events, sim.greep, sim.greepPiek, sim.grepen, sim.geglipt, sim.forcepsPeak, sim.loadPeaks, sim.metrics()]));
+    for (const [xa, xb] of [[wondOf(sim).knopen(), wondOf(b).knopen()], [sim.kussen!.knopen(), b.kussen!.knopen()]] as const) {
+      expect(xa.length).toBe(xb.length);
+      let same = true;
+      for (let i = 0; i < xa.length; i++) if (!Object.is(xa[i], xb[i])) same = false;
+      expect(same).toBe(true);
+    }
+    expect(atRest(sim)).toBeGreaterThan(0.5);
+  }, 120_000);
+
+  it('P12 oude export: een export van 11.1 waarin het pincet op een wondrand sloot, speelt af met de melding dat de uitkomst kan verschillen, en verschilt ook', () => {
+    const file = readFileSync(P12_FILE, 'utf8');
+    expect(createHash('sha256').update(file).digest('hex')).toBe(P12_HASH);
+    const old = JSON.parse(file) as { model: string; format: string; events: { kind: string; text: string }[] };
+    expect([old.model, old.format]).toEqual(['ok-11.1', 'dsim-or-poses/6']);
+    expect(old.events.filter((e) => e.kind === 'pincet').map((e) => e.text)).toEqual(['Het pincet sluit op het weefsel, maar pakt het weefsel nog niet vast: vastpakken en everteren komen in ronde 11.']);
+    const r = readExport(file);
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-11\.1; dit is ok-11\.2\)/);
+    expect(r.note).toMatch(/kan verschillen van de oorspronkelijke poging/);
+    // Now the same inputs grasp the edge, evert it and let it go.
+    expect(r.same).toBe(false);
+    expect(r.difference).toMatch(/andere uitkomst dan in de export staat/);
+    const b = r.attempt.sim;
+    expect([b.grepen, b.geglipt, b.greep]).toEqual([1, 0, null]);
+    expect(b.greepPiek.hoek).toBeCloseTo(40, 9);
+    expect(b.greepPiek.til).toBeGreaterThan(1.5);
+    // The same inputs still replay exactly from an export of this model.
+    const again = readExport(JSON.stringify(exportAttempt(attemptOf(p12Attempt()))));
+    expect(again.note).toBeNull();
+    expect(again.same).toBe(true);
+    expect(JSON.stringify(again.attempt.sim.events)).toBe(JSON.stringify(b.events));
+  }, 60_000);
 });

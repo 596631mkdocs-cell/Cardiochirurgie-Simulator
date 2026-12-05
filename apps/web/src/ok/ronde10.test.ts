@@ -254,8 +254,8 @@ describe('Ronde 10.1 (L4): openen en sluiten', () => {
     hand.pose.p = [-10, -0.5, 8];
     cycle();
     expect(told().length).toBe(3);
-    expect(told()[2]?.text).toMatch(/pakt het weefsel nog niet vast/);
-    expect(told()[2]?.text).toMatch(/ronde 11/);
+    expect(told()[2]?.text).toMatch(/sluit op het weefsel, maar pakt niets vast/); // N5 L15 · P7 M2
+    expect(told()[2]?.text).not.toMatch(/ronde 11/); // N5 L15 · P7 M2
     expect(sim.forcepsClosures).toBe(3);
     expect(JSON.stringify([sim.c, sim.theta, sim.grip, sim.phase])).toBe(before);
   });
@@ -459,6 +459,6 @@ describe('Ronde 10.1 (L8): debrief', () => {
     expect(ids(sim).slice(-1)).toEqual(['ruisvloer']);
     const none = new OrSim({ ...withNeedle(orParams(), needleSpec(TASK_NEEDLES.T1.standard)), noiseFloorS: 1 }, 'T1', 4242, { needle: needleSpec(TASK_NEEDLES.T1.standard), holder: holderSpec() });
     expect(ids(none).some((id) => PINCET.includes(id))).toBe(false);
-    expect(ids(sim).filter((id) => !PINCET.includes(id))).toEqual(ids(none));
+    expect(ids(sim).filter((id) => !id.startsWith('pincet_'))).toEqual(ids(none)); // N5 L15 · P7 M4
   });
 });

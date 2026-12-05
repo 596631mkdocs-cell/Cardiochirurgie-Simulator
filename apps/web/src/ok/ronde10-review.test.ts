@@ -873,7 +873,7 @@ describe('Review R10.0: de melding over een ouder model komt mee bij het inlezen
     const { json } = exported();
     expect(json.model).toBe(OK_MODEL);
     const r = readExport(JSON.stringify({ ...json, model: 'ok-10.0' }));
-    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-10\.0; dit is ok-11\.1\)/); // N5 L12
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-10\.0; dit is ok-11\.2\)/); // N5 L12 · P7 M1
   });
 
   it('geeft het naspelen een andere uitkomst dan in de export staat, dan zegt het inlezen dat, met de aantallen', () => {
