@@ -191,11 +191,22 @@ describe('D5: gezien is gezien, niet afgehandeld', () => {
     d.kies('ic');
     expect(d.nieuw()).toEqual([]);
     for (const x of tweede) expect(x.gezien).toBe(1400);
+    // Tegenlezing T4: een tweede bezoek overschrijft het eerste "gezien" niet.
+    for (const x of eersteRonde) expect(x.gezien).toBe(700);
     // Het overzicht openen telt niet als de IC zien.
     d.kies('overzicht');
     speel(d, [], 1500);
     for (const x of d.wachtrij.filter((y) => y.stap > 1400 && y.taak === 'ic')) expect(x.gezien).toBeNull();
     expect(Object.keys(d.wachtrij[0] as object)).not.toContain('afgehandeld');
+  });
+  it('het overzicht openen met ongeziene IC-items laat ze ongezien (tegenlezing T4)', () => {
+    const d = speel(new Dienst(D1, ctx), [focus(0, 'mdo')], 700);
+    const open = d.nieuw().filter((x) => x.taak === 'ic');
+    expect(open.length).toBeGreaterThan(0);
+    d.kies('overzicht');
+    for (const x of open) expect(x.gezien).toBeNull();
+    d.kies('ic');
+    for (const x of open) expect(x.gezien).toBe(700);
   });
 });
 
@@ -284,6 +295,36 @@ class ProefTaak implements DienstTaak {
   einde(): void {}
 }
 
+describe('taakcontract: invoer die te laat komt of geen tijd is (tegenlezing Fable T2)', () => {
+  it('een stempel in een deelstap die al gerekend is, wordt geweigerd in plaats van stil later toegepast', () => {
+    const inv = new DeelstapInvoer<number>(120);
+    expect(inv.voegToe(0.5, 1)).toBe(true);
+    expect(inv.neem(119, 1)).toEqual([1]);
+    expect(inv.voegToe(0.9, 2)).toBe(false);
+    expect(inv.voegToe(119 / 120, 3)).toBe(false);
+    expect(inv.voegToe(1, 4)).toBe(true);
+    expect(inv.voegToe(Number.NaN, 5)).toBe(false);
+    expect(inv.voegToe(-1, 6)).toBe(false);
+    expect(inv.neem(120, 1)).toEqual([4]);
+  });
+  it('twee stempels in dezelfde deelstap: in de volgorde waarin ze gegeven zijn', () => {
+    const inv = new DeelstapInvoer<number>(120);
+    inv.voegToe(1.004, 7);
+    inv.voegToe(1.001, 5);
+    expect(inv.neem(120, 1)).toEqual([7, 5]);
+  });
+  it('invoer gestempeld met nu() van de dienst komt nooit te laat, bij elke beeldreeks', () => {
+    for (const brok of [1 / 10, 1 / 7, 1 / 60, 0.7]) {
+      const p = new ProefTaak();
+      const d = new Dienst(D1, ctx, [p]);
+      for (let i = 0; i < 300; i++) {
+        d.verstreken(brok);
+        if (i % 3 === 0) expect(p.invoer.voegToe(d.nu(), i), `${brok} beeld ${i}`).toBe(true);
+      }
+    }
+  });
+});
+
 describe('D8: een dienst speelt exact na', () => {
   const plan = (volgorde: 'ic-eerst' | 'mdo-eerst'): Plan => {
     const ic = { stap: 360, doe: (x: Dienst) => x.handel({ taak: 'ic', actie: { type: 'o2_device', device: 'highflow', fio2: 0.6, flowLpm: 50 } }) };
@@ -300,6 +341,23 @@ describe('D8: een dienst speelt exact na', () => {
     expect(r.wachtrij).toEqual(d.wachtrij);
     expect(r.log).toEqual(d.log);
     expect(bitDiff(stateOf(r.runner), stateOf(d.runner), { skip: RUNNER_SKIP })).toBeNull();
+  });
+  it('een dienst die de cursist beëindigt, met een wissel en een IC-handeling in de eindstap, speelt exact na (tegenlezing T5)', () => {
+    const d = speel(new Dienst(D1, ctx), [focus(300, 'mdo')], 450);
+    d.kies('ic');
+    d.handel({ taak: 'ic', actie: { type: 'o2_device', device: 'highflow', fio2: 0.6, flowLpm: 50 } });
+    d.beeindig();
+    expect([d.log.eind_stap, d.log.eind_reden]).toEqual([450, 'beëindigd']);
+    const r = speelDienstNa(structuredClone(d.log), ctx);
+    expect(r.log).toEqual(d.log);
+    expect(r.wachtrij).toEqual(d.wachtrij);
+    expect(r.runner.runlog.outcome_hash).toBe(d.runner.runlog.outcome_hash);
+  });
+  it('de dienstlog draagt de seed van de IC-patiënt; een log met een andere seed speelt niet na (tegenlezing T5)', () => {
+    const d = speel(new Dienst(D1, ctx), [], 10);
+    d.beeindig();
+    expect(d.log.seed).toBe(d.runner.runlog.seed);
+    expect(() => speelDienstNa({ ...structuredClone(d.log), seed: d.log.seed + 1 }, ctx)).toThrow(/seed/);
   });
   it('een IC-handeling en een MDO-besluit in dezelfde stap: beide volgordes dezelfde uitkomst (les 32)', () => {
     const a = speel(new Dienst(D1, ctx), plan('ic-eerst'));
@@ -381,7 +439,16 @@ describe('D9: elke beeldreeks dezelfde dienst, ook met deelstappen', () => {
     // Een stempel binnen een deelstap hoort bij die deelstap, ook vlak voor de volgende grens (afronden is fout).
     expect(inv.index(9.999, 1)).toBe(1199);
     expect(inv.index(0.75 / 120, 1)).toBe(0);
+    // Fable T6: 123/120 is in drijvende komma 122,99999999999999 deelstappen; de stempel hoort bij deelstap 123.
+    expect(inv.index(123 / 120, 1)).toBe(123);
     expect(() => new DeelstapInvoer<number>(0)).toThrow();
+  });
+  it('de klok verliest of wint geen tijd bij brokken die niet op een stap uitkomen (tegenlezing T6)', () => {
+    for (const brok of [0.3, 1 / 7, 0.7, 0.45]) {
+      const d = new Dienst(D1, ctx);
+      let echt = 0;
+      for (let i = 0; i < 200; i++) { d.verstreken(brok); echt += brok; expect(d.stapIndex, `${brok} na ${i + 1}`).toBe(Math.floor(echt + 1e-9)); }
+    }
   });
   it('de klok verliest of wint geen tijd door afronding: 600 brokken van 1/60 s zijn 10 stappen', () => {
     const d = new Dienst(D1, ctx);
@@ -450,6 +517,41 @@ describe('D12: wachtrij zonder blinde termen', () => {
       }
     });
   }
+});
+
+describe('D13 en besluit 1a: geen MDO aan bed in de dienst (tegenlezing T1)', () => {
+  it('bijeenroepen en een besluit aan bed worden geweigerd; de runner opent geen MDO; één klok en replay blijven', () => {
+    const d = new Dienst(D1, ctx);
+    expect(d.handel({ taak: 'ic', actie: { type: 'mdo_request' } })).toBe(false);
+    expect(d.handel({ taak: 'ic', actie: { type: 'mdo', choice: 'heroperatie', why: WHY } })).toBe(false);
+    speel(d, [], 400);
+    expect(d.runner.mdoOpen).toBeNull();
+    expect(d.runner.mdoGathering).toBe(false);
+    expect(d.runner.t).toBe(d.stapIndex * d.dt);
+    expect(d.log.regels).toEqual([]);
+  });
+});
+
+describe('D13: randen van het schema (tegenlezing Fable T6)', () => {
+  it('een oneindige duur en een onbekend niveau geven elk een fout met hun veld', () => {
+    expect(dienstFouten(preset({ duur_s: Number.POSITIVE_INFINITY }), ctx).map((f) => f.veld)).toEqual(['duur_s']);
+    expect(dienstFouten(preset({ ic: { niveau: 'specialist' } }), ctx).map((f) => f.veld)).toEqual(['ic.niveau']);
+  });
+});
+
+describe('D7 en les 15: een alarm dat voorbij is (tegenlezing Fable T8)', () => {
+  it('een alarmitem krijgt de stap waarop het alarm eindigde; een lopend alarm heeft er geen', () => {
+    const d = speel(new Dienst(D1, ctx), [focus(0, 'mdo')], 700);
+    const laag = d.wachtrij.find((x) => x.alarm === 'spo2_low');
+    const ep = d.runner.alarmEpisodes.find((e) => e.id === 'spo2_low');
+    expect(laag).toBeDefined();
+    expect(ep?.end).not.toBeNull();
+    expect(laag?.eind).toBe(Math.round((ep?.end ?? 0) / d.dt));
+    for (const x of d.wachtrij.filter((y) => y.soort === 'alarm')) {
+      const loopt = d.runner.activeAlarms().some((a) => a.id === x.alarm);
+      if (loopt) expect(x.eind).toBeNull();
+    }
+  });
 });
 
 describe('D13: schema van de dienst', () => {

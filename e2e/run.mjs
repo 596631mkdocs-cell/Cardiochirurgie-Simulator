@@ -1719,15 +1719,17 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
     await q.locator('[data-testid="dienst-start"]').click();
     const ho = q.getByRole('dialog', { name: 'Overdracht van de dienst' });
     const agenda = await ho.locator('[data-testid="dienst-agenda"]').innerText();
+    const verslagNoot = (await ho.locator('[data-testid="dienst-verslag-noot"]').innerText()).trim();
     await q.waitForTimeout(1200);
     const s0 = await st();
-    check('15.1 dienst: de overdracht noemt de IC-patiënt en het MDO om 10:50; de klok staat stil tot je aan het werk gaat', /^Om 10:50 MDO-bespreking: /.test(agenda) && (await ho.locator('[data-testid="handover"]').count()) === 1 && s0.stap === 0 && s0.stil.join() === 'overdracht', `${agenda} | stap ${s0.stap} | ${s0.stil}`);
+    check('15.1 dienst: de overdracht noemt de IC-patiënt en het MDO om 10:50; de klok staat stil tot je aan het werk gaat', /^Om 10:50 MDO-bespreking: /.test(agenda) && (await ho.locator('[data-testid="handover"]').count()) === 1 && s0.stap === 0 && s0.stil.join() === 'overdracht' && verslagNoot.length > 0, `${agenda} | stap ${s0.stap} | ${s0.stil} | ${verslagNoot}`);
     await ho.getByRole('button', { name: 'Aan het werk' }).click();
     // The clock runs outside the screens: in the MDO view (the ICU screen is closed) the patient goes on.
     await q.locator('[data-testid="taak-mdo"]').click();
     const a0 = await st();
     await q.waitForTimeout(2500);
     const a1 = await st();
+    check('15.1 dienst: "MDO gepland om 10:50" staat bij de wachtrij zolang het MDO nog niet begon (tegenlezing T7)', a1.mdo.status === 'gepland' && (await q.locator('[data-testid="mdo-gepland"]').innerText()) === 'MDO gepland om 10:50.');
     check('15.1 dienst: met het MDO in beeld loopt de klok door, en de IC loopt mee (één klok)', a1.stap > a0.stap && a1.icT === a1.stap && a1.focus === 'mdo' && a1.stil.length === 0, `${a0.stap} → ${a1.stap}, IC ${a1.icT}`);
     await q.locator('[data-testid="dienst-pauze"]').click();
     await q.locator('[data-testid="taak-ic"]').click();
@@ -1763,6 +1765,53 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
     const s6 = await st();
     const status = await q.locator('[data-testid="mdo-status"]').innerText();
     check('15.1 dienst: je keuze blijft staan als je even naar de IC gaat; voorleggen legt het besluit vast met zijn stap', kept === 'true' && s6.mdo.status === 'besloten' && s6.mdo.besluit?.keuze === 'correctie' && s6.mdo.besluit?.stap === 400 && status === 'Voorgelegd om 10:51.', `${kept} | ${JSON.stringify(s6.mdo.besluit)} | ${status}`);
+    // Tegenlezing T1: in de dienst kan het team niet aan bed bijeenkomen (besluit 1a); de knop is er niet, de reden wel.
+    await q.locator('[data-testid="taak-ic"]').click();
+    const acties = q.getByRole('navigation', { name: 'Acties' });
+    await acties.getByRole('button', { name: 'Procedures en besluiten' }).click();
+    const proc = q.getByRole('dialog', { name: 'Procedures en besluiten' });
+    const geenBed = await proc.locator('[data-testid="mdo-bed-niet-in-dienst"]').count();
+    const bijeen = await proc.getByRole('button', { name: /Team bijeenroepen/ }).count();
+    check('15.1 dienst: geen MDO aan bed in de dienst: geen knop "Team bijeenroepen", wel de reden (tegenlezing T1)', geenBed === 1 && bijeen === 0, `${geenBed} / ${bijeen}`);
+    await proc.getByRole('button', { name: 'Sluiten' }).click();
+    // Tegenlezing T2: het belvenster op de IC zet de hele dienst stil, met de echte klok (niet de testhaak).
+    await acties.getByRole('button', { name: 'Collega bellen' }).click();
+    await q.getByRole('dialog', { name: 'Collega bellen (SBAR)' }).waitFor();
+    await q.locator('[data-testid="dienst-pauze"]').click();
+    const b0 = await st();
+    await q.waitForTimeout(1600);
+    const b1 = await st();
+    await q.locator('[data-testid="dienst-pauze"]').click();
+    check('15.1 dienst: met het belvenster open staat de hele dienst stil, ook na de pauze (tegenlezing T2)', b0.stil.includes('bellen') && !b0.stil.includes('pauze') && b1.stap === b0.stap && b1.icT === b0.icT, `${b0.stap} → ${b1.stap} | ${b0.stil}`);
+    await q.getByRole('dialog', { name: 'Collega bellen (SBAR)' }).getByRole('button', { name: 'Sluiten' }).click();
+    // Tegenlezing T3: de urimeter op het scherm na een heel uur (11:00, stap 900) weg van de IC.
+    await q.locator('[data-testid="taak-mdo"]').click();
+    const u0 = await st();
+    await q.evaluate((n) => window.dsim.dienst.stappen(n), 1000 - u0.stap);
+    await q.locator('[data-testid="taak-ic"]').click();
+    await q.getByRole('tab', { name: /^Overzicht/ }).click();
+    const urTekst = await q.locator('.drain-col', { hasText: 'Urine dit uur' }).locator('.vval').innerText();
+    const u1 = await st();
+    const shown = Number(urTekst.replace(/[^0-9,.-]/g, '').replace(',', '.'));
+    check('15.1 dienst: de urimeter na een uur weg toont de urine sinds 11:00 uit de runner (tegenlezing T3)', u1.stap === 1000 && u1.uur.cum > 0 && Math.abs(shown - (u1.urineCum - u1.uur.cum)) < 1 && shown > 0, `${urTekst} | ${u1.urineCum} - ${u1.uur.cum}`);
+    // Fable T4: een handeling op de IC via het scherm gaat door de dienst (dienstlog, replay), niet buiten haar om.
+    await acties.getByRole('button', { name: 'Onderzoek', exact: true }).click();
+    const ond = q.getByRole('dialog', { name: 'Onderzoek aanvragen' });
+    await ond.getByRole('checkbox', { name: 'ECG-ritmestrook (afleiding II)' }).check();
+    await ond.getByRole('button', { name: /^Aanvragen/ }).click();
+    const h0 = await st();
+    await q.evaluate(() => window.dsim.dienst.stappen(1));
+    const h1 = await st();
+    const regel = h1.log.regels.at(-1);
+    check('15.1 dienst: een IC-handeling op het scherm staat in de dienstlog met haar stap (Fable T4)', regel?.soort === 'handeling' && regel.taak === 'ic' && regel.actie?.type === 'lab_request' && regel.stap === h0.stap, JSON.stringify(regel));
+    // Fable: buiten het dienstscherm staat de klok stil met die reden, niet zonder reden.
+    await q.goto(file + '#/ic');
+    await q.locator('[data-testid="naar-dienst"]').waitFor();
+    const w0 = await st();
+    await q.goto(file + '#/dienst/D1');
+    await q.locator('[data-testid="dienst-balk"]').waitFor();
+    const w1 = await st();
+    check('15.1 dienst: buiten het dienstscherm staat de dienst stil met die reden; terug loopt hij weer (Fable)', w0.stil.includes('buiten het dienstscherm') && !w1.stil.includes('buiten het dienstscherm') && w1.stap === w0.stap, `${w0.stil} → ${w1.stil}`);
     const label = await q.locator('[data-testid="dienst-balk"]').innerText();
     check('15.1 dienst: trainingsbalk en de zin over wat nog niet gemodelleerd is staan in beeld', (await q.getByText('Trainingssimulatie, niet voor klinisch gebruik').first().isVisible()) && label.includes('Te laat komen bij het MDO heeft in deze versie nog geen gevolg.'));
     await q.locator('[data-testid="dienst-einde"]').click();
@@ -1776,7 +1825,7 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
     await q.locator('[data-testid="dienst-noot"]').waitFor();
     const noot = await q.locator('[data-testid="dienst-noot"]').innerText();
     const lastRun = await q.evaluate(() => window.dsim.last());
-    check('15.1 dienst: de IC-debrief zegt dat de run in de dienst is gespeeld; het IC-runlog is gewoon het runlog', /Gespeeld in de dienst D1/.test(noot) && lastRun.runlog.end_step === 401 && lastRun.label.includes('dienst D1'), `${noot} | ${lastRun.label}`);
+    check('15.1 dienst: de IC-debrief zegt dat de run in de dienst is gespeeld; het IC-runlog is gewoon het runlog', /Gespeeld in de dienst D1/.test(noot) && lastRun.runlog.end_step === s7.log.eind_stap && lastRun.label.includes('dienst D1'), `${noot} | ${lastRun.label}`);
   } catch (e) {
     check('15.1 dienst: het blok liep zonder fout', false, String(e).slice(0, 300));
   }

@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { findBlindTerms, playScript, type Dienst } from '@dsim/scenario';
 import { RUN_SCRIPTS, SCENARIOS, scenarioById } from '@dsim/content';
-import { hourIndex } from './session';
-import { dienstNoot, dienstOverzicht, klokStilRedenen, sluitDienst, startDienst, uurStart, wachtrijRegel } from './dienst';
+import { hourIndex, setAppLevel } from './session';
+import { dienstNoot, dienstOverzicht, klokStilRedenen, sluitDienst, startDienst, tipsGezien, uurStart, wachtrijRegel } from './dienst';
 
 const speel = (d: Dienst, tot: number, plan: { stap: number; doe: (x: Dienst) => void }[] = []) => {
   while (d.status === 'loopt' && d.stapIndex < tot) {
@@ -51,7 +51,7 @@ describe('D12: de wachtrij in de app noemt geen blinde term', () => {
     d.stil('overdracht', false);
     speel(d, 700, [{ stap: 0, doe: (x) => x.kies('mdo') }]);
     const a = d.wachtrij.find((x) => x.soort === 'alarm')!;
-    expect(wachtrijRegel(d, a, true)).toMatch(new RegExp(`^${d.klok(a.stap)} · IC · Alarm \\((hoog|middel|laag)\\): ${a.tekst}$`));
+    expect(wachtrijRegel(d, a, true)).toMatch(new RegExp(`^${d.klok(a.stap)} · IC · Alarm \\((hoog|middel|laag)\\): ${a.tekst}( \\(voorbij om \\d\\d:\\d\\d\\))?$`));
     const m = d.wachtrij.find((x) => x.soort === 'mdo_begin')!;
     expect(wachtrijRegel(d, m, true)).toBe(`10:50 · MDO · ${m.tekst}`);
   });
@@ -81,7 +81,57 @@ describe('D10 en D14: wat de klok stilzet, in de dienst en los', () => {
   });
 });
 
+describe('tegenlezing T7: de dienst start zoals de IC los', () => {
+  it('het niveau uit het startmenu geldt ook voor de IC in de dienst', () => {
+    setAppLevel('co-assistent');
+    try {
+      expect(startDienst('D1').runner.runlog.level).toBe('co-assistent');
+    } finally {
+      setAppLevel('aios');
+    }
+    expect(startDienst('D1').runner.runlog.level).toBe('aios');
+  });
+});
+
+describe('tegenlezing Fable T7 en T8: wat de dienst bewaart en zegt', () => {
+  it('de getoonde tips horen bij de dienst, niet bij één bezoek aan de IC', () => {
+    const d = startDienst('D1');
+    tipsGezien(d).add(3);
+    expect(tipsGezien(d)).toBe(tipsGezien(d));
+    expect([...tipsGezien(d)]).toEqual([3]);
+    expect([...tipsGezien(startDienst('D1'))]).toEqual([]);
+  });
+  it('een alarm dat voorbij is, zegt dat in zijn regel', () => {
+    const d = startDienst('D1');
+    d.stil('overdracht', false);
+    speel(d, 700, [{ stap: 0, doe: (x) => x.kies('mdo') }]);
+    const voorbij = d.wachtrij.find((x) => x.soort === 'alarm' && x.eind !== null)!;
+    expect(wachtrijRegel(d, voorbij, true)).toContain(`voorbij om ${d.klok(voorbij.eind!)}`);
+    const loopt = d.wachtrij.find((x) => x.soort === 'alarm' && x.eind === null);
+    if (loopt) expect(wachtrijRegel(d, loopt, true)).not.toContain('voorbij');
+  });
+});
+
 describe('D16: overzicht uit de log', () => {
+  it('een item dat ontstond met zijn taak in beeld, heet in het overzicht "in beeld bij ontstaan" (D4, tegenlezing T7)', () => {
+    const d = startDienst('D1');
+    d.stil('overdracht', false);
+    speel(d, 700);
+    const rows = dienstOverzicht(d).filter((r) => r.bron === 'wachtrij' && r.taak === 'ic');
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) expect(r.inBeeld).toBe(true);
+    const e = startDienst('D1');
+    e.stil('overdracht', false);
+    speel(e, 700, [{ stap: 0, doe: (x) => x.kies('mdo') }]);
+    for (const r of dienstOverzicht(e).filter((x) => x.bron === 'wachtrij' && x.taak === 'ic')) expect(r.inBeeld).toBe(false);
+  });
+  it('de kloktijd van een rij klopt ook op een minuutgrens (tegenlezing T8)', () => {
+    // V6 begint om 10:45:00; een MDO om 299 s begint om 10:49:59 en staat dus onder 10:49, niet 10:50.
+    const d = startDienst('D1', { mdo: { casus: 'M2', begin_s: 299 } });
+    d.stil('overdracht', false);
+    speel(d, 301);
+    expect(dienstOverzicht(d).find((r) => r.bron === 'wachtrij' && r.taak === 'mdo')?.klok).toBe('10:49');
+  });
   it('elk tijdstip in het overzicht is een stap uit de dienst, omgerekend met de klok van de IC', () => {
     const d = startDienst('D1');
     d.stil('overdracht', false);

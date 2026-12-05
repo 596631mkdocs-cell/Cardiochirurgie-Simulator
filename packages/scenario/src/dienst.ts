@@ -108,11 +108,22 @@ export interface DienstTaak {
 export class DeelstapInvoer<T> {
   private items: { tau: number; v: T; seq: number }[] = [];
   private seq = 0;
+  /** Highest global sub-step already computed (−1: none), and the step length it was computed with. */
+  private gerekend = -1;
+  private dt: number | null = null;
   constructor(readonly n: number) {
     if (!(n > 0) || !Number.isInteger(n)) throw new Error(`Het aantal deelstappen per stap moet een positief geheel getal zijn (${n}).`);
   }
-  voegToe(tau: number, v: T): void {
+  /**
+   * Add an input stamped τ (s, shift clock). Refused (false) when τ is no time on the clock (not finite, negative) or
+   * when its sub-step has already been computed: it would otherwise act later than its stamp, differently per frame
+   * rate. A stamp taken from `Dienst.nu()` when the input is given is never late.
+   */
+  voegToe(tau: number, v: T): boolean {
+    if (!Number.isFinite(tau) || tau < 0) return false;
+    if (this.dt !== null && this.index(tau, this.dt) <= this.gerekend) return false;
     this.items.push({ tau, v, seq: this.seq++ });
+    return true;
   }
   /** Global sub-step index of a stamp. */
   index(tau: number, dt: number): number {
@@ -120,6 +131,8 @@ export class DeelstapInvoer<T> {
   }
   /** The inputs of global sub-step g, in the order they were given, removed from the buffer. */
   neem(g: number, dt: number): T[] {
+    this.dt = dt;
+    if (g > this.gerekend) this.gerekend = g;
     const due = this.items.filter((x) => this.index(x.tau, dt) <= g).sort((a, b) => a.seq - b.seq);
     this.items = this.items.filter((x) => this.index(x.tau, dt) > g);
     return due.map((x) => x.v);
@@ -137,6 +150,8 @@ export interface WachtrijItem {
   prioriteit?: 'high' | 'medium' | 'low';
   /** Alarm id (for the label the monitor gives), for an alarm. */
   alarm?: string;
+  /** For an alarm: the time index at which that alarm ended (null while it sounds, and for other kinds). */
+  eind: number | null;
   /** Short text without the colleague's answer or the result itself (those are read in the task). */
   tekst: string;
   /** The learner had that task on screen when it arose: seen at once, not a queue item. */
@@ -163,6 +178,8 @@ export interface DienstLog {
   formaat: 'dsim-dienst-intern/1';
   preset: DienstPreset;
   dt: number;
+  /** Seed of the ICU patient (follows from case and patient number; recorded so a replay can check it). */
+  seed: number;
   regels: DienstRegel[];
   eind_stap: number | null;
   eind_reden: DienstEindReden | null;
@@ -263,7 +280,7 @@ export class Dienst {
     this.ic = new IcTaak(runner);
     this.mdo = new MdoTaak(ctx.mdoCasus(p.mdo.casus) as DienstMdoCasus, p.mdo.begin_s, this.dt);
     this.taken = [this.ic, this.mdo, ...extra];
-    this.log = { formaat: 'dsim-dienst-intern/1', preset: p, dt: this.dt, regels: [], eind_stap: null, eind_reden: null };
+    this.log = { formaat: 'dsim-dienst-intern/1', preset: p, dt: this.dt, seed: runner.runlog.seed, regels: [], eind_stap: null, eind_reden: null };
     this.openMdo();
   }
 
@@ -329,6 +346,8 @@ export class Dienst {
     if (this.status !== 'loopt') return false;
     if (h.taak === 'ic') {
       if (this.runner.status !== 'running') return false;
+      // Decision 1a: no MDO at the bed in a shift (it would hold its own clock and step the runner outside the shift).
+      if (h.actie.type === 'mdo_request' || h.actie.type === 'mdo') return false;
       this.runner.act(h.actie);
     } else if (!this.mdo.voorleggen(h.actie.keuze, h.actie.waarom)) return false;
     this.log.regels.push({ stap: this.stapIndex, soort: 'handeling', ...h } as DienstRegel);
@@ -343,6 +362,7 @@ export class Dienst {
     for (const taak of this.taken) if (!taak.klaar) taak.stap(k, this.dt);
     this.stapIndex = k + 1;
     this.leesIc();
+    this.sluitAlarmen();
     // The case on the ICU ended by itself in this step: say so in the queue (its own end modal is only on the ICU screen).
     if (icLiep && this.ic.klaar) this.voegToe({ taak: 'ic', soort: 'ic_einde', stap: this.stapIndex, tekst: `De casus op de IC is afgelopen: ${this.runner.status}` });
     this.openMdo();
@@ -395,9 +415,18 @@ export class Dienst {
     }
   }
 
-  private voegToe(x: Omit<WachtrijItem, 'id' | 'inBeeld' | 'gezien'>): void {
+  private voegToe(x: Omit<WachtrijItem, 'id' | 'inBeeld' | 'gezien' | 'eind'>): void {
     const inBeeld = this.focus === x.taak;
-    this.wachtrij.push({ ...x, id: this.wachtrij.length + 1, inBeeld, gezien: inBeeld ? x.stap : null });
+    this.wachtrij.push({ ...x, id: this.wachtrij.length + 1, inBeeld, gezien: inBeeld ? x.stap : null, eind: null });
+  }
+
+  /** Les 15: an alarm item records when its alarm episode ended (the episode that started at the item's step). */
+  private sluitAlarmen(): void {
+    for (const x of this.wachtrij) {
+      if (x.soort !== 'alarm' || x.eind !== null) continue;
+      const ep = this.runner.alarmEpisodes.find((e) => e.id === x.alarm && Math.round(e.start / this.dt) === x.stap);
+      if (ep && ep.end !== null) x.eind = Math.round(ep.end / this.dt);
+    }
   }
 
   private markeerGezien(): void {
@@ -424,6 +453,7 @@ function oproepTekst(r: ScenarioRunner, ref: string | undefined): string {
  */
 export function speelDienstNa(log: DienstLog, ctx: DienstContext, extra: DienstTaak[] = []): Dienst {
   const d = new Dienst(log.preset, ctx, extra);
+  if (d.log.seed !== log.seed) throw new Error(`De dienstlog hoort bij een andere patiënt (seed ${log.seed}, deze preset geeft ${d.log.seed}).`);
   const per = new Map<number, DienstRegel[]>();
   for (const r of log.regels) per.set(r.stap, [...(per.get(r.stap) ?? []), r]);
   const end = log.eind_stap ?? Number.POSITIVE_INFINITY;

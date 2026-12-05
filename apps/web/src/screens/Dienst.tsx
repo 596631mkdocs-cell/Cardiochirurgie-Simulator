@@ -18,6 +18,9 @@ const MDO_STATUS_NL: Record<string, string> = { gepland: 'gepland', open: 'loopt
  * Round 15.1: the shift screen. The shift bar (clock and queue) stays on top; below it the ICU or the MDO. The clock
  * runs outside the task screens: leaving the ICU for the MDO does not stop the patient.
  */
+/** Hold reason while the learner is on another screen of the app. */
+const BUITEN = 'buiten het dienstscherm';
+
 export function DienstScherm({ param }: { param?: string }) {
   const preset = DIENSTEN.find((d) => d.id === param) ?? DIENSTEN[0];
   const [dienst, setDienst] = useState<Dienst | null>(() => {
@@ -51,6 +54,8 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
   const nieuwRef = useRef(d.nieuw().length);
   // The clock runs while this screen is open, whichever task is shown; it stops when the learner leaves the shift.
   useEffect(() => {
+    // Away from the shift screen the clock stands still, with that as its reason (never a silent hold).
+    d.stil(BUITEN, false);
     startKlok(() => {
       const n = d.nieuw().length;
       // A pager for what arises elsewhere; the monitor's own alarm sound plays only with the ICU on screen.
@@ -58,7 +63,10 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
       nieuwRef.current = n;
       setTick((x) => x + 1);
     });
-    return () => stopKlok();
+    return () => {
+      stopKlok();
+      d.stil(BUITEN, true);
+    };
   }, [d]);
   const rerender = () => setTick((x) => x + 1);
   const kies = (f: DienstFocus) => {
@@ -108,7 +116,8 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
         </nav>
         <section className="wachtrij" aria-label="Wachtrij" aria-live="polite" data-testid="wachtrij">
           <span className="clk-lab">Wachtrij{nieuw.length ? ` (${nieuw.length} nieuw)` : ''}</span>
-          {nieuw.length === 0 && <span className="muted small">Niets nieuw{d.mdo.status === 'gepland' ? ` · MDO gepland om ${d.klok(d.mdo.beginStap)}` : ''}.</span>}
+          {nieuw.length === 0 && <span className="muted small">Niets nieuw.</span>}
+          {d.mdo.status === 'gepland' && <span className="muted small" data-testid="mdo-gepland">MDO gepland om {d.klok(d.mdo.beginStap)}.</span>}
           <ul>
             {nieuw.slice(-4).map((x) => (
               <li key={x.id} className={`wq wq-${x.soort}${x.prioriteit ? ` pr-${x.prioriteit}` : ''}`} data-testid="wachtrij-item" data-soort={x.soort}>
@@ -135,6 +144,7 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
                 <p>{h.opening}</p>
                 <blockquote className="handover">{handoverText(s)}</blockquote>
                 <p className="small">{h.historyLine}</p>
+                <p className="muted small" data-testid="dienst-verslag-noot">{h.reportNote}</p>
                 <p><strong>{h.question}</strong></p>
               </div>
             );
@@ -237,7 +247,7 @@ function Overzicht({ d, onNieuw }: { d: Dienst; onNieuw: () => void }) {
               <td className="tab">{r.klok}</td>
               <td>{r.taak === 'ic' ? 'IC' : r.taak === 'mdo' ? 'MDO' : 'Dienst'}</td>
               <td>{r.tekst}</td>
-              <td className="tab">{r.bron === 'wachtrij' ? (r.gezienKlok === null ? 'niet gezien' : `${r.gezienKlok} (na ${r.gezienNaS} s)`) : ''}</td>
+              <td className="tab">{r.bron === 'wachtrij' ? (r.inBeeld ? 'in beeld bij ontstaan' : r.gezienKlok === null ? 'niet gezien' : `${r.gezienKlok} (na ${r.gezienNaS} s)`) : ''}</td>
             </tr>
           ))}
         </tbody>

@@ -64,6 +64,10 @@ let appLevel = 'aios';
 export function setAppLevel(l: string) {
   appLevel = l;
 }
+/** The level chosen in the start menu (round 15.1: a shift starts its ICU patient at it, as the ICU list does). */
+export function appLevelNu(): string {
+  return appLevel;
+}
 
 /** Round 6: the highest patient number of a new start (0 is the standard patient, the case as described). */
 export const MAX_VARIANT = 9999;

@@ -20,7 +20,7 @@ import { ParamsContext, RevealContext } from '../prov';
 import { navigate } from '../router';
 import { currentRunner, finalize, hourIndex, icuStartState, lastVariant, levelFor, newVariant, referenceRun, REWIND_EXPLAIN, rewindLabel, rewindOrigin, SCENARIOS, setLast, startScenario } from '../sim/session';
 import { useApp } from '../store';
-import { klokStilRedenen, uurStart } from '../sim/dienst';
+import { klokStilRedenen, tipsGezien, uurStart } from '../sim/dienst';
 import { AppHeader, Disclaimer, P, Panel } from '../ui';
 import { DemoBar } from '../demo/DemoBar';
 
@@ -190,7 +190,7 @@ export function IcuRun({ id, dienst, naarDienst }: { id: string; dienst?: Dienst
   const finalized = useRef<ScenarioRunner | null>(null);
   const runtime = useMemo(() => new MonitorRuntime(), []);
   // Round 8c.1: a rewound run starts paused at its moment, with the tips and the urimeter of the original then.
-  const [start] = useState(() => (dienst ? { paused: dienst.stilOm.includes('pauze'), handover: false, hintsShown: new Set<number>(), hour: null } : icuStartState(runner)));
+  const [start] = useState(() => (dienst ? { paused: dienst.stilOm.includes('pauze'), handover: false, hintsShown: tipsGezien(dienst), hour: null } : icuStartState(runner)));
   const [paused, setPaused] = useState(start.paused);
   const [speed, setSpeed] = useState(demo.active ? 4 : 1);
   const [, setTick] = useState(0);
@@ -379,7 +379,7 @@ export function IcuRun({ id, dienst, naarDienst }: { id: string; dienst?: Dienst
   const urineThisHour = runner.snap.urineCum - (dienst ? uurStart(dienst).cum : hourRef.current.cum);
   // Tegenlezing T5: an action panel stays mounted (hidden) when the learner switches to another panel, so a half-written
   // SBAR or dose is still there on return; "Sluiten" (or the dialog closing itself) discards it.
-  const dockProps = (k: ActionId) => ({ runner, onAct: act, onClose: () => { setKept((ks) => ks.filter((x) => x !== k)); setDialog((d) => (d === k ? null : d)); } });
+  const dockProps = (k: ActionId) => ({ runner, onAct: act, inDienst: dienst !== undefined && dienst !== null, onClose: () => { setKept((ks) => ks.filter((x) => x !== k)); setDialog((d) => (d === k ? null : d)); } });
   const ended = runner.status !== 'running';
   // An action (except the MDO, which stays a meeting over the screen) opens in the panel; closing it returns to the view.
   const action: ActionId | null = dialog !== null && dialog !== 'mdo' && !ended ? dialog : null;
