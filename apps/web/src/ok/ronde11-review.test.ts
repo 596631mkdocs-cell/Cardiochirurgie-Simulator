@@ -105,6 +105,8 @@ describe('Review R11.1 B1: samenvallende contactvoorwaarden', () => {
     for (const depths of [[0.2, 0.2, 0.2], [0.2, 0.5, 0.2], [0.5, 0.1, 0.5], [0.3, 0.2, 0.1]] as const) {
       const k = pressed(base, depths.map((depth, i) => ({ x: (i * q) / 2, z, depth })));
       sound(k, depths.join());
+      // The set really is dependent (tegenlezing T6): the hard solve meets a zero pivot.
+      expect(k.conditie, depths.join()).toBe(0);
       // Every patch is pressed at least as deep as its instrument (to the softness of the dependent solution).
       depths.forEach((depth, i) => expect(k.vlekVerplaatsing(`i${i}`), `${depths.join()} vlek ${i}`).toBeLessThanOrEqual(-depth + 1e-5));
     }
@@ -121,9 +123,11 @@ describe('Review R11.1 B1: samenvallende contactvoorwaarden', () => {
       k.couple('neer', { role: 'neer', comp: 1, deep: false, x: x + d, z, target: -0.3, oneSided: true });
       sound(k, `afstand ${d}`);
       if (d === 0) {
-        // A patch cannot be in two places: the drawn pad meets both halfway (A281), and says so through `evenwicht().volg`.
-        expect(k.vlekVerplaatsing('op')).toBeCloseTo(-0.05, 5);
-        expect(k.evenwicht().volg).toBeCloseTo(0.25, 5);
+        // A patch cannot be in two places: the couplings give way as springs and the drawn pad meets both halfway, a
+        // tenth nearer to rest (A281: (0,2 − 0,3) / 2,2), and says so through `evenwicht().volg`.
+        expect(k.vlekVerplaatsing('op')).toBeCloseTo(-0.1 / 2.2, 5);
+        expect(k.evenwicht().volg).toBeCloseTo(0.3 - 0.1 / 2.2, 5);
+        expect(k.meegeving).toBe(0.2);
       }
     }
   });
@@ -137,9 +141,96 @@ describe('Review R11.1 B1: samenvallende contactvoorwaarden', () => {
       t.forEach((target, comp) => k.couple(g, { role: `${g}${comp}`, comp: comp as 0 | 1 | 2, deep: true, x: 1.1, z: -3.2, target, oneSided: false }));
     }
     sound(k, 'gaten');
-    expect(k.vlekVerplaatsing('g00')).toBeCloseTo(0.25, 5);
-    expect(k.vlekVerplaatsing('g01')).toBeCloseTo(-0.3, 5);
-    expect(k.vlekVerplaatsing('g02')).toBeCloseTo(0.2, 5);
+    // Halfway, a tenth nearer to rest (the couplings give way as springs, A281); the three directions mix a little.
+    expect(k.vlekVerplaatsing('g00')).toBeCloseTo(0.5 / 2.2, 4);
+    expect(k.vlekVerplaatsing('g01')).toBeCloseTo(-0.6 / 2.2, 4);
+    expect(k.vlekVerplaatsing('g02')).toBeCloseTo(0.4 / 2.2, 4);
+  });
+
+  /** Two couplings that contradict each other at distance d: lifted from below and pressed from above. */
+  const fight = (base: KussenToestand, up: number, down: number, d: number, [x, z] = [0.37, -3.5]) => {
+    const k = new KussenToestand(base.mesh, base.minVolume);
+    k.begin();
+    k.couple('op', { role: 'op', comp: 1, deep: false, x, z, target: up, oneSided: true });
+    k.couple('neer', { role: 'neer', comp: 1, deep: false, x: x + d, z, target: -down, oneSided: true });
+    return k;
+  };
+
+  it('B1 geen sprong (tegenlezing T2): tegengestelde contacten die naar elkaar toe schuiven geven een beeld dat geleidelijk verandert', () => {
+    const { sim } = make('T0');
+    const base = sim.kussen!;
+    // From 6 mm apart to the same place: in steps of a hundredth down to 1 mm (where the couplings start to give way),
+    // then every step a sixth closer, then the last hair's breadths.
+    const STEP_PER_MM = 1.5;
+    const ds: number[] = [];
+    for (let d = 6; d > 1; d /= 1.01) ds.push(d);
+    for (let d = 1; d > 1e-7; d /= 1.2) ds.push(d);
+    ds.push(1e-8, 1e-10, 1e-13, 0);
+    for (const [up, down] of [[0.2, 0.3], [1, 1], [0.05, 2]] as const) {
+      const alone = pressed(base, [{ x: 0.37, z: -3.5, depth: up }]).energie() + pressed(base, [{ x: 0.37, z: -3.5, depth: down }]).energie();
+      let prev: { u: Float64Array; d: number } | null = null;
+      for (const d of ds) {
+        const label = `${up}/−${down} op ${d} mm`;
+        const k = fight(base, up, down, d);
+        sound(k, label);
+        // Two instruments that work against each other never store many times the energy of the two apart.
+        expect(k.energie(), label).toBeLessThanOrEqual(3 * alone);
+        // Displacements of a few tenths never need the limiter (A271): the picture is not scaled away.
+        if (up + down <= 0.5) expect(k.begrenzing(), label).toBe(1);
+        const u = Float64Array.from(k.verplaatsing());
+        // No jump: between neighbouring distances no point of the pad moves more than the instrument's own step asks for
+        // (per millimetre the patch moves, at most 1,5 times what is asked), plus a hair.
+        if (prev) {
+          expect(maxDiff(u, prev.u), label).toBeLessThanOrEqual((STEP_PER_MM * (prev.d - d) + 0.002) * (up + down));
+        }
+        prev = { u, d };
+      }
+    }
+    // Far apart nothing gives way: the hard solution, each patch exactly on its instrument.
+    const far = fight(base, 0.2, 0.3, 6);
+    expect(far.meegeving).toBe(0);
+    expect(far.evenwicht().volg).toBeLessThanOrEqual(1e-9);
+  });
+
+  it('B1 eens (tegenlezing T2): contacten die elkaar niet tegenwerken worden exact gehaald, hoe dicht ze ook bij elkaar liggen', () => {
+    const { sim } = make('T0');
+    const base = sim.kussen!;
+    for (const d of [0, 1e-6, 1e-3, 0.1, 0.5, 1, 2, 4]) for (const [da, db] of [[0.3, 0.3], [0.3, 0.6], [2, 0.1]] as const) {
+      const label = `afstand ${d}, dieptes ${da} en ${db}`;
+      const k = pressed(base, [{ x: 0.37, z: -3.5, depth: da }, { x: 0.37 + d, z: -3.5, depth: db }]);
+      sound(k, label);
+      // Nothing gives way beyond the hair of an exactly dependent set, and no instrument is left above its dent.
+      expect(k.strijd, label).toBeLessThanOrEqual(1 + 1e-9);
+      expect(k.meegeving, label).toBeLessThanOrEqual(1e-6);
+      expect(k.vlekVerplaatsing('i0'), label).toBeLessThanOrEqual(-da * k.begrenzing() * (1 - 1e-5));
+      expect(k.vlekVerplaatsing('i1'), label).toBeLessThanOrEqual(-db * k.begrenzing() * (1 - 1e-5));
+    }
+  });
+
+  it('B1 energie (tegenlezing T6): de energie is die van de getekende verplaatsing, ook als contacten meegeven of het beeld begrensd is', () => {
+    const { sim } = make('T0');
+    const base = sim.kussen!;
+    const cases: [string, KussenToestand][] = [
+      ['één', pressed(base, [{ x: 0.37, z: -3.5, depth: 0.5 }])],
+      ['eens op één plek', pressed(base, [{ x: 0.37, z: -3.5, depth: 0.5 }, { x: 0.37, z: -3.5, depth: 0.5 }])],
+      ['begrensd', pressed(base, [{ x: 0.37, z: -3.5, depth: 5 }, { x: 1.4, z: -3.5, depth: 5 }])],
+      ['tegengesteld op één plek', fight(base, 0.2, 0.3, 0)],
+      ['tegengesteld op 0,5 mm', fight(base, 0.2, 0.3, 0.5)],
+      ['tegengesteld op 2 mm', fight(base, 1, 1, 2)],
+      ['tegengesteld op 6 mm', fight(base, 0.2, 0.3, 6)],
+    ];
+    for (const [label, k] of cases) {
+      // ½ u·K u, computed from the displacement without the couplings.
+      const u = k.verplaatsing();
+      const f = base.mesh.elasticForce(u);
+      let e = 0;
+      for (let i = 0; i < u.length; i++) e += ((u[i] as number) * (f[i] as number)) / 2;
+      expect(e, label).toBeGreaterThan(1e-5);
+      expect(Math.abs(k.energie() - e), label).toBeLessThanOrEqual(1e-9 * e + 1e-12);
+    }
+    // The cases cover a hard state, a limited one and states that give way.
+    expect(cases.map(([, k]) => k.meegeving > 1e-6)).toEqual([false, false, false, true, true, true, false]);
+    expect((cases[2] as [string, KussenToestand])[1].begrenzing()).toBeLessThan(1);
   });
 
   it('B1 in de simulatie: het pincet op, vlak naast en dieper of ondieper dan de naaldpunt, in T0 en T1', () => {
