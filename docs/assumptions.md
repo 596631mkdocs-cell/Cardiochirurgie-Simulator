@@ -924,3 +924,7 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   zelf, dan komt er geen item.
 - **A498** (IC 15.1) Een MDO dat aan het einde van de dienst nog gepland of open is, heet "niet afgerond"; een keuze
   die je nog niet hebt voorgelegd, telt niet.
+- **A478** (IC 17.1, herstel na de tegenlezingen) Een stand-by wordt geweigerd, met een melding en zonder opdracht, als
+  de pomp na de opdrachten die nog wachten niet loopt (nooit gestart, een stop of stand-by wacht nog, al op stand-by),
+  en altijd op iNO (dat loopt via de ventilator). Wie een start intrekt waar een wachtende stand-by op leunt, trekt de
+  stand-by mee in. Of in het echt een stop of een latere stand-by moet winnen, is niet nagegaan (V363).
