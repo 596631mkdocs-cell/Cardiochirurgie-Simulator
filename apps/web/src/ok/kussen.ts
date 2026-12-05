@@ -123,13 +123,15 @@ const SOFT_EPS = 1e-6;
  * have to stand upright); the linear pad then shows a pit and a hill millimetres away. How hard the couplings fight is
  * read from the hard solution: the largest displacement a coupling's force would give its own patch if it stood alone,
  * as a multiple of the largest displacement any coupling asks for. Couplings that agree stay at or below 1 and are met
- * exactly, however close they lie. From `FIGHT_FROM` up every coupling gives way as a spring, more as the fight grows,
- * up to a relative give of `NEAR_GIVE` at `FIGHT_FULL`: no jump anywhere, and couplings on the same place that
- * contradict each other meet about halfway. Numerical choices for the drawing only, without a source: the forces of the
- * instruments, the events and the score do not read this state.
+ * exactly, however close they lie; in an ordinary bite the jaws of the holder beside the hole the needle holds reach
+ * about 6, and that picture stays the hard one of round 11.1. From `FIGHT_FROM` up every coupling gives way as a spring,
+ * more as the fight grows, up to a relative give of `NEAR_GIVE` at `FIGHT_FULL` (two opposite patches about 0,6 mm
+ * apart): no jump anywhere, and couplings on the same place that contradict each other meet about halfway. Numerical
+ * choices for the drawing only, without a source: the forces of the instruments, the events and the score do not read
+ * this state.
  */
-const FIGHT_FROM = 1.5;
-const FIGHT_FULL = 4;
+const FIGHT_FROM = 8;
+const FIGHT_FULL = 24;
 const NEAR_GIVE = 0.2;
 /** Three components per node. */
 const DIM = 3;

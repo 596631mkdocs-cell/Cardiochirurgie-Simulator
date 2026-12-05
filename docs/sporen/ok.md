@@ -33,7 +33,7 @@ Branches van dit spoor:
   genoemde snelheid niet aan; tijdstip binnen een stap), B6 (N5 mist geen bestand meer), B7 (de N8-meting). Elk met
   een test die op `main` faalde; verslag onder "Review R11.1 verwerkt" in `docs/verslag-ronde-11.md`. Aannames
   A281–A285, vraag V250, lessen 36–38.
-- **N8 is met de herziene meting niet gehaald** op de meetmachine van de sessie (koud B p95 24,4 ms, warm 9,8 ms;
+- **N8 is met de herziene meting niet gehaald** op de meetmachine van de sessie (koud B p95 19,3 ms, warm 8,3 ms;
   grens 8 ms). Zie "Te beslissen", punt 3.
 - **11.2a** (de snede en de greep) is gebouwd tot en met het model en zijn 26 tests op `ronde-11-2a-snede-greep`
   (`1db4251`); het scherm, het paneel, de end-to-endcontroles, de tijdmeting, de twee tegenlezingen en het verslag
@@ -80,7 +80,8 @@ Niet zelf samenvoegen.
 2. **De review van 10.1.** 10.1 is zonder review door Astra in `main` gekomen. Voorstel: meenemen in de review van
    11.1. Kies je niets: zo gebeurt het.
 3. **Rekentijd (N8), na de herziene meting van review R11.1 (B7).** Op de meetmachine zonder GPU: een beeld van twee
-   stappen met de uitlezing van de maas kost koud p95 24,4 ms en warm 9,8 ms (grens 8 ms); de reviewer mat op zijn
+   stappen met de uitlezing van de maas kost koud p95 19,3 ms en warm 8,3 ms (grens 8 ms; een eerdere meting gaf 24,4
+   en 9,8 ms); de reviewer mat op zijn
    machine 9,6 ms in de eerste ronde en 3,7–3,8 ms daarna. Voorstel: een klein subdoel "11.1 rekentijd" dat (a) de
    kernen van het werkgebied vooraf rekent tijdens de ruisvloer en (b) de uitlezing optelt uit bewaarde kernen in
    plaats van per beeld terug te substitueren; (b) verandert de getekende maas op afrondingsniveau en vraagt daarom

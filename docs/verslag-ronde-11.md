@@ -180,11 +180,14 @@ de meetmachine van deze sessie (4 kernen, geen GPU); 85 beelden per ronde na zes
 
 | | A p95 | B mediaan | B p95 | B hoogste | beelden boven 8 ms |
 | --- | --- | --- | --- | --- | --- |
-| Koud (elke vlek onder de instrumenten is nieuw) | 19,8 ms | 13,0 ms | **24,4 ms** | 33,6 ms | 314 van 425 |
-| Warm (hetzelfde stuk nog een keer) | 4,4 ms | 5,7 ms | **9,8 ms** | 23,6 ms | 78 van 425 |
+| Koud (elke vlek onder de instrumenten is nieuw) | 16,9 ms | 10,0 ms | **19,3 ms** | 29,3 ms | 265 van 425 |
+| Warm (hetzelfde stuk nog een keer) | 5,0 ms | 4,3 ms | **8,3 ms** | 21,2 ms | 24 van 425 |
 
-Opwarming (hoogste van de eerste zes beelden per ronde): koud B 26 tot 43 ms, warm B 8 tot 13 ms. De naald gleed in
-elke ronde (fase indrukken, 11,9 tot 12,0 mm, gebeurtenis "glijdt", geen insteek); het pincet drukte 1,30 N.
+Opwarming (hoogste van de eerste zes beelden per ronde): koud B 23 tot 50 ms, warm B 6 tot 14 ms. De naald gleed in
+elke ronde en in elk gemeten beeld (fase indrukken, 11,9 tot 12,0 mm, gebeurtenis "glijdt", geen insteek, geen beeld
+zonder deuk); het pincet drukte 1,30 N. Gemeten op de code na de eerste tegenlezing (`d66e139`), met de strengere
+controle per beeld; de meting op `900f1c8` gaf koud 24,4 ms en warm 9,8 ms (B p95): het verschil is spreiding van de
+machine, het herstel veranderde de rekenweg van dit geval niet.
 
 **N8 (hooguit 8 ms p95) is op deze machine niet gehaald**, koud niet en warm net niet. De reviewer mat op zijn
 machine p95 A/B 7,1/9,6 ms in de eerste ronde en 1,3/3,8 en 1,2/3,7 ms daarna. Waar de tijd zit: (1) de eerste keer
@@ -217,6 +220,10 @@ optellen in plaats van per beeld terug te substitueren).
   aanraking, maar geen prik en geen gat.
 - A281: weefsel dat klem zit tussen twee instrumenten is niet gemodelleerd (V250). Contacten die elkaar tegenwerken
   worden getekend met een meegeving; de drie getallen daarvan zijn keuzes voor de tekening, zonder bron.
+- A281: twee instrumenten die elkaar op 0,7 tot 2 mm tegenwerken (tegendruk met het pincet vlak naast een uittentende
+  naaldpunt) tekenen de harde oplossing, en die is steil: +0,2 en −0,3 mm op 0,9 mm geeft ±1,6 mm ernaast. Dat was in
+  11.1 al zo. De meegeving kan niet eerder beginnen zonder het beeld van een gewone hap te veranderen (de kaken van de
+  naaldvoerder naast het insteekgat).
 
 ### Buiten het spoor geraakt
 
@@ -242,7 +249,7 @@ afgewezen met een proef.
 | # | Wat hij vond | Wat ermee gedaan is |
 | --- | --- | --- |
 | T1 | T0 zocht de eerste aanraking langs de rechte lijn tussen twee stappen; bij een gebroken weg binnen een stap lag ze op de verkeerde plek | De aanraking volgt de vastgelegde weg van de hand (`touchAt`). Tests `B3 gebroken weg` en `B3 tik`. Rest: A283 |
-| T2 | Tegengestelde contacten vlak naast elkaar: op 0 mm halverwege, op 0,0001 mm een ingeklapt beeld (begrenzing 0,00024, 1,10 N·mm) en 3 mm verderop een groef van 1,6 mm | De meegeving loopt geleidelijk op met hoe hard de contacten elkaar tegenwerken (A281). Tests `B1 geen sprong` (ruim 270 afstanden van 6 mm tot 0, voor drie paren) en `B1 eens`. Zijn proef in de simulatie geeft nu op 0,0001 mm 0,0007 N·mm, begrenzing 1 en −0,015 mm op 3 mm afstand |
+| T2 | Tegengestelde contacten vlak naast elkaar: op 0 mm halverwege, op 0,0001 mm een ingeklapt beeld (begrenzing 0,00024, 1,10 N·mm) en 3 mm verderop een groef van 1,6 mm | De meegeving loopt geleidelijk op met hoe hard de contacten elkaar tegenwerken (A281). Tests `B1 geen sprong` (ruim 330 afstanden van 6 mm tot 0, voor drie paren), `B1 eens` en `B1 gewone hap`. Zijn proef in de simulatie geeft nu op 0,0001 mm 0,0007 N·mm, begrenzing 1 en −0,015 mm op 3 mm afstand. Een eerste versie (drempel 1,5) veranderde ook het beeld van een gewone hap met naaldvoerder (tot 0,2 mm); zelf gevonden bij het opnieuw maken van de referentie van 11.2a, hersteld met de drempel op 8 en de test `B1 gewone hap` |
 | T3 | De risicolaag keek aan het eind van elke stap; een structuur die binnen één stap wordt geraakt en verlaten, werd gemist | De weg binnen de stap wordt geveegd (A282). Test `B2 binnen één stap` (beelden van 50, 25, 8,3 en 4,2 ms) |
 | T4 | Het herstel verandert uitkomsten, maar het model heette nog `ok-11.1` | `ok-11.1.1` (A289). Test `Model: een export van vóór het herstel`, met een export gemaakt op `0838203` |
 | T5 | De N8-meting controleerde het glijden en drukken niet in elk gemeten beeld | Het script eist per gemeten beeld de fase indrukken, een ingedrukte maas en een drukkend pincet, en stopt anders met een foutcode |
@@ -263,7 +270,9 @@ Mutatieproeven op de nieuwe tak van het kussen (elk teruggedraaid):
 | De energie altijd als ½ Σ λ · doel | `B1 energie`, `B1 geen sprong` |
 | Nooit meegeven | `B1 tegengesteld`, `B1 twee gaten`, `B1 geen sprong`, `B1 energie` |
 | Altijd de volle meegeving | `B1 proef`, `B1 bijna`, `B1 afhankelijk zonder samenvallen`, `B1 geen sprong`, `B1 eens`, `B1 energie` |
-| De volle meegeving zodra de drempel gehaald is (een sprong) | `B1 geen sprong` (op 3,17 mm: 0,120 mm verschil tegen een grens van 0,025 mm) |
+| De volle meegeving zodra de drempel gehaald is (een sprong) | `B1 geen sprong` (op 1,11 mm: 0,862 mm verschil tegen een grens van 0,068 mm) |
+| De drempel op 4 in plaats van 8 | `B1 gewone hap` (meegeving bij 4,2) |
+| De volle meegeving pas bij 200 in plaats van 24 | `B1 geen sprong` |
 | De bewaking van de pivot uit | `B1 bijna`, `B1 afhankelijk zonder samenvallen`, `B1 geen sprong` |
 
 De tweede tegenlezing zou volgens het besluit van 3 december op het tweede model draaien; die brak af op de

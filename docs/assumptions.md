@@ -878,11 +878,14 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   voorwaarden krachten vragen die onbegrensd groeien naarmate ze dichter bij elkaar komen. Hoe hard ze elkaar
   tegenwerken leest het model uit de harde oplossing: de grootste verplaatsing die de kracht van één koppeling haar
   eigen vlek alleen zou geven, gedeeld door de grootste gevraagde verplaatsing (hooguit 1 voor koppelingen die het
-  eens zijn). Vanaf 1,5 geeft elke koppeling mee als veer, kwadratisch oplopend tot een relatieve meegeving van 0,2
-  bij 4 en hoger; op dezelfde plek komen tegengestelde koppelingen dan halverwege uit, een tiende dichter bij rust
-  ((+0,2 − 0,3) / 2,2 = −0,045 mm). De drie getallen zijn structurele keuzes voor de tekening, zonder bron. Gemeten
-  met +0,2 en −0,3 mm: op elke afstand begrenzing 1 en hooguit 0,13 N·mm (als harde voorwaarden: 1,10 N·mm en
-  begrenzing 0,0002 op 0,0001 mm). De energie is die van de getekende verplaatsing. De krachten per instrument, de
+  eens zijn). Vanaf 8 geeft elke koppeling mee als veer, kwadratisch oplopend tot een relatieve meegeving van 0,2
+  bij 24 en hoger (twee tegengestelde vlekken op ongeveer 0,6 mm); op dezelfde plek komen tegengestelde koppelingen
+  dan halverwege uit, een tiende dichter bij rust ((+0,2 − 0,3) / 2,2 = −0,045 mm). De drempel ligt boven wat een
+  gewone hap vraagt: de kaken van de naaldvoerder naast het insteekgat werken het gat tot 5,7 tegen, en dat beeld
+  blijft de harde oplossing van 11.1 (bitgelijk). De drie getallen zijn structurele keuzes voor de tekening, zonder
+  bron. Gemeten met +0,2 en −0,3 mm: binnen 0,5 mm hooguit 0,03 N·mm en overal begrenzing 1 (als harde voorwaarden:
+  1,10 N·mm en begrenzing 0,0002 op 0,0001 mm). Tussen ongeveer 0,7 en 2 mm blijft het de harde oplossing, en die is
+  steil (0,56 N·mm en ±1,6 mm op 0,9 mm), zoals in 11.1. De energie is die van de getekende verplaatsing. De krachten per instrument, de
   gebeurtenissen en de score lezen deze toestand niet. Eigen modelkeuze; wat weefsel doet dat tussen twee
   instrumenten klem zit, is niet gemodelleerd (V250).
 - **A282** (review R11.1, B2; tegenlezing T3) De risicostructuren van de annulus worden beoordeeld na elke fysicastap
