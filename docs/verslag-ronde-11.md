@@ -164,8 +164,8 @@ bevindingen zijn verwerkt, elk met een test die op `main` faalde.
 
 | # | Wat er was | Wat er nu is | Test (faalde op `main`) |
 | --- | --- | --- | --- |
-| B1 | Naaldpunt en pincet op dezelfde vlek: twee gelijke rijen in de gezamenlijke oplossing, pivot nul, energie NaN, 6210 coördinaten niet eindig | Een pivot onder 1e-9 van zijn diagonaal meldt een afhankelijke set; die wordt zacht opgelost (A281). Een set zonder afhankelijkheid is bitgelijk aan voorheen; de krachten per instrument veranderen niet | `B1 proef`, `B1 bijna` (0 tot 0,01 mm ernaast, zes dieptecombinaties), `B1 andere volgorde en drie`, `B1 afhankelijk zonder samenvallen`, `B1 tegengesteld`, `B1 twee gaten`, `B1 in de simulatie` (T0 en T1) |
-| B2 | MA keek per beeld naar de risicostructuren: 12 mm door de sinus coronarius in één beeld van 100 ms gaf geen treffer (+1,374 mm), in twaalf beelden wel (−3,389 mm) | Na elke fysicastap, met het tijdstip van die stap (A282) | `B2 door de structuur`, `B2 insteek en erdoor`, `B2 erdoor en eruit`: treffer, tijdstip en vrije afstand gelijk bij 1, 2, 3, 5 en 12 beelden en een onregelmatige reeks |
+| B1 | Naaldpunt en pincet op dezelfde vlek: twee gelijke rijen in de gezamenlijke oplossing, pivot nul, energie NaN, 6210 coördinaten niet eindig | Een pivot onder 1e-9 van zijn diagonaal meldt een afhankelijke set; die krijgt een zeer kleine meegeving. Contacten die elkaar tegenwerken geven geleidelijk mee, meer naarmate ze harder tegenwerken (A281, na de tegenlezing). Contacten die het eens zijn, zijn bitgelijk aan voorheen; de krachten per instrument veranderen niet | `B1 proef`, `B1 bijna` (0 tot 0,01 mm ernaast, zes dieptecombinaties), `B1 andere volgorde en drie`, `B1 afhankelijk zonder samenvallen`, `B1 tegengesteld`, `B1 twee gaten`, `B1 in de simulatie` (T0 en T1) |
+| B2 | MA keek per beeld naar de risicostructuren: 12 mm door de sinus coronarius in één beeld van 100 ms gaf geen treffer (+1,374 mm), in twaalf beelden wel (−3,389 mm) | Na elke fysicastap, langs de weg van de naald binnen die stap, met het tijdstip van de treffer (A282) | `B2 door de structuur`, `B2 insteek en erdoor`, `B2 erdoor en eruit`: treffer, tijdstip en vrije afstand gelijk bij 1, 2, 3, 5 en 12 beelden en een onregelmatige reeks |
 | B3 | T0 oordeelde aan het eind van de stap: "Doel 1 geraakt (0,0 mm)" en het gat op het doel, terwijl de aanraking 7,2 mm en de prik 4,61 mm ernaast vielen | De eerste aanraking op haar eigen plek en tijdstip; het gat waar de punt was bij de prik; gebeurtenissen in tijdsvolgorde (A283) | `B3 proef`, `B3 omgekeerd`, `B3 tussenin`, `B3 laatste doel`, `B3 recht omlaag` |
 | B4 | Het paneel hield de zwaarste stap van het beeld vast bij de maas van de laatste stap: vlak kussen, 0,063 N | `sim.force` is de laatste stap, `sim.forcePeak` de zwaarste van het beeld; het paneel noemt beide (A284) | `B4 proef`, `B4 beeldsnelheid`, `B4 grens binnen het beeld`; end-to-end: beide rijen in het paneel |
 | B5 | `T2 snelle sleep` bood bij 500–3000 mm/s steeds 432 mm/s aan; bij echte 3000 mm/s kregen de scheuren de tijden 2,673, 5,359 en 8,046 ms (de punt was er na 0,770, 1,543 en 2,317 ms) | De testhulp kapt het laatste beeld op het eindtijdstip af en de test leest de aangeboden snelheid terug; het tijdstip binnen een stap volgt de vastgelegde weg van de hand (A285) | `T2 snelle sleep` (36–3000 mm/s bij 60 en 1000 Hz, elk scheurtijdstip tegen de vastgelegde beweging), `T2 wisselende snelheid binnen één stap` (vijf beeldreeksen) |
@@ -202,17 +202,21 @@ optellen in plaats van per beeld terug te substitueren).
 - In T0 beslist de plek van de eerste aanraking, niet waar de punt aan het eind van de stap was.
 - Het paneel heeft een rij erbij: "Grootste belasting binnen dit beeld". "Belasting van het weefsel nu" hoort bij
   het kussen dat getekend is.
+- Het model heet `ok-11.1.1`: een export van `ok-11.1` wordt als een ander model gemeld (A289).
+- Tegendruk met het pincet vlak naast een uitstekende naaldpunt tekent een kussen dat geleidelijk verandert, zonder
+  groef of ingeklapt beeld.
 - Tijdstempels van prik, uitsteek, scheur, doel en mis kunnen bij een beeldsnelheid die geen deler van 120 Hz is
   een fractie van een stap (hooguit 8,3 ms) verschuiven; bij 10, 30, 60 en 120 Hz zijn ze bitgelijk aan voorheen.
 
 ### Wat nog niet klopt
 
 - N8, zie boven.
-- A282: tussen twee stappen wordt de weg van de naald niet geveegd.
-- A281: weefsel dat klem zit tussen twee instrumenten is niet gemodelleerd (V250).
-- Vlak boven de grens van A281 (twee tegengestelde vlekken 0,0001 mm uit elkaar) tekent het kussen bijna vlak
-  (de begrenzer van A271 schaalt de vervorming terug); daaronder komt het halverwege uit. Zonder betekenis voor het
-  oefenen, maar het is een sprong.
+- A282: binnen een stap is de weg van de naald een rechte menging van twee standen; een structuur dunner dan 0,25 mm
+  kan nog gemist worden.
+- A283: een beweging die binnen één fysicastap het weefsel in en weer uit gaat (alleen boven 120 Hz) geeft in T0 de
+  aanraking, maar geen prik en geen gat.
+- A281: weefsel dat klem zit tussen twee instrumenten is niet gemodelleerd (V250). Contacten die elkaar tegenwerken
+  worden getekend met een meegeving; de drie getallen daarvan zijn keuzes voor de tekening, zonder bron.
 
 ### Buiten het spoor geraakt
 
@@ -228,3 +232,42 @@ optellen in plaats van per beeld terug te substitueren).
     sluiting telt bij het eind van het beeld (A270, ongewijzigd, staat in het paneel van het pincet); `AnnulusTask.sync`
     loopt nu ook per stap.
 38. Test en meting: gedaan (B5 leest de aangeboden snelheid terug; B7 controleert zichzelf; B6 vergelijkt de namen).
+
+### Eerste tegenlezing van het herstel (T1–T8)
+
+De subagent `tegenlezer`, blind, in een eigen werkmap, op commit `900f1c8` tegen `main` `0838203`, met de opdracht
+elke bevinding een mutatieproef te geven. Acht bevindingen; zeven verwerkt met een test die eerst faalde, één deel
+afgewezen met een proef.
+
+| # | Wat hij vond | Wat ermee gedaan is |
+| --- | --- | --- |
+| T1 | T0 zocht de eerste aanraking langs de rechte lijn tussen twee stappen; bij een gebroken weg binnen een stap lag ze op de verkeerde plek | De aanraking volgt de vastgelegde weg van de hand (`touchAt`). Tests `B3 gebroken weg` en `B3 tik`. Rest: A283 |
+| T2 | Tegengestelde contacten vlak naast elkaar: op 0 mm halverwege, op 0,0001 mm een ingeklapt beeld (begrenzing 0,00024, 1,10 N·mm) en 3 mm verderop een groef van 1,6 mm | De meegeving loopt geleidelijk op met hoe hard de contacten elkaar tegenwerken (A281). Tests `B1 geen sprong` (ruim 270 afstanden van 6 mm tot 0, voor drie paren) en `B1 eens`. Zijn proef in de simulatie geeft nu op 0,0001 mm 0,0007 N·mm, begrenzing 1 en −0,015 mm op 3 mm afstand |
+| T3 | De risicolaag keek aan het eind van elke stap; een structuur die binnen één stap wordt geraakt en verlaten, werd gemist | De weg binnen de stap wordt geveegd (A282). Test `B2 binnen één stap` (beelden van 50, 25, 8,3 en 4,2 ms) |
+| T4 | Het herstel verandert uitkomsten, maar het model heette nog `ok-11.1` | `ok-11.1.1` (A289). Test `Model: een export van vóór het herstel`, met een export gemaakt op `0838203` |
+| T5 | De N8-meting controleerde het glijden en drukken niet in elk gemeten beeld | Het script eist per gemeten beeld de fase indrukken, een ingedrukte maas en een drukkend pincet, en stopt anders met een foutcode |
+| T6 | De B1-tests maten de energie bij contacten die meegeven niet; "drie vlekken op één lijn" bewees niet dat de afhankelijke tak bereikt werd; de pivotgrens kon van 1e-9 naar 1e-15 zonder rode test | Test `B1 energie` (½ u·K u uit de getekende verplaatsing, zeven toestanden); de lijntest eist nu pivot nul. De pivotgrens: afgewezen met een proef, zie onder |
+| T7 | Een regel met een N5-merk toevoegen kon een oude verwachting uitschakelen | N5 legt ook de gemerkte regels zelf vast (hash per bestand). Test met een toegevoegde `// N5 L16`-regel |
+| T8 | Twee takken van de weg van de hand (`wayOf`, `trail`) waren niet getoetst | De klemmen zijn weg: de eerste doorgang telt (A285). Tests `T2 wisselende snelheid` (heen, terug en verder; eerst de andere kant op) en `Weg: na een beeld waarin de naald is losgelaten` |
+
+Afgewezen deel van T6 (de waarde van de pivotgrens): met de grens op 1e-15 in plaats van 1e-9 wijkt het beeld van twee
+contacten die het eens zijn op 1e-8 tot 6e-5 mm van elkaar hooguit 2e-5 mm af van dat van het diepste alleen, en met
+1e-9 hooguit 2e-5 mm: geen meetbaar verschil. De grens bewaakt alleen de deling; waar ze precies ligt, bepaalt het
+beeld niet. Wat wel getoetst is: zonder bewaking (`-1`) vallen `B1 bijna`, `B1 afhankelijk zonder samenvallen` en
+`B1 geen sprong` om.
+
+Mutatieproeven op de nieuwe tak van het kussen (elk teruggedraaid):
+
+| Mutatie in `kussen.ts` | Rood |
+| --- | --- |
+| De energie altijd als ½ Σ λ · doel | `B1 energie`, `B1 geen sprong` |
+| Nooit meegeven | `B1 tegengesteld`, `B1 twee gaten`, `B1 geen sprong`, `B1 energie` |
+| Altijd de volle meegeving | `B1 proef`, `B1 bijna`, `B1 afhankelijk zonder samenvallen`, `B1 geen sprong`, `B1 eens`, `B1 energie` |
+| De volle meegeving zodra de drempel gehaald is (een sprong) | `B1 geen sprong` (op 3,17 mm: 0,120 mm verschil tegen een grens van 0,025 mm) |
+| De bewaking van de pivot uit | `B1 bijna`, `B1 afhankelijk zonder samenvallen`, `B1 geen sprong` |
+
+De tweede tegenlezing zou volgens het besluit van 3 december op het tweede model draaien; die brak af op de
+verbruiksgrens van dat model. Ze is daarom opnieuw gedaan met de subagent `tegenlezer` zoals hij is, blind voor de
+eerste. Zie hieronder.
+
+TWEEDE_TEGENLEZING_HIER

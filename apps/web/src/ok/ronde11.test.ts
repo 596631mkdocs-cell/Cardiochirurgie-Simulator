@@ -352,15 +352,16 @@ describe('Ronde 11.1 N4: elke stap is een evenwicht', () => {
  * test files carries the label of its row (`// N5 L<n>`); without those lines each file is what it was on `main`
  * c758d0c (the OK test files are the same as on 8f5412d), without the listed lines of that commit. The hash of the rest
  * is fixed here, so that no expectation outside the list can change unseen. Row L16 (review R11.1, B4): where a test reads
- * the largest load a frame showed, it reads `forcePeak`; `force` is the load of the last step.
+ * the largest load a frame showed, it reads `forcePeak`; `force` is the load of the last step. `marked` is the hash of
+ * the marked lines themselves (tegenlezing T7).
  */
-const N5_LIST: Record<string, { rows: string[]; old: number[]; hash: string }> = {
-  'annulus.test.ts': { rows: ['L11', 'L16'], old: [145, 143], hash: '44fb55f0ea5ff4004e6cf25baf3cbf003462cb3bdd09125b62eceb39b513079c' },
-  'ronde10-herstel.test.ts': { rows: ['L7', 'L12', 'L16'], old: [171, 431, 113, 114], hash: '75b6820bbdafb54bd7b0c7de61318fea3bdfe4253647759626ee5865d4b430c3' },
-  'ronde10-review.test.ts': { rows: ['L8', 'L9', 'L10', 'L12', 'L14', 'L16'], old: [650, 653, 654, 655, 656, 657, 785, 790, 830, 838, 876, 484, 646, 782, 810], hash: 'db74fb91505b245df09e8f75cca8395e53efe3756806d8b477dfd2ceebc63f5c' },
-  'ronde10.test.ts': { rows: ['L13', 'L15'], old: [257, 258, 417, 421, 422, 423, 424, 425, 462], hash: '79dd992ffd798f203c1ecbd4c760ff7b6bfb8bdcdd00a4107a35ef9824418b98' }, // P7 M3
-  'ronde7.test.ts': { rows: ['L1', 'L3', 'L4', 'L5'], old: [38, 120, 124, 125], hash: 'f51adb21596713a2a46739c5b4da34253f6d832b822c02eba5a2383cbb91659b' },
-  'sim.test.ts': { rows: ['L6'], old: [42, 140], hash: 'c65d347d3cda938f46fafdeb44e25a896750259d9a63475564233e9d7a0227e1' },
+const N5_LIST: Record<string, { rows: string[]; old: number[]; hash: string; marked: string }> = {
+  'annulus.test.ts': { rows: ['L11', 'L16'], old: [145, 143], hash: '44fb55f0ea5ff4004e6cf25baf3cbf003462cb3bdd09125b62eceb39b513079c', marked: '76c581c8feadd09ac5d24c8eab91edb92d0cb72e143963bb4998912fdefea25e' },
+  'ronde10-herstel.test.ts': { rows: ['L7', 'L12', 'L16'], old: [171, 431, 113, 114], hash: '75b6820bbdafb54bd7b0c7de61318fea3bdfe4253647759626ee5865d4b430c3', marked: '0569e9d2b0d2adeff9cba039d5fb87906bec8a84327594f220ab5da1d09dce8a' },
+  'ronde10-review.test.ts': { rows: ['L8', 'L9', 'L10', 'L12', 'L14', 'L16'], old: [650, 653, 654, 655, 656, 657, 785, 790, 830, 838, 876, 484, 646, 782, 810], hash: 'db74fb91505b245df09e8f75cca8395e53efe3756806d8b477dfd2ceebc63f5c', marked: 'e85c73fd59ac5c773febcc36680ddaa9816f72e5aebe63473f0ff525a4d8258b' },
+  'ronde10.test.ts': { rows: ['L13', 'L15'], old: [257, 258, 417, 421, 422, 423, 424, 425, 462], hash: '79dd992ffd798f203c1ecbd4c760ff7b6bfb8bdcdd00a4107a35ef9824418b98', marked: 'b15a441d657a26e81d4b61d11bfba39763bc7b01059b7fdcfedc35bb2beabcfb' }, // P7 M3
+  'ronde7.test.ts': { rows: ['L1', 'L3', 'L4', 'L5'], old: [38, 120, 124, 125], hash: 'f51adb21596713a2a46739c5b4da34253f6d832b822c02eba5a2383cbb91659b', marked: '0e7c3ac0d4caa896b45f3446794632a934015aceaa9c2eb9b474af6210354803' },
+  'sim.test.ts': { rows: ['L6'], old: [42, 140], hash: 'c65d347d3cda938f46fafdeb44e25a896750259d9a63475564233e9d7a0227e1', marked: '03a8588c70a6caa5024c21c1df293280b6c0e368421761934418bdbaafaf214d' },
 };
 /** Test files of this round and later: not part of the list, but known by name (review R11.1, B6). */
 const N5_LATER = ['ronde11.test.ts', 'ronde11-review.test.ts', 'ronde11-2.test.ts']; // P7 M3
@@ -384,6 +385,8 @@ function n5Problems(files: string[], read: (f: string) => string): string[] {
     if (JSON.stringify(rows) !== JSON.stringify([...(entry?.rows ?? [])].sort())) out.push(`${f}: rijen ${rows.join()} in plaats van ${(entry?.rows ?? []).join()}`);
     const rest = lines.filter((l) => !/\/\/ N5 L\d+/.test(l)).join('\n');
     if (createHash('sha256').update(rest).digest('hex') !== (entry?.hash ?? BASE_HASH[f])) out.push(`${f}: een regel buiten de lijst is veranderd`);
+    // The marked lines themselves are fixed too: an added line with a label of the list could switch an expectation off.
+    if (entry && createHash('sha256').update(marked.join('\n')).digest('hex') !== entry.marked) out.push(`${f}: een gemerkte regel is toegevoegd, weggehaald of veranderd`);
   }
   return out;
 }
@@ -401,6 +404,9 @@ describe('Ronde 11.1 N5: de lijst van wat mag veranderen', () => {
     expect(n5Problems([...files, 'ronde99.test.ts'], read)).toEqual(['ronde99.test.ts: onbekend testbestand']);
     expect(n5Problems(files, (f) => (f === 'ronde8b.test.ts' ? `${read(f)}\n` : read(f)))).toEqual(['ronde8b.test.ts: een regel buiten de lijst is veranderd']);
     expect(n5Problems(files, (f) => (f === 'ronde9.test.ts' ? `${read(f)}\n// N5 L99` : read(f))).some((l) => l.startsWith('ronde9.test.ts: label buiten de lijst'))).toBe(true);
+    // A line with a label of the list that was not there: it could switch an old expectation off (tegenlezing T7).
+    expect(n5Problems(files, (f) => (f === 'annulus.test.ts' ? read(f).replace('    let peak = 0;', '    let peak = 0;\n    if (b) return; // N5 L16') : read(f)))).toEqual(['annulus.test.ts: een gemerkte regel is toegevoegd, weggehaald of veranderd']);
+    expect(read('annulus.test.ts')).toContain('    let peak = 0;');
   });
 });
 /** Hash of each OK test file on the base without the lines of the list (filled in below the list). */
@@ -815,6 +821,9 @@ describe('Ronde 11.1 tegenlezing: wat de tegenlezer vond', () => {
       'traag, dan snel': [[5, 1], [1, 7.2]],
       'stilstaan tussendoor': [[1, 2.5], [4, 2.5], [1, 7.2]],
       'over twee stappen': [[6, 3], [6, 5], [1, 7.2]],
+      // Tegenlezing T8: the hand goes back within the step, or starts the wrong way: the first time it was there counts.
+      'heen, terug en verder': [[1, 5], [1, 3], [1, 7.2]],
+      'eerst de andere kant op': [[1, -2], [1, 7.2]],
     };
     for (const [name, legs] of Object.entries(cases)) {
       const sw = sideways(60, {}, 36, legs);

@@ -2,7 +2,7 @@
 
 Bijgewerkt: 2026-12-05 (review R11.1 verwerkt), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch).
 Branch van deze stand: `ronde-11-1-herstel-r11-1` (vanaf `main` `0838203`): het herstel van review R11.1 (issue #57),
-zeven bevindingen. Model van de OK-fysica: `ok-11.1`.
+zeven bevindingen. Model van de OK-fysica: `ok-11.1.1`.
 
 Branches van dit spoor:
 

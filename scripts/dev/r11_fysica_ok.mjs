@@ -11,8 +11,9 @@
 // (y = −r·sin 260° − 0,4), het pincet op (x − 4, −1, 6). De eerste zes beelden zijn de opwarming en staan apart.
 // Elke ronde rijdt twee keer over hetzelfde stuk: koud (elke vlek van het kussen onder de instrumenten is nieuw en
 // wordt dan opgelost en bewaard) en warm (de vlekken zijn er al).
-// Het script stopt met een foutcode als de naald niet glijdt (fase anders dan indrukken, of een insteek), als een
-// beeld niet precies twee stappen rekende, of als het pincet niet drukt.
+// Het script stopt met een foutcode als de naald niet in elk gemeten beeld drukkend glijdt (fase anders dan indrukken,
+// geen deuk in de maas onder de punt, of een insteek), als een beeld niet precies twee stappen rekende, of als het
+// pincet niet in elk gemeten beeld drukt.
 //
 // Met --greep (ronde 11.2a, P12): de rekentijd tijdens een greep. Het pincet sluit op de insteekkant van de wond en
 // tilt en kantelt de rand in 91 beelden (til 1,5 mm, 40° kantelen, 1,3 mm terug), de naald hangt erboven. Per beeld
@@ -106,9 +107,10 @@ for (let k = 0; k < rounds; k++) {
     const a = [];
     const bb = [];
     const steps = [];
-    const phases = new Set();
+    const phases = [];
+    const pressed = [];
+    const dents = [];
     const events0 = s.events.length;
-    let dent = 0;
     let slid = 0;
     let last = null;
     for (let i = 0; i < frames; i++) {
@@ -123,14 +125,15 @@ for (let k = 0; k < rounds; k++) {
       a.push(t1 - t0);
       bb.push(t2 - t0);
       steps.push(s.stepsTaken - n);
-      phases.add(s.phase);
-      dent = Math.min(dent, u[1]);
+      phases.push(s.phase);
+      pressed.push(s.forcepsForce);
+      dents.push(u[1]);
       const tip = s.tip();
       if (last) slid += Math.abs(tip[0] - last[0]);
       last = tip;
     }
     return {
-      a, b: bb, steps, phases: [...phases], dent, slid, forceps: !!s.forceps, forcepsForce: s.forcepsForce, load: s.force,
+      a, b: bb, steps, phases, pressed, dents, slid, forceps: !!s.forceps, forcepsForce: s.forcepsForce, load: s.force,
       kinds: [...new Set(s.events.slice(events0).map((e) => e.kind))], tipY: s.tip()[1],
     };
   }, [FRAMES]);
@@ -139,14 +142,22 @@ for (let k = 0; k < rounds; k++) {
   for (const name of ['koud', 'warm']) {
     const r = await pass();
     const twoSteps = r.steps.every((n) => n === 2);
-    const slides = r.phases.every((ph) => ph === 'indrukken' || ph === 'vrij') && r.phases.includes('indrukken') && !r.kinds.includes('insteek') && r.slid > 11;
-    const presses = r.forceps && r.forcepsForce > 0;
+    // Every measured frame (after the warm-up) must be the state the measurement is about (tegenlezing T5): the point
+    // presses on the tissue and slides, the mesh under it is dented, and the forceps presses.
+    const measured = (list) => list.slice(WARM);
+    const notPressing = measured(r.phases).filter((ph) => ph !== 'indrukken').length;
+    const notDented = measured(r.dents).filter((y) => !(y < 0)).length;
+    const slides = notPressing === 0 && notDented === 0 && !r.kinds.includes('insteek') && r.slid > 11;
+    const forcepsIdle = measured(r.pressed).filter((f) => !(f > 0)).length;
+    const presses = r.forceps && forcepsIdle === 0;
     if (!twoSteps || !slides || !presses) failed = true;
+    const phaseSet = [...new Set(r.phases)];
+    const dent = Math.min(...r.dents);
     const A = r.a.slice(WARM);
     const B = r.b.slice(WARM);
     all[name].A.push(...A);
     all[name].B.push(...B);
-    console.log(`ronde ${k + 1} ${name}: ${r.a.length} beelden van 2 stappen (${twoSteps ? 'klopt' : 'KLOPT NIET: ' + [...new Set(r.steps)].join('/')}); fase ${r.phases.join('/')}, punt ${fmt(r.tipY)} mm, ${fmt(r.slid)} mm gegleden (${slides ? 'glijdt' : 'GLIJDT NIET'}; gebeurtenissen: ${r.kinds.join(', ') || 'geen'}); pincet ${r.forceps ? fmt(r.forcepsForce) + ' N' : 'ONTBREEKT'}; diepste punt van de maas onder de naald ${fmt(r.dent)} mm`);
+    console.log(`ronde ${k + 1} ${name}: ${r.a.length} beelden van 2 stappen (${twoSteps ? 'klopt' : 'KLOPT NIET: ' + [...new Set(r.steps)].join('/')}); fase ${phaseSet.join('/')} (gemeten beelden niet in indrukken: ${notPressing}, zonder deuk: ${notDented}), punt ${fmt(r.tipY)} mm, ${fmt(r.slid)} mm gegleden (${slides ? 'glijdt' : 'GLIJDT NIET'}; gebeurtenissen: ${r.kinds.join(', ') || 'geen'}); pincet ${!r.forceps ? 'ONTBREEKT' : forcepsIdle ? 'DRUKT NIET in ' + forcepsIdle + ' beelden' : fmt(r.forcepsForce) + ' N'}; diepste punt van de maas onder de naald ${fmt(dent)} mm`);
     console.log(`  opwarming (eerste ${WARM} beelden): A hoogste ${fmt(Math.max(...r.a.slice(0, WARM)))} ms, B hoogste ${fmt(Math.max(...r.b.slice(0, WARM)))} ms`);
     console.log(`  daarna (n = ${A.length}): A alleen sim.update: mediaan ${fmt(quant(A, 0.5))}, p95 ${fmt(quant(A, 0.95))}, hoogste ${fmt(Math.max(...A))} ms | B met uitlezing van de maas: mediaan ${fmt(quant(B, 0.5))}, p95 ${fmt(quant(B, 0.95))}, hoogste ${fmt(Math.max(...B))} ms`);
   }
@@ -158,6 +169,6 @@ for (const name of ['koud', 'warm']) {
 }
 await b.close();
 if (failed) {
-  console.error('De meting is niet geldig: zie de regels met KLOPT NIET, GLIJDT NIET of ONTBREEKT.');
+  console.error('De meting is niet geldig: zie de regels met KLOPT NIET, GLIJDT NIET, DRUKT NIET of ONTBREEKT.');
   process.exit(1);
 }
