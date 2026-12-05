@@ -29,7 +29,7 @@ staat in `docs/tijdpad-R2.md`. Nieuwe rondes staan elk in een eigen bestand in
 | 11 | OK | Weefsel dat echt vervormt | 11.1 quasi-statisch gebouwd (besluit 3 december), PR #46 in review | `docs/rondes/ronde-11.md` |
 | 12 | OK | Draad en knopen | na 11 | hieronder |
 | 13 | OK | Canulatie met tabaksbuidelhechting | wacht op de chirurg | hieronder |
-| 17 | IC | De patiënt aan bed (na het speelmoment van 2 december) | criteria van 17.1 klaar en besloten (1a, 2a+d, 3a, 4a, 5a); klaar om te bouwen | `docs/rondes/ronde-17.md` |
+| 17 | IC | De patiënt aan bed (na het speelmoment van 2 december) | 17.1 gebouwd (#50); criteria 17.3a–d klaar (branch `ronde-17-3-criteria`), beslispunten 1–6 open | `docs/rondes/ronde-17.md` |
 | U3 | UI | IC aan bed (B) en voorschrijven (B), met F6, F7 en F10 uit het speelmoment van 2 december | samengevoegd (#41); aanvulling U3.11–U3.15 uit #38 in review | `docs/rondes/ronde-U3.md` |
 
 ## Ronde 1 — Eerlijke beoordeling en terugkoppeling (klaar)

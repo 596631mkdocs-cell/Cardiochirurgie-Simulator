@@ -905,3 +905,7 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   de pomp na de opdrachten die nog wachten niet loopt (nooit gestart, een stop of stand-by wacht nog, al op stand-by),
   en altijd op iNO (dat loopt via de ventilator). Wie een start intrekt waar een wachtende stand-by op leunt, trekt de
   stand-by mee in. Of in het echt een stop of een latere stand-by moet winnen, is niet nagegaan (V363).
+- **A479** (IC 17.3a, ontwerp ECG) Het 12-afleidingen-ECG is één hartdipool, uit golfjes per slag opgebouwd en op de
+  twaalf afleidingen geprojecteerd; alle 49 waarden `ecg.*` zijn eigen modelkeuze, placeholder, zonder gecontroleerde
+  bron. K7 krijgt als casuseigenschap een rechterbundeltakblok en V8 een oud voorwandinfarct; de casusteksten zeggen
+  dat niet (V365). Alleen populaties volwassene en zuigeling. Nog niet gebouwd; ontwerp in `scripts/dev/r17_3_ecg/`.

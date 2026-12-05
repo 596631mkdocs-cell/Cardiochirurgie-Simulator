@@ -251,7 +251,7 @@ met een eigen branch en pull request, gestapeld in de volgorde a, b, c, d.
 5. Besloten op 3 december (speelmoment, beslispunten 2 en 3): het model maakt het ECG zelf, en beelden alleen onder een
    licentie zonder beperking tot niet-commercieel.
 6. Voor jou: elektrolyten als nieuwe toestand met engineversie 0.7.0 (beslispunt 1), en of kalium het ECG en het ritme
-   al in 17.3 beïnvloedt (beslispunt 2).
+   al in 17.3 beïnvloedt (beslispunt 2); K6 leest op het ECG als 2:1-blok (beslispunt 5).
 
 ## Wat 17.3 wel en niet is
 
@@ -298,7 +298,48 @@ en `e2e/run.mjs` (blok "R17.3"). Elke test wordt eerst rood gezien op de basis e
 
 ### 17.3a — Twaalf afleidingen uit het model
 
-<!-- 17.3a -->
+**Wat het is.** Het model maakt zelf een 12-afleidingen-ECG (besluit 3 december). Eén hartvector, die uit golfjes per
+slag wordt opgebouwd, wordt geprojecteerd op de twaalf afleidingen. Daardoor kloppen de afleidingen onderling altijd.
+Ritme, frequentie, as, geleiding (RBTB, oud infarct), ischemie en pacing komen uit de toestand die de ECG-uitslag nu al
+bewaart, aangevuld met registerwaarden (`ecg.*`, 49 stuks, allemaal placeholder, eigen modelkeuze). **Wat het niet is:**
+geen QT-model, geen elektrolyteffect (kalium krijgt alleen een ingang, beslispunt 2), geen voltages per lichaamsbouw,
+geen regionale ischemie. Het scherm zegt dat.
+
+**Ontwerp en proef.** `scripts/dev/r17_3_ecg/` (fysica-ontwerper, 3 december; README met model, registervoorstel en
+open vragen). `npx vite-node scripts/dev/r17_3_ecg/proef.ts` tekent elke casus op t = 0 en bij de eerste ritmeomslag
+(plus K6 met DDD en VVI en vier synthetische toestanden), meet uit de twaalf signalen zonder de toestand te kennen, en
+stopt met code 1 bij een FAIL. Nagespeeld op `ronde-17-3-criteria`: 27 van 27 momenten PASS; `proef.ts mutatie`: 21
+van 21 mutaties rood; `proef.ts determinisme`: 23 momenten bit voor bit gelijk, AF met 20 andere zaden 20/20 PASS.
+SVG's in `.werk/r17_3_ecg/`.
+
+De drempels hieronder zijn testconventies van de meetfunctie, geen klinische normen.
+
+| | Criterium | Test | Nu (`60f9236`) |
+| --- | --- | --- | --- |
+| A1 | Eén vector: Einthoven (I + III = II, en de afleidingen van Goldberger) klopt op elk monster (≤ 1e-9 mV), en V1–V6 passen op één horizontale vector (≤ 10 %). | `content/test/ronde17-3.test.ts` "A1: afleidingen uit één vector" | alleen afleiding II op de monitor |
+| A2 | De frequentie uit het signaal is de frequentie van de uitslag ± 2 % (AF: binnen 3 standaardfouten). Afleiding II geeft hetzelfde zodra het QRS in II minstens 0,25 mV is (testgrens). | `ronde17-3.test.ts` "A2: frequentie per casus, t = 0 en omslag" | tekst "frequentie ca. N/min" |
+| A3 | Regelmaat: RR-variatie ≤ 2 %, behalve bij AF (≥ 10 %, ook met 20 andere zaden). | `ronde17-3.test.ts` "A3: regelmaat en AF" | – |
+| A4 | Boezems: sinus en PEA hebben een P vóór elk QRS (PR ± 20 ms van het register); AF fibrillatiegolven zonder P; totaal AV-blok en JET losse P-toppen op de boezemfrequentie van het model ± 3 %; VT geen P. | `ronde17-3.test.ts` "A4: boezemactiviteit per ritme" | – |
+| A5 | QRS-breedte ± 12 ms van de registerwaarde voor die geleiding (normaal, RBTB, ventriculair). | `ronde17-3.test.ts` "A5: QRS-breedte" | – |
+| A6 | Frontale as uit I en aVF ± 8° van de registeras (per populatie en per soort slag); horizontale richting ± 10°. | `ronde17-3.test.ts` "A6: as" | geen as |
+| A7 | Ischemie: ST per afleiding ± 0,03 mV van de projectie van de ST-vector (daling in II en V5, stijging in aVR); zonder ischemie ± 0,03 mV van nul. Afleiding II geeft dezelfde ST als de monitor nu. | `ronde17-3.test.ts` "A7: ST volgt ischemie" | ST alleen op de monitor |
+| A8 | Pacing: spikes A, V of A+V volgens modus en `pacedAtria`, inclusief Wenckebach en 2:1 uit het slagenrooster van de monitor. Test: K6 met AAI, VVI en DDD. | `ronde17-3.test.ts` "A8: pacemakerspikes per modus" | spikes alleen op de monitor |
+| A9 | Geleiding per casus: RBTB geeft een late R in V1 en een late S in I (K7); een oud infarct geeft een Q ≥ 30 ms in minstens twee afleidingen van zijn gebied en niet daarbuiten (V8, voorwand). | `ronde17-3.test.ts` "A9: RBTB K7, infarct V8" | – |
+| A10 | Elke rij van de mutatietabel van de proef wordt een test (`it.each`) die rood moet worden. | `ronde17-3.test.ts` "A10: mutaties rood" | – |
+| A11 | Naspeelbaar: zaad `deriveSeed(run-zaad, 'ecg12:' + id)`, eigen stromen, geen trekking uit de engine. Twee keer tekenen geeft bit voor bit hetzelfde; `r17_1_referentie.ts --controle` blijft gelijk; geen nieuw veld in runlog, replay of export (de signalen worden bij het tonen berekend). | `ronde17-3.test.ts` "A11: determinisme en N1" | – |
+| A12 | Eén afleiding II: de ritmestrook in de uitslag en II van het 12-afleidingen-ECG zijn hetzelfde signaal. `results.test.ts` (C4) en `strip-ddd*.test.ts` blijven groen of worden met reden herschreven. | `apps/web/src/icu/ronde17-3.test.ts` "A12: één II" | strook uit `monitor/signals.ts` |
+| A13 | Weergave (beslispunt 4a): de ECG-uitslag toont 3×4 plus ritmestrook II, met de ijkpuls en de papiersnelheid. Wat getoond wordt, telt de debrief (les 1). | `apps/web/src/icu/ronde17-3.test.ts` "A13: 3×4 in de uitslag" en e2e "R17.3 ECG" | één strook |
+| A14 | Eerlijk: het scherm zegt wat niet gemodelleerd is (QT, elektrolyten, voltages, regionale ischemie) en, waar de P in de T valt, dat de koppeling niet te zien is. | e2e "R17.3 eerlijke labels" | – |
+| A15 | K6 (zie beslispunt 5): de dissociatie is in 10 s te zien (verloop van de P tegen het QRS ≥ 80 ms), of het besluit dat 2:1 het beeld is, staat in de debrief. | `ronde17-3.test.ts` "A15: K6 dissociatie" | ventrikel 68,7 tegen boezem 138,0 (2,008:1), verloop 32 ms in 10 s |
+
+**Bevindingen van het ontwerp, meegenomen in de beslispunten:**
+- K6 leest bij de omslag als 2:1-blok in plaats van totaal AV-blok. Het ECG is trouw aan de toestand; de oorzaak is
+  `rhythm.avb_escape_rate` tegen `hemo.hr0` (beslispunt 5).
+- Bij een gepacete as rond −30° wordt het QRS in II kleiner dan de P; de placeholder staat daarom op −70°. Dat blijft
+  een eis aan de registerwaarden, en A2 telt II alleen bij een QRS ≥ 0,25 mV.
+- Bij DDD die de boezems volgt op 140/min valt de P in de T; A14 zegt dat op het scherm.
+- K7 krijgt een RBTB en V8 een oud voorwandinfarct als casuseigenschap (override in `patient.baseline`, geen
+  schemawijziging). De casustekst zegt dat niet; aanname A479.
 
 ### 17.3b — Echoverslag
 
@@ -409,6 +450,19 @@ Eerst gezien:
      regel in `docs/sporen/ui.md`). Het grote, inzoombare scherm bouwt het UI-spoor (F8). (Voorstel.)
    - b) Alleen gegevens; het UI-spoor doet alles.
    - Zonder keuze: a.
+5. **K6 leest als 2:1-blok (ontwerp 17.3a).** Ventrikel 68,7 en boezem 138,0 geven een verhouding van 2,008: in 10 s
+   verschuift de P maar 32 ms tegen het QRS, en een cursist ziet geen dissociatie.
+   - a) K6 krijgt een eigen escapefrequentie in de casus (override van `rhythm.avb_escape_rate`, placeholder), zodat
+     de verhouding duidelijk niet heel is. Verandert het beloop van K6 en zijn voorbeeldrun; die staat dan in de
+     vrijgestelde lijst van N1. (Voorstel.)
+   - b) Zo laten, en in de debrief zeggen dat het ECG op 2:1 lijkt.
+   - c) Eerst aan de kindercardioloog voorleggen (V365).
+   - Zonder keuze: a, met V365 open.
+6. **Graduele ST.** Het ECG kan een ST-grootte tonen als `LabResult.ecg` een getal voor ischemie bewaart; nu is het ja
+   of nee.
+   - a) Niet in 17.3a: ja/nee blijft, geen formaatwijziging. (Voorstel.)
+   - b) Een nieuw veld in de uitslag; dat raakt de hash van de runs met een ECG (V5-, K6- en K7-goed).
+   - Zonder keuze: a.
 
 ## Kleine keuzes, door de bouwer gemaakt (17.3)
 
@@ -420,3 +474,6 @@ Eerst gezien:
 | Scenarioversies blijven gelijk, zoals besluit 4a van 17.1 | De nieuwe velden zijn inhoud; het gedrag van bestaande runs verandert niet buiten N1 |
 | Pneumothorax blijft een optie die nooit waar is | Er is geen model; een eerlijke zin in het verslag |
 | Thoraxfoto blijft schematisch; geen beeldbank in R2 | Besluit speelmoment (licenties); beeldbank na R2 |
+| ECG als één dipool met twaalf projecties | De afleidingen kunnen elkaar niet tegenspreken (A1); de as is exact de registeras |
+| De bestaande ritmestrook gaat in 17.3a op dit model over (A12) | Anders staan er twee verschillende II's van één uitslag op het scherm |
+| Alleen populaties volwassene en zuigeling in `ecg.*` | Zoals de casussen nu; neonaat, kind en adolescent na het expertoordeel |

@@ -37,6 +37,10 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
   patiëntnummer en elke voorbeeldrun; schrijft `content/test/reference/r17-1-referentie.json`, of vergelijkt met
   `--controle` en stopt bij een verschil met code 1; ongeveer drie minuten); `ronde17_content.py` (schrijft overdracht,
   voorgeschiedenis, OK-verslag, aanwijzingen, toegangen en lumens in de elf casussen).
+- Ronde 17.3a (ontwerp, nog niet gebouwd): `r17_3_ecg/proef.ts` (12-afleidingen-ECG uit de modeltoestand per casus,
+  t = 0 en eerste ritmeomslag; meet ritme, frequentie, as, QRS, ST en pacing uit de signalen en stopt bij een FAIL met
+  code 1; `mutatie` voor de mutatieproeven, `determinisme` voor de naspeelbaarheid; SVG's in `.werk/r17_3_ecg/`). Het
+  modelvoorstel staat in `r17_3_ecg/README.md`.
 
 ## OK
 

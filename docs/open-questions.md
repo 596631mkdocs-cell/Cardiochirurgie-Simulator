@@ -394,3 +394,9 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   staat? Nu: hervatten even snel als een dosiswijziging (A475), geen limiet, en doorspuiten niet gemodelleerd.
 - **V364** (IC 17.1, H6) Welke aanwijzing hoort per casus in voorgeschiedenis of verslag, en welke is te veel? De tabel
   met zinnen en waarom staat in `docs/verslag-ronde-17.md`.
+- **V365** (IC 17.3a, ECG) Voor een (kinder)cardioloog: normaalwaarden per leeftijd voor as, PR, QRS-duur en T in
+  V1–V3; of een RBTB het standaardbeeld is na Fallot met transannulaire patch (K7) en na een VSD-patch (K1, K6); of bij
+  JET losse of retrograde P-toppen horen; breedte, frequentie en as van het escaperitme bij K6, en of 2:1 een
+  aanvaardbaar beeld is; plaats van het oude infarct bij V8 en of Q-golven na CABG passen; vorm en as van de gepacete
+  slag via epicardiale draden; diffuse ST-daling met stijging in aVR of regionale ST-elevatie na CABG; de vorm van de
+  VT bij V4; het standaardbeeld vlak na hartchirurgie. Uitgeschreven in `scripts/dev/r17_3_ecg/README.md` §5.
