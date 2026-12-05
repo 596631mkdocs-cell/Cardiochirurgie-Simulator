@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { UnitProfile } from '@dsim/parameters';
 import type { AlarmStatus } from '@dsim/physio-engine';
-import { handoverText, handoverView, publicCard, type MdoOption, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
+import { handoverText, handoverView, publicCard, type Dienst, type MdoOption, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
 import { clueButton } from '../icu/bedcare';
 import { audio } from '../audio/audio';
 import { BedsideMonitor, monitorScales } from '../icu/Monitor';
@@ -14,12 +14,13 @@ import { inputsFrom } from '../icu/monitor-inputs';
 import { CallDialog, DockContext, Modal, PacingDialog, ProcDialog, RhythmDialog, TestDialog, VentDialog, type DialogId } from '../icu/Dialogs';
 import { MdoDialog } from '../icu/MdoMeeting';
 import { BedsideView } from '../icu/Bedside';
-import { fmt, gas, hms, PRIORITY_NL } from '../icu/format';
+import { alarmLabel, fmt, gas, hms, PRIORITY_NL } from '../icu/format';
 import { MonitorRuntime } from '../monitor/signals';
 import { ParamsContext, RevealContext } from '../prov';
 import { navigate } from '../router';
 import { currentRunner, finalize, hourIndex, icuStartState, lastVariant, levelFor, newVariant, referenceRun, REWIND_EXPLAIN, rewindLabel, rewindOrigin, SCENARIOS, setLast, startScenario } from '../sim/session';
 import { useApp } from '../store';
+import { klokStilRedenen, tipsGezien, uurStart } from '../sim/dienst';
 import { AppHeader, Disclaimer, P, Panel } from '../ui';
 import { DemoBar } from '../demo/DemoBar';
 
@@ -63,6 +64,11 @@ export function IcuList() {
               ))}
             </div>
             <label className="check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Alle niveaus tonen</label>
+          </div>
+          {/* Round 15.1: a shift with this ICU and an MDO on one clock (first version). */}
+          <div className="list-filters dienst-ingang">
+            <button className="btn" data-testid="naar-dienst" onClick={() => navigate('dienst', 'D1')}>Dienst (proef): een IC-patiënt en een MDO op één klok</button>
+            <span className="muted small">Zit je in het MDO, dan loopt de patiënt door. Eerste versie, zonder deadlines en score.</span>
           </div>
           {/* Round 6: the same case need not be the same patient. */}
           <div className="list-filters patients-choice">
@@ -116,11 +122,8 @@ export function IcuList() {
 
 const UNIT: Record<string, string> = { map: 'mmHg', hr: '/min', spo2: '%', cvp: 'mmHg', pap: 'mmHg', rr: '/min', temp: '°C', urine: 'mL/kg/u' };
 
-/** Alarms that name a rhythm; with "Monitor benoemt ritmes" off they read "Ritmealarm" (the learner reads the ECG). */
-const RHYTHM_ALARMS = new Set(['asystole', 'vf_vt']);
-export function alarmLabel(a: { id: string; label: string }, namesRhythms: boolean): string {
-  return !namesRhythms && RHYTHM_ALARMS.has(a.id) ? 'Ritmealarm' : a.label;
-}
+// Round 15.1: the label lives in icu/format.ts so the shift queue can use it without the screen.
+export { alarmLabel };
 
 export function alarmText(a: AlarmStatus, units: UnitProfile, namesRhythms = true): string {
   if (a.value === undefined) return alarmLabel(a, namesRhythms);
@@ -173,16 +176,21 @@ const VIEW_NAME: Record<ViewId, string> = { bed: 'Aan bed', overview: 'Overzicht
 /** Panels that hold rows with dose fields get more width. */
 const WIDE: ReadonlySet<string> = new Set(['rx', 'med']);
 
-export function IcuRun({ id }: { id: string }) {
+/**
+ * The ICU screen. Alone it runs its own clock; in a shift (round 15.1, `dienst`) the shift's clock drives the runner,
+ * every action goes through the shift (so the shift log replays it), and the screen only reports what holds the clock.
+ */
+export function IcuRun({ id, dienst, naarDienst }: { id: string; dienst?: Dienst; naarDienst?: () => void }) {
   const { settings, demo } = useApp();
   const [runner, setRunner] = useState<ScenarioRunner>(() => {
+    if (dienst) return dienst.runner;
     const cur = currentRunner(id);
     return cur && cur.status === 'running' ? cur : startScenario(id);
   });
   const finalized = useRef<ScenarioRunner | null>(null);
   const runtime = useMemo(() => new MonitorRuntime(), []);
   // Round 8c.1: a rewound run starts paused at its moment, with the tips and the urimeter of the original then.
-  const [start] = useState(() => icuStartState(runner));
+  const [start] = useState(() => (dienst ? { paused: dienst.stilOm.includes('pauze'), handover: false, hintsShown: tipsGezien(dienst), hour: null } : icuStartState(runner)));
   const [paused, setPaused] = useState(start.paused);
   const [speed, setSpeed] = useState(demo.active ? 4 : 1);
   const [, setTick] = useState(0);
@@ -208,11 +216,22 @@ export function IcuRun({ id }: { id: string }) {
   const holdRef = useRef(false);
   // The same holds for studying a result and writing down an interpretation.
   // Round 5b: an MDO lasts as long as it takes to decide; the clock stands still while it runs.
-  holdRef.current = dialog === 'call' || dialog === 'mdo' || runner.mdoOpen !== null || handover || interpretLab !== null;
+  const holdReasons = klokStilRedenen({ dialog, mdoOpen: runner.mdoOpen !== null, handover, interpretLab: interpretLab !== null }, dienst !== undefined);
+  holdRef.current = holdReasons.length > 0;
+  // Round 15.1: in a shift the same reasons hold the shift's clock (all tasks); released when the screen closes.
+  const holdKey = holdReasons.join(',');
+  useEffect(() => {
+    if (!dienst) return;
+    const rs = holdKey ? holdKey.split(',') : [];
+    for (const r of rs) dienst.stil(r, true);
+    return () => { for (const r of rs) dienst.stil(r, false); };
+  }, [dienst, holdKey]);
+
   // Highest speed used in this run: time scores at accelerated speed are less comparable (shown in the debrief).
   const maxSpeedRef = useRef(speed);
   maxSpeedRef.current = Math.max(maxSpeedRef.current, speed);
-  runtime.paused = paused || runner.status !== 'running';
+  // In a shift the pause is the shift's own (its bar), for all tasks at once.
+  runtime.paused = (dienst ? dienst.stilOm.includes('pauze') : paused) || runner.status !== 'running';
   const scales = useMemo(() => monitorScales(runner), [runner]);
   const hourRef = useRef<{ idx: number; cum: number }>(start.hour ?? { idx: -1, cum: 0 });
 
@@ -240,12 +259,14 @@ export function IcuRun({ id }: { id: string }) {
     let lastRender = 0;
     let seen = runner.log.length;
     let toastId = 0;
+    let lastStep = runner.stepIndex;
     const timer = window.setInterval(() => {
       const now = performance.now();
       const dt = Math.min(1, (now - last) / 1000);
       last = now;
       let stepped = false;
-      if (!pausedRef.current && !holdRef.current && runner.status === 'running') {
+      if (dienst) stepped = runner.stepIndex !== lastStep;
+      else if (!pausedRef.current && !holdRef.current && runner.status === 'running') {
         debt += dt * speedRef.current;
         let n = 0;
         while (debt >= 1 && runner.status === 'running' && n < 40) {
@@ -255,6 +276,7 @@ export function IcuRun({ id }: { id: string }) {
           stepped = true;
         }
       }
+      lastStep = runner.stepIndex;
       if (stepped) runtime.inputs = inputsFrom(runner);
       if (runner.log.length > seen) {
         const fresh = runner.log.slice(seen);
@@ -289,14 +311,15 @@ export function IcuRun({ id }: { id: string }) {
       }
     }, 100);
     return () => window.clearInterval(timer);
-  }, [runner, runtime]);
+  }, [runner, runtime, dienst]);
 
   const act = useCallback((a: RunnerAction) => {
     if (a.type === 'call') audio.phone();
-    runner.act(a);
+    if (dienst) dienst.handel({ taak: 'ic', actie: a });
+    else runner.act(a);
     // Apply the queued action at once when paused, so the screen reflects it.
     setTick((x) => x + 1);
-  }, [runner]);
+  }, [runner, dienst]);
   // Round 5b: when the team meets (planned, or called together), the meeting opens; closed, it waits for you.
   const mdoSeen = useRef<number | null>(null);
   const mdoOpenId = runner.mdoOpen?.id ?? null;
@@ -337,7 +360,8 @@ export function IcuRun({ id }: { id: string }) {
   };
 
   useEffect(() => {
-    if (runner.status !== 'running' && finalized.current !== runner) {
+    // In a shift the run is finalised once, when the shift ends (sluitDienst).
+    if (!dienst && runner.status !== 'running' && finalized.current !== runner) {
       finalized.current = runner;
       finalize(runner, 'eigen run', undefined, { maxSpeed: maxSpeedRef.current });
     }
@@ -351,10 +375,11 @@ export function IcuRun({ id }: { id: string }) {
   // Urimeter: volume collected in the current ward-clock hour.
   const hourIdx = hourIndex(s, runner.t);
   if (hourRef.current.idx !== hourIdx) hourRef.current = { idx: hourIdx, cum: runner.snap.urineCum };
-  const urineThisHour = runner.snap.urineCum - hourRef.current.cum;
+  // Round 15.1 (D11): in a shift the hour starts at its first step, also when this screen was not open then.
+  const urineThisHour = runner.snap.urineCum - (dienst ? uurStart(dienst).cum : hourRef.current.cum);
   // Tegenlezing T5: an action panel stays mounted (hidden) when the learner switches to another panel, so a half-written
   // SBAR or dose is still there on return; "Sluiten" (or the dialog closing itself) discards it.
-  const dockProps = (k: ActionId) => ({ runner, onAct: act, onClose: () => { setKept((ks) => ks.filter((x) => x !== k)); setDialog((d) => (d === k ? null : d)); } });
+  const dockProps = (k: ActionId) => ({ runner, onAct: act, inDienst: dienst !== undefined && dienst !== null, onClose: () => { setKept((ks) => ks.filter((x) => x !== k)); setDialog((d) => (d === k ? null : d)); } });
   const ended = runner.status !== 'running';
   // An action (except the MDO, which stays a meeting over the screen) opens in the panel; closing it returns to the view.
   const action: ActionId | null = dialog !== null && dialog !== 'mdo' && !ended ? dialog : null;
@@ -411,12 +436,12 @@ export function IcuRun({ id }: { id: string }) {
             <div><div className="clk-lab">Scenario</div><div className="clk tab">{hms(runner.t)}</div></div>
             <div><div className="clk-lab">Patiënt</div><div className="clk tab pt-nr">{runner.variant ? `nr. ${runner.variant}` : 'standaard'}</div></div>
             <div className="clk-btns">
-              <button className="btn icon" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Simulatie hervatten' : 'Simulatie pauzeren'} disabled={ended}>
+              {!dienst && <button className="btn icon" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Simulatie hervatten' : 'Simulatie pauzeren'} disabled={ended}>
                 {paused ? <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg> : <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M5 3v10M11 3v10" /></svg>}
-              </button>
-              <button className="btn speed" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] as number)} aria-label={`Snelheid ${speed} keer, klik om te wijzigen`}>{speed}×</button>
+              </button>}
+              {!dienst && <button className="btn speed" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] as number)} aria-label={`Snelheid ${speed} keer, klik om te wijzigen`}>{speed}×</button>}
               <button className={`btn${soundOn ? '' : ' dim'}`} onClick={() => { if (soundOn) { audio.disable(); setSoundOn(false); } else setSoundOn(audio.enable()); }} aria-pressed={soundOn}>{soundOn ? 'Geluid aan' : 'Geluid uit'}</button>
-              <button className="btn" onClick={() => setConfirmEnd(true)}>Beëindigen</button>
+              {!dienst && <button className="btn" onClick={() => setConfirmEnd(true)}>Beëindigen</button>}
             </div>
           </div>
         </header>
@@ -525,7 +550,7 @@ export function IcuRun({ id }: { id: string }) {
               </div>
             )}
             {callHold && <div className="hold-bar" role="status">De klok staat stil zolang je belt: typen duurt langer dan spreken.</div>}
-            <BedsideMonitor runner={runner} runtime={runtime} units={settings.units} alarms={alarms} scales={scales} paused={paused} />
+            <BedsideMonitor runner={runner} runtime={runtime} units={settings.units} alarms={alarms} scales={scales} paused={dienst ? dienst.stilOm.includes('pauze') : paused} />
             {/* Messages sit on the monitor, above its bottom row, never over the panel and its buttons (tegenlezing T4). */}
             <div className="toasts" aria-live="polite">
               {toasts.map((x) => <div key={x.id} className={`toast t-${x.kind}`}>{x.text}</div>)}
@@ -569,7 +594,12 @@ export function IcuRun({ id }: { id: string }) {
           </Modal>
         )}
         {/* Round 5b: the end of the case waits until the learner has read the team's decision. */}
-        {ended && dialog !== 'mdo' && (
+        {ended && dialog !== 'mdo' && dienst && (
+          <Modal title={runner.status === 'overleden' ? 'De patiënt is overleden' : `Casus op de IC afgelopen: ${runner.status}`} onClose={() => naarDienst?.()} footer={<button className="btn primary big" onClick={() => naarDienst?.()}>Verder met de dienst</button>}>
+            <p>De casus op de IC is afgelopen om {runner.clock()}. De dienst loopt door; de debrief van deze patiënt volgt na de dienst.</p>
+          </Modal>
+        )}
+        {ended && dialog !== 'mdo' && !dienst && (
           <Modal title={runner.status === 'overleden' ? 'De patiënt is overleden' : `Scenario afgelopen: ${runner.status}`} onClose={goDebrief} footer={<><button className="btn big" onClick={restart}>Zelfde patiënt opnieuw</button><button className="btn primary big" onClick={goDebrief}>Naar debrief</button></>}>
             <p>{runner.status === 'gestabiliseerd' ? 'De doelwaarden zijn gedurende de ingestelde tijd gehaald.' : runner.status === 'overleden' ? `De patiënt is overleden om ${runner.clock()}${arrest.deathReason ? ` (${arrest.deathReason})` : ''}. In de debrief zie je wat er gebeurde en wat het beloop had kunnen veranderen.` : runner.status === 'verslechterd' ? 'De patiënt verslechterde tot voorbij de drempels.' : runner.status === 'tijd verstreken' ? 'De tijd is verstreken zonder dat de doelwaarden stabiel werden gehaald.' : 'Het scenario is beëindigd.'}</p>
             {runner.outOfModel.length > 0 && <p className="warn">Let op: vanaf {runner.clock(runner.outOfModel[0]!.t)} ging het beloop buiten het model. Deze uitkomst is niet betrouwbaar.</p>}

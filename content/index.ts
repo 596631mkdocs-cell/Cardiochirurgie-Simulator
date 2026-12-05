@@ -1,4 +1,4 @@
-import { ScenarioSchema, type Scenario, type RunnerAction } from '@dsim/scenario';
+import { DienstPresetSchema, ScenarioSchema, type DienstPreset, type Scenario, type RunnerAction } from '@dsim/scenario';
 import v1 from './scenarios/V1.json';
 import v3 from './scenarios/V3.json';
 import v4 from './scenarios/V4.json';
@@ -29,3 +29,7 @@ export interface RunScript {
 import scripts from './runs/scripts.json';
 /** Fixed example runs (good and harmful) per scenario: used by the tests and as reference runs in review mode. */
 export const RUN_SCRIPTS: RunScript[] = scripts as RunScript[];
+
+import d1 from './diensten/D1.json';
+/** Round 15.1: shift presets (data); the shift itself checks them against the cases when it starts. */
+export const DIENSTEN: DienstPreset[] = [d1].map((d) => DienstPresetSchema.parse(d));

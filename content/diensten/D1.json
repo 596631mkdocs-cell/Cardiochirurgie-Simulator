@@ -1,0 +1,8 @@
+{
+  "id": "D1",
+  "titel": "Dagdienst: een patiënt op de IC en een MDO-bespreking",
+  "beschrijving": "Je hebt een patiënt op de IC (bed 1). Om 10:50 begint de MDO-bespreking van een zuigeling. Beide lopen op dezelfde klok: zit je in het MDO, dan loopt de patiënt op de IC door.",
+  "ic": { "scenario": "V6", "patient": 0 },
+  "mdo": { "casus": "M2", "begin_s": 300 },
+  "duur_s": 1800
+}

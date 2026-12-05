@@ -1,0 +1,205 @@
+/**
+ * Round 15.1: the shift in the app. The shift's clock runs here, outside every screen, so the ICU patient goes on while
+ * the learner is in the MDO (docs/rondes/ronde-15.md). The screens only read the shift and report what holds the clock.
+ */
+import { Dienst, DienstPresetSchema, type DienstContext, type DienstPreset, type WachtrijItem } from '@dsim/scenario';
+import { DIENSTEN, scenarioById } from '@dsim/content';
+import { MDO_CASES } from '../mdo/cases';
+import { alarmLabel } from '../icu/format';
+import { appLevelNu, finalize, hourIndex, levelFor, type FinishedRun } from './session';
+
+export const DIENST_CONTEXT: DienstContext = {
+  scenario: scenarioById,
+  mdoCasus: (id) => {
+    const c = MDO_CASES.find((x) => x.id === id);
+    return c ? { id: c.id, titel: c.title, opties: c.options.map((o) => o.id) } : undefined;
+  },
+};
+
+export { DIENSTEN };
+
+/** What the screen says about what is not modelled yet (honest labelling). */
+export const DIENST_NIET_GEMODELLEERD =
+  'Te laat komen bij het MDO heeft in deze versie nog geen gevolg. Urgentie, deadlines en een score op je volgorde komen later (15.2 en 15.3).';
+
+interface DienstState {
+  dienst: Dienst;
+  /** The urimeter's start of the current clock hour, taken at the first step of the hour (D11). */
+  uur: { idx: number; cum: number };
+  /** Draft text in the MDO: screen state, not an action (kept when the learner leaves the meeting). */
+  concept: { keuze: string | null; waarom: string };
+  run: FinishedRun | null;
+  timer: number | null;
+  /** Tips already shown on the ICU in this shift (kept across visits, as the ICU alone keeps them per run). */
+  tips: Set<number>;
+}
+
+let current: DienstState | null = null;
+const states = new WeakMap<Dienst, DienstState>();
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+
+export function subscribeDienst(l: () => void): () => void {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+/**
+ * Start a shift from a preset (optionally with parts replaced, for tests). The clock stands still for the handover
+ * until the learner goes to work.
+ */
+export function startDienst(id: string, over: Partial<Pick<DienstPreset, 'ic' | 'mdo' | 'duur_s'>> = {}): Dienst {
+  stopKlok();
+  const base = DIENSTEN.find((d) => d.id === id);
+  if (!base) throw new Error(`Onbekende dienst ${id}`);
+  const parsed = DienstPresetSchema.parse({ ...base, ...over });
+  // The level chosen in the start menu holds in the shift as on the ICU alone, unless the preset fixes one.
+  const sc = scenarioById(parsed.ic.scenario);
+  const preset = parsed.ic.niveau || !sc ? parsed : { ...parsed, ic: { ...parsed.ic, niveau: levelFor(sc, appLevelNu()) } };
+  const d = new Dienst(preset, DIENST_CONTEXT);
+  const s = d.runner.scenario;
+  const st: DienstState = { dienst: d, uur: { idx: hourIndex(s, d.runner.t), cum: d.runner.snap.urineCum }, concept: { keuze: null, waarom: '' }, run: null, timer: null, tips: new Set<number>() };
+  d.naStap.push((x) => {
+    const idx = hourIndex(s, x.runner.t);
+    if (idx !== st.uur.idx) st.uur = { idx, cum: x.runner.snap.urineCum };
+  });
+  d.stil('overdracht', true);
+  states.set(d, st);
+  current = st;
+  emit();
+  return d;
+}
+
+export function huidigeDienst(): Dienst | null {
+  return current?.dienst ?? null;
+}
+
+export function uurStart(d: Dienst): { idx: number; cum: number } {
+  return (states.get(d) as DienstState).uur;
+}
+
+export function tipsGezien(d: Dienst): Set<number> {
+  return (states.get(d) as DienstState).tips;
+}
+
+export function mdoConcept(d: Dienst): DienstState['concept'] {
+  return (states.get(d) as DienstState).concept;
+}
+
+/** Real-time clock of the shift: a fixed tick, independent of which screen is open (as the ICU screen's own loop). */
+const TICK_MS = 100;
+export function startKlok(onTick: () => void): void {
+  const st = current;
+  if (!st || st.timer !== null || typeof window === 'undefined') return;
+  let last = performance.now();
+  st.timer = window.setInterval(() => {
+    const now = performance.now();
+    st.dienst.verstreken((now - last) / 1000);
+    last = now;
+    if (st.dienst.status !== 'loopt') stopKlok();
+    onTick();
+  }, TICK_MS);
+}
+
+export function stopKlok(): void {
+  if (current?.timer != null && typeof window !== 'undefined') window.clearInterval(current.timer);
+  if (current) current.timer = null;
+}
+
+/** What holds the clock, from the ICU screen's state; in a shift the handover belongs to the shift, not the ICU. */
+export function klokStilRedenen(s: { dialog: string | null; mdoOpen: boolean; handover: boolean; interpretLab: boolean }, inDienst: boolean): string[] {
+  const out: string[] = [];
+  if (s.dialog === 'call') out.push('bellen');
+  if (!inDienst && (s.dialog === 'mdo' || s.mdoOpen)) out.push('mdo');
+  if (!inDienst && s.handover) out.push('overdracht');
+  if (s.interpretLab) out.push('interpretatie');
+  return out;
+}
+
+const PRIO_NL: Record<string, string> = { high: 'hoog', medium: 'middel', low: 'laag' };
+
+/** One queue line: time of day, task and what happened (an alarm with the label the monitor gives). */
+export function wachtrijRegel(d: Dienst, x: WachtrijItem, namesRhythms: boolean): string {
+  const wat = x.soort === 'alarm'
+    ? `Alarm (${PRIO_NL[x.prioriteit ?? 'low']}): ${alarmLabel({ id: x.alarm ?? '', label: x.tekst }, namesRhythms)}${x.eind !== null ? ` (voorbij om ${d.klok(x.eind)})` : ''}`
+    : x.tekst;
+  return `${d.klok(x.stap)} · ${x.taak === 'ic' ? 'IC' : 'MDO'} · ${wat}`;
+}
+
+export interface OverzichtRegel {
+  stap: number;
+  klok: string;
+  bron: 'wachtrij' | 'wissel' | 'besluit' | 'einde';
+  taak: 'ic' | 'mdo' | 'dienst';
+  tekst: string;
+  gezien: number | null;
+  gezienKlok: string | null;
+  /** Seconds from arising to seen (the clock shows minutes only). */
+  gezienNaS: number | null;
+  /** The item arose with its task on screen: seen as it arose, not after a switch (D4). */
+  inBeeld: boolean;
+}
+
+const FOCUS_NL: Record<string, string> = { ic: 'Naar de IC', mdo: 'Naar het MDO', overzicht: 'Naar het overzicht' };
+
+/** The shift on one time line, from the shift's own bookkeeping (lesson 1): nothing is computed again. */
+export function dienstOverzicht(d: Dienst, namesRhythms = true): OverzichtRegel[] {
+  const klok = (k: number) => d.klok(k);
+  const rows: OverzichtRegel[] = [];
+  for (const x of d.wachtrij) {
+    rows.push({ stap: x.stap, klok: klok(x.stap), bron: 'wachtrij', taak: x.taak, tekst: wachtrijRegel(d, x, namesRhythms).split(' · ').slice(2).join(' · '), gezien: x.gezien, gezienKlok: x.gezien === null ? null : klok(x.gezien), gezienNaS: x.gezien === null ? null : (x.gezien - x.stap) * d.dt, inBeeld: x.inBeeld });
+  }
+  for (const r of d.log.regels) if (r.soort === 'focus') rows.push({ stap: r.stap, klok: klok(r.stap), bron: 'wissel', taak: 'dienst', tekst: FOCUS_NL[r.focus] ?? r.focus, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false });
+  const b = d.mdo.besluit;
+  if (b) rows.push({ stap: b.stap, klok: klok(b.stap), bron: 'besluit', taak: 'mdo', tekst: `Voorstel aan het MDO: ${MDO_CASES.find((c) => c.id === d.mdo.casus.id)?.options.find((o) => o.id === b.keuze)?.label ?? b.keuze}`, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false });
+  if (d.log.eind_stap !== null) {
+    const k = d.log.eind_stap;
+    const mdo = d.mdo.status === 'niet afgerond' ? ' Het MDO is niet afgerond.' : '';
+    rows.push({ stap: k, klok: klok(k), bron: 'einde', taak: 'dienst', tekst: `Einde van de dienst (${d.log.eind_reden}).${mdo}`, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false });
+  }
+  // Stable: rows of the same step keep the order above (queue, switch, decision, end of the shift).
+  return rows.map((x, i) => ({ x, i })).sort((a, b) => a.x.stap - b.x.stap || a.i - b.i).map((y) => y.x);
+}
+
+/** End of the shift: the ICU run goes to the debrief as an own run, labelled as played in this shift (lesson 33). */
+export function sluitDienst(d: Dienst): FinishedRun {
+  const st = states.get(d) as DienstState;
+  if (st.run) return st.run;
+  if (d.status === 'loopt') d.beeindig();
+  stopKlok();
+  const label = `${d.runner.scenario.id} · eigen run in dienst ${d.preset.id} · ${new Date().toLocaleString('nl-NL')}`;
+  st.run = finalize(d.runner, 'eigen run', label, { maxSpeed: 1, dienst: { id: d.preset.id, titel: d.preset.titel } });
+  emit();
+  return st.run;
+}
+
+export function dienstNoot(run: FinishedRun): string | null {
+  return run.dienst ? `Gespeeld in de dienst ${run.dienst.id} (${run.dienst.titel}), naast een MDO-bespreking op dezelfde klok.` : null;
+}
+
+/** Test hook for the end-to-end checks: read the shift and step it without waiting. */
+if (typeof window !== 'undefined') {
+  const w = window as unknown as { dsim?: Record<string, unknown> };
+  const hook = {
+    state: () => {
+      const d = huidigeDienst();
+      if (!d) return null;
+      return {
+        stap: d.stapIndex, klok: d.klok(), status: d.status, focus: d.focus, stil: d.stilOm, icT: d.runner.t, icStatus: d.runner.status,
+        mdo: { status: d.mdo.status, geopend: d.mdo.geopend, besluit: d.mdo.besluit }, wachtrij: d.wachtrij, log: d.log,
+        overzicht: dienstOverzicht(d),
+        urineCum: d.runner.snap.urineCum, uur: uurStart(d),
+      };
+    },
+    /** Take n steps now (the clock may be paused: a check must not race the clock, lesson 19). */
+    stappen: (n: number) => {
+      const d = huidigeDienst();
+      for (let i = 0; i < n && d && d.status === 'loopt'; i++) d.stap();
+      emit();
+      return d?.stapIndex ?? null;
+    },
+    activeAlarms: () => huidigeDienst()?.runner.activeAlarms().map((a) => a.id) ?? [],
+  };
+  // session.ts (imported above) has set window.dsim already; add to it without replacing its hooks.
+  w.dsim = { ...(w.dsim ?? {}), dienst: hook };
+}
