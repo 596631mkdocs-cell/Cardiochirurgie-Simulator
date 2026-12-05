@@ -1009,6 +1009,10 @@ await p.waitForTimeout(400);
 const okBar = await p.locator('[data-testid="ok-load"] .ok-bar').getAttribute('class');
 const okLoad = await p.locator('[data-testid="ok-load"]').innerText();
 check('OK ronde 7: zijwaarts trekken belast het weefsel boven de verbleekgrens (balk en waarde)', /ok-bar-blanch|ok-bar-over/.test(okBar ?? '') && parseFloat(okLoad.replace(',', '.')) > 1, `${okLoad} · ${okBar}`);
+// Review R11.1 (B4): the load now and the largest load within the frame are two named values.
+const okLoadPeak = await p.locator('[data-testid="ok-load-peak"]').innerText();
+const okLoadNames = await okSide();
+check('OK review R11.1 (B4): het paneel noemt de belasting nu en de grootste belasting binnen het beeld apart; stilgehouden zijn ze gelijk', /Belasting van het weefsel nu/.test(okLoadNames) && /Grootste belasting binnen dit beeld/.test(okLoadNames) && parseFloat(okLoadPeak.replace(',', '.')) === parseFloat(okLoad.replace(',', '.')), `nu ${okLoad.split('\n')[0]} · piek ${okLoadPeak}`);
 for (let i = 7; i >= 0; i--) { await okPose([okC[0] + (1.6 * i) / 8, okC[1], okC[2]], okPlan.phiE + 50); await p.waitForTimeout(140); }
 // Round 9 (K5, K6): loaded in the middle, the jaws come to the tissue before the tip is out: let go and grasp further back.
 await okDrive(okPlan.phiE + 50, okPlan.phiE + 82, okC, 1);

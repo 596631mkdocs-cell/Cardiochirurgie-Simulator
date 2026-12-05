@@ -493,6 +493,7 @@ aan `8f5412d`).
 | L12 | `ronde10-herstel.test.ts:431` en `ronde10-review.test.ts:876` | De modelversie begint met `ok-10.0`; de melding noemt "dit is ok-10.0.2" | `ok-11.1` | N11: de modelversie wordt `ok-11.1` |
 | L13 | `ronde10.test.ts:417–425`, de referenties van 10.0 | Spelen bitgelijk na en exporteren bytegelijk | Zelfde gebeurtenissen, gaten, steken en fouten; prikkracht binnen 1 %; zelfde formaat; het model in de export is een ander | N11: een oudere export speelt af met de melding dat de uitkomst kan verschillen; de maas en de vaste stap veranderen de krachten |
 | L14 | `ronde10-review.test.ts:785` en `:790`, B7 | Het paneel van T0 toont bij de prik 0,525 N | De prikgrens zelf, 0,30 N (binnen 1 %) | N13, punt 2: de prik valt op het moment van de grens; 0,525 N was de overschrijding van één beeld |
+| L16 | `annulus.test.ts:143`, `ronde10-herstel.test.ts:113–114`, `ronde10-review.test.ts:484`, `:646`, `:782`, `:810` (review R11.1, B4) | De test leest de grootste getoonde belasting van een beeld uit `sim.force` | Uit `sim.forcePeak` | `sim.force` is na B4 de belasting van de laatste stap (de getekende maas); de grootste belasting binnen het beeld staat er apart naast. De verwachte getallen veranderen niet |
 
 Twee eigen tests van 11.1 zijn bij het bouwen rechtgezet, zonder de maat te veranderen: `N6 lang beeld` liet de naald
 4 mm boven het kussen beginnen (bij 180° ligt de punt op de hoogte van het middelpunt), zodat er niets prikte; en

@@ -1,0 +1,410 @@
+/**
+ * Review R11.1 (issue #57) on round 11.1, findings B1–B7. Every test here replays the reviewer's probe with his input
+ * and failed on `main` 0838203 before the fix.
+ */
+import { describe, expect, it } from 'vitest';
+import { AnnulusTask, driveBite, mvParams, planBite, type BitePlan } from './annulus';
+import { forcepsSpec, holderSpec, needleSpec, withNeedle, type NeedleId } from './needles';
+import { KussenToestand } from './kussen';
+import { orParams } from './params';
+import { OrSim, type OrOptions, type OrParams, type Vec3 } from './sim';
+
+/** The fixed step of the physics (s). */
+const H = 1 / 120;
+
+/** The reviewer's attempt: register values, noise floor 1 s, needle holder and forceps. */
+function make(task: 'T0' | 'T1', id: NeedleId = 'pp5_h13_rond', opts: Partial<OrOptions> = {}) {
+  const needle = needleSpec(id);
+  const p: OrParams = { ...withNeedle(orParams(), needle), noiseFloorS: 1 };
+  const setup = { needle, holder: holderSpec(), forceps: forcepsSpec(task) };
+  const sim = new OrSim(p, task, 4242, { ...setup, ...opts });
+  /** Needle centre for a tip at (x, y, z) with theta 180°. */
+  const c = (x: number, y: number, z: number): Vec3 => [x, y, z + p.needleRadius];
+  const warm = (q: Vec3) => { for (let i = 0; i < 80; i++) sim.update(2 * H, q, 180); };
+  return { sim, p, setup, c, warm };
+}
+
+const finite = (v: Float64Array) => v.every((x) => Number.isFinite(x));
+const maxDiff = (a: Float64Array, b: Float64Array) => a.reduce((m, v, i) => Math.max(m, Math.abs(v - (b[i] as number))), 0);
+
+describe('Review R11.1 B1: samenvallende contactvoorwaarden', () => {
+  /** A pad state of the same mesh with the given pressing couplings (each its own instrument). */
+  function pressed(base: KussenToestand, list: { x: number; z: number; depth: number }[]) {
+    const k = new KussenToestand(base.mesh, base.minVolume);
+    k.begin();
+    list.forEach((c, i) => k.couple(`i${i}`, { role: `i${i}`, comp: 1, deep: false, x: c.x, z: c.z, target: -c.depth, oneSided: true }));
+    return k;
+  }
+  const sound = (k: KussenToestand, label: string) => {
+    expect(finite(k.knopen()), label).toBe(true);
+    expect(Number.isFinite(k.energie()), label).toBe(true);
+    expect(k.energie(), label).toBeGreaterThanOrEqual(0);
+    expect(k.kleinsteVolume(), label).toBeGreaterThanOrEqual(k.minVolume * (1 - 1e-9));
+    expect(k.evenwicht().rest, label).toBeLessThanOrEqual(1e-8);
+  };
+
+  it('B1 proef: naaldpunt en gesloten pincet op exact dezelfde plek geven een eindige maas', () => {
+    const { sim, setup, c, warm } = make('T0');
+    warm(c(0, 1, -3.5));
+    for (let i = 0; i < 3; i++) sim.update(2 * H, c(0, -0.1, -3.5), 180);
+    const alone = sim.kussen!.knopen();
+    const fp = { ...setup.forceps.start, p: sim.tip(), open: 0 };
+    for (let i = 0; i < 3; i++) sim.update(2 * H, c(0, -0.1, -3.5), 180, 0, 0, fp);
+    const k = sim.kussen!;
+    sound(k, 'proef');
+    // Two instruments at the same depth on the same spot dent the pad like one of them.
+    expect(maxDiff(k.knopen(), alone)).toBeLessThanOrEqual(1e-6);
+    expect(k.energie()).toBeGreaterThan(0);
+    expect(Number.isFinite(sim.force.tissue) && Number.isFinite(sim.forcepsForce)).toBe(true);
+  });
+
+  it('B1 bijna: dezelfde plek en vlak ernaast, op gelijke en verschillende diepte: eindig, minimumvolume, en het beeld van de diepste', () => {
+    const { sim } = make('T0');
+    const base = sim.kussen!;
+    const [x, z] = [0.37, -3.5];
+    for (const d of [0, 1e-13, 1e-10, 1e-8, 1e-6, 1e-4, 1e-2]) {
+      for (const [da, db] of [[0.1, 0.1], [0.1, 0.3], [0.3, 0.1], [0.5, 0.5], [1, 3], [5, 5]] as const) {
+        const label = `afstand ${d}, dieptes ${da} en ${db}`;
+        const k = pressed(base, [{ x, z, depth: da }, { x: x + d, z, depth: db }]);
+        sound(k, label);
+        // The deeper instrument alone gives the same picture: the shallower one rests in its dent.
+        const deep = da >= db ? { x, z, depth: da } : { x: x + d, z, depth: db };
+        const one = pressed(base, [deep]);
+        expect(maxDiff(k.knopen(), one.knopen()), label).toBeLessThanOrEqual(1e-5 + 2 * d * Math.max(da, db));
+        expect(k.energie(), label).toBeCloseTo(one.energie(), 5);
+        // Each instrument's own force does not depend on the other (11.1): bit-equal.
+        expect(k.force('i0', 'i0'), label).toBe(pressed(base, [{ x, z, depth: da }]).force('i0', 'i0'));
+      }
+    }
+  });
+
+  it('B1 andere volgorde en drie: de uitkomst hangt niet af van de volgorde van de instrumenten', () => {
+    const { sim } = make('T0');
+    const base = sim.kussen!;
+    const a = { x: 0.37, z: -3.5, depth: 0.2 };
+    const b = { x: 0.37, z: -3.5, depth: 0.6 };
+    const c = { x: 0.37, z: -3.5, depth: 0.4 };
+    const ref = pressed(base, [b]).knopen();
+    for (const list of [[a, b], [b, a], [a, b, c], [c, a, b], [b, c, a]]) {
+      const k = pressed(base, list);
+      sound(k, JSON.stringify(list.map((q) => q.depth)));
+      expect(maxDiff(k.knopen(), ref)).toBeLessThanOrEqual(1e-5);
+    }
+  });
+
+  it('B1 afhankelijk zonder samenvallen: drie vlekken op één roosterlijn, de middelste halverwege', () => {
+    const { sim } = make('T0');
+    const base = sim.kussen!;
+    const q = base.mesh.spec.lattice;
+    const z = -Math.round(3.5 / q) * q;
+    // The patch halfway between two lattice points is exactly the mean of their two patches: three conditions, rank two.
+    for (const depths of [[0.2, 0.2, 0.2], [0.2, 0.5, 0.2], [0.5, 0.1, 0.5], [0.3, 0.2, 0.1]] as const) {
+      const k = pressed(base, depths.map((depth, i) => ({ x: (i * q) / 2, z, depth })));
+      sound(k, depths.join());
+      // Every patch is pressed at least as deep as its instrument (to the softness of the dependent solution).
+      depths.forEach((depth, i) => expect(k.vlekVerplaatsing(`i${i}`), `${depths.join()} vlek ${i}`).toBeLessThanOrEqual(-depth + 1e-5));
+    }
+  });
+
+  it('B1 tegengesteld: van onderen getild en van boven gedrukt op dezelfde vlek blijft eindig en komt halverwege uit', () => {
+    const { sim } = make('T0');
+    const base = sim.kussen!;
+    const [x, z] = [0.37, -3.5];
+    for (const d of [0, 1e-13, 1e-10, 1e-8, 1e-6, 1e-4, 1e-2]) {
+      const k = new KussenToestand(base.mesh, base.minVolume);
+      k.begin();
+      k.couple('op', { role: 'op', comp: 1, deep: false, x, z, target: 0.2, oneSided: true });
+      k.couple('neer', { role: 'neer', comp: 1, deep: false, x: x + d, z, target: -0.3, oneSided: true });
+      sound(k, `afstand ${d}`);
+      if (d === 0) {
+        // A patch cannot be in two places: the drawn pad meets both halfway (A281), and says so through `evenwicht().volg`.
+        expect(k.vlekVerplaatsing('op')).toBeCloseTo(-0.05, 5);
+        expect(k.evenwicht().volg).toBeCloseTo(0.25, 5);
+      }
+    }
+  });
+
+  it('B1 twee gaten op dezelfde plek met een andere stand: eindig en halverwege', () => {
+    const { sim } = make('T0');
+    const base = sim.kussen!;
+    const k = new KussenToestand(base.mesh, base.minVolume);
+    k.begin();
+    for (const [g, t] of [['g0', [0.4, -0.2, 0.1]], ['g1', [0.1, -0.4, 0.3]]] as const) {
+      t.forEach((target, comp) => k.couple(g, { role: `${g}${comp}`, comp: comp as 0 | 1 | 2, deep: true, x: 1.1, z: -3.2, target, oneSided: false }));
+    }
+    sound(k, 'gaten');
+    expect(k.vlekVerplaatsing('g00')).toBeCloseTo(0.25, 5);
+    expect(k.vlekVerplaatsing('g01')).toBeCloseTo(-0.3, 5);
+    expect(k.vlekVerplaatsing('g02')).toBeCloseTo(0.2, 5);
+  });
+
+  it('B1 in de simulatie: het pincet op, vlak naast en dieper of ondieper dan de naaldpunt, in T0 en T1', () => {
+    for (const task of ['T0', 'T1'] as const) {
+      for (const d of [0, 1e-12, 1e-7, 1e-3]) for (const dy of [0, -0.2, 0.05]) {
+        const { sim, setup, c, warm } = make(task);
+        warm(c(0, 1, -3.5));
+        for (let i = 0; i < 3; i++) sim.update(2 * H, c(0, -0.1, -3.5), 180);
+        const tip = sim.tip();
+        const fp = { ...setup.forceps.start, p: [tip[0] + d, tip[1] + dy, tip[2]] as Vec3, open: 0 };
+        for (let i = 0; i < 3; i++) {
+          sim.update(2 * H, c(0, -0.1, -3.5), 180, 0, 0, fp);
+          const label = `${task} afstand ${d} hoogte ${dy} beeld ${i}`;
+          sound(sim.kussen!, label);
+          expect(Number.isFinite(sim.force.tissue) && Number.isFinite(sim.force.needle) && Number.isFinite(sim.forcepsForce), label).toBe(true);
+        }
+      }
+    }
+  });
+});
+
+describe('Review R11.1 B2: een risicostructuur wordt per fysicastap beoordeeld', () => {
+  /** The reviewer's task: MA with the 2-0 needle, a posterior bite at 270°, 2 mm from the hinge, 4 mm deep. */
+  function task() {
+    const t = new AnnulusTask(mvParams(), undefined, 1, { needle: needleSpec('pe2_h19_rond'), holder: holderSpec(), forceps: forcepsSpec('MA') });
+    t.skipLandmarks();
+    for (let i = 0; i < 80; i++) t.update(2 * H, [0, 20, -2], 200);
+    const b = planBite(t.annulus, t.sim.p.needleRadius, 270, 2, 4, 0, 1);
+    return { t, b };
+  }
+  type Pose = { c: Vec3; theta: number };
+  /** Frame durations (s) that cover 0,1 s: n equal frames, or an irregular series cut to fit. */
+  const series = (n: number | 'reeks'): number[] => {
+    if (n !== 'reeks') return Array.from({ length: n }, () => 0.1 / n);
+    const out: number[] = [];
+    let left = 0.1;
+    for (const ms of [4, 31, 12, 50, 8]) {
+      const d = Math.min(ms / 1000, left);
+      if (d > 0) out.push(d);
+      left -= d;
+    }
+    return out;
+  };
+  /** Three motions of 0,1 s, each straight from one pose to another: what the task reports per frame series. */
+  const MOTIONS: Record<string, { start: (t: AnnulusTask, b: BitePlan) => Pose; end: (b: BitePlan) => Pose; inAtEnd: boolean }> = {
+    // The reviewer's probe: half-way in the bite, the needle is dragged 12 mm through the coronary sinus.
+    'door de structuur': {
+      start: (t, b) => { driveBite(t, b, 2 * H, 'in'); return { c: b.c, theta: b.mid }; },
+      end: (b) => ({ c: [b.c[0], b.c[1], b.c[2] - 12], theta: b.mid }),
+      inAtEnd: true,
+    },
+    // The beginning of the passage: from above the tissue in one motion in and through the structure.
+    'insteek en erdoor': {
+      start: (t, b) => { for (let i = 0; i < 10; i++) t.update(2 * H, b.c, b.phiE - 8, b.yaw, b.roll); return { c: b.c, theta: b.phiE - 8 }; },
+      end: (b) => ({ c: [b.c[0], b.c[1], b.c[2] - 12], theta: b.mid }),
+      inAtEnd: true,
+    },
+    // The end of the passage: through the structure and out of the tissue within the same motion.
+    'erdoor en eruit': {
+      start: (t, b) => { driveBite(t, b, 2 * H, 'in'); return { c: b.c, theta: b.mid }; },
+      end: (b) => ({ c: [b.c[0], b.c[1] + 6, b.c[2] - 12], theta: b.phiE - 8 }),
+      inAtEnd: false,
+    },
+  };
+  function run(name: string, n: number | 'reeks') {
+    const m = MOTIONS[name] as (typeof MOTIONS)[string];
+    const { t, b } = task();
+    const from = m.start(t, b);
+    const to = m.end(b);
+    const t0 = t.sim.t;
+    let done = 0;
+    for (const d of series(n)) {
+      done += d;
+      const f = Math.min(1, done / 0.1);
+      t.update(d, [0, 1, 2].map((i) => (from.c[i] as number) + ((to.c[i] as number) - (from.c[i] as number)) * f) as Vec3, from.theta + (to.theta - from.theta) * f, b.yaw, b.roll);
+    }
+    return {
+      hits: t.hits.map((v) => ({ risk: v.risk, t: v.t - t0, attempt: v.attempt })),
+      cs: t.passClearance().cs,
+      events: t.sim.events.filter((e) => e.kind === 'risico').map((e) => e.t - t0),
+      inTissue: t.sim.inTissue,
+    };
+  }
+
+  for (const name of Object.keys(MOTIONS)) {
+    it(`B2 ${name}: treffer, tijdstip en vrije afstand zijn gelijk bij 1, 2, 3, 5 en 12 beelden en een onregelmatige reeks`, () => {
+      const ref = run(name, 12);
+      expect(ref.hits.map((v) => v.risk)).toEqual(['cs']);
+      expect(ref.cs).toBeLessThan(0);
+      expect(ref.inTissue).toBe((MOTIONS[name] as (typeof MOTIONS)[string]).inAtEnd);
+      // The moment is that of a physics step within the motion, not the end of the frame.
+      expect((ref.hits[0] as { t: number }).t).toBeGreaterThan(0);
+      expect((ref.hits[0] as { t: number }).t).toBeLessThan(0.05);
+      expect(Math.abs((ref.hits[0] as { t: number }).t * 120 - Math.round((ref.hits[0] as { t: number }).t * 120))).toBeLessThan(1e-6);
+      expect(ref.events).toEqual(ref.hits.map((v) => v.t));
+      for (const n of [1, 2, 3, 5, 'reeks'] as const) {
+        const r = run(name, n);
+        expect(r.hits.map((v) => [v.risk, v.attempt]), `${n}`).toEqual(ref.hits.map((v) => [v.risk, v.attempt]));
+        expect((r.hits[0] as { t: number }).t, `${n}`).toBeCloseTo((ref.hits[0] as { t: number }).t, 9);
+        expect(r.cs, `${n}`).toBeCloseTo(ref.cs, 9);
+        expect(r.events.length, `${n}`).toBe(1);
+        expect(r.events[0] as number, `${n}`).toBeCloseTo(ref.events[0] as number, 9);
+        expect(r.inTissue, `${n}`).toBe(ref.inTissue);
+      }
+    });
+  }
+});
+
+describe('Review R11.1 B3: T0 beoordeelt de eerste aanraking en zet het gat op de plek van de prik', () => {
+  /** One physics step of 1/120 s: the tip from (x0, +1) to (x1, −1) at the height of the first target. */
+  function sweep(dx0: number, dx1: number, opts: Partial<OrOptions> = {}) {
+    const { sim, c, warm } = make('T0', 'pp5_h13_rond', opts);
+    const [x, , z] = sim.targets[0] as Vec3;
+    warm(c(x + dx0, 1, z));
+    const start = sim.t;
+    sim.update(H, c(x + dx1, -1, z), 180);
+    const at = (kind: string) => sim.events.filter((e) => e.kind === kind).map((e) => ({ f: (e.t - start) / H, text: e.text }));
+    return { sim, x, z, start, at };
+  }
+  /** The tip's x at fraction f of the step. */
+  const along = (x: number, dx0: number, dx1: number, f: number) => x + dx0 + (dx1 - dx0) * f;
+
+  it('B3 proef: de punt raakt het oppervlak 7,2 mm naast het doel en eindigt erop: mis, en het gat ligt waar de prik viel', () => {
+    const r = sweep(-12, 0);
+    expect(r.sim.hits).toEqual([]);
+    expect(r.sim.misses).toBe(1);
+    const mis = r.at('mis');
+    expect(mis.length).toBe(1);
+    // The touch height (+0,2 mm) is reached at 40 % of the step, 7,2 mm from the target.
+    expect((mis[0] as { f: number }).f).toBeCloseTo(0.4, 6);
+    expect((mis[0] as { text: string }).text).toBe('Naast het doel (7,2 mm).');
+    const prik = r.at('prik');
+    expect(prik.length).toBe(1);
+    const f = (prik[0] as { f: number }).f;
+    expect(f).toBeGreaterThan(0.5);
+    expect(f).toBeLessThan(1);
+    expect(r.sim.holes.length).toBe(1);
+    const hole = (r.sim.holes[0] as Vec3[])[0] as Vec3;
+    expect(hole[0]).toBeCloseTo(along(r.x, -12, 0, f), 9);
+    expect(hole[1]).toBe(0);
+    expect(hole[2]).toBeCloseTo(r.z, 9);
+    expect(Math.abs(hole[0] - r.x)).toBeGreaterThan(4);
+    // Events in the order in which they happened.
+    const ts = r.sim.events.filter((e) => e.t >= r.start).map((e) => e.t);
+    expect(ts).toEqual([...ts].sort((a, b) => a - b));
+  });
+
+  it('B3 omgekeerd: de eerste aanraking ligt op het doel, het einde 7,2 mm ernaast: raak, met de afstand van de aanraking', () => {
+    const r = sweep(4.8, -7.2);
+    expect(r.sim.misses).toBe(0);
+    expect(r.sim.hits.length).toBe(1);
+    expect((r.sim.hits[0] as { error: number }).error).toBeLessThan(1e-6);
+    expect(((r.sim.hits[0] as { t: number }).t - r.start) / H).toBeCloseTo(0.4, 6);
+    const doel = r.at('doel');
+    expect((doel[0] as { text: string }).text).toBe('Doel 1 geraakt (0,0 mm van het midden).');
+    expect((doel[0] as { f: number }).f).toBeCloseTo(0.4, 6);
+    const f = (r.at('prik')[0] as { f: number }).f;
+    const hole = (r.sim.holes[0] as Vec3[])[0] as Vec3;
+    expect(hole[0]).toBeCloseTo(along(r.x, 4.8, -7.2, f), 9);
+    expect(Math.abs(hole[0] - r.x)).toBeGreaterThan(1.5);
+  });
+
+  it('B3 tussenin: de afstand van de aanraking beslist, ook net binnen en net buiten de tolerantie', () => {
+    const { p } = make('T0');
+    // The touch lies at 40 % of the way: e mm from the target for a start 4,8 + e to the right.
+    for (const [e, hit] of [[p.tolerance - 0.05, true], [p.tolerance + 0.05, false]] as const) {
+      const r = sweep(4.8 + e, -7.2 + e);
+      expect(r.sim.hits.length, `${e}`).toBe(hit ? 1 : 0);
+      expect(r.sim.misses, `${e}`).toBe(hit ? 0 : 1);
+      if (hit) expect((r.sim.hits[0] as { error: number }).error).toBeCloseTo(e, 6);
+    }
+  });
+
+  it('B3 laatste doel: aanraken en doorprikken in één stap telt de prik nog, en de taak eindigt daarna', () => {
+    const { sim, c, warm } = make('T0');
+    warm(c((sim.targets[0] as Vec3)[0], 1, (sim.targets[0] as Vec3)[2]));
+    sim.targets.forEach(([x, , z], i) => {
+      for (let k = 0; k < 6; k++) sim.update(H, c(x, 1.5, z), 180);
+      if (i < sim.targets.length - 1) for (let k = 0; k < 6; k++) sim.update(H, c(x, 0.1, z), 180);
+      else sim.update(H, c(x, -1, z), 180);
+      for (let k = 0; k < 6 && !sim.done; k++) sim.update(H, c(x, 1.5, z), 180);
+    });
+    expect(sim.done).toBe(true);
+    expect(sim.hits.length).toBe(sim.targets.length);
+    expect(sim.pricks).toBe(1);
+    const kinds = sim.events.slice(-3).map((e) => e.kind);
+    expect(kinds).toEqual(['doel', 'prik', 'klaar']);
+    const ts = sim.events.map((e) => e.t);
+    expect(ts).toEqual([...ts].sort((a, b) => a - b));
+  });
+
+  it('B3 recht omlaag en traag: een aanraking op het doel blijft raak op 0,0 mm; mutatie zonder interpolatie oordeelt aan het einde van de stap', () => {
+    const { sim, c, warm } = make('T0');
+    const [x, , z] = sim.targets[0] as Vec3;
+    warm(c(x, 1, z));
+    for (let i = 1; i <= 30; i++) sim.update(2 * H, c(x, 1 - i / 30, z), 180);
+    expect(sim.hits.length).toBe(1);
+    expect((sim.hits[0] as { error: number }).error).toBeLessThan(1e-9);
+    // The structural switch of N3 (no interpolation) gives the old judgement: the end of the step decides.
+    const m = sweep(-12, 0, { kussen: { interpolate: false } });
+    expect(m.sim.hits.length).toBe(1);
+    expect(((m.sim.holes[0] as Vec3[])[0] as Vec3)[0]).toBeCloseTo(m.x, 9);
+  });
+});
+
+describe('Review R11.1 B4: de actuele belasting hoort bij de getekende maas; de piek van het beeld staat er apart naast', () => {
+  /** The reviewer's probe: the tip of T1 pressed 0,1 mm at (0, −3,5), then lifted to +0,2 mm in 0,1 s, in n frames. */
+  function lift(n: number) {
+    const { sim, c, warm } = make('T1');
+    warm(c(0, 1, -3.5));
+    for (let i = 0; i < 3; i++) sim.update(2 * H, c(0, -0.1, -3.5), 180);
+    const before = { ...sim.force };
+    const peaks: number[] = [];
+    const now: number[] = [];
+    for (let i = 1; i <= n; i++) {
+      sim.update(0.1 / n, c(0, -0.1 + (0.3 * i) / n, -3.5), 180);
+      peaks.push(sim.forcePeak.tissue);
+      now.push(sim.force.tissue);
+    }
+    return { sim, before, peaks, now };
+  }
+
+  it('B4 proef: na het optillen in één beeld is de maas vlak en de actuele belasting 0 N; de piek van het beeld blijft apart zichtbaar', () => {
+    const r = lift(1);
+    expect(r.before.tissue).toBeGreaterThan(0.05);
+    expect(r.sim.tip()[1]).toBeCloseTo(0.2, 9);
+    expect(r.sim.deform.tent).toBeNull();
+    expect(r.sim.kussen!.energie()).toBe(0);
+    // What is shown as the load now belongs to the mesh that is drawn now.
+    expect(r.sim.force).toEqual({ tissue: 0, needle: 0, kind: 'geen' });
+    // The heaviest step of the frame (the first one, the tip still 0,075 mm deep) is kept apart, with its kind.
+    expect(r.sim.forcePeak.kind).toBe('indrukken');
+    expect(r.sim.forcePeak.tissue).toBeGreaterThan(0.03);
+    expect(r.sim.forcePeak.tissue).toBeLessThan(r.before.tissue);
+    // The debrief keeps the peak of the attempt.
+    expect(r.sim.loadMetric().value).toBeCloseTo(r.before.tissue, 12);
+    expect(r.sim.loadMetric().value).toBeGreaterThanOrEqual(r.before.tissue);
+    expect(r.sim.loadMetric().note).toContain('indrukken');
+  });
+
+  it('B4 beeldsnelheid: 1, 2, 3, 6 en 12 beelden geven dezelfde actuele belasting aan het einde en dezelfde piek over de beweging', () => {
+    const ref = lift(12);
+    // With one step per frame the peak of a frame is the load of that step.
+    expect(ref.peaks).toEqual(ref.now);
+    expect(ref.now[ref.now.length - 1]).toBe(0);
+    for (const n of [1, 2, 3, 6]) {
+      const r = lift(n);
+      expect(r.now[n - 1], `${n}`).toBe(0);
+      expect(Math.max(...r.peaks), `${n}`).toBeCloseTo(Math.max(...ref.peaks), 12);
+      // The load at the end of each frame is that of the step it ended on.
+      r.now.forEach((f, i) => expect(f, `${n} beeld ${i}`).toBeCloseTo(ref.now[((i + 1) * 12) / n - 1] as number, 12));
+      expect(r.sim.loadMetric().value, `${n}`).toBe(ref.sim.loadMetric().value);
+    }
+  });
+
+  it('B4 grens binnen het beeld (N10): een prik binnen één beeld staat in de piek van dat beeld, de actuele belasting is die van na de prik', () => {
+    const { sim, p, c, warm } = make('T1');
+    warm(c(0, 1, -3.5));
+    sim.update(0.1, c(0, -1, -3.5), 180);
+    expect(sim.events.some((e) => e.kind === 'insteek')).toBe(true);
+    const thr = sim.forcePeak.tissue;
+    expect(thr).toBeGreaterThan(0.9 * p.punctureForce);
+    expect(sim.forcePeak.kind).toBe('indrukken');
+    expect(sim.force.tissue).toBeLessThan(thr);
+    expect(sim.force.kind).not.toBe('indrukken');
+    // A frame without a physics step shows what the last step left.
+    const kept = { ...sim.force };
+    sim.update(1e-4, c(0, -1, -3.5), 180);
+    expect(sim.force).toEqual(kept);
+    expect(sim.forcePeak).toEqual(kept);
+  });
+});

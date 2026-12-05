@@ -39,8 +39,11 @@ const bytes = (a: ArrayLike<number>) => new Uint8Array(Float64Array.from(a).buff
 const P7_SCENARIOS = ['erboven', 'drukt open', 'drukt dicht', 'sluit naast de hap'] as const;
 type P7Scenario = (typeof P7_SCENARIOS)[number];
 const P7_FILE = new URL('./reference/r11-2-zonder-greep.json', import.meta.url);
-/** sha256 of the reference file, made on the base (11.1, commit 7ccdfe4) before any change of round 11.2a. */
-const P7_HASH = '9290dc152a475af8683d9fb17db8adfd674e82972fd7739cfe167ac47c8c071b';
+/**
+ * sha256 of the reference file, made on the base before any change of round 11.2a: the code of 11.1 with the fixes of
+ * review R11.1 (commit 900f1c8; `sim.force` is the load of the last step there, B4).
+ */
+const P7_HASH = '9672868f2096791c85b4503f19043f1dc26180c9f10e032593d7a3d2e352e685';
 /** Where the drawing is sampled: the whole pad, with the wound's own line (z = 0) and both its edges. */
 const P7_GRID: [number, number][] = [];
 for (let x = -29; x <= 29; x += 2) for (let z = -19; z <= 19; z += 1) P7_GRID.push([x, z]);
@@ -122,7 +125,7 @@ describe('Ronde 11.2a P7: zonder greep verandert niets', () => {
       expect(r.grepen, name).toBe(0);
       out[name] = r.trace;
     }
-    const body = JSON.stringify({ base: 'ok-11.1, commit 7ccdfe4', scenarios: out });
+    const body = JSON.stringify({ base: 'ok-11.1 met het herstel van review R11.1, commit 900f1c8', scenarios: out });
     if (process.env.R11_2_SCHRIJF === 'p7') writeFileSync(P7_FILE, body);
     const file = readFileSync(P7_FILE, 'utf8');
     // The reference itself cannot change unseen (les 7, 8).
@@ -141,14 +144,15 @@ describe('Ronde 11.2a P7: zonder greep verandert niets', () => {
 /**
  * P7, the list: the test files of rounds 7 to 11.1 change only in the lines of the list in docs/rondes/ronde-11.md
  * ("Bij het bouwen besloten", point 6), each marked `// P7 M<n>`. Without those lines every file is what it was on the
- * base (commit 7ccdfe4) without the same lines; the hash of the rest is fixed here.
+ * base (11.1 with the fixes of review R11.1, commit 900f1c8) without the same lines; the hash of the rest is fixed here.
  */
 const P7_LIST: Record<string, { rows: string[]; hash: string }> = {
-  'annulus.test.ts': { rows: [], hash: '00124bb11727b640cbdb6efc1510861d913c3b547b3ff29c5ffc1c5b4d1d50c3' },
-  'ronde10-herstel.test.ts': { rows: ['M1'], hash: '873c238cdb25c30fa60a16c0f4c44f58afbf1c4d45207d716aebfb8ffc323480' },
-  'ronde10-review.test.ts': { rows: ['M1'], hash: '6794ced2048b02d87b8b9d48ea4f914e6fb12cfe8c3be89d5a8e0dea65331f86' },
+  'annulus.test.ts': { rows: [], hash: '8782bee27e9223b0bd6eadbeecb1ca15f185e22fcc1a38f175fb804112ce0827' },
+  'ronde10-herstel.test.ts': { rows: ['M1'], hash: '72a00e8d1b53a6719344c90ccb4477516e50f6c001e27287175d9a084d195af2' },
+  'ronde10-review.test.ts': { rows: ['M1'], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0' },
   'ronde10.test.ts': { rows: ['M2', 'M4'], hash: '7ca31e673d887a59d04ae57246ab8674aa941964faec6d4be47cb48047051dd4' },
-  'ronde11.test.ts': { rows: ['M1', 'M3'], hash: 'fbbe6ea0fc23c9b3d91be38bcb3bcb13ce71ae8e9e6f10ad40e87b141ffad0f2' },
+  'ronde11-review.test.ts': { rows: [], hash: '40e56735ff1a44a0e40d89d3631909cd5bba0bcd70e89fa1d28a0c1ff4fc5205' },
+  'ronde11.test.ts': { rows: ['M1', 'M3'], hash: '853c7b04bb6d1330b435662cd040d224902ed920c4033c2e1d464d03ce96dcec' },
   'ronde7.test.ts': { rows: [], hash: '51a7274cd98f5800ad2b631093dccfe31ee01322ac16d1c65f8910c056feaaab' },
   'ronde8b.test.ts': { rows: [], hash: '15a0a7715d087cb32d5239e5a660c2c1a7efc1cf15d8209b35e8606b446ee4df' },
   'ronde9.test.ts': { rows: [], hash: '75c825630d0729670d84d73a1b1c732937d90d5db1041bcb308b946cd77dba8a' },

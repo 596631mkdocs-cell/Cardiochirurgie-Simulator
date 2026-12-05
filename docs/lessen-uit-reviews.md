@@ -101,3 +101,17 @@ waar het vandaan komt.
 33. **Een kenmerk is geen identiteit, een herberekening geen bewijs.** Twee pogingen kunnen dezelfde hash hebben: sla
     op per poging. Een ingelezen bestand houdt zijn eigen versie, hash en controle; reken ze niet stil opnieuw uit en
     laat volgende stappen (terugzetten, vergelijken) van het bestand zelf uitgaan. (Review R8c, B1 en B2.)
+36. **Twee voorwaarden op dezelfde plek.** Krijgt elk contact een rij in een stelsel, toets dan contacten die exact
+    en bijna samenvallen (gelijke en verschillende diepte, tegengesteld) en een contact dat een menging van twee andere
+    is; eis een eindige uitkomst en het minimumvolume, niet alleen de gewone gevallen. Een deling door een pivot hoort
+    een bewaking te hebben. (Review R11.1, B1.)
+37. **Een vaste stap in de kern verplicht elke laag eromheen.** Speelt de fysica meerdere stappen binnen een beeld, dan
+    oordeelt elke laag die eerst per beeld keek (risico's, treffers, paneel, tijdstempels) per stap, op de plek en het
+    tijdstip van het moment zelf. Toets één lang beeld tegen veel korte, met begin en einde van de passage en met een
+    snelheidswissel binnen een stap; wat naast een tekening staat, hoort bij dezelfde stap als de tekening.
+    (Review R11.1, B2–B5.)
+38. **Biedt de test aan wat hij noemt, meet de meting wat ze zegt?** Lees de aangeboden snelheid terug uit de
+    vastgelegde invoer (afronden van het aantal beelden gaf elke "snelheid" dezelfde). Een tijdmeting sluit uitgesteld
+    rekenwerk in (de eerste uitlezing), meldt de opwarming apart en controleert dat de bedoelde toestand bereikt is.
+    Een lijst van bestanden vergelijkt ook de namen: een bestand dat verdwijnt, neemt zijn verwachtingen mee.
+    (Review R11.1, B5–B7.)

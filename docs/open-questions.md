@@ -380,3 +380,7 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   het kind harder gaat ademen en zijn piekinspiratoire flow boven de ingestelde flow komt: daalt ze geleidelijk of vrij
   plotseling? Het model laat haar scherp dalen vanaf het punt waar beide flows gelijk zijn. Daardoor kan de hypoxische
   ademprikkel niet sterker zijn dan 0,03 per mmHg zonder dat de ademfrequentie gaat slingeren (A429).
+- **V250** (review R11.1, B1) Wat gebeurt er met weefsel dat tussen twee instrumenten klem zit (de naaldpunt van
+  onderen, het pincet van boven op dezelfde plek), en wat moet de simulator daar tonen? Nu komt het getekende kussen
+  halverwege uit en leest elk instrument zijn eigen kracht alsof het andere er niet was (A281). Hoort bij de tegendruk
+  van subdoel 10.3.

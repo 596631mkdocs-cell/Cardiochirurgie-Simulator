@@ -23,7 +23,14 @@ type Frames = number | 'reeks';
 
 /** Frame durations (s) covering `span` seconds: a fixed rate, or the irregular sequence with the last frame cut to fit. */
 function frames(rate: Frames, span: number): number[] {
-  if (rate !== 'reeks') return Array.from({ length: Math.round(span * rate) }, () => 1 / rate);
+  if (rate !== 'reeks') {
+    // Review R11.1 (B5): whole frames and a last one cut to the exact end of the motion. Rounding the number of frames
+    // offered another speed than the test named (432 mm/s for every "speed" from 500 to 3000 mm/s).
+    const whole = Math.round(span * rate);
+    if (Math.abs(span * rate - whole) < 1e-9) return Array.from({ length: whole }, () => 1 / rate);
+    const n = Math.ceil(span * rate);
+    return Array.from({ length: n }, (_, i) => (i < n - 1 ? 1 / rate : span - (n - 1) / rate));
+  }
   const out: number[] = [];
   let t = 0;
   for (let i = 0; t < span - 1e-12; i++) {
@@ -60,7 +67,7 @@ function prick(rate: Frames, opts: Partial<OrOptions> = {}) {
   const z = p.needleRadius - 3.5;
   hold(sim, [0, 1, z], 180);
   let shown = 0;
-  drive(sim, rate, 0.1, (t) => ({ c: [0, 1 - 20 * t, z], theta: 180 }), () => { shown = Math.max(shown, sim.force.tissue); });
+  drive(sim, rate, 0.1, (t) => ({ c: [0, 1 - 20 * t, z], theta: 180 }), () => { shown = Math.max(shown, sim.forcePeak.tissue); });
   return { sim, p, shown };
 }
 
@@ -89,7 +96,7 @@ function slowPrick(task: 'T0' | 'T1', x: number, z: number, opts: Partial<OrOpti
  * B8, second probe: bite of 2 mm (1° steps at 60 Hz to just before phiE + 25°), then 7,2 mm sideways in 0,2 s (or at
  * `speed` mm/s), then held there for ten frames so that the fixed steps reach the end of the motion.
  */
-function sideways(rate: Frames, opts: Partial<OrOptions> = {}, speed = 36) {
+function sideways(rate: Frames, opts: Partial<OrOptions> = {}, speed = 36, legs?: [number, number][]) {
   const { sim, p } = make('pp5_h13_rond', opts);
   const plan = padBite(p, sim.marker(0).entry[0], 2);
   const park: Vec3 = [plan.c[0], plan.c[1] + 10, plan.c[2]];
@@ -101,13 +108,42 @@ function sideways(rate: Frames, opts: Partial<OrOptions> = {}, speed = 36) {
   const before = sim.input.length;
   const t0 = sim.t;
   let shown = 0;
-  drive(sim, rate, 7.2 / speed, (t) => ({ c: [plan.c[0] + speed * t, plan.c[1], plan.c[2]], theta }), () => { shown = Math.max(shown, sim.force.tissue); });
+  // Review R11.1 (B5): `legs` gives the frames themselves, each as its duration (ms) and where it ends (mm sideways).
+  if (legs) for (const [ms, x] of legs) sim.update(ms / 1000, [plan.c[0] + x, plan.c[1], plan.c[2]], theta);
+  else drive(sim, rate, 7.2 / speed, (t) => ({ c: [plan.c[0] + speed * t, plan.c[1], plan.c[2]], theta }), () => { shown = Math.max(shown, sim.forcePeak.tissue); });
   for (let i = 0; i < 10; i++) {
     sim.update(FRAME, [plan.c[0] + 7.2, plan.c[1], plan.c[2]], theta);
-    shown = Math.max(shown, sim.force.tissue);
+    shown = Math.max(shown, sim.forcePeak.tissue);
   }
   const tears = sim.tearMarks.map((m) => m.to[0] - plan.c[0]);
-  return { sim, p, plan, tears, before, t0, shown };
+  // Review R11.1 (B5): the speed that was really offered, and where the hand was at a moment, from the recorded input.
+  const moved = recordedX(sim, before, t0, plan.c[0]);
+  return { sim, p, plan, tears, before, t0, shown, offered: 7.2 / moved.reached(7.2), handAt: moved.at };
+}
+
+/**
+ * The recorded motion of the hand along x from input `before` on (which began at `t0`): where it was at a moment (mm from
+ * `x0`, straight between two frames), and after how long it first reached an offset.
+ */
+function recordedX(sim: OrSim, before: number, t0: number, x0: number) {
+  const pts: { t: number; x: number }[] = [];
+  let t = t0;
+  for (const u of sim.input.slice(before)) {
+    if (u.k !== 'u') continue;
+    t += u.dt;
+    pts.push({ t, x: u.c[0] - x0 });
+  }
+  const start = { t: t0, x: 0 };
+  const at = (when: number) => {
+    let a = start;
+    for (const b of pts) {
+      if (when <= b.t) return a.x + ((b.x - a.x) * (when - a.t)) / (b.t - a.t);
+      a = b;
+    }
+    return a.x;
+  };
+  const reached = (x: number) => ((pts.find((q) => q.x >= x - 1e-12) as { t: number }).t - t0);
+  return { at, reached };
 }
 
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.abs(b);
@@ -315,31 +351,56 @@ describe('Ronde 11.1 N4: elke stap is een evenwicht', () => {
  * N5: the list of expectations that may change (docs/rondes/ronde-11.md, "De lijst van N5"). Every changed line in the OK
  * test files carries the label of its row (`// N5 L<n>`); without those lines each file is what it was on `main`
  * c758d0c (the OK test files are the same as on 8f5412d), without the listed lines of that commit. The hash of the rest
- * is fixed here, so that no expectation outside the list can change unseen.
+ * is fixed here, so that no expectation outside the list can change unseen. Row L16 (review R11.1, B4): where a test reads
+ * the largest load a frame showed, it reads `forcePeak`; `force` is the load of the last step.
  */
 const N5_LIST: Record<string, { rows: string[]; old: number[]; hash: string }> = {
-  'annulus.test.ts': { rows: ['L11'], old: [145], hash: '1ee6f733fd483cfb9c35432e74d192ff90f9488de56e0f833fd05c72a56ed52e' },
-  'ronde10-herstel.test.ts': { rows: ['L7', 'L12'], old: [171, 431], hash: '72500cbfea94fc1c31191148bef55e5492b7d84446edfa6e6c8a15cd524a178a' },
-  'ronde10-review.test.ts': { rows: ['L8', 'L9', 'L10', 'L12', 'L14'], old: [650, 653, 654, 655, 656, 657, 785, 790, 830, 838, 876], hash: '8b5e7ab8ce5b55b2a276150f3ced58ade468ed13d73d53cd4f6a2632aea53bb0' },
+  'annulus.test.ts': { rows: ['L11', 'L16'], old: [145, 143], hash: '44fb55f0ea5ff4004e6cf25baf3cbf003462cb3bdd09125b62eceb39b513079c' },
+  'ronde10-herstel.test.ts': { rows: ['L7', 'L12', 'L16'], old: [171, 431, 113, 114], hash: '75b6820bbdafb54bd7b0c7de61318fea3bdfe4253647759626ee5865d4b430c3' },
+  'ronde10-review.test.ts': { rows: ['L8', 'L9', 'L10', 'L12', 'L14', 'L16'], old: [650, 653, 654, 655, 656, 657, 785, 790, 830, 838, 876, 484, 646, 782, 810], hash: 'db74fb91505b245df09e8f75cca8395e53efe3756806d8b477dfd2ceebc63f5c' },
   'ronde10.test.ts': { rows: ['L13', 'L15'], old: [257, 258, 417, 421, 422, 423, 424, 425, 462], hash: '79dd992ffd798f203c1ecbd4c760ff7b6bfb8bdcdd00a4107a35ef9824418b98' }, // P7 M3
   'ronde7.test.ts': { rows: ['L1', 'L3', 'L4', 'L5'], old: [38, 120, 124, 125], hash: 'f51adb21596713a2a46739c5b4da34253f6d832b822c02eba5a2383cbb91659b' },
   'sim.test.ts': { rows: ['L6'], old: [42, 140], hash: 'c65d347d3cda938f46fafdeb44e25a896750259d9a63475564233e9d7a0227e1' },
 };
+/** Test files of this round and later: not part of the list, but known by name (review R11.1, B6). */
+const N5_LATER = ['ronde11.test.ts', 'ronde11-review.test.ts', 'ronde11-2.test.ts']; // P7 M3
+/**
+ * What is wrong with the OK test files against the list of N5: a file that is missing or unknown (review R11.1, B6: a
+ * whole file that disappears takes its expectations with it), a label outside the list, or a changed line without one.
+ */
+function n5Problems(files: string[], read: (f: string) => string): string[] {
+  const out: string[] = [];
+  const expected = [...Object.keys(N5_LIST), ...Object.keys(BASE_HASH), ...N5_LATER];
+  for (const f of expected) if (!files.includes(f)) out.push(`${f}: ontbreekt`);
+  for (const f of files) if (!expected.includes(f)) out.push(`${f}: onbekend testbestand`);
+  const allowed = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14', 'L15', 'L16']); // P7 M3
+  for (const f of files) {
+    if (N5_LATER.includes(f) || !expected.includes(f)) continue;
+    const lines = read(f).split('\n');
+    const marked = lines.filter((l) => /\/\/ N5 L\d+/.test(l));
+    for (const l of marked) if (!allowed.has((l.match(/N5 (L\d+)/) as RegExpMatchArray)[1] as string)) out.push(`${f}: label buiten de lijst: ${l.trim()}`);
+    const entry = N5_LIST[f];
+    const rows = [...new Set(marked.map((l) => (l.match(/N5 (L\d+)/) as RegExpMatchArray)[1] as string))].sort();
+    if (JSON.stringify(rows) !== JSON.stringify([...(entry?.rows ?? [])].sort())) out.push(`${f}: rijen ${rows.join()} in plaats van ${(entry?.rows ?? []).join()}`);
+    const rest = lines.filter((l) => !/\/\/ N5 L\d+/.test(l)).join('\n');
+    if (createHash('sha256').update(rest).digest('hex') !== (entry?.hash ?? BASE_HASH[f])) out.push(`${f}: een regel buiten de lijst is veranderd`);
+  }
+  return out;
+}
 describe('Ronde 11.1 N5: de lijst van wat mag veranderen', () => {
+  const dir = new URL('./', import.meta.url);
+  const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts'));
+  const read = (f: string) => readFileSync(new URL(f, dir), 'utf8');
   it('N5 lijst: buiten de gemarkeerde regels zijn de testbestanden van de OK ongewijzigd', () => {
-    const dir = new URL('./', import.meta.url);
-    const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts') && f !== 'ronde11.test.ts' && f !== 'ronde11-2.test.ts'); // P7 M3
-    const allowed = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14', 'L15']); // P7 M3
-    for (const f of files) {
-      const lines = readFileSync(new URL(f, dir), 'utf8').split('\n');
-      const marked = lines.filter((l) => /\/\/ N5 L\d+/.test(l));
-      for (const l of marked) expect(allowed.has((l.match(/N5 (L\d+)/) as RegExpMatchArray)[1] as string), `${f}: ${l}`).toBe(true);
-      const entry = N5_LIST[f];
-      const rows = [...new Set(marked.map((l) => (l.match(/N5 (L\d+)/) as RegExpMatchArray)[1] as string))].sort();
-      expect(rows, f).toEqual([...(entry?.rows ?? [])].sort());
-      const rest = lines.filter((l) => !/\/\/ N5 L\d+/.test(l)).join('\n');
-      expect(createHash('sha256').update(rest).digest('hex'), f).toBe(entry?.hash ?? BASE_HASH[f]);
+    expect(n5Problems(files, read)).toEqual([]);
+  });
+  it('N5 volledig (review R11.1, B6): een ontbrekend, een onbekend en een veranderd testbestand vallen op', () => {
+    for (const gone of ['ronde8b.test.ts', 'ronde9.test.ts', 'sim.test.ts', 'ronde11-review.test.ts']) {
+      expect(n5Problems(files.filter((f) => f !== gone), read), gone).toEqual([`${gone}: ontbreekt`]);
     }
+    expect(n5Problems([...files, 'ronde99.test.ts'], read)).toEqual(['ronde99.test.ts: onbekend testbestand']);
+    expect(n5Problems(files, (f) => (f === 'ronde8b.test.ts' ? `${read(f)}\n` : read(f)))).toEqual(['ronde8b.test.ts: een regel buiten de lijst is veranderd']);
+    expect(n5Problems(files, (f) => (f === 'ronde9.test.ts' ? `${read(f)}\n// N5 L99` : read(f))).some((l) => l.startsWith('ronde9.test.ts: label buiten de lijst'))).toBe(true);
   });
 });
 /** Hash of each OK test file on the base without the lines of the list (filled in below the list). */
@@ -587,7 +648,7 @@ describe('Ronde 11.1 N10: wat het scherm toont, telt de debrief', () => {
       const z = t0.p.needleRadius - 3.5;
       hold(t0.sim, [0, 1, z], 180);
       drive(t0.sim, rate, 0.1, (t) => ({ c: [0, 1 - 20 * t, z], theta: 180 }), () => {
-        shown = Math.max(shown, t0.sim.force.tissue);
+        shown = Math.max(shown, t0.sim.forcePeak.tissue);
         const tent = t0.sim.deform.tent;
         if (tent && t0.sim.phase === 'indrukken') {
           drawn++;
@@ -613,7 +674,7 @@ describe('Ronde 11.1 N10: wat het scherm toont, telt de debrief', () => {
       const s = new OrSim({ ...withNeedle(orParams(), spec), noiseFloorS: 1 }, 'T0', 4242, { needle: spec, holder: holderSpec() });
       hold(s, [0, 1, 4], 180);
       let shownT0 = 0;
-      drive(s, rate, 0.1, (t) => ({ c: [0, 1 - 15 * t, 4], theta: 180 }), () => { shownT0 = Math.max(shownT0, s.force.tissue); });
+      drive(s, rate, 0.1, (t) => ({ c: [0, 1 - 15 * t, 4], theta: 180 }), () => { shownT0 = Math.max(shownT0, s.forcePeak.tissue); });
       s.finish();
       expect(s.metrics().find((m) => m.id === 'belasting_bronnen')?.value, `T0 ${rate}`).toBe(shownT0);
     }
@@ -726,15 +787,51 @@ describe('Ronde 11.1 tegenlezing: wat de tegenlezer vond', () => {
     }
   });
 
-  it('T2 snelle sleep: tot 3000 mm/s evenveel scheuren op dezelfde plek, en paneel en debrief komen niet boven de scheurgrens', () => {
+  it('T2 snelle sleep: tot 3000 mm/s evenveel scheuren op dezelfde plek, op het moment dat de naald daar was, en paneel en debrief komen niet boven de scheurgrens', () => {
     const slow = sideways(60, {}, 36);
-    for (const speed of [500, 700, 1000, 3000]) {
-      const sw = sideways(60, {}, speed);
-      expect(sw.sim.tears, `${speed}`).toBe(slow.sim.tears);
-      sw.tears.forEach((x, i) => expect(Math.abs(x - (slow.tears[i] as number)), `${speed} scheur ${i + 1}`).toBeLessThan(0.01));
-      expect(sw.shown, `${speed}`).toBeLessThanOrEqual(sw.p.tearForce * (1 + 1e-9));
-      expect(sw.sim.peakForce, `${speed}`).toBeLessThanOrEqual(sw.p.tearForce * (1 + 1e-9));
+    expect(slow.tears.length).toBe(3);
+    for (const speed of [36, 500, 700, 1000, 3000]) for (const rate of [60, 1000] as const) {
+      const sw = sideways(rate, {}, speed);
+      const label = `${speed} mm/s bij ${rate} Hz`;
+      // Review R11.1 (B5): the speed the test names is the speed the input offers.
+      expect(rel(sw.offered, speed), label).toBeLessThan(1e-9);
+      expect(sw.sim.tears, label).toBe(slow.sim.tears);
+      sw.tears.forEach((x, i) => expect(Math.abs(x - (slow.tears[i] as number)), `${label} scheur ${i + 1}`).toBeLessThan(0.01));
+      expect(sw.shown, label).toBeLessThanOrEqual(sw.p.tearForce * (1 + 1e-9));
+      expect(sw.sim.peakForce, label).toBeLessThanOrEqual(sw.p.tearForce * (1 + 1e-9));
+      // Each tear is reported at the moment the recorded motion had the needle at the place of that tear.
+      const events = sw.sim.events.filter((e) => e.kind === 'scheur');
+      expect(events.length, label).toBe(sw.tears.length);
+      events.forEach((e, i) => expect(Math.abs(sw.handAt(e.t) - (sw.tears[i] as number)), `${label} scheur ${i + 1} op ${((e.t - sw.t0) * 1000).toFixed(3)} ms`).toBeLessThan(0.02));
     }
+  });
+
+  it('T2 wisselende snelheid binnen één stap (review R11.1, B5): elk scheurtijdstip is het moment waarop de vastgelegde beweging daar was', () => {
+    const slow = sideways(60, {}, 36);
+    const cases: Record<string, [number, number][]> = {
+      // The reviewer's frames: 3000 mm/s in frames of 1, 1 and 0,4 ms, all within one physics step, then standing still.
+      'proef 3000 mm/s': [[1, 3], [1, 6], [0.4, 7.2]],
+      'snel, traag, snel': [[1, 3], [3, 4], [0.5, 7.2]],
+      'traag, dan snel': [[5, 1], [1, 7.2]],
+      'stilstaan tussendoor': [[1, 2.5], [4, 2.5], [1, 7.2]],
+      'over twee stappen': [[6, 3], [6, 5], [1, 7.2]],
+    };
+    for (const [name, legs] of Object.entries(cases)) {
+      const sw = sideways(60, {}, 36, legs);
+      expect(sw.sim.tears, name).toBe(slow.sim.tears);
+      sw.tears.forEach((x, i) => expect(Math.abs(x - (slow.tears[i] as number)), `${name} scheur ${i + 1}`).toBeLessThan(0.01));
+      const events = sw.sim.events.filter((e) => e.kind === 'scheur');
+      expect(events.length, name).toBe(3);
+      events.forEach((e, i) => expect(Math.abs(sw.handAt(e.t) - (sw.tears[i] as number)), `${name} scheur ${i + 1} op ${((e.t - sw.t0) * 1000).toFixed(3)} ms`).toBeLessThan(0.02));
+      // In the order in which they happened, and none after the hand had stopped.
+      const ts = events.map((e) => e.t - sw.t0);
+      expect(ts, name).toEqual([...ts].sort((a, b) => a - b));
+      expect(ts[2] as number, name).toBeLessThanOrEqual(legs.reduce((sum, [ms]) => sum + ms, 0) / 1000 + 1e-9);
+    }
+    // The reviewer's numbers: the tip passed the three tear places after 0,770, 1,543 and 2,317 ms.
+    const proef = sideways(60, {}, 36, cases['proef 3000 mm/s']);
+    const at = proef.sim.events.filter((e) => e.kind === 'scheur').map((e) => (e.t - proef.t0) * 1000);
+    [0.770, 1.543, 2.317].forEach((ms, i) => expect(Math.abs((at[i] as number) - ms), `scheur ${i + 1}`).toBeLessThan(0.005));
   });
 
   it('T4 en T5 overal op het kussen: de punt prikt na de diepte van de wet (2 %), en melding en debrief noemen de werkelijke diepte', () => {
