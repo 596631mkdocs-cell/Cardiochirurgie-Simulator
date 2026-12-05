@@ -2,7 +2,8 @@
 
 Voorgesteld door het overleg na het speelmoment van 2 december 2026 (`docs/speelmomenten/2026-12-02-ic-V1.md`, via
 pull request #36). Eén doel: de arts leert de patiënt kennen en onderzoekt hem zoals aan een echt bed. Dit bestand bevat
-de criteria van **17.1** (overdracht en uitgangssituatie). 17.2–17.5 volgen, elk met eigen criteria.
+de criteria van **17.1** (overdracht en uitgangssituatie) en, onderaan, van **17.3** (onderzoeken op niveau,
+opgeknipt in 17.3a–d). 17.2, 17.4 en 17.5 volgen, elk met eigen criteria.
 
 ## Samenvatting 17.1 (voor de gebruiker)
 
@@ -227,3 +228,195 @@ Tot dan schrijft de bouwer verdedigbare placeholders, als zodanig gemarkeerd (aa
 | Casussen waarvan de aanleiding later komt, beginnen aan bed; het script verschuift niet | Een verschoven melding verandert het beloop en de voorbeeldruns (N1) |
 | Deze versie vervangt de criteria op `claude/peaceful-johnson-dg8smk` (2 december, niet gebouwd) | Dezelfde opdracht, nu bijgewerkt voor U3 en R5; die branch kan weg |
 | 17.1 bouwt vanaf `main` met U3 erin; geen wachttijd meer | U3 is samengevoegd (#41, #44) en het IC-spoor heeft nog één open pull request (#37) |
+
+
+---
+
+# 17.3 — Onderzoeken op niveau (criteria, nog niet gebouwd)
+
+Branch `ronde-17-3-criteria`, vanaf `claude/hopeful-mayer-sw7afz` (#50, 17.1). Uit het speelmoment van 2 december:
+F8 (een 12-afleidingen-ECG), F9 (thoraxfoto), F11 (echo) en F16 (veneus bloedgas). Opgeknipt in vier subdoelen, elk
+met een eigen branch en pull request, gestapeld in de volgorde a, b, c, d.
+
+## Samenvatting 17.3 (voor de gebruiker)
+
+1. **17.3a ECG:** het model maakt zelf twaalf afleidingen. Ritme, frequentie, as, geleiding en ischemie volgen de
+   toestand. Een naspeelbaar prototype in `scripts/dev/r17_3_ecg/` laat per casus zien dat het klopt.
+2. **17.3b echo:** een verslag in een vaste indeling, met de metingen die het model kan geven. Wat het niet kan
+   (kleppen, wandbeweging), zegt het met een vaste zin.
+3. **17.3c bloedgas:** een veneus bloedgas met pH, pCO2, HCO3, BE, natrium, kalium, geïoniseerd calcium, chloride en
+   glucose. Daarvoor krijgt de engine elektrolyten als nieuwe toestand.
+4. **17.3d thoraxfoto:** een schematische foto en een systematisch verslag. De lijnen volgen de toegangen uit 17.1, en
+   pleuravocht staat los van atelectase.
+5. Besloten op 3 december (speelmoment, beslispunten 2 en 3): het model maakt het ECG zelf, en beelden alleen onder een
+   licentie zonder beperking tot niet-commercieel.
+6. Voor jou: elektrolyten als nieuwe toestand met engineversie 0.7.0 (beslispunt 1), en of kalium het ECG en het ritme
+   al in 17.3 beïnvloedt (beslispunt 2).
+
+## Wat 17.3 wel en niet is
+
+- **Wel:** uitslagen die uit de toestand van het model komen en meegaan met het beloop. Elk getal heeft een afleiding
+  in de code en constanten in het register, allemaal placeholder.
+- **Niet:**
+  - echte beelden of ECG's uit een databank;
+  - een bewegend echobeeld;
+  - een klepmodel;
+  - een nier- of volledig elektrolytenmodel;
+  - een groot ECG-scherm (dat doet het UI-spoor, F8 in U3; 17.3a levert de gegevens en een eenvoudige weergave in de
+    uitslag);
+  - lichamelijk onderzoek (17.2).
+
+## Eerst zelf gekeken (`60f9236`, probe `.werk/p173.ts`, variant 0)
+
+- **Uitslagen.** Alle uitslagen komen uit `sampleLab` (`packages/physio-engine/src/measurement.ts:358`). Die doet
+  altijd tien gauss-trekkingen; acht ervan worden gebruikt.
+- **Uitkomsthash.** De hash telt de `values` van elke uitslag mee (`runner.ts`, `outcomeHash`). Elf voorbeeldruns
+  vragen een uitslag aan:
+  - ECG: V5-goed, K6-goed, K7-goed;
+  - echo: V2-goed;
+  - VBG: V4-goed;
+  - ABG, CO en stolling: de rest.
+- **Ritmes.** Bij de start is elke casus in sinusritme. Omslagen zonder behandeling:
+  - V5 naar boezemfibrilleren op 41 s (176/min);
+  - V8 naar VF op 41 s;
+  - K6 naar totaal AV-blok op 46 s (ventrikel 69, boezem 138);
+  - K7 naar JET op 41 s (205, boezem 145);
+  - V4 naar VT op 1141 s (185);
+  - V3 naar VF op 671 s;
+  - V1, V2, V6 en K1 later naar PEA, met ischemie.
+- **ECG nu.** Een ECG-uitslag bewaart alleen `hr` en een ritmebeschrijving (`ecg: {rhythm, hr, paced, pacing,
+  ischemia, …}`). De tekst is "Automatische meting: frequentie ca. N/min". Bij VF bewaart de uitslag toch een hr van
+  119,5 (V3) en zegt dan "geen frequentie te bepalen".
+- **Echo nu.** Volwassenen op t = 0: LVEDD 48 mm, LVEF 60–63 %, TAPSE 22–23 mm. Zuigelingen: LVEDD 24 mm, LVEF 80 %.
+  Bij de omslagen gaan de getallen mee (V4 na VT: LVEF 22 %, TAPSE 8 mm).
+- **VBG en thoraxfoto:** zie 17.3c en 17.3d.
+
+## Acceptatiecriteria
+
+Tests in `content/test/ronde17-3.test.ts` (engine, uitslagen, runner), `apps/web/src/icu/ronde17-3.test.ts` (panelen)
+en `e2e/run.mjs` (blok "R17.3"). Elke test wordt eerst rood gezien op de basis en daarna met een mutatie (les 6).
+
+### 17.3a — Twaalf afleidingen uit het model
+
+<!-- 17.3a -->
+
+### 17.3b — Echoverslag
+
+**Wat het is.** Een echoverslag in een vaste Nederlandse indeling, met de metingen die het model kan geven en een
+eerlijke regel voor wat het niet kan. **Wat het niet is:** geen bewegend echobeeld, geen klepmodel, geen regionale
+wandbeweging.
+
+| | Criterium | Test | Nu (`60f9236`) |
+| --- | --- | --- | --- |
+| E1 | Het verslag heeft een vaste indeling. Elke kop staat er altijd, en een onderdeel zonder model zegt dat met een vaste zin. Koppen: linkerventrikel, rechterventrikel, boezems, kleppen, pericard, vena cava inferior, conclusie. | `content/test/ronde17-3.test.ts` "E1: vaste indeling, elke kop" | zes losse rijen en één tekstregel (`measurement.ts:465-489`, `Panels.tsx:201-210`) |
+| E2 | Nieuwe metingen komen uit de toestand van het model, met de afleiding in de code en de constanten in het register: LVESD (uit LVEDD en EF), slagvolume en VTI in de LVOT (uit het slagvolume van het model en een LVOT-diameter per populatie), een geschatte RVSP (uit de systolische PAP, of uit het model als er geen PA-lijn is) en MAPSE. Mutatieproef: verandert de contractiliteit of de vulling, dan gaan deze metingen mee, en geen enkele blijft vast staan. | `ronde17-3.test.ts` "E2: metingen volgen de toestand (mutatie contractiliteit en vulling)" | alleen LVEDD, LVEF, TAPSE, VCI, VCI-variatie, pericardvocht |
+| E3 | Kleppen staan in het verslag als "niet beoordeeld in de simulatie" plus wat de casus zegt (bijvoorbeeld "klepprothese mitralis (OK-verslag)"). Er komt nooit "geen afwijkingen" of "normaal" bij iets dat niet gemodelleerd is (les 5, "Eerlijk labelen"). | `ronde17-3.test.ts` "E3: kleppen eerlijk gelabeld" | regel "Kleppen en regionale wandbeweging worden in deze versie niet gemodelleerd" |
+| E4 | Bij zuigelingen hebben metingen referenties per populatie. Zijn er nog geen z-scores, dan zegt het verslag dat met een vaste zin. | `ronde17-3.test.ts` "E4: referenties per populatie" | referenties uit het profiel; geen z-scores |
+| E5 | De bevindingen in woorden (septum plat, collaps rechter atrium, geen gecoördineerde contracties) blijven gelijk aan nu, met dezelfde drempels. De interpretatiesleutel `echoKey` blijft geldig: de antwoordopties en de waarheid veranderen niet. | bestaande tests en `ronde17-3.test.ts` "E5: sleutel en woorden ongewijzigd" | – |
+| E6 | Wat het paneel toont, telt de debrief (les 1). De rijen in de uitslag en de getallen in de debrief komen uit hetzelfde `values`-object. | `apps/web/src/icu/ronde17-3.test.ts` "E6: paneel = debrief" | – |
+
+### 17.3c — Veneus bloedgas met elektrolyten
+
+**Wat het is.** Een veneus bloedgas zoals het ook in het echt verschijnt: pH, pCO2, HCO3, BE, lactaat, ScvO2 en pvO2,
+plus natrium, kalium, geïoniseerd calcium, chloride en glucose. **Wat het niet is:** geen volledig nier- of
+elektrolytenmodel; geen magnesium in het bloedgas (dat is een aparte bepaling, zie beslispunt 3).
+
+Eerst gezien (probe `.werk/p173.ts`, variant 0):
+- Het VBG van nu bevat alleen ScvO2, pvO2 en lactaat (`measurement.ts:381-386`).
+- De engine kent geen enkel elektrolyt (zoeken in `packages/`: alleen geneesmiddelnamen).
+- Bij V6, na de omslag naar PEA (t = 1140 s), gaf het VBG een ScvO2 van 0,59 % en een pvO2 van 1. Dat is onfysiologisch
+  laag en hoort bij 17.3c (C6).
+
+| | Criterium | Test | Nu |
+| --- | --- | --- | --- |
+| C1 | Het VBG toont veneuze pH, pCO2, HCO3 en BE. De veneuze pCO2 komt uit de arteriële waarde plus het veno-arteriële verschil uit de CO2-productie en het hartminuutvolume van het model (Fick). pH en HCO3 komen uit dezelfde zuur-basefunctie als het ABG (`acidBase`). Mutatieproef: een lager hartminuutvolume geeft een groter verschil. | `ronde17-3.test.ts` "C1: veneus gas uit Fick, zelfde zuur-base" | alleen ScvO2, pvO2, lactaat |
+| C2 | Na, K, iCa, Cl en glucose bestaan als toestand in de engine. De startwaarde komt per casus uit het scenario (placeholder). Het beloop telt alleen wat gemodelleerd is (C3). Wat niet gemodelleerd is, staat bij de uitslag als vaste zin, bijvoorbeeld "beloop door diurese en insuline niet gemodelleerd". | `ronde17-3.test.ts` "C2: elektrolyten als toestand, startwaarde uit de casus" | geen |
+| C3 | Gemodelleerde effecten, elk met een test die de richting en de grootte toetst tegen het register: een calciumbolus verhoogt iCa; bicarbonaat verhoogt Na en HCO3; bloedproducten verlagen iCa (citraat); kristalloïd verdunt. Een effect dat niet in deze lijst staat, verandert niets en staat in de lijst "niet gemodelleerd" (les 3, "Eerlijk labelen"). | `ronde17-3.test.ts` "C3: elk effect richting en grootte; de rest niet gemodelleerd" | calcium heeft nu geen elektrolyteffect (`drugs.ts:126`) |
+| C4 | V8 sluit aan bij het OK-verslag: kalium en magnesium "aan de lage kant". Het VBG van V8 op t = 0 toont een kalium onder de referentie. | `ronde17-3.test.ts` "C4: V8 laag kalium op t = 0" | geen kalium |
+| C5 | Ruis en determinisme. De tien trekkingen van `sampleLab` blijven gelijk; de ruis van de nieuwe waarden komt uit een eigen geseede stroom per uitslag (id en zaad), zodat de uitslagen van ABG, echo en CO bit voor bit gelijk blijven (les 7). | `ronde17-3.test.ts` "C5: bestaande uitslagen bit voor bit gelijk" | – |
+| C6 | Geen onmogelijke waarde. ScvO2 en pvO2 hebben een ondergrens uit het register, en bij een circulatiestilstand een eigen zin in plaats van een getal. Proef: V6 na PEA geeft geen ScvO2 van 0,59 %. | `ronde17-3.test.ts` "C6: geen ScvO2 < ondergrens; stilstand benoemd" | V6 na PEA: ScvO2 0,59 %, pvO2 1 |
+| C7 | De interpretatie kent nieuwe opties (hypokaliëmie, hyperkaliëmie, hypocalciëmie, hyponatriëmie, hyperglykemie). Grenzen komen uit het register, met een grensgebied zoals de andere sleutels (les 26: toets net onder, op en net boven elke grens). | `ronde17-3.test.ts` "C7: sleutel, grenzen beide kanten" | opties alleen ScvO2 en lactaat |
+
+### 17.3d — Thoraxfoto
+
+**Wat het is.** Een schematische thoraxfoto met meer detail. De foto klopt met de toegangen uit 17.1 en met de
+toestand. **Wat het niet is:** geen echte röntgenfoto. Een beeldbank met foto's onder een open licentie komt pas na R2
+(besluit van het speelmoment: alleen licenties zonder beperking tot niet-commercieel).
+
+Eerst gezien:
+- Elke foto heeft één tekstregel, "Voor-achterwaartse opname, liggend."
+- Pleuravocht valt altijd samen met atelectase (`effusion: atelectasis`, `measurement.ts:503`).
+- Pneumothorax is nooit waar.
+- Een CVC is een ja/nee zonder plaats. K7, met een CVC in de lies, toont `cvc` zoals een jugulaire lijn (probe:
+  `child,tube,cvc,drains,wires,sternotomy`).
+
+| | Criterium | Test | Nu |
+| --- | --- | --- | --- |
+| X1 | Elke lijn op de foto volgt de toegang uit 17.1 (`access`, plaats en soort). Een femorale CVC heeft zijn tip in de vena cava inferior en loopt niet door de hals, de PA-katheter volgt zijn eigen weg, en een transthoracale lijn (K1) gaat door de borstwand. Eén bron: `findingsLines` en `access`. | `ronde17-3.test.ts` "X1: lijnen volgen de toegangen (K7 lies, K1 transthoracaal)" | `cvc` ja/nee, getekend op één plek |
+| X2 | Het verslag beschrijft systematisch: kwaliteit en projectie, lijnen en tubes met de positie van de tip, longen, pleura, hart en mediastinum, en het skelet (sternotomiedraden). Elke zin volgt uit de scène, en een onderdeel zonder model zegt dat. | `ronde17-3.test.ts` "X2: systematisch verslag uit de scène" | één regel |
+| X3 | Pleuravocht is een eigen toestand: het volume per kant uit het model (drainverlies en lek), niet meer gelijk aan atelectase. Bestaat dat volume in het model niet, dan wordt de optie eerlijk "niet te beoordelen". | `ronde17-3.test.ts` "X3: pleuravocht los van atelectase" | `effusion = atelectasis` |
+| X4 | De tekening schaalt met de scène: de harthoogte en -breedte met de vulling (LVEDD), stuwing met LAP, en de plaats van de tubetip. Mutatieproef: meer vulling geeft een bredere hartschaduw. | `apps/web/src/icu/ronde17-3.test.ts` "X4: tekening volgt de scène" | breedte alleen per kind/volwassene en `widened` |
+| X5 | De antwoordopties en de waarheid van `cxrScene` blijven voor de bestaande bevindingen gelijk. Pneumothorax blijft een optie die nooit waar is, met een vaste zin. | bestaande tests en `ronde17-3.test.ts` "X5: sleutel ongewijzigd" | – |
+
+### Wat niet mag veranderen (alle vier)
+
+| | Criterium | Test |
+| --- | --- | --- |
+| N1 | Een referentie wordt vóór de eerste code op de basis vastgelegd (zoals `r17_1_referentie.ts`). Vooraf ligt vast welke runs mogen veranderen: alleen runs die een uitslag aanvragen waarvan de `values` uitbreiden (17.3b echo: V2-goed; 17.3c VBG: V4-goed), met hun patiëntnummers (les 17). Alle andere runs blijven bit voor bit gelijk, ook met de nieuwe elektrolyten in de toestand. | `ronde17-3.test.ts` "N1: referentie, vrijgestelde lijst precies" |
+| N2 | De ruisstroom van `sampleLab` blijft gelijk (C5). Het ECG gebruikt geen eigen ongeseede ruis. | `ronde17-3.test.ts` "N2: zelfde trekkingen" |
+| N3 | Een andere uitkomst betekent een andere modelversie (les 27). De engine gaat naar 0.7.0 zodra 17.3c elektrolyten toevoegt (beslispunt 1). Een runlog van 0.6.0 meldt dan "andere versie". | `ronde17-3.test.ts` "N3: versie en melding" |
+| N4 | Geen klinisch getal in de code. Elke nieuwe constante staat in het register als placeholder met bron of "eigen modelkeuze". | ESLint en `ronde17-3.test.ts` "N4: registerwaarden" |
+| N5 | Elke nieuwe zin over iets wat niet gemodelleerd is, staat op het scherm (les 25) | e2e "R17.3 eerlijke labels" |
+
+## Vooraf door experts vast te leggen
+
+- **Cardioloog of kinderarts:**
+  - de frontale QRS-as per leeftijd en na correctie (Fallot, VSD), en of een rechterbundeltakblok na een Fallot- of
+    VSD-correctie standaard is;
+  - hoe een oud infarct (V8) eruitziet;
+  - welke kenmerken een cursist op een ECG moet kunnen herkennen (de systematiek, zoals ECGpedia die gebruikt, in
+    eigen woorden).
+- **Echocardiografist:**
+  - de Nederlandse indeling van een echoverslag;
+  - welke metingen na hartchirurgie standaard zijn;
+  - referenties en z-scores bij zuigelingen.
+- **Intensivist:**
+  - startwaarden van de elektrolyten per casus;
+  - welke beïnvloedingen in de eerste uren tellen (calcium, bicarbonaat, bloedproducten, diurese, insuline);
+  - wat een VBG op de kinder-IC standaard laat zien.
+- **Radioloog:**
+  - wat een systematisch verslag van een IC-thoraxfoto na een sternotomie bevat;
+  - waar de tip van elke lijn hoort te liggen.
+
+## Beslispunten
+
+1. **Elektrolyten als nieuwe toestand van de engine (17.3c).**
+   - a) Ja. Na, K, iCa, Cl en glucose krijgen per casus een startwaarde, met alleen de effecten uit C3. De engine gaat
+     naar 0.7.0, en runlogs van 0.6.0 melden "andere versie". (Voorstel.)
+   - b) Nee. Het VBG toont vaste waarden uit de casus, met ruis en zonder beloop, en zegt dat ook.
+   - Zonder keuze: a.
+2. **Kalium koppelen aan ECG en ritme.**
+   - a) Niet in 17.3. Het ECG-model krijgt wel een ingang voor kalium (piek-T, U-golf), die op normaal staat. Koppeling
+     aan ritmestoornissen komt in een eigen ronde. (Voorstel.)
+   - b) Al in 17.3c. Dat verandert het beloop van V8 en zijn voorbeeldruns.
+   - Zonder keuze: a.
+3. **Magnesium.**
+   - a) Niet in 17.3. Het blijft in de lijst "niet gemodelleerd", en V8 toont alleen het lage kalium. (Voorstel.)
+   - b) Een aparte bepaling, net als kalium in de engine.
+   - Zonder keuze: a.
+4. **Weergave van het 12-afleidingen-ECG.**
+   - a) 17.3a voegt een eenvoudige 3×4-weergave plus ritmestrook toe aan de ECG-uitslag (`icu/Results.tsx`, met een
+     regel in `docs/sporen/ui.md`). Het grote, inzoombare scherm bouwt het UI-spoor (F8). (Voorstel.)
+   - b) Alleen gegevens; het UI-spoor doet alles.
+   - Zonder keuze: a.
+
+## Kleine keuzes, door de bouwer gemaakt (17.3)
+
+| Keuze | Reden |
+| --- | --- |
+| Vier subdoelen (a–d), elk met een eigen pull request, gestapeld | Opdracht van 3 december; elk raakt een ander deel van `sampleLab` |
+| Het ECG bewaart een beschrijving (as, geleiding) in `ecg`; de signalen worden bij het tonen berekend | Geen grote arrays in runlog of uitslag; de hash van `values` blijft gelijk |
+| Nieuwe ruis uit een eigen stroom per uitslag | Bestaande uitslagen blijven bit voor bit gelijk (C5, N2) |
+| Scenarioversies blijven gelijk, zoals besluit 4a van 17.1 | De nieuwe velden zijn inhoud; het gedrag van bestaande runs verandert niet buiten N1 |
+| Pneumothorax blijft een optie die nooit waar is | Er is geen model; een eerlijke zin in het verslag |
+| Thoraxfoto blijft schematisch; geen beeldbank in R2 | Besluit speelmoment (licenties); beeldbank na R2 |
