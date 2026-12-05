@@ -822,7 +822,7 @@ van 3 december, punt 4). Elk punt staat ook in het eindbericht, zodat de gebruik
    60° wordt daarom 0,35 mm; 0,1 en 0,8 mm blijven. Het verschil bij 60° en 90° zit in de herbouw zelf (rotatie en
    rek uit het lineaire veld), niet in de greep.
 2. **Twee grenzen meer waarbij de rand glipt** (P4 noemt er twee: volume en houdkracht). (a) De draai van het pincet
-   sinds het sluiten komt boven `pincet.greep_max_hoek_deg` (100°, placeholder): voorbij 90° is niets gemeten en bij
+   sinds het sluiten komt boven `or.greep_max_hoek_deg` (100°, placeholder): voorbij 90° is niets gemeten en bij
    een halve slag heeft de draai geen richting meer. (b) De losse bodem komt verder dan `or.wond_tafel_speling_mm`
    (0,5 mm, placeholder) onder de tafel: de losse strook rust op de tafel en het model kent geen contact met de
    tafel; een rand die omlaag wordt geduwd zou er anders ongemerkt doorheen zakken (les 3). Elk met een eigen melding.
@@ -842,8 +842,22 @@ van 3 december, punt 4). Elk punt staat ook in het eindbericht, zodat de gebruik
 
    | | Wat | Waar | Waarom |
    | --- | --- | --- | --- |
-   | M1 | Het model heet `ok-11.2` | `ronde10-review.test.ts`, `ronde10-herstel.test.ts`, `ronde11.test.ts` (verwachte modelnaam in export en naspelen) | P12: het model krijgt een nieuwe naam |
-   | M2 | De melding bij sluiten op weefsel zonder greep zegt niet meer dat vastpakken in ronde 11 komt | `ronde10.test.ts` (verwachte tekst), en de regel van N5 in `ronde11.test.ts` die dat bestand vastlegt | P10: die melding is weg |
+   | M1 | Het model heet `ok-11.2` | `ronde10-review.test.ts` (876), `ronde10-herstel.test.ts` (431), `ronde11.test.ts` (624, 625, 633, 651): verwachte modelnaam in export en naspelen | P12: het model krijgt een nieuwe naam |
+   | M2 | De melding bij sluiten op weefsel zonder greep zegt niet meer dat vastpakken in ronde 11 komt | `ronde10.test.ts` (257, 258) | P10: die melding is weg |
+   | M3 | De lijst van N5 zelf: het testbestand van 11.2 valt erbuiten, rij L15 mag, en `ronde10.test.ts` heeft een nieuwe hash zonder de regels van M2 en M4 | `ronde11.test.ts` (324, 331, 332) | Anders kan geen regel van M2 of M4 veranderen |
+   | M4 | De debrief heeft meer regels over het pincet (grepen, geglipt, hoek, til, kracht, model van de wond); de vergelijking met een poging zonder pincet filtert op het voorvoegsel `pincet_` | `ronde10.test.ts` (462) | P9: de grepen staan in de debrief |
+
+   De regelnummers zijn die van de basis (`7ccdfe4`). De regels van M2 en M4 dragen ook `// N5 L15`, die van M1 in de
+   bestanden van ronde 10 droegen al `// N5 L12`.
+7. **P1, de overkant: 0,15 mm met contact, 0,01 mm zonder.** P1 vroeg dat de overkant bij 1 mm tillen minder dan
+   0,01 mm beweegt; dat was gemeten zonder contact tussen de wanden. Met contact (P8) leunt de getilde wand met haar
+   onderkant tegen de overkant (de lap draait om zijn aanhechting, 6 mm verderop) en duwt die 0,07 tot 0,10 mm opzij.
+   De test toetst daarom beide: zonder contact (`contactReach` 0) blijft de overkant binnen 0,01 mm, dus de snede
+   ontkoppelt de randen; met contact binnen 0,15 mm, en de wanden overlappen hoogstens 0,05 mm.
+8. **De waarden van de wond staan niet in de export.** Formaat 6 blijft (P12). Net als de waarden van het kussen
+   sinds 11.1 komen de waarden van de wond en de greep bij naspelen uit het register van dat moment; verandert een
+   registerwaarde, dan speelt een oude export met dezelfde modelnaam anders af. Dat oplossen is een formaatwijziging
+   en staat als beslispunt in de werkstand.
 
 ## Kleine keuzes, door de bouwer gemaakt (11.2)
 
