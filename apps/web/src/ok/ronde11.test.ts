@@ -23,7 +23,14 @@ type Frames = number | 'reeks';
 
 /** Frame durations (s) covering `span` seconds: a fixed rate, or the irregular sequence with the last frame cut to fit. */
 function frames(rate: Frames, span: number): number[] {
-  if (rate !== 'reeks') return Array.from({ length: Math.round(span * rate) }, () => 1 / rate);
+  if (rate !== 'reeks') {
+    // Review R11.1 (B5): whole frames and a last one cut to the exact end of the motion. Rounding the number of frames
+    // offered another speed than the test named (432 mm/s for every "speed" from 500 to 3000 mm/s).
+    const whole = Math.round(span * rate);
+    if (Math.abs(span * rate - whole) < 1e-9) return Array.from({ length: whole }, () => 1 / rate);
+    const n = Math.ceil(span * rate);
+    return Array.from({ length: n }, (_, i) => (i < n - 1 ? 1 / rate : span - (n - 1) / rate));
+  }
   const out: number[] = [];
   let t = 0;
   for (let i = 0; t < span - 1e-12; i++) {
@@ -89,7 +96,7 @@ function slowPrick(task: 'T0' | 'T1', x: number, z: number, opts: Partial<OrOpti
  * B8, second probe: bite of 2 mm (1° steps at 60 Hz to just before phiE + 25°), then 7,2 mm sideways in 0,2 s (or at
  * `speed` mm/s), then held there for ten frames so that the fixed steps reach the end of the motion.
  */
-function sideways(rate: Frames, opts: Partial<OrOptions> = {}, speed = 36) {
+function sideways(rate: Frames, opts: Partial<OrOptions> = {}, speed = 36, legs?: [number, number][]) {
   const { sim, p } = make('pp5_h13_rond', opts);
   const plan = padBite(p, sim.marker(0).entry[0], 2);
   const park: Vec3 = [plan.c[0], plan.c[1] + 10, plan.c[2]];
@@ -101,13 +108,42 @@ function sideways(rate: Frames, opts: Partial<OrOptions> = {}, speed = 36) {
   const before = sim.input.length;
   const t0 = sim.t;
   let shown = 0;
-  drive(sim, rate, 7.2 / speed, (t) => ({ c: [plan.c[0] + speed * t, plan.c[1], plan.c[2]], theta }), () => { shown = Math.max(shown, sim.forcePeak.tissue); });
+  // Review R11.1 (B5): `legs` gives the frames themselves, each as its duration (ms) and where it ends (mm sideways).
+  if (legs) for (const [ms, x] of legs) sim.update(ms / 1000, [plan.c[0] + x, plan.c[1], plan.c[2]], theta);
+  else drive(sim, rate, 7.2 / speed, (t) => ({ c: [plan.c[0] + speed * t, plan.c[1], plan.c[2]], theta }), () => { shown = Math.max(shown, sim.forcePeak.tissue); });
   for (let i = 0; i < 10; i++) {
     sim.update(FRAME, [plan.c[0] + 7.2, plan.c[1], plan.c[2]], theta);
     shown = Math.max(shown, sim.forcePeak.tissue);
   }
   const tears = sim.tearMarks.map((m) => m.to[0] - plan.c[0]);
-  return { sim, p, plan, tears, before, t0, shown };
+  // Review R11.1 (B5): the speed that was really offered, and where the hand was at a moment, from the recorded input.
+  const moved = recordedX(sim, before, t0, plan.c[0]);
+  return { sim, p, plan, tears, before, t0, shown, offered: 7.2 / moved.reached(7.2), handAt: moved.at };
+}
+
+/**
+ * The recorded motion of the hand along x from input `before` on (which began at `t0`): where it was at a moment (mm from
+ * `x0`, straight between two frames), and after how long it first reached an offset.
+ */
+function recordedX(sim: OrSim, before: number, t0: number, x0: number) {
+  const pts: { t: number; x: number }[] = [];
+  let t = t0;
+  for (const u of sim.input.slice(before)) {
+    if (u.k !== 'u') continue;
+    t += u.dt;
+    pts.push({ t, x: u.c[0] - x0 });
+  }
+  const start = { t: t0, x: 0 };
+  const at = (when: number) => {
+    let a = start;
+    for (const b of pts) {
+      if (when <= b.t) return a.x + ((b.x - a.x) * (when - a.t)) / (b.t - a.t);
+      a = b;
+    }
+    return a.x;
+  };
+  const reached = (x: number) => ((pts.find((q) => q.x >= x - 1e-12) as { t: number }).t - t0);
+  return { at, reached };
 }
 
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.abs(b);
@@ -751,15 +787,51 @@ describe('Ronde 11.1 tegenlezing: wat de tegenlezer vond', () => {
     }
   });
 
-  it('T2 snelle sleep: tot 3000 mm/s evenveel scheuren op dezelfde plek, en paneel en debrief komen niet boven de scheurgrens', () => {
+  it('T2 snelle sleep: tot 3000 mm/s evenveel scheuren op dezelfde plek, op het moment dat de naald daar was, en paneel en debrief komen niet boven de scheurgrens', () => {
     const slow = sideways(60, {}, 36);
-    for (const speed of [500, 700, 1000, 3000]) {
-      const sw = sideways(60, {}, speed);
-      expect(sw.sim.tears, `${speed}`).toBe(slow.sim.tears);
-      sw.tears.forEach((x, i) => expect(Math.abs(x - (slow.tears[i] as number)), `${speed} scheur ${i + 1}`).toBeLessThan(0.01));
-      expect(sw.shown, `${speed}`).toBeLessThanOrEqual(sw.p.tearForce * (1 + 1e-9));
-      expect(sw.sim.peakForce, `${speed}`).toBeLessThanOrEqual(sw.p.tearForce * (1 + 1e-9));
+    expect(slow.tears.length).toBe(3);
+    for (const speed of [36, 500, 700, 1000, 3000]) for (const rate of [60, 1000] as const) {
+      const sw = sideways(rate, {}, speed);
+      const label = `${speed} mm/s bij ${rate} Hz`;
+      // Review R11.1 (B5): the speed the test names is the speed the input offers.
+      expect(rel(sw.offered, speed), label).toBeLessThan(1e-9);
+      expect(sw.sim.tears, label).toBe(slow.sim.tears);
+      sw.tears.forEach((x, i) => expect(Math.abs(x - (slow.tears[i] as number)), `${label} scheur ${i + 1}`).toBeLessThan(0.01));
+      expect(sw.shown, label).toBeLessThanOrEqual(sw.p.tearForce * (1 + 1e-9));
+      expect(sw.sim.peakForce, label).toBeLessThanOrEqual(sw.p.tearForce * (1 + 1e-9));
+      // Each tear is reported at the moment the recorded motion had the needle at the place of that tear.
+      const events = sw.sim.events.filter((e) => e.kind === 'scheur');
+      expect(events.length, label).toBe(sw.tears.length);
+      events.forEach((e, i) => expect(Math.abs(sw.handAt(e.t) - (sw.tears[i] as number)), `${label} scheur ${i + 1} op ${((e.t - sw.t0) * 1000).toFixed(3)} ms`).toBeLessThan(0.02));
     }
+  });
+
+  it('T2 wisselende snelheid binnen één stap (review R11.1, B5): elk scheurtijdstip is het moment waarop de vastgelegde beweging daar was', () => {
+    const slow = sideways(60, {}, 36);
+    const cases: Record<string, [number, number][]> = {
+      // The reviewer's frames: 3000 mm/s in frames of 1, 1 and 0,4 ms, all within one physics step, then standing still.
+      'proef 3000 mm/s': [[1, 3], [1, 6], [0.4, 7.2]],
+      'snel, traag, snel': [[1, 3], [3, 4], [0.5, 7.2]],
+      'traag, dan snel': [[5, 1], [1, 7.2]],
+      'stilstaan tussendoor': [[1, 2.5], [4, 2.5], [1, 7.2]],
+      'over twee stappen': [[6, 3], [6, 5], [1, 7.2]],
+    };
+    for (const [name, legs] of Object.entries(cases)) {
+      const sw = sideways(60, {}, 36, legs);
+      expect(sw.sim.tears, name).toBe(slow.sim.tears);
+      sw.tears.forEach((x, i) => expect(Math.abs(x - (slow.tears[i] as number)), `${name} scheur ${i + 1}`).toBeLessThan(0.01));
+      const events = sw.sim.events.filter((e) => e.kind === 'scheur');
+      expect(events.length, name).toBe(3);
+      events.forEach((e, i) => expect(Math.abs(sw.handAt(e.t) - (sw.tears[i] as number)), `${name} scheur ${i + 1} op ${((e.t - sw.t0) * 1000).toFixed(3)} ms`).toBeLessThan(0.02));
+      // In the order in which they happened, and none after the hand had stopped.
+      const ts = events.map((e) => e.t - sw.t0);
+      expect(ts, name).toEqual([...ts].sort((a, b) => a - b));
+      expect(ts[2] as number, name).toBeLessThanOrEqual(legs.reduce((sum, [ms]) => sum + ms, 0) / 1000 + 1e-9);
+    }
+    // The reviewer's numbers: the tip passed the three tear places after 0,770, 1,543 and 2,317 ms.
+    const proef = sideways(60, {}, 36, cases['proef 3000 mm/s']);
+    const at = proef.sim.events.filter((e) => e.kind === 'scheur').map((e) => (e.t - proef.t0) * 1000);
+    [0.770, 1.543, 2.317].forEach((ms, i) => expect(Math.abs((at[i] as number) - ms), `scheur ${i + 1}`).toBeLessThan(0.005));
   });
 
   it('T4 en T5 overal op het kussen: de punt prikt na de diepte van de wet (2 %), en melding en debrief noemen de werkelijke diepte', () => {

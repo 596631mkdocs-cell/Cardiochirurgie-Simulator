@@ -481,6 +481,32 @@ function pathSteps(from: NeedlePose, to: NeedlePose): number {
 }
 
 /**
+ * Review R11.1 (B5): the way of the hand over one physics step, from the pose of the last step (`trail[0]`) by the frame
+ * ends since then to the pose of this step: each with its moment and how far along the straight way from the first to
+ * the last pose it lies (0 to 1, never going back). Poses are compared in the units of `pathSteps`. Empty when there
+ * is no frame end in between or the hand did not move: the moments are then divided evenly.
+ */
+function wayOf(trail: { t: number; pose: NeedlePose }[], t: number, pose: NeedlePose): { t: number; s: number }[] {
+  const first = trail[0];
+  if (!first || trail.length < 2) return [];
+  const diff = (q: NeedlePose) => [
+    (q.c[0] - first.pose.c[0]) / JAW_PATH_MM, (q.c[1] - first.pose.c[1]) / JAW_PATH_MM, (q.c[2] - first.pose.c[2]) / JAW_PATH_MM,
+    (q.theta - first.pose.theta) / JAW_PATH_DEG, (q.yaw - first.pose.yaw) / JAW_PATH_DEG, (q.roll - first.pose.roll) / JAW_PATH_DEG,
+  ];
+  const inner = (a: number[], b: number[]) => a.reduce((sum, v, i) => sum + v * (b[i] as number), 0);
+  const whole = diff(pose);
+  const len2 = inner(whole, whole);
+  if (!(len2 > 0)) return [];
+  let s = 0;
+  const way = trail.map((q, i) => {
+    if (i > 0) s = Math.max(s, Math.min(1, inner(diff(q.pose), whole) / len2));
+    return { t: q.t, s };
+  });
+  way.push({ t, s: 1 });
+  return way;
+}
+
+/**
  * Round 11.1 (N13): where along the way of a step a load reaches a limit (0 to 1). It was `prev` at fraction `from` of the
  * way (the end of the last step, or where the contact began within this one) and is `now` at its end; linear between.
  */
@@ -687,6 +713,10 @@ export class OrSim {
   /** Round 11.1: the start and length of the step being taken (for the moment of a threshold within it). */
   private stepStart = 0;
   private stepLen = 0;
+  /** Review R11.1 (B5): where the hand was since the last physics step: the pose of that step, then each frame end. */
+  private trail: { t: number; pose: NeedlePose }[] = [];
+  /** The way of the hand over the step being played, as (moment, fraction of the way); empty without a frame end inside it. */
+  private stepWay: { t: number; s: number }[] = [];
   /** Round 11.1: the hand's pose (and the forceps') at the end of the last frame: the start of this frame's motion. */
   private hand: NeedlePose;
   private handForceps: ForcepsPose | null = null;
@@ -819,9 +849,20 @@ export class OrSim {
     this.events.push({ t, kind, text });
   }
 
-  /** Round 11.1 (N13): the moment within this step at fraction a of its way (s). */
+  /**
+   * Round 11.1 (N13): the moment within this step at fraction a of its way (s). Review R11.1 (B5): a step can span the
+   * ends of one or more frames, and the hand need not have moved evenly over it (a fast motion that stops before the step
+   * ends). The moment is then read from the recorded way of the hand (`stepWay`); with no frame end inside the step it
+   * is the even division of before.
+   */
   private within(a: number): number {
-    return this.stepStart + a * this.stepLen;
+    const w = this.stepWay;
+    for (let i = 1; i < w.length; i++) {
+      const p = w[i - 1] as { t: number; s: number };
+      const q = w[i] as { t: number; s: number };
+      if (a <= q.s) return q.s > p.s ? p.t + ((q.t - p.t) * (a - p.s)) / (q.s - p.s) : p.t;
+    }
+    return w.length ? (w[w.length - 1] as { t: number }).t : this.stepStart + a * this.stepLen;
   }
 
   /**
@@ -908,8 +949,10 @@ export class OrSim {
       this.stepStart = this.lastStepT;
       this.stepLen = ts - this.lastStepT;
       this.t = ts;
+      this.stepWay = smooth ? wayOf(this.trail, ts, q) : [];
       this.step(this.stepLen, q, fq);
       this.lastStepT = ts;
+      this.trail = [{ t: ts, pose: q }];
       this.stepsTaken++;
       this.opts.afterStep?.();
       if (!shown || this.force.tissue > shown.tissue) shown = { ...this.force };
@@ -920,6 +963,9 @@ export class OrSim {
     this.forcePeak = shown ?? { ...this.force };
     const letGo = !!this.opts.holder && !this.grip;
     this.hand = this.resets !== resets || this.moved !== moved || this.stopped !== stopped || letGo ? this.pose() : to;
+    // The hand at the end of this frame, for a step that ends in a later one (review R11.1, B5).
+    if (this.hand !== to) this.trail = [];
+    else if (t1 > this.lastStepT) this.trail.push({ t: t1, pose: to });
     this.handForceps = fTo;
     // The forceps has no physics of its own to stop it: at the end of the frame it is where the hand put it (round 10.1),
     // also when the last step fell before the end of the frame; its dents are those of that step.
@@ -2250,6 +2296,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     // Round 11.1: and so does the hand, also when the fresh needle comes between two frames (pulling through).
     this.lastPose = this.pose();
     this.hand = this.pose();
+    this.trail = [];
     this.lastArm = null;
     this.jawsDown = false;
     this.resets++;
