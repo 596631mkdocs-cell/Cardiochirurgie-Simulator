@@ -1235,7 +1235,6 @@ const g1 = { text: await greep(), gap: await gap(), side: await okSide() };
 await fPlace([gx, 1.7, -1]);
 await p.waitForTimeout(400);
 const g2 = { text: await greep(), gap: await gap(), held: await p.evaluate(() => window.dsimOk.sim().greep) };
-await p.screenshot({ path: `${shots}/ok-11-2a-greep.png` }).catch(() => {});
 await p.evaluate(([x]) => window.dsimOk.forcepsPose([x, 1.7, -1], 60, 80, 0), [gx]);
 await p.waitForTimeout(600);
 const g3 = { text: await greep(), held: await p.evaluate(() => window.dsimOk.sim().greep) };

@@ -494,19 +494,26 @@ function pathSteps(from: NeedlePose, to: NeedlePose): number {
     Math.ceil(Math.max(Math.abs(to.theta - from.theta), Math.abs(to.yaw - from.yaw), Math.abs(to.roll - from.roll)) / JAW_PATH_DEG)));
 }
 
+/** How far apart two poses of the needle hand are, in the units of `pathSteps` (for `wayOf`). */
+const needleApart = (a: NeedlePose, q: NeedlePose): number[] => [
+  (q.c[0] - a.c[0]) / JAW_PATH_MM, (q.c[1] - a.c[1]) / JAW_PATH_MM, (q.c[2] - a.c[2]) / JAW_PATH_MM,
+  (q.theta - a.theta) / JAW_PATH_DEG, (q.yaw - a.yaw) / JAW_PATH_DEG, (q.roll - a.roll) / JAW_PATH_DEG,
+];
+/** The same for two poses of the forceps (round 11.2a); its opening counts as a distance. */
+const forcepsApart = (a: ForcepsPose, q: ForcepsPose): number[] => [
+  (q.p[0] - a.p[0]) / JAW_PATH_MM, (q.p[1] - a.p[1]) / JAW_PATH_MM, (q.p[2] - a.p[2]) / JAW_PATH_MM,
+  (q.yaw - a.yaw) / JAW_PATH_DEG, (q.pitch - a.pitch) / JAW_PATH_DEG, (q.turn - a.turn) / JAW_PATH_DEG, (q.open - a.open) / JAW_PATH_MM,
+];
 /**
  * Review R11.1 (B5): the way of the hand over one physics step, from the pose of the last step (`trail[0]`) by the frame
  * ends since then to the pose of this step: each with its moment and how far along the straight way from the first to
  * the last pose it lies (0 to 1, never going back). Poses are compared in the units of `pathSteps`. Empty when there
  * is no frame end in between or the hand did not move: the moments are then divided evenly.
  */
-function wayOf(trail: { t: number; pose: NeedlePose }[], t: number, pose: NeedlePose): { t: number; s: number }[] {
+function wayOf<P>(trail: { t: number; pose: P }[], t: number, pose: P, apart: (from: P, to: P) => number[]): { t: number; s: number }[] {
   const first = trail[0];
   if (!first || trail.length < 2) return [];
-  const diff = (q: NeedlePose) => [
-    (q.c[0] - first.pose.c[0]) / JAW_PATH_MM, (q.c[1] - first.pose.c[1]) / JAW_PATH_MM, (q.c[2] - first.pose.c[2]) / JAW_PATH_MM,
-    (q.theta - first.pose.theta) / JAW_PATH_DEG, (q.yaw - first.pose.yaw) / JAW_PATH_DEG, (q.roll - first.pose.roll) / JAW_PATH_DEG,
-  ];
+  const diff = (q: P) => apart(first.pose, q);
   const inner = (a: number[], b: number[]) => a.reduce((sum, v, i) => sum + v * (b[i] as number), 0);
   const whole = diff(pose);
   const len2 = inner(whole, whole);
@@ -748,6 +755,9 @@ export class OrSim {
   private trail: { t: number; pose: NeedlePose }[] = [];
   /** The way of the hand over the step being played, as (moment, fraction of the way); empty without a frame end inside it. */
   private stepWay: { t: number; s: number }[] = [];
+  /** Round 11.2a: the same for the forceps, which moves on its own way: where it was since the last step, and its way over this one. */
+  private fTrail: { t: number; pose: ForcepsPose }[] = [];
+  private fStepWay: { t: number; s: number }[] = [];
   /** Round 11.1: the hand's pose (and the forceps') at the end of the last frame: the start of this frame's motion. */
   private hand: NeedlePose;
   private handForceps: ForcepsPose | null = null;
@@ -891,13 +901,36 @@ export class OrSim {
    * is the even division of before.
    */
   private within(a: number): number {
-    const w = this.stepWay;
+    return this.momentOn(this.stepWay, a);
+  }
+
+  /** Round 11.2a: the same for something the forceps does (the edge slips): read from the forceps' own recorded way. */
+  private withinForceps(a: number): number {
+    return this.momentOn(this.fStepWay, a);
+  }
+
+  private momentOn(w: { t: number; s: number }[], a: number): number {
     for (let i = 1; i < w.length; i++) {
       const p = w[i - 1] as { t: number; s: number };
       const q = w[i] as { t: number; s: number };
       if (a <= q.s) return q.s > p.s ? p.t + ((q.t - p.t) * (a - p.s)) / (q.s - p.s) : p.t;
     }
     return w.length ? (w[w.length - 1] as { t: number }).t : this.stepStart + a * this.stepLen;
+  }
+
+  /**
+   * Round 11.2a: how far along the forceps' way over this step it was at moment t (0 to 1): the inverse of
+   * `withinForceps`. Without a recorded way the moments are divided evenly.
+   */
+  private forcepsWayAt(t: number): number {
+    const w = this.fStepWay;
+    if (!w.length) return this.stepLen > 0 ? Math.max(0, Math.min(1, (t - this.stepStart) / this.stepLen)) : 0;
+    for (let i = 1; i < w.length; i++) {
+      const p = w[i - 1] as { t: number; s: number };
+      const q = w[i] as { t: number; s: number };
+      if (t <= q.t) return q.t > p.t ? p.s + ((q.s - p.s) * Math.max(0, t - p.t)) / (q.t - p.t) : q.s;
+    }
+    return 1;
   }
 
   /**
@@ -986,10 +1019,12 @@ export class OrSim {
       this.stepStart = this.lastStepT;
       this.stepLen = ts - this.lastStepT;
       this.t = ts;
-      this.stepWay = smooth ? wayOf(this.trail, ts, q) : [];
+      this.stepWay = smooth ? wayOf(this.trail, ts, q, needleApart) : [];
+      this.fStepWay = smooth && fq ? wayOf(this.fTrail, ts, fq, forcepsApart) : [];
       this.step(this.stepLen, q, fq);
       this.lastStepT = ts;
       this.trail = [{ t: ts, pose: q }];
+      this.fTrail = fq ? [{ t: ts, pose: fq }] : [];
       this.stepsTaken++;
       this.opts.afterStep?.();
       if (!shown || this.force.tissue > shown.tissue) shown = { ...this.force };
@@ -1003,6 +1038,9 @@ export class OrSim {
     // The hand at the end of this frame, for a step that ends in a later one (review R11.1, B5).
     if (this.hand !== to) this.trail = [];
     else if (t1 > this.lastStepT) this.trail.push({ t: t1, pose: to });
+    // The forceps is where the hand put it at the end of every frame; without one in this frame its way starts anew.
+    if (!(withForceps && fTo)) this.fTrail = [];
+    else if (t1 > this.lastStepT) this.fTrail.push({ t: t1, pose: fTo });
     this.handForceps = fTo;
     // The forceps has no physics of its own to stop it: at the end of the frame it is where the hand put it (round 10.1),
     // also when the last step fell before the end of the frame; its dents are those of that step.
@@ -1238,7 +1276,7 @@ export class OrSim {
     const val = { kracht: m.kracht, volume: m.volume, draai: draaiHoek(turn), tafel: m.onderTafel, hoek: eversieHoek(turn, side), til: move[1] };
     const prev = g.prev;
     // A grasp that began within this step (at the end of a frame, between two steps) has moved only since then.
-    const from = this.stepLen > 0 ? Math.max(0, Math.min(1, (g.t - this.stepStart) / this.stepLen)) : 0;
+    const from = this.forcepsWayAt(g.t);
     const p = w.p;
     let first: { grens: Glipgrens; a: number } | null = null;
     const reach = (grens: Glipgrens, past: boolean, was: number, is: number, limit: number) => {
@@ -1275,7 +1313,7 @@ export class OrSim {
     this.held = null;
     this.greep = null;
     this.geglipt++;
-    this.log('pincet', `De wondrand glipt uit het pincet: ${why[slip.grens]} (modelgrens, placeholder). De rand staat direct terug; open en sluit het pincet om opnieuw te pakken.`, this.within(slip.a));
+    this.log('pincet', `De wondrand glipt uit het pincet: ${why[slip.grens]} (modelgrens, placeholder). De rand staat direct terug; open en sluit het pincet om opnieuw te pakken.`, this.withinForceps(slip.a));
   }
 
   /**

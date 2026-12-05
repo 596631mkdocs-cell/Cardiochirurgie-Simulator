@@ -890,3 +890,38 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A285** (review R11.1, B5) Het tijdstip van een grens binnen een fysicastap volgt de vastgelegde weg van de hand:
   de standen aan elk beeldeinde binnen de stap, geprojecteerd op de rechte weg tussen de stand van de vorige en van
   deze stap. De weg zelf blijft binnen een stap die rechte lijn; een bocht tussen twee stappen wordt niet gevolgd.
+- **A275** (11.2a) De wond van T1 is een snede van 42 mm midden op het kussen, 4 mm diep (de hele dikte), met de bodem
+  aan elke kant 6 mm los van de tafel (`or.wond_lengte_mm`, `or.wond_diepte_mm`, `or.wond_los_mm`; besluit van de
+  gebruiker van 3 december, beslispunt 1). De snede zit in een eigen maas waar alleen het pincet aan trekt; de naald
+  rekent op het hele kussen van 11.1 en merkt de snede niet. Zonder de losse bodem evertert het model tot ongeveer 30°.
+  Geen meting van een echt oefenkussen (V247).
+- **A276** (11.2a) Het pincet pakt een rand als het sluit met zijn werkpunt op of onder het oppervlak en binnen de hap
+  van die rand plus een halve puntbreedte van de wond. De greep is een vlekje van de wondmaas: Gaussisch langs de wond
+  (σ 1 mm), 2 mm het weefsel in en 2 mm diep (`or.greep_sigma_mm`, `or.greep_hap_mm`, `or.greep_diepte_mm`). Het
+  vlekje volgt het pincet als star lichaam vanaf de stand bij het sluiten: zijn gewogen midden staat waar het pincet
+  het houdt en zijn best passende stand heeft de draai van het pincet. Geen bron (V248).
+- **A277** (11.2a) De vorm van de vastgehouden rand komt uit een lineaire oplossing die daarna per knoop wordt herbouwd
+  uit rotatie en rek, alleen in een strook rond de greep (`or.wond_strook_langs_mm`, `or.wond_strook_dwars_mm`,
+  `or.wond_strook_over_mm`). Tegen een corotationele referentie met dezelfde greep wijkt de vorm 0,096 mm af bij 30°,
+  0,307 mm bij 60° en 0,643 mm bij 90° (P3). Voorbij 90° is niets gemeten.
+- **A278** (11.2a) De wanden van de wond gaan niet door elkaar binnen `or.wond_contact_mm` (6 mm) van de greep: paren
+  van tegenover elkaar liggende knopen worden eenzijdig gekoppeld, in één vaste ronde op de herbouwde vorm. De overlap
+  die overblijft is hoogstens 0,05 mm in de proef van P8. Elders langs de wond is er geen contact; daar bewegen de
+  wanden in dit model niet. Wrijving tussen de wanden is er niet.
+- **A279** (11.2a, bij het bouwen besloten) Naast de houdkracht en de volumegrens glipt de rand als het pincet sinds het
+  sluiten meer dan `or.greep_max_hoek_deg` (100°) is gedraaid, of als de losse bodem meer dan
+  `or.wond_tafel_speling_mm` (0,5 mm) onder de tafel komt. Beide zijn grenzen van het model, geen eigenschappen van
+  weefsel: voorbij 90° is niet gemeten, en het model kent geen contact tussen de losse bodem en de tafel.
+- **A280** (11.2a) De rand glipt uit het pincet als de kracht van de greep `or.greep_houdkracht_n` haalt: 1 N, besluit
+  van de gebruiker van 3 december (beslispunt 3), zonder bron. Glippen telt ter informatie, niet als fout. De kracht
+  van de greep is de reactie van de wondmaas op het vlekje; haar schaal hangt aan de stijfheid van het kussen
+  (`or.kussen_e_n_mm2`), waarvoor geen meting is (V243, V249). Het weefsel scheurt niet onder het pincet.
+- **A286** (11.2a) Tijdens een greep staan de deuken van het pincet in het kussen van de naald stil op hun waarde bij
+  het sluiten: de rand beweegt alleen in de wondmaas. De kracht van het pincet in het paneel is tijdens een greep die
+  van de greep. De naald voelt de getilde of gekantelde rand niet (subdoel 11.2b).
+- **A287** (11.2a; A285 doorgetrokken) Het tijdstip waarop de rand glipt, volgt de vastgelegde weg van het pincet binnen
+  de stap, niet die van de naaldhand: de twee handen bewegen los van elkaar. Zonder beeldeinde binnen de stap is het de
+  gelijke verdeling. De waarden van de greep (kracht, hoek, til) lopen binnen een stap lineair langs die weg.
+- **A288** (11.2a) De waarden van de wond en de greep staan niet in de export (formaat 6 blijft): bij naspelen komen ze
+  uit het register van dat moment, net als die van het kussen sinds 11.1. Verandert een registerwaarde zonder dat de
+  modelnaam verandert, dan speelt een oude export anders af zonder melding.

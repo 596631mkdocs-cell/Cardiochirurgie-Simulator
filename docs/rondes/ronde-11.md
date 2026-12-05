@@ -859,6 +859,18 @@ van 3 december, punt 4). Elk punt staat ook in het eindbericht, zodat de gebruik
    sinds 11.1 komen de waarden van de wond en de greep bij naspelen uit het register van dat moment; verandert een
    registerwaarde, dan speelt een oude export met dezelfde modelnaam anders af. Dat oplossen is een formaatwijziging
    en staat als beslispunt in de werkstand.
+9. **Het herstel van review R11.1 is de basis geworden (5 december).** De review van 11.1 (issue #57) kwam tijdens het
+   bouwen; haar herstel (`ronde-11-1-herstel-r11-1`, B1–B7) is in deze branch samengevoegd. "Bitgelijk aan 11.1" in P7
+   betekent daarmee: aan 11.1 met dat herstel. De P7-referentie is opnieuw gemaakt op de code van het herstel (commit
+   `900f1c8`), met hetzelfde testbestand als de eerste keer. Tegen de oude referentie verschilt alleen de naaldkracht
+   van vijf beelden per scenario (B4: `sim.force` is daar de belasting van de laatste stap, niet meer de zwaarste van
+   het beeld); gebeurtenissen, maas, tekening, pieken en export zijn gelijk. De export van 11.1 voor P12 is bitgelijk
+   gebleven. De lijst van P7 heeft de hashes van de testbestanden van het herstel, en `ronde11-review.test.ts` staat
+   erin; de regelnummers in de tabel hierboven zijn die van `7ccdfe4` en zijn in `ronde11.test.ts` verschoven.
+10. **Het tijdstip van glippen volgt de weg van het pincet** (A287). Het herstel van B5 leest het tijdstip binnen een
+    stap uit de vastgelegde weg van de naaldhand. Het pincet beweegt los daarvan: tilt het in 2 ms en staat het dan
+    stil, dan viel het glippen 3,2 ms te laat, en een naaldhand die in de lucht bewoog verschoof het. Het pincet heeft
+    nu zijn eigen vastgelegde weg (`P4 tijdstip`, faalde eerst).
 
 ## Kleine keuzes, door de bouwer gemaakt (11.2)
 
