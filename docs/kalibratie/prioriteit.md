@@ -2,7 +2,7 @@
 
 Gegenereerd door `npx vite-node scripts/dev/prioriteit.ts` uit de gevoeligheidsanalyse van ronde 6b-A.4 (`docs/kalibratie/R6bA4-gevoeligheid.json`) en het register; niet met de hand bewerken. Draai het script opnieuw als de analyse of het register verandert; een test eist dat dit bestand bij beide past.
 
-Analyse: engine 0.6.0, commit `54ca9e2`. Alle waarden in het register zijn `placeholder`.
+Analyse: engine 0.6.0, commit `cdf7ff0`. Alle waarden in het register zijn `placeholder`.
 
 **Wat dit is.** De waarden die in het model het beloop van een casus bepalen, binnen hun registerbereik, gerangschikt. Een clinicus beoordeelt het best eerst de waarden bovenaan: daar maakt een andere waarde het meeste verschil voor wat een cursist ziet. Het is de gevoeligheid van het model, geen klinische waarheid: een waarde die hier ontbreekt kan klinisch belangrijk zijn maar in de huidige casussen weinig uitmaken.
 
@@ -95,7 +95,7 @@ Analyse: engine 0.6.0, commit `54ca9e2`. Alle waarden in het register zijn `plac
 | 79 | `drug.ino.pvr.hill` | modelwaarde | – | K1 | 0,102 | – | Stikstofmonoxide: Hill-exponent PVR-effect | alle 1 (1–2) | Aanname bouwer R1a | low | placeholder |
 | 80 | `hemo.tau_fill` | modelwaarde | – | K7 | 0,0537 | – | Tijdconstante van de diastolische vulling (korter = vulling ook bij hoge frequentie compleet) (s) | neonaat 0,05 (0,03–0,08); zuigeling 0,06 (0,04–0,09); kind 0,08 (0,05–0,11); volwassene 0,1 (0,07–0,14) | Modelparameter, aanname bouwer R1a | low | placeholder |
 
-80 waarden zijn in ten minste één casus bepalend. Het register telt 830 waarden.
+80 waarden zijn in ten minste één casus bepalend. Het register telt 847 waarden.
 
 ## Per casus
 

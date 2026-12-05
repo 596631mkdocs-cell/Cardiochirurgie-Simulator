@@ -120,3 +120,7 @@ waar het vandaan komt.
     dezelfde invoer verandert, krijgt een nieuwe modelnaam. Een beoordeling per stap veegt de weg binnen de stap.
     Een lijst van regels die mogen afwijken legt die regels zelf vast, niet alleen de rest van het bestand.
     (Tegenlezing van het herstel van review R11.1, T1–T8.)
+34. **Elke kant van een vergelijking eindigt op haar eigen eindmoment, en een lijn verschilt niet vóór haar oorzaak.**
+    Toets het laatste punt van beide kanten (ook een kant die van buitenaf stopt), korte toestanden tussen twee
+    trendpunten, een cursor vóór de wijziging en na het einde, en lees in de browsertest wat er werkelijk getekend is.
+    (Review R8c.3, B1–B4 en B6.)

@@ -909,3 +909,7 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   gat van een prik, tijdstempels binnen een stap, risicotreffers in MA, het doel van T0). Het model van de OK-fysica
   heet daarom `ok-11.1.1`. Een export van `ok-11.1` wordt bij het inlezen gemeld als een ander model en niet als
   gelijk nagespeeld.
+- **A570** (review R8c.3 B2) Een periode van circulatiestilstand in Wat als loopt van het begin van de stap waarin de
+  stilstand ontstond tot het begin van de stap waarin de circulatie terugkwam, zoals de meldingen van de engine die
+  momenten noemen. De precisie is één tijdstap. Een periode van één stap blijft als band zichtbaar (minstens 3 px). Het eerste verschil in ritme of circulatie
+  ("ritme anders vanaf") volgt dezelfde afspraak (tegenlezing R8c.3 T2).
