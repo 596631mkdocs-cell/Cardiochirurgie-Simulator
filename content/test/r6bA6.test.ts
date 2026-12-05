@@ -8,13 +8,16 @@ import { SCENARIOS, scenarioById } from '../index';
 import { KALIBRATIE_R6_3, voorspel } from '../kalibratie';
 import { casusMet, leesResultaat } from './r6bA4-analyse';
 import {
-  PROEFCASUSSEN, RAPPORT_PAD, STRAF_PER_DOEL, TE_BEPALEN_SD, TERUGVIND_MARGE, TIJD_BREEDTE_MIN, TWEELING_PATROON, Z_ONTBREEKT,
-  bepaalbaarheid, breedte, richtingen, doelenPad, doelfouten, eigen, evalueer, leesDoelen, leesVoorstel, nelderMead, naarWaarden, rapport,
+  PROEFCASUSSEN, RAPPORT_PAD, STRAF_PER_DOEL, TE_BEPALEN_SD, TERUGVIND_MARGE, TIJD_BREEDTE_MIN, TWEELING_MARGE, TWEELING_PATROON, Z_ONTBREEKT,
+  bepaalbaarheid, breedte, jacobiaan, naarA118, richtingen, type Evaluatie, doelenPad, doelfouten, eigen, evalueer, leesDoelen, leesVoorstel, nelderMead, naarWaarden, rapport,
   spiegel, vingerafdruk, voorstelPad, zWaarde, zoekdoelen, zoekruimte, type Doel, type DoelenBestand,
 } from './r6bA6-afstel';
 import { TWEELING_VRAGEN } from './r6bA6-vragen';
 import { sha256Exact } from '../../packages/physio-engine/test/exact';
 import { versheid } from './versheid';
+
+// Tegenlezing 6b-A.6 T8: the fingerprint of cases and register before any test of this file computes anything.
+const BIJ_LADEN = [sha256Exact(SCENARIOS), sha256Exact(REGISTER_FILES)];
 
 const OPNIEUW = 'npx vite-node scripts/dev/r6bA6_afstellen.ts --casus <casus> (minuten, op de achtergrond)';
 
@@ -93,6 +96,17 @@ describe('6b-A.6 A3: de maat van de vastlegging', () => {
     expect(zWaarde('maximaal_min', 12, { typisch: 10, laag: 9.8, hoog: 10.2 })).toBeCloseTo(2, 12); // 0.4 → 1 min
     expect(zWaarde('maximaal_min', 12, { typisch: 10, laag: 8, hoog: 12 })).toBeCloseTo(0.5, 12);
     expect(zWaarde('waarde', null, { typisch: 10 })).toBe(Z_ONTBREEKT);
+    // Tegenlezing T7 (A436): a main answer in minutes also counts with a width of at least one minute.
+    expect(breedte('waarde', { typisch: 3.67, laag: 3.3, hoog: 4.03 }, 'min')).toBe(TIJD_BREEDTE_MIN);
+    expect(breedte('waarde', { typisch: 3.67, laag: 3.3, hoog: 4.03 }, 'mmHg')).toBeCloseTo(0.73, 12);
+  });
+  it('tegenlezing T4: een band met breedte 0 is een fout van de doelen, geen weigering van het model', () => {
+    const d = structuredClone(leesDoelen('V2'));
+    const doel = d.doelen.find((g) => g.vraag.id === 'A3') as Doel; // CVD in mmHg; a time in minutes keeps 1 minute
+    doel.antwoord.waarde = { typisch: 0 };
+    expect(doelfouten(d).join(' ')).toMatch(/A3.*breedte 0/);
+    const z = zoekruimte('V2', ['peri.p0']);
+    expect(() => evalueer('V2', z, [0.5], [doel])).toThrow(/breedte 0/);
   });
   it('een toetsdoel in de zoekset geeft een fout; toetsdoelen tellen niet mee in de kosten', () => {
     const d = leesDoelen('V2');
@@ -126,6 +140,15 @@ describe('6b-A.6: zoeker en bepaalbaarheid (mutatieproeven op bekende functies)'
       }
     }
   });
+  it('tegenlezing T1: de Jacobiaan van een lineaire functie is haar matrix, ook aan de rand', () => {
+    const a = [[2, -1, 0], [0.5, 3, 4]];
+    const f = (x: number[]): Evaluatie => ({ kosten: 0, doelen: a.map((rij, k) => ({ id: `d${k}`, split: 'kalibratie', veld: 'waarde', model: 0, typisch: 0, z: rij.reduce((s2, c, i) => s2 + c * (x[i] as number), 0), binnen: null })) });
+    for (const x of [[0.5, 0.5, 0.5], [0, 1, 0.02]]) {
+      const ref = a.map((rij) => rij.reduce((s2, c, i) => s2 + c * (x[i] as number), 0));
+      const j = jacobiaan(f, x, ref);
+      for (let k = 0; k < 2; k++) for (let i = 0; i < 3; i++) expect(j[k]?.[i]).toBeCloseTo(a[k]?.[i] as number, 10);
+    }
+  });
   it('bepaalbaarheid: los te bepalen, zonder invloed, en samenhang', () => {
     const los = bepaalbaarheid(['a', 'b'], [[10, 0], [0, 10]]);
     expect(los.map((b) => b.te_bepalen)).toEqual([true, true]);
@@ -133,6 +156,10 @@ describe('6b-A.6: zoeker en bepaalbaarheid (mutatieproeven op bekende functies)'
     const zonder = bepaalbaarheid(['a', 'b'], [[10, 0], [0, 0]]);
     expect(zonder.map((b) => b.te_bepalen)).toEqual([true, false]);
     expect(zonder[1]?.reden).toMatch(/geen invloed/);
+    // Tegenlezing T3: a value that moves the targets, but too little alone, is not "geen invloed".
+    const weinig = bepaalbaarheid(['a', 'b'], [[10, 1], [0, 2]]);
+    expect(weinig[1]?.te_bepalen).toBe(false);
+    expect(weinig[1]?.reden).toMatch(/te weinig invloed alleen.*2\.2 bandbreedtes/);
     const samen = bepaalbaarheid(['a', 'b'], [[10, 10]]); // one target sees only a + b
     expect(samen.map((b) => b.te_bepalen)).toEqual([false, false]);
     expect(samen[0]?.reden).toMatch(/samenhang.*b/);
@@ -166,6 +193,14 @@ describe('6b-A.6 A4: tweelingproef', () => {
       expect(pr.length, `${c}: geen enkele combinatie te bepalen: de proef zegt niets`).toBeGreaterThan(0);
       expect(pr.length).toBe(v.richtingen.length);
       for (const r of pr) expect(r.verschil, `${c} richting sd ${r.sd}`).toBeLessThanOrEqual(TERUGVIND_MARGE);
+      // Tegenlezing T1: the judgement follows from the stored J, at the bands of the targets and at A118.
+      expect(v.bepaalbaarheid).toEqual(bepaalbaarheid(v.zoekruimte.map((z) => z.id), v.j));
+      expect(v.richtingen).toEqual(richtingen(v.zoekruimte.map((z) => z.id), v.j));
+      const a118 = naarA118(d.doelen, v.j);
+      expect(v.bij_a118).toEqual({ bepaalbaarheid: bepaalbaarheid(v.zoekruimte.map((z) => z.id), a118), richtingen: richtingen(v.zoekruimte.map((z) => z.id), a118) });
+      expect(v.j.length).toBe(v.doelen.filter((x) => x.split === 'kalibratie').length);
+      // Tegenlezing T6: the proposal says why each start stopped.
+      for (const z of v.zoekruns) expect(['kosten', 'grootte', 'budget']).toContain(z.gestopt);
       for (const [i, p] of pw.entries()) {
         expect(p.te_bepalen).toBe(v.bepaalbaarheid[i]?.te_bepalen);
         if (p.te_bepalen) expect(p.verschil, `${c} ${p.id}`).toBeLessThanOrEqual(TERUGVIND_MARGE);
@@ -173,6 +208,41 @@ describe('6b-A.6 A4: tweelingproef', () => {
       }
     });
   }
+  it('tegenlezing T5: de criteria liggen vast (A4: ±10 %, terugvinden binnen 0,05; te bepalen bij sd ≤ 0,25)', () => {
+    expect(TWEELING_MARGE).toBe(0.1);
+    expect(TERUGVIND_MARGE).toBe(0.05);
+    expect(TE_BEPALEN_SD).toBe(0.25);
+    expect(TWEELING_PATROON).toEqual([0.3, 0.7]);
+  });
+  it('tegenlezing T5: de tweelingdoelen van V2 zijn het modelantwoord bij de verschoven waarden, met een band van ±10 %', () => {
+    const d = leesDoelen('V2');
+    const z = zoekruimte('V2');
+    const e = evalueer('V2', z, d.tweeling?.x as number[], d.doelen, false);
+    expect(e.afgewezen).toBeUndefined();
+    for (const u of e.doelen) expect(u.z, `${u.id}.${u.veld}`).toBe(0);
+    for (const g of d.doelen) {
+      const b = g.antwoord.waarde as { typisch: number; laag: number; hoog: number };
+      expect(b.hoog - b.typisch).toBeCloseTo(TWEELING_MARGE * Math.abs(b.typisch), 10);
+      expect(b.typisch - b.laag).toBeCloseTo(TWEELING_MARGE * Math.abs(b.typisch), 10);
+    }
+  }, 120_000);
+  it('tegenlezing T1: één kolom van J opnieuw gerekend (V2, reexpl.open_s) is gelijk aan het voorstel', () => {
+    const v = leesVoorstel('V2');
+    const d = leesDoelen('V2');
+    const i = v.zoekruimte.findIndex((w) => w.id === 'reexpl.open_s');
+    const kal = zoekdoelen(d.doelen);
+    const at = (f: number) => {
+      const x = [...v.beste.x];
+      x[i] = f;
+      return evalueer('V2', v.zoekruimte, x, kal).doelen.map((u) => u.z);
+    };
+    const xi = v.beste.x[i] as number;
+    const hi = Math.min(1, xi + 0.05);
+    const lo = Math.max(0, xi - 0.05);
+    const kol = at(hi).map((zh, k) => (zh - (at(lo)[k] as number)) / (hi - lo));
+    const opgeslagen = v.j.map((rij) => rij[i] as number);
+    if (v.model.engine_version === ENGINE_VERSION) expect(kol).toEqual(opgeslagen);
+  }, 120_000);
   it('kleine tweeling die hier rekent: V2, reexpl.open_s uit A12', () => {
     const z = zoekruimte('V2', ['reexpl.open_s']);
     const q = KALIBRATIE_R6_3.vragen.find((x) => x.id === 'A12');
@@ -214,7 +284,7 @@ describe('6b-A.6 A5–A6: het script verandert niets, herhaalbaar en vers', () =
     });
   }
   it('rekenen verandert geen casus en geen register', () => {
-    const voor = [sha256Exact(SCENARIOS), sha256Exact(REGISTER_FILES)];
+    const voor = BIJ_LADEN;
     const z = zoekruimte('V2');
     const d = leesDoelen('V2');
     evalueer('V2', z, z.map(() => 0.9), zoekdoelen(d.doelen));

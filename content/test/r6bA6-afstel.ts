@@ -45,6 +45,8 @@ export const STOP_GROOTTE = 1e-3;
 export const J_STAP = 0.05;
 /** Eigenvalues of JᵀJ below this fraction of the largest count as zero (no information in that direction). */
 const EIGEN_NUL = 1e-9;
+/** A column of J (z per whole range) at most this large counts as no influence at all. */
+const GEEN_INVLOED = 1e-6;
 /** A value takes part in a direction without information when its component there is larger than this. */
 const DEELNAME_MIN = 1e-3;
 // Nelder–Mead coefficients (the standard ones).
@@ -111,6 +113,8 @@ export function doelfouten(d: DoelenBestand): string[] {
       if (!Number.isFinite(b.typisch)) f.push(`${q.id}.${v}: typisch geen getal`);
       if ((b.laag === undefined) !== (b.hoog === undefined)) f.push(`${q.id}.${v}: laag en hoog horen samen`);
       if (b.laag !== undefined && b.hoog !== undefined && !(b.laag <= b.typisch && b.typisch <= b.hoog && b.laag < b.hoog)) f.push(`${q.id}.${v}: niet laag ≤ typisch ≤ hoog`);
+      // Tegenlezing 6b-A.6 T4: a band of width 0 (typisch 0 without laag and hoog) gives no z.
+      if (!(breedte(v, b, q.eenheid) > 0)) f.push(`${q.id}.${v}: breedte 0 (geef laag en hoog)`);
     }
   }
   return f;
@@ -118,16 +122,21 @@ export function doelfouten(d: DoelenBestand): string[] {
 
 // ---- The measure of the registration (A3) ----
 
-/** The width of a band: hoog − laag; without them half the typical answer (A118); a time at least one minute. */
-export function breedte(veld: Veld, b: Band): number {
+/**
+ * The width of a band: hoog − laag; without them half the typical answer (A118). A time counts with a width of at
+ * least one minute: "begint na" and "maximaal na" (protocol), and a main answer in minutes (tegenlezing 6b-A.6 T7, A436).
+ */
+export function breedte(veld: Veld, b: Band, eenheid = ''): number {
   const w = b.laag !== undefined && b.hoog !== undefined ? b.hoog - b.laag : Math.abs(b.typisch) / 2;
-  return veld === 'waarde' ? w : Math.max(w, TIJD_BREEDTE_MIN);
+  return veld === 'waarde' && eenheid !== EENHEID_MINUTEN ? w : Math.max(w, TIJD_BREEDTE_MIN);
 }
+/** The unit of a question whose main answer is a time. */
+export const EENHEID_MINUTEN = 'min';
 
 /** z = (model − typisch) / width; no answer from the model counts as Z_ONTBREEKT. */
-export function zWaarde(veld: Veld, model: number | null, b: Band): number {
+export function zWaarde(veld: Veld, model: number | null, b: Band, eenheid = ''): number {
   if (model === null) return Z_ONTBREEKT;
-  const w = breedte(veld, b);
+  const w = breedte(veld, b, eenheid);
   if (!(w > 0)) throw new Error(`breedte 0 voor ${veld} (typisch ${b.typisch})`);
   return (model - b.typisch) / w;
 }
@@ -204,21 +213,23 @@ export function evalueer(casus: string, ruimte: Zoekwaarde[], x: number[], doele
   const aanpassen = (s: Scenario) => casusMet(s, inst);
   const out: DoelUitkomst[] = [];
   let kosten = 0;
-  try {
-    for (const d of doelen) {
-      const p: Voorspelling = voorspel(d.vraag, aanpassen);
-      for (const v of VELDEN) {
-        const b = d.antwoord[v];
-        if (!b) continue;
-        const model = p[v];
-        const z = zWaarde(v, model, b);
-        const binnen = b.laag !== undefined && b.hoog !== undefined && model !== null ? model >= b.laag && model <= b.hoog : null;
-        out.push({ id: d.vraag.id, split: d.vraag.split, veld: v, model, typisch: b.typisch, z, binnen });
-        if (d.vraag.split === 'kalibratie') kosten += z * z;
-      }
+  for (const d of doelen) {
+    // Only the model may refuse (tegenlezing 6b-A.6 T4): an error in the measure or the targets is no refusal.
+    let p: Voorspelling;
+    try {
+      p = voorspel(d.vraag, aanpassen);
+    } catch (e) {
+      return { kosten: STRAF_PER_DOEL * nKal, afgewezen: `geweigerd: ${(e as Error).message}`, doelen: [] };
     }
-  } catch (e) {
-    return { kosten: STRAF_PER_DOEL * nKal, afgewezen: `geweigerd: ${(e as Error).message}`, doelen: [] };
+    for (const v of VELDEN) {
+      const b = d.antwoord[v];
+      if (!b) continue;
+      const model = p[v];
+      const z = zWaarde(v, model, b, d.vraag.eenheid);
+      const binnen = b.laag !== undefined && b.hoog !== undefined && model !== null ? model >= b.laag && model <= b.hoog : null;
+      out.push({ id: d.vraag.id, split: d.vraag.split, veld: v, model, typisch: b.typisch, z, binnen });
+      if (d.vraag.split === 'kalibratie') kosten += z * z;
+    }
   }
   return { kosten, doelen: out };
 }
@@ -231,7 +242,9 @@ export function spiegel(f: number): number {
   return m <= 1 ? m : 2 - m;
 }
 
-export interface Zoekrun { start: number[]; x: number[]; kosten: number; evaluaties: number }
+/** Why a start stopped (tegenlezing 6b-A.6 T6): the costs or the simplex converged, or the budget ran out. */
+export type Stop = 'kosten' | 'grootte' | 'budget';
+export interface Zoekrun { start: number[]; x: number[]; kosten: number; evaluaties: number; gestopt: Stop }
 
 /**
  * Minimise f over [0, 1]^n with Nelder–Mead from `start`, at most `budget` evaluations. Deterministic: the same start
@@ -254,11 +267,18 @@ export function nelderMead(f: (x: number[]) => number, start: number[], budget: 
   }
   const sorteer = () => simplex.sort((a, b) => a.k - b.k);
   sorteer();
+  let gestopt: Stop = 'budget';
   while (evaluaties < budget) {
     const best = simplex[0] as { x: number[]; k: number };
     const worst = simplex[n] as { x: number[]; k: number };
-    if (worst.k - best.k < STOP_KOSTEN) break;
-    if (Math.max(...simplex.map((p) => Math.max(...p.x.map((xi, i) => Math.abs(xi - (best.x[i] as number)))))) < STOP_GROOTTE) break;
+    if (worst.k - best.k < STOP_KOSTEN) {
+      gestopt = 'kosten';
+      break;
+    }
+    if (Math.max(...simplex.map((p) => Math.max(...p.x.map((xi, i) => Math.abs(xi - (best.x[i] as number)))))) < STOP_GROOTTE) {
+      gestopt = 'grootte';
+      break;
+    }
     const c = Array.from({ length: n }, (_, i) => simplex.slice(0, n).reduce((a, p) => a + (p.x[i] as number), 0) / n);
     const punt = (t: number) => box(c.map((ci, i) => ci + t * (ci - (worst.x[i] as number))));
     const xr = punt(NM_REFLECT);
@@ -285,7 +305,7 @@ export function nelderMead(f: (x: number[]) => number, start: number[], budget: 
     sorteer();
   }
   const b = simplex[0] as { x: number[]; k: number };
-  return { start: s0, x: b.x, kosten: b.k, evaluaties };
+  return { start: s0, x: b.x, kosten: b.k, evaluaties, gestopt };
 }
 
 // ---- What can be determined ----
@@ -373,7 +393,9 @@ export function bepaalbaarheid(ids: string[], j: number[][]): Bepaalbaarheid[] {
     const te_bepalen = sd <= TE_BEPALEN_SD;
     let reden: string | null = null;
     if (!te_bepalen) {
-      if (sd_alleen > TE_BEPALEN_SD) reden = 'geen invloed: de doelen verschuiven te weinig met deze waarde';
+      // Tegenlezing 6b-A.6 T3: "geen invloed" only when the targets do not move at all; otherwise say how much.
+      if (!(kol > GEEN_INVLOED)) reden = 'geen invloed: de doelen verschuiven niet met deze waarde';
+      else if (sd_alleen > TE_BEPALEN_SD) reden = `te weinig invloed alleen: over het hele bereik verschuiven de doelen samen ${kol.toFixed(1)} bandbreedtes (nodig: ${(1 / TE_BEPALEN_SD).toFixed(0)})`;
       else {
         // The value it is most coupled with: largest |correlation| of the columns of J.
         let beste = -1;
@@ -470,6 +492,13 @@ export interface Voorstel {
   doelen: DoelUitkomst[];
   bepaalbaarheid: Bepaalbaarheid[];
   richtingen: Richting[];
+  /** J at the solution: per calibration answer (rows, in the order of `doelen`) the change of z per fraction of the range. */
+  j: number[][];
+  /**
+   * Tegenlezing 6b-A.6 T2: the same judgement if every answer had the width of A118 (half the typical answer, a time at
+   * least one minute) instead of the band of the targets. Real answers are wider than the twin bands.
+   */
+  bij_a118: { bepaalbaarheid: Bepaalbaarheid[]; richtingen: Richting[] };
   tweeling?: {
     x: number[];
     per_waarde: { id: string; waar: number; gevonden: number; verschil: number; te_bepalen: boolean; teruggevonden: boolean | null }[];
@@ -482,6 +511,20 @@ export interface Voorstel {
 export function vingerafdruk(casus: string, d: DoelenBestand) {
   const s = SCENARIOS.find((x) => x.id === casus);
   return { engine_version: ENGINE_VERSION, register: sha256Exact(REGISTER_FILES), scenario: sha256Exact(s), doelen: sha256Exact(d) };
+}
+
+/** The rows of J (calibration answers, in evaluation order) rescaled from the band width of the targets to A118. */
+export function naarA118(doelen: Doel[], j: number[][]): number[][] {
+  const factoren: number[] = [];
+  for (const d of zoekdoelen(doelen)) {
+    for (const v of VELDEN) {
+      const b = d.antwoord[v];
+      if (!b) continue;
+      factoren.push(breedte(v, b, d.vraag.eenheid) / breedte(v, { typisch: b.typisch }, d.vraag.eenheid));
+    }
+  }
+  if (factoren.length !== j.length) throw new Error('J past niet bij de doelen');
+  return j.map((rij, k) => rij.map((x) => x * (factoren[k] as number)));
 }
 
 /** The search for one case. */
@@ -515,9 +558,11 @@ export function afstellen(d: DoelenBestand, opties: { budget?: number; log?: (m:
   const eb = ev(best.x);
   const ref = zVector(eb);
   const j = ref ? jacobiaan(ev, best.x, ref) : [];
-  const bep = bepaalbaarheid(ruimte.map((z) => z.id), j);
-  const richt = richtingen(ruimte.map((z) => z.id), j);
+  const ids = ruimte.map((z) => z.id);
+  const bep = bepaalbaarheid(ids, j);
+  const richt = richtingen(ids, j);
   const alle = evalueer(d.casus, ruimte, best.x, d.doelen, false);
+  const ja118 = naarA118(d.doelen, j);
   const v: Voorstel = {
     beschrijving: 'Ronde 6b-A.6: voorstel van het afstelscript. Verandert niets aan model, register of casussen. Placeholder: doelen zijn eigen keuze of tweeling, geen klinische waarheid.',
     casus: d.casus,
@@ -532,6 +577,8 @@ export function afstellen(d: DoelenBestand, opties: { budget?: number; log?: (m:
     doelen: alle.doelen,
     bepaalbaarheid: bep,
     richtingen: richt,
+    j,
+    bij_a118: { bepaalbaarheid: bepaalbaarheid(ids, ja118), richtingen: richtingen(ids, ja118) },
     rekentijd_s: Math.round((Date.now() - t0) / 1000),
   };
   if (d.tweeling) {
@@ -614,25 +661,32 @@ export function rapport(voorstellen: Voorstel[]): string {
   r.push('> waarheid. Het verandert niets aan model, register of casussen; een voorstel toepassen is een eigen stap met review.');
   r.push('');
   r.push('Maat: z = (model − typisch) / (hoog − laag), zonder laag en hoog de helft van het typische antwoord (A118); begint na');
-  r.push(`en maximaal na met een breedte van minstens ${TIJD_BREEDTE_MIN} minuut. Gezocht wordt het minimum van de som van z² over de`);
+  r.push(`en maximaal na, en een antwoord in minuten, met een breedte van minstens ${TIJD_BREEDTE_MIN} minuut (A436). Gezocht wordt het minimum van de som van z² over de`);
   r.push('kalibratiedoelen, binnen het registerbereik van de waarden die 6b-A.4 voor de casus koos. Toetsdoelen tellen niet mee.');
   r.push(`Te bepalen: de standaardafwijking (in delen van het bereik) is hooguit ${TE_BEPALEN_SD}, als elk antwoord op één`);
-  r.push('bandbreedte na bekend is; samenhang tussen waarden telt mee.');
+  r.push('bandbreedte na bekend is; samenhang tussen waarden telt mee. **Dat hangt af van de breedte van de doelen.** De');
+  r.push(`tweelingdoelen hebben een smalle band (±${TWEELING_MARGE * 100} % van het antwoord, breedte ${TWEELING_MARGE * 200} %). Echte antwoorden zijn breder: de`);
+  r.push('kolom "bij A118" geeft hetzelfde oordeel als elk antwoord de breedte van A118 had (de helft van het typische antwoord);');
+  r.push('daar ligt minder vast. Zo\'n oordeel is een lineaire benadering rond de oplossing (A433).');
   for (const v of voorstellen) {
     r.push('');
     r.push(`## ${v.casus}`);
     r.push('');
     r.push(`Kosten (som z²) ${fmt(v.beste.kosten)}; ${v.evaluaties} evaluaties, waarvan ${v.afgewezen} afgewezen (geweigerd of ongeldig); rekentijd ${v.rekentijd_s} s. Engine ${v.model.engine_version}, commit ${v.commit.slice(0, 7)}.`);
+    const stops = v.zoekruns.map((z, k) => `start ${k + 1}: ${z.gestopt === 'budget' ? `**budget op** (${z.evaluaties} evaluaties, niet geconvergeerd)` : `geconvergeerd (${z.gestopt}, ${z.evaluaties} evaluaties)`}, kosten ${fmt(z.kosten)}`);
     r.push('');
-    r.push('| Waarde | Bereik | Register | Gevonden | sd (samen) | sd (alleen) | Te bepalen | Waarom niet | Tweeling: waar | Teruggevonden |');
-    r.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+    r.push(`Zoeker: ${stops.join('; ')}. Langs een richting die de doelen niet vastleggen, drijft de zoeker; daar zegt het gevonden punt niets.`);
+    r.push('');
+    r.push('| Waarde | Bereik | Register | Gevonden | sd (samen) | sd (alleen) | Te bepalen | Waarom niet | Te bepalen bij A118 (sd) | Tweeling: waar | Teruggevonden |');
+    r.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
     v.zoekruimte.forEach((z, i) => {
       const b = v.bepaalbaarheid[i] as Bepaalbaarheid;
       const w = v.beste.waarden[i]?.value ?? null;
       const tw = v.tweeling?.per_waarde[i];
       const waar = tw ? fmt(z.bereik[0] + tw.waar * (z.bereik[1] - z.bereik[0])) : '–';
       const terugv = tw ? (tw.teruggevonden === null ? 'n.v.t.' : tw.teruggevonden ? `ja (${fmt(tw.verschil, 2)})` : `**nee** (${fmt(tw.verschil, 2)})`) : '–';
-      r.push(`| \`${z.id}\` | ${fmt(z.bereik[0])}–${fmt(z.bereik[1])} | ${fmt(z.register)} | ${fmt(w)} | ${fmt(b.sd, 2)} | ${fmt(b.sd_alleen, 2)} | ${b.te_bepalen ? 'ja' : 'nee'} | ${b.reden ?? ''} | ${waar} | ${terugv} |`);
+      const a = v.bij_a118.bepaalbaarheid[i] as Bepaalbaarheid;
+      r.push(`| \`${z.id}\` | ${fmt(z.bereik[0])}–${fmt(z.bereik[1])} | ${fmt(z.register)} | ${fmt(w)} | ${fmt(b.sd, 2)} | ${fmt(b.sd_alleen, 2)} | ${b.te_bepalen ? 'ja' : 'nee'} | ${b.reden ?? ''} | ${a.te_bepalen ? 'ja' : 'nee'} (${fmt(a.sd, 2)}) | ${waar} | ${terugv} |`);
     });
     r.push('');
     if (v.richtingen.length) {
@@ -644,6 +698,8 @@ export function rapport(voorstellen: Voorstel[]): string {
         r.push(`- sd ${fmt(ri.sd, 2)}: ${termen}${tw ? `; tweeling ${tw.teruggevonden ? 'teruggevonden' : '**niet teruggevonden**'} (${fmt(tw.verschil, 2)})` : ''}`);
       });
     } else r.push('Geen enkele combinatie van waarden ligt met deze doelen vast.');
+    r.push('');
+    r.push(`Bij de breedte van A118: ${v.bij_a118.richtingen.length ? `${v.bij_a118.richtingen.length} combinatie(s) vast (sd ${v.bij_a118.richtingen.map((x) => fmt(x.sd, 2)).join(', ')})` : 'geen enkele combinatie vast'}.`);
     r.push('');
     r.push('| Doel | Split | Antwoord | Model | Typisch | z | Tussen laag en hoog |');
     r.push('| --- | --- | --- | --- | --- | --- | --- |');

@@ -891,3 +891,7 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A435** (ronde 6b-A.6) V1 heeft geen vragen in de vragenlijst; de tweelingproef gebruikt zeven eigen vragen in
   hetzelfde formaat (`content/test/r6bA6-vragen.ts`, herkomst "eigen keuze"). Ze zijn geen voorstel voor een
   vragenlijst over V1.
+- **A436** (ronde 6b-A.6, tegenlezing T7, besluit 3 december) Een antwoord dat zelf een tijd in minuten is (zoals "na
+  hoeveel minuten is de MAP onder 60"), telt met een breedte van ten minste 1 minuut, net als begint na en maximaal na
+  in het protocol. Het protocol zegt dit niet letterlijk; het volgt de kleinste breedte die het voor tijden noemt
+  (A481).
