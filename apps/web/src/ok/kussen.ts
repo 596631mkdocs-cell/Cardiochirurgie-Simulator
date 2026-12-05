@@ -106,6 +106,18 @@ const BLEND_EPS = 1e-14;
 const CELL_EPS = 1e-9;
 /** Active-set rounds for pressing couplings that would pull. */
 const ACTIVE_ROUNDS = 12;
+/**
+ * Structural (review R11.1, B1): a pivot of the small system below this fraction of its own diagonal means that a
+ * coupling repeats what the earlier ones already fix (two instruments on the same patch, or a patch that is a blend of
+ * two others). Far above rounding (1e-16) and far below any two patches a hand can tell apart (about 1e-5 mm).
+ */
+const DEPENDENT_EPS = 1e-9;
+/**
+ * Structural (review R11.1, B1): the relative give of each coupling in a set with dependent couplings. Such a set is
+ * solved with every coupling as a very stiff spring instead of a hard condition: couplings that agree are met to this
+ * fraction, couplings that contradict each other (one patch pushed up and down at once) are met halfway.
+ */
+const SOFT_EPS = 1e-6;
 /** Three components per node. */
 const DIM = 3;
 /** Four nodes per tetrahedron; 3 × 3 entries in its inverse edge matrix. */
@@ -697,12 +709,16 @@ export function meshFor(spec: MeshSpec, ids: KussenIds): Mesh {
   return m;
 }
 
-/** Solve S λ = r for a small dense symmetric positive definite S (Gaussian elimination). */
-function solveSmall(S: number[][], r: number[]): number[] {
+/**
+ * Solve S λ = r for a small dense symmetric positive definite S (Gaussian elimination). Null when a row depends on the
+ * rows before it (`guard`): there is then no single λ, and a zero pivot would give NaN.
+ */
+function solveSmall(S: number[][], r: number[], guard: boolean): number[] | null {
   const m = r.length;
   const A = S.map((row) => [...row]);
   const b = [...r];
   for (let i = 0; i < m; i++) {
+    if (guard && !(((A[i] as number[])[i] as number) > DEPENDENT_EPS * ((S[i] as number[])[i] as number))) return null;
     for (let k = i + 1; k < m; k++) {
       const f = (A[k] as number[])[i] as number / ((A[i] as number[])[i] as number);
       for (let c = i; c < m; c++) (A[k] as number[])[c] = ((A[k] as number[])[c] as number) - f * ((A[i] as number[])[c] as number);
@@ -731,6 +747,8 @@ export class KussenToestand {
   private u: Float64Array | null = null;
   private joint: Entry[] = [];
   private scale = 1;
+  /** The drawn state was solved with dependent couplings (see `SOFT_EPS`). */
+  private soft = false;
 
   /** `minVolume`: the smallest volume ratio of a tetrahedron in the drawn state (register); 0 draws without a limit. */
   constructor(readonly mesh: Mesh, readonly minVolume = 0) {}
@@ -783,19 +801,25 @@ export class KussenToestand {
     return !!this.groups.get(group)?.has(role);
   }
 
-  /** Solve a set of couplings: pressing couplings that would pull let go. */
-  private solve(list: Entry[]) {
+  /**
+   * Solve a set of couplings: pressing couplings that would pull let go. Returns whether the set had dependent couplings
+   * and was solved softly (review R11.1, B1); a set without them is solved exactly as before.
+   */
+  private solve(list: Entry[], soft = false): boolean {
     for (const c of list) { c.active = true; c.lam = 0; }
     for (let round = 0; round < ACTIVE_ROUNDS; round++) {
       const act = list.filter((c) => c.active);
-      if (!act.length) return;
+      if (!act.length) return soft;
       const S = act.map((a) => act.map((b) => dotFrom(a.b.w, b.b.w, Math.max(a.b.first, b.b.first), this.mesh.nd)));
-      const lam = solveSmall(S, act.map((c) => c.target));
+      if (soft) S.forEach((row, i) => { row[i] = (row[i] as number) * (1 + SOFT_EPS); });
+      const lam = solveSmall(S, act.map((c) => c.target), !soft);
+      if (!lam) return this.solve(list, true);
       act.forEach((c, i) => { c.lam = lam[i] as number; });
       const pulling = act.filter((c) => c.oneSided && Math.sign(c.lam) === Math.sign(-c.target) && c.lam !== 0);
-      if (!pulling.length) return;
+      if (!pulling.length) return soft;
       for (const c of pulling) { c.active = false; c.lam = 0; }
     }
+    return soft;
   }
 
   /** The force of a coupling on the tissue along its direction (N), solved with its own instrument's couplings. */
@@ -836,7 +860,7 @@ export class KussenToestand {
     if (this.u) return this.u;
     const all: Entry[] = [];
     for (const g of this.groups.values()) for (const c of g.values()) all.push({ ...c });
-    this.solve(all);
+    this.soft = this.solve(all);
     this.joint = all;
     const u = this.mesh.displacement(all.map((c) => ({ b: c.b, lam: c.lam })));
     // The linear pad cannot show a displacement of the order of its own thickness: a cell would pass through itself. What
@@ -931,8 +955,16 @@ export class KussenToestand {
 
   /** Elastic energy of the drawn state (N·mm): ½ Σ λ · target for a load of couplings only. */
   energie(): number {
-    this.state();
-    return this.joint.reduce((e, c) => e + (c.active ? (c.lam * c.target) / 2 : 0), 0);
+    const u = this.state();
+    if (!this.soft) return this.joint.reduce((e, c) => e + (c.active ? (c.lam * c.target) / 2 : 0), 0);
+    // Dependent couplings do not all reach their target (review R11.1, B1): the energy is that of the displacement the
+    // patches really have.
+    return this.joint.reduce((e, c) => {
+      if (!c.active) return e;
+      let q = 0;
+      c.b.dofs.forEach((d, m) => { q += (c.b.wt[m] as number) * (u[d] as number); });
+      return e + (c.lam * q) / 2;
+    }, 0);
   }
 
   /** N4: how far the drawn state is from equilibrium and how well each coupled patch follows its instrument. */
