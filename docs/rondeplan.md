@@ -26,7 +26,7 @@ staat in `docs/tijdpad-R2.md`. Nieuwe rondes staan elk in een eigen bestand in
 | 6b-B | IC | Kalibratie met de vragenlijst | wacht op de ingevulde vragenlijst | hieronder (ronde 6b) |
 | 8c | IC | Vrij oefenen in de IC: wat als | 8c.1 en 8c.2 in main; herstel na review R8c in PR #39; 8c.3 gebouwd, gestapeld op #39, wacht op speelmoment | `docs/rondes/ronde-8c.md` |
 | 10 | OK | Twee instrumenten tegelijk: het pincet (desktop; VR ligt stil) | 10.0 en 10.1 in `main`; 10.2–10.4 na ronde 11 | `docs/rondes/ronde-10.md` |
-| 11 | OK | Weefsel dat echt vervormt | 11.1 quasi-statisch gebouwd (besluit 3 december), PR #46 in review | `docs/rondes/ronde-11.md` |
+| 11 | OK | Weefsel dat echt vervormt | 11.1 in `main` (#46); criteria 11.2 klaar, wachten op beslissingen | `docs/rondes/ronde-11.md` |
 | 12 | OK | Draad en knopen | na 11 | hieronder |
 | 13 | OK | Canulatie met tabaksbuidelhechting | wacht op de chirurg | hieronder |
 | U3 | UI | IC aan bed (B) en voorschrijven (B), met F6, F7 en F10 uit het speelmoment van 2 december | samengevoegd (#41); aanvulling U3.11–U3.15 uit #38 in review | `docs/rondes/ronde-U3.md` |
