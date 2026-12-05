@@ -467,7 +467,7 @@ export function cv(xs: number[]): number {
 }
 
 /** The pose a fraction f of the way from one pose to the next (the hand moves in a straight line between two frames). */
-function mixPose(from: NeedlePose, to: NeedlePose, f: number): NeedlePose {
+export function mixPose(from: NeedlePose, to: NeedlePose, f: number): NeedlePose {
   return {
     c: [from.c[0] + (to.c[0] - from.c[0]) * f, from.c[1] + (to.c[1] - from.c[1]) * f, from.c[2] + (to.c[2] - from.c[2]) * f],
     theta: from.theta + (to.theta - from.theta) * f, yaw: from.yaw + (to.yaw - from.yaw) * f, roll: from.roll + (to.roll - from.roll) * f,
@@ -897,8 +897,8 @@ export class OrSim {
   }
 
   /** An event from a task layer on top of the physics (round 8: risk structures, landmarks). */
-  logEvent(kind: OrEvent['kind'], text: string) {
-    this.log(kind, text);
+  logEvent(kind: OrEvent['kind'], text: string, t?: number) {
+    this.log(kind, text, t);
   }
 
   /**

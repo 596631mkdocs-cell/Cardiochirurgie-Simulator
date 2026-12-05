@@ -220,16 +220,43 @@ describe('Review R11.1 B2: een risicostructuur wordt per fysicastap beoordeeld',
     };
   }
 
+  /** The same motion in one frame of `span` seconds (then held): how far the way through the tissue is judged. */
+  function runIn(name: string, span: number) {
+    const m = MOTIONS[name] as (typeof MOTIONS)[string];
+    const { t, b } = task();
+    m.start(t, b);
+    const to = m.end(b);
+    const t0 = t.sim.t;
+    t.update(span, to.c, to.theta, b.yaw, b.roll);
+    for (let i = 0; i < 3; i++) t.update(H, to.c, to.theta, b.yaw, b.roll);
+    return { hits: t.hits.map((v) => ({ risk: v.risk, t: v.t - t0 })), cs: t.passClearance().cs, events: t.sim.events.filter((e) => e.kind === 'risico').map((e) => e.t - t0) };
+  }
+  for (const name of Object.keys(MOTIONS)) {
+    it(`B2 binnen één stap, ${name} (tegenlezing T3): dezelfde weg door het weefsel geeft dezelfde treffer en vrije afstand, ook als hij in één stap of een halve wordt afgelegd`, () => {
+      const ref = runIn(name, 0.1);
+      expect(ref.hits.map((v) => v.risk)).toEqual(['cs']);
+      // From above the tissue in one step the point does not prick but slides (the physics, N13): that way stays out.
+      for (const span of name === 'insteek en erdoor' ? [0.05, 0.025] : [0.05, 0.025, H, H / 2]) {
+        const r = runIn(name, span);
+        expect(r.hits.map((v) => v.risk), `${span}`).toEqual(['cs']);
+        // The way is judged every quarter of a millimetre; the free distance changes at most as fast as the needle moves.
+        expect(Math.abs(r.cs - ref.cs), `${span}`).toBeLessThan(0.15);
+        // The moment: at the same part of the motion (the needle is 12 mm under way; a quarter of a millimetre is 2 %).
+        expect(Math.abs((r.hits[0] as { t: number }).t / Math.max(span, H) - (ref.hits[0] as { t: number }).t / 0.1), `${span}`).toBeLessThan(0.05);
+        expect(r.events, `${span}`).toEqual(r.hits.map((v) => v.t));
+      }
+    });
+  }
+
   for (const name of Object.keys(MOTIONS)) {
     it(`B2 ${name}: treffer, tijdstip en vrije afstand zijn gelijk bij 1, 2, 3, 5 en 12 beelden en een onregelmatige reeks`, () => {
       const ref = run(name, 12);
       expect(ref.hits.map((v) => v.risk)).toEqual(['cs']);
       expect(ref.cs).toBeLessThan(0);
       expect(ref.inTissue).toBe((MOTIONS[name] as (typeof MOTIONS)[string]).inAtEnd);
-      // The moment is that of a physics step within the motion, not the end of the frame.
+      // The moment lies within the motion, not at the end of the frame.
       expect((ref.hits[0] as { t: number }).t).toBeGreaterThan(0);
       expect((ref.hits[0] as { t: number }).t).toBeLessThan(0.05);
-      expect(Math.abs((ref.hits[0] as { t: number }).t * 120 - Math.round((ref.hits[0] as { t: number }).t * 120))).toBeLessThan(1e-6);
       expect(ref.events).toEqual(ref.hits.map((v) => v.t));
       for (const n of [1, 2, 3, 5, 'reeks'] as const) {
         const r = run(name, n);
