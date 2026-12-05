@@ -928,3 +928,12 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   de pomp na de opdrachten die nog wachten niet loopt (nooit gestart, een stop of stand-by wacht nog, al op stand-by),
   en altijd op iNO (dat loopt via de ventilator). Wie een start intrekt waar een wachtende stand-by op leunt, trekt de
   stand-by mee in. Of in het echt een stop of een latere stand-by moet winnen, is niet nagegaan (V363).
+- **A499** (IC 15.1, tegenlezing) Een MDO aan bed (bijeenroepen of besluit) kan in een dienst niet: de dienst weigert
+  het, en het venster "Procedures en besluiten" zegt waarom. Het geplande MDO is de enige bespreking (besluit 1a).
+- **A500** (IC 15.1, taakcontract) Invoer voor een taak met deelstappen draagt de dienstklok van het moment van invoer
+  (`Dienst.nu()`). Een stempel in een deelstap die al gerekend is, of een stempel die geen tijd is, wordt geweigerd in
+  plaats van later toegepast. Structurele keuze.
+- **A501** (IC 15.1) Een alarmitem in de wachtrij krijgt de stap waarop het alarm eindigde en zegt dan "voorbij om …".
+  Het blijft nieuw tot je de IC opent: gezien is gezien, ook als het alarm al voorbij is.
+- **A502** (IC 15.1) De IC-patiënt in een dienst speelt op het niveau uit het startmenu, zoals los; tips die al getoond
+  zijn, komen in dezelfde dienst niet terug. Buiten het dienstscherm staat de klok stil, met die reden.

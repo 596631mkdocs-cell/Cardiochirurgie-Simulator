@@ -400,3 +400,7 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   er als die te laat komt? Nu: zolang je nodig hebt, zonder gevolg (A495); gevolgen in 15.2.
 - **V372** (IC 15.1) Welke IC-patiënt en welke bespreking vormen samen een realistische eerste dienst overdag? En wat
   stelt een ervaren collega op als referentie voor prioriteren (nodig voor 15.3)? Nu: D1 als proef van de klok (A496).
+- **V373** (IC 15.1, voor het OK-spoor in 15.2) Het taakcontract rekent een taak met deelstappen per dienststap van
+  1 s, en de invoer van zo'n taak staat nog niet in de dienstlog. Voor de OK-taak is nodig: rekenen tot `nu()` binnen
+  een stap (vloeiend beeld) en een logregel voor gestempelde invoer (replay). Welke vorm wil het OK-spoor? Dat is een
+  formaatkeuze voor 15.2.
