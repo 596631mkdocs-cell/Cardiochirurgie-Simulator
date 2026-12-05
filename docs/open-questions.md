@@ -400,7 +400,13 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   er als die te laat komt? Nu: zolang je nodig hebt, zonder gevolg (A495); gevolgen in 15.2.
 - **V372** (IC 15.1) Welke IC-patiënt en welke bespreking vormen samen een realistische eerste dienst overdag? En wat
   stelt een ervaren collega op als referentie voor prioriteren (nodig voor 15.3)? Nu: D1 als proef van de klok (A496).
-- **V373** (IC 15.1, voor het OK-spoor in 15.2) Het taakcontract rekent een taak met deelstappen per dienststap van
-  1 s, en de invoer van zo'n taak staat nog niet in de dienstlog. Voor de OK-taak is nodig: rekenen tot `nu()` binnen
-  een stap (vloeiend beeld) en een logregel voor gestempelde invoer (replay). Welke vorm wil het OK-spoor? Dat is een
-  formaatkeuze voor 15.2.
+- **V373** (IC 15.1, voor het OK-spoor in 15.2) Wat het taakcontract voor de OK-taak nog mist. Punt 1 en 2 uit de
+  reactie van het OK-spoor in #59 zijn in 15.1 verwerkt: `tot(τ)` om tot `nu()` te rekenen, en een taak bepaalt zelf
+  hoe ver haar invoer reikt. Open voor 15.2:
+  - (3) rekentijd per beeld, en het plafond van de OK (`or.stap_plafond`) tegenover "de beeldsnelheid doet er niet
+    toe" (D9): één van de twee moet wijken;
+  - (4) wat de OK-taak hoort bij stilstand en bij weggaan en terugkomen (`hervat()` of de focus in `stap` of `tot`),
+    zodat het verschil in de stand van de hand niet als één beweging telt;
+  - (5) de OK-stap als geheel getal vanaf de dienststap van haar begin (`k0·n + j`), zonder kommagetallen;
+  - (6) de dienstlog voor de OK: tijd per monster of een verwijzing naar `dsim-or-poses`, met de modelnaam. Dit is een
+    formaatbesluit voor 15.2 of 15.4.

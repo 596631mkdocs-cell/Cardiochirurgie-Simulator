@@ -276,24 +276,132 @@ describe('D7: de knop in de wachtrij doet wat het item zegt', () => {
   });
 });
 
-/** A deterministic task with 120 sub-steps per step and stamped input (for the contract the OR needs in round 15.2). */
+/**
+ * A deterministic task with 120 sub-steps per step and stamped input (for the contract the OR needs in round 15.2). With
+ * `tot` it computes ahead to the continuous clock (OK-spoor, #59 point 1); without it only on the step boundary.
+ */
 class ProefTaak implements DienstTaak {
   readonly id = 'proef';
   x = 0;
   v = 0;
   pad: number[] = [];
+  /** Global sub-steps computed so far. */
+  gerekend = 0;
   readonly invoer = new DeelstapInvoer<number>(120);
   klaar = false;
-  stap(k: number, dt: number): void {
+  readonly tot?: (tau: number, dt: number) => void;
+  constructor(metTot = true) {
+    if (metTot) this.tot = (tau, dt) => this.reken(this.invoer.index(tau, dt), dt);
+  }
+  private reken(totG: number, dt: number): void {
     const h = dt / this.invoer.n;
-    for (let j = 0; j < this.invoer.n; j++) {
-      for (const nv of this.invoer.neem(k * this.invoer.n + j, dt)) this.v = nv;
+    for (; this.gerekend < totG; this.gerekend++) {
+      for (const nv of this.invoer.neem(this.gerekend, dt)) this.v = nv;
       this.x += this.v * h;
     }
+  }
+  stap(k: number, dt: number): void {
+    this.reken((k + 1) * this.invoer.n, dt);
     this.pad.push(this.x);
   }
   einde(): void {}
 }
+
+/**
+ * A task whose input is a state, not an event (#59 point 2): samples of a hand position. A sub-step uses the latest
+ * sample at or before its end, so it can only be computed once a sample at or after its end is there; on the step
+ * boundary the task finishes with the last sample it has.
+ */
+class ProefStand implements DienstTaak {
+  readonly id = 'stand';
+  x = 0;
+  pad: number[] = [];
+  gerekend = 0;
+  readonly n = 120;
+  private monsters: { tau: number; pos: number }[] = [];
+  klaar = false;
+  readonly tot?: (tau: number, dt: number) => void;
+  constructor(metTot = true) {
+    if (metTot) this.tot = (tau, dt) => {
+      const laatste = this.monsters.at(-1)?.tau ?? -1;
+      this.reken(Math.floor((Math.min(tau, laatste) * this.n) / dt + 1e-9), dt);
+    };
+  }
+  monster(tau: number, pos: number): void {
+    this.monsters.push({ tau, pos });
+  }
+  private reken(totG: number, dt: number): void {
+    const h = dt / this.n;
+    for (; this.gerekend < totG; this.gerekend++) {
+      const eind = ((this.gerekend + 1) * dt) / this.n;
+      const m = [...this.monsters].reverse().find((x) => x.tau <= eind + 1e-12);
+      this.x += (m?.pos ?? 0) * h;
+    }
+  }
+  stap(k: number, dt: number): void {
+    this.reken((k + 1) * this.n, dt);
+    this.pad.push(this.x);
+  }
+  einde(): void {}
+}
+
+describe('taakcontract: een taak rekent vooruit tot nu() (OK-spoor, #59 punt 1 en 2)', () => {
+  it('na een half beeld van 0,5 s zijn de 60 deelstappen tot nu() gerekend; de grens maakt de stap af', () => {
+    const p = new ProefTaak();
+    const d = new Dienst(D1, ctx, [p]);
+    d.verstreken(0.5);
+    expect(p.gerekend).toBe(60);
+    expect(p.pad).toEqual([]);
+    d.verstreken(0.5);
+    expect(p.gerekend).toBe(120);
+    expect(p.pad.length).toBe(1);
+  });
+  it('met tot per beeld hetzelfde pad als zonder tot, bij elke beeldreeks, met invoer gestempeld op nu()', () => {
+    let seed = 11;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    for (const f of [() => 1 / 10, () => 1 / 60, () => 1 / 144, () => rnd() * 0.3]) {
+      const reeks = Array.from({ length: 900 }, f);
+      const speelMet = (metTot: boolean) => {
+        const p = new ProefTaak(metTot);
+        const d = new Dienst(D1, ctx, [p]);
+        reeks.forEach((c, i) => {
+          if (i % 7 === 0) expect(p.invoer.voegToe(d.nu(), (i % 5) - 2)).toBe(true);
+          d.verstreken(c);
+        });
+        return p;
+      };
+      const met = speelMet(true);
+      const zonder = speelMet(false);
+      expect(met.pad.length).toBeGreaterThan(5);
+      expect(met.pad).toEqual(zonder.pad);
+    }
+  });
+  it('een taak met een stand als invoer mag minder ver komen dan nu(); met en zonder tot hetzelfde pad', () => {
+    const reeks = Array.from({ length: 600 }, (_, i) => (i % 3 === 0 ? 1 / 30 : 1 / 50));
+    const speelMet = (metTot: boolean) => {
+      const p = new ProefStand(metTot);
+      const d = new Dienst(D1, ctx, [p]);
+      let tussen = 0;
+      reeks.forEach((c, i) => {
+        p.monster(d.nu(), Math.sin(i / 10));
+        d.verstreken(c);
+        if (metTot && d.nu() > 0) tussen = Math.max(tussen, p.gerekend - d.stapIndex * p.n);
+      });
+      return { p, tussen };
+    };
+    const met = speelMet(true);
+    const zonder = speelMet(false);
+    expect(met.tussen).toBeGreaterThan(0);
+    expect(met.p.pad).toEqual(zonder.p.pad);
+  });
+  it('met de klok stil rekent geen taak vooruit', () => {
+    const p = new ProefTaak();
+    const d = new Dienst(D1, ctx, [p]);
+    d.stil('pauze', true);
+    d.verstreken(0.5);
+    expect(p.gerekend).toBe(0);
+  });
+});
 
 describe('taakcontract: invoer die te laat komt of geen tijd is (tegenlezing Fable T2)', () => {
   it('een stempel in een deelstap die al gerekend is, wordt geweigerd in plaats van stil later toegepast', () => {

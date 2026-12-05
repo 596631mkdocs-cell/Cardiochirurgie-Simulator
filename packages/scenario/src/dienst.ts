@@ -92,8 +92,16 @@ export function dienstFouten(raw: unknown, ctx: DienstContext): { veld: string; 
  */
 export interface DienstTaak {
   readonly id: string;
-  /** One step: from time k·dt to (k+1)·dt. */
+  /** One step: from time k·dt to (k+1)·dt. After `tot`, it computes only what is left up to (k+1)·dt. */
   stap(k: number, dt: number): void;
+  /**
+   * Optional: compute ahead towards the continuous shift time τ (`Dienst.nu()`, always before the next step boundary),
+   * so a task can be drawn up to date in every frame (the OR, round 15.2). Only sub-steps that lie wholly before τ;
+   * the task itself decides how far its input lets it go (input that is a state, such as a hand position, may need a
+   * sample at or after a sub-step's end), and may stop short of τ. The outcome must equal the outcome without `tot`:
+   * `stap(k)` on the boundary finishes whatever is left. Called after every real-time advance while the clock runs.
+   */
+  tot?(tau: number, dt: number): void;
   /** The shift ends at time index k: the task closes what is open. */
   einde(k: number): void;
   /** The task has ended by itself and needs no more steps. */
@@ -329,6 +337,10 @@ export class Dienst {
       if (this.schuld < 0) this.schuld = 0;
       this.stap();
       n++;
+    }
+    if (this.status === 'loopt') {
+      const tau = this.nu();
+      for (const taak of this.taken) if (!taak.klaar) taak.tot?.(tau, this.dt);
     }
     return n;
   }

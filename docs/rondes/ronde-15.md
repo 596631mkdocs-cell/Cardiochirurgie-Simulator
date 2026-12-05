@@ -195,3 +195,6 @@ Bij de bouw vastgelegd:
 - niveau, tips en stilstand buiten het dienstscherm (A502);
 - de testhaak heet `dsim.dienst.stappen`, en de balktekst is die van de app;
 - open voor 15.2: vloeiend rekenen van een deeltaak en invoer in de dienstlog (V373).
+
+Na de reactie van het OK-spoor in #59 heeft het taakcontract een optionele `tot(τ, dt)`: rekenen tot de doorlopende
+tijd, zonder dat de uitkomst verandert. De overige punten voor de OK-taak staan in V373, voor 15.2.

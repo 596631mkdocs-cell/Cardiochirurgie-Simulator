@@ -44,6 +44,11 @@ klinisch getal bijgekomen.
   geweigerd. Het venster "Procedures en besluiten" zegt in de dienst waarom de knop er niet is.
 - **Taakcontract strenger.** Invoer met een stempel in een deelstap die al gerekend is, wordt geweigerd
   (`voegToe` geeft `false`) in plaats van stil later toegepast. Een stempel uit `Dienst.nu()` komt nooit te laat.
+- **Rekenen tot nu()** (reactie van het OK-spoor in #59, punt 1 en 2). Een taak kan een optionele methode
+  `tot(τ, dt)` hebben. Na elke stap van de echte tijd, met de klok lopend, rekent ze de deelstappen die helemaal vóór
+  `nu()` liggen. Ze mag minder ver komen als haar invoer een stand is, zoals de hand. `stap(k)` maakt op de grens de
+  rest af. De uitkomst is gelijk aan die zonder `tot`; dat bewijzen twee proeftaken, één met gebeurtenissen en één met
+  standen.
 - **Stilstand altijd met reden.** Buiten het dienstscherm staat de klok stil met de reden "buiten het dienstscherm".
 - **Preset D1** (`content/diensten/D1.json`): V6 (10:45) met M2 om 10:50, 30 minuten. Het schema weigert bij de start
   wat niet kan (D13).
@@ -56,10 +61,12 @@ klinisch getal bijgekomen.
 - De IC-debrief kent de dienst alleen in één zin. Wat je in de wachtrij zag en wanneer, staat alleen in het
   dienstoverzicht.
 - Er is één preset; D1 is een proef van de klok, geen beeld van een echte dienst (A496, V372).
-- **Voor 15.2 (OK-spoor), niet opgelost.** Een taak met deelstappen rekent per dienststap van 1 s, dus het beeld van
-  de OK zou per seconde verspringen. Invoer van zo'n taak staat nog niet in de dienstlog, dus een replay kent haar
-  niet. Het contract moet in 15.2 met de OK-adapter mee: rekenen tot `nu()` binnen een stap, en een logregel voor
-  gestempelde invoer. Dat is een formaatkeuze buiten de criteria van 15.1 (Fable T3, V373).
+- **Voor 15.2 (OK-spoor), niet opgelost.** Het rekenen tot `nu()` zit er nu in (punt 1 en 2 van het OK-spoor).
+  Open voor 15.2 zijn nog vier punten (V373):
+  - de rekentijd per beeld, en het plafond van de OK tegenover D9;
+  - de OK bij stilstand en bij weggaan;
+  - de OK-stap als geheel getal;
+  - de invoer van de OK in de dienstlog, wat een formaatkeuze is.
 - `MAX_STEPS_PER_CALL` (40) kan met de grens van 1 s per aanroep niet bereikt worden; hij blijft staan als vangnet,
   zoals in het IC-scherm los.
 
@@ -96,6 +103,7 @@ apps/web/src/sim/dienst.test.ts` (uitvoer `.werk/mutaties15*.txt`) en voor het s
 | niveau | de dienst start altijd als aios | rood (T7) |
 | tips | elk bezoek aan de IC begint met lege tips | rood (Fable T7) |
 | alarm voorbij | geen eindstap / regel zonder "voorbij" | rood / rood (Fable T8) |
+| tot (#59) | de dienst roept `tot` niet aan / `tot` tot de volgende grens in plaats van `nu()` / `tot` ook met de klok stil | rood / rood / rood |
 
 ## Eigen controle tegen `docs/lessen-uit-reviews.md`
 
@@ -158,3 +166,10 @@ de grens voortgezet. De tweede was dezelfde tegenlezer met het andere model. Ze 
 - T7: niveau, en tips die bij elk bezoek opnieuw kwamen. Verwerkt: tips horen bij de dienst.
 - T8: een voorbij alarm bleef "nieuw" met "Naar de IC". Verwerkt: het item krijgt zijn eindstap en de regel zegt "voorbij om …". Het blijft nieuw tot je de IC opent: gezien is gezien (D5).
 - Losse punten: stilstand zonder reden buiten het dienstscherm (verwerkt, met e2e); D15 noemde `dsim.dienst.advance` en de tekst "geen klinisch hulpmiddel": in het rondebestand rechtgezet naar `stappen` en de echte balktekst.
+
+## Reactie van het OK-spoor op het taakcontract (#59)
+
+Het OK-spoor ging akkoord voor 15.1 met de IC en het MDO, en noemde zes punten voor de OK-taak:
+- punt 1 (rekenen tot `nu()`) en punt 2 (invoer die een stand is) zijn verwerkt, met tests die eerst rood waren en
+  drie mutaties;
+- de punten 3 tot 6 horen volgens het OK-spoor zelf bij 15.2 en staan in V373.
