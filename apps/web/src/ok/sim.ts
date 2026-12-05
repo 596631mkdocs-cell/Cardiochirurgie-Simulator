@@ -131,8 +131,10 @@ export interface OrParams {
  * their own version: 'ok-10.0.1' after the first repair, 'ok-10.0.2' after the rule for a tip that comes up was closed
  * (out by the entry hole unless it cuts its way up; a tear when leaving above the tear force). 'ok-11.1': round 11.1, the
  * pad as a quasi-static mesh and the whole physics in fixed steps (prick and tear at their moment within a step).
+ * 'ok-11.1.1': the repairs after review R11.1 (T0 judges the first touch, the risk structures per step and along the way,
+ * the moment within a step from the recorded motion): the same inputs can give another outcome.
  */
-export const OK_MODEL = 'ok-11.1';
+export const OK_MODEL = 'ok-11.1.1';
 /** Round 11.1: what the debrief says about the tissue model (N12). */
 export const WEEFSEL_NOTE = 'Het kussen is quasi-statisch en lineair elastisch gerekend: een maas van tetraëders waarin elke rekenstap een evenwicht is, zonder massa en zonder naveren (losgelaten staat het direct terug). Krachten en drempels zijn modelwaarden uit het register (placeholder). De kracht onder de naaldpunt en op de gaten wordt via de maas uitgelezen, elke last alsof hij alleen op het kussen staat; de bek, de schacht en het pincet houden de wet van ronde 7 bij hun diepte. Buiten het werkgebied is de maas grof; daar gelden voor de punt en de gaten ook de krachten van ronde 7 bij hun eigen indrukking. Een tweede instrument verandert de krachten op de naald niet. Grote vervormingen (meer dan enkele millimeters) zijn met een lineair model niet betrouwbaar: wordt een cel van de maas te plat, dan tekent het scherm een kleinere vervorming dan de belasting zou geven; de krachten in het paneel blijven die van de volle belasting.';
 /** T0: the targets are spread over this field around the middle of the pad (mm). */
