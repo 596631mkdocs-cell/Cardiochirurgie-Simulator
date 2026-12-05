@@ -301,7 +301,8 @@ de proef laat het mechanisme zien, niet welke knoop wat houdt.
 **Een knoop van deeltjes** (rekensommen op de maten, geen simulatie van een knoop):
 
 - Kruisen twee draden van 0,1245 mm, dan ziet een touw dat aan het eind van elke substap kijkt de kruising niet in
-  70 % van de gevallen bij 100 mm/s met één substap, en in 94 % (één substap) of 76 % (vier substappen) bij 500 mm/s.
+  70 % van de gevallen bij 100 mm/s met één substap, en in 94 % (één substap) of 76 % (vier substappen) bij
+  500 mm/s.
   Vanaf 20 substappen ziet het ze alle.
 - Een halve slag van de draad om zichzelf is 0,39 mm lang; een stukje touw is nu 0,5 mm. Zes stukjes per halve slag
   vraagt stukjes van 0,065 mm: 2301 deeltjes voor 150 mm draad, tegen 300 nu.
