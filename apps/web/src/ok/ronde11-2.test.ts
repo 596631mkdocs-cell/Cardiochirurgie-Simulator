@@ -571,6 +571,45 @@ describe('Ronde 11.2a P4: te ver heeft een gevolg', () => {
     }
   }, 60_000);
 
+  it('P4 tijdstip (review R11.1, B5 doorgetrokken): het moment van glippen volgt de vastgelegde weg van het pincet, niet die van de naaldhand', () => {
+    // The force of a plain lift, to put the holding force halfway a lift of 1 mm.
+    const free = grasped('A');
+    go(free.sim, free.at, { ...free.at, p: [free.at.p[0], free.at.p[1] + 1, free.at.p[2]] }, 0.05);
+    const full = (free.sim.greep as { kracht: number }).kracht;
+    expect(full).toBeGreaterThan(0.05);
+    const half = grasped('A');
+    go(half.sim, half.at, { ...half.at, p: [half.at.p[0], half.at.p[1] + 0.5, half.at.p[2]] }, 0.05);
+    // Close to linear in the lift, so that half the force is reached at about half the lift.
+    expect(Math.abs((half.sim.greep as { kracht: number }).kracht / full - 0.5)).toBeLessThan(0.02);
+    const opts = { wond: { holdForce: (half.sim.greep as { kracht: number }).kracht } };
+    /**
+     * The forceps lifts 1 mm in `fast` ms and then stands still, in frames of 1 ms; the needle hand follows `needle`.
+     * Returns the moment of slipping and the moment at which the recorded forceps passed 0,5 mm.
+     */
+    const run = (fast: number, lead: number, needle: (k: number) => Vec3) => {
+      const g = grasped('A', 0, 0, opts);
+      // Shift the start within the step.
+      for (let k = 0; k < lead; k++) g.sim.update(0.001, PARK, 200, 0, 0, g.at);
+      const t0 = g.sim.t;
+      for (let k = 1; k <= 30; k++) g.sim.update(0.001, needle(k), 200, 0, 0, { ...g.at, p: [g.at.p[0], g.at.p[1] + Math.min(1, k / fast), g.at.p[2]] });
+      expect(g.sim.geglipt).toBe(1);
+      const ev = pincet(g.sim).filter((e) => /glipt uit het pincet/.test(e.text))[0] as { t: number };
+      return { t: ev.t - t0, expected: (0.5 * fast) / 1000 };
+    };
+    const parked = () => PARK;
+    // The needle hand in the air: fast for 2 ms, then still. It touches nothing and may not move the moment of slipping.
+    const jumpy = (k: number): Vec3 => [PARK[0] + Math.min(6, 3 * k), PARK[1], PARK[2]];
+    for (const fast of [2, 4, 6]) {
+      for (const lead of [0, 3, 6]) {
+        const a = run(fast, lead, parked);
+        // Within the non-linearity of the force in the lift; an even division over the step is up to 4 ms off.
+        expect(Math.abs(a.t - a.expected), `tillen in ${fast} ms, begin ${lead} ms in de stap`).toBeLessThan(0.0003);
+        const b = run(fast, lead, jumpy);
+        expect(b.t, `naaldhand beweegt, tillen in ${fast} ms, begin ${lead} ms`).toBe(a.t);
+      }
+    }
+  }, 120_000);
+
   it('P4 rooster: 120 standen (kantelen, tillen, terugtrekken) eindigen heel of geglipt, nooit met een cel onder de grens', () => {
     const f = forcepsAttempt();
     const { sim } = f;
