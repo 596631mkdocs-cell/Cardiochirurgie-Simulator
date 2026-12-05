@@ -368,7 +368,8 @@ describe('Review R11.1 B2: een risicostructuur wordt per fysicastap beoordeeld',
         // The way is judged every quarter of a millimetre; the free distance changes at most as fast as the needle moves.
         expect(Math.abs(r.cs - ref.cs), `${span}`).toBeLessThan(0.15);
         // The moment: at the same part of the motion (the needle is 12 mm under way; a quarter of a millimetre is 2 %).
-        expect(Math.abs((r.hits[0] as { t: number }).t / Math.max(span, H) - (ref.hits[0] as { t: number }).t / 0.1), `${span}`).toBeLessThan(0.05);
+        // (Second tegenlezing: at the same part of the hand's own motion, also when that took only half a step.)
+        expect(Math.abs((r.hits[0] as { t: number }).t / span - (ref.hits[0] as { t: number }).t / 0.1), `${span}`).toBeLessThan(0.05);
         expect(r.events, `${span}`).toEqual(r.hits.map((v) => v.t));
       }
     });
@@ -395,6 +396,70 @@ describe('Review R11.1 B2: een risicostructuur wordt per fysicastap beoordeeld',
       }
     });
   }
+  /** The needle 12 mm straight through the sinus coronarius, in legs of [ms, part of the way at the end of the frame]. */
+  function legsRun(legs: [number, number][], motion: 'door' | 'eruit' = 'door') {
+    const { t, b } = task();
+    driveBite(t, b, 2 * H, 'in');
+    const t0 = t.sim.t;
+    const at = (f: number): [Vec3, number] => motion === 'eruit'
+      ? [[b.c[0], b.c[1] + 6 * f, b.c[2] - 12 * f], b.mid + (b.phiE - 8 - b.mid) * f]
+      : [[b.c[0], b.c[1], b.c[2] - 12 * f], b.mid];
+    const frame = (ms: number, f: number) => { const [c, th] = at(f); t.update(ms / 1000, c, th, b.yaw, b.roll); };
+    for (const [ms, f] of legs) frame(ms, f);
+    for (let i = 0; i < 3; i++) frame(1000 * H, (legs[legs.length - 1] as [number, number])[1]);
+    const ms = (v: number) => (v - t0) * 1000;
+    const all = t.sim.events.map((e) => e.t);
+    return {
+      hit: t.hits.filter((h) => h.risk === 'cs').map((h) => ms(h.t)),
+      cs: t.passClearance().cs,
+      sorted: all.every((v, i) => i === 0 || v >= (all[i - 1] as number)),
+      late: t.sim.events.filter((e) => e.t > t0 && (e.kind === 'scheur' || e.kind === 'terug')).map((e) => ms(e.t)),
+    };
+  }
+
+  it('B2 het tijdstip volgt de hand (tweede tegenlezing): een treffer valt op het moment dat de hand daar was, ook als ze eerst stilhield of daarna stilstaat', () => {
+    const slow = legsRun(Array.from({ length: 12 }, (_, i) => [100 / 12, (i + 1) / 12] as [number, number]));
+    expect(slow.hit.length).toBe(1);
+    // The part of the 12 mm at which the needle reaches the structure (a quarter of a millimetre is 2 %).
+    const part = (slow.hit[0] as number) / 100;
+    expect(part).toBeGreaterThan(0.15);
+    expect(part).toBeLessThan(0.3);
+    const cases: [string, [number, number][], number][] = [
+      ['in één stap', [[1000 * H, 1]], part * 1000 * H],
+      ['in 1 ms, daarna stil', [[1, 1]], part],
+      ['in 2 ms, daarna stil', [[2, 1]], 2 * part],
+      ['4 ms stil, dan in 1 ms', [[4, 0], [1, 1]], 4 + part],
+      ['2 ms stil, in 1 ms, weer stil', [[2, 0], [1, 1], [3, 1]], 2 + part],
+    ];
+    for (const [label, legs, want] of cases) {
+      const r = legsRun(legs);
+      const span = (legs.find(([, f]) => f === 1) as [number, number])[0];
+      expect(r.hit.length, label).toBe(1);
+      expect(Math.abs((r.hit[0] as number) - want), `${label}: ${r.hit[0]} ms, verwacht ${want}`).toBeLessThan(0.04 * span);
+      expect(Math.abs(r.cs - slow.cs), label).toBeLessThan(0.15);
+      // The events of the attempt stay in the order of their moments.
+      expect(r.sorted, label).toBe(true);
+    }
+  });
+
+  it('B2 heen en terug binnen één stap (tweede tegenlezing): de structuur is geraakt, ook als de naald aan het eind van de stap weer terug is', () => {
+    const slow = legsRun([...Array.from({ length: 12 }, (_, i) => [50 / 12, (i + 1) / 12] as [number, number]), ...Array.from({ length: 12 }, (_, i) => [50 / 12, 1 - (i + 1) / 12] as [number, number])]);
+    expect(slow.hit.length).toBe(1);
+    const part = (slow.hit[0] as number) / 50;
+    const r = legsRun([[(1000 * H) / 2, 1], [(1000 * H) / 2, 0]]);
+    expect(r.hit.length).toBe(1);
+    expect(Math.abs((r.hit[0] as number) - (part * 1000 * H) / 2)).toBeLessThan(0.04 * 1000 * H);
+    expect(Math.abs(r.cs - slow.cs)).toBeLessThan(0.15);
+    expect(r.sorted).toBe(true);
+  });
+
+  it('B2 eruit via het insteekgat (tweede tegenlezing): scheur en terugtrekken vallen op het moment dat de hand de naald eruit trok, niet aan het eind van de stap', () => {
+    const r = legsRun([[1, 1]], 'eruit');
+    expect(r.late.length).toBeGreaterThan(0);
+    // The hand stood still after 1 ms: nothing that the motion did can fall later.
+    for (const t of r.late) expect(t).toBeLessThanOrEqual(1 + 1e-9);
+    expect(r.sorted).toBe(true);
+  });
 });
 
 describe('Review R11.1 B3: T0 beoordeelt de eerste aanraking en zet het gat op de plek van de prik', () => {
