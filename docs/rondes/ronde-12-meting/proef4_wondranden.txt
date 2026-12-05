@@ -1,0 +1,94 @@
+# 1. Aantrekken met de staart in het pincet (spandraad)
+
+## Kussen 'vast', gaping 2 mm
+| hand getrokken (mm) | spanning lange eind (N) | spanning staart (N) | spleet bij de steek (mm) | spleet 4 mm ernaast (mm) | wandparen in contact | brug insteek / uitsteek (N) | draad door de steek (mm) | rest evenwicht | Newton |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0,000 | 0,000 | 2,000 | 2,000 | 0 | 0,000 / 0,000 | 0,00 | 5.2e-14 | 0 |
+| 1 | 0,216 | 0,030 | 1,377 | 1,763 | 0 | 0,000 / 0,251 | 0,47 | 6.6e-14 | 3 |
+| 2 | 0,370 | 0,098 | 0,625 | 1,500 | 0 | 0,001 / 0,427 | 1,00 | 8.0e-14 | 3 |
+| 3 | 0,527 | 0,163 | 0,000 | 1,236 | 2 | 0,002 / 0,602 | 1,53 | 7.3e-14 | 3 |
+| 4 | 0,703 | 0,214 | 0,000 | 0,980 | 6 | 0,003 / 0,795 | 2,04 | 8.5e-14 | 3 |
+| 5 | 0,891 | 0,263 | 0,000 | 0,767 | 9 | 0,042 / 0,995 | 2,54 | 8.7e-14 | 3 |
+| 6 | 1,070 | 0,376 | 0,000 | 0,630 | 10 | 0,045 / 1,183 | 3,05 | 7.9e-14 | 3 |
+| 7 | 1,252 | 0,499 | 0,000 | 0,496 | 13 | 0,049 / 1,369 | 3,55 | 9.5e-14 | 3 |
+| 8 | 1,435 | 0,624 | 0,000 | 0,379 | 14 | 0,053 / 1,552 | 4,05 | 7.5e-14 | 3 |
+De spleet bij de steek is dicht (< 0,01 mm) na 2,83 mm trekken.
+
+## Kussen 'vast', gaping 0 mm
+| hand getrokken (mm) | spanning lange eind (N) | spanning staart (N) | spleet bij de steek (mm) | spleet 4 mm ernaast (mm) | wandparen in contact | brug insteek / uitsteek (N) | draad door de steek (mm) | rest evenwicht | Newton |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0,000 | 0,000 | 0,000 | 0,000 | 0 | 0,000 / 0,000 | 0,00 | 5.2e-14 | 0 |
+| 1 | 0,286 | 0,000 | 0,000 | 0,000 | 36 | 0,000 / 0,331 | 0,39 | 6.1e-14 | 3 |
+| 2 | 0,496 | 0,000 | 0,000 | 0,000 | 36 | 0,050 / 0,566 | 0,89 | 6.3e-14 | 3 |
+| 3 | 0,685 | 0,116 | 0,000 | 0,000 | 36 | 0,053 / 0,771 | 1,41 | 6.8e-14 | 3 |
+| 4 | 0,872 | 0,242 | 0,000 | 0,000 | 36 | 0,054 / 0,969 | 1,91 | 7.7e-14 | 3 |
+| 5 | 1,060 | 0,369 | 0,000 | 0,000 | 36 | 0,056 / 1,163 | 2,42 | 6.8e-14 | 3 |
+| 6 | 1,247 | 0,498 | 0,000 | 0,000 | 36 | 0,059 / 1,352 | 2,92 | 7.0e-14 | 3 |
+| 7 | 1,435 | 0,628 | 0,000 | 0,000 | 36 | 0,064 / 1,536 | 3,41 | 6.5e-14 | 3 |
+| 8 | 1,623 | 0,759 | 0,000 | 0,000 | 36 | 0,070 / 1,716 | 3,90 | 7.4e-14 | 3 |
+
+## Kussen 'los', gaping 2 mm
+| hand getrokken (mm) | spanning lange eind (N) | spanning staart (N) | spleet bij de steek (mm) | spleet 4 mm ernaast (mm) | wandparen in contact | brug insteek / uitsteek (N) | draad door de steek (mm) | rest evenwicht | Newton |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0,000 | 0,000 | 2,000 | 2,000 | 0 | 0,000 / 0,000 | 0,00 | 2.5e-13 | 0 |
+| 1 | 0,185 | 0,005 | 1,565 | 1,842 | 0 | 0,000 / 0,221 | 0,45 | 4.9e-14 | 3 |
+| 2 | 0,295 | 0,025 | 0,879 | 1,573 | 0 | 0,000 / 0,351 | 1,03 | 6.1e-14 | 3 |
+| 3 | 0,406 | 0,046 | 0,203 | 1,311 | 0 | 0,001 / 0,485 | 1,60 | 6.5e-14 | 4 |
+| 4 | 0,534 | 0,056 | 0,000 | 1,073 | 5 | 0,002 / 0,640 | 2,14 | 6.7e-14 | 8 |
+| 5 | 0,671 | 0,071 | 0,000 | 0,986 | 12 | 0,046 / 0,808 | 2,69 | 6.9e-14 | 3 |
+| 6 | 0,784 | 0,133 | 0,000 | 1,005 | 14 | 0,050 / 0,954 | 3,26 | 5.8e-14 | 3 |
+| 7 | 0,902 | 0,198 | 0,000 | 1,019 | 15 | 0,056 / 1,108 | 3,82 | 6.5e-14 | 3 |
+| 8 | 1,023 | 0,263 | 0,000 | 1,021 | 15 | 0,066 / 1,269 | 4,37 | 6.0e-14 | 3 |
+De spleet bij de steek is dicht (< 0,01 mm) na 3,33 mm trekken.
+
+## Kussen 'los', gaping 0 mm
+| hand getrokken (mm) | spanning lange eind (N) | spanning staart (N) | spleet bij de steek (mm) | spleet 4 mm ernaast (mm) | wandparen in contact | brug insteek / uitsteek (N) | draad door de steek (mm) | rest evenwicht | Newton |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0,000 | 0,000 | 0,000 | 0,000 | 0 | 0,000 / 0,000 | 0,00 | 2.5e-13 | 0 |
+| 1 | 0,251 | 0,000 | 0,000 | 0,001 | 42 | 0,000 / 0,299 | 0,33 | 5.0e-14 | 3 |
+| 2 | 0,440 | 0,000 | 0,000 | -0,000 | 41 | 0,000 / 0,524 | 0,79 | 4.8e-14 | 6 |
+| 3 | 0,580 | 0,000 | 0,000 | 0,000 | 43 | 0,059 / 0,692 | 1,37 | 4.7e-14 | 3 |
+| 4 | 0,659 | 0,059 | 0,000 | 0,005 | 42 | 0,057 / 0,793 | 2,06 | 3.8e-14 | 3 |
+| 5 | 0,772 | 0,126 | 0,000 | 0,030 | 39 | 0,060 / 0,938 | 2,64 | 5.0e-14 | 3 |
+| 6 | 0,892 | 0,193 | 0,000 | 0,056 | 38 | 0,066 / 1,093 | 3,20 | 4.8e-14 | 3 |
+| 7 | 1,015 | 0,258 | 0,000 | 0,081 | 37 | 0,075 / 1,256 | 3,75 | 4.1e-14 | 3 |
+| 8 | 1,138 | 0,323 | 0,000 | 0,133 | 36 | 0,092 / 1,409 | 4,28 | 5.0e-14 | 3 |
+
+# 2. De gelegde steek: een gesloten lus die korter wordt (spandraad)
+
+## Kussen 'vast', gaping 2 mm; de lus bovenlangs is in rust 9,00 mm
+| lus ingekort (mm) | spanning bovenlangs (N) | spanning in het kanaal (N, laagste – hoogste) | spleet bij de steek (mm) | spleet 4 mm ernaast (mm) | brug per gat (N) | boven de doorsnijgrens van ronde 7 (3,5 N)? | rest evenwicht |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0,00 | 0,000 | 0,000 – 0,000 | 2,000 | 2,000 | 0,000 | nee | 0.0e+0 |
+| 0,50 | 0,095 | 0,000 – 0,051 | 1,495 | 1,800 | 0,128 | nee | 6.2e-14 |
+| 1,00 | 0,152 | 0,000 – 0,082 | 1,206 | 1,678 | 0,205 | nee | 6.5e-14 |
+| 1,50 | 0,168 | 0,009 – 0,090 | 1,070 | 1,628 | 0,225 | nee | 6.5e-14 |
+| 2,00 | 0,203 | 0,037 – 0,118 | 0,733 | 1,504 | 0,278 | nee | 7.1e-14 |
+| 2,50 | 0,236 | 0,067 – 0,148 | 0,395 | 1,379 | 0,330 | nee | 7.3e-14 |
+| 3,00 | 0,266 | 0,100 – 0,181 | 0,058 | 1,255 | 0,382 | nee | 7.8e-14 |
+| 3,50 | 0,296 | 0,142 – 0,218 | 0,000 | 1,130 | 0,435 | nee | 8.1e-14 |
+| 4,00 | 0,327 | 0,194 – 0,258 | 0,000 | 1,001 | 0,491 | nee | 8.2e-14 |
+
+## Kussen 'los', gaping 2 mm; de lus bovenlangs is in rust 9,00 mm
+| lus ingekort (mm) | spanning bovenlangs (N) | spanning in het kanaal (N, laagste – hoogste) | spleet bij de steek (mm) | spleet 4 mm ernaast (mm) | brug per gat (N) | boven de doorsnijgrens van ronde 7 (3,5 N)? | rest evenwicht |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0,00 | 0,000 | 0,000 – 0,000 | 2,000 | 2,000 | 0,000 | nee | 0.0e+0 |
+| 0,50 | 0,070 | 0,000 – 0,050 | 1,357 | 1,641 | 0,104 | nee | 1.2e-13 |
+| 1,00 | 0,139 | 0,000 – 0,080 | 0,721 | 1,282 | 0,193 | nee | 9.2e-14 |
+| 1,50 | 0,156 | 0,000 – 0,083 | 0,552 | 1,189 | 0,210 | nee | 8.6e-14 |
+| 2,00 | 0,156 | 0,000 – 0,083 | 0,550 | 1,188 | 0,210 | nee | 1.3e-13 |
+| 2,50 | 0,178 | 0,014 – 0,095 | 0,209 | 1,011 | 0,240 | nee | 1.1e-13 |
+| 3,00 | 0,206 | 0,029 – 0,110 | -0,000 | 0,828 | 0,277 | nee | 1.1e-13 |
+| 3,50 | 0,240 | 0,047 – 0,128 | -0,000 | 0,661 | 0,323 | nee | 9.7e-14 |
+| 4,00 | 0,280 | 0,069 – 0,150 | -0,000 | 0,518 | 0,377 | nee | 9.4e-14 |
+
+# 3. Hetzelfde aantrekken met het touw van deeltjes (vast kussen, gaping 2 mm), na 8 mm trekken
+| rekenwijze | spanning lange eind (N) | spleet bij de steek (mm) | spleet 4 mm ernaast (mm) | ms per stap |
+| --- | --- | --- | --- | --- |
+| C: spandraad | 1,435 | 0,000 | 0,379 | 1,79 |
+| B: touw zonder snelheid, 200 iteraties | 0,348 | 0,770 | 1,541 | 6,21 |
+| B: touw zonder snelheid, 2000 iteraties | 0,019 | 0,000 | 1,223 | 32,22 |
+| A: XPBD-touw, massa × 1e5, 100 substappen | 1,614 | 0,000 | 0,212 | 2,55 |
+| A: XPBD-touw, echte massa, 100 substappen | 0,000 | 2,000 | 2,000 | 1,54 |
+
+Alle controles geslaagd (de controles gaan over de spandraad; het touw wordt gemeten, niet geëist)

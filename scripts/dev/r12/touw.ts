@@ -17,6 +17,8 @@ import { Weefsel, norm, sub, type V3 } from './weefsel';
 const DIM = 3;
 /** Two eyelets stay at least this far apart along the chain (in segments). */
 const MARGE = 0.05;
+/** Largest slide of an eyelet along the chain in one iteration (in segments). */
+const SPRONG = 0.2;
 
 export interface TouwOpties {
   /** Distance between two particles (mm). */
@@ -238,7 +240,8 @@ export class Touw {
               for (let col = 0; col < nt; col++) sl += (this.Seff[row * nt + col]! / dt2) * this.lamOog[col]!;
               rt += ((1 - a) * x[DIM * i + c]! + a * x[DIM * (i + 1) + c]! - r[c]! - this.offset[row]! + sl) * t[c]!;
             }
-            o.s -= rt / l0;
+            // At most a fifth of a segment per iteration: a larger jump of the eyelet along the chain feeds itself.
+            o.s -= Math.max(-SPRONG, Math.min(SPRONG, rt / l0));
             // The eyelets keep their order along the chain.
             const lo = q > 0 ? this.ogen[q - 1]!.s + MARGE : 1;
             const hi = q + 1 < this.ogen.length ? this.ogen[q + 1]!.s - MARGE : n - 2 - MARGE;
