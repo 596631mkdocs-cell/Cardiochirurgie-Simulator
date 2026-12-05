@@ -2,12 +2,15 @@
  * Review R11.1 (issue #57) on round 11.1, findings B1–B7. Every test here replays the reviewer's probe with his input
  * and failed on `main` 0838203 before the fix.
  */
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { AnnulusTask, driveBite, mvParams, planBite, type BitePlan } from './annulus';
+import { readExport } from './attempt';
 import { forcepsSpec, holderSpec, needleSpec, withNeedle, type NeedleId } from './needles';
 import { KussenToestand } from './kussen';
 import { orParams } from './params';
-import { OrSim, type OrOptions, type OrParams, type Vec3 } from './sim';
+import { OK_MODEL, OrSim, type OrOptions, type OrParams, type Vec3 } from './sim';
 
 /** The fixed step of the physics (s). */
 const H = 1 / 120;
@@ -433,5 +436,21 @@ describe('Review R11.1 B4: de actuele belasting hoort bij de getekende maas; de 
     sim.update(1e-4, c(0, -1, -3.5), 180);
     expect(sim.force).toEqual(kept);
     expect(sim.forcePeak).toEqual(kept);
+  });
+});
+
+describe('Review R11.1, tegenlezing T4: andere uitkomst, andere modelversie', () => {
+  it('Model: een export van vóór het herstel (ok-11.1) speelt af met de melding dat het model anders is, en de uitkomst verschilt ook', () => {
+    // The probe of B3 (the tip from 12 mm beside the target onto it in one step), exported on `main` 0838203.
+    const file = readFileSync(new URL('./reference/r11-1-t0-voor-herstel.json', import.meta.url), 'utf8');
+    expect(createHash('sha256').update(file).digest('hex')).toBe('79859f3c415ad9c79ae2b9fcdbef27dc6eb285c654d6bf094cf449e2acb6db5e');
+    const old = JSON.parse(file) as { model: string; events: { text: string }[] };
+    expect(old.model).toBe('ok-11.1');
+    expect(old.events.map((e) => e.text)).toContain('Doel 1 geraakt (0,0 mm van het midden).');
+    expect(OK_MODEL).toBe('ok-11.1.1');
+    const r = readExport(file);
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-11\.1; dit is ok-11\.1\.1\)/);
+    expect(r.same).toBe(false);
+    expect(r.attempt.sim.events.map((e) => e.text)).toContain('Naast het doel (7,2 mm).');
   });
 });
