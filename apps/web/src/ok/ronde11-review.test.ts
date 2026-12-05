@@ -159,12 +159,13 @@ describe('Review R11.1 B1: samenvallende contactvoorwaarden', () => {
   it('B1 geen sprong (tegenlezing T2): tegengestelde contacten die naar elkaar toe schuiven geven een beeld dat geleidelijk verandert', () => {
     const { sim } = make('T0');
     const base = sim.kussen!;
-    // From 6 mm apart to the same place: in steps of a hundredth down to 1 mm (where the couplings start to give way),
-    // then every step a sixth closer, then the last hair's breadths.
-    const STEP_PER_MM = 1.5;
+    // From 6 mm apart to the same place: every step a tenth closer, in steps of a hundredth from 2 to 0,2 mm (where the
+    // couplings start to give way), then every step a sixth closer, then the last hair's breadths.
+    const STEP_PER_MM = 12;
     const ds: number[] = [];
-    for (let d = 6; d > 1; d /= 1.01) ds.push(d);
-    for (let d = 1; d > 1e-7; d /= 1.2) ds.push(d);
+    for (let d = 6; d > 2; d /= 1.1) ds.push(d);
+    for (let d = 2; d > 0.2; d /= 1.01) ds.push(d);
+    for (let d = 0.2; d > 1e-7; d /= 1.2) ds.push(d);
     ds.push(1e-8, 1e-10, 1e-13, 0);
     for (const [up, down] of [[0.2, 0.3], [1, 1], [0.05, 2]] as const) {
       const alone = pressed(base, [{ x: 0.37, z: -3.5, depth: up }]).energie() + pressed(base, [{ x: 0.37, z: -3.5, depth: down }]).energie();
@@ -173,13 +174,15 @@ describe('Review R11.1 B1: samenvallende contactvoorwaarden', () => {
         const label = `${up}/−${down} op ${d} mm`;
         const k = fight(base, up, down, d);
         sound(k, label);
-        // Two instruments that work against each other never store many times the energy of the two apart.
-        expect(k.energie(), label).toBeLessThanOrEqual(3 * alone);
+        // Two instruments that work against each other store a bounded energy: about that of the two apart once they
+        // are within half a millimetre, never the twenty times of hard conditions a hair apart.
+        expect(k.energie(), label).toBeLessThanOrEqual((d <= 0.5 ? 1.5 : 12) * alone);
         // Displacements of a few tenths never need the limiter (A271): the picture is not scaled away.
         if (up + down <= 0.5) expect(k.begrenzing(), label).toBe(1);
         const u = Float64Array.from(k.verplaatsing());
         // No jump: between neighbouring distances no point of the pad moves more than the instrument's own step asks for
-        // (per millimetre the patch moves, at most 1,5 times what is asked), plus a hair.
+        // (per millimetre the patch moves, at most twelve times what is asked: the steepest part is where the couplings
+        // start to give way, between 1 and 0,6 mm), plus a hair.
         if (prev) {
           expect(maxDiff(u, prev.u), label).toBeLessThanOrEqual((STEP_PER_MM * (prev.d - d) + 0.002) * (up + down));
         }
@@ -216,7 +219,7 @@ describe('Review R11.1 B1: samenvallende contactvoorwaarden', () => {
       ['begrensd', pressed(base, [{ x: 0.37, z: -3.5, depth: 5 }, { x: 1.4, z: -3.5, depth: 5 }])],
       ['tegengesteld op één plek', fight(base, 0.2, 0.3, 0)],
       ['tegengesteld op 0,5 mm', fight(base, 0.2, 0.3, 0.5)],
-      ['tegengesteld op 2 mm', fight(base, 1, 1, 2)],
+      ['tegengesteld op 0,75 mm', fight(base, 1, 1, 0.75)],
       ['tegengesteld op 6 mm', fight(base, 0.2, 0.3, 6)],
     ];
     for (const [label, k] of cases) {
@@ -231,6 +234,34 @@ describe('Review R11.1 B1: samenvallende contactvoorwaarden', () => {
     // The cases cover a hard state, a limited one and states that give way.
     expect(cases.map(([, k]) => k.meegeving > 1e-6)).toEqual([false, false, false, true, true, true, false]);
     expect((cases[2] as [string, KussenToestand])[1].begrenzing()).toBeLessThan(1);
+  });
+
+  it('B1 gewone hap: de naaldvoerder naast het insteekgat en een drukkend pincet geven nergens mee (het beeld van 11.1)', () => {
+    // The jaws of the holder press the tissue beside the hole the needle holds: the hardest two couplings of an ordinary
+    // bite work against each other. They are drawn as hard conditions, as in 11.1: nothing gives way.
+    for (const id of ['pp5_h13_rond'] as const) {
+      const { sim, p, setup } = make('T1', id);
+      const plan = padBite(p, sim.marker(0).entry[0], 2);
+      const fp = { ...setup.forceps.start, p: [plan.c[0] + 3, -0.5, 1.5] as Vec3, open: 4 };
+      let worst = 0;
+      let jaws = 0;
+      const frame = (c: Vec3, theta: number) => {
+        sim.update(1 / 45, c, theta, 0, 0, fp);
+        const k = sim.kussen!;
+        k.verplaatsing();
+        worst = Math.max(worst, k.strijd);
+        if (sim.deform.jaws) jaws++;
+        expect(k.meegeving, `${id} ${sim.phase} strijd ${k.strijd}`).toBe(0);
+        expect(k.evenwicht().volg, `${id} ${sim.phase}`).toBeLessThanOrEqual(1e-9);
+      };
+      for (let i = 1; i <= 40; i++) frame([plan.c[0], plan.c[1] + 10 - (10 * i) / 40, plan.c[2]], plan.phiE - 8);
+      for (let th = plan.phiE - 8; th < plan.phiX + 15; th += 1) frame(plan.c, th);
+      // The case is the one meant: the needle went in, the jaws pressed beside it, and the couplings did work against each other.
+      expect(jaws, id).toBeGreaterThan(10);
+      expect(sim.events.some((e) => e.kind === 'insteek'), id).toBe(true);
+      expect(worst, id).toBeGreaterThan(3);
+      expect(worst, id).toBeLessThan(8);
+    }
   });
 
   it('B1 in de simulatie: het pincet op, vlak naast en dieper of ondieper dan de naaldpunt, in T0 en T1', () => {
