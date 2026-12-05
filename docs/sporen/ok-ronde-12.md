@@ -12,6 +12,9 @@ tot V275). De werkstand van de chat van 11.2 staat in `docs/sporen/ok.md`.
   een touw van deeltjes. Het touw geeft met de echte massa geen kracht door en met een opgeschaalde massa een kracht
   die van de instelling en de beeldsnelheid afhangt.
 - **De criteria van 12.1 staan in deel B** (D1–D19, vijf beslispunten).
+- **Pull request #60** (`claude/stoic-hamilton-8qj6nu` naar `ronde-11-2-randen`, gestapeld op #51): alleen docs en
+  scripts, review: de CI. `pnpm check --snel` op 5 december: lint en typecheck groen, test 1732 geslaagd en 3 gefaald
+  (de drie van het IC-spoor, zie "Open escalaties").
 - De sessie stond op Fable (gezet door de gebruiker); de subagent `fysica-ontwerper` is niet ingezet.
 
 ## Wat de gebruiker moet beslissen
