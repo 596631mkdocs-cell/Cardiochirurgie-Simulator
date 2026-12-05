@@ -106,3 +106,7 @@ waar het vandaan komt.
     verworpen combinaties apart. Toets waarden die samen een voorwaarde bepalen (kritisch onder adequaat) ook in de
     gezamenlijke trekkingen. Beoordeel een vraag op elk antwoord dat de vergelijking gebruikt (ook begint na en
     maximaal na), en schrijf bij een label voor welke maten en welke keuze het geldt. (Review R6b-A.4, B1–B5.)
+34. **Elke kant van een vergelijking eindigt op haar eigen eindmoment, en een lijn verschilt niet vóór haar oorzaak.**
+    Toets het laatste punt van beide kanten (ook een kant die van buitenaf stopt), korte toestanden tussen twee
+    trendpunten, een cursor vóór de wijziging en na het einde, en lees in de browsertest wat er werkelijk getekend is.
+    (Review R8c.3, B1–B4 en B6.)
