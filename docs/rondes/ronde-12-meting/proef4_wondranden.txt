@@ -85,10 +85,10 @@ De spleet bij de steek is dicht (< 0,01 mm) na 3,33 mm trekken.
 # 3. Hetzelfde aantrekken met het touw van deeltjes (vast kussen, gaping 2 mm), na 8 mm trekken
 | rekenwijze | spanning lange eind (N) | spleet bij de steek (mm) | spleet 4 mm ernaast (mm) | ms per stap |
 | --- | --- | --- | --- | --- |
-| C: spandraad | 1,435 | 0,000 | 0,379 | 1,79 |
-| B: touw zonder snelheid, 200 iteraties | 0,348 | 0,770 | 1,541 | 6,21 |
-| B: touw zonder snelheid, 2000 iteraties | 0,019 | 0,000 | 1,223 | 32,22 |
-| A: XPBD-touw, massa × 1e5, 100 substappen | 1,614 | 0,000 | 0,212 | 2,55 |
-| A: XPBD-touw, echte massa, 100 substappen | 0,000 | 2,000 | 2,000 | 1,54 |
+| C: spandraad | 1,435 | 0,000 | 0,379 | 1,61 |
+| B: touw zonder snelheid, 200 iteraties | 0,348 | 0,770 | 1,541 | 3,48 |
+| B: touw zonder snelheid, 2000 iteraties | 0,019 | 0,000 | 1,223 | 28,45 |
+| A: XPBD-touw, massa × 1e5, 100 substappen | 1,614 | 0,000 | 0,212 | 2,52 |
+| A: XPBD-touw, echte massa, 100 substappen | 0,000 | 2,000 | 2,000 | 1,53 |
 
 Alle controles geslaagd (de controles gaan over de spandraad; het touw wordt gemeten, niet geëist)

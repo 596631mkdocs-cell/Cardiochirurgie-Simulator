@@ -9,20 +9,20 @@
 | C: spandraad | 1000 Hz | 60 | 0,4983 | 0.0e+0 | 0,2493 | -4.4e-16 |
 | C: spandraad | reeks 4/31/12/50/8 ms | 60 | 0,4983 | 7.2e-15 | 0,2493 | -2.1e-15 |
 | C: spandraad | 120 Hz met één beeld van 250 ms | 42 | 0,4983 | -1.9e-9 | 0,2493 | -8.6e-10 |
-| B: touw zonder snelheid (200 iteraties) | 10 Hz | 60 | 0,2811 | 1.2e-2 | 0,1155 | 2.1e-2 |
-| B: touw zonder snelheid (200 iteraties) | 30 Hz | 60 | 0,2809 | 1.2e-2 | 0,1211 | 2.6e-2 |
-| B: touw zonder snelheid (200 iteraties) | 60 Hz | 60 | 0,2664 | -2.4e-3 | 0,0863 | -8.6e-3 |
-| B: touw zonder snelheid (200 iteraties) | 120 Hz | 60 | 0,2688 | 0.0e+0 | 0,0948 | 0.0e+0 |
-| B: touw zonder snelheid (200 iteraties) | 1000 Hz | 60 | 0,2880 | 1.9e-2 | 0,1229 | 2.8e-2 |
-| B: touw zonder snelheid (200 iteraties) | reeks 4/31/12/50/8 ms | 60 | 0,2631 | -5.7e-3 | 0,1181 | 2.3e-2 |
-| B: touw zonder snelheid (200 iteraties) | 120 Hz met één beeld van 250 ms | 42 | 0,2656 | -3.2e-3 | 0,0685 | -2.6e-2 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | 10 Hz | 60 | 0,1278 | 1.1e-1 | -0,5588 | -9.2e-3 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | 30 Hz | 60 | 0,1070 | 8.7e-2 | -0,6232 | -7.4e-2 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | 60 Hz | 60 | 0,0631 | 4.3e-2 | -0,3123 | 2.4e-1 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | 120 Hz | 60 | 0,0201 | 0.0e+0 | -0,5495 | 0.0e+0 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | 1000 Hz | 60 | 0,0211 | 1.0e-3 | -0,7004 | -1.5e-1 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | reeks 4/31/12/50/8 ms | 60 | 0,0342 | 1.4e-2 | -0,5080 | 4.1e-2 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | 120 Hz met één beeld van 250 ms | 42 | 0,0755 | 5.5e-2 | -0,4529 | 9.7e-2 |
+| B: touw zonder snelheid (200 iteraties) | 10 Hz | 60 | 0,2666 | -1.3e-2 | 0,1183 | -1.3e-3 |
+| B: touw zonder snelheid (200 iteraties) | 30 Hz | 60 | 0,2932 | 1.3e-2 | 0,1334 | 1.4e-2 |
+| B: touw zonder snelheid (200 iteraties) | 60 Hz | 60 | 0,2773 | -2.7e-3 | 0,1214 | 1.8e-3 |
+| B: touw zonder snelheid (200 iteraties) | 120 Hz | 60 | 0,2801 | 0.0e+0 | 0,1196 | 0.0e+0 |
+| B: touw zonder snelheid (200 iteraties) | 1000 Hz | 60 | 0,2749 | -5.2e-3 | 0,1019 | -1.8e-2 |
+| B: touw zonder snelheid (200 iteraties) | reeks 4/31/12/50/8 ms | 60 | 0,2780 | -2.0e-3 | 0,1187 | -9.2e-4 |
+| B: touw zonder snelheid (200 iteraties) | 120 Hz met één beeld van 250 ms | 42 | 0,2825 | 2.4e-3 | 0,1158 | -3.8e-3 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | 10 Hz | 60 | 0,4742 | 1.9e-1 | 0,2866 | 4.7e-1 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | 30 Hz | 60 | 0,1380 | -1.4e-1 | -0,0008 | 1.8e-1 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | 60 Hz | 60 | 0,4247 | 1.4e-1 | -0,6090 | -4.2e-1 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | 120 Hz | 60 | 0,2812 | 0.0e+0 | -0,1850 | 0.0e+0 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | 1000 Hz | 60 | 0,0841 | -2.0e-1 | -1,7584 | -1.6e+0 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | reeks 4/31/12/50/8 ms | 60 | 0,0957 | -1.9e-1 | -0,3592 | -1.7e-1 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | 120 Hz met één beeld van 250 ms | 42 | 0,4994 | 2.2e-1 | -0,0536 | 1.3e-1 |
 
 ## Baan 'bocht': dezelfde beweging bij elke beeldsnelheid (stap 1/120 s, plafond 12)
 | rekenwijze | beelden | stappen | spanning aan de hand (N) | verschil met 120 Hz | uitsteek getild (mm) | verschil met 120 Hz (mm) |
@@ -34,35 +34,35 @@
 | C: spandraad | 1000 Hz | 60 | 0,6883 | 5.2e-6 | 0,1889 | 1.5e-6 |
 | C: spandraad | reeks 4/31/12/50/8 ms | 60 | 0,6942 | 5.9e-3 | 0,1905 | 1.6e-3 |
 | C: spandraad | 120 Hz met één beeld van 250 ms | 42 | 0,6955 | 7.2e-3 | 0,1907 | 1.8e-3 |
-| B: touw zonder snelheid (200 iteraties) | 10 Hz | 60 | 0,3569 | -8.7e-2 | 0,1192 | -3.4e-2 |
-| B: touw zonder snelheid (200 iteraties) | 30 Hz | 60 | 0,3809 | -6.3e-2 | 0,1289 | -2.4e-2 |
-| B: touw zonder snelheid (200 iteraties) | 60 Hz | 60 | 0,3800 | -6.4e-2 | 0,1311 | -2.2e-2 |
+| B: touw zonder snelheid (200 iteraties) | 10 Hz | 60 | 0,4179 | -2.6e-2 | 0,1433 | -9.6e-3 |
+| B: touw zonder snelheid (200 iteraties) | 30 Hz | 60 | 0,4117 | -3.2e-2 | 0,1393 | -1.4e-2 |
+| B: touw zonder snelheid (200 iteraties) | 60 Hz | 60 | 0,4106 | -3.3e-2 | 0,1393 | -1.4e-2 |
 | B: touw zonder snelheid (200 iteraties) | 120 Hz | 60 | 0,4439 | 0.0e+0 | 0,1529 | 0.0e+0 |
 | B: touw zonder snelheid (200 iteraties) | 1000 Hz | 60 | 0,4439 | 1.7e-6 | 0,1529 | -1.6e-6 |
-| B: touw zonder snelheid (200 iteraties) | reeks 4/31/12/50/8 ms | 60 | 0,3098 | -1.3e-1 | 0,0993 | -5.4e-2 |
+| B: touw zonder snelheid (200 iteraties) | reeks 4/31/12/50/8 ms | 60 | 0,4459 | 1.9e-3 | 0,1532 | 3.5e-4 |
 | B: touw zonder snelheid (200 iteraties) | 120 Hz met één beeld van 250 ms | 42 | 0,4815 | 3.8e-2 | 0,1729 | 2.0e-2 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | 10 Hz | 60 | 0,1209 | -4.8e-2 | -0,4926 | 2.1e-1 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | 30 Hz | 60 | 1,1931 | 1.0e+0 | -0,1156 | 5.8e-1 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | 60 Hz | 60 | 0,0467 | -1.2e-1 | -0,6103 | 8.8e-2 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | 120 Hz | 60 | 0,1692 | 0.0e+0 | -0,6983 | 0.0e+0 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | 1000 Hz | 60 | 0,1762 | 7.1e-3 | -0,6850 | 1.3e-2 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | reeks 4/31/12/50/8 ms | 60 | 0,1115 | -5.8e-2 | -0,1387 | 5.6e-1 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | 120 Hz met één beeld van 250 ms | 42 | 0,2115 | 4.2e-2 | -1,4333 | -7.3e-1 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | 10 Hz | 60 | 0,0751 | -1.1e-1 | 0,1907 | -1.8e-1 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | 30 Hz | 60 | 0,2884 | 1.0e-1 | -0,1112 | -4.8e-1 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | 60 Hz | 60 | 0,2123 | 2.5e-2 | -1,1067 | -1.5e+0 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | 120 Hz | 60 | 0,1874 | 0.0e+0 | 0,3728 | 0.0e+0 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | 1000 Hz | 60 | 0,4170 | 2.3e-1 | 1,4163 | 1.0e+0 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | reeks 4/31/12/50/8 ms | 60 | 0,1427 | -4.5e-2 | -0,4364 | -8.1e-1 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | 120 Hz met één beeld van 250 ms | 42 | 0,2048 | 1.7e-2 | -0,1532 | -5.3e-1 |
 
 ## Andere stapgrootte, rechte baan, 1000 beelden per seconde
 | rekenwijze | stappen per seconde | spanning aan de hand (N) | uitsteek getild (mm) | ms per stap | ms per seconde simulatie |
 | --- | --- | --- | --- | --- | --- |
-| C: spandraad | 60 | 0,4983 | 0,2493 | 1,75 | 105 |
-| C: spandraad | 120 | 0,4983 | 0,2493 | 1,68 | 201 |
-| C: spandraad | 240 | 0,4983 | 0,2493 | 1,62 | 388 |
-| C: spandraad | 1000 | 0,4983 | 0,2493 | 1,48 | 1477 |
-| B: touw zonder snelheid (200 iteraties) | 60 | 0,0909 | 0,0426 | 2,89 | 173 |
-| B: touw zonder snelheid (200 iteraties) | 120 | 0,2880 | 0,1229 | 2,98 | 358 |
-| B: touw zonder snelheid (200 iteraties) | 240 | 0,5600 | 0,2034 | 2,80 | 672 |
-| B: touw zonder snelheid (200 iteraties) | 1000 | 1,4717 | 0,3936 | 2,88 | 2880 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | 60 | 0,0003 | -0,4599 | 2,00 | 120 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | 120 | 0,0211 | -0,7004 | 1,87 | 225 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | 240 | 0,3064 | -0,4045 | 1,90 | 455 |
-| A: XPBD-touw (massa × 1e5, 100 substappen) | 1000 | 11,5738 | 0,1745 | 1,93 | 1925 |
+| C: spandraad | 60 | 0,4983 | 0,2493 | 2,23 | 134 |
+| C: spandraad | 120 | 0,4983 | 0,2493 | 2,08 | 250 |
+| C: spandraad | 240 | 0,4983 | 0,2493 | 2,15 | 517 |
+| C: spandraad | 1000 | 0,4983 | 0,2493 | 1,87 | 1871 |
+| B: touw zonder snelheid (200 iteraties) | 60 | 0,1011 | 0,0489 | 4,94 | 296 |
+| B: touw zonder snelheid (200 iteraties) | 120 | 0,2749 | 0,1019 | 5,51 | 661 |
+| B: touw zonder snelheid (200 iteraties) | 240 | 0,5611 | 0,2042 | 4,08 | 979 |
+| B: touw zonder snelheid (200 iteraties) | 1000 | 1,4717 | 0,3936 | 3,61 | 3607 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | 60 | 0,0834 | 0,1670 | 2,64 | 158 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | 120 | 0,0841 | -1,7584 | 2,56 | 307 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | 240 | 0,4675 | 1,2236 | 2,38 | 572 |
+| A: XPBD-touw (massa × 1e5, 100 substappen) | 1000 | 0,1032 | 1,1273 | 3,07 | 3068 |
 
 Alle controles geslaagd (de controles gaan over de spandraad; het touw wordt gemeten, niet geëist)

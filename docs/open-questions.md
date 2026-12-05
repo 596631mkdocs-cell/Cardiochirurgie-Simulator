@@ -380,3 +380,15 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   het kind harder gaat ademen en zijn piekinspiratoire flow boven de ingestelde flow komt: daalt ze geleidelijk of vrij
   plotseling? Het model laat haar scherp dalen vanaf het punt waar beide flows gelijk zijn. Daardoor kan de hypoxische
   ademprikkel niet sterker zijn dan 0,03 per mmHg zonder dat de ademfrequentie gaat slingeren (A429).
+- **V270** (12, meting) Voor de chirurg: hoeveel spanning sluit een huidwond die 2 mm gaapt bij één steek, en hoe ver
+  tilt de huid als je een 5-0 draad rustig doortrekt? Het model zegt 0,3 tot 0,5 N, en 0,25 mm tilling op het vaste
+  kussen of 1,8 mm op het losse (`docs/rondes/ronde-12.md`, A2 en A3). Hiermee wordt de stijfheid van het kussen
+  (A260) een echte krachtschaal.
+- **V271** (12, meting) Voor de chirurg: blijft een wond dicht door de wrijving van de draad in het weefsel alleen,
+  zonder knoop? In het model wel, bij de sleep van ronde 7 (0,3 N). Zo niet, dan moet de sleep bij stilstand omlaag.
+- **V272** (12, meting) Hoeveel rekt 5-0 polypropyleen bij 1 N? Gezocht: een bron voor de rekstijfheid (A320).
+- **V273** (12, meting) Voor de chirurg: zakt de spanning in de draad als je na het doortrekken stilhoudt, en hoe
+  snel (A326)?
+- **V274** (12, vooruitblik 12.2) Voor de chirurg: welke knoop houdt bij 5-0 monofilament welke spanning (enkele worp,
+  dubbele eerste worp, twee gelijke worpen, platte knoop, chirurgenknoop), en bij welke knoop gaat een wond weer open?
+- **V275** (12, meting) Voor de chirurg: met hoeveel kracht trek je een steek aan, en wanneer is het te strak?

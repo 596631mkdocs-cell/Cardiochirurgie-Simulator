@@ -1,24 +1,24 @@
-Draadwet ronde 7: 0,500 N bij 20 mm/s en 0,300 N bij stilstand. Spandraad (C): 0,498 N, uitsteek getild 0,249 mm, 9,26 mm draad door het uitsteekgat van de 10,0 mm die de hand trok, 3,30 ms per stap; na 5 s stilhouden 0,301 N (het snelheidsdeel van de sleep valt weg en de draad kruipt terug tot wat de sleep bij stilstand houdt); na loslaten aan de hand 0 N, in het kanaal blijft hooguit 0,135 N staan en het uitsteekgat staat -0,010 mm van zijn rustplek.
+Draadwet ronde 7: 0,500 N bij 20 mm/s en 0,300 N bij stilstand. Spandraad (C): 0,498 N, uitsteek getild 0,249 mm, 9,26 mm draad door het uitsteekgat van de 10,0 mm die de hand trok, 4,30 ms per stap; na 5 s stilhouden 0,301 N (het snelheidsdeel van de sleep valt weg en de draad kruipt terug tot wat de sleep bij stilstand houdt); na loslaten aan de hand 0 N, in het kanaal blijft hooguit 0,135 N staan en het uitsteekgat staat -0,010 mm van zijn rustplek.
 
 | rekenwijze | massa × | substappen × iteraties | spanning aan de hand (N) | t.o.v. de wet | spreiding laatste 20 stappen (N) | uitsteek getild (mm; C: 0,249) | draad door het uitsteekgat (mm; C: 9,26) | grootste rek | na 100 stappen stilhouden (N) | na 100 stappen loslaten: spanning (N) / getild (mm) / bewegingsenergie (N·mm) | ms per stap | oordeel |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | 1e+0 | 1 × 1 | 0,000 | -100 % | 0,000 | 0,000 | 0,63 | 97,5 % | 0,000 | 0,000 / -0,000 / 1.3e-10 | 0,22 | kracht komt niet aan |
-| A | 1e+0 | 20 × 1 | 0,000 | -100 % | 0,000 | 0,000 | 0,66 | 106,0 % | 0,000 | 0,000 / -0,000 / 2.3e-10 | 1,74 | kracht komt niet aan |
-| A | 1e+0 | 100 × 1 | 0,000 | -100 % | 0,000 | 0,000 | 0,66 | 106,0 % | 0,000 | 0,000 / -0,000 / 7.0e-10 | 1,51 | kracht komt niet aan |
-| A | 1e+3 | 20 × 1 | 0,008 | -98 % | 0,001 | 0,007 | 0,66 | 105,8 % | 0,010 | 0,000 / -0,000 / 2.1e-7 | 0,38 | kracht komt niet aan |
-| A | 1e+3 | 100 × 1 | 0,166 | -67 % | 0,016 | 0,110 | 1,61 | 62,1 % | 0,197 | 0,000 / -0,004 / 4.6e-7 | 1,69 | kracht klopt niet |
-| A | 1e+5 | 1 × 1 | 0,002 | -100 % | 0,000 | 0,002 | 0,63 | 97,4 % | 0,002 | 0,000 / -0,000 / 1.3e-5 | 0,10 | kracht komt niet aan |
-| A | 1e+5 | 20 × 1 | 0,924 | 85 % | 2,313 | -0,653 | 37,63 | 42,9 % | 0,006 | 0,001 / -0,342 / 2.4e+0 | 0,53 | schokt |
-| A | 1e+5 | 100 × 1 | 0,375 | -25 % | 0,406 | -0,320 | 0,00 | 4,5 % | 0,003 | 0,000 / -0,223 / 9.7e-1 | 2,16 | schokt |
-| A | 1e+5 | 20 × 10 | 0,067 | -87 % | 0,043 | -1,367 | 37,64 | 0,4 % | 0,000 | 0,000 / -1,431 / 3.3e-7 | 3,77 | kracht klopt niet |
-| A | 1e+7 | 20 × 1 | 0,936 | 87 % | 0,893 | -0,922 | 52,12 | 4,6 % | 0,000 | 0,000 / -1,394 / 7.3e-1 | 0,62 | schokt |
-| B | 1e+3 | 1 × 20 | 0,001 | -100 % | 0,000 | 0,000 | 0,59 | 89,3 % | 0,000 | 0,000 / -0,000 / 0.0e+0 | 0,32 | kracht komt niet aan |
-| B | 1e+3 | 1 × 200 | 0,004 | -99 % | 0,000 | 0,003 | 0,65 | 105,1 % | 0,005 | 0,000 / -0,000 / 0.0e+0 | 3,05 | kracht komt niet aan |
-| B | 1e+5 | 1 × 1 | 0,010 | -98 % | 0,001 | 0,000 | 0,00 | 292,0 % | 0,004 | 0,000 / 0,001 / 0.0e+0 | 0,13 | kracht komt niet aan |
-| B | 1e+5 | 1 × 20 | 0,054 | -89 % | 0,005 | 0,027 | 0,64 | 103,9 % | 0,047 | 0,000 / -0,001 / 0.0e+0 | 0,34 | kracht klopt niet |
-| B | 1e+5 | 1 × 200 | 0,257 | -49 % | 0,006 | 0,119 | 3,94 | 41,1 % | 0,180 | 0,000 / -0,010 / 0.0e+0 | 2,91 | kracht klopt niet |
-| B | 1e+5 | 1 × 2000 | 0,540 | 8 % | 0,015 | 0,240 | 8,32 | 7,5 % | 0,212 | 0,000 / -0,010 / 0.0e+0 | 30,14 | klopt binnen 10 % |
-| B | 1e+6 | 1 × 200 | 1,476 | 195 % | 0,056 | 0,424 | 5,91 | 21,3 % | 0,290 | 0,000 / -0,012 / 0.0e+0 | 3,32 | kracht klopt niet |
-| B | 1e+6 | 1 × 2000 | 1,835 | 267 % | 0,025 | 0,498 | 8,25 | 7,7 % | 0,220 | 0,000 / -0,010 / 0.0e+0 | 31,31 | kracht klopt niet |
+| A | 1e+0 | 1 × 1 | 0,000 | -100 % | 0,000 | 0,000 | 0,63 | 97,5 % | 0,000 | 0,000 / -0,000 / 1.3e-10 | 0,49 | kracht komt niet aan |
+| A | 1e+0 | 20 × 1 | 0,000 | -100 % | 0,000 | 0,000 | 0,66 | 106,0 % | 0,000 | 0,000 / -0,000 / 2.3e-10 | 2,38 | kracht komt niet aan |
+| A | 1e+0 | 100 × 1 | 0,000 | -100 % | 0,000 | 0,000 | 0,66 | 106,0 % | 0,000 | 0,000 / -0,000 / 7.0e-10 | 1,91 | kracht komt niet aan |
+| A | 1e+3 | 20 × 1 | 0,008 | -98 % | 0,001 | 0,007 | 0,66 | 105,8 % | 0,010 | 0,000 / -0,000 / 2.1e-7 | 0,64 | kracht komt niet aan |
+| A | 1e+3 | 100 × 1 | 0,167 | -67 % | 0,016 | 0,111 | 1,59 | 63,1 % | 0,198 | 0,000 / -0,006 / 6.4e-7 | 3,11 | kracht klopt niet |
+| A | 1e+5 | 1 × 1 | 0,002 | -100 % | 0,000 | 0,002 | 0,63 | 97,4 % | 0,002 | 0,000 / -0,000 / 1.3e-5 | 0,11 | kracht komt niet aan |
+| A | 1e+5 | 20 × 1 | 0,175 | -65 % | 0,034 | 0,130 | 6,84 | 19,1 % | 0,210 | 0,000 / -0,001 / 5.7e-5 | 0,47 | kracht klopt niet |
+| A | 1e+5 | 100 × 1 | 0,179 | -64 % | 0,116 | -0,222 | 14,12 | 3,3 % | 0,123 | 0,000 / -0,890 / 1.1e+0 | 2,35 | kracht klopt niet |
+| A | 1e+5 | 20 × 10 | 0,285 | -43 % | 0,050 | 0,128 | 9,34 | 2,6 % | 0,197 | 0,000 / -0,005 / 8.2e-6 | 3,43 | kracht klopt niet |
+| A | 1e+7 | 20 × 1 | 2,047 | 309 % | 1,121 | 0,367 | 10,45 | 10,9 % | 0,863 | 0,000 / -2,031 / 3.0e+0 | 0,78 | schokt |
+| B | 1e+3 | 1 × 20 | 0,001 | -100 % | 0,000 | 0,000 | 0,59 | 89,3 % | 0,000 | 0,000 / -0,000 / 0.0e+0 | 0,37 | kracht komt niet aan |
+| B | 1e+3 | 1 × 200 | 0,004 | -99 % | 0,000 | 0,003 | 0,65 | 105,1 % | 0,005 | 0,000 / -0,000 / 0.0e+0 | 3,36 | kracht komt niet aan |
+| B | 1e+5 | 1 × 1 | 0,010 | -98 % | 0,001 | 0,000 | 0,00 | 292,0 % | 0,004 | 0,000 / 0,001 / 0.0e+0 | 0,15 | kracht komt niet aan |
+| B | 1e+5 | 1 × 20 | 0,054 | -89 % | 0,005 | 0,027 | 0,64 | 103,9 % | 0,047 | 0,000 / -0,001 / 0.0e+0 | 0,37 | kracht klopt niet |
+| B | 1e+5 | 1 × 200 | 0,265 | -47 % | 0,008 | 0,117 | 3,95 | 86,5 % | 0,226 | 0,000 / -0,007 / 0.0e+0 | 4,22 | kracht klopt niet |
+| B | 1e+5 | 1 × 2000 | 0,508 | 2 % | 0,016 | 0,200 | 8,40 | 7,2 % | 0,213 | 0,000 / -0,009 / 0.0e+0 | 36,26 | kracht klopt niet |
+| B | 1e+6 | 1 × 200 | 1,481 | 196 % | 0,052 | 0,439 | 5,87 | 21,3 % | 0,292 | 0,000 / -0,012 / 0.0e+0 | 3,55 | kracht klopt niet |
+| B | 1e+6 | 1 × 2000 | 1,817 | 263 % | 0,043 | 0,545 | 8,17 | 7,7 % | 0,220 | 0,000 / -0,010 / 0.0e+0 | 39,43 | kracht klopt niet |
 
 Alle controles geslaagd (de controles gaan over de spandraad; het touw wordt gemeten, niet geëist)
