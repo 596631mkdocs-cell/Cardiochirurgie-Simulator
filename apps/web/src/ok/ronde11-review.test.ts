@@ -243,3 +243,100 @@ describe('Review R11.1 B2: een risicostructuur wordt per fysicastap beoordeeld',
     });
   }
 });
+
+describe('Review R11.1 B3: T0 beoordeelt de eerste aanraking en zet het gat op de plek van de prik', () => {
+  /** One physics step of 1/120 s: the tip from (x0, +1) to (x1, −1) at the height of the first target. */
+  function sweep(dx0: number, dx1: number, opts: Partial<OrOptions> = {}) {
+    const { sim, c, warm } = make('T0', 'pp5_h13_rond', opts);
+    const [x, , z] = sim.targets[0] as Vec3;
+    warm(c(x + dx0, 1, z));
+    const start = sim.t;
+    sim.update(H, c(x + dx1, -1, z), 180);
+    const at = (kind: string) => sim.events.filter((e) => e.kind === kind).map((e) => ({ f: (e.t - start) / H, text: e.text }));
+    return { sim, x, z, start, at };
+  }
+  /** The tip's x at fraction f of the step. */
+  const along = (x: number, dx0: number, dx1: number, f: number) => x + dx0 + (dx1 - dx0) * f;
+
+  it('B3 proef: de punt raakt het oppervlak 7,2 mm naast het doel en eindigt erop: mis, en het gat ligt waar de prik viel', () => {
+    const r = sweep(-12, 0);
+    expect(r.sim.hits).toEqual([]);
+    expect(r.sim.misses).toBe(1);
+    const mis = r.at('mis');
+    expect(mis.length).toBe(1);
+    // The touch height (+0,2 mm) is reached at 40 % of the step, 7,2 mm from the target.
+    expect((mis[0] as { f: number }).f).toBeCloseTo(0.4, 6);
+    expect((mis[0] as { text: string }).text).toBe('Naast het doel (7,2 mm).');
+    const prik = r.at('prik');
+    expect(prik.length).toBe(1);
+    const f = (prik[0] as { f: number }).f;
+    expect(f).toBeGreaterThan(0.5);
+    expect(f).toBeLessThan(1);
+    expect(r.sim.holes.length).toBe(1);
+    const hole = (r.sim.holes[0] as Vec3[])[0] as Vec3;
+    expect(hole[0]).toBeCloseTo(along(r.x, -12, 0, f), 9);
+    expect(hole[1]).toBe(0);
+    expect(hole[2]).toBeCloseTo(r.z, 9);
+    expect(Math.abs(hole[0] - r.x)).toBeGreaterThan(4);
+    // Events in the order in which they happened.
+    const ts = r.sim.events.filter((e) => e.t >= r.start).map((e) => e.t);
+    expect(ts).toEqual([...ts].sort((a, b) => a - b));
+  });
+
+  it('B3 omgekeerd: de eerste aanraking ligt op het doel, het einde 7,2 mm ernaast: raak, met de afstand van de aanraking', () => {
+    const r = sweep(4.8, -7.2);
+    expect(r.sim.misses).toBe(0);
+    expect(r.sim.hits.length).toBe(1);
+    expect((r.sim.hits[0] as { error: number }).error).toBeLessThan(1e-6);
+    expect(((r.sim.hits[0] as { t: number }).t - r.start) / H).toBeCloseTo(0.4, 6);
+    const doel = r.at('doel');
+    expect((doel[0] as { text: string }).text).toBe('Doel 1 geraakt (0,0 mm van het midden).');
+    expect((doel[0] as { f: number }).f).toBeCloseTo(0.4, 6);
+    const f = (r.at('prik')[0] as { f: number }).f;
+    const hole = (r.sim.holes[0] as Vec3[])[0] as Vec3;
+    expect(hole[0]).toBeCloseTo(along(r.x, 4.8, -7.2, f), 9);
+    expect(Math.abs(hole[0] - r.x)).toBeGreaterThan(1.5);
+  });
+
+  it('B3 tussenin: de afstand van de aanraking beslist, ook net binnen en net buiten de tolerantie', () => {
+    const { p } = make('T0');
+    // The touch lies at 40 % of the way: e mm from the target for a start 4,8 + e to the right.
+    for (const [e, hit] of [[p.tolerance - 0.05, true], [p.tolerance + 0.05, false]] as const) {
+      const r = sweep(4.8 + e, -7.2 + e);
+      expect(r.sim.hits.length, `${e}`).toBe(hit ? 1 : 0);
+      expect(r.sim.misses, `${e}`).toBe(hit ? 0 : 1);
+      if (hit) expect((r.sim.hits[0] as { error: number }).error).toBeCloseTo(e, 6);
+    }
+  });
+
+  it('B3 laatste doel: aanraken en doorprikken in één stap telt de prik nog, en de taak eindigt daarna', () => {
+    const { sim, c, warm } = make('T0');
+    warm(c((sim.targets[0] as Vec3)[0], 1, (sim.targets[0] as Vec3)[2]));
+    sim.targets.forEach(([x, , z], i) => {
+      for (let k = 0; k < 6; k++) sim.update(H, c(x, 1.5, z), 180);
+      if (i < sim.targets.length - 1) for (let k = 0; k < 6; k++) sim.update(H, c(x, 0.1, z), 180);
+      else sim.update(H, c(x, -1, z), 180);
+      for (let k = 0; k < 6 && !sim.done; k++) sim.update(H, c(x, 1.5, z), 180);
+    });
+    expect(sim.done).toBe(true);
+    expect(sim.hits.length).toBe(sim.targets.length);
+    expect(sim.pricks).toBe(1);
+    const kinds = sim.events.slice(-3).map((e) => e.kind);
+    expect(kinds).toEqual(['doel', 'prik', 'klaar']);
+    const ts = sim.events.map((e) => e.t);
+    expect(ts).toEqual([...ts].sort((a, b) => a - b));
+  });
+
+  it('B3 recht omlaag en traag: een aanraking op het doel blijft raak op 0,0 mm; mutatie zonder interpolatie oordeelt aan het einde van de stap', () => {
+    const { sim, c, warm } = make('T0');
+    const [x, , z] = sim.targets[0] as Vec3;
+    warm(c(x, 1, z));
+    for (let i = 1; i <= 30; i++) sim.update(2 * H, c(x, 1 - i / 30, z), 180);
+    expect(sim.hits.length).toBe(1);
+    expect((sim.hits[0] as { error: number }).error).toBeLessThan(1e-9);
+    // The structural switch of N3 (no interpolation) gives the old judgement: the end of the step decides.
+    const m = sweep(-12, 0, { kussen: { interpolate: false } });
+    expect(m.sim.hits.length).toBe(1);
+    expect(((m.sim.holes[0] as Vec3[])[0] as Vec3)[0]).toBeCloseTo(m.x, 9);
+  });
+});

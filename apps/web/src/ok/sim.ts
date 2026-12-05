@@ -320,6 +320,8 @@ export const LOAD_SHOWN_N = 0.005;
 const LOADS_SHOWN = 20;
 /** Points sampled per slit segment when looking for where the needle passes through it. */
 const SLIT_SAMPLES = 12;
+/** T0: the tip touches the pad from this height above the surface (mm); the same value the task has used since round 7. */
+const TOUCH_MM = 0.2;
 /** Structural: how far above the surface a needle rests that was held in the pad before the task started (mm; rounding). */
 const START_CLEAR = 1e-9;
 /** Round 11.1, structural: a step falls on a frame boundary within this fraction of a step (rounding of the frame times). */
@@ -1379,10 +1381,64 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     this.lastPose = this.pose();
   }
 
+  /**
+   * Review R11.1 (B3): where and when within this step the tip first came down to the touch height of T0. The hand moves
+   * in a straight line from the pose of the last step to this one; the first moment on that way is found like the
+   * crossing of the surface (`tipCrossing`). A tip that was already that low when the step began touches at its start.
+   */
+  private touchAt(tip: Vec3): { at: Vec3; f: number } {
+    if (this.kp.interpolate === false) return { at: tip, f: 1 };
+    if (this.lastY <= TOUCH_MM) return { at: this.lastTip, f: 0 };
+    const from = this.lastPose;
+    const to = this.pose();
+    const low = (f: number) => this.tipOn(from, to, f)[1] <= TOUCH_MM;
+    const m = pathSteps(from, to);
+    let lo = 0;
+    let hi = 1;
+    for (let i = 1; i <= m; i++) {
+      if (low(i / m)) {
+        hi = i / m;
+        break;
+      }
+      lo = i / m;
+    }
+    for (let i = 0; i < JAW_STOP_STEPS; i++) {
+      const mid = (lo + hi) / 2;
+      if (low(mid)) hi = mid;
+      else lo = mid;
+    }
+    return { at: this.tipOn(from, to, hi), f: hi };
+  }
+
+  /** The tip at fraction f of the way from one pose to the next. */
+  private tipOn(from: NeedlePose, to: NeedlePose, f: number): Vec3 {
+    const q = mixPose(from, to, f);
+    return needlePoint(q.c, this.p.needleRadius, q.theta, needleFrame(q.yaw, q.roll));
+  }
+
   private updateT0(tip: Vec3) {
     const target = this.targets[this.targetIdx];
     if (!target) return;
     const p = this.p;
+    // Review R11.1 (B3): the touch comes first in time (the tip reaches the touch height before it presses), and is judged
+    // where and when it happened within the step, not where the step ended. The task ends after the rest of this step:
+    // a prick in the same motion as the last touch still counts.
+    let last = false;
+    const touch = tip[1] <= TOUCH_MM;
+    if (touch && !this.touching) {
+      this.touching = true;
+      const g = this.touchAt(tip);
+      const e = Math.hypot(g.at[0] - target[0], g.at[2] - target[2]);
+      if (e <= p.tolerance) {
+        this.hits.push({ t: this.within(g.f), error: e });
+        this.log('doel', `Doel ${this.targetIdx + 1} geraakt (${nl(e, 1)} mm van het midden).`, this.within(g.f));
+        this.targetIdx++;
+        last = this.targetIdx >= this.targets.length;
+      } else {
+        this.misses++;
+        this.log('mis', `Naast het doel (${nl(e, 1)} mm).`, this.within(g.f));
+      }
+    } else if (tip[1] > 1) this.touching = false;
     if (tip[1] < 0) {
       if (!this.pricked) {
         // Touching may indent the pad; pressing on until the tip punctures is a prick (T0 asks only to touch).
@@ -1404,7 +1460,9 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
           this.force = { tissue: thr, needle: thr, kind: 'indrukken' };
           this.pricked = true;
           this.pricks++;
-          this.addHole(at);
+          // Review R11.1 (B3): the hole is where the tip was at that moment, not where the step ended.
+          const q = a < 1 ? this.tipOn(this.lastPose, this.pose(), a) : tip;
+          this.addHole([q[0], 0, q[2]]);
           this.log('prik', `Naaldpunt door het oppervlak geprikt na ${nl(indentFor(p, thr) * this.tipRatio, 1)} mm indrukken (${nl(thr, 2)} N); T0 vraagt alleen aanraken.`, this.within(a));
         } else {
           this.note('punt', f);
@@ -1415,20 +1473,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
         }
       } else this.force = { tissue: 0, needle: p.cuttingForce, kind: 'snijden' };
     } else this.pricked = false;
-    const touch = tip[1] <= 0.2;
-    if (touch && !this.touching) {
-      this.touching = true;
-      const e = Math.hypot(tip[0] - target[0], tip[2] - target[2]);
-      if (e <= p.tolerance) {
-        this.hits.push({ t: this.t, error: e });
-        this.log('doel', `Doel ${this.targetIdx + 1} geraakt (${nl(e, 1)} mm van het midden).`);
-        this.targetIdx++;
-        if (this.targetIdx >= this.targets.length) this.end();
-      } else {
-        this.misses++;
-        this.log('mis', `Naast het doel (${nl(e, 1)} mm).`);
-      }
-    } else if (tip[1] > 1) this.touching = false;
+    if (last) this.end();
   }
 
   private updateT1(tip: Vec3, dt: number) {
