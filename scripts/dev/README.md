@@ -59,3 +59,5 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
   kussen glijdt en het pincet schuift; gemiddeld, mediaan en p95).
 - Ronde 11.2 (meting, geen productcode): `r11_2/` (snede, greep en eversie: prototype en proeven van de
   fysica-ontwerper; overzicht en commando's in `r11_2/README.md`).
+- Ronde 12 (meting, geen productcode): `r12/` (de draad door het steekkanaal: spandraad tegen een touw van deeltjes,
+  acht proeven; overzicht en commando's in `r12/README.md`).

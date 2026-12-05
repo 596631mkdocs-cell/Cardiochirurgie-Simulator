@@ -870,3 +870,29 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   zuurstof noemt de voorwaarde: de extra ademprikkel verdwijnt pas als de PaO2 boven de drempel komt (patiënt 0 op
   420 s: neusbril 4 L/min → PaO2 42,9, AF 33,9; high flow 60 L/min FiO2 1 → PaO2 66,8, AF 15,0). Dit vervangt de
   formulering "met zuurstof verdwijnt de snelle ademhaling" van A421.
+- **A320** (12, meting) Rekstijfheid en massa van de draad staan niet in het register. De meting rekent met een
+  elasticiteitsmodulus van 2000 N/mm² (rekstijfheid 24,3 N per eenheid rek voor 5-0) en een dichtheid van 0,9 g/cm³.
+  Eigen modelkeuze, geen bron gecontroleerd; placeholder (V272).
+- **A321** (12, meting) De draad is voor de krachten een spandraad: een pad door draadknopen van het weefsel, met een
+  rechte overspanning ertussen die alleen spanning draagt als ze langer is dan de draad erin. Per stap een evenwicht
+  met het kussen, zonder massa, demping, buigstijfheid of torsie. Een touw van deeltjes (XPBD) valt af op de meting
+  (`docs/rondes/ronde-12.md`, A4).
+- **A322** (12, meting) Wrijving van de draad: om een gatrand de kaapstanderwet van ronde 7 met de bocht van de
+  vervormde stand; in het kanaal de sleep van ronde 7, naar lengte over de stukken verdeeld; in de bochten van het
+  kanaal zelf geen extra wrijving. Zo komt de draadwet van ronde 7 terug op een kussen dat niet meegeeft.
+- **A323** (12, meting) Een steek heeft zes draadknopen (insteekgat, twee punten per kant in het kanaal, uitsteekgat),
+  elk een vlek van `or.tent_sigma_mm`. De richting van het kanaal bij een gat volgt uit de eerste twee koorden.
+- **A324** (12, meting) Een gapende wond is in de meting een boekhouding: elke helft van het kussen start de halve
+  gaping van het midden; de wanden raken elkaar eenzijdig en zonder wrijving. Het weefsel zelf is in rust spanningsloos.
+- **A325** (12, meting) De route van een vrij draadeind over het oppervlak (de kortste lijn op of boven het oppervlak,
+  één stap achter het oppervlak aan) is een tekening: de druk van de draad op het oppervlak wordt niet aan het weefsel
+  doorgegeven. Die druk is bij een draad die plat op het weefsel ligt van de orde van de spanning zelf.
+- **A326** (12, meting) Houd je de draad stil, dan valt het snelheidsdeel van de sleep weg en kruipt de draad terug
+  tot de spanning die de sleep bij stilstand houdt (0,5 N wordt 0,3 N in 5 s bij de waarden van ronde 7). Dat volgt
+  uit de draadwet van ronde 7 als evenwicht gelezen; het is niet gemeten aan echte draad (V273).
+- **A327** (12, vooruitblik 12.2) Een knoop is een wrijvingselement op de draad met een houdkracht per knooptype: tot
+  die spanning houdt hij, daarboven laat hij draad door. De houdkrachten in proef 6 zijn verzonnen (V274).
+- **A328** (12, vooruitblik 12.2) Een worp wordt herkend aan de hoek waarover het lange eind om de as van het
+  instrument draait (aantal slagen en draairichting), niet aan de vorm van de draad.
+- **A329** (12, meting) Vindt een stap van de draad geen evenwicht, dan wordt de beweging van de hand in tweeën
+  gedeeld (hooguit vier keer); lukt dat niet, dan houdt de draad zijn vorige stand en meldt de stap het.
