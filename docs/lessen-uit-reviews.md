@@ -115,3 +115,8 @@ waar het vandaan komt.
     rekenwerk in (de eerste uitlezing), meldt de opwarming apart en controleert dat de bedoelde toestand bereikt is.
     Een lijst van bestanden vergelijkt ook de namen: een bestand dat verdwijnt, neemt zijn verwachtingen mee.
     (Review R11.1, B5–B7.)
+39. **Een herstel is zelf een wijziging.** Een bewaking die bij een drempel van tak wisselt, maakt daar een sprong:
+    toets vlak onder en vlak boven de drempel, en laat de overgang geleidelijk lopen. Een herstel dat de uitkomst van
+    dezelfde invoer verandert, krijgt een nieuwe modelnaam. Een beoordeling per stap veegt de weg binnen de stap.
+    Een lijst van regels die mogen afwijken legt die regels zelf vast, niet alleen de rest van het bestand.
+    (Tegenlezing van het herstel van review R11.1, T1–T8.)

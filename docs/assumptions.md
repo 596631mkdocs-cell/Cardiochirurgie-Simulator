@@ -870,23 +870,42 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   zuurstof noemt de voorwaarde: de extra ademprikkel verdwijnt pas als de PaO2 boven de drempel komt (patiënt 0 op
   420 s: neusbril 4 L/min → PaO2 42,9, AF 33,9; high flow 60 L/min FiO2 1 → PaO2 66,8, AF 15,0). Dit vervangt de
   formulering "met zuurstof verdwijnt de snelle ademhaling" van A421.
-- **A281** (review R11.1, B1) Liggen twee of meer koppelingen van het kussen op dezelfde vlek, of is een vlek precies
-  een menging van twee andere (drie instrumenten op één roosterlijn), dan is de gezamenlijke oplossing niet eenduidig.
-  Het getekende kussen wordt dan opgelost met elke koppeling als zeer stijve veer (relatieve meegeving 1e-6, structureel)
-  in plaats van als harde voorwaarde: voorwaarden die overeenkomen worden gehaald (twee instrumenten op dezelfde plek
-  geven de deuk van de diepste), voorwaarden die elkaar tegenspreken (dezelfde vlek van onderen getild en van boven
-  gedrukt) komen halverwege uit. De krachten per instrument veranderen niet: die leest elk instrument alleen. Eigen
-  modelkeuze; wat weefsel doet dat tussen twee instrumenten klem zit, is niet gemodelleerd (V250).
-- **A282** (review R11.1, B2) De risicostructuren van de annulus worden beoordeeld aan het eind van elke fysicastap
-  waarin de naald in het weefsel zit, op de stand van die stap. Tussen twee stappen (1/120 s; langer bij een beeld
-  boven het plafond van 12 stappen) wordt de weg van de naald niet geveegd: een structuur die dunner is dan de
-  verplaatsing van één stap kan nog gemist worden.
+- **A281** (review R11.1, B1; tegenlezing T2 en T6) Het getekende kussen lost alle koppelingen samen op. Is die
+  oplossing niet eenduidig (twee koppelingen op dezelfde vlek, of een vlek die precies een menging van twee andere is),
+  dan krijgt elke koppeling een zeer kleine meegeving (1e-6, structureel) die de last verdeelt: koppelingen die het
+  eens zijn worden gehaald (twee instrumenten op dezelfde plek geven de deuk van de diepste). Koppelingen die elkaar
+  tegenwerken (van onderen getild en van boven gedrukt, op dezelfde plek of vlak naast elkaar) zouden als harde
+  voorwaarden krachten vragen die onbegrensd groeien naarmate ze dichter bij elkaar komen. Hoe hard ze elkaar
+  tegenwerken leest het model uit de harde oplossing: de grootste verplaatsing die de kracht van één koppeling haar
+  eigen vlek alleen zou geven, gedeeld door de grootste gevraagde verplaatsing (hooguit 1 voor koppelingen die het
+  eens zijn). Vanaf 1,5 geeft elke koppeling mee als veer, kwadratisch oplopend tot een relatieve meegeving van 0,2
+  bij 4 en hoger; op dezelfde plek komen tegengestelde koppelingen dan halverwege uit, een tiende dichter bij rust
+  ((+0,2 − 0,3) / 2,2 = −0,045 mm). De drie getallen zijn structurele keuzes voor de tekening, zonder bron. Gemeten
+  met +0,2 en −0,3 mm: op elke afstand begrenzing 1 en hooguit 0,13 N·mm (als harde voorwaarden: 1,10 N·mm en
+  begrenzing 0,0002 op 0,0001 mm). De energie is die van de getekende verplaatsing. De krachten per instrument, de
+  gebeurtenissen en de score lezen deze toestand niet. Eigen modelkeuze; wat weefsel doet dat tussen twee
+  instrumenten klem zit, is niet gemodelleerd (V250).
+- **A282** (review R11.1, B2; tegenlezing T3) De risicostructuren van de annulus worden beoordeeld na elke fysicastap
+  waarin de naald in het weefsel zit, langs de weg van de naald binnen die stap: de naald wordt tussen de stand van de
+  vorige en van deze stap geveegd in delen van hooguit 0,25 mm (structureel; hooguit 96 delen per stap), en een treffer
+  krijgt het tijdstip van zijn deel. De weg binnen een stap is de rechte menging van de twee standen (1/120 s; langer
+  bij een beeld boven het plafond van 12 stappen); een bocht binnen een stap wordt niet gevolgd, en een structuur die
+  dunner is dan 0,25 mm kan nog gemist worden.
 - **A283** (review R11.1, B3) In T0 telt de eerste aanraking: de plek en het tijdstip waarop de punt binnen de stap de
   aanraakhoogte (0,2 mm boven het oppervlak) bereikte. Het gat van een prik ligt waar de punt was toen de kracht de
   prikgrens haalde. De taak eindigt na de stap van de laatste aanraking, zodat een prik in dezelfde beweging nog telt.
+  De aanraking wordt gezocht langs de vastgelegde weg van de hand binnen de stap (de standen aan elk beeldeinde), niet
+  langs de rechte lijn tussen twee stappen (tegenlezing T1). Wat een stap nog mist: een beweging die binnen één stap
+  het weefsel in en weer uit gaat (alleen bij een beeldsnelheid boven 120 Hz) geeft wel de aanraking van T0, maar geen
+  prik en geen gat; de fysica ziet alleen de stand aan het eind van de stap.
 - **A284** (review R11.1, B4; vervangt de eerste zin van A270) Het paneel toont twee waarden: de belasting van het
   weefsel nu (die van de laatste fysicastap, de stap van de getekende maas) en de grootste belasting binnen dit beeld
   (de zwaarste stap van het beeld). De debrief telt de grootste waarde van de poging.
 - **A285** (review R11.1, B5) Het tijdstip van een grens binnen een fysicastap volgt de vastgelegde weg van de hand:
   de standen aan elk beeldeinde binnen de stap, geprojecteerd op de rechte weg tussen de stand van de vorige en van
   deze stap. De weg zelf blijft binnen een stap die rechte lijn; een bocht tussen twee stappen wordt niet gevolgd.
+  Gaat de hand binnen de stap heen en terug, dan telt de eerste keer dat ze de grens passeert (tegenlezing T8).
+- **A289** (review R11.1, tegenlezing T4) Het herstel van review R11.1 verandert de uitkomst van dezelfde invoer (het
+  gat van een prik, tijdstempels binnen een stap, risicotreffers in MA, het doel van T0). Het model van de OK-fysica
+  heet daarom `ok-11.1.1`. Een export van `ok-11.1` wordt bij het inlezen gemeld als een ander model en niet als
+  gelijk nagespeeld.
