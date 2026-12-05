@@ -60,7 +60,7 @@ function prick(rate: Frames, opts: Partial<OrOptions> = {}) {
   const z = p.needleRadius - 3.5;
   hold(sim, [0, 1, z], 180);
   let shown = 0;
-  drive(sim, rate, 0.1, (t) => ({ c: [0, 1 - 20 * t, z], theta: 180 }), () => { shown = Math.max(shown, sim.force.tissue); });
+  drive(sim, rate, 0.1, (t) => ({ c: [0, 1 - 20 * t, z], theta: 180 }), () => { shown = Math.max(shown, sim.forcePeak.tissue); });
   return { sim, p, shown };
 }
 
@@ -101,10 +101,10 @@ function sideways(rate: Frames, opts: Partial<OrOptions> = {}, speed = 36) {
   const before = sim.input.length;
   const t0 = sim.t;
   let shown = 0;
-  drive(sim, rate, 7.2 / speed, (t) => ({ c: [plan.c[0] + speed * t, plan.c[1], plan.c[2]], theta }), () => { shown = Math.max(shown, sim.force.tissue); });
+  drive(sim, rate, 7.2 / speed, (t) => ({ c: [plan.c[0] + speed * t, plan.c[1], plan.c[2]], theta }), () => { shown = Math.max(shown, sim.forcePeak.tissue); });
   for (let i = 0; i < 10; i++) {
     sim.update(FRAME, [plan.c[0] + 7.2, plan.c[1], plan.c[2]], theta);
-    shown = Math.max(shown, sim.force.tissue);
+    shown = Math.max(shown, sim.forcePeak.tissue);
   }
   const tears = sim.tearMarks.map((m) => m.to[0] - plan.c[0]);
   return { sim, p, plan, tears, before, t0, shown };
@@ -315,12 +315,13 @@ describe('Ronde 11.1 N4: elke stap is een evenwicht', () => {
  * N5: the list of expectations that may change (docs/rondes/ronde-11.md, "De lijst van N5"). Every changed line in the OK
  * test files carries the label of its row (`// N5 L<n>`); without those lines each file is what it was on `main`
  * c758d0c (the OK test files are the same as on 8f5412d), without the listed lines of that commit. The hash of the rest
- * is fixed here, so that no expectation outside the list can change unseen.
+ * is fixed here, so that no expectation outside the list can change unseen. Row L16 (review R11.1, B4): where a test reads
+ * the largest load a frame showed, it reads `forcePeak`; `force` is the load of the last step.
  */
 const N5_LIST: Record<string, { rows: string[]; old: number[]; hash: string }> = {
-  'annulus.test.ts': { rows: ['L11'], old: [145], hash: '1ee6f733fd483cfb9c35432e74d192ff90f9488de56e0f833fd05c72a56ed52e' },
-  'ronde10-herstel.test.ts': { rows: ['L7', 'L12'], old: [171, 431], hash: '72500cbfea94fc1c31191148bef55e5492b7d84446edfa6e6c8a15cd524a178a' },
-  'ronde10-review.test.ts': { rows: ['L8', 'L9', 'L10', 'L12', 'L14'], old: [650, 653, 654, 655, 656, 657, 785, 790, 830, 838, 876], hash: '8b5e7ab8ce5b55b2a276150f3ced58ade468ed13d73d53cd4f6a2632aea53bb0' },
+  'annulus.test.ts': { rows: ['L11', 'L16'], old: [145, 143], hash: '44fb55f0ea5ff4004e6cf25baf3cbf003462cb3bdd09125b62eceb39b513079c' },
+  'ronde10-herstel.test.ts': { rows: ['L7', 'L12', 'L16'], old: [171, 431, 113, 114], hash: '75b6820bbdafb54bd7b0c7de61318fea3bdfe4253647759626ee5865d4b430c3' },
+  'ronde10-review.test.ts': { rows: ['L8', 'L9', 'L10', 'L12', 'L14', 'L16'], old: [650, 653, 654, 655, 656, 657, 785, 790, 830, 838, 876, 484, 646, 782, 810], hash: 'db74fb91505b245df09e8f75cca8395e53efe3756806d8b477dfd2ceebc63f5c' },
   'ronde10.test.ts': { rows: ['L13'], old: [417, 421, 422, 423, 424, 425], hash: 'afd138c55acfff1ce254f670e733cca0e2a52f6ff90fb852abccab44c5094292' },
   'ronde7.test.ts': { rows: ['L1', 'L3', 'L4', 'L5'], old: [38, 120, 124, 125], hash: 'f51adb21596713a2a46739c5b4da34253f6d832b822c02eba5a2383cbb91659b' },
   'sim.test.ts': { rows: ['L6'], old: [42, 140], hash: 'c65d347d3cda938f46fafdeb44e25a896750259d9a63475564233e9d7a0227e1' },
@@ -336,7 +337,7 @@ function n5Problems(files: string[], read: (f: string) => string): string[] {
   const expected = [...Object.keys(N5_LIST), ...Object.keys(BASE_HASH), ...N5_LATER];
   for (const f of expected) if (!files.includes(f)) out.push(`${f}: ontbreekt`);
   for (const f of files) if (!expected.includes(f)) out.push(`${f}: onbekend testbestand`);
-  const allowed = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14']);
+  const allowed = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14', 'L16']);
   for (const f of files) {
     if (N5_LATER.includes(f) || !expected.includes(f)) continue;
     const lines = read(f).split('\n');
@@ -611,7 +612,7 @@ describe('Ronde 11.1 N10: wat het scherm toont, telt de debrief', () => {
       const z = t0.p.needleRadius - 3.5;
       hold(t0.sim, [0, 1, z], 180);
       drive(t0.sim, rate, 0.1, (t) => ({ c: [0, 1 - 20 * t, z], theta: 180 }), () => {
-        shown = Math.max(shown, t0.sim.force.tissue);
+        shown = Math.max(shown, t0.sim.forcePeak.tissue);
         const tent = t0.sim.deform.tent;
         if (tent && t0.sim.phase === 'indrukken') {
           drawn++;
@@ -637,7 +638,7 @@ describe('Ronde 11.1 N10: wat het scherm toont, telt de debrief', () => {
       const s = new OrSim({ ...withNeedle(orParams(), spec), noiseFloorS: 1 }, 'T0', 4242, { needle: spec, holder: holderSpec() });
       hold(s, [0, 1, 4], 180);
       let shownT0 = 0;
-      drive(s, rate, 0.1, (t) => ({ c: [0, 1 - 15 * t, 4], theta: 180 }), () => { shownT0 = Math.max(shownT0, s.force.tissue); });
+      drive(s, rate, 0.1, (t) => ({ c: [0, 1 - 15 * t, 4], theta: 180 }), () => { shownT0 = Math.max(shownT0, s.forcePeak.tissue); });
       s.finish();
       expect(s.metrics().find((m) => m.id === 'belasting_bronnen')?.value, `T0 ${rate}`).toBe(shownT0);
     }

@@ -577,7 +577,13 @@ export class OrSim {
   stitches: Stitch[] = [];
   current: Stitch | null = null;
   phase: Phase = 'vrij';
+  /** The load now: that of the last physics step, which is also the state of the pad that is drawn (review R11.1, B4). */
   force: ForceState = { tissue: 0, needle: 0, kind: 'geen' };
+  /**
+   * The heaviest load on the tissue among the physics steps of the last frame (N10: a limit passed within a frame can be
+   * seen). Shown apart from the load now, under its own name; without a step in the frame it is the load now.
+   */
+  forcePeak: ForceState = { tissue: 0, needle: 0, kind: 'geen' };
   deform: Deformation = { tent: null, drags: [], shaft: [], bridge: null, jaws: null, forceps: [] };
   /** Every hole made in the pad during this attempt; a torn hole is a slit (a polyline along the surface). */
   holes: Vec3[][] = [];
@@ -891,7 +897,8 @@ export class OrSim {
     const moved = this.moved;
     const stopped = this.stopped;
     const smooth = this.kp.interpolate !== false;
-    // What the panel shows for this frame: the largest load of its steps (N10: a limit passed within the frame is shown).
+    // The largest load of this frame's steps (N10: a limit passed within the frame can be seen), kept apart from the load
+    // of the last step (review R11.1, B4).
     let shown: ForceState | null = null;
     for (const a of at) {
       if (this.done) break;
@@ -910,7 +917,7 @@ export class OrSim {
       if (this.resets !== resets || this.moved !== moved) break;
     }
     this.t = t1;
-    if (shown) this.force = shown;
+    this.forcePeak = shown ?? { ...this.force };
     const letGo = !!this.opts.holder && !this.grip;
     this.hand = this.resets !== resets || this.moved !== moved || this.stopped !== stopped || letGo ? this.pose() : to;
     this.handForceps = fTo;
@@ -1388,7 +1395,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
    */
   private touchAt(tip: Vec3): { at: Vec3; f: number } {
     if (this.kp.interpolate === false) return { at: tip, f: 1 };
-    if (this.lastY <= TOUCH_MM) return { at: this.lastTip, f: 0 };
+    if (this.lastY <= TOUCH_MM) return { at: this.lastTip ?? tip, f: 0 };
     const from = this.lastPose;
     const to = this.pose();
     const low = (f: number) => this.tipOn(from, to, f)[1] <= TOUCH_MM;

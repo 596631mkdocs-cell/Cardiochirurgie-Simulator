@@ -16,7 +16,7 @@ const H = 1 / 120;
 function make(task: 'T0' | 'T1', id: NeedleId = 'pp5_h13_rond', opts: Partial<OrOptions> = {}) {
   const needle = needleSpec(id);
   const p: OrParams = { ...withNeedle(orParams(), needle), noiseFloorS: 1 };
-  const setup = { needle, holder: holderSpec(), forceps: forcepsSpec() };
+  const setup = { needle, holder: holderSpec(), forceps: forcepsSpec(task) };
   const sim = new OrSim(p, task, 4242, { ...setup, ...opts });
   /** Needle centre for a tip at (x, y, z) with theta 180°. */
   const c = (x: number, y: number, z: number): Vec3 => [x, y, z + p.needleRadius];
@@ -338,5 +338,73 @@ describe('Review R11.1 B3: T0 beoordeelt de eerste aanraking en zet het gat op d
     const m = sweep(-12, 0, { kussen: { interpolate: false } });
     expect(m.sim.hits.length).toBe(1);
     expect(((m.sim.holes[0] as Vec3[])[0] as Vec3)[0]).toBeCloseTo(m.x, 9);
+  });
+});
+
+describe('Review R11.1 B4: de actuele belasting hoort bij de getekende maas; de piek van het beeld staat er apart naast', () => {
+  /** The reviewer's probe: the tip of T1 pressed 0,1 mm at (0, −3,5), then lifted to +0,2 mm in 0,1 s, in n frames. */
+  function lift(n: number) {
+    const { sim, c, warm } = make('T1');
+    warm(c(0, 1, -3.5));
+    for (let i = 0; i < 3; i++) sim.update(2 * H, c(0, -0.1, -3.5), 180);
+    const before = { ...sim.force };
+    const peaks: number[] = [];
+    const now: number[] = [];
+    for (let i = 1; i <= n; i++) {
+      sim.update(0.1 / n, c(0, -0.1 + (0.3 * i) / n, -3.5), 180);
+      peaks.push(sim.forcePeak.tissue);
+      now.push(sim.force.tissue);
+    }
+    return { sim, before, peaks, now };
+  }
+
+  it('B4 proef: na het optillen in één beeld is de maas vlak en de actuele belasting 0 N; de piek van het beeld blijft apart zichtbaar', () => {
+    const r = lift(1);
+    expect(r.before.tissue).toBeGreaterThan(0.05);
+    expect(r.sim.tip()[1]).toBeCloseTo(0.2, 9);
+    expect(r.sim.deform.tent).toBeNull();
+    expect(r.sim.kussen!.energie()).toBe(0);
+    // What is shown as the load now belongs to the mesh that is drawn now.
+    expect(r.sim.force).toEqual({ tissue: 0, needle: 0, kind: 'geen' });
+    // The heaviest step of the frame (the first one, the tip still 0,075 mm deep) is kept apart, with its kind.
+    expect(r.sim.forcePeak.kind).toBe('indrukken');
+    expect(r.sim.forcePeak.tissue).toBeGreaterThan(0.03);
+    expect(r.sim.forcePeak.tissue).toBeLessThan(r.before.tissue);
+    // The debrief keeps the peak of the attempt.
+    expect(r.sim.loadMetric().value).toBeCloseTo(r.before.tissue, 12);
+    expect(r.sim.loadMetric().value).toBeGreaterThanOrEqual(r.before.tissue);
+    expect(r.sim.loadMetric().note).toContain('indrukken');
+  });
+
+  it('B4 beeldsnelheid: 1, 2, 3, 6 en 12 beelden geven dezelfde actuele belasting aan het einde en dezelfde piek over de beweging', () => {
+    const ref = lift(12);
+    // With one step per frame the peak of a frame is the load of that step.
+    expect(ref.peaks).toEqual(ref.now);
+    expect(ref.now[ref.now.length - 1]).toBe(0);
+    for (const n of [1, 2, 3, 6]) {
+      const r = lift(n);
+      expect(r.now[n - 1], `${n}`).toBe(0);
+      expect(Math.max(...r.peaks), `${n}`).toBeCloseTo(Math.max(...ref.peaks), 12);
+      // The load at the end of each frame is that of the step it ended on.
+      r.now.forEach((f, i) => expect(f, `${n} beeld ${i}`).toBeCloseTo(ref.now[((i + 1) * 12) / n - 1] as number, 12));
+      expect(r.sim.loadMetric().value, `${n}`).toBe(ref.sim.loadMetric().value);
+    }
+  });
+
+  it('B4 grens binnen het beeld (N10): een prik binnen één beeld staat in de piek van dat beeld, de actuele belasting is die van na de prik', () => {
+    const { sim, p, c, warm } = make('T1');
+    warm(c(0, 1, -3.5));
+    sim.update(0.1, c(0, -1, -3.5), 180);
+    expect(sim.events.some((e) => e.kind === 'insteek')).toBe(true);
+    const thr = sim.forcePeak.tissue;
+    expect(thr).toBeGreaterThan(0.9 * p.punctureForce);
+    expect(sim.forcePeak.kind).toBe('indrukken');
+    expect(sim.force.tissue).toBeLessThan(thr);
+    expect(sim.force.kind).not.toBe('indrukken');
+    // A frame without a physics step shows what the last step left.
+    const kept = { ...sim.force };
+    sim.update(1e-4, c(0, -1, -3.5), 180);
+    expect(sim.force).toEqual(kept);
+    expect(sim.forcePeak).toEqual(kept);
   });
 });
