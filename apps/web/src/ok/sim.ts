@@ -324,6 +324,8 @@ const LOADS_SHOWN = 20;
 const SLIT_SAMPLES = 12;
 /** T0: the tip touches the pad from this height above the surface (mm); the same value the task has used since round 7. */
 const TOUCH_MM = 0.2;
+/** Two poses are the same when their coordinates (mm and degrees) differ less than this in sum (rounding). */
+const POSE_EPS = 1e-9;
 /** Structural: how far above the surface a needle rests that was held in the pad before the task started (mm; rounding). */
 const START_CLEAR = 1e-9;
 /** Round 11.1, structural: a step falls on a frame boundary within this fraction of a step (rounding of the frame times). */
@@ -1437,32 +1439,54 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
   }
 
   /**
-   * Review R11.1 (B3): where and when within this step the tip first came down to the touch height of T0. The hand moves
-   * in a straight line from the pose of the last step to this one; the first moment on that way is found like the
+   * Review R11.1 (B3): where and when within this step the tip first came down to the touch height of T0, or null if it
+   * did not. The way of the tip is that of the hand: from the pose of the last step by the ends of the frames since then
+   * to the pose of this step (tegenlezing T1: a hand that goes down and then sideways within one step touches where it
+   * came down, and a tick down and up again is a touch). On each straight part the first moment is found like the
    * crossing of the surface (`tipCrossing`). A tip that was already that low when the step began touches at its start.
    */
-  private touchAt(tip: Vec3): { at: Vec3; f: number } {
-    if (this.kp.interpolate === false) return { at: tip, f: 1 };
-    if (this.lastY <= TOUCH_MM) return { at: this.lastTip ?? tip, f: 0 };
-    const from = this.lastPose;
-    const to = this.pose();
-    const low = (f: number) => this.tipOn(from, to, f)[1] <= TOUCH_MM;
-    const m = pathSteps(from, to);
-    let lo = 0;
-    let hi = 1;
-    for (let i = 1; i <= m; i++) {
-      if (low(i / m)) {
-        hi = i / m;
-        break;
+  private touchAt(tip: Vec3): { at: Vec3; t: number } | null {
+    if (this.kp.interpolate === false) return tip[1] <= TOUCH_MM ? { at: tip, t: this.t } : null;
+    if (this.lastY <= TOUCH_MM) return { at: this.lastTip ?? tip, t: this.stepStart };
+    const way = this.needleWay();
+    for (let k = 1; k < way.length; k++) {
+      const from = way[k - 1] as { t: number; pose: NeedlePose };
+      const to = way[k] as { t: number; pose: NeedlePose };
+      const low = (f: number) => this.tipOn(from.pose, to.pose, f)[1] <= TOUCH_MM;
+      const m = pathSteps(from.pose, to.pose);
+      let lo = 0;
+      let hi = -1;
+      for (let i = 1; i <= m; i++) {
+        if (low(i / m)) {
+          hi = i / m;
+          break;
+        }
+        lo = i / m;
       }
-      lo = i / m;
+      if (hi < 0) continue;
+      for (let i = 0; i < JAW_STOP_STEPS; i++) {
+        const mid = (lo + hi) / 2;
+        if (low(mid)) hi = mid;
+        else lo = mid;
+      }
+      return { at: this.tipOn(from.pose, to.pose, hi), t: from.t + (to.t - from.t) * hi };
     }
-    for (let i = 0; i < JAW_STOP_STEPS; i++) {
-      const mid = (lo + hi) / 2;
-      if (low(mid)) hi = mid;
-      else lo = mid;
-    }
-    return { at: this.tipOn(from, to, hi), f: hi };
+    return null;
+  }
+
+  /**
+   * The way of the needle over the step being played, while it follows the hand freely: the recorded poses of the hand
+   * since the last step, then the needle now. If the needle was not where the hand was at the last step (the tissue or
+   * the jaws held it), only the straight way from its own last pose is known.
+   */
+  private needleWay(): { t: number; pose: NeedlePose }[] {
+    const now = { t: this.t, pose: this.pose() };
+    const first = this.trail[0];
+    const last = this.lastPose;
+    const same = !!first && Math.abs(first.pose.c[0] - last.c[0]) + Math.abs(first.pose.c[1] - last.c[1]) + Math.abs(first.pose.c[2] - last.c[2])
+      + Math.abs(first.pose.theta - last.theta) + Math.abs(first.pose.yaw - last.yaw) + Math.abs(first.pose.roll - last.roll) < POSE_EPS;
+    if (same && this.trail.length > 1) return [...this.trail, now];
+    return [{ t: this.stepStart, pose: last }, now];
   }
 
   /** The tip at fraction f of the way from one pose to the next. */
@@ -1479,21 +1503,22 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     // where and when it happened within the step, not where the step ended. The task ends after the rest of this step:
     // a prick in the same motion as the last touch still counts.
     let last = false;
-    const touch = tip[1] <= TOUCH_MM;
-    if (touch && !this.touching) {
+    const g = this.touching ? null : this.touchAt(tip);
+    if (g) {
       this.touching = true;
-      const g = this.touchAt(tip);
       const e = Math.hypot(g.at[0] - target[0], g.at[2] - target[2]);
       if (e <= p.tolerance) {
-        this.hits.push({ t: this.within(g.f), error: e });
-        this.log('doel', `Doel ${this.targetIdx + 1} geraakt (${nl(e, 1)} mm van het midden).`, this.within(g.f));
+        this.hits.push({ t: g.t, error: e });
+        this.log('doel', `Doel ${this.targetIdx + 1} geraakt (${nl(e, 1)} mm van het midden).`, g.t);
         this.targetIdx++;
         last = this.targetIdx >= this.targets.length;
       } else {
         this.misses++;
-        this.log('mis', `Naast het doel (${nl(e, 1)} mm).`, this.within(g.f));
+        this.log('mis', `Naast het doel (${nl(e, 1)} mm).`, g.t);
       }
-    } else if (tip[1] > 1) this.touching = false;
+    }
+    // Up again at the end of the step (also after a tick within it): the next touch is a new one.
+    if (tip[1] > 1) this.touching = false;
     if (tip[1] < 0) {
       if (!this.pricked) {
         // Touching may indent the pad; pressing on until the tip punctures is a prick (T0 asks only to touch).

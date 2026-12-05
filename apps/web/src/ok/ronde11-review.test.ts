@@ -369,6 +369,68 @@ describe('Review R11.1 B3: T0 beoordeelt de eerste aanraking en zet het gat op d
     expect(m.sim.hits.length).toBe(1);
     expect(((m.sim.holes[0] as Vec3[])[0] as Vec3)[0]).toBeCloseTo(m.x, 9);
   });
+
+  /**
+   * Tegenlezing T1: a motion of the tip (relative to the first target) given as a broken line of points, each reached
+   * `per` seconds after the one before, in frames of `dt` seconds. What T0 reports.
+   */
+  function broken(points: [number, number][], per: number, dt: number) {
+    const { sim, c, warm } = make('T0');
+    const [x, , z] = sim.targets[0] as Vec3;
+    const p0 = points[0] as [number, number];
+    warm(c(x + p0[0], p0[1], z));
+    const start = sim.t;
+    const span = per * (points.length - 1);
+    const n = Math.round(span / dt);
+    for (let k = 1; k <= n; k++) {
+      const s = Math.min(points.length - 1 - 1e-12, (k * dt) / per);
+      const i = Math.floor(s);
+      const f = k === n ? 1 : s - i;
+      const a = (k === n ? points[points.length - 2] : points[i]) as [number, number];
+      const b = (k === n ? points[points.length - 1] : points[i + 1]) as [number, number];
+      sim.update(dt, c(x + a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, z), 180);
+    }
+    // Hold until the step that contains the end has been played.
+    const end = points[points.length - 1] as [number, number];
+    for (let k = 0; k < 2; k++) sim.update(H, c(x + end[0], end[1], z), 180);
+    const ev = sim.events.filter((e) => e.kind === 'doel' || e.kind === 'mis').map((e) => ({ kind: e.kind, t: e.t - start, text: e.text }));
+    return { sim, ev };
+  }
+
+  it('B3 gebroken weg (tegenlezing T1): beweegt de hand binnen één stap eerst omlaag en dan opzij, dan telt de plek waar de punt het oppervlak raakte', () => {
+    // Down onto the target in half a step, then 2,5 mm sideways at the touch height in the other half.
+    const a = broken([[0, 1.5], [0, 0.1], [2.5, 0.1]], H / 2, H / 2);
+    expect(a.ev.map((e) => e.kind)).toEqual(['doel']);
+    expect((a.sim.hits[0] as { error: number }).error).toBeLessThan(1e-6);
+    // The touch height (0,2 mm) is reached at 1,3 of the 1,4 mm of the first half step.
+    expect((a.ev[0] as { t: number }).t).toBeCloseTo(((1.3 / 1.4) * H) / 2, 6);
+    // The other way round: down 2,5 mm beside the target, then onto it.
+    const b = broken([[2.5, 1.5], [2.5, 0.1], [0, 0.1]], H / 2, H / 2);
+    expect(b.ev.map((e) => e.kind)).toEqual(['mis']);
+    expect((b.ev[0] as { text: string }).text).toBe('Naast het doel (2,5 mm).');
+    expect((b.ev[0] as { t: number }).t).toBeCloseTo(((1.3 / 1.4) * H) / 2, 6);
+    // The same broken way in frames of a quarter step: the same judgement at the same moment.
+    for (const [way, ref] of [[[[0, 1.5], [0, 0.1], [2.5, 0.1]], a], [[[2.5, 1.5], [2.5, 0.1], [0, 0.1]], b]] as const) {
+      const r = broken(way as unknown as [number, number][], H / 2, H / 4);
+      expect(r.ev.map((e) => [e.kind, e.text])).toEqual(ref.ev.map((e) => [e.kind, e.text]));
+      expect((r.ev[0] as { t: number }).t).toBeCloseTo((ref.ev[0] as { t: number }).t, 9);
+    }
+  });
+
+  it('B3 tik (tegenlezing T1): een tik op het doel en terug binnen één stap telt als aanraking, bij beelden van een halve en van een hele stap', () => {
+    const half = broken([[0, 1.5], [0, 0.1], [0, 1.5]], H / 2, H / 2);
+    expect(half.ev.map((e) => e.kind)).toEqual(['doel']);
+    expect((half.sim.hits[0] as { error: number }).error).toBeLessThan(1e-6);
+    const whole = broken([[0, 1.5], [0, 0.1], [0, 1.5]], H, H);
+    expect(whole.ev.map((e) => e.kind)).toEqual(['doel']);
+    // After the tick the tip is up again: the next touch is a new one.
+    for (const r of [half, whole]) {
+      const [x, , z] = r.sim.targets[0] as Vec3;
+      const c = (dx: number, y: number): Vec3 => [x + dx, y, z + r.sim.p.needleRadius];
+      for (let i = 1; i <= 6; i++) r.sim.update(H, c(0, 1.5 - (1.4 * i) / 6), 180);
+      expect(r.sim.hits.length + r.sim.misses).toBe(2);
+    }
+  });
 });
 
 describe('Review R11.1 B4: de actuele belasting hoort bij de getekende maas; de piek van het beeld staat er apart naast', () => {
