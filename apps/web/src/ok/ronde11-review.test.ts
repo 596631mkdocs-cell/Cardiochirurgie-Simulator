@@ -3,6 +3,7 @@
  * and failed on `main` 0838203 before the fix.
  */
 import { describe, expect, it } from 'vitest';
+import { AnnulusTask, driveBite, mvParams, planBite, type BitePlan } from './annulus';
 import { forcepsSpec, holderSpec, needleSpec, withNeedle, type NeedleId } from './needles';
 import { KussenToestand } from './kussen';
 import { orParams } from './params';
@@ -154,4 +155,91 @@ describe('Review R11.1 B1: samenvallende contactvoorwaarden', () => {
       }
     }
   });
+});
+
+describe('Review R11.1 B2: een risicostructuur wordt per fysicastap beoordeeld', () => {
+  /** The reviewer's task: MA with the 2-0 needle, a posterior bite at 270°, 2 mm from the hinge, 4 mm deep. */
+  function task() {
+    const t = new AnnulusTask(mvParams(), undefined, 1, { needle: needleSpec('pe2_h19_rond'), holder: holderSpec(), forceps: forcepsSpec('MA') });
+    t.skipLandmarks();
+    for (let i = 0; i < 80; i++) t.update(2 * H, [0, 20, -2], 200);
+    const b = planBite(t.annulus, t.sim.p.needleRadius, 270, 2, 4, 0, 1);
+    return { t, b };
+  }
+  type Pose = { c: Vec3; theta: number };
+  /** Frame durations (s) that cover 0,1 s: n equal frames, or an irregular series cut to fit. */
+  const series = (n: number | 'reeks'): number[] => {
+    if (n !== 'reeks') return Array.from({ length: n }, () => 0.1 / n);
+    const out: number[] = [];
+    let left = 0.1;
+    for (const ms of [4, 31, 12, 50, 8]) {
+      const d = Math.min(ms / 1000, left);
+      if (d > 0) out.push(d);
+      left -= d;
+    }
+    return out;
+  };
+  /** Three motions of 0,1 s, each straight from one pose to another: what the task reports per frame series. */
+  const MOTIONS: Record<string, { start: (t: AnnulusTask, b: BitePlan) => Pose; end: (b: BitePlan) => Pose; inAtEnd: boolean }> = {
+    // The reviewer's probe: half-way in the bite, the needle is dragged 12 mm through the coronary sinus.
+    'door de structuur': {
+      start: (t, b) => { driveBite(t, b, 2 * H, 'in'); return { c: b.c, theta: b.mid }; },
+      end: (b) => ({ c: [b.c[0], b.c[1], b.c[2] - 12], theta: b.mid }),
+      inAtEnd: true,
+    },
+    // The beginning of the passage: from above the tissue in one motion in and through the structure.
+    'insteek en erdoor': {
+      start: (t, b) => { for (let i = 0; i < 10; i++) t.update(2 * H, b.c, b.phiE - 8, b.yaw, b.roll); return { c: b.c, theta: b.phiE - 8 }; },
+      end: (b) => ({ c: [b.c[0], b.c[1], b.c[2] - 12], theta: b.mid }),
+      inAtEnd: true,
+    },
+    // The end of the passage: through the structure and out of the tissue within the same motion.
+    'erdoor en eruit': {
+      start: (t, b) => { driveBite(t, b, 2 * H, 'in'); return { c: b.c, theta: b.mid }; },
+      end: (b) => ({ c: [b.c[0], b.c[1] + 6, b.c[2] - 12], theta: b.phiE - 8 }),
+      inAtEnd: false,
+    },
+  };
+  function run(name: string, n: number | 'reeks') {
+    const m = MOTIONS[name] as (typeof MOTIONS)[string];
+    const { t, b } = task();
+    const from = m.start(t, b);
+    const to = m.end(b);
+    const t0 = t.sim.t;
+    let done = 0;
+    for (const d of series(n)) {
+      done += d;
+      const f = Math.min(1, done / 0.1);
+      t.update(d, [0, 1, 2].map((i) => (from.c[i] as number) + ((to.c[i] as number) - (from.c[i] as number)) * f) as Vec3, from.theta + (to.theta - from.theta) * f, b.yaw, b.roll);
+    }
+    return {
+      hits: t.hits.map((v) => ({ risk: v.risk, t: v.t - t0, attempt: v.attempt })),
+      cs: t.passClearance().cs,
+      events: t.sim.events.filter((e) => e.kind === 'risico').map((e) => e.t - t0),
+      inTissue: t.sim.inTissue,
+    };
+  }
+
+  for (const name of Object.keys(MOTIONS)) {
+    it(`B2 ${name}: treffer, tijdstip en vrije afstand zijn gelijk bij 1, 2, 3, 5 en 12 beelden en een onregelmatige reeks`, () => {
+      const ref = run(name, 12);
+      expect(ref.hits.map((v) => v.risk)).toEqual(['cs']);
+      expect(ref.cs).toBeLessThan(0);
+      expect(ref.inTissue).toBe((MOTIONS[name] as (typeof MOTIONS)[string]).inAtEnd);
+      // The moment is that of a physics step within the motion, not the end of the frame.
+      expect((ref.hits[0] as { t: number }).t).toBeGreaterThan(0);
+      expect((ref.hits[0] as { t: number }).t).toBeLessThan(0.05);
+      expect(Math.abs((ref.hits[0] as { t: number }).t * 120 - Math.round((ref.hits[0] as { t: number }).t * 120))).toBeLessThan(1e-6);
+      expect(ref.events).toEqual(ref.hits.map((v) => v.t));
+      for (const n of [1, 2, 3, 5, 'reeks'] as const) {
+        const r = run(name, n);
+        expect(r.hits.map((v) => [v.risk, v.attempt]), `${n}`).toEqual(ref.hits.map((v) => [v.risk, v.attempt]));
+        expect((r.hits[0] as { t: number }).t, `${n}`).toBeCloseTo((ref.hits[0] as { t: number }).t, 9);
+        expect(r.cs, `${n}`).toBeCloseTo(ref.cs, 9);
+        expect(r.events.length, `${n}`).toBe(1);
+        expect(r.events[0] as number, `${n}`).toBeCloseTo(ref.events[0] as number, 9);
+        expect(r.inTissue, `${n}`).toBe(ref.inTissue);
+      }
+    });
+  }
 });

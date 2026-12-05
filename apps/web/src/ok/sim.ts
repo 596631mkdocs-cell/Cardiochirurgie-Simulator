@@ -181,6 +181,11 @@ export interface OrOptions {
   fresh?: (k: number) => { c: Vec3; theta: number; yaw?: number; roll?: number };
   /** Stitches after which the task is done (default `t1Stitches`). */
   stitchesToFinish?: number;
+  /**
+   * Review R11.1 (B2): called after every physics step of the task, with the needle at the pose of that step and `t` at
+   * its moment. A task layer that judges where the needle is (the risk structures of MA) does so here, not once a frame.
+   */
+  afterStep?: () => void;
   /** Round 9: the needle and suture from the set; without it, the practice needle of rounds 7 and 8. */
   needle?: NeedleSpec;
   /** Round 9: the needle holder; without it the needle has no holder (rounds 7 and 8). */
@@ -897,6 +902,7 @@ export class OrSim {
       this.step(this.stepLen, q, fq);
       this.lastStepT = ts;
       this.stepsTaken++;
+      this.opts.afterStep?.();
       if (!shown || this.force.tissue > shown.tissue) shown = { ...this.force };
       // The simulation moved the needle itself (a fresh needle, or back onto its track): the hand must follow first.
       if (this.resets !== resets || this.moved !== moved) break;
