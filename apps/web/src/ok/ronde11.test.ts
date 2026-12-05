@@ -325,21 +325,45 @@ const N5_LIST: Record<string, { rows: string[]; old: number[]; hash: string }> =
   'ronde7.test.ts': { rows: ['L1', 'L3', 'L4', 'L5'], old: [38, 120, 124, 125], hash: 'f51adb21596713a2a46739c5b4da34253f6d832b822c02eba5a2383cbb91659b' },
   'sim.test.ts': { rows: ['L6'], old: [42, 140], hash: 'c65d347d3cda938f46fafdeb44e25a896750259d9a63475564233e9d7a0227e1' },
 };
+/** Test files of this round and later: not part of the list, but known by name (review R11.1, B6). */
+const N5_LATER = ['ronde11.test.ts', 'ronde11-review.test.ts'];
+/**
+ * What is wrong with the OK test files against the list of N5: a file that is missing or unknown (review R11.1, B6: a
+ * whole file that disappears takes its expectations with it), a label outside the list, or a changed line without one.
+ */
+function n5Problems(files: string[], read: (f: string) => string): string[] {
+  const out: string[] = [];
+  const expected = [...Object.keys(N5_LIST), ...Object.keys(BASE_HASH), ...N5_LATER];
+  for (const f of expected) if (!files.includes(f)) out.push(`${f}: ontbreekt`);
+  for (const f of files) if (!expected.includes(f)) out.push(`${f}: onbekend testbestand`);
+  const allowed = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14']);
+  for (const f of files) {
+    if (N5_LATER.includes(f) || !expected.includes(f)) continue;
+    const lines = read(f).split('\n');
+    const marked = lines.filter((l) => /\/\/ N5 L\d+/.test(l));
+    for (const l of marked) if (!allowed.has((l.match(/N5 (L\d+)/) as RegExpMatchArray)[1] as string)) out.push(`${f}: label buiten de lijst: ${l.trim()}`);
+    const entry = N5_LIST[f];
+    const rows = [...new Set(marked.map((l) => (l.match(/N5 (L\d+)/) as RegExpMatchArray)[1] as string))].sort();
+    if (JSON.stringify(rows) !== JSON.stringify([...(entry?.rows ?? [])].sort())) out.push(`${f}: rijen ${rows.join()} in plaats van ${(entry?.rows ?? []).join()}`);
+    const rest = lines.filter((l) => !/\/\/ N5 L\d+/.test(l)).join('\n');
+    if (createHash('sha256').update(rest).digest('hex') !== (entry?.hash ?? BASE_HASH[f])) out.push(`${f}: een regel buiten de lijst is veranderd`);
+  }
+  return out;
+}
 describe('Ronde 11.1 N5: de lijst van wat mag veranderen', () => {
+  const dir = new URL('./', import.meta.url);
+  const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts'));
+  const read = (f: string) => readFileSync(new URL(f, dir), 'utf8');
   it('N5 lijst: buiten de gemarkeerde regels zijn de testbestanden van de OK ongewijzigd', () => {
-    const dir = new URL('./', import.meta.url);
-    const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts') && f !== 'ronde11.test.ts');
-    const allowed = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14']);
-    for (const f of files) {
-      const lines = readFileSync(new URL(f, dir), 'utf8').split('\n');
-      const marked = lines.filter((l) => /\/\/ N5 L\d+/.test(l));
-      for (const l of marked) expect(allowed.has((l.match(/N5 (L\d+)/) as RegExpMatchArray)[1] as string), `${f}: ${l}`).toBe(true);
-      const entry = N5_LIST[f];
-      const rows = [...new Set(marked.map((l) => (l.match(/N5 (L\d+)/) as RegExpMatchArray)[1] as string))].sort();
-      expect(rows, f).toEqual([...(entry?.rows ?? [])].sort());
-      const rest = lines.filter((l) => !/\/\/ N5 L\d+/.test(l)).join('\n');
-      expect(createHash('sha256').update(rest).digest('hex'), f).toBe(entry?.hash ?? BASE_HASH[f]);
+    expect(n5Problems(files, read)).toEqual([]);
+  });
+  it('N5 volledig (review R11.1, B6): een ontbrekend, een onbekend en een veranderd testbestand vallen op', () => {
+    for (const gone of ['ronde8b.test.ts', 'ronde9.test.ts', 'sim.test.ts', 'ronde11-review.test.ts']) {
+      expect(n5Problems(files.filter((f) => f !== gone), read), gone).toEqual([`${gone}: ontbreekt`]);
     }
+    expect(n5Problems([...files, 'ronde99.test.ts'], read)).toEqual(['ronde99.test.ts: onbekend testbestand']);
+    expect(n5Problems(files, (f) => (f === 'ronde8b.test.ts' ? `${read(f)}\n` : read(f)))).toEqual(['ronde8b.test.ts: een regel buiten de lijst is veranderd']);
+    expect(n5Problems(files, (f) => (f === 'ronde9.test.ts' ? `${read(f)}\n// N5 L99` : read(f))).some((l) => l.startsWith('ronde9.test.ts: label buiten de lijst'))).toBe(true);
   });
 });
 /** Hash of each OK test file on the base without the lines of the list (filled in below the list). */
