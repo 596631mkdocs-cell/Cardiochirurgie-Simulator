@@ -821,6 +821,9 @@ describe('Ronde 11.1 tegenlezing: wat de tegenlezer vond', () => {
       'traag, dan snel': [[5, 1], [1, 7.2]],
       'stilstaan tussendoor': [[1, 2.5], [4, 2.5], [1, 7.2]],
       'over twee stappen': [[6, 3], [6, 5], [1, 7.2]],
+      // Tegenlezing T8: the hand goes back within the step, or starts the wrong way: the first time it was there counts.
+      'heen, terug en verder': [[1, 5], [1, 3], [1, 7.2]],
+      'eerst de andere kant op': [[1, -2], [1, 7.2]],
     };
     for (const [name, legs] of Object.entries(cases)) {
       const sw = sideways(60, {}, 36, legs);

@@ -487,7 +487,8 @@ function pathSteps(from: NeedlePose, to: NeedlePose): number {
 /**
  * Review R11.1 (B5): the way of the hand over one physics step, from the pose of the last step (`trail[0]`) by the frame
  * ends since then to the pose of this step: each with its moment and how far along the straight way from the first to
- * the last pose it lies (0 to 1, never going back). Poses are compared in the units of `pathSteps`. Empty when there
+ * the last pose it lies (0 at the first and 1 at the last; in between it can go back or overshoot). Poses are compared in the
+ * units of `pathSteps`. Empty when there
  * is no frame end in between or the hand did not move: the moments are then divided evenly.
  */
 function wayOf(trail: { t: number; pose: NeedlePose }[], t: number, pose: NeedlePose): { t: number; s: number }[] {
@@ -501,11 +502,9 @@ function wayOf(trail: { t: number; pose: NeedlePose }[], t: number, pose: Needle
   const whole = diff(pose);
   const len2 = inner(whole, whole);
   if (!(len2 > 0)) return [];
-  let s = 0;
-  const way = trail.map((q, i) => {
-    if (i > 0) s = Math.max(s, Math.min(1, inner(diff(q.pose), whole) / len2));
-    return { t: q.t, s };
-  });
+  // Not clamped (tegenlezing T8): a hand that overshoots or first goes the other way was at a place the first time its
+  // way reached it; `within` reads the first passage.
+  const way = trail.map((q, i) => ({ t: q.t, s: i > 0 ? inner(diff(q.pose), whole) / len2 : 0 }));
   way.push({ t, s: 1 });
   return way;
 }
@@ -864,7 +863,8 @@ export class OrSim {
     for (let i = 1; i < w.length; i++) {
       const p = w[i - 1] as { t: number; s: number };
       const q = w[i] as { t: number; s: number };
-      if (a <= q.s) return q.s > p.s ? p.t + ((q.t - p.t) * (a - p.s)) / (q.s - p.s) : p.t;
+      // The first part of the way that reaches a: the hand was there for the first time.
+      if (a <= q.s) return q.s > p.s && a > p.s ? p.t + ((q.t - p.t) * (a - p.s)) / (q.s - p.s) : p.t;
     }
     return w.length ? (w[w.length - 1] as { t: number }).t : this.stepStart + a * this.stepLen;
   }

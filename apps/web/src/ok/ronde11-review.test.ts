@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { AnnulusTask, driveBite, mvParams, planBite, type BitePlan } from './annulus';
 import { readExport } from './attempt';
+import { padBite } from './holder';
 import { forcepsSpec, holderSpec, needleSpec, withNeedle, type NeedleId } from './needles';
 import { KussenToestand } from './kussen';
 import { orParams } from './params';
@@ -514,5 +515,25 @@ describe('Review R11.1, tegenlezing T4: andere uitkomst, andere modelversie', ()
     expect(r.note).toMatch(/ander model van de OK-fysica \(ok-11\.1; dit is ok-11\.1\.1\)/);
     expect(r.same).toBe(false);
     expect(r.attempt.sim.events.map((e) => e.text)).toContain('Naast het doel (7,2 mm).');
+  });
+});
+
+describe('Review R11.1, tegenlezing T8: de vastgelegde weg begint opnieuw als de simulatie de hand terugzet', () => {
+  it('Weg: na een beeld waarin de naald is losgelaten (de hand volgt de naald) blijft er geen weg van de oude hand staan', () => {
+    const { sim, p } = make('T1');
+    for (let i = 0; i < 80; i++) sim.update(2 * H, [0, 12, -4], 200);
+    const plan = padBite(p, sim.marker(0).entry[0], 2);
+    for (let i = 1; i <= 40; i++) sim.update(2 * H, [plan.c[0], plan.c[1] + 10 - (10 * i) / 40, plan.c[2]], plan.phiE - 8);
+    for (let th = plan.phiE - 8; th < (plan.phiE + plan.phiX) / 2; th += 1) sim.update(2 * H, plan.c, th);
+    expect(sim.inTissue).toBe(true);
+    const trail = () => (sim as unknown as { trail: unknown[] }).trail;
+    // A frame that ends within a step leaves the hand's pose of that moment for the next step.
+    sim.update(1.5 * H, plan.c, (plan.phiE + plan.phiX) / 2 + 1);
+    expect(trail().length).toBe(2);
+    sim.update(0.5 * H, plan.c, (plan.phiE + plan.phiX) / 2 + 2);
+    expect(sim.release()).toBe(true);
+    // Let go: the needle stays in the tissue and the hand is put where the needle is, every frame.
+    sim.update(1.5 * H, [plan.c[0], plan.c[1] + 3, plan.c[2]], plan.phiE);
+    expect(trail()).toEqual([]);
   });
 });
