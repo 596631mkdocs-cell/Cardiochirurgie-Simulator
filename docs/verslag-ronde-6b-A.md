@@ -574,3 +574,91 @@ heeft in v4 exact dezelfde voorspelling. Een test eist dat geen vervallen vraag 
   dekking van de geldende R6-3 staat in de prioriteitenlijst en wordt getest.
 - De engine meldt een omgekeerde stollingsdrempel nog niet; bij de zuigeling is fibrinogeen al bij de registerwaarden
   gelijk (V319).
+
+## 6b-A.6 — Afstelscript
+
+Gebouwd op 3 december 2026 op branch `ronde-6b-A-6-afstelscript`, gestapeld op de criteria (#55) en het herstel van
+R6b-A.4 (#53). Alleen scripts, tests en docs: model, register, casussen en voorbeeldruns veranderen niet
+(`ENGINE_VERSION` 0.6.0).
+
+### Wat er veranderde
+
+- `content/test/r6bA6-afstel.ts`:
+  - doelen als data, met een controle op hun vorm;
+  - de maat z uit de vastlegging (ook voor begint na en maximaal na, breedte minstens 1 minuut);
+  - de zoekruimte uit de gekozen waarden van 6b-A.4, met het registerbereik;
+  - Nelder–Mead in delen van het bereik (gespiegeld aan de rand; vaste beginpunten: de registerwaarde en het midden);
+  - de bepaalbaarheid per waarde en per combinatie (JᵀJ uit eindige verschillen, stap 0,05);
+  - voorstel en rapport.
+- `content/test/r6bA6-vragen.ts`: zeven eigen vragen voor V1 (A435); V2 gebruikt de vragen van R6-3.
+- `scripts/dev/r6bA6_afstellen.ts`: `--maak-tweeling` (overschrijft nooit), `--casus`, `--controle`, `--rapport`.
+- `docs/kalibratie/afstel/`:
+  - doelen V1 en V2, gecommit vóór de eerste zoekrun (76413d9);
+  - voorstellen V1 en V2;
+  - `R6bA6-afstellen.md`.
+- 24 tests in `content/test/r6bA6.test.ts` (aantal na de tegenlezingen hieronder bijgewerkt).
+
+### Tweelingproef (uitvoer van deze sessie)
+
+| | V1 | V2 |
+| --- | --- | --- |
+| Kalibratiedoelen (antwoorden) | 6 vragen (8 antwoorden), 1 toets | 5 vragen, 4 toets |
+| Kosten (som z²) | 0,0023 | 0,000018 |
+| Evaluaties, afgewezen | 315, 0 | 314, 0 |
+| Rekentijd | 158 s | 362 s |
+| Afzonderlijk te bepalen | geen | `reexpl.open_s` (sd 0,21; teruggevonden op 0,0002) |
+| Combinaties te bepalen (sd) | 1 (0,045), teruggevonden op 0,0055 | 3 (0,086; 0,12; 0,21), teruggevonden op ≤ 0,0016 |
+| Niet te bepalen, reden | ernst, `baro.a_v`, `hemo.stressed_fraction`, `baro.gain`: samenhang; `hemo.msfp0`, `hemo.beta_rv`: te weinig invloed | `peri.vref_ml_kg` met `peri.p0`, `peri.drain_strip_gain` met `peri.evac_tau_s`: samenhang; `hemo.msfp0`: te weinig invloed |
+
+**Wat dat betekent voor 6b-B.**
+- De vijf kalibratievragen van V2 leggen `reexpl.open_s` vast, en verder twee combinaties van de pericardwaarden. Ze
+  leggen geen enkele pericardwaarde afzonderlijk vast.
+- Bij V1 leggen zeven eigen vragen met een band van ±10 % maar één combinatie vast.
+- Een echte vragenlijst heeft bredere banden; dan ligt nog minder vast.
+- Wie afzonderlijke waarden wil, heeft vragen nodig die de samenhang breken, bijvoorbeeld de CVD en het
+  pericardvolume op een tweede moment.
+
+**Wat niet klopt of beperkt is.**
+- Beide beginpunten liepen tegen het budget van 150 evaluaties aan, niet tegen de stopregel. De kosten zijn dan al klein,
+  maar langs een richting zonder informatie blijft de zoeker drijven. Dat is precies waar "niet te bepalen" staat.
+- Een niet te bepalen waarde kan toevallig dicht bij de ware liggen (V2 `hemo.msfp0` op 0,001). Het rapport noemt haar
+  dan toch "niet te bepalen", en dat is juist: de doelen dwingen het niet af.
+- De bepaalbaarheid is lineair rond de oplossing (A433). Bij een kanteling binnen het bereik is ze een benadering.
+
+### Afwijkingen van het plan, bij het bouwen
+
+- **Combinaties toegevoegd.** De eerste run van V1 noemde geen enkele waarde te bepalen; de tweelingproef zei dan
+  niets. Daarom rapporteert het script nu ook de combinaties die de doelen wel vastleggen: de eigenrichtingen van JᵀJ
+  met sd ≤ 0,25. De tweelingproef eist dat het script die terugvindt binnen 0,05. Dat is strenger dan het criterium
+  (A4 noemt alleen waarden), niet losser.
+- Vanaf de tweede run staat de commit van de code in het voorstel. De doelen zijn niet veranderd.
+
+### Herhaalbaar (A6)
+
+- `--controle V1` gaf "gelijk aan het opgeslagen voorstel", exit 0.
+- Met één z in het opgeslagen voorstel 10⁻⁹ verschoven gaf het "verschil … doelen.0.z", exit 1.
+- De test rekent één evaluatie opnieuw en vergelijkt exact.
+
+### Eigen controle (lessen uit reviews)
+
+| Les | Gedaan |
+| --- | --- |
+| 1–5, 19–25, 28–30, 32 | Niet van toepassing: geen scherm, geen OK-fysica, geen melding aan de cursist |
+| 6 | Elk criterium een test die rood kan; de mutatieproeven staan onder "Tegenlezing" |
+| 7 | Voorstellen exact geschreven (`exact`); de vergelijking via `diffPaths` |
+| 8 | `--controle` negeert alleen `commit` en `rekentijd_s`; proef met één gewijzigd getal gaf exit 1 |
+| 9 | Alle punten liggen binnen het registerbereik (`naarWaarden` weigert daarbuiten); de tweeling op 30 en 70 % |
+| 10 | Niet van toepassing: geen broncodescanner |
+| 11 | Een breedte van 0 geeft een fout; een tweelingantwoord van 0 geeft geen doel (A434) |
+| 12 | Straf, z bij geen antwoord en de drempel van 0,25 staan als zoekkeuze in A432–A433 |
+| 13 | Geen bronnen toegevoegd |
+| 14 | Getallen in dit verslag uit de uitvoer van deze sessie (zoekruns, controle, tests) |
+| 15 | Niet van toepassing: geen toestandsveld |
+| 16 | De drempel van te bepalen getoetst op en net onder de grens |
+| 17 | Doelen gecommit vóór de eerste zoekrun |
+| 18 | Het rapport komt uit de bestanden; de tabellen gebruiken onafgeronde waarden, alleen de weergave rondt af |
+| 26 | De kleine tweeling toetst beide kanten (kosten 0 bij de ware waarde, > 1 bij de verkeerde) |
+| 27 | Niet van toepassing: het model verandert niet |
+| 31 | Niet van toepassing: geen terugkoppeling in het model gewijzigd |
+| 33 | De steekproef rekent opnieuw én vergelijkt de vingerafdruk van de doelen; het voorstel noemt engine, register, casus en commit |
+| 35 | Een geweigerde of ongeldige combinatie krijgt een straf, telt mee in `afgewezen`, en stopt de zoeker niet |
