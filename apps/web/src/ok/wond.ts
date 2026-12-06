@@ -1068,9 +1068,24 @@ export class WondToestand {
   }
 }
 
-/** The eversion angle of a grasp (°): how far the forceps has turned the edge outwards about the wound's direction since it closed. */
+/**
+ * The eversion angle of a grasp (°): how far the grasped patch is tilted from lying flat, outwards positive. The patch's
+ * normal at closing is the vertical; `w` turns it (Rodrigues). The angle is that between the turned normal and the
+ * vertical, so a turn about the vertical (yaw) does not change it (tegenlezing 11.2a, T3). Its sign is that of the
+ * normal's component away from the wound (side A lies at z < 0). For a turn about the wound's direction alone this is
+ * the turn itself.
+ */
 export function eversieHoek(w: V3, side: Zijde): number {
-  return deg(side === 'A' ? -w[0] : w[0]);
+  const th = Math.hypot(w[0], w[1], w[2]);
+  if (!(th > 0)) return 0;
+  const k: V3 = [w[0] / th, w[1] / th, w[2] / th];
+  const c = Math.cos(th);
+  const sn = Math.sin(th);
+  // R·ŷ = ŷ cos θ + (k × ŷ) sin θ + k (k·ŷ)(1 − cos θ), with k × ŷ = (−k_z, 0, k_x).
+  const n: V3 = [-k[2] * sn + k[0] * k[1] * (1 - c), c + k[1] * k[1] * (1 - c), k[0] * sn + k[2] * k[1] * (1 - c)];
+  const out = side === 'A' ? -n[2] : n[2];
+  const tilt = deg(Math.atan2(Math.hypot(n[0], n[2]), n[1]));
+  return out < 0 ? -tilt : tilt;
 }
 
 /** The angle a grasp has turned since it closed, whatever the axis (°). */
