@@ -2,7 +2,7 @@
 
 Gegenereerd door `npx vite-node scripts/dev/r6bA4_gevoeligheid.ts` uit `R6bA4-gevoeligheid.json`; niet met de hand bewerken.
 
-Model: engine 0.6.0, commit `ea1413d`.
+Model: engine 0.6.0, commit `e33dbb0`.
 
 **Wat dit is.** Dit rapport toont de gevoeligheid van het model binnen de bereiken van het register. Alle waarden en bereiken zijn placeholder; het is geen klinische waarheid. Het zegt welke waarden het beloop van een casus in het model bepalen, en dus waar het oordeel van een clinicus het meeste uitmaakt.
 

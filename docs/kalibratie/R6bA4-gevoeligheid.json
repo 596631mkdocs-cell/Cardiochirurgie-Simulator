@@ -1,6 +1,6 @@
 {
  "beschrijving": "Ronde 6b-A.4: gevoeligheidsanalyse per casus (screening, bevestiging over 13 patiëntnummers, samenspel); exacte getallen",
- "commit": "ea1413dbec03fb620913a75702c171ad6e8874fd",
+ "commit": "e33dbb0c59561072b527e962ce8ca9f0eaaa6622",
  "model": {
   "engine_version": "0.6.0",
   "scenarios": {

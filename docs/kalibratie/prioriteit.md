@@ -2,7 +2,7 @@
 
 Gegenereerd door `npx vite-node scripts/dev/prioriteit.ts` uit de gevoeligheidsanalyse van ronde 6b-A.4 (`docs/kalibratie/R6bA4-gevoeligheid.json`) en het register; niet met de hand bewerken. Draai het script opnieuw als de analyse of het register verandert; een test eist dat dit bestand bij beide past.
 
-Analyse: engine 0.6.0, commit `ea1413d`. Alle waarden in het register zijn `placeholder`.
+Analyse: engine 0.6.0, commit `e33dbb0`. Alle waarden in het register zijn `placeholder`.
 
 **Wat dit is.** De waarden die in het model het beloop van een casus bepalen, binnen hun registerbereik, gerangschikt. Een clinicus beoordeelt het best eerst de waarden bovenaan: daar maakt een andere waarde het meeste verschil voor wat een cursist ziet. Het is de gevoeligheid van het model, geen klinische waarheid: een waarde die hier ontbreekt kan klinisch belangrijk zijn maar in de huidige casussen weinig uitmaken.
 
