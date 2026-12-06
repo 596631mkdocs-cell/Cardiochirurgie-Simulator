@@ -36,7 +36,16 @@ export const STARTS_EXTRA = [0.5];
 /** Search: first simplex step (fraction of the range). */
 export const START_STAP = 0.2;
 /** Search: evaluations per starting point. */
-export const BUDGET_PER_START = 150;
+export const BUDGET_PER_START = 400;
+/**
+ * A4, tweede tegenlezing T1: a twin has no noise, so the search must bring the costs (sum of z²) at least this low;
+ * otherwise the twin test would pass on the starting point alone.
+ */
+export const TWEELING_KOSTEN_MAX = 0.01;
+/** Smoothness (tweede tegenlezing T3): a row of J counts as smooth when J at half the step differs at most this fraction. */
+export const GLAD_REL = 0.5;
+/** …plus this absolute margin (z per whole range), so that near-zero entries do not count as jumps. */
+export const GLAD_ABS = 0.5;
 /** Search: stop a start when the costs over the simplex differ less than this. */
 export const STOP_KOSTEN = 1e-6;
 /** Search: stop a start when the simplex is smaller than this (fraction of the range). */
@@ -243,7 +252,8 @@ export function spiegel(f: number): number {
 }
 
 /** Why a start stopped (tegenlezing 6b-A.6 T6): the costs or the simplex converged, or the budget ran out. */
-export type Stop = 'kosten' | 'grootte' | 'budget';
+/** 'plateau': equal costs over a simplex that is still large (a flat region, e.g. the penalty; tweede tegenlezing T6). */
+export type Stop = 'kosten' | 'grootte' | 'budget' | 'plateau';
 export interface Zoekrun { start: number[]; x: number[]; kosten: number; evaluaties: number; gestopt: Stop }
 
 /**
@@ -271,12 +281,13 @@ export function nelderMead(f: (x: number[]) => number, start: number[], budget: 
   while (evaluaties < budget) {
     const best = simplex[0] as { x: number[]; k: number };
     const worst = simplex[n] as { x: number[]; k: number };
-    if (worst.k - best.k < STOP_KOSTEN) {
-      gestopt = 'kosten';
+    const grootte = Math.max(...simplex.map((p) => Math.max(...p.x.map((xi, i) => Math.abs(xi - (best.x[i] as number))))));
+    if (grootte < STOP_GROOTTE) {
+      gestopt = 'grootte';
       break;
     }
-    if (Math.max(...simplex.map((p) => Math.max(...p.x.map((xi, i) => Math.abs(xi - (best.x[i] as number)))))) < STOP_GROOTTE) {
-      gestopt = 'grootte';
+    if (worst.k - best.k < STOP_KOSTEN) {
+      gestopt = best.k < STOP_KOSTEN || grootte < START_STAP / 2 ? 'kosten' : 'plateau';
       break;
     }
     const c = Array.from({ length: n }, (_, i) => simplex.slice(0, n).reduce((a, p) => a + (p.x[i] as number), 0) / n);
@@ -452,12 +463,12 @@ function zVector(e: Evaluatie): number[] | null {
 }
 
 /** J: change of each calibration z per fraction of the range, central where both sides lie in [0, 1]. */
-export function jacobiaan(f: (x: number[]) => Evaluatie, x: number[], ref: number[]): number[][] {
+export function jacobiaan(f: (x: number[]) => Evaluatie, x: number[], ref: number[], stap = J_STAP): number[][] {
   const kols: number[][] = [];
   for (let i = 0; i < x.length; i++) {
     const xi = x[i] as number;
-    const hi = Math.min(1, xi + J_STAP);
-    const lo = Math.max(0, xi - J_STAP);
+    const hi = Math.min(1, xi + stap);
+    const lo = Math.max(0, xi - stap);
     const at = (v: number) => {
       const y = [...x];
       y[i] = v;
@@ -499,6 +510,11 @@ export interface Voorstel {
    * least one minute) instead of the band of the targets. Real answers are wider than the twin bands.
    */
   bij_a118: { bepaalbaarheid: Bepaalbaarheid[]; richtingen: Richting[] };
+  /**
+   * Tweede tegenlezing T3: calibration answers (id.veld) whose row of J changes with the step (a jump in the model
+   * answer within one step, or a missing answer nearby). There the standard deviations are not trustworthy.
+   */
+  niet_glad: string[];
   tweeling?: {
     x: number[];
     per_waarde: { id: string; waar: number; gevonden: number; verschil: number; te_bepalen: boolean; teruggevonden: boolean | null }[];
@@ -525,6 +541,11 @@ export function naarA118(doelen: Doel[], j: number[][]): number[][] {
   }
   if (factoren.length !== j.length) throw new Error('J past niet bij de doelen');
   return j.map((rij, k) => rij.map((x) => x * (factoren[k] as number)));
+}
+
+/** A row of J is smooth when the row at half the step is the same within GLAD_REL (plus GLAD_ABS). */
+export function glad(rij: number[], half: number[]): boolean {
+  return rij.every((a, i) => Math.abs(a - (half[i] as number)) <= GLAD_REL * Math.max(Math.abs(a), Math.abs(half[i] as number)) + GLAD_ABS);
 }
 
 /** The search for one case. */
@@ -558,6 +579,9 @@ export function afstellen(d: DoelenBestand, opties: { budget?: number; log?: (m:
   const eb = ev(best.x);
   const ref = zVector(eb);
   const j = ref ? jacobiaan(ev, best.x, ref) : [];
+  const jHalf = ref ? jacobiaan(ev, best.x, ref, J_STAP / 2) : [];
+  const rijen = (ref ? eb.doelen.filter((u) => u.split === 'kalibratie').map((u) => `${u.id}.${u.veld}`) : []);
+  const niet_glad = rijen.filter((_, k) => !glad(j[k] as number[], jHalf[k] as number[]));
   const ids = ruimte.map((z) => z.id);
   const bep = bepaalbaarheid(ids, j);
   const richt = richtingen(ids, j);
@@ -579,6 +603,7 @@ export function afstellen(d: DoelenBestand, opties: { budget?: number; log?: (m:
     richtingen: richt,
     j,
     bij_a118: { bepaalbaarheid: bepaalbaarheid(ids, ja118), richtingen: richtingen(ids, ja118) },
+    niet_glad,
     rekentijd_s: Math.round((Date.now() - t0) / 1000),
   };
   if (d.tweeling) {
@@ -650,6 +675,8 @@ export function leesVoorstel(casus: string, pad: URL = voorstelPad(casus)): Voor
 
 // ---- Report (A7) ----
 
+/** Above the threshold only "more than" holds: the number itself moves with the step (tweede tegenlezing T7). */
+const sdTekst = (sd: number) => (sd <= TE_BEPALEN_SD ? fmt(sd, 2) : `> ${TE_BEPALEN_SD}`);
 const fmt = (x: number | null, d = 3) => (x === null ? '–' : Number.isFinite(x) ? Number(x.toPrecision(d)).toString() : x > 0 ? '∞' : '−∞');
 
 export function rapport(voorstellen: Voorstel[]): string {
@@ -686,7 +713,7 @@ export function rapport(voorstellen: Voorstel[]): string {
       const waar = tw ? fmt(z.bereik[0] + tw.waar * (z.bereik[1] - z.bereik[0])) : '–';
       const terugv = tw ? (tw.teruggevonden === null ? 'n.v.t.' : tw.teruggevonden ? `ja (${fmt(tw.verschil, 2)})` : `**nee** (${fmt(tw.verschil, 2)})`) : '–';
       const a = v.bij_a118.bepaalbaarheid[i] as Bepaalbaarheid;
-      r.push(`| \`${z.id}\` | ${fmt(z.bereik[0])}–${fmt(z.bereik[1])} | ${fmt(z.register)} | ${fmt(w)} | ${fmt(b.sd, 2)} | ${fmt(b.sd_alleen, 2)} | ${b.te_bepalen ? 'ja' : 'nee'} | ${b.reden ?? ''} | ${a.te_bepalen ? 'ja' : 'nee'} (${fmt(a.sd, 2)}) | ${waar} | ${terugv} |`);
+      r.push(`| \`${z.id}\` | ${fmt(z.bereik[0])}–${fmt(z.bereik[1])} | ${fmt(z.register)} | ${fmt(w)} | ${sdTekst(b.sd)} | ${sdTekst(b.sd_alleen)} | ${b.te_bepalen ? 'ja' : 'nee'} | ${b.reden ?? ''} | ${a.te_bepalen ? 'ja' : 'nee'} (${sdTekst(a.sd)}) | ${waar} | ${terugv} |`);
     });
     r.push('');
     if (v.richtingen.length) {
@@ -704,6 +731,10 @@ export function rapport(voorstellen: Voorstel[]): string {
     r.push('| Doel | Split | Antwoord | Model | Typisch | z | Tussen laag en hoog |');
     r.push('| --- | --- | --- | --- | --- | --- | --- |');
     for (const d of v.doelen) r.push(`| ${d.id} | ${d.split} | ${d.veld} | ${fmt(d.model)} | ${fmt(d.typisch)} | ${fmt(d.z, 2)} | ${d.binnen === null ? '–' : d.binnen ? 'ja' : 'nee'} |`);
+    const toets = v.doelen.filter((d) => d.split === 'toets' && d.binnen !== null);
+    r.push('');
+    r.push(`Toets (achteraf, niet in de zoektocht): ${toets.filter((d) => d.binnen).length} van ${toets.length} antwoorden tussen laag en hoog.`);
+    r.push(v.niet_glad.length ? `**Niet glad** (J hangt af van de stap; de standaardafwijkingen zijn hier niet betrouwbaar): ${v.niet_glad.join(', ')}.` : 'Alle kalibratieantwoorden zijn glad rond de oplossing (J bij de halve stap gelijk binnen de marge).');
   }
   r.push('');
   return r.join('\n');

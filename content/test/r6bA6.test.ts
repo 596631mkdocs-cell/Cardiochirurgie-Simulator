@@ -9,7 +9,7 @@ import { KALIBRATIE_R6_3, voorspel } from '../kalibratie';
 import { casusMet, leesResultaat } from './r6bA4-analyse';
 import {
   PROEFCASUSSEN, RAPPORT_PAD, STRAF_PER_DOEL, TE_BEPALEN_SD, TERUGVIND_MARGE, TIJD_BREEDTE_MIN, TWEELING_MARGE, TWEELING_PATROON, Z_ONTBREEKT,
-  bepaalbaarheid, breedte, jacobiaan, naarA118, richtingen, type Evaluatie, doelenPad, doelfouten, eigen, evalueer, leesDoelen, leesVoorstel, nelderMead, naarWaarden, rapport,
+  bepaalbaarheid, breedte, glad, jacobiaan, naarA118, J_STAP, TWEELING_KOSTEN_MAX, richtingen, type Evaluatie, doelenPad, doelfouten, eigen, evalueer, leesDoelen, leesVoorstel, nelderMead, naarWaarden, rapport,
   spiegel, vingerafdruk, voorstelPad, zWaarde, zoekdoelen, zoekruimte, type Doel, type DoelenBestand,
 } from './r6bA6-afstel';
 import { TWEELING_VRAGEN } from './r6bA6-vragen';
@@ -120,6 +120,22 @@ describe('6b-A.6: zoeker en bepaalbaarheid (mutatieproeven op bekende functies)'
   it('spiegel houdt elk punt in [0, 1]', () => {
     expect([spiegel(-0.1), spiegel(1.1), spiegel(0.4), spiegel(2.3), spiegel(-1.2)].map((x) => Number(x.toFixed(12)))).toEqual([0.1, 0.9, 0.4, 0.3, 0.8]);
   });
+  it('tweede tegenlezing T6: een plateau heet plateau, geen convergentie; krimpen werkt', () => {
+    const p = nelderMead((x) => ((x[0] as number) < 0.4 ? ((x[0] as number) - 0.3) ** 2 : 1), [0.5], 400);
+    expect(p.gestopt).toBe('plateau');
+    const q = nelderMead((x) => ((x[0] as number) - 0.3) ** 2 + ((x[1] as number) - 0.8) ** 2, [0.5, 0.5], 400);
+    expect(['kosten', 'grootte']).toContain(q.gestopt);
+    // A kink: only shrinking gets the simplex around it.
+    const k = nelderMead((x) => Math.abs((x[0] as number) - 0.37) + 2 * Math.abs((x[1] as number) - 0.61), [0.9, 0.1], 400);
+    expect(Math.abs((k.x[0] as number) - 0.37)).toBeLessThan(1e-3);
+    expect(Math.abs((k.x[1] as number) - 0.61)).toBeLessThan(1e-3);    // Without the shrink step this one runs into the budget (402 evaluations); with it, it stops after 18.
+    const c3 = nelderMead((x) => Math.max(Math.abs((x[0] as number) - 0.37), 2 * Math.abs((x[1] as number) - 0.61), 3 * Math.abs((x[2] as number) - 0.2)), [0.9, 0.9, 0.9], 400);
+    expect(c3.gestopt).not.toBe('budget');
+  });
+  it('tweede tegenlezing T3: een rij van J is glad als de halve stap hetzelfde geeft', () => {
+    expect(glad([10, -4, 0.1], [10.5, -4.2, 0.3])).toBe(true);
+    expect(glad([28, 0], [3, 0])).toBe(false);
+  });
   it('Nelder–Mead vindt het minimum binnen en aan de rand van de doos', () => {
     const r = nelderMead((x) => ((x[0] as number) - 0.3) ** 2 + ((x[1] as number) - 0.8) ** 2, [0.5, 0.5], 400);
     expect(Math.abs((r.x[0] as number) - 0.3)).toBeLessThan(1e-3);
@@ -199,6 +215,9 @@ describe('6b-A.6 A4: tweelingproef', () => {
       const a118 = naarA118(d.doelen, v.j);
       expect(v.bij_a118).toEqual({ bepaalbaarheid: bepaalbaarheid(v.zoekruimte.map((z) => z.id), a118), richtingen: richtingen(v.zoekruimte.map((z) => z.id), a118) });
       expect(v.j.length).toBe(v.doelen.filter((x) => x.split === 'kalibratie').length);
+      // Tweede tegenlezing T1: a twin has no noise; the search must have brought the costs down, not the start point.
+      expect(v.beste.kosten, `${c}: kosten`).toBeLessThanOrEqual(TWEELING_KOSTEN_MAX);
+      expect(Array.isArray(v.niet_glad)).toBe(true);
       // Tegenlezing T6: the proposal says why each start stopped.
       for (const z of v.zoekruns) expect(['kosten', 'grootte', 'budget']).toContain(z.gestopt);
       for (const [i, p] of pw.entries()) {
@@ -213,6 +232,8 @@ describe('6b-A.6 A4: tweelingproef', () => {
     expect(TERUGVIND_MARGE).toBe(0.05);
     expect(TE_BEPALEN_SD).toBe(0.25);
     expect(TWEELING_PATROON).toEqual([0.3, 0.7]);
+    expect(J_STAP).toBe(0.05);
+    expect(TWEELING_KOSTEN_MAX).toBe(0.01);
   });
   it('tegenlezing T5: de tweelingdoelen van V2 zijn het modelantwoord bij de verschoven waarden, met een band van ±10 %', () => {
     const d = leesDoelen('V2');
@@ -278,7 +299,13 @@ describe('6b-A.6 A5–A6: het script verandert niets, herhaalbaar en vers', () =
       const nu = vingerafdruk(c, d);
       const e = evalueer(c, v.zoekruimte, v.beste.x, d.doelen, false);
       const vers = v.model.engine_version === ENGINE_VERSION && v.model.register === nu.register && v.model.scenario === nu.scenario;
-      if (vers) expect(e.doelen).toEqual(v.doelen);
+      if (vers) {
+        expect(e.doelen).toEqual(v.doelen);
+        // Tweede tegenlezing T5: the costs are the sum of z² over the calibration answers only, and they are the stored ones.
+        const kal = e.doelen.filter((u) => u.split === 'kalibratie');
+        expect(e.kosten).toBe(kal.reduce((a, u) => a + u.z * u.z, 0));
+        expect(evalueer(c, v.zoekruimte, v.beste.x, zoekdoelen(d.doelen)).kosten).toBe(v.beste.kosten);
+      }
       else versheid(`voorstel-${c}.json: steekproef`, JSON.stringify(e.doelen) === JSON.stringify(v.doelen), OPNIEUW);
       expect(v.beste.waarden).toEqual(naarWaarden(v.zoekruimte, v.beste.x));
     });
@@ -289,6 +316,12 @@ describe('6b-A.6 A5–A6: het script verandert niets, herhaalbaar en vers', () =
     const d = leesDoelen('V2');
     evalueer('V2', z, z.map(() => 0.9), zoekdoelen(d.doelen));
     expect([sha256Exact(SCENARIOS), sha256Exact(REGISTER_FILES)]).toEqual(voor);
+  });
+  it('tweede tegenlezing T5: de geldigheidsregel van 6b-A.4 geldt in de zoekruimte (V7, coag.fib_adequate)', () => {
+    const z = zoekruimte('V7', ['coag.fib_adequate']);
+    const e = evalueer('V7', z, [0], []); // 1.5 g/L, not above fib_crit in V7
+    expect(e.afgewezen).toMatch(/^ongeldig: coag.fib_crit/);
+    expect(evalueer('V7', z, [1], []).afgewezen).toBeUndefined();
   });
   it('een geweigerde of ongeldige combinatie krijgt de straf en wordt genoemd', () => {
     const z = zoekruimte('V2');

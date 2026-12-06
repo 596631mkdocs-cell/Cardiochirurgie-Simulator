@@ -1,7 +1,7 @@
 {
  "beschrijving": "Ronde 6b-A.6: voorstel van het afstelscript. Verandert niets aan model, register of casussen. Placeholder: doelen zijn eigen keuze of tweeling, geen klinische waarheid.",
  "casus": "V1",
- "commit": "6cf075f418b32edc37df5bcc8aad7dc5d061b752",
+ "commit": "40c0675afd39b906fc9067a82165bd01b6a030d3",
  "model": {
   "engine_version": "0.6.0",
   "register": "b385028c75478b4f6f8eae9d79e8e2f15af765f31ccb4bf361d0a5e6ca8ab3ac",
@@ -92,15 +92,16 @@
     0.3333333333333335
    ],
    "x": [
-    0.5497335071023395,
-    0.7795899267994031,
-    0.364879325645175,
-    0.4008201632389028,
-    0.30426354956246815,
-    0.6894565949315812
+    0.5401160956852804,
+    0.6992148416463282,
+    0.4344275069185253,
+    0.4123170992961809,
+    0.30736702086064227,
+    0.7024323595547273
    ],
-   "kosten": 0.030369052938323836,
-   "evaluaties": 151
+   "kosten": 0.03036759418506335,
+   "evaluaties": 155,
+   "gestopt": "budget"
   },
   {
    "start": [
@@ -112,197 +113,323 @@
     0.5
    ],
    "x": [
-    0.28112275236627227,
-    0.5764627322641336,
-    0.5135167512854677,
-    0.8449949794232978,
-    0.2797865187450457,
-    0.7220283834800103
+    0.43146260178572104,
+    0.5273293743797334,
+    0.5848576646232617,
+    0.5739495996319679,
+    0.30023176771120497,
+    0.6921702626560426
    ],
-   "kosten": 0.0023068966450414344,
-   "evaluaties": 152
+   "kosten": 0.019038326096371717,
+   "evaluaties": 151,
+   "gestopt": "budget"
   }
  ],
  "beste": {
   "x": [
-   0.28112275236627227,
-   0.5764627322641336,
-   0.5135167512854677,
-   0.8449949794232978,
-   0.2797865187450457,
-   0.7220283834800103
+   0.43146260178572104,
+   0.5273293743797334,
+   0.5848576646232617,
+   0.5739495996319679,
+   0.30023176771120497,
+   0.6921702626560426
   ],
   "waarden": [
    {
     "id": "ernst",
-    "value": 0.9124491009465089
+    "value": 0.9725850407142884
    },
    {
     "id": "baro.a_v",
-    "value": 0.1652925464528267
+    "value": 0.15546587487594668
    },
    {
     "id": "hemo.stressed_fraction",
-    "value": 0.27702751269282017
+    "value": 0.28772864969348927
    },
    {
     "id": "hemo.msfp0",
-    "value": 22.364914650196063
+    "value": 17.757143193743453
    },
    {
     "id": "baro.gain",
-    "value": 2.3989325937252284
+    "value": 2.501158838556025
    },
    {
     "id": "hemo.beta_rv",
-    "value": 1.5830425752200155
+    "value": 1.538255393984064
    }
   ],
-  "kosten": 0.0023068966450414344
+  "kosten": 0.019038326096371717
  },
  "afgewezen": 0,
- "evaluaties": 315,
+ "evaluaties": 318,
  "doelen": [
   {
    "id": "T1-1",
    "split": "kalibratie",
    "veld": "waarde",
-   "model": 3.683333333333333,
+   "model": 3.783333333333333,
    "typisch": 3.6666666666666665,
-   "z": 0.022727272727272645,
+   "z": 0.1166666666666667,
    "binnen": true
   },
   {
    "id": "T1-2",
    "split": "kalibratie",
    "veld": "waarde",
-   "model": 56.07288267544732,
+   "model": 55.858351971698205,
    "typisch": 55.96521595565692,
-   "z": 0.009619074808511626,
+   "z": -0.009547357419596992,
    "binnen": true
   },
   {
    "id": "T1-3",
    "split": "kalibratie",
    "veld": "waarde",
-   "model": 104.81572990144319,
+   "model": 105.67682671065434,
    "typisch": 105.58522306151846,
-   "z": -0.03643943431491979,
+   "z": 0.0043379010092399264,
    "binnen": true
   },
   {
    "id": "T1-4",
    "split": "kalibratie",
    "veld": "waarde",
-   "model": 2.4864446425446127,
+   "model": 2.4915634978857164,
    "typisch": 2.4891846438154777,
-   "z": -0.0055038128201389674,
+   "z": 0.004778380093556229,
    "binnen": true
   },
   {
    "id": "T1-5",
    "split": "kalibratie",
    "veld": "waarde",
-   "model": 64.4882946572375,
+   "model": 64.10273221945953,
    "typisch": 64.44840194657002,
-   "z": 0.0030949340451110023,
+   "z": -0.02681755611233481,
    "binnen": true
   },
   {
    "id": "T1-5",
    "split": "kalibratie",
    "veld": "begin_min",
-   "model": 1.7666666666666666,
+   "model": 1.8166666666666667,
    "typisch": 1.7833333333333334,
-   "z": -0.01666666666666683,
+   "z": 0.033333333333333215,
    "binnen": true
   },
   {
    "id": "T1-5",
    "split": "kalibratie",
    "veld": "maximaal_min",
-   "model": 8.55,
+   "model": 8.466666666666667,
    "typisch": 8.55,
-   "z": 0,
+   "z": -0.0487329434697859,
    "binnen": true
   },
   {
    "id": "T1-6",
    "split": "kalibratie",
    "veld": "waarde",
-   "model": 63.65902515664284,
+   "model": 63.98661519701725,
    "typisch": 63.56703033542468,
-   "z": 0.007236048367583655,
+   "z": 0.03300333989007678,
    "binnen": true
   },
   {
    "id": "T1-7",
    "split": "toets",
    "veld": "waarde",
-   "model": 2.6967110359574162,
+   "model": 2.721797413965824,
    "typisch": 2.690134907739633,
-   "z": 0.012222673663806994,
+   "z": 0.058849290671439285,
    "binnen": true
   }
  ],
  "bepaalbaarheid": [
   {
    "id": "ernst",
-   "sd": 2.528016205321433,
-   "sd_alleen": 0.0993945028197653,
+   "sd": 2.252321522863803,
+   "sd_alleen": 0.10020766111490968,
    "te_bepalen": false,
-   "reden": "samenhang: de doelen zien deze waarde vooral samen met baro.a_v (correlatie 1.00)"
+   "reden": "samenhang: de doelen zien deze waarde vooral samen met hemo.stressed_fraction (correlatie 1.00)"
   },
   {
    "id": "baro.a_v",
-   "sd": 13.533145936720745,
-   "sd_alleen": 0.16563053972806502,
+   "sd": 10.051084298688957,
+   "sd_alleen": 0.1501041023630846,
    "te_bepalen": false,
-   "reden": "samenhang: de doelen zien deze waarde vooral samen met ernst (correlatie 1.00)"
+   "reden": "samenhang: de doelen zien deze waarde vooral samen met hemo.stressed_fraction (correlatie 1.00)"
   },
   {
    "id": "hemo.stressed_fraction",
-   "sd": 19.189711190045372,
-   "sd_alleen": 0.14714627992249776,
+   "sd": 14.815476148266717,
+   "sd_alleen": 0.13506943226645313,
    "te_bepalen": false,
    "reden": "samenhang: de doelen zien deze waarde vooral samen met baro.a_v (correlatie 1.00)"
   },
   {
    "id": "hemo.msfp0",
-   "sd": 19.491701107020944,
-   "sd_alleen": 0.30803790879534587,
+   "sd": 9.873639625507932,
+   "sd_alleen": 0.19507894355636357,
    "te_bepalen": false,
-   "reden": "geen invloed: de doelen verschuiven te weinig met deze waarde"
+   "reden": "samenhang: de doelen zien deze waarde vooral samen met hemo.stressed_fraction (correlatie 1.00)"
   },
   {
    "id": "baro.gain",
-   "sd": 0.6401760829703405,
-   "sd_alleen": 0.05807166970716439,
+   "sd": 0.674064956725621,
+   "sd_alleen": 0.06186079473494832,
    "te_bepalen": false,
    "reden": "samenhang: de doelen zien deze waarde vooral samen met hemo.msfp0 (correlatie 0.99)"
   },
   {
    "id": "hemo.beta_rv",
-   "sd": 0.6592547521894787,
-   "sd_alleen": 0.315207077679308,
+   "sd": 0.6799666061157833,
+   "sd_alleen": 0.3076619868923464,
    "te_bepalen": false,
-   "reden": "geen invloed: de doelen verschuiven te weinig met deze waarde"
+   "reden": "te weinig invloed alleen: over het hele bereik verschuiven de doelen samen 3.3 bandbreedtes (nodig: 4)"
   }
  ],
  "richtingen": [
   {
-   "sd": 0.045081757960720906,
+   "sd": 0.045257376811064384,
    "gewichten": {
-    "ernst": -0.4512163111250889,
-    "baro.a_v": 0.26998281231327026,
-    "hemo.stressed_fraction": 0.3047542216711484,
-    "hemo.msfp0": -0.14566871432157147,
-    "baro.gain": 0.7752014625157604,
-    "hemo.beta_rv": 0.09209399646569912
+    "ernst": -0.4494918342090036,
+    "baro.a_v": 0.29974181150064416,
+    "hemo.stressed_fraction": 0.3335692637898981,
+    "hemo.msfp0": -0.23126724656576533,
+    "baro.gain": 0.7301253108059107,
+    "hemo.beta_rv": 0.10137048317367867
    }
   }
  ],
- "rekentijd_s": 158,
+ "j": [
+  [
+   -1.4999999999999993,
+   0.8333333333333345,
+   1.1666666666666659,
+   -1,
+   2.5000000000000004,
+   0.4999999999999978
+  ],
+  [
+   -1.1572479854011264,
+   0.8312206289157534,
+   0.8812849455675259,
+   -0.4823057939686674,
+   1.7978836758770476,
+   0.2553644006147586
+  ],
+  [
+   0.5109654943278535,
+   -0.3665656467253463,
+   -0.38926397609283314,
+   0.2144347883893106,
+   0.7995720812820108,
+   -0.11329165862223267
+  ],
+  [
+   -1.6604117645548142,
+   1.192811798728684,
+   1.2631630668122837,
+   -0.6913558134828122,
+   0.8816871442246297,
+   -2.1228226016149545
+  ],
+  [
+   -0.753002185540948,
+   0.2778475991733325,
+   0.339934158927242,
+   -0.27982190986491895,
+   0.8386255133242778,
+   0.1324908069329285
+  ],
+  [
+   9.500000000000002,
+   -6.333333333333333,
+   -6.999999999999994,
+   4.833333333333332,
+   -15.500000000000004,
+   -2.3333333333333295
+  ],
+  [
+   1.3645224171540014,
+   -1.0721247563352831,
+   -1.2670565302144237,
+   0.9746588693957171,
+   -2.9239766081871337,
+   -0.4873294346978585
+  ],
+  [
+   -0.5475018806262694,
+   0.3201778963837571,
+   0.455432203652668,
+   -0.3623011514412277,
+   0.956976743192977,
+   0.17513425974866334
+  ]
+ ],
+ "bij_a118": {
+  "bepaalbaarheid": [
+   {
+    "id": "ernst",
+    "sd": 5.588129476985415,
+    "sd_alleen": 0.1042270895526256,
+    "te_bepalen": false,
+    "reden": "samenhang: de doelen zien deze waarde vooral samen met hemo.stressed_fraction (correlatie 1.00)"
+   },
+   {
+    "id": "baro.a_v",
+    "sd": 23.609395536485785,
+    "sd_alleen": 0.15638352376739204,
+    "te_bepalen": false,
+    "reden": "samenhang: de doelen zien deze waarde vooral samen met hemo.stressed_fraction (correlatie 1.00)"
+   },
+   {
+    "id": "hemo.stressed_fraction",
+    "sd": 35.9351694540148,
+    "sd_alleen": 0.14125575054526737,
+    "te_bepalen": false,
+    "reden": "samenhang: de doelen zien deze waarde vooral samen met ernst (correlatie 1.00)"
+   },
+   {
+    "id": "hemo.msfp0",
+    "sd": 24.562083283317428,
+    "sd_alleen": 0.20427226573200774,
+    "te_bepalen": false,
+    "reden": "samenhang: de doelen zien deze waarde vooral samen met hemo.stressed_fraction (correlatie 1.00)"
+   },
+   {
+    "id": "baro.gain",
+    "sd": 1.684252226043882,
+    "sd_alleen": 0.0639555174965653,
+    "te_bepalen": false,
+    "reden": "samenhang: de doelen zien deze waarde vooral samen met hemo.msfp0 (correlatie 1.00)"
+   },
+   {
+    "id": "hemo.beta_rv",
+    "sd": 1.6987138686607488,
+    "sd_alleen": 0.3984713162469456,
+    "te_bepalen": false,
+    "reden": "te weinig invloed alleen: over het hele bereik verschuiven de doelen samen 2.5 bandbreedtes (nodig: 4)"
+   }
+  ],
+  "richtingen": [
+   {
+    "sd": 0.046809314430777904,
+    "gewichten": {
+     "ernst": -0.44873411669140056,
+     "baro.a_v": 0.2989974067913653,
+     "hemo.stressed_fraction": 0.3311140385453641,
+     "hemo.msfp0": -0.22899014031132736,
+     "baro.gain": 0.7316573874070408,
+     "hemo.beta_rv": 0.10882426117511018
+    }
+   }
+  ]
+ },
+ "rekentijd_s": 201,
  "tweeling": {
   "x": [
    0.3,
@@ -316,56 +443,56 @@
    {
     "id": "ernst",
     "waar": 0.3,
-    "gevonden": 0.28112275236627227,
-    "verschil": 0.018877247633727723,
+    "gevonden": 0.43146260178572104,
+    "verschil": 0.13146260178572106,
     "te_bepalen": false,
     "teruggevonden": null
    },
    {
     "id": "baro.a_v",
     "waar": 0.7,
-    "gevonden": 0.5764627322641336,
-    "verschil": 0.12353726773586637,
+    "gevonden": 0.5273293743797334,
+    "verschil": 0.17267062562026658,
     "te_bepalen": false,
     "teruggevonden": null
    },
    {
     "id": "hemo.stressed_fraction",
     "waar": 0.3,
-    "gevonden": 0.5135167512854677,
-    "verschil": 0.2135167512854677,
+    "gevonden": 0.5848576646232617,
+    "verschil": 0.28485766462326173,
     "te_bepalen": false,
     "teruggevonden": null
    },
    {
     "id": "hemo.msfp0",
     "waar": 0.7,
-    "gevonden": 0.8449949794232978,
-    "verschil": 0.14499497942329787,
+    "gevonden": 0.5739495996319679,
+    "verschil": 0.12605040036803206,
     "te_bepalen": false,
     "teruggevonden": null
    },
    {
     "id": "baro.gain",
     "waar": 0.3,
-    "gevonden": 0.2797865187450457,
-    "verschil": 0.020213481254954313,
+    "gevonden": 0.30023176771120497,
+    "verschil": 0.00023176771120497763,
     "te_bepalen": false,
     "teruggevonden": null
    },
    {
     "id": "hemo.beta_rv",
     "waar": 0.7,
-    "gevonden": 0.7220283834800103,
-    "verschil": 0.02202838348001035,
+    "gevonden": 0.6921702626560426,
+    "verschil": 0.00782973734395731,
     "te_bepalen": false,
     "teruggevonden": null
    }
   ],
   "per_richting": [
    {
-    "sd": 0.045081757960720906,
-    "verschil": 0.005472843827716838,
+    "sd": 0.045257376811064384,
+    "verschil": 0.012698633586496746,
     "teruggevonden": true
    }
   ]
