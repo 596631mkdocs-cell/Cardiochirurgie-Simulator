@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { replay } from '@dsim/scenario';
 import { mmss } from '../charts/LineChart';
 import { debriefMarkdown } from '../debrief/report';
@@ -44,28 +44,55 @@ function DebriefToc({ el }: { el: HTMLElement | null }) {
     mo.observe(el, { childList: true, subtree: true });
     return () => mo.disconnect();
   }, [el]);
+  // The section chosen in the table of contents; at the foot of the column it stays marked while it is in view.
+  const picked = useRef<string | null>(null);
+  const nav = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!el) return undefined;
     const spy = () => {
-      const top = el.getBoundingClientRect().top + TOC_SLACK_PX;
+      const box = el.getBoundingClientRect();
+      const secs = [...el.querySelectorAll<HTMLElement>(':scope > section.dsec')].filter((x) => x.childElementCount > 0);
       let at: string | null = null;
-      for (const x of el.querySelectorAll<HTMLElement>(':scope > section.dsec')) {
-        if (x.childElementCount > 0 && x.getBoundingClientRect().top <= top) at = x.id;
+      for (const x of secs) if (x.getBoundingClientRect().top <= box.top + TOC_SLACK_PX) at = x.id;
+      // Tegenlezing U4 T6: the last sections cannot reach the top; at the foot of the column the chosen one (if in
+      // view) or else the last one is the current place.
+      const atFoot = el.scrollTop > 0 && el.scrollTop >= el.scrollHeight - el.clientHeight - 1;
+      if (atFoot) {
+        const chosen = picked.current ? secs.find((x) => x.id === picked.current) : undefined;
+        const t = chosen?.getBoundingClientRect().top;
+        at = chosen && t !== undefined && t >= box.top - 1 && t < box.bottom ? chosen.id : (secs.at(-1)?.id ?? at);
+      } else {
+        picked.current = null;
       }
-      setCurrent(at ?? entries[0]?.id ?? null);
+      setCurrent(at ?? secs[0]?.id ?? null);
     };
     spy();
     el.addEventListener('scroll', spy, { passive: true });
-    return () => el.removeEventListener('scroll', spy);
+    window.addEventListener('resize', spy);
+    return () => { el.removeEventListener('scroll', spy); window.removeEventListener('resize', spy); };
   }, [el, entries]);
+  // Tegenlezing U4 T3: on a low screen the table of contents scrolls itself; the marked link stays in view.
+  useEffect(() => {
+    const n = nav.current;
+    const link = n?.querySelector<HTMLElement>('[aria-current]');
+    if (!n || !link) return;
+    const a = link.getBoundingClientRect();
+    const b = n.getBoundingClientRect();
+    if (a.top < b.top) n.scrollTop -= b.top - a.top;
+    else if (a.bottom > b.bottom) n.scrollTop += a.bottom - b.bottom;
+  }, [current]);
   const go = (id: string) => {
     const target = el?.querySelector<HTMLElement>(`#${id}`);
     if (!target || !el) return;
+    picked.current = id;
     el.scrollTop += target.getBoundingClientRect().top - el.getBoundingClientRect().top;
+    // Tegenlezing U4 T2: the focus moves along, so Tab and a screen reader go on from the chosen section.
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
     setCurrent(id);
   };
   return (
-    <nav className="debrief-toc" aria-label="Inhoud van de debrief">
+    <nav className="debrief-toc" aria-label="Inhoud van de debrief" ref={nav}>
       <span className="toc-group">Terugkijken</span>
       {entries.map((e) => (
         <span key={e.id} className="toc-item">
