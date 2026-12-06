@@ -1680,7 +1680,7 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
   const layout = () => dp.evaluate(() => {
     const col = document.querySelector('main.debrief');
     const nav = document.querySelector('nav[aria-label="Inhoud van de debrief"]');
-    const secs = col ? [...col.querySelectorAll('section[id^="d-"]')] : [];
+    const secs = col ? [...col.querySelectorAll('section[id^="d-"]:not(:empty)')] : [];
     const links = nav ? [...nav.querySelectorAll('[data-target]')] : [];
     const r = (e) => e.getBoundingClientRect();
     return {
