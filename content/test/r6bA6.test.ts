@@ -219,11 +219,11 @@ describe('6b-A.6 A4: tweelingproef', () => {
       expect(v.beste.kosten, `${c}: kosten`).toBeLessThanOrEqual(TWEELING_KOSTEN_MAX);
       expect(Array.isArray(v.niet_glad)).toBe(true);
       // Tegenlezing T6: the proposal says why each start stopped.
-      for (const z of v.zoekruns) expect(['kosten', 'grootte', 'budget']).toContain(z.gestopt);
+      for (const z of v.zoekruns) expect(['kosten', 'grootte', 'budget', 'plateau']).toContain(z.gestopt);
       for (const [i, p] of pw.entries()) {
         expect(p.te_bepalen).toBe(v.bepaalbaarheid[i]?.te_bepalen);
         if (p.te_bepalen) expect(p.verschil, `${c} ${p.id}`).toBeLessThanOrEqual(TERUGVIND_MARGE);
-        else expect(v.bepaalbaarheid[i]?.reden, `${c} ${p.id}`).toMatch(/geen invloed|samenhang/);
+        else expect(v.bepaalbaarheid[i]?.reden, `${c} ${p.id}`).toMatch(/^(geen invloed|te weinig invloed alleen: .* \d+(\.\d+)? bandbreedtes|samenhang)/);
       }
     });
   }

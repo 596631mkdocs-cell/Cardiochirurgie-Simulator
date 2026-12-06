@@ -1,7 +1,7 @@
 {
  "beschrijving": "Ronde 6b-A.6: voorstel van het afstelscript. Verandert niets aan model, register of casussen. Placeholder: doelen zijn eigen keuze of tweeling, geen klinische waarheid.",
  "casus": "V2",
- "commit": "6cf075f418b32edc37df5bcc8aad7dc5d061b752",
+ "commit": "11b843a4903caba40fcf480d76d10326e33b3ee0",
  "model": {
   "engine_version": "0.6.0",
   "register": "b385028c75478b4f6f8eae9d79e8e2f15af765f31ccb4bf361d0a5e6ca8ab3ac",
@@ -27,7 +27,7 @@
     0.5
    ]
   ],
-  "budget_per_start": 150,
+  "budget_per_start": 400,
   "j_stap": 0.05,
   "te_bepalen_sd": 0.25
  },
@@ -92,15 +92,16 @@
     0.3529411764705883
    ],
    "x": [
-    0.28713433364928287,
-    0.6990034466206438,
-    0.2836634382254002,
-    0.5892251609960244,
-    0.21315224861604953,
-    0.6979293178728012
+    0.2872336981737922,
+    0.6995290481574954,
+    0.2845449015426875,
+    0.5895985956859273,
+    0.21361443257495605,
+    0.6997209825068644
    ],
-   "kosten": 0.00009085567141839535,
-   "evaluaties": 151
+   "kosten": 0.00006204386573307699,
+   "evaluaties": 194,
+   "gestopt": "grootte"
   },
   {
    "start": [
@@ -120,7 +121,8 @@
     0.6986144557904925
    ],
    "kosten": 0.000017737296112474103,
-   "evaluaties": 151
+   "evaluaties": 153,
+   "gestopt": "grootte"
   }
  ],
  "beste": {
@@ -161,7 +163,7 @@
   "kosten": 0.000017737296112474103
  },
  "afgewezen": 0,
- "evaluaties": 314,
+ "evaluaties": 371,
  "doelen": [
   {
    "id": "A1",
@@ -332,7 +334,7 @@
    },
    "sd_alleen": 0.26685492999833477,
    "te_bepalen": false,
-   "reden": "geen invloed: de doelen verschuiven te weinig met deze waarde"
+   "reden": "te weinig invloed alleen: over het hele bereik verschuiven de doelen samen 3.7 bandbreedtes (nodig: 4)"
   }
  ],
  "richtingen": [
@@ -370,7 +372,119 @@
    }
   }
  ],
- "rekentijd_s": 362,
+ "j": [
+  [
+   7.2992700729926945,
+   0,
+   -4.817518248175179,
+   0,
+   -0.14598540145985342,
+   2.627737226277367
+  ],
+  [
+   -0.8862854878051397,
+   0,
+   0.6181479622110579,
+   0,
+   0.024107314545420054,
+   2.1906832359620356
+  ],
+  [
+   3.32804631406991,
+   0,
+   -2.231755100840993,
+   0,
+   0.01496362086595281,
+   1.1962348714641642
+  ],
+  [
+   2.6637520970697532,
+   0,
+   -1.806931634607163,
+   6.113491901361586,
+   -7.31911926926646,
+   0.9526758475947741
+  ],
+  [
+   0,
+   4.838709677419349,
+   0,
+   0,
+   0,
+   0
+  ]
+ ],
+ "bij_a118": {
+  "bepaalbaarheid": [
+   {
+    "id": "peri.vref_ml_kg",
+    "sd": {
+     "$getal": "Infinity"
+    },
+    "sd_alleen": 0.29414550962204844,
+    "te_bepalen": false,
+    "reden": "te weinig invloed alleen: over het hele bereik verschuiven de doelen samen 3.4 bandbreedtes (nodig: 4)"
+   },
+   {
+    "id": "reexpl.open_s",
+    "sd": 0.516666666666667,
+    "sd_alleen": 0.516666666666667,
+    "te_bepalen": false,
+    "reden": "te weinig invloed alleen: over het hele bereik verschuiven de doelen samen 1.9 bandbreedtes (nodig: 4)"
+   },
+   {
+    "id": "peri.p0",
+    "sd": {
+     "$getal": "Infinity"
+    },
+    "sd_alleen": 0.4430763466983796,
+    "te_bepalen": false,
+    "reden": "te weinig invloed alleen: over het hele bereik verschuiven de doelen samen 2.3 bandbreedtes (nodig: 4)"
+   },
+   {
+    "id": "peri.drain_strip_gain",
+    "sd": {
+     "$getal": "Infinity"
+    },
+    "sd_alleen": 0.4089315959416261,
+    "te_bepalen": false,
+    "reden": "te weinig invloed alleen: over het hele bereik verschuiven de doelen samen 2.4 bandbreedtes (nodig: 4)"
+   },
+   {
+    "id": "peri.evac_tau_s",
+    "sd": {
+     "$getal": "Infinity"
+    },
+    "sd_alleen": 0.34150066290482395,
+    "te_bepalen": false,
+    "reden": "te weinig invloed alleen: over het hele bereik verschuiven de doelen samen 2.9 bandbreedtes (nodig: 4)"
+   },
+   {
+    "id": "hemo.msfp0",
+    "sd": {
+     "$getal": "Infinity"
+    },
+    "sd_alleen": 0.6671373249958366,
+    "te_bepalen": false,
+    "reden": "te weinig invloed alleen: over het hele bereik verschuiven de doelen samen 1.5 bandbreedtes (nodig: 4)"
+   }
+  ],
+  "richtingen": [
+   {
+    "sd": 0.2141203819987757,
+    "gewichten": {
+     "peri.vref_ml_kg": 0.6463213558240228,
+     "reexpl.open_s": 0,
+     "peri.p0": -0.4305143285215585,
+     "peri.drain_strip_gain": 0.373289241453361,
+     "peri.evac_tau_s": -0.45457648735899886,
+     "hemo.msfp0": 0.2257021871824838
+    }
+   }
+  ]
+ },
+ "niet_glad": [],
+ "rekentijd_s": 586,
  "tweeling": {
   "x": [
    0.3,
