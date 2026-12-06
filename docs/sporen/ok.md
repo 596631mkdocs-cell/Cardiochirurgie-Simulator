@@ -1,6 +1,6 @@
 # Werkstand OK-spoor
 
-Bijgewerkt: 2026-12-05 (review R11.1 verwerkt, twee tegenlezingen verwerkt, `main` met #49 binnengehaald), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch).
+Bijgewerkt: 2026-12-06 (pull request van het herstel; `main` met #51, #52 en #54 binnengehaald), 2026-12-05 (review R11.1 verwerkt, twee tegenlezingen verwerkt, `main` met #49 binnengehaald), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch).
 Branch van deze stand: `ronde-11-1-herstel-r11-1` (vanaf `main` `0838203`): het herstel van review R11.1 (issue #57),
 zeven bevindingen. Model van de OK-fysica: `ok-11.1.1`.
 
@@ -9,8 +9,8 @@ Branches van dit spoor:
 | Branch | Wat | Pull request |
 | --- | --- | --- |
 | `ronde-11-1-herstel-r11-1` | Review R11.1 verwerkt (B1–B7) | naar `main`; volledige review (blokkerende B1: de reviewer kijkt opnieuw) |
-| `ronde-11-2-randen` | Criteria 11.2 (alleen docs) | #51 naar `main` |
-| `ronde-11-2a-snede-greep` | 11.2a: de snede en de greep van het pincet (model en tests klaar; scherm, paneel en end-to-end nog niet) | nog geen; basis `ronde-11-2-randen` |
+| `ronde-11-2-randen` | Criteria 11.2 (alleen docs) | #51, samengevoegd in `main` (`73f7f05`) |
+| `ronde-11-2a-snede-greep` | 11.2a: de snede en de greep van het pincet (model en tests klaar; scherm, paneel en end-to-end nog niet) | nog geen; basis `ronde-11-1-herstel-r11-1` (de criteria staan sinds #51 in `main`) |
 
 ## Waar we zijn
 
@@ -67,12 +67,12 @@ Branches van dit spoor:
 
 ## Volgende stap
 
-1. Pull request van het herstel naar `main` (PR_HERSTEL); antwoord in issue #57. De reviewer kijkt opnieuw naar B1
-   (blokkerend).
-2. Het herstel staat in `ronde-11-2a-snede-greep` (P7 bitgelijk gebleven, de export van P12 opnieuw gemaakt); het moet
-   nog in `ronde-11-2-randen` (#51).
-3. 11.2a afmaken (scherm, paneel, end-to-end, meting, twee tegenlezingen, verslag, pull request op `ronde-11-2-randen`),
-   daarna 11.2b gestapeld op 11.2a.
+1. De pull request van het herstel (`ronde-11-1-herstel-r11-1`) naar `main` staat open (nummer: `pnpm stand`); het
+   antwoord per B-nummer staat in issue #57. De reviewer kijkt opnieuw naar B1 (blokkerend).
+2. Het herstel staat in `ronde-11-2a-snede-greep` (P7 bitgelijk gebleven, de export van P12 opnieuw gemaakt). De
+   criteria (#51) staan sinds 5 december in `main`; 11.2a stapelt daarom direct op het herstel.
+3. 11.2a afmaken (meting, twee tegenlezingen, verslag, pull request op `ronde-11-1-herstel-r11-1`), daarna 11.2b
+   gestapeld op 11.2a.
 4. **Speelmoment 11.1** van de gebruiker: T1 en T0 spelen op de laptop; voelt de huid nu echt, en haalt de laptop
    minstens 30 beelden per seconde in T1 (N8)?
 5. `main` met #49 is binnengehaald in het herstel en in 11.2a (merge, geen rebase).
