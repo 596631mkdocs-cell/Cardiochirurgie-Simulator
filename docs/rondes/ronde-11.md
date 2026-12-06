@@ -25,6 +25,8 @@ niets hiervan is klinisch gevalideerd.
 7. Op 1 december, met #8 in `main`: de lijst van N5 staat vast (welke verwachte getallen mogen veranderen), en B8 is
    een eigen criterium (N13). De modelkeuze lag even weer open.
 8. **Besloten op 3 december:** quasi-statisch blijft; XPBD valt af op de meting (A2). 11.1 wordt gebouwd.
+9. **11.1 staat in `main`** (pull request #46, 3 december; de review van Astra volgt achteraf). De criteria van
+   **11.2** staan in deel C.
 
 ---
 
@@ -621,3 +623,196 @@ van N5 geldt zoals ze er staat.
 - **Volgende stap:** de fysicachat beslist of 11.1 quasi-statisch blijft of XPBD wordt. Quasi-statisch: 11.1 bouwen
   met `ronde-bouw` volgens deel B. XPBD: eerst de criteria N2, N4, N6 en de toleranties van de lijst van N5 opnieuw
   vastleggen. De meting op de laptop van de gebruiker volgt.
+
+---
+
+# Deel C — Subdoel 11.2: randen die meebewegen en everteren onder het pincet
+
+Opgesteld 3 december 2026 op de branch `ronde-11-2-randen` (vanaf `main` `0838203`, met 11.1 erin). Alleen criteria;
+er is geen productcode veranderd. Het prototype en de metingen van de fysica-ontwerper staan in `scripts/dev/r11_2/`
+(`voorstel.md`, `README.md`). Alle getallen zijn modelwaarden met placeholders.
+
+## Samenvatting
+
+1. Nu pakt het pincet geen weefsel: dichtknijpen op het kussen geeft alleen de melding dat vastpakken in ronde 11 komt.
+   Tegendruk doet ook niets: de uitsteek is met of zonder pincet ernaast precies gelijk (0,3 mm optillen, 0,27 N).
+2. 11.2 maakt de wond tot een echte snede en laat het pincet een rand vastpakken, optillen en naar buiten kantelen
+   tot 90°. Je ziet de rand everteren; het paneel en de debrief geven de hoek, de til en de kracht van het pincet.
+3. Het kussen van 11.1 (4 mm, overal vastgelijmd) kan dat met geen enkele rekenwijze: vanaf 45° klappen cellen om.
+   Met de bodem naast de wond los over 6 mm lukt het tot 90°, in ongeveer 1,2 tot 1,8 ms extra per stap.
+4. Te ver of te scheef kantelen kan het model niet tonen; dan glipt de rand uit het pincet, met een melding.
+5. In 11.2b voelt de naald de gekantelde rand: wie evertert, moet de naald meedraaien om loodrecht te prikken. Een
+   naald recht omlaag door een rand op 60° prikt onder 32° en heeft bijna twee keer de kracht nodig.
+6. Zonder greep verandert er niets: alle tests van rondes 7 tot en met 11.1 blijven ongewijzigd groen.
+7. Van jou: het weefsel bij de wond (punt 1), twee pull requests (punt 2), wat te ver gaan kost (punt 3), waar
+   tegendruk (10.3) heen gaat (punt 4), en of een vastgehouden rand stijver prikt (punt 5).
+
+## Wat 11.2 wel en niet is
+
+**Wel**
+
+- De wond in T1 is een snede in het weefsel waar het pincet aan trekt: een rand optillen laat de andere liggen.
+- Het dichte pincet pakt een wondrand en houdt hem vast in plek en stand: optillen, terugtrekken en kantelen om de
+  eigen as (de bestaande bediening van 10.1: Shift en het wiel, Q en E). Openen laat los.
+- De rand blijft heel tot 90° kantelen langs de gewone baan (tillen en kantelen samen). Daarbuiten glipt hij uit het
+  pincet.
+- 11.2b: de naald ziet de rand waar het pincet hem houdt (plek, hoogte, helling), bij insteek en uitsteek; en de rand
+  blijft aan de naald hangen als het pincet loslaat terwijl de naald erin zit.
+- Meetbaar: eversiehoek, til, kracht en moment van het pincet, grepen en uitschieten.
+
+**Niet**
+
+- Tegendruk van het drukkende pincet op de naald (10.3): zie beslispunt 4.
+- Een rand die stijver prikt omdat hij wordt vastgehouden: zie beslispunt 5.
+- Het snijvlak als in- of uitsteekvlak, en twee happen in plaats van één: de naald gaat in 11.2 onder de wond door
+  zoals in rondes 7 tot en met 11.1, alsof het weefsel daar heel is. De app zegt dat.
+- Draad die de randen naar elkaar trekt (ronde 12), lekken (11.3), andere weefsels (11.4), naveren (V242).
+- Weefsel dat scheurt onder het pincet: te hard trekken laat de rand glippen, het scheurt niet.
+
+## Eerst zelf gekeken
+
+Stand `main` `0838203` (11.1 erin). Probes in de werkmap, niet bewaard; de metingen van de ontwerper zijn naspeelbaar
+met `scripts/dev/r11_2/`.
+
+- **Pincet en weefsel** (`sim.ts`, `closeCheck`): sluiten op het kussen geeft de melding "Het pincet sluit op het
+  weefsel, maar pakt het weefsel nog niet vast: vastpakken en everteren komen in ronde 11." Het pincet drukt alleen,
+  eenzijdig (vlekjes `pincet0` en `pincet1`).
+- **Tegendruk doet niets.** Standaardhap (5-0, 2 mm, naald achterin geladen), uitsteek zonder pincet: 0,3 mm optillen
+  bij 0,27 N. Met het pincet dicht 1 mm diep (1,30 N) op 1,5 mm voorbij of vóór de uitsteek: dezelfde melding, dezelfde
+  getallen. Oorzaak: elke last wordt alleen uitgelezen (A266).
+- **De wond is alleen getekend** (`view.ts`: een donkere balk op z = 0). De maas heeft geen snede. Een vlekje aan de
+  rand (z = −0,6) vastgehouden in x, y en z en opgetild:
+
+  | Til | Kleinste volume | Kracht y | Oppervlak onder het vlekje | Overkant (z = +0,6) |
+  | --- | --- | --- | --- | --- |
+  | 0,5 mm | 0,955 | 0,72 N | +0,95 mm | +0,72 mm |
+  | 1 mm | 0,862 | 1,44 N | +1,89 mm | +1,45 mm |
+  | 2 mm | 0,412 | 2,88 N | +3,78 mm | +2,90 mm |
+  | 3 mm | 0,100 (begrenzer 0,876) | 4,31 N | +4,97 mm | +3,81 mm |
+
+  De overkant komt mee, en bij 3 mm is het lineaire model op zijn grens.
+- **Nagespeeld uit het prototype** (`proef1_snede.ts`, `proef5_herbouw.ts los`), op deze machine:
+  - met een snede door de hele dikte blijft de overkant op 0,00 mm;
+  - met de bodem los over 6 mm per kant kost 1 mm tillen 0,05 N en blijft het kleinste volume 0,985;
+  - kantelen langs de scharnierbaan (scharnier 3 mm achter de greep) houdt de maas heel tot 90°: kleinste volume 0,90
+    (30°), 0,67 (60°), 0,36 (90°); kracht 0,12, 0,23 en 0,35 N;
+  - in het rooster van 120 standen (kantelen 0–90°, tillen 0–5 mm, terugtrekken −1 tot 3 mm) blijft de maas heel
+    (kleinste volume ≥ 0,2) in 89; op de plaats kantelen tot 60–90° zonder te tillen klapt cellen om (tot −1,98).
+- **Rekenwijzen** (`proef2_eversie.ts los`, verschil met een corotationele referentie bij 30°, 60° en 90°): lineair
+  zoals 11.1 0,16, 0,63 en 1,37 mm, met cellen tot 4,23 × hun volume; lineair met herbouw uit rotatie en rek 0,05,
+  0,24 en 0,70 mm; corotationeel zelf kost 0,5 tot 0,9 s per Newtonstap en divergeert met de vaste ontbinding.
+- **De naald op een gekantelde rand** (`proef6_naald.ts b`, wand 2 mm los): pincet op 30°, 60° en 90° kantelt het
+  oppervlak bij de insteek 28°, 58° en 91°; een naald recht omlaag prikt dan onder 62°, 32° en 1° (glijdt weg).
+- **Beeldsnelheid** (`proef6_naald.ts e`): dezelfde pincetbeweging bij 10, 30, 60, 120 en 1000 Hz en de onregelmatige
+  reeks laat de rand op hetzelfde moment glippen (1,65144 s); de vorm is gelijk op 9e-14 mm.
+- **Rekentijd** (schatting van de ontwerper, niet in de browser gemeten): greep en contact 0,1 tot 0,7 ms, pincetveld
+  0,25 ms en herbouw van de strook 0,8 ms per stap; bovenop 1,49 ms per stap van 11.1. Eén keer per taak de wondmaas
+  ontbinden: 0,7 tot 0,9 s.
+
+## Ontwerp in het kort
+
+Uit `scripts/dev/r11_2/voorstel.md`; de criteria hieronder toetsen het gedrag, niet deze keuzes.
+
+- **Twee velden.** De naald blijft op de maas van 11.1, onveranderd (A266). Het pincet trekt aan een eigen wondmaas:
+  dezelfde roosters met de knopen op z = 0 verdubbeld over de wondlengte (de snede) en de bodem los naast de wond.
+- **Grote rotatie** door herbouw: lineair oplossen, dan per tetraëder rotatie en rek uit de verplaatsing halen en de
+  vorm daaruit opbouwen (één vaste ontbinding, geen iteraties). Alleen in de strook aan de kant van de greep.
+- **Greep**: zes koppelingen op een vlekje van één rand (gemiddelde verplaatsing en rotatie). Bij sluiten één keer
+  voorbereid (50 tot 80 ms, verdeeld over de beelden van het sluiten), daarna geen substitutie per stap.
+- **Wondwanden** kunnen niet door elkaar: eenzijdig contact tussen de knopenparen bij de greep.
+- **11.2b, de naald**: elke naaldlast wordt in het plaatselijke stelsel van de vastgehouden rand uitgedrukt en daar met
+  de wet van ronde 7 gelezen; zonder greep wordt die stap overgeslagen.
+
+## Acceptatiecriteria 11.2
+
+Unit: `apps/web/src/ok/ronde11-2.test.ts`. End-to-end: `e2e/run.mjs`. Criteria P1–P12 horen bij 11.2a, P13–P17 bij
+11.2b (beslispunt 2). "Nu" is wat `main` `0838203` geeft.
+
+| | Criterium | Test | Nu |
+| --- | --- | --- | --- |
+| P1 | **Een snede.** Een rand die het pincet 1 mm optilt, laat de overkant liggen; de rand zelf gaat mee. Beide kanten toetsen (les 26) | `P1 snede`: overkant op z = +0,6 minder dan 0,01 mm, de getilde kant minstens 0,9 mm | Overkant +1,45 mm |
+| P2 | **Vastpakken en loslaten.** Een pincet dat sluit met zijn werkpunt binnen de hap van een rand (afstand uit het register, gemeten vanaf de rand en de breedte van een pincetpunt, les 4), op of onder het oppervlak, pakt die rand: melding "pakt de rand", de toestand, het paneel en de telling samen (les 22). Openen laat los: het weefsel staat in dezelfde stap terug en de regels in het paneel verdwijnen (les 15). Sluiten naast de hap pakt niets, met de bestaande melding. De tekening verspringt bij sluiten en openen niet | `P2 pakken`: net binnen en net buiten de hap; sluiten en openen in één beeld en in twee (les 32); verplaatsing na openen 0 in dezelfde stap; grootste sprong in de tekening bij sluiten kleiner dan 1e-9 mm | Sluiten pakt niets; melding "pakt het weefsel nog niet vast" |
+| P3 | **Everteren tot 90°.** Langs de scharnierbaan (tillen en kantelen samen) tot 30°, 60° en 90°: geen omgeklapte cel, kleinste volume minstens 0,3 en grootste hoogstens 2 keer de rust; het midden van de greep volgt het pincet op 1e-9 mm; de vorm ligt binnen 0,1, 0,3 en 0,8 mm van een vastgelegde corotationele referentie. De referentie staat als exacte getallen in een bestand met hash (les 7) en een controle die bij één gewijzigde waarde faalt (les 8) | `P3 eversie`, `P3 referentie` | Kantelen kan niet; tillen tot 3 mm geeft kleinste volume 0,10 |
+| P4 | **Te ver heeft een gevolg.** Komt een cel in de strook onder `or.kussen_min_volume`, of haalt de kracht van de greep de houdkracht (nieuw, placeholder), dan glipt de rand uit het pincet: één melding die zegt welke van de twee (les 5, 20), een telling, en het weefsel staat terug. Nooit gaat de greep stil door voorbij de grens (les 3). Beide grenzen net onder en net boven, en in beide volgordes (les 16) | `P4 glippen`: het rooster van 120 standen eindigt in elke stand heel of geglipt, nooit met een cel onder de grens (les 29); net onder en boven de houdkracht en de volumegrens; de melding noemt de grens die het werd | Geen greep, dus geen grens |
+| P5 | **Dezelfde beweging, dezelfde uitkomst.** Dezelfde pincetbeweging (pakken, tillen, kantelen, te ver) bij 10, 30, 60, 120 en 1000 Hz en de onregelmatige reeks: het moment van pakken en glippen binnen 1e-6 s, de vorm aan het eind binnen 1e-9 mm, het moment binnen de stap geïnterpoleerd (les 2, 24). Sluiten en glippen in één stap: de volgorde langs de beweging | `P5 beeldsnelheid`; mutatie: zonder interpolatie van het pincet faalt de vergelijking (les 6) | – |
+| P6 | **Stabiel.** Een stilstaande greep: geen knoop beweegt in 100 stappen en de energie neemt niet toe; na loslaten in rust in dezelfde stap; geen omgeklapte cel na één beeld van 100 ms | `P6 stabiel` | – |
+| P7 | **Zonder greep verandert niets.** Pincet erboven, of alleen drukkend: krachten, gebeurtenissen, export en tekening bitgelijk aan 11.1. De testbestanden van rondes 7 tot en met 11.1 veranderen niet (hash zoals N5; les 17) | `P7 ongewijzigd` | Groen |
+| P8 | **Wanden gaan niet door elkaar.** Een rand die 1,5 mm over de wond wordt geduwd, overlapt de andere wand hoogstens 0,05 mm | `P8 contact` | Geen snede; overlap 1,79 mm in de meting zonder contact |
+| P9 | **Wat het scherm toont, telt de debrief.** Het paneel toont tijdens een greep de eversiehoek bij het pincet, de til en de kracht van de greep (modelwaarden); de debrief geeft per poging de grootste hoek, til en kracht, het aantal grepen en keren geglipt. Alles per stap bijgeschreven waar het ontstaat (les 1, 28); geglipt telt ter informatie of als fout volgens beslispunt 3 | `P9 paneel en debrief`; E2E: de regels in het paneel tijdens een greep, en in het resultaat | Geen greep |
+| P10 | **Eerlijk gelabeld.** Paneel en debrief zeggen: de snede is quasi-statisch gerekend, losgelaten staat de rand direct terug; de houdkracht is een modelgrens zonder bron; in 11.2a voelt de naald de gekantelde rand nog niet; de naald merkt de snede niet (hij gaat eronder door als door heel weefsel). De melding uit 10.1 dat vastpakken in ronde 11 komt, is weg | `P10 label`; E2E: de tekst staat op het scherm (les 25) | Melding "komen in ronde 11" |
+| P11 | **Register en startfouten.** Elke nieuwe waarde (snedediepte, losse strook, greepvlekje, hap, houdkracht, contactbereik, plafond van de weg terug) staat als placeholder met bron of "eigen modelkeuze" in het register; een deler of maat van nul of minder geeft een startfout met het id (les 11, 12); de scan van N12 loopt ook de nieuwe bestanden af (les 10) | `P11 register`, `P11 startfouten`, `N12 scan` | – |
+| P12 | **Naspelen en rekentijd.** Een poging met grepen speelt uit haar export exact na; het formaat blijft 6 (pakken volgt uit open en dicht); het model heet `ok-11.2` en een export van 11.1 met een pincet dat op het weefsel sloot, speelt af met de melding dat de uitkomst kan verschillen (les 27). Fysica tijdens een greep gemiddeld hoogstens 4 ms per stap op de meetmachine (`scripts/dev/r11_fysica_ok.mjs` met een greep); de wondmaas één keer per taak ontbonden in hoogstens 1,5 s; de laptop van de gebruiker haalt 30 beelden per seconde in T1 tijdens een greep (speelmoment) | `P12 replay`, `P12 oude export`; meting in het verslag | 11.1: 1,49 ms per stap |
+| P13 | **11.2b: de naald op de vastgehouden rand.** Een naald die star meedraait met de rand (60° gekanteld) prikt met dezelfde diepte en kracht als dezelfde steek op het vlakke kussen (1e-9); een naald recht omlaag door die rand prikt onder de plaatselijke hoek (ongeveer 32°) met de prikkracht × 1/sin; bij 90° glijdt hij weg. Zonder greep bitgelijk (P7) | `P13 plaatselijk stelsel` | De naald merkt de greep niet |
+| P14 | **11.2b: eversiehoek bij de insteek.** De debrief noemt de hoek van het oppervlak bij de insteek op het moment van prikken, apart van de hoek van het pincet, en zegt welke het is | `P14 twee hoeken`: pincet 60°, oppervlak bij de greep ongeveer 76° (los kussen); beide in de debrief | – |
+| P15 | **11.2b: loslaten met de naald in de rand.** Laat het pincet los terwijl de naald in de vastgehouden rand zit, dan blijft de rand aan de naald hangen tot de naald hem verlaat; de rand scheurt dan niet uit door de wet van ronde 7 op een losse rand. Loslaten vóór en na de uitsteek, en loslaten en uitsteken in één stap (les 22, 32) | `P15 overdracht` | – |
+| P16 | **11.2b: dezelfde steek bij elke beeldsnelheid**, met een greep erbij: dezelfde prik, uitsteek en scheuren als bij 1000 Hz (B8 uit 11.1, met pincet) | `P16 B8 met greep` | – |
+| P17 | **11.2b: de weg terug is vast.** Van een punt in de ruimte naar het rustkussen in een vast aantal rondes (register); bij 90° binnen 1e-3 mm; naspelen geeft bitgelijk hetzelfde | `P17 weg terug` | – |
+
+11.2a is af als P1–P12 slagen en `pnpm check` groen is, met de tegenlezing en een volledige review door Astra
+(modelgedrag verandert). Daarna een speelmoment: een rand pakken en everteren. 11.2b op dezelfde manier met P13–P17.
+
+**Lessen die niet als eigen criterium staan:** 9 (proeven binnen het registerbereik) en 18 (verschillen op onafgeronde
+waarden) gelden voor elke test hierboven; 19 en 30 voor de E2E-controles (gepauzeerd, geen telling van beelden); 13
+(geen bron zonder nalezen) voor het register. Niet van toepassing: 23 (geen zoeker), 31 (geen regellus), 33 (geen
+opgeslagen kenmerken).
+
+## Vooraf door experts vast te leggen
+
+Tot dan aannames, placeholder, vertrouwen laag.
+
+- **Het weefsel bij de wond:** hoe dik is een wondrand die je evertert, en ligt hij dan los van de onderlaag (over
+  hoeveel millimeter)? Tot welke hoek evertert u in de praktijk?
+- **De houdkracht van een pincet op weefsel**, en wat er gebeurt als je te hard trekt: glipt het weefsel weg, of
+  scheurt het? Een meting op het oefenkussen (veerunster aan de rand: newton per millimeter tillen) legt tegelijk de
+  krachtschaal vast; die hangt nu aan `or.kussen_e_n_mm2`, dat in 11.1 alleen de vorm bepaalde (A262).
+- **Eén hap of twee** door een geëverteerde rand: gaat de naald door beide randen in één beweging, of per rand apart?
+  Dat bepaalt of het snijvlak later een in- en uitsteekvlak moet worden.
+- **Prikt een vastgehouden rand stijver?** In het model zou de stijfheid onder de naald 6,6 keer (losse rand) tot
+  14,5 keer (dunne wand) hoger worden; zonder meting is dat niet te verdedigen (beslispunt 5).
+- **Naveren** (V242): staat een losgelaten rand direct terug, of veert hij na?
+
+## Beslispunten 11.2
+
+1. **Het weefsel bij de wond in T1.** Het kussen van 11.1 (overal vastgelijmd) evertert tot ongeveer 30°; daarna
+   klappen cellen om. *Voorstel:* een snede door de hele dikte, met de bodem 6 mm los aan elke kant van de wond. Dat
+   geldt alleen voor wat het pincet doet; de naaldkrachten blijven die van 11.1. *Alternatieven:* vastgelijmd, en het
+   pincet stopt bij 30°; of een dunne wand van 2 mm, los (kracht bij 60° nog 0,07 N). *Kies je niets:* het voorstel.
+2. **Twee pull requests.** *Voorstel:* 11.2a (snede, pakken, everteren, meetbaar; P1–P12) en daarna 11.2b (de naald
+   voelt de gekantelde rand; P13–P17). Na 11.2a kun je al spelen; het scherm zegt dan dat de naald de rand nog niet
+   voelt. *Kies je niets:* zo. *Alternatief:* alles in één pull request (groter, één review).
+3. **Wat te ver gaan kost.** Te scheef kantelen of te hard trekken laat de rand uit het pincet glippen. *Voorstel:*
+   een melding en een telling in de debrief ter informatie, geen fout, zolang er geen bron is (zoals besluit 18 en 19
+   van ronde 10). *Alternatieven:* als fout tellen; of het pincet laten stoppen in plaats van glippen. *Kies je
+   niets:* ter informatie. De houdkracht wordt een eigen placeholder van 1 N; de 2 N van besluit 18 geldt voor de
+   naald in het pincet, en de krachten op een losse rand zijn 0,1 tot 0,6 N.
+4. **Tegendruk (10.3).** Het rekenvoorbeeld van 10.3 rekende op het hoogteveld van vóór ronde 11; op de maas doet
+   tegendruk nu niets (A266). *Voorstel:* niet in 11.2. 10.3 wordt na 11.2b opnieuw geschreven met hetzelfde
+   plaatselijke stelsel (de deuk van het drukkende pincet op de plek van de naald); 10.2 (opvangen en overgeven) kan
+   daarvoor of daarna, los hiervan. *Kies je niets:* zo.
+5. **Prikt een vastgehouden rand stijver?** In het model wel, 6,6 tot 14,5 keer, en dan prikt de naald al bij
+   aanraken. *Voorstel:* in 11.2 niet: de prik- en scheurwet van ronde 7 blijft, ook in een vastgehouden rand, en het
+   scherm zegt dat; de vraag gaat naar de chirurg. *Kies je niets:* zo.
+
+## Kleine keuzes, door de bouwer gemaakt (11.2)
+
+| Keuze | Reden |
+| --- | --- |
+| Herbouw uit rotatie en rek in plaats van corotationeel rekenen | Binnen 0,05 tot 0,70 mm van corotationeel tot 90°; corotationeel kost 0,5 tot 0,9 s per Newtonstap |
+| De naald blijft op de maas van 11.1; het pincet trekt aan een eigen wondmaas | Zonder greep bitgelijk aan 11.1 (P7); de wet van ronde 7 blijft |
+| Het greepvlekje: Gaussisch langs de wond (σ 1 mm), 2 mm het weefsel in, 2 mm diep, als placeholders | Uit de meting; groot genoeg voor 36 knopen op een cel van 1 mm |
+| Herbouw alleen in de strook aan de kant van de greep | 0,8 ms per stap tegen 5,4 ms voor de hele maas |
+| Contact tussen de wanden alleen binnen 6 mm van de greep | Elders bewegen de wanden niet; 0,1 tot 0,7 ms per stap |
+| Bij het laten vallen voor rekentijd: eerst het contact, dan een smallere strook, dan draai per knoop | De volgorde van de ontwerper, met het vormverschil per stap gemeten |
+| De weg terug naar het rustkussen: 10 vaste rondes | Na 10 rondes 3e-4 mm bij 90°; een vast aantal houdt naspelen exact |
+| Criteria krijgen de letter P | A tot en met N zijn in gebruik; O lijkt op een nul |
+| Het prototype blijft in `scripts/dev/r11_2/` | Zo is de meting naspeelbaar, zoals bij 11.1 |
+| Aannames vanaf A275, vragen vanaf V247 | Volgende vrije nummers van het OK-spoor |
+
+## Modelwissels 11.2
+
+- **`fysica-ontwerper`, één inzet van twee** (regel: het fysisch model van een nieuw mechanisme in een OK-ronde). De
+  vraag: welk model geeft een snede, een pincet dat de rand vastpakt en eversie tot 90°, quasi-statisch, stabiel,
+  onafhankelijk van de beeldsnelheid, binnen ongeveer 8 ms fysica per beeld, en hoe ziet de naald daarna het
+  verplaatste oppervlak? Meegegeven: de probe hierboven. Opgeleverd: `scripts/dev/r11_2/` met negen proeven, het
+  voorstel en acht testvoorstellen. Twee proeven heb ik zelf nagespeeld (snede, herbouw op het losse kussen); de
+  getallen kwamen gelijk uit.

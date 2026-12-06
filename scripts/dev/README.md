@@ -63,3 +63,5 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
   proeven en de beeldsnelheid in de browser; overzicht en commando's in `r11_kussen/README.md`).
 - Ronde 11.1: `r11_fysica_ok.mjs` (N8: rekentijd van `sim.update` per beeld in de build, terwijl de punt over het
   kussen glijdt en het pincet schuift; gemiddeld, mediaan en p95).
+- Ronde 11.2 (meting, geen productcode): `r11_2/` (snede, greep en eversie: prototype en proeven van de
+  fysica-ontwerper; overzicht en commando's in `r11_2/README.md`).
