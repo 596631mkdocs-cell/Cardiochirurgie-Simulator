@@ -1,8 +1,19 @@
 # Werkstand OK-spoor
 
-Bijgewerkt: 2026-12-03 (11.1 gebouwd, quasi-statisch), daarvoor 2026-12-01 (voorbereiding 11.1, alleen docs).
-Branch: `claude/nifty-cannon-aqzq5e` (vanaf `main` `c758d0c`): 11.1, het vervormbare kussen met de vaste stap. Model
-van de OK-fysica: `ok-11.1`. Pull request: #46 naar `main` (wacht op de CI en de review door Astra).
+Bijgewerkt: 2026-12-03 (criteria 11.2), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch; #46 in `main`).
+Branch: `ronde-11-2-randen` (vanaf `main` `0838203`): alleen criteria van 11.2 in `docs/rondes/ronde-11.md`, deel C,
+en het prototype van de fysica-ontwerper in `scripts/dev/r11_2/`. Geen productcode.
+
+## Nu: criteria 11.2 (randen die meebewegen en everteren)
+
+- Deel C van `docs/rondes/ronde-11.md`: samenvatting, criteria P1–P17 (P1–P12 voor 11.2a, P13–P17 voor 11.2b), vijf
+  beslispunten. `fysica-ontwerper` één keer ingezet voor 11.2 (één inzet over).
+- **Wacht op de gebruiker:** beslispunten 1–5 van 11.2 (weefsel bij de wond, twee pull requests, wat te ver gaan
+  kost, tegendruk 10.3, verstijving). Het bericht van 3 december had de keuzes nog niet ingevuld (er stond een lege
+  plek); de punten zijn dus nog open.
+- **Besloten door de gebruiker (3 december):** de criteria gaan als eigen pull request (#51, alleen docs, review: de CI).
+  **11.2 wordt pas gebouwd na de review R11.1 van Astra**; verwerk die eerst met `review-verwerken R11.1`, daarna
+  `ronde-bouw 11.2a` vanaf `main`.
 
 ## Waar we zijn
 
