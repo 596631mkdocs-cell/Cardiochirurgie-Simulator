@@ -596,34 +596,44 @@ R6b-A.4 (#53). Alleen scripts, tests en docs: model, register, casussen en voorb
   - doelen V1 en V2, gecommit vóór de eerste zoekrun (76413d9);
   - voorstellen V1 en V2;
   - `R6bA6-afstellen.md`.
-- 24 tests in `content/test/r6bA6.test.ts` (aantal na de tegenlezingen hieronder bijgewerkt).
+- 32 tests in `content/test/r6bA6.test.ts`.
 
-### Tweelingproef (uitvoer van deze sessie)
+### Tweelingproef (uitvoer van deze sessie, commit 11b843a, budget 400 per start)
 
 | | V1 | V2 |
 | --- | --- | --- |
-| Kalibratiedoelen (antwoorden) | 6 vragen (8 antwoorden), 1 toets | 5 vragen, 4 toets |
-| Kosten (som z²) | 0,0023 | 0,000018 |
-| Evaluaties, afgewezen | 315, 0 | 314, 0 |
-| Rekentijd | 158 s | 362 s |
-| Afzonderlijk te bepalen | geen | `reexpl.open_s` (sd 0,21; teruggevonden op 0,0002) |
-| Combinaties te bepalen (sd) | 1 (0,045), teruggevonden op 0,0055 | 3 (0,086; 0,12; 0,21), teruggevonden op ≤ 0,0016 |
-| Niet te bepalen, reden | ernst, `baro.a_v`, `hemo.stressed_fraction`, `baro.gain`: samenhang; `hemo.msfp0`, `hemo.beta_rv`: te weinig invloed | `peri.vref_ml_kg` met `peri.p0`, `peri.drain_strip_gain` met `peri.evac_tau_s`: samenhang; `hemo.msfp0`: te weinig invloed |
+| Kalibratiedoelen (antwoorden) | 6 vragen (8 antwoorden), 1 toets | 5 vragen, 4 toets (8 antwoorden) |
+| Kosten (som z²) | 0,0080 | 0,000018 |
+| Evaluaties, afgewezen | 825, 0 | 371, 0 |
+| Stopreden per start | budget op, budget op | geconvergeerd (grootte), geconvergeerd (grootte) |
+| Rekentijd | 525 s | 586 s |
+| Afzonderlijk te bepalen | geen | `reexpl.open_s` (sd 0,21; teruggevonden op 0,00018) |
+| Combinaties te bepalen (sd) | 1 (0,047), teruggevonden op 0,0082 | 3 (0,086; 0,12; 0,21), teruggevonden op ≤ 0,0016 |
+| Bij de breedte van A118 | 1 combinatie (0,048) | geen afzonderlijke waarde; 1 combinatie (0,21) |
+| Niet te bepalen, reden | ernst, `baro.a_v`, `hemo.stressed_fraction`, `hemo.msfp0`, `baro.gain`: samenhang; `hemo.beta_rv`: te weinig invloed alleen (3,3 bandbreedtes, nodig 4) | `peri.vref_ml_kg` met `peri.p0`, `peri.drain_strip_gain` met `peri.evac_tau_s`: samenhang; `hemo.msfp0`: te weinig invloed alleen (3,7 bandbreedtes) |
+| Toets tussen laag en hoog | 1 van 1 | 7 van 8 (A6 maximaal na: model 1,2 min, typisch 0,6) |
+| Niet glad rond de oplossing | geen | geen |
 
 **Wat dat betekent voor 6b-B.**
 - De vijf kalibratievragen van V2 leggen `reexpl.open_s` vast, en verder twee combinaties van de pericardwaarden. Ze
   leggen geen enkele pericardwaarde afzonderlijk vast.
 - Bij V1 leggen zeven eigen vragen met een band van ±10 % maar één combinatie vast.
-- Een echte vragenlijst heeft bredere banden; dan ligt nog minder vast.
+- Met de breedte van A118 (de helft van het typische antwoord) ligt in V2 ook `reexpl.open_s` niet meer vast. Een
+  echte vragenlijst heeft zulke of bredere banden; dan ligt nog minder vast.
 - Wie afzonderlijke waarden wil, heeft vragen nodig die de samenhang breken, bijvoorbeeld de CVD en het
   pericardvolume op een tweede moment.
 
 **Wat niet klopt of beperkt is.**
-- Beide beginpunten liepen tegen het budget van 150 evaluaties aan, niet tegen de stopregel. De kosten zijn dan al klein,
-  maar langs een richting zonder informatie blijft de zoeker drijven. Dat is precies waar "niet te bepalen" staat.
-- Een niet te bepalen waarde kan toevallig dicht bij de ware liggen (V2 `hemo.msfp0` op 0,001). Het rapport noemt haar
-  dan toch "niet te bepalen", en dat is juist: de doelen dwingen het niet af.
-- De bepaalbaarheid is lineair rond de oplossing (A433). Bij een kanteling binnen het bereik is ze een benadering.
+- V1 convergeert niet binnen 400 evaluaties per start. De kosten (0,0080) liggen onder de grens van de tweelingproef
+  (0,01), maar langs de richtingen zonder informatie blijft de zoeker drijven. Het rapport meldt "budget op".
+- Een niet te bepalen waarde kan toevallig dicht bij de ware liggen (V2 `hemo.msfp0` op 19,9 tegen 19,9). Het rapport
+  noemt haar dan toch niet te bepalen, en dat is juist: de doelen dwingen het niet af.
+- De bepaalbaarheid is lineair rond de oplossing (A433). Bij een sprong in een modelantwoord geldt ze niet; het rapport
+  noemt dan de rijen die niet glad zijn (in deze twee tweelingen geen).
+- Het V2-toetsdoel A6 "maximaal na" valt buiten de band, terwijl de kalibratiekosten bijna 0 zijn. Bij de ware waarden
+  geeft het model hier precies het typische antwoord. Waarschijnlijk hangt A6 af van een richting die de vijf
+  kalibratievragen niet vastleggen; nagespeeld is dat niet. Precies zo'n afwijking moet de toets laten zien. Zie ook
+  V320 (de maat voor "maximaal na").
 
 ### Afwijkingen van het plan, bij het bouwen
 
@@ -662,3 +672,56 @@ R6b-A.4 (#53). Alleen scripts, tests en docs: model, register, casussen en voorb
 | 31 | Niet van toepassing: geen terugkoppeling in het model gewijzigd |
 | 33 | De steekproef rekent opnieuw én vergelijkt de vingerafdruk van de doelen; het voorstel noemt engine, register, casus en commit |
 | 35 | Een geweigerde of ongeldige combinatie krijgt een straf, telt mee in `afgewezen`, en stopt de zoeker niet |
+
+### Tegenlezingen (besluit van 3 december: twee lezingen)
+
+Beide lezers lazen blind, elk in een eigen werkmap, op commit 8c91abe tegen de criteria (6d9c3c5). De tweede lezing
+(dezelfde subagent `tegenlezer`, met model fable) stopte twee keer op de verbruiksgrens van het account en werd elke keer
+hervat; ze is volledig afgerond. Er was geen derde lezing nodig.
+
+**Eerste lezing (T1–T8), verwerkt in 735f765**
+
+| Bevinding | Ernst | Verwerkt | Test (eerst rood) |
+| --- | --- | --- | --- |
+| T1 Geen test rekent J, bepaalbaarheid of richtingen na | belangrijk | J staat in het voorstel; de test rekent `bepaalbaarheid` en `richtingen` uit die J opnieuw; `jacobiaan` getoetst op een lineaire functie; de J-kolom van V2 `reexpl.open_s` echt nagerekend | "De Jacobiaan van een lineaire functie is haar matrix", "Eén kolom van J opnieuw gerekend", A4 "elke waarde die het script te bepalen noemt" |
+| T2 Te bepalen geldt alleen bij de smalle tweelingband | belangrijk | kolom "Te bepalen bij A118" en een alinea in de kop van het rapport | A4 "elke waarde die het script te bepalen noemt" rekent `bij_a118` na uit J |
+| T3 "Geen invloed" bij een waarde die de doelen wel verschuift | belangrijk | derde label "te weinig invloed alleen: x bandbreedtes (nodig: 4)"; "geen invloed" alleen bij een kolom ≤ 10⁻⁶ | "bepaalbaarheid: los te bepalen, zonder invloed, en samenhang" |
+| T4 Antwoord 0 zonder laag en hoog wordt "geweigerd door het model" | belangrijk | `doelfouten` weigert een breedte 0; alleen `voorspel` staat binnen de `try` | "een band met breedte 0 is een fout van de doelen" (V2 A3, `peri.p0`) |
+| T5 Criteriaconstanten niet vastgezet; tweeling niet getoetst | klein | constanten vastgezet; V2 geeft bij `tweeling.x` voor elk doel z = 0 | "de criteria liggen vast", "de tweelingdoelen van V2 zijn het modelantwoord bij de verschoven waarden" |
+| T6 Zoeker stopt altijd op het budget, zonder melding | klein | `gestopt` per start, in het rapport "budget op" | A4 "elke waarde …", A7 "het rapport is gelijk aan de gegenereerde tekst" |
+| T7 Hoofdantwoord in minuten zonder ondergrens van 1 minuut | klein | ondergrens ook voor een antwoord met eenheid min (A436, besluit van 3 december) | "z volgens het protocol (handgerekend)" |
+| T8 Toets "rekenen verandert geen casus" meet na eerdere tests | klein | hash bij het laden van de module (`BIJ_LADEN`) | "rekenen verandert geen casus en geen register" |
+
+**Tweede lezing (T1–T7), verwerkt in 11b843a**
+
+| Bevinding | Ernst | Verwerkt | Test (eerst rood) |
+| --- | --- | --- | --- |
+| T1 Tweelingproef V1 groen zonder zoeken (budget 8 gaf kosten 0,41 en bleef groen) | blokkerend | de tweeling moet de kosten onder 0,01 brengen (`TWEELING_KOSTEN_MAX`); budget 400 per start | A4 "elke waarde …" eist kosten ≤ 0,01. Bij budget 8, 30 en 75 waren de kosten 0,41, 0,17 en 0,024 (lezing 2): elk rood |
+| T2 J niet nagerekend | belangrijk | samen met T1 van de eerste lezing | zie daar |
+| T3 Bij een sprong in een antwoord schaalt de sd met de stap | belangrijk | `niet_glad`: J bij de halve stap vergeleken; het rapport noemt de rijen die niet glad zijn | "een rij van J is glad als de halve stap hetzelfde geeft" |
+| T4 Antwoord 0 wordt een weigering | belangrijk | samen met T4 van de eerste lezing | zie daar |
+| T5 Som van z², toets buiten de kosten en de geldigheidsregel niet gemeten | klein tot belangrijk | de steekproef eist kosten = Σz² van de kalibratieantwoorden en gelijk aan `beste.kosten`; de geldigheidsregel getoetst op een V7-paar | "één evaluatie opnieuw gerekend is exact gelijk aan het voorstel", "de geldigheidsregel van 6b-A.4 geldt in de zoekruimte" |
+| T6 Stopregel stopt op een plateau; krimpen niet getoetst | klein | stopreden `plateau` apart; test op een functie die alleen met krimpen convergeert (cheb3: 402 evaluaties zonder, 18 met) | "een plateau heet plateau, geen convergentie; krimpen werkt" |
+| T7 Rapport stelliger dan de getallen | klein | sd boven 0,25 als "> 0.25"; telling van de toets tussen laag en hoog; tijden minstens 1 minuut (A436) | A7 "het rapport is gelijk aan de gegenereerde tekst" |
+
+**Mutatieproeven na het herstel (fd5971c, heel `r6bA6.test.ts`)**
+
+| Criterium | Mutatie | Uitkomst (van 32 tests) |
+| --- | --- | --- |
+| A4 | `jacobiaan`: J 10× te klein | 1 rood (Jacobiaan van een lineaire functie) |
+| A4 | `J_STAP` 0,05 → 0,5 | 1 rood |
+| A4 | `TERUGVIND_MARGE` 0,05 → 0,5 | 1 rood (criteria liggen vast) |
+| A4 | `TWEELING_MARGE` 0,1 → 0,3 | 3 rood |
+| A4 | `TWEELING_KOSTEN_MAX` 0,01 → 1 | 1 rood |
+| A4 | `NM_SHRINK` 0,5 → 1 (krimpen doet niets) | 1 rood (krimpen werkt) |
+| A4 | gladheid: `GLAD_REL` 0,5 → 50 | 1 rood |
+| A3 | kosten Σ\|z\| in plaats van Σz² | 2 rood (steekproef V1 en V2) |
+| A3 | toetsdoelen tellen mee in de kosten | 2 rood |
+| A3 | teken van z om | 4 rood |
+| A3 | breedte A118 typisch/2 → typisch | 3 rood |
+| A2 | geldigheidsregel (`ongeldig`) uitgezet | 1 rood (V7, `coag.fib_adequate`) |
+| A1/A5 | eerste doel uit `doelen-V2.json` gehaald | 5 rood |
+
+Een mutatie die de zoeker overslaat (`budget = 0`) maakt de test op de code zelf niet rood. De test leest het
+opgeslagen voorstel. Een voorstel uit zo'n run heeft kosten boven 0,01 en is wel rood (zie T1, lezing 2). `--controle`
+rekent het hele voorstel opnieuw na.
