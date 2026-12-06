@@ -380,3 +380,7 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   het kind harder gaat ademen en zijn piekinspiratoire flow boven de ingestelde flow komt: daalt ze geleidelijk of vrij
   plotseling? Het model laat haar scherp dalen vanaf het punt waar beide flows gelijk zijn. Daardoor kan de hypoxische
   ademprikkel niet sterker zijn dan 0,03 per mmHg zonder dat de ademfrequentie gaat slingeren (A429).
+- **V357** (product, meting R8c) Hoe ver moet "exact naspelen" reiken? Alleen binnen dezelfde browser van dezelfde
+  cursist (zo werkt het nu), of ook bij een opleider in een andere browser en na een browserupdate? Dat laatste vraagt
+  eigen wiskunde in de engine en een nieuwe engineversie (voorstel A in `docs/meting-replay-omgevingen.md`). Welke
+  browsers belooft de app: Chromium en Safari, of ook Firefox?
