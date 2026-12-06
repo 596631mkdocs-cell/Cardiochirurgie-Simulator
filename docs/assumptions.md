@@ -905,3 +905,7 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   de pomp na de opdrachten die nog wachten niet loopt (nooit gestart, een stop of stand-by wacht nog, al op stand-by),
   en altijd op iNO (dat loopt via de ventilator). Wie een start intrekt waar een wachtende stand-by op leunt, trekt de
   stand-by mee in. Of in het echt een stop of een latere stand-by moet winnen, is niet nagegaan (V363).
+- **A570** (review R8c.3 B2) Een periode van circulatiestilstand in Wat als loopt van het begin van de stap waarin de
+  stilstand ontstond tot het begin van de stap waarin de circulatie terugkwam, zoals de meldingen van de engine die
+  momenten noemen. De precisie is één tijdstap. Een periode van één stap blijft als band zichtbaar (minstens 3 px). Het eerste verschil in ritme of circulatie
+  ("ritme anders vanaf") volgt dezelfde afspraak (tegenlezing R8c.3 T2).

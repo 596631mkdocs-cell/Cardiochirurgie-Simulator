@@ -33,6 +33,8 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
   beloop, voor de expertbeoordeling; opnieuw draaien als de analyse of het register verandert); `f14_vocht_V1.ts`
   (F14 van het speelmoment van 2 december: MAP, CVD en slagvolume per 30 s na een kristalloïdbolus in V1, met en zonder
   lek; `--schrijf` schrijft `docs/kalibratie/F14-vocht-V1.md`; alleen meten).
+- Review R8c.3: `review-r8c3.ts` (de proeven van de reviewer voor B1, B2, B3, B5 en B7 op de gegevens van het paneel
+  Wat als; draai met `pnpm exec vite-node`).
 - Ronde 17.1: `r17_1_referentie.ts` (N1: uitkomsthash, vingerafdruk, eindstand en runlog van elke casus, elk
   patiëntnummer en elke voorbeeldrun; schrijft `content/test/reference/r17-1-referentie.json`, of vergelijkt met
   `--controle` en stopt bij een verschil met code 1; ongeveer drie minuten); `ronde17_content.py` (schrijft overdracht,

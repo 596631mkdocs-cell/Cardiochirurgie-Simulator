@@ -64,14 +64,14 @@ describe('R8c B3 · een enginemelding hoort bij de handeling die haar gaf', () =
 });
 
 describe('R8c B4 · een ritmeverschil na de laatste stap telt mee', () => {
-  it('V8, dt 1: de run eindigt in sinusritme, de variant in VF met stilstand; het verschil staat op 1:41', () => {
+  it('V8, dt 1: de run eindigt in sinusritme, de variant in VF met stilstand; het verschil staat op 1:40 (de stap waarin het ontstond; tegenlezing R8c.3 T2)', () => {
     const run = reviewRun('schok-eerst');
     const res = must(mustBase(sc('V8'), run.runlog), { kind: 'weglaten', index: 2 });
     expect(res.original.patient.rhythm.kind).toBe('sinus');
     expect(res.original.patient.arrest.active).toBe(false);
     expect(res.runner.patient.rhythm.kind).toBe('vf');
     expect(res.runner.patient.arrest.active).toBe(true);
-    expect(res.rhythmFrom).toBe(101);
+    expect(res.rhythmFrom).toBe(100);
   });
   for (const dt of [0.5, 2]) {
     it(`dt ${dt}: rhythmFrom is gezet zodra een toestand verschilt, ook de eindtoestand`, () => {
@@ -81,7 +81,7 @@ describe('R8c B4 · een ritmeverschil na de laatste stap telt mee', () => {
       const o = [...res.original.trace!.stateAt, state(res.original)];
       const v = [...res.runner.trace!.stateAt, state(res.runner)];
       const k = v.findIndex((x, i) => x !== o[i]);
-      expect(res.rhythmFrom).toBe(k < 0 ? null : k * dt);
+      expect(res.rhythmFrom).toBe(k < 0 ? null : Math.max(0, k - 1) * dt);
       if (state(res.original) !== state(res.runner)) expect(res.rhythmFrom).not.toBeNull();
     });
   }
