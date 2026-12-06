@@ -1,6 +1,6 @@
 {
  "beschrijving": "Ronde 6b-A.4: gevoeligheidsanalyse per casus (screening, bevestiging over 13 patiëntnummers, samenspel); exacte getallen",
- "commit": "3d3994c2787c991fd6231d36b37765e96382ba05",
+ "commit": "e33dbb0c59561072b527e962ce8ca9f0eaaa6622",
  "model": {
   "engine_version": "0.6.0",
   "scenarios": {
@@ -33938,6 +33938,10 @@
     "r2_alle_b2": 0.8313887350875805,
     "r2_t_geen": 0.28381002460212346,
     "r2_t_goed": 0.5919958062385287,
+    "spreiding_t": {
+     "geen": true,
+     "goed": true
+    },
     "afloop_goed": {
      "tijd verstreken": 124,
      "gestabiliseerd": 76
@@ -67168,6 +67172,10 @@
     "r2_alle_b2": 0.6734834636425167,
     "r2_t_geen": 0.101816111321553,
     "r2_t_goed": 0.5694501189577967,
+    "spreiding_t": {
+     "geen": true,
+     "goed": true
+    },
     "afloop_goed": {
      "gestabiliseerd": 170,
      "overleden": 1
@@ -101171,6 +101179,10 @@
     "r2_alle_b2": 0.5373201845124055,
     "r2_t_geen": 0.2877712455430682,
     "r2_t_goed": 0.41415406678257893,
+    "spreiding_t": {
+     "geen": true,
+     "goed": true
+    },
     "afloop_goed": {
      "overleden": 16,
      "gestabiliseerd": 122,
@@ -134889,6 +134901,10 @@
     "r2_alle_b2": 0.795945710441771,
     "r2_t_geen": 0.021635969472718286,
     "r2_t_goed": 0.5758649436157518,
+    "spreiding_t": {
+     "geen": true,
+     "goed": true
+    },
     "afloop_goed": {
      "tijd verstreken": 154,
      "gestabiliseerd": 44,
@@ -168004,6 +168020,10 @@
     "r2_alle_b2": 0.380073878169887,
     "r2_t_geen": 0.6139956043665615,
     "r2_t_goed": 0.2663191051987046,
+    "spreiding_t": {
+     "geen": true,
+     "goed": true
+    },
     "afloop_goed": {
      "gestabiliseerd": 173,
      "overleden": 25,
@@ -201581,6 +201601,10 @@
     "r2_alle_b2": 0.9077071360400994,
     "r2_t_geen": 0.041307938738177064,
     "r2_t_goed": 0.6112568219670664,
+    "spreiding_t": {
+     "geen": true,
+     "goed": true
+    },
     "afloop_goed": {
      "tijd verstreken": 147,
      "gestabiliseerd": 53
@@ -235196,6 +235220,10 @@
     "r2_alle_b2": 0.3340586714580984,
     "r2_t_geen": 0.18097804734903988,
     "r2_t_goed": 0.5158125195329509,
+    "spreiding_t": {
+     "geen": true,
+     "goed": true
+    },
     "afloop_goed": {
      "gestabiliseerd": 108,
      "tijd verstreken": 60
@@ -268034,6 +268062,10 @@
     "r2_alle_b2": 0.31829855283482544,
     "r2_t_geen": 0.9999973177540716,
     "r2_t_goed": 1,
+    "spreiding_t": {
+     "geen": true,
+     "goed": false
+    },
     "afloop_goed": {
      "gestabiliseerd": 200
     },
@@ -302231,6 +302263,10 @@
     "r2_alle_b2": 0.634745841500649,
     "r2_t_geen": 0.5533921529917207,
     "r2_t_goed": 0.5318348540098121,
+    "spreiding_t": {
+     "geen": true,
+     "goed": true
+    },
     "afloop_goed": {
      "gestabiliseerd": 114,
      "tijd verstreken": 52,
@@ -335938,6 +335974,10 @@
     "r2_alle_b2": 0.9868273520351,
     "r2_t_geen": 0.6491409985727101,
     "r2_t_goed": 1,
+    "spreiding_t": {
+     "geen": true,
+     "goed": false
+    },
     "afloop_goed": {
      "gestabiliseerd": 200
     },
@@ -369426,6 +369466,10 @@
     "r2_alle_b2": 0.12505089358741794,
     "r2_t_geen": 0.27012345995158116,
     "r2_t_goed": 0.15054731423428702,
+    "spreiding_t": {
+     "geen": true,
+     "goed": true
+    },
     "afloop_goed": {
      "gestabiliseerd": 197,
      "overleden": 3

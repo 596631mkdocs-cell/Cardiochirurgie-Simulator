@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { KALIBRATIE_R6, KALIBRATIE_R6_2, KALIBRATIE_R6_3, verschillenVragenlijst, voorspel, voorspelAlle, type KalibratieVraag, type Voorspelling } from '../kalibratie';
 import { DREMPEL, leesResultaat, noemt } from './r6bA4-analyse';
-import { reactie as reactieVan } from './r6bA4-vragen';
+import { TIJD_MIN_MIN, reactie as reactieVan, velden, verschuiving } from './r6bA4-vragen';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url));
 const sha = (p: string) => createHash('sha256').update(read(p)).digest('hex');
@@ -101,6 +101,32 @@ describe('S9b: de geldende vragenlijst (R6-3)', () => {
     expect(r.per_veld.maximaal_min ?? 0).toBeGreaterThanOrEqual(DREMPEL);
   }, 300_000);
 
+  it('tegenlezing T2: de dekkingsregel slaat een grens over die de geldigheidsregel breekt (B2, coag.fib_adequate)', () => {
+    const b2 = GELDEND.vragen.find((q) => q.id === 'B2');
+    if (!b2) throw new Error('B2 ontbreekt in R6-3');
+    // The lower bound 1.5 g/L equals fib_crit in V7: not run. Only the upper bound counts (about 0.11, not 0.21).
+    const r = reactieVan(b2, 'coag.fib_adequate', [1.5, 2.5]);
+    const alleenBoven = reactieVan(b2, 'coag.fib_adequate', [2.5, 2.5]);
+    expect(r).toEqual(alleenBoven);
+    expect(r.per_veld.waarde ?? 0).toBeGreaterThanOrEqual(DREMPEL);
+    expect(r.per_veld.waarde ?? 0).toBeLessThan(0.15);
+  }, 300_000);
+
+  it('tweede lezing T6: de dekkingsregel weegt bij een vraag met tijden ook begint na', () => {
+    const met = GELDEND.vragen.find((q) => q.tijden);
+    const zonder = GELDEND.vragen.find((q) => !q.tijden);
+    if (!met || !zonder) throw new Error('geen vraag met en zonder tijden');
+    expect(velden(met)).toEqual(['waarde', 'begin_min', 'maximaal_min']);
+    expect(velden(zonder)).toEqual(['waarde']);
+  });
+
+  it('tegenlezing T6: een tijd verschuift gemeten tegen minstens één minuut, zoals de breedte van het protocol', () => {
+    expect(verschuiving('maximaal_min', 1 / 60, 39.25)).toBeCloseTo(39.25 - 1 / 60, 10);
+    expect(verschuiving('maximaal_min', 51.12, 45.95)).toBeCloseTo(5.17 / 51.12, 10);
+    expect(verschuiving('begin_min', 2, 2 + TIJD_MIN_MIN / 2)).toBe(0);
+    expect(verschuiving('waarde', 0.5, 0.6)).toBeCloseTo(0.2, 12);
+  });
+
   it('B14 meet de tijd tot de eenheid trombocyten loopt, via de bestelroute', () => {
     const b14 = GELDEND.vragen.find((q) => q.id === 'B14');
     if (!b14) throw new Error('B14 ontbreekt');
@@ -177,5 +203,12 @@ describe('S9c: vastleggingen v3 en v4, vóór iemand invult', () => {
     expect(alinea).toContain(doel);
     expect(prereg).not.toMatch(/De geldende vastlegging \(v2\)/);
     expect(prereg).not.toMatch(/schrijft alleen nog v2/);
+    // Tweede lezing #53 (T5): the script predicts the questionnaire in force, and the old table says it is R6-1.
+    expect(script).toMatch(/KALIBRATIE_R6_3\b/);
+    expect(script).not.toMatch(/KALIBRATIE_R6_2\b|KALIBRATIE_R6\b(?!_)/);
+    const oud = prereg.slice(prereg.indexOf('## Hoe het model een vraag beantwoordt'), prereg.indexOf('| Vraag | Doel |'));
+    expect(oud).toMatch(/eerste vastlegging \(R6-1\)/);
+    expect(oud).toMatch(/R6-3/);
+    expect(oud).toMatch(/B14/);
   });
 });

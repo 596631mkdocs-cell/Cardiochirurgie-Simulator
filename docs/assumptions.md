@@ -877,3 +877,7 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A481** (review R6b-A.4 B5) Of een kalibratievraag op een waarde reageert, telt over elk antwoord dat de vergelijking
   weegt: de hoofdwaarde en, bij vragen met tijden, begint na en maximaal na. Een tijd telt pas bij een verschuiving van
   ten minste 10 % en ten minste 1 minuut (de kleinste breedte van het protocol).
+- **A570** (review R8c.3 B2) Een periode van circulatiestilstand in Wat als loopt van het begin van de stap waarin de
+  stilstand ontstond tot het begin van de stap waarin de circulatie terugkwam, zoals de meldingen van de engine die
+  momenten noemen. De precisie is één tijdstap. Een periode van één stap blijft als band zichtbaar (minstens 3 px). Het eerste verschil in ritme of circulatie
+  ("ritme anders vanaf") volgt dezelfde afspraak (tegenlezing R8c.3 T2).
