@@ -384,3 +384,10 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   adequate fibrinogeenconcentratie gelijk (1,5 g/L). Het fibrinogeentekort van het model springt daar van 0 naar zijn
   maximum. Welke waarden horen erbij (ook bij overlappende bereiken: kritisch 1,0–2,0 tegen adequaat 1,0–2,0 g/L, en
   trombocyten 30–100 tegen 80–150 ×10⁹/L)? Moet de engine een ongeldige combinatie melden zoals bij het ademhalingspatroon?
+- **V320** (tegenlezing herstel R6b-A.4, voor de gebruiker vóór R6-3 wordt uitgezet) Bij B1 en B4 groeit "maximaal na"
+  mee met het meetvenster van het model (B1: 9,1 / 38,3 / 66,4 / 91,3 min bij een venster van 30 / 60 / 90 / 117
+  minuten), en dat venster staat niet in de vraagtekst. Zonder ingreep geeft dezelfde meting al 54 minuten: het antwoord
+  volgt vooral het beloop van de bloeding. B1 en B4 reageren via de hoofdwaarde op geen gekozen waarde; ze staan in
+  R6-3 alleen door "maximaal na", B4 met 3,3 s marge boven de drempel. Elke gekozen waarde van V7 heeft ook een vraag
+  die via de hoofdwaarde reageert. Voorstel: in een R6-4 (vóór iemand invult) het venster in de vraagtekst van B1 en B4
+  zetten, of hun tijden niet wegen. Tot dan: R6-3 blijft zoals vastgelegd.

@@ -575,6 +575,39 @@ heeft in v4 exact dezelfde voorspelling. Een test eist dat geen vervallen vraag 
 - De engine meldt een omgekeerde stollingsdrempel nog niet; bij de zuigeling is fibrinogeen al bij de registerwaarden
   gelijk (V319).
 
+### Tegenlezingen van het herstel (PR #53, 3 december 2026)
+
+Twee blinde tegenlezingen van commit bfe3fa2 tegen main 0838203 (besluit gebruiker 3 december): `tegenlezer` zoals hij
+is, en dezelfde subagent op het zwaardere model. Elk criterium kreeg een mutatieproef.
+
+Eerste tegenlezing. De herstellen zelf klopten (de getallen van de reviewer nagerekend, 0 verschillen in de
+geldigheid van screening, bevestiging en trekkingen over elf casussen); de zwakte zat in de tests.
+
+| | Bevinding | Wat ermee gebeurde | Bewijs |
+| --- | --- | --- | --- |
+| T1 | Een fout in de analysecode gaf alleen een waarschuwing, ook als het bestand bij het huidige model hoort | `versOfFout`: zolang de vingerafdruk van het bestand gelijk is aan die van het model, is elk verschil met de code een fout; alleen bij een ander model, register, casus of voorbeeldrun een waarschuwing. Ook voor `prioriteit.md` | eigen test "bij een vers bestand is een verschil met de code een fout"; `VERS` is waar voor het huidige bestand |
+| T2 | De geldigheidsregel in screening, bevestiging, samenspel en dekking werd door geen test aangeroepen | directe tests op `screenRij`, `bevestig`, `samenspel` (eerste 16 trekkingen van V7, drie ongeldig) en `reactie` (B2 op `coag.fib_adequate`) | elk van de vier controles uitgeschakeld: de bijbehorende test wordt rood |
+| T3 | De R² van het eindmoment en `klein_aantal` werden niet uit de code getoetst | dezelfde samenspeltest rekent de R² van het eindmoment onafhankelijk na en toetst `klein_aantal` | `tGoed` met de eindtijd zonder behandeling gevuld: rood |
+| T4 | "R² eindmoment" toonde 1 waar het eindmoment niet varieert (V8, K6) | nieuw veld `spreiding_t`; het rapport zegt dan "geen spreiding" | test op het rapport; analyse opnieuw gedraaid |
+| T5 | De dekking in het rapport kwam nog uit R6-1 | dekking uit de geldende R6-3, met een verwijzing naar de test die ook het reageren toetst | test: R6-3, `hemo.msfp0` gedekt door A1, B14 genoemd |
+| T6 | De tijdregel deelde door een referentie van één stap (B2: 2354×) | een tijd wordt gemeten tegen minstens 1 minuut, zoals de breedte van het protocol | test met de getallen van de tegenlezer; mutatie terug: rood. De dekking verandert niet; B4 hangt nog aan 1 % marge op `maximaal_min` (0,1011 tegen 0,10) |
+
+Niet veranderd: de samenvatting van `pnpm check` toont een waarschuwing niet (alleen de regel met het aantal tests);
+dat script hoort bij de werkwijze van beide sporen. In GitHub Actions verschijnt de waarschuwing als annotatie.
+
+Tweede tegenlezing (zwaarder model). Ook hier geen fout berekende uitkomst (bevestiging, screening en samenspel van V7
+exact gelijk aan het bestand); de bevindingen overlappen deels met de eerste.
+
+| | Bevinding | Wat ermee gebeurde | Bewijs |
+| --- | --- | --- | --- |
+| T1 | B1 en B4 staan in R6-3 op een "maximaal na" dat met het meetvenster meegroeit; B4 haalt de drempel met 3,3 s | niet veranderd: een nieuwe vragenlijst vraagt een beslissing; open vraag V320 met voorstel | getallen van de tegenlezer in V320 |
+| T2 | Een bestand dat zichzelf tegenspreekt (V2 zonder `hemo.msfp0` in de keuze) bleef groen; de annotatie in GitHub Actions kreeg kleurcodes ervoor | zie T1 van de eerste lezing (hard zolang de vingerafdruk klopt); de annotatie gaat nu rauw naar stdout en ook naar de samenvatting van de job | "keuze van V2" faalt nu bij een vers bestand |
+| T3 | Screening, bevestiging en samenspel van de herstelde regels hadden geen test die rood wordt | zie T2 en T3 van de eerste lezing; daarnaast een live test op een geweigerde grens (V8 `hemo.msfp0`, exact gelijk aan het bestand) en een test op de drie paren van de geldigheidsregel | mutaties a–g van de tegenlezer vallen nu op een test |
+| T4 | Dekking in het rapport nog R6-1 | zie T5 van de eerste lezing | – |
+| T5 | De tabel onder "Hoe het model een vraag beantwoordt" in de vastlegging is die van R6-1, zonder dat erbij te staan; B14 is een uitzondering op "een ingreep loopt direct" | notitie boven de tabel; test (B6) eist die notitie en dat het voorspelscript R6-3 voorspelt | test B6 |
+| T6 | "Weegt ook begint na" kon niet rood worden; A8 vervalt alleen door de ondergrens van 1 minuut | test op `velden`; de ondergrens blijft (A481, beslissing gebruiker) | `velden` zonder `begin_min`: rood |
+| T7 | K1, K6 en K7 melden "0 ongeldige combinaties" terwijl elke run al `fib_crit` = `fib_adequate` heeft; R² 1 zonder spreiding; B14 is registerwaarde plus één stap | de samenspelregel zegt het nu; "geen spreiding" (T4 eerste lezing); B14 in de notitie van de vastlegging | rapport opnieuw gegenereerd |
+
 ## 6b-A.6 — Afstelscript
 
 Gebouwd op 3 december 2026 op branch `ronde-6b-A-6-afstelscript`, gestapeld op de criteria (#55) en het herstel van

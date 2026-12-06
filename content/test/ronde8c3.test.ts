@@ -52,9 +52,12 @@ describe('ronde 8c.3 · N1, N3, N5 over alle varianten', () => {
         let any: 'gelijk' | 'te_klein' | 'anders' = 'gelijk';
         for (const l of c.lines) {
           const d = DEFS.find((x) => x.id === l.id)!;
-          // N1: the points are the trend points, as they are.
-          expect(bitDiff(l.run, res.original.trend.map((p) => [p.t, d.get(p)]))).toBeNull();
-          expect(bitDiff(l.variant, res.runner.trend.map((p) => [p.t, d.get(p)]))).toBeNull();
+          // N1: the points are the trend points, as they are; review R8c.3 B3: plus, where the trend has none, the
+          // patient at the moment of the change (the same point in both lines).
+          const withChange = (trend: TrendPoint[]) => (trend.some((p) => p.t === changeT) ? trend : [...trend, res.atChange].sort((a, b) => a.t - b.t));
+          expect(res.atChange.t).toBe(changeT);
+          expect(bitDiff(l.run, withChange(res.original.trend).map((p) => [p.t, d.get(p)]))).toBeNull();
+          expect(bitDiff(l.variant, withChange(res.runner.trend).map((p) => [p.t, d.get(p)]))).toBeNull();
           // N3: never a difference before the change.
           if (l.state.kind === 'anders') expect(l.state.from, `${script.id} ${JSON.stringify(change)} ${l.id}`).toBeGreaterThanOrEqual(changeT);
           series[l.state.kind]++;

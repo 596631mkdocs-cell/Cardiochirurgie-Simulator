@@ -895,3 +895,7 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   hoeveel minuten is de MAP onder 60"), telt met een breedte van ten minste 1 minuut, net als begint na en maximaal na
   in het protocol. Het protocol zegt dit niet letterlijk; het volgt de kleinste breedte die het voor tijden noemt
   (A481).
+- **A570** (review R8c.3 B2) Een periode van circulatiestilstand in Wat als loopt van het begin van de stap waarin de
+  stilstand ontstond tot het begin van de stap waarin de circulatie terugkwam, zoals de meldingen van de engine die
+  momenten noemen. De precisie is één tijdstap. Een periode van één stap blijft als band zichtbaar (minstens 3 px). Het eerste verschil in ritme of circulatie
+  ("ritme anders vanaf") volgt dezelfde afspraak (tegenlezing R8c.3 T2).
