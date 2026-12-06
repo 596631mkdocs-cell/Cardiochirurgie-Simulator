@@ -2,6 +2,9 @@
 // Usage: node e2e/run.mjs   (needs dist/dienstsimulator.html; PLAYWRIGHT_BROWSERS_PATH if browsers live elsewhere)
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
+import { debriefTexts } from './u4-debrieftekst.mjs';
+
+const U4_REF = new URL('./ref/u4-debrieftekst.json', import.meta.url);
 
 const file = 'file://' + new URL('../dist/dienstsimulator.html', import.meta.url).pathname;
 const results = [];
@@ -1665,6 +1668,107 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
   const at5 = (ps) => ps.find(([x]) => x.toFixed(1) === x5);
   const before = (ps) => JSON.stringify(ps.filter(([x]) => x <= Number(x5)));
   check('review R8c.3 (B3, B4): de as eindigt op 0:45; beide lijnen hebben een getekend punt op 0:05 en zijn tot daar gelijk; beide eindigen op 0:45', axisEnd === '0:45' && g.scale.x1 === 45 && at5(rp) !== undefined && before(rp) === before(vp) && rp.at(-1)[0] === vp.at(-1)[0] && Math.abs(rp.at(-1)[0] - (g.scale.padL + g.scale.iw)) < 0.11, `as tot ${axisEnd}; punt op 0:05 run ${JSON.stringify(at5(rp))} variant ${JSON.stringify(at5(vp))}; laatste x ${rp.at(-1)?.[0]}/${vp.at(-1)?.[0]}`);
+}
+{
+  // UI round U4 (proposal B, docs/ui/README.md §2, docs/rondes/ronde-U4.md): the debrief as one readable column with
+  // a table of contents; "In het kort" on top, the decision moments straight after; every word as on main (e5ffe7a).
+  const ORDER = ['d-kort', 'd-momenten', 'd-werkwijze', 'd-tijdlijn', 'd-gebeurd', 'd-opdrachten', 'd-interpretaties', 'd-overleg', 'd-mdo', 'd-patient', 'd-terugzetten', 'd-watals', 'd-leerpunten', 'd-beperkingen', 'd-achtergrond', 'd-replay'];
+  const dctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+  const dp = await dctx.newPage();
+  dp.setDefaultTimeout(8000);
+  dp.on('pageerror', (e) => errors.push(e.message));
+  const layout = () => dp.evaluate(() => {
+    const col = document.querySelector('main.debrief');
+    const nav = document.querySelector('nav[aria-label="Inhoud van de debrief"]');
+    const secs = col ? [...col.querySelectorAll('section[id^="d-"]:not(:empty)')] : [];
+    const links = nav ? [...nav.querySelectorAll('[data-target]')] : [];
+    const r = (e) => e.getBoundingClientRect();
+    return {
+      nav: nav ? r(nav).width : null,
+      ids: secs.map((s) => s.id),
+      toc: links.map((l) => l.getAttribute('data-target')),
+      lefts: [...new Set(secs.map((s) => Math.round(r(s).left)))],
+      widest: Math.max(0, ...secs.map((s) => r(s).width)),
+      over: Math.max(document.documentElement.scrollWidth - window.innerWidth, col ? col.scrollWidth - col.clientWidth : 0),
+      navRight: nav ? r(nav).right : 0,
+      colLeft: col ? r(col).left : 0,
+    };
+  });
+  try {
+    await dp.goto(file + '#/ic');
+    await dp.locator('details.ref-runs summary').first().click();
+    await dp.getByRole('button', { name: 'Voorbeeldrun goed' }).first().click();
+    await dp.waitForSelector('main.debrief .outcome');
+    const l0 = await layout();
+    check('U4.1: inhoudsopgave links, ≤ 240 px, één link per onderdeel in de volgorde van de pagina', l0.nav !== null && l0.nav <= 240 && l0.ids.length >= 12 && l0.toc.join() === l0.ids.join() && l0.navRight <= l0.colLeft + 1, `nav ${l0.nav} px; ${l0.ids.join(',')} / ${l0.toc.join(',')}`);
+    const inOrder = l0.ids.every((x) => ORDER.includes(x)) && l0.ids.map((x) => ORDER.indexOf(x)).every((v, i, a) => i === 0 || v > a[i - 1]);
+    check('U4.5: volgorde: in het kort, beslismomenten, werkwijze, tijdlijn … naslag en replay onderaan', inOrder && l0.ids[0] === 'd-kort' && l0.ids[1] === 'd-momenten' && l0.ids.at(-1) === 'd-replay', l0.ids.join(','));
+    check('U4.3: één kolom: alle onderdelen met dezelfde linkerkant, hooguit 960 px breed', l0.lefts.length === 1 && l0.widest <= 960, `linkerkanten ${l0.lefts.join(',')}; breedste ${Math.round(l0.widest)} px`);
+    const kort = await dp.evaluate(() => {
+      const col = document.querySelector('main.debrief');
+      const fs = (s) => parseFloat(getComputedStyle(document.querySelector(s)).fontSize);
+      const li = document.querySelector('#d-kort .personal li');
+      const k = document.querySelector('#d-kort');
+      const lr = li?.getBoundingClientRect(); const cr = col.getBoundingClientRect();
+      return { top: col.scrollTop, outcome: fs('#d-kort .outcome strong'), score: fs('#d-kort .score-total strong'), liIn: !!lr && lr.height > 0 && lr.top >= cr.top && lr.bottom <= cr.bottom && li.checkVisibility({ visibilityProperty: true, opacityProperty: true }), hasBeloop: !!k?.querySelector('section[aria-label="Jouw beloop: wat ging goed, wat niet"]') };
+    });
+    check('U4.4: in het kort: uitkomst groter dan de placeholderscore; het eerste punt van "Jouw beloop" zonder scrollen in beeld', kort.top === 0 && kort.hasBeloop && kort.outcome > kort.score && kort.liIn, JSON.stringify(kort));
+    const nav = dp.getByRole('navigation', { name: 'Inhoud van de debrief' });
+    const jumpTo = async (id) => {
+      await nav.locator(`[data-target="${id}"]`).click();
+      await dp.waitForTimeout(400);
+      return dp.evaluate((x) => {
+        const col = document.querySelector('main.debrief');
+        const r = document.getElementById(x).getBoundingClientRect(); const c = col.getBoundingClientRect();
+        return { dy: Math.round(r.top - c.top), inView: r.top >= c.top - 1 && r.top < c.bottom, cur: document.querySelector('nav[aria-label="Inhoud van de debrief"] [aria-current]')?.getAttribute('data-target') ?? null, focus: document.activeElement?.id ?? document.activeElement?.tagName };
+      }, id);
+    };
+    const mid = await jumpTo('d-tijdlijn');
+    const last = await jumpTo('d-replay');
+    await dp.evaluate(() => { const col = document.querySelector('main.debrief'); col.scrollTop = document.querySelector('#d-werkwijze').offsetTop - col.offsetTop; });
+    await dp.waitForTimeout(400);
+    const cur2 = await dp.evaluate(() => document.querySelector('nav[aria-label="Inhoud van de debrief"] [aria-current]')?.getAttribute('data-target') ?? null);
+    check('U4.2: een link brengt het onderdeel bovenaan in beeld (het laatste: in beeld), markeert die link en geeft het onderdeel de focus; scrollen verplaatst de markering mee', Math.abs(mid.dy) <= 2 && mid.cur === 'd-tijdlijn' && mid.focus === 'd-tijdlijn' && last.inView && last.cur === 'd-replay' && last.focus === 'd-replay' && cur2 === 'd-werkwijze', `${JSON.stringify(mid)} / ${JSON.stringify(last)} → ${cur2}`);
+    // Tegenlezing T3: on a low screen the table of contents scrolls itself; the marked link stays in view.
+    await dp.setViewportSize({ width: 1024, height: 600 });
+    await dp.evaluate(() => { const col = document.querySelector('main.debrief'); col.scrollTop = col.scrollHeight; });
+    await dp.waitForTimeout(400);
+    const low = await dp.evaluate(() => {
+      const n = document.querySelector('nav[aria-label="Inhoud van de debrief"]'); const a = n.querySelector('[aria-current]');
+      const r = a?.getBoundingClientRect(); const b = n.getBoundingClientRect();
+      return { cur: a?.getAttribute('data-target') ?? null, inView: !!r && r.top >= b.top - 1 && r.bottom <= b.bottom + 1 };
+    });
+    check('U4.2 (T3): bij 1024×600 onderaan de kolom staat de gemarkeerde link in beeld in de inhoudsopgave', low.cur === 'd-replay' && low.inView, JSON.stringify(low));
+    await dp.setViewportSize({ width: 1366, height: 768 });
+    // An own (short) run also has Terugzetten and Wat als; they get a link too.
+    await dp.goto(file + '#/ic');
+    await dp.evaluate(() => window.dsim.start('V1', 0));
+    await dp.goto(file + '#/ic/V1');
+    await dp.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+    await dp.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+    await dp.evaluate(() => { const r = window.dsim.runner(); r.act({ type: 'exam', part: 'huid' }); r.runFor(30); });
+    await dp.getByRole('button', { name: 'Beëindigen', exact: true }).click();
+    await dp.getByRole('button', { name: 'Beëindigen en naar debrief' }).click();
+    await dp.waitForSelector('main.debrief .outcome');
+    const l1 = await layout();
+    check('U4.1: een eigen run: ook Terugzetten en Wat als staan in de inhoudsopgave, op hun plek', l1.toc.join() === l1.ids.join() && l1.ids.includes('d-terugzetten') && l1.ids.includes('d-watals') && l1.ids.map((x) => ORDER.indexOf(x)).every((v, i, a) => v >= 0 && (i === 0 || v > a[i - 1])), l1.ids.join(','));
+    await dp.setViewportSize({ width: 1024, height: 768 });
+    await dp.waitForTimeout(300);
+    const l2 = await layout();
+    check('U4.7: 1024 px: inhoudsopgave en kolom naast elkaar, geen horizontale overloop', l2.nav !== null && l2.navRight <= l2.colLeft + 1 && l2.over <= 0 && l2.lefts.length === 1, `overloop ${l2.over}; nav tot ${Math.round(l2.navRight)}, kolom vanaf ${Math.round(l2.colLeft)}`);
+    // U4.6: every word of every example run's debrief as on main; no panel closed.
+    const ref = JSON.parse(readFileSync(U4_REF, 'utf8'));
+    await dp.setViewportSize({ width: 1366, height: 768 });
+    const now = await debriefTexts(dp);
+    const diff = [];
+    for (const [run, parts] of Object.entries(ref)) for (const [k, v] of Object.entries(parts)) if (now[run]?.[k] !== v) diff.push(`${run} / ${k}`);
+    for (const [run, parts] of Object.entries(now)) for (const k of Object.keys(parts)) if (!(k in (ref[run] ?? {}))) diff.push(`nieuw: ${run} / ${k}`);
+    const closed = await dp.evaluate(() => document.querySelectorAll('main.debrief details:not([open]) section.panel, main.debrief section.panel[hidden]').length);
+    check('U4.6: debrieftekst van alle 22 voorbeeldruns woord voor woord gelijk aan main; geen paneel dicht', Object.keys(ref).length === 22 && Object.keys(now).length === 22 && diff.length === 0 && closed === 0, `${diff.length} verschillen${diff.length ? ': ' + diff.slice(0, 3).join(' | ') : ''}; dicht ${closed}`);
+  } catch (e) {
+    check('U4: de controles van de debrief liepen door', false, e.message.split('\n')[0]);
+  }
+  await dctx.close();
 }
 check('geen fouten in de console', errors.length === 0, errors.slice(0, 3).join(' | '));
 await b.close();
