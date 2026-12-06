@@ -8,6 +8,7 @@ import { HB_GDL_TO_MMOLL } from '@dsim/parameters';
 import { scenarioById } from './index';
 import r6 from './kalibratie/R6-vragen.json';
 import r6v2 from './kalibratie/R6-vragen-v2.json';
+import r6v3 from './kalibratie/R6-vragen-v3.json';
 
 export type KalibratieSplit = 'kalibratie' | 'toets';
 type Op = '<' | '<=' | '>' | '>=';
@@ -25,7 +26,12 @@ export type KalibratieMeting =
   | { soort: 'hoogste'; variabele: Variabele; venster_s: number }
   | { soort: 'verschil'; variabele: Variabele; na_s: number }
   | { soort: 'procent'; variabele: Variabele; na_s: number; venster_s: number }
-  | { soort: 'extra'; variabele: Variabele; na_s: number };
+  | { soort: 'extra'; variabele: Variabele; na_s: number }
+  /**
+   * Review R6b-A.4 (R6-3, B14): the intervention goes as an order (to the nurse, via the blood bank where it applies)
+   * instead of directly; the answer is the time from the order until every order of the intervention has started.
+   */
+  | { soort: 'tijd_tot_start' };
 export interface KalibratieModel {
   casus: string;
   /** Timeline events left out (a scripted surgical source the question excludes). */
@@ -66,6 +72,11 @@ export const KALIBRATIE_R6 = r6 as unknown as KalibratieSet;
  * course of V2 and V7 in the sensitivity analysis; its test questions are those of R6-1. R6-1 stays as it was.
  */
 export const KALIBRATIE_R6_2 = r6v2 as unknown as KalibratieSet & { vervangt: string; reden: string };
+/**
+ * Review R6b-A.4: the questionnaire in force since 3 December 2026. R6-2 with the coverage restored after the fixed
+ * sensitivity analysis (hemo.msfp0 named, B1 and B4 back, new B14). R6-2 stays as it was.
+ */
+export const KALIBRATIE_R6_3 = r6v3 as unknown as KalibratieSet & { vervangt: string; reden: string };
 
 export interface Voorspelling {
   id: string;
@@ -192,6 +203,12 @@ export function voorspel(q: KalibratieVraag, aanpassen?: (s: Scenario) => Scenar
   const mt = m.meting;
   const later = m.daarna ? { at: t0 + m.daarna.na_s, acties: m.daarna.acties } : undefined;
   if (mt.soort === 'tijd_tot_moment') return { ...res, waarde: min(t0) };
+  if (mt.soort === 'tijd_tot_start') {
+    const eerder = r.orders.length;
+    for (const a of m.ingreep ?? []) r.act(a);
+    const t = until(r, (x) => x.orders.length > eerder && x.orders.slice(eerder).every((o) => o.startedAt !== null), t0 + HORIZON_S);
+    return t === null ? { ...res, opmerking: 'de opdracht start niet binnen de tijd' } : { ...res, waarde: min(t - t0) };
+  }
   for (const a of m.ingreep ?? []) applyAction(r.patient, a);
   switch (mt.soort) {
     case 'tijd_tot': {
