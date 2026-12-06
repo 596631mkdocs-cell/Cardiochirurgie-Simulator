@@ -61,3 +61,5 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
   fysicastappen in de build, terwijl de punt over het kussen glijdt en het pincet schuift; A alleen `sim.update`, B met
   één uitlezing van de opgeloste maas; koud en warm, de opwarming apart; stopt met een foutcode als de naald niet
   glijdt).
+- Ronde 11.2 (meting, geen productcode): `r11_2/` (snede, greep en eversie: prototype en proeven van de
+  fysica-ontwerper; overzicht en commando's in `r11_2/README.md`).

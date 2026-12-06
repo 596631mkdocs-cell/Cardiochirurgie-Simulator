@@ -9,8 +9,8 @@ Branches van dit spoor:
 | Branch | Wat | Pull request |
 | --- | --- | --- |
 | `ronde-11-1-herstel-r11-1` | Review R11.1 verwerkt (B1–B7) | naar `main`; volledige review (blokkerende B1: de reviewer kijkt opnieuw) |
-| `ronde-11-2-randen` | Criteria 11.2 (alleen docs) | #51 naar `main` |
-| `ronde-11-2a-snede-greep` | 11.2a: de snede en de greep van het pincet (model en tests klaar; scherm, paneel en end-to-end nog niet) | nog geen; basis `ronde-11-2-randen` |
+| `ronde-11-2-randen` | Criteria 11.2 (alleen docs) | #51, samengevoegd in `main` (`73f7f05`) |
+| `ronde-11-2a-snede-greep` | 11.2a: de snede en de greep van het pincet (model en tests klaar; scherm, paneel en end-to-end nog niet) | nog geen; basis `ronde-11-1-herstel-r11-1` (de criteria staan sinds #51 in `main`) |
 
 ## Waar we zijn
 
