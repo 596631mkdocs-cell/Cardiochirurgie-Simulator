@@ -1,5 +1,5 @@
 import { rhythmLabel, type RhythmKind } from '@dsim/physio-engine';
-import { describeAction, ScenarioRunner, type ActionTrace, type EndReason, type LoggedAction, type RunLog, type RunnerAction, type RunTrace, type TrendPoint } from './runner';
+import { describeAction, giveCluesAtEnd, ScenarioRunner, type ActionTrace, type EndReason, type LoggedAction, type RunLog, type RunnerAction, type RunTrace, type TrendPoint } from './runner';
 import { checkRunlog, type RewindRefusal } from './rewind';
 import type { Scenario } from './schema';
 
@@ -148,6 +148,7 @@ function playActions(r: ScenarioRunner, actions: Planned[], end: number, onStep?
     r.step();
     onStep?.(r);
   }
+  if (r.status === 'running' && r.stepIndex === end) giveCluesAtEnd(r, (byStep.get(end) ?? []).map((a) => a.action));
 }
 
 /**

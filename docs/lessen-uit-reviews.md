@@ -105,3 +105,7 @@ waar het vandaan komt.
     Toets het laatste punt van beide kanten (ook een kant die van buitenaf stopt), korte toestanden tussen twee
     trendpunten, een cursor vóór de wijziging en na het einde, en lees in de browsertest wat er werkelijk getekend is.
     (Review R8c.3, B1–B4 en B6.)
+35. **Een herstel binnen dezelfde versie mag oude runlogs niet raken.** Speel vóór elk herstel van gedrag een export
+    van `main` na die precies die invoer gebruikt (intrekken, opnieuw voorschrijven, dezelfde stap), niet alleen de
+    vaste referentieruns. Pompen die buiten de opdrachten om starten (reïntubatie) horen in dezelfde boekhouding als de
+    rest. (Review R17.1, B1 en B3.)

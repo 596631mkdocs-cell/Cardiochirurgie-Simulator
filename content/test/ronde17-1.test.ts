@@ -466,7 +466,8 @@ describe('F10 · S1–S8 stoppen en stand-by', () => {
       expect(r.planOrder(nora(0.1))!.kind, `volgorde ${order.join()}`).toBe('infuus_wijzigen');
     }
   });
-  it('L4 (tegenlezing T4): een ingetrokken nieuw middel, opnieuw opgedragen, is een nieuwe spuit met een vrij lumen', () => {
+  // Review R17.1 B1: the kind stays as on main (a change), so that runlogs from main replay; the lumen part of T4 stays.
+  it('L4 (tegenlezing T4, herzien na review B1): een ingetrokken nieuw middel, opnieuw opgedragen, krijgt een vrij lumen; de soort blijft als op main', () => {
     const s = sc('V1');
     const r = new ScenarioRunner(s);
     const dobu: RunnerAction = { type: 'infusion_set', drug: 'dobutamine', dose: 5 };
@@ -477,7 +478,7 @@ describe('F10 · S1–S8 stoppen en stand-by', () => {
     r.act({ type: 'order_cancel', orderId: r.orders[0]!.id });
     r.step();
     expect(r.lumenOf('dobutamine')).toBe(null);
-    expect(r.planOrder(dobu)!.kind).toBe('infuus_nieuw');
+    expect(r.planOrder(dobu)!.kind).toBe('infuus_wijzigen');
     r.act(dobu);
     r.runFor(400);
     expect(r.snap.infusions.dobutamine).toBe(5);

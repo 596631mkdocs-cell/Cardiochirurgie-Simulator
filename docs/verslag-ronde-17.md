@@ -119,7 +119,36 @@ mutatieproef:
   - T7: zie hierboven.
   - Mutatieproeven: 34; daarvan bleven er 12 groen, 1 daarvan gelijkwaardig.
 
+## Review R17.1 verwerkt (issue #58, 6 december)
+
+De reviewer beoordeelde `60f9236`. Alle elf bevindingen zijn nagespeeld met de invoer uit het issue en verwerkt. Elke
+proef staat als test in `content/test/review-r17-1.test.ts` (B1, B3–B7, B9–B11; alle negen eerst rood op de
+basis, commit `8a30ace`) en in `e2e/run.mjs` (B2, B5, B7 en B8 in de browser). Daarvoor is `main` binnengehaald met
+een merge (#49, #54).
+
+| | Bevinding | Herstel |
+| --- | --- | --- |
+| B1 | Een runlog van `main` (intrekken en opnieuw voorschrijven) gaf een ander beloop | De soort opdracht is weer als op `main`: een ingetrokken opdracht die nog niet liep, maakt het volgende voorschrift een wijziging. Het runlog uit het issue staat als vaste proef (`reference/review-r17-1-b1-runlog.json`) en geeft weer `0e5a394ca26fb0`. Het lumen van de ingetrokken start komt wel vrij (B6). Aanname A510. |
+| B2 | Hervatten na een ingetrokken 0,12 liep op 0,12 | Bij de overgang naar stand-by neemt het invoerveld de bewaarde dosis over; een dosis die je tijdens stand-by typt, blijft staan |
+| B3 | De propofol van een reïntubatie had geen lumen en weigerde stand-by | Een pomp die zonder opdracht start, telt mee in de pompboekhouding en krijgt het eerste vrije lumen |
+| B4 | Een stand-by met een ingevulde dosis telde als dosisverhoging | Een stand-by krijgt vóór verwerking dosis 0, ook in het runlog: score, meldingen, modelgrenzen en hash zijn gelijk voor 0, 0,2 en 100 |
+| B5 | Een aanwijzing tijdens pauze verdween bij direct beëindigen | Een aanwijzing kost geen tijd: ze wordt meteen gegeven en in het runlog gezet, ook tijdens pauze. Replay en wat-als geven haar ook in de laatste stap |
+| B6 | Een ingetrokken start hield het lumen nog één handeling bezet | Intrekken geeft het lumen meteen vrij, binnen dezelfde stap |
+| B7 | Een pomp op stand-by verdween uit de tekening, en tijdens het wachten op hervatten ook uit het overzicht | Overzicht, medicatietab en tekening lezen dezelfde rijen. Een pomp op stand-by blijft getekend met het lampje uit. Tijdens het wachten staat er "stand-by, hervat om …" |
+| B8 | De medicatietab liet het lumen van het onderhoudsinfuus weg | Het lumen staat erbij, uit dezelfde rij als in het overzicht |
+| B9 | Het OK-verslag noemde pacedraden die het model niet had | Een casus laadt alleen als het OK-verslag pacedraden noemt wanneer het model ze heeft, en alleen dan |
+| B10 | `{map}` bleef letterlijk staan in de vraag en de voorgeschiedenis | Elke tekst van de overdracht wordt ingevuld met de stand op t = 0 |
+| B11 | K7 zei dat de temperatuur "loopt op" bij een vaste modeltemperatuur | "Sinds de operatie is de temperatuur opgelopen; nu 37,9 °C." Dat is een waarneming van vóór de dienst en de gemeten waarde (ook in `ronde17_content.py`) |
+
+**Wat dit herziet.** De herziening van tegenlezing T4 (de soort opdracht na intrekken) is teruggedraaid. In het echt hangt
+de tweede spuit pas na de nieuwe wachttijd. Het model blijft hier, zoals op `main`, bij de wachttijd van een
+dosiswijziging. Dat staat in A510 en hieronder bij "Wat nog niet klopt".
+
 ## Wat nog niet klopt
+
+- **Intrekken en opnieuw voorschrijven van een nieuw middel** telt als een dosiswijziging (wachttijd van een wijziging),
+  zoals op `main`. Zo spelen runlogs van `main` exact na (review B1, A510). Een eerlijker wachttijd vraagt een nieuwe
+  modelversie (les 27).
 
 - **Alle tekst is een eerste opzet**: reden, vraag, voorgeschiedenis, OK-verslag, toegangen en aanwijzingen. Geen
   clinicus heeft ze nagelezen (V360–V364). Pomp- en afklemtijden en bloedproducten zijn getypt; het model kent ze niet.

@@ -64,6 +64,11 @@ export function accessErrors(s: Scenario): string[] {
     if (ids.has(a.id)) out.push(`${s.id}: dubbele toegang ${a.id}`);
     ids.add(a.id);
   }
+  // Review R17.1 B9: the operation report names pacing wires only when the model has them, and names them when it does.
+  const wiresNamed = Object.values(s.or_report).some((x) => /pacedra/i.test(x));
+  const wires = !!s.patient.initial.pacingWires;
+  if (wiresNamed && !wires) out.push(`${s.id}: het OK-verslag noemt pacedraden, maar het model heeft geen pacingWires`);
+  if (!wiresNamed && wires) out.push(`${s.id}: het model heeft pacedraden, maar het OK-verslag noemt ze niet`);
   const lumens = new Set(lumenKeys(s));
   const running = Object.entries(s.patient.initial.infusions).filter(([, d]) => d > 0).map(([k]) => k);
   const needs = [...running, ...(s.patient.initial.maintenanceMlH ? [MAINTENANCE] : [])];
@@ -197,9 +202,12 @@ export function handoverView(r: StartSource): HandoverView {
   const opening = s.handover.form === 'telefoon'
     ? `De verpleegkundige van ${s.patient.bed} belt je, omdat ${lowerStart(reason)}`
     : `Aan bed vertelt de verpleegkundige ${lowerStart(reason)}`;
-  const historyLine = `Voorgeschiedenis: ${s.history.conditions.join('; ')}. Allergieën: ${s.history.allergies.join('; ')}.`;
+  // Review R17.1 B10: every text she says is filled with the state at t = 0, not only the reason.
+  const f = (x: string) => fillTemplate(x, r.start);
+  const historyLine = `Voorgeschiedenis: ${s.history.conditions.map(f).join('; ')}. Allergieën: ${s.history.allergies.map(f).join('; ')}.`;
+  const question = f(s.handover.question);
   const reportNote = 'Het OK-verslag en de toegangen staan in het dossier (tab Patiënt).';
-  return { form: s.handover.form, opening, reason, reasonShown: lines.length, question: s.handover.question, historyLine, reportNote, paragraphs: [opening, historyLine, reportNote, s.handover.question] };
+  return { form: s.handover.form, opening, reason, reasonShown: lines.length, question, historyLine, reportNote, paragraphs: [opening, historyLine, reportNote, question] };
 }
 
 export interface DossierView {

@@ -293,7 +293,9 @@ export function IcuRun({ id }: { id: string }) {
 
   const act = useCallback((a: RunnerAction) => {
     if (a.type === 'call') audio.phone();
-    runner.act(a);
+    // Review R17.1 B5: a clue takes no time; it is given and recorded at once, also while paused.
+    if (a.type === 'clue_request') runner.requestClue();
+    else runner.act(a);
     // Apply the queued action at once when paused, so the screen reflects it.
     setTick((x) => x + 1);
   }, [runner]);

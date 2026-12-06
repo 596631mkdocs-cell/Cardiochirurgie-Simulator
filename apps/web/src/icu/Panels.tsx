@@ -39,9 +39,9 @@ export function PumpsPanel({ runner }: { runner: ScenarioRunner }) {
           const id = row.id as DrugId;
           const conc = p.drugs[id].conc;
           return (
-            <div className={`pump${row.state === 'stand-by' ? ' standby' : ''}`} key={id} data-pump-row={id} data-state={row.state}>
+            <div className={`pump${row.state !== 'loopt' ? ' standby' : ''}`} key={id} data-pump-row={id} data-state={row.state}>
               <div className="pump-name">{drugLabel(id)} <span className="muted">{concText(id, conc)}</span><div className="muted small pump-lumen">{row.lumen}</div></div>
-              <div className="tab right">{row.state === 'stand-by' ? 'stand-by' : pumpText(id, row.dose, w, conc)}</div>
+              <div className="tab right">{row.state === 'stand-by' ? 'stand-by' : row.state === 'hervat' ? `stand-by, hervat om ${runner.clock(row.resumeAt ?? runner.t)}` : pumpText(id, row.dose, w, conc)}</div>
               <div className="tab right strong">
                 <Prov ids={[`drug.${id}.dose_low`, `drug.${id}.dose_high`, `drug.${id}.conc`]} label={`dosering ${drugLabel(id)}`}>{doseText(row.dose)} {drugUnit(id)}</Prov>
               </div>

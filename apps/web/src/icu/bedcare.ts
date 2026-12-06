@@ -21,12 +21,18 @@ export interface PumpRow {
   id: string;
   /** Running dose, or the dose a pump on stand-by keeps (mL/h for the maintenance). */
   dose: number;
-  state: 'loopt' | 'stand-by';
+  /** "hervat": on stand-by, with a resume ordered that has not started yet (review R17.1 B7). */
+  state: 'loopt' | 'stand-by' | 'hervat';
+  /** For "hervat": when the nurse resumes the pump. */
+  resumeAt?: number;
   /** "CVC (v. jugularis interna rechts), lumen distaal", or the note that there was no free lumen. */
   lumen: string;
 }
 
-/** L5, S4: every pump that runs or stands by, then the maintenance infusion; a stopped pump is not listed. */
+/**
+ * L5, S4: every pump that runs or stands by, then the maintenance infusion; a stopped pump is not listed. Review R17.1
+ * B7: a pump waiting to be resumed is still connected: it stays, with the dose it resumes at and when.
+ */
 export function pumpRows(r: ScenarioRunner): PumpRow[] {
   const s = r.scenario;
   const lumen = (id: string) => {
@@ -38,8 +44,10 @@ export function pumpRows(r: ScenarioRunner): PumpRow[] {
     if (DRUGS[id].mode === 'bolus' || id === 'ino') continue;
     const dose = r.snap.infusions[id as InfusionDrugId] ?? 0;
     const kept = r.standbyDose(id);
+    const resume = r.orders.find((o) => o.kind === 'infuus_hervat' && o.startedAt === null && o.cancelledAt === null && o.action.type === 'infusion_set' && o.action.drug === id);
     if (dose > 0) rows.push({ id, dose, state: 'loopt', lumen: lumen(id) });
     else if (kept !== null) rows.push({ id, dose: kept, state: 'stand-by', lumen: lumen(id) });
+    else if (resume && resume.action.type === 'infusion_set') rows.push({ id, dose: resume.action.dose, state: 'hervat', resumeAt: resume.readyAt, lumen: lumen(id) });
   }
   if (r.patient.maintenanceMlH > 0) rows.push({ id: MAINTENANCE, dose: r.patient.maintenanceMlH, state: 'loopt', lumen: lumen(MAINTENANCE) });
   return rows;

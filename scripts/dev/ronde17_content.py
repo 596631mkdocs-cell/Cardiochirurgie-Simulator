@@ -320,7 +320,7 @@ CASES = {
     'K7': {
         'handover': {'form': 'aan_bed', 'reason': [
             {'text': 'dat ze je het kind overdraagt bij je ronde, drie uur na de operatie.'},
-            {'text': 'De temperatuur loopt op: nu {temp} °C.', 'when': [{'variable': 'temp', 'op': '>=', 'value': 37.5}]},
+            {'text': 'Sinds de operatie is de temperatuur opgelopen; nu {temp} °C.', 'when': [{'variable': 'temp', 'op': '>=', 'value': 37.5}]},
         ], 'question': 'Wil je dat ik iets aan de temperatuur doe?'},
         'history': {
             'conditions': ['Tetralogie van Fallot', 'Hypoxemische aanvallen bij huilen'],

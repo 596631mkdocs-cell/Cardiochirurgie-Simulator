@@ -909,3 +909,7 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   stilstand ontstond tot het begin van de stap waarin de circulatie terugkwam, zoals de meldingen van de engine die
   momenten noemen. De precisie is één tijdstap. Een periode van één stap blijft als band zichtbaar (minstens 3 px). Het eerste verschil in ritme of circulatie
   ("ritme anders vanaf") volgt dezelfde afspraak (tegenlezing R8c.3 T2).
+- **A510** (IC 17.1, review R17.1 B1) Een voorschrift van een middel waarvan een eerdere, nog niet gestarte opdracht is
+  ingetrokken, is een dosiswijziging, met de wachttijd daarvan, zoals op `main`. In het echt hangt er nog geen spuit. Dit
+  blijft zo, zodat runlogs van `main` met dezelfde versies exact naspelen. Het lumen van de ingetrokken start komt wel
+  meteen vrij (B6). Een eerlijker wachttijd komt met een nieuwe modelversie.

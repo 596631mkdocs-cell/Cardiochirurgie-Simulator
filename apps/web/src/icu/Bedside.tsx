@@ -1,6 +1,6 @@
 import { appearance, EXAM_LABEL, EXAM_PARTS, examDuration, type DrugId, type ExamPart } from '@dsim/physio-engine';
 import { MAINTENANCE, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
-import { accessPlace, type Place } from './bedcare';
+import { accessPlace, pumpRows, type Place } from './bedcare';
 import { drugLabel, fmt } from './format';
 
 /**
@@ -37,7 +37,7 @@ const shortName = (label: string) => {
  */
 function SyringePump({ y, id, name, running }: { y: number; id: string; name: string; running: boolean }) {
   return (
-    <g data-pump={id}>
+    <g data-pump={id} data-state={running ? "loopt" : "stand-by"}>
       <rect x="354" y={y} width="90" height="30" rx="3" fill="#26303b" stroke="#4a5462" />
       <g className="syringe">
         <rect x="360" y={y + 3} width="52" height="7" rx="1.5" fill="#dfe6ee" stroke="#9aa6b4" strokeWidth="0.6" />
@@ -72,8 +72,10 @@ export function PatientFigure({ runner }: { runner: ScenarioRunner }) {
   const child = runner.patient.population !== 'volwassene' && runner.patient.population !== 'adolescent';
   const v = s.vent;
   const device = v.mode === 'spontaneous' ? v.device : 'tube';
-  const running = (Object.entries(s.infusions) as [DrugId, number][]).filter(([drug, dose]) => drug !== 'ino' && (dose ?? 0) > 0);
-  const pumps = running.length;
+  // Review R17.1 B7: a pump on stand-by, or waiting to be resumed, is still connected: drawn with its line, light off.
+  const running = pumpRows(runner).filter((x) => x.id !== MAINTENANCE).map((x): [DrugId, boolean] => [x.id as DrugId, x.state === 'loopt']);
+  const pumps = running.filter(([, on]) => on).length;
+  const paused = running.length - pumps;
   const maint = runner.patient.maintenanceMlH > 0;
   const bags = runner.patient.fluids.length;
   const capacity = 30 * runner.weightKg;
@@ -88,6 +90,7 @@ export function PatientFigure({ runner }: { runner: ScenarioRunner }) {
     `Drainpot: ${look.drainRed ? 'helderrood' : 'serosanguinolent'} vocht${look.drainClotted ? ', stolsels in de slangen' : ''}.`,
     `Urinezak: ${look.lowUrine ? 'weinig, donkere urine' : 'heldere urine'}.`,
     pumps ? `${pumps} ${pumps === 1 ? 'pomp loopt' : 'pompen lopen'}.` : '',
+    paused ? `${paused} ${paused === 1 ? 'pomp staat' : 'pompen staan'} op stand-by.` : '',
     sp.chestOpen ? 'Borstkas open, steriel afgedekt.' : '',
     s.ecmoFlow > 0 ? 'ECMO-canules in de lies.' : '',
     sp.iabp ? 'Ballonpomp aangesloten.' : '',
@@ -155,7 +158,7 @@ export function PatientFigure({ runner }: { runner: ScenarioRunner }) {
         const [hx, hy] = point(h);
         return <rect key={`hub${h}`} data-access-place={h} x={hx - 4} y={hy - 3} width="8" height="6" rx="1.5" fill="#d9c27a" />;
       })}
-      {shown.map(([drug], k) => <SyringePump key={drug} y={yOf(k)} id={drug} name={shortName(drugLabel(drug))} running />)}
+      {shown.map(([drug, on], k) => <SyringePump key={drug} y={yOf(k)} id={drug} name={shortName(drugLabel(drug))} running={on} />)}
       {maint && <VolumePump y={yOf(shown.length)} />}
       {running.length > POLE_SLOTS && <text x="399" y={yOf(slots) + 12} textAnchor="middle" fontSize="9" fill="#8a94a2">+{running.length - POLE_SLOTS} pompen</text>}
       <g transform={`translate(${child ? 60 : 0} ${child ? 44 : 0}) scale(${scale})`}>
@@ -227,7 +230,7 @@ export function PatientFigure({ runner }: { runner: ScenarioRunner }) {
       )}
       <g className="fig-label" fontSize="9" fill="#8a94a2">
         {v.mode === 'mechanical' && <text x="62" y="22">beademing</text>}
-        {(pumps > 0 || maint) && <text x="399" y={yOf(slots) + (running.length > POLE_SLOTS ? 24 : 10)} textAnchor="middle">pompen</text>}
+        {(running.length > 0 || maint) && <text x="399" y={yOf(slots) + (running.length > POLE_SLOTS ? 24 : 10)} textAnchor="middle">pompen</text>}
         <text x="206" y="249" textAnchor="middle">thoraxdrain</text>
         <text x="298" y="214" textAnchor="middle">urine</text>
         {sp.wires && <text x={at(237, 0)[0]} y={at(0, 80)[1]} textAnchor="middle">pacemaker</text>}
