@@ -1076,3 +1076,68 @@ describe('Ronde 11.2a P12: naspelen', () => {
     expect(JSON.stringify(again.attempt.sim.events)).toBe(JSON.stringify(b.events));
   }, 60_000);
 });
+
+describe('Ronde 11.2a: tegenlezing', () => {
+  it('T1 label: paneel en debrief zeggen dat onder de losse strook geen tafel ligt en wat aandrukken en naar binnen kantelen dan doen', () => {
+    const note = wondNote(wondParams());
+    expect(note).toMatch(/Onder de losse strook naast de wond ligt in dit model geen tafel/);
+    expect(note).toMatch(/aandrukt of naar binnen kantelt/);
+    // And the numbers behind it: pressing a held edge 0,4 mm down costs a tenth of pressing intact tissue, and it sinks.
+    const g = grasped('A');
+    go(g.sim, g.at, upright('A', [0, -0.4, -1], 0), 0.5);
+    expect(g.sim.greep).not.toBeNull();
+    expect(wondOf(g.sim).gemeten().onderTafel).toBeGreaterThan(0.3);
+    expect(g.sim.greep?.kracht as number).toBeLessThan(0.1);
+  }, 60_000);
+
+  it('T2 til bij glippen: de grootste til in de debrief is die op het moment van glippen, niet die aan het eind van de stap', () => {
+    const lift = (hold?: number) => {
+      const g = grasped('A', 0, 0, hold === undefined ? {} : { wond: { holdForce: hold } });
+      const before = { ...(g.sim.greep as NonNullable<OrSim['greep']>) };
+      const n = g.sim.stepsTaken;
+      go(g.sim, g.at, upright('A', [0, 2, -1], 0), 1 / 120, 120);
+      expect(g.sim.stepsTaken - n).toBe(1);
+      return { sim: g.sim, before };
+    };
+    const keep = lift();
+    const end = keep.sim.greep as NonNullable<OrSim['greep']>;
+    expect(end.til).toBeGreaterThan(1.9);
+    const hold = (keep.before.kracht + end.kracht) / 2;
+    const slip = lift(hold);
+    expect(slip.sim.geglipt).toBe(1);
+    const part = (hold - slip.before.kracht) / (end.kracht - slip.before.kracht);
+    expect(slip.sim.greepPiek.til).toBeCloseTo(slip.before.til + (end.til - slip.before.til) * part, 9);
+    expect(slip.sim.greepPiek.til).toBeLessThan(0.75 * end.til);
+  }, 60_000);
+
+  it('T3 hoek: gieren om de verticaal verandert de eversiehoek niet; de hoek is de kanteling van het vastgehouden vlakje', () => {
+    for (const side of ['A', 'B'] as const) {
+      const g = grasped(side);
+      const h45 = go(g.sim, g.at, hingePose(g, 45), 0.4);
+      const h0 = g.sim.greep?.hoek as number;
+      expect(h0, side).toBeCloseTo(45, 6);
+      // Mirrored for side B (les 26).
+      for (const extra of [30, 60].map((e) => (side === 'A' ? e : -e))) {
+        go(g.sim, h45, { ...h45, yaw: h45.yaw + extra }, 0.3);
+        expect(g.sim.greep, `${side} ${extra}`).not.toBeNull();
+        expect(Math.abs((g.sim.greep?.hoek as number) - h0), `${side} ${extra}`).toBeLessThan(1e-6);
+        go(g.sim, { ...h45, yaw: h45.yaw + extra }, h45, 0.3);
+      }
+    }
+  }, 120_000);
+
+  it('T4 volumegrens binnen het bereik: met de bovengrens van het register houdt de rand tot 90° en glipt hij voorbij 90° op de volumegrens', () => {
+    const data = JSON.parse(readFileSync(new URL('../../../../packages/parameters/data/or.json', import.meta.url), 'utf8')) as { parameters: { id: string; rows: [string, number, number, number][] }[] };
+    const row = data.parameters.find((x) => x.id === KUSSEN_IDS.minVolume)?.rows[0] as [string, number, number, number];
+    const top = row[3];
+    expect(top).toBeLessThan(0.5);
+    for (const [end, slips] of [[90, false], [95, true]] as const) {
+      const g = grasped('A', 0, 0, { kussen: { minVolume: top } });
+      // Along the hinge path itself, in 60 frames.
+      let at = g.at;
+      for (let i = 1; i <= 60 && g.sim.greep; i++) at = go(g.sim, at, hingePose(g, (end * i) / 60), FRAME);
+      expect(g.sim.geglipt, `${end}`).toBe(slips ? 1 : 0);
+      if (slips) expect(lastText(g.sim)).toMatch(/een cel van de maas onder de volumegrens/);
+    }
+  }, 120_000);
+});
