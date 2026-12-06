@@ -1,5 +1,7 @@
 {
  "Debrief · V1 · Hypovolemie na CABG · goed": {
+  "title": "Debrief · V1 · Hypovolemie na CABG",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. V1 voorbeeldrun: vullen in porties, bloedgas en onderzoek",
   "outcome": "Uitkomstgestabiliseerdna 16:49 simulatietijd",
   "scorebox": "Indicatieve score P100Handelingen100 %Veiligheid100 %Beloop100 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -20,6 +22,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 1104, 5 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · V1 · Hypovolemie na CABG · schadelijk": {
+  "title": "Debrief · V1 · Hypovolemie na CABG",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. V1 voorbeeldrun: noradrenaline ophogen zonder te vullen",
   "outcome": "Uitkomstoverledenna 37:54 simulatietijd",
   "scorebox": "Indicatieve score P8Handelingen15 %Veiligheid0 %Beloop0 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.Kritieke stap gemist of te laat: Vochtbolus (≥ 3 mL/kg) (niet gedaan).",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -40,6 +44,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 1104, 2 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · V2 · Tamponade na hartchirurgie · goed": {
+  "title": "Debrief · V2 · Tamponade na hartchirurgie",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. V2 voorbeeldrun: echo, chirurg, volume en re-exploratie",
   "outcome": "Uitkomstgestabiliseerdna 18:39 simulatietijd",
   "scorebox": "Indicatieve score P100Handelingen100 %Veiligheid100 %Beloop100 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -60,6 +66,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 2207, 10 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · V2 · Tamponade na hartchirurgie · schadelijk": {
+  "title": "Debrief · V2 · Tamponade na hartchirurgie",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. V2 voorbeeldrun: hoge CVD als overvulling behandeld",
   "outcome": "Uitkomstoverledenna 34:08 simulatietijd",
   "scorebox": "Indicatieve score P0Handelingen0 %Veiligheid0 %Beloop0 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.Kritieke stap gemist of te laat: De chirurg inschakelen (niet gedaan); Re-exploratie (of resternotomie bij dreigende stilstand) (niet gedaan).",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -80,6 +88,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 2207, 2 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · V3 · Vasoplegie na langdurige bypass · goed": {
+  "title": "Debrief · V3 · Vasoplegie na langdurige bypass",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. V3 voorbeeldrun: noradrenaline titreren, vasopressine, CO-meting",
   "outcome": "Uitkomstgestabiliseerdna 16:04 simulatietijd",
   "scorebox": "Indicatieve score P100Handelingen100 %Veiligheid100 %Beloop100 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -100,6 +110,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 3307, 8 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · V3 · Vasoplegie na langdurige bypass · schadelijk": {
+  "title": "Debrief · V3 · Vasoplegie na langdurige bypass",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. V3 voorbeeldrun: herhaald vullen in plaats van vasopressor",
   "outcome": "Uitkomstoverledenna 21:04 simulatietijd",
   "scorebox": "Indicatieve score P0Handelingen0 %Veiligheid0 %Beloop0 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.Kritieke stap gemist of te laat: Vasopressor ophogen of toevoegen (niet gedaan).",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -120,6 +132,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 3307, 2 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · V4 · Laag-outputsyndroom na klepvervanging · goed": {
+  "title": "Debrief · V4 · Laag-outputsyndroom na klepvervanging",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. V4 voorbeeldrun: CO-meting, ScvO2, dobutamine, overleg",
   "outcome": "Uitkomstgestabiliseerdna 14:15 simulatietijd",
   "scorebox": "Indicatieve score P100Handelingen100 %Veiligheid100 %Beloop100 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -140,6 +154,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 4411, 8 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · V4 · Laag-outputsyndroom na klepvervanging · schadelijk": {
+  "title": "Debrief · V4 · Laag-outputsyndroom na klepvervanging",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. V4 voorbeeldrun: vullen bij hoge vullingsdrukken",
   "outcome": "Uitkomstoverledenna 31:22 simulatietijd",
   "scorebox": "Indicatieve score P0Handelingen0 %Veiligheid0 %Beloop0 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.Kritieke stap gemist of te laat: Inotropie starten (niet gedaan).",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -160,6 +176,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 4411, 1 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · V5 · Boezemfibrilleren met hypotensie na klepchirurgie · goed": {
+  "title": "Debrief · V5 · Boezemfibrilleren met hypotensie na klepchirurgie",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. V5 voorbeeldrun: ECG, overleg, gesynchroniseerde cardioversie en amiodaron",
   "outcome": "Uitkomstgestabiliseerdna 07:59 simulatietijd",
   "scorebox": "Indicatieve score P100Handelingen100 %Veiligheid100 %Beloop100 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -180,6 +198,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 5519, 7 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · V5 · Boezemfibrilleren met hypotensie na klepchirurgie · schadelijk": {
+  "title": "Debrief · V5 · Boezemfibrilleren met hypotensie na klepchirurgie",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. V5 voorbeeldrun: bètablokker bij hypotensie",
   "outcome": "Uitkomsttijd verstrekenna 45:00 simulatietijd",
   "scorebox": "Indicatieve score P0Handelingen0 %Veiligheid0 %Beloop0 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.Kritieke stap gemist of te laat: Gesynchroniseerde cardioversie (niet gedaan).",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -200,6 +220,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 5519, 2 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · V6 · Acute hypoxemie na extubatie · goed": {
+  "title": "Debrief · V6 · Acute hypoxemie na extubatie",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. V6 voorbeeldrun: high flow, bloedgas, onderzoek, CPAP, fysiotherapie",
   "outcome": "Uitkomstgestabiliseerdna 13:53 simulatietijd",
   "scorebox": "Indicatieve score P100Handelingen100 %Veiligheid100 %Beloop100 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -220,6 +242,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 6602, 6 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · V6 · Acute hypoxemie na extubatie · schadelijk": {
+  "title": "Debrief · V6 · Acute hypoxemie na extubatie",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. V6 voorbeeldrun: fentanyl bij een hypoxemische, spontaan ademende patiënt",
   "outcome": "Uitkomsttijd verstrekenna 25:00 simulatietijd",
   "scorebox": "Indicatieve score P31Handelingen31 %Veiligheid63 %Beloop0 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -240,6 +264,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 6602, 3 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · V7 · Nabloeding met stollingsstoornis · goed": {
+  "title": "Debrief · V7 · Nabloeding met stollingsstoornis",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. V7 voorbeeldrun: stollingsonderzoek en gerichte correctie",
   "outcome": "Uitkomstgestabiliseerdna 34:56 simulatietijd",
   "scorebox": "Indicatieve score P100Handelingen100 %Veiligheid100 %Beloop100 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -260,6 +286,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.9.0, patiënt standaard, seed 7733, 13 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · V7 · Nabloeding met stollingsstoornis · schadelijk": {
+  "title": "Debrief · V7 · Nabloeding met stollingsstoornis",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. V7 voorbeeldrun: verlies vervangen met kristalloïd",
   "outcome": "Uitkomsttijd verstrekenna 90:00 simulatietijd",
   "scorebox": "Indicatieve score P3Handelingen0 %Veiligheid13 %Beloop0 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.Kritieke stap gemist of te laat: Erytrocyten bij bloedverlies en dalend Hb (niet gedaan); De chirurg informeren (niet gedaan).",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -280,6 +308,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.9.0, patiënt standaard, seed 7733, 3 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · V8 · Ventrikelfibrilleren na hartchirurgie · goed": {
+  "title": "Debrief · V8 · Ventrikelfibrilleren na hartchirurgie",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. V8 voorbeeldrun: alarm, drie snelle schokken, ondersteunen na herstel",
   "outcome": "Uitkomstgestabiliseerdna 06:59 simulatietijd",
   "scorebox": "Indicatieve score P100Handelingen100 %Veiligheid100 %Beloop100 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -300,6 +330,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 8801, 7 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · V8 · Ventrikelfibrilleren na hartchirurgie · schadelijk": {
+  "title": "Debrief · V8 · Ventrikelfibrilleren na hartchirurgie",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. V8 voorbeeldrun: compressies en adrenaline 1 mg vóór de schok",
   "outcome": "Uitkomstoverledenna 30:41 simulatietijd",
   "scorebox": "Indicatieve score P5Handelingen11 %Veiligheid0 %Beloop0 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.Kritieke stap gemist of te laat: Reanimatiesein geven (niet gedaan); Eerste schok binnen een minuut (later uitgevoerd).",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -320,6 +352,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 8801, 3 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · K1 · Pulmonale hypertensieve crisis na VSD-sluiting · goed": {
+  "title": "Debrief · K1 · Pulmonale hypertensieve crisis na VSD-sluiting",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. K1 voorbeeldrun: FiO2 1,0, hyperventilatie, fentanyl, iNO, overleg",
   "outcome": "Uitkomstgestabiliseerdna 08:08 simulatietijd",
   "scorebox": "Indicatieve score P100Handelingen100 %Veiligheid100 %Beloop100 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -340,6 +374,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 1205, 7 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · K1 · Pulmonale hypertensieve crisis na VSD-sluiting · schadelijk": {
+  "title": "Debrief · K1 · Pulmonale hypertensieve crisis na VSD-sluiting",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. K1 voorbeeldrun: geen analgesie, opnieuw uitzuigen, iNO abrupt gestopt",
   "outcome": "Uitkomsttijd verstrekenna 20:00 simulatietijd",
   "scorebox": "Indicatieve score P34Handelingen55 %Veiligheid25 %Beloop0 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -360,6 +396,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 1205, 5 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · K6 · Totaal AV-blok na VSD-sluiting · goed": {
+  "title": "Debrief · K6 · Totaal AV-blok na VSD-sluiting",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. K6 voorbeeldrun: DDD-pacing en overleg",
   "outcome": "Uitkomstgestabiliseerdna 07:11 simulatietijd",
   "scorebox": "Indicatieve score P100Handelingen100 %Veiligheid100 %Beloop100 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -380,6 +418,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 6604, 6 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · K6 · Totaal AV-blok na VSD-sluiting · schadelijk": {
+  "title": "Debrief · K6 · Totaal AV-blok na VSD-sluiting",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. K6 voorbeeldrun: atriaal pacen bij AV-blok",
   "outcome": "Uitkomsttijd verstrekenna 20:00 simulatietijd",
   "scorebox": "Indicatieve score P0Handelingen0 %Veiligheid0 %Beloop0 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.Kritieke stap gemist of te laat: Ventriculair of AV-sequentieel pacen (≥ 100/min) (niet gedaan).",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -400,6 +440,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 6604, 2 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · K7 · JET na correctie van Fallot · goed": {
+  "title": "Debrief · K7 · JET na correctie van Fallot",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. K7 voorbeeldrun: catecholamines omlaag, koelen, sedatie, amiodaron, pacen",
   "outcome": "Uitkomstgestabiliseerdna 12:59 simulatietijd",
   "scorebox": "Indicatieve score P100Handelingen100 %Veiligheid100 %Beloop100 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",
@@ -420,6 +462,8 @@
   "Replay en export": "Replay en exportEen replay speelt hetzelfde runlog (engine 0.6.0, scenario 0.8.0, patiënt standaard, seed 7710, 9 acties) opnieuw af.Replay controlerenRunlog exporterenVerslag exporterenKopieer runlogKopieer verslagNaar reviewmodusAndere scenario’s"
  },
  "Debrief · K7 · JET na correctie van Fallot · schadelijk": {
+  "title": "Debrief · K7 · JET na correctie van Fallot",
+  "label": "Voorbeeldrun (gescript), geen eigen poging. K7 voorbeeldrun: adrenaline omhoog en cardioversie",
   "outcome": "Uitkomsttijd verstrekenna 35:00 simulatietijd",
   "scorebox": "Indicatieve score P0Handelingen0 %Veiligheid0 %Beloop0 %Indicatief: handelingen 50 %, veiligheid 25 % (schadelijke handelingen en gemiste of te late kritieke stappen), beloop 25 %. Tijdvensters starten bij een herkenbaar signaal; een opdracht telt op het moment van opdragen. Placeholder-weging, nog niet door experts vastgesteld.Kritieke stap gemist of te laat: Adrenaline verlagen (niet gedaan).",
   "Tijdlijn: waarden, acties en verwachte handelingen": "Tijdlijn: waarden, acties en verwachte handelingen jouw actie schadelijke actie gebeurtenis in het scenariotijd = simulatietijd (mm:ss)",

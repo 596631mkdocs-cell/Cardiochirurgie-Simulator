@@ -12,7 +12,8 @@ const file = 'file://' + new URL('../dist/dienstsimulator.html', import.meta.url
 export const collect = () => {
   const norm = (n) => { const c = n.cloneNode(true); c.querySelectorAll('svg').forEach((x) => x.remove()); return (c.textContent ?? '').replace(/\s+/g, ' ').trim(); };
   const main = document.querySelector('main.debrief');
-  const out = { outcome: norm(main.querySelector('.outcome')), scorebox: norm(main.querySelector('.scorebox')) };
+  // Tegenlezing U4 T5: the title and the line under it ("Voorbeeldrun (gescript), geen eigen poging.") count too.
+  const out = { title: norm(main.querySelector('h1')), label: norm(main.querySelector('h1 + p')), outcome: norm(main.querySelector('.outcome')), scorebox: norm(main.querySelector('.scorebox')) };
   for (const s of main.querySelectorAll('section.panel[aria-label]')) out[s.getAttribute('aria-label')] = norm(s);
   return out;
 };

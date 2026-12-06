@@ -1709,20 +1709,37 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
       const fs = (s) => parseFloat(getComputedStyle(document.querySelector(s)).fontSize);
       const li = document.querySelector('#d-kort .personal li');
       const k = document.querySelector('#d-kort');
-      return { top: col.scrollTop, outcome: fs('#d-kort .outcome strong'), score: fs('#d-kort .score-total strong'), liBottom: li?.getBoundingClientRect().bottom ?? Infinity, colBottom: col.getBoundingClientRect().bottom, hasBeloop: !!k?.querySelector('section[aria-label="Jouw beloop: wat ging goed, wat niet"]') };
+      const lr = li?.getBoundingClientRect(); const cr = col.getBoundingClientRect();
+      return { top: col.scrollTop, outcome: fs('#d-kort .outcome strong'), score: fs('#d-kort .score-total strong'), liIn: !!lr && lr.height > 0 && lr.top >= cr.top && lr.bottom <= cr.bottom && li.checkVisibility({ visibilityProperty: true, opacityProperty: true }), hasBeloop: !!k?.querySelector('section[aria-label="Jouw beloop: wat ging goed, wat niet"]') };
     });
-    check('U4.4: in het kort: uitkomst groter dan de placeholderscore; het eerste punt van "Jouw beloop" zonder scrollen in beeld', kort.top === 0 && kort.hasBeloop && kort.outcome > kort.score && kort.liBottom <= kort.colBottom, JSON.stringify(kort));
+    check('U4.4: in het kort: uitkomst groter dan de placeholderscore; het eerste punt van "Jouw beloop" zonder scrollen in beeld', kort.top === 0 && kort.hasBeloop && kort.outcome > kort.score && kort.liIn, JSON.stringify(kort));
     const nav = dp.getByRole('navigation', { name: 'Inhoud van de debrief' });
-    await nav.locator('[data-target="d-replay"]').click();
-    await dp.waitForTimeout(700);
-    const jump = await dp.evaluate(() => {
-      const col = document.querySelector('main.debrief');
-      return { dy: Math.round(document.querySelector('#d-replay').getBoundingClientRect().top - col.getBoundingClientRect().top), cur: document.querySelector('nav[aria-label="Inhoud van de debrief"] [aria-current]')?.getAttribute('data-target') ?? null };
-    });
+    const jumpTo = async (id) => {
+      await nav.locator(`[data-target="${id}"]`).click();
+      await dp.waitForTimeout(400);
+      return dp.evaluate((x) => {
+        const col = document.querySelector('main.debrief');
+        const r = document.getElementById(x).getBoundingClientRect(); const c = col.getBoundingClientRect();
+        return { dy: Math.round(r.top - c.top), inView: r.top >= c.top - 1 && r.top < c.bottom, cur: document.querySelector('nav[aria-label="Inhoud van de debrief"] [aria-current]')?.getAttribute('data-target') ?? null, focus: document.activeElement?.id ?? document.activeElement?.tagName };
+      }, id);
+    };
+    const mid = await jumpTo('d-tijdlijn');
+    const last = await jumpTo('d-replay');
     await dp.evaluate(() => { const col = document.querySelector('main.debrief'); col.scrollTop = document.querySelector('#d-werkwijze').offsetTop - col.offsetTop; });
     await dp.waitForTimeout(400);
     const cur2 = await dp.evaluate(() => document.querySelector('nav[aria-label="Inhoud van de debrief"] [aria-current]')?.getAttribute('data-target') ?? null);
-    check('U4.2: een link brengt het onderdeel bovenaan in beeld en markeert die link; scrollen verplaatst de markering mee', jump.dy >= -2 && jump.dy <= 40 && jump.cur === 'd-replay' && cur2 === 'd-werkwijze', `${JSON.stringify(jump)} → ${cur2}`);
+    check('U4.2: een link brengt het onderdeel bovenaan in beeld (het laatste: in beeld), markeert die link en geeft het onderdeel de focus; scrollen verplaatst de markering mee', Math.abs(mid.dy) <= 2 && mid.cur === 'd-tijdlijn' && mid.focus === 'd-tijdlijn' && last.inView && last.cur === 'd-replay' && last.focus === 'd-replay' && cur2 === 'd-werkwijze', `${JSON.stringify(mid)} / ${JSON.stringify(last)} → ${cur2}`);
+    // Tegenlezing T3: on a low screen the table of contents scrolls itself; the marked link stays in view.
+    await dp.setViewportSize({ width: 1024, height: 600 });
+    await dp.evaluate(() => { const col = document.querySelector('main.debrief'); col.scrollTop = col.scrollHeight; });
+    await dp.waitForTimeout(400);
+    const low = await dp.evaluate(() => {
+      const n = document.querySelector('nav[aria-label="Inhoud van de debrief"]'); const a = n.querySelector('[aria-current]');
+      const r = a?.getBoundingClientRect(); const b = n.getBoundingClientRect();
+      return { cur: a?.getAttribute('data-target') ?? null, inView: !!r && r.top >= b.top - 1 && r.bottom <= b.bottom + 1 };
+    });
+    check('U4.2 (T3): bij 1024×600 onderaan de kolom staat de gemarkeerde link in beeld in de inhoudsopgave', low.cur === 'd-replay' && low.inView, JSON.stringify(low));
+    await dp.setViewportSize({ width: 1366, height: 768 });
     // An own (short) run also has Terugzetten and Wat als; they get a link too.
     await dp.goto(file + '#/ic');
     await dp.evaluate(() => window.dsim.start('V1', 0));
