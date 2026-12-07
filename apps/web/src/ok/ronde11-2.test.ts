@@ -323,7 +323,7 @@ describe('Ronde 11.2a P2: vastpakken en loslaten', () => {
     // Beyond the fine part of the mesh the model cannot hold a patch, and says so.
     const end = grasped('A', 14, -0.3);
     expect(end.sim.grepen).toBe(0);
-    expect(lastText(end.sim)).toMatch(/uiteinden van de wond/);
+    expect(lastText(end.sim)).toMatch(/alleen vastpakken in het middelste stuk van de wond/); // L2 T8
   }, 60_000);
 
   it('P2 samen: melding, toestand, paneel en telling komen en gaan in dezelfde stap; openen zet het weefsel terug', () => {
@@ -1140,4 +1140,59 @@ describe('Ronde 11.2a: tegenlezing', () => {
       if (slips) expect(lastText(g.sim)).toMatch(/een cel van de maas onder de volumegrens/);
     }
   }, 120_000);
+});
+
+describe('Ronde 11.2a: tweede tegenlezing', () => {
+  it('L2 T1 rek: recht tillen rekt geen cel verder dan de rekgrens; daarboven glipt de rand met een eigen melding', () => {
+    const w = wondParams();
+    expect(w.maxVolume).toBe(2);
+    // Lifting 3 mm holds (largest cell 1,56 times its rest volume); every held frame on the way to 9,5 mm stays within the limit.
+    const keep = grasped('A');
+    go(keep.sim, keep.at, { ...keep.at, p: [0, 3, -1] }, 0.5);
+    expect(keep.sim.greep).not.toBeNull();
+    const far = grasped('A');
+    let biggest = 0;
+    go(far.sim, far.at, { ...far.at, p: [0, 9.5, -1] }, 1, 60, () => { if (far.sim.greep) biggest = Math.max(biggest, wondOf(far.sim).kleinsteVolume().max); });
+    expect(biggest).toBeGreaterThan(1.5);
+    expect(biggest).toBeLessThanOrEqual(w.maxVolume + 1e-9);
+    expect(far.sim.geglipt).toBe(1);
+    expect(lastText(far.sim)).toMatch(/een cel van de maas werd meer dan 2 keer haar rustvolume opgerekt/);
+    expect(lastText(far.sim)).not.toMatch(/houdkracht|onder de volumegrens/);
+    // The note names the limit.
+    expect(wondNote(w)).toMatch(/meer dan 2 keer haar rustvolume opgerekt/);
+  }, 120_000);
+
+  it('L2 T4 paneel: de kracht van de greep in het paneel is de kracht van de greep, niet het moment', () => {
+    const g = grasped('A');
+    go(g.sim, g.at, hingePose(g, 40), 0.3);
+    const m = wondOf(g.sim).gemeten();
+    expect(m.moment).not.toBeCloseTo(m.kracht, 3);
+    expect(g.sim.greep?.kracht).toBe(m.kracht);
+  }, 60_000);
+
+  it('L2 T6 binnen: kantelen naar de wond toe staat ook in de debrief', () => {
+    const h = grasped('A');
+    go(h.sim, h.at, { ...h.at, pitch: 150 }, 0.5);
+    expect(h.sim.greep).not.toBeNull();
+    const shown = h.sim.greep?.hoek as number;
+    expect(shown).toBeLessThan(-50);
+    const row = metric(h.sim, 'pincet_greep_binnen');
+    expect(row?.value).toBeCloseTo(-shown, 9);
+    expect(row?.label).toMatch(/naar binnen/);
+    // Without any inward tilt the row is 0.
+    const g = grasped('A');
+    go(g.sim, g.at, hingePose(g, 30), 0.3);
+    expect(metric(g.sim, 'pincet_greep_binnen')?.value).toBe(0);
+  }, 60_000);
+
+  it('L2 T8 bereik: sluiten voorbij het stuk waar het model kan pakken, noemt dat stuk, niet "de uiteinden"', () => {
+    const end = grasped('A', 10, -0.3);
+    expect(end.sim.grepen).toBe(0);
+    const [lo, hi] = wondOf(end.sim).pakBereik();
+    expect(hi).toBeGreaterThan(8);
+    expect(hi).toBeLessThan(9);
+    expect(lo).toBeCloseTo(-hi, 9);
+    expect(lastText(end.sim)).toMatch(/alleen vastpakken in het middelste stuk van de wond, tot 8,4 mm van het midden/);
+    expect(lastText(end.sim)).not.toMatch(/uiteinden/);
+  }, 60_000);
 });
