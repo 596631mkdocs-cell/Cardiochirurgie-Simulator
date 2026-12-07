@@ -163,6 +163,14 @@ in `content/test/review-r17-1.test.ts` (blok "Tegenlezing herstel R17.1"), en al
 | B T5 | B | Een pomp die geen lumen kreeg, kreeg er nooit meer een | Een vrijgekomen lumen gaat meteen naar zo'n pomp (A511) |
 | A T7 | A en B | De schermcriteria (B2, B5-knop, B7-tekening, B8) worden door geen vitest gemeten | Ze worden gemeten door het e2e-blok "R17.1 review"; een mutatierun van dat blok staat hieronder |
 
+**Mutatierun van het e2e-blok (A T7).** Vier schermmutaties in één build: B2 (veld neemt de bewaarde dosis niet over),
+B5 (aanwijzing weer via de wachtrij), B7 (alleen lopende pompen getekend) en B8 (geen lumen bij onderhoud). Uitkomst: 190
+van 194 controles geslaagd; precies de vier review-controles B2, B5, B7 en B8 werden rood. Bij B2 ving de controle van het
+veld de mutatie; de gemeten dosis na hervatten was in die run 0,06 en onderscheidt dus niet.
+
+**Controle na alles (7 december):** `pnpm check`: test 1826/1826 (na het bijwerken van L4 voor A511), lint, typecheck,
+build, e2e 340/340; referentie N1 462 runs gelijk.
+
 Niet verwerkt, met reden:
 - **B2, de 15 seconden tussen het opdragen en het uitvoeren van een stand-by.** Typt de cursist in die tijd een dosis,
   dan neemt het veld bij de uitvoering toch de bewaarde dosis over. Dat is het gedrag dat de review vroeg ("bij de
