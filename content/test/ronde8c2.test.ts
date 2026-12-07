@@ -421,7 +421,7 @@ describe('ronde 8c.2 · tegenlezing T2–T4, T6, T7', () => {
     const ot = r.original.trace!.stateAt;
     const first = r.runner.trace!.stateAt.findIndex((x, k) => x !== ot[k]);
     expect(first).toBeGreaterThan(72);
-    expect(r.rhythmFrom).toBe(first * r.runner.runlog.dt);
+    expect(r.rhythmFrom).toBe((first - 1) * r.runner.runlog.dt);
   });
 
   it('T6 een verplaatste handeling na het einde van de variant heet "niet meer uitgevoerd"', () => {

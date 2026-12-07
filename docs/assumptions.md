@@ -937,3 +937,16 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   Het blijft nieuw tot je de IC opent: gezien is gezien, ook als het alarm al voorbij is.
 - **A502** (IC 15.1) De IC-patiënt in een dienst speelt op het niveau uit het startmenu, zoals los; tips die al getoond
   zijn, komen in dezelfde dienst niet terug. Buiten het dienstscherm staat de klok stil, met die reden.
+- **A570** (review R8c.3 B2) Een periode van circulatiestilstand in Wat als loopt van het begin van de stap waarin de
+  stilstand ontstond tot het begin van de stap waarin de circulatie terugkwam, zoals de meldingen van de engine die
+  momenten noemen. De precisie is één tijdstap. Een periode van één stap blijft als band zichtbaar (minstens 3 px). Het eerste verschil in ritme of circulatie
+  ("ritme anders vanaf") volgt dezelfde afspraak (tegenlezing R8c.3 T2).
+- **A510** (IC 17.1, review R17.1 B1) Een voorschrift van een middel waarvan een eerdere, nog niet gestarte opdracht is
+  ingetrokken, is een dosiswijziging, met de wachttijd daarvan, zoals op `main`. In het echt hangt er nog geen spuit. Dit
+  blijft zo, zodat runlogs van `main` met dezelfde versies exact naspelen. Het lumen van de ingetrokken start komt wel
+  meteen vrij (B6). Een eerlijker wachttijd komt met een nieuwe modelversie. Gevolg (tegenlezingen A en B, T4): na één
+  intrekking blijft elk later voorschrift van dat middel in de run een wijziging (30 s in plaats van 180 s).
+- **A511** (IC 17.1, tegenlezing na review R17.1, B T5) Komt een lumen vrij, dan gaat het meteen naar een pomp die
+  loopt of gaat lopen zonder lumen, in de volgorde van de middelen in het formularium. Dit vervangt de zin in A474 dat
+  een vrijgekomen lumen niet alsnog naar zo'n middel gaat. Een spuit die niet loopt maar aan bed hangt (stand-by, of
+  wachtend op hervatten, wijzigen of stoppen), houdt haar lumen tot de verpleegkundige stopt.

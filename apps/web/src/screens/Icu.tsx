@@ -315,7 +315,10 @@ export function IcuRun({ id, dienst, naarDienst }: { id: string; dienst?: Dienst
 
   const act = useCallback((a: RunnerAction) => {
     if (a.type === 'call') audio.phone();
+    // Round 15.1: in a shift every action goes through the shift (its log, its replay); the shift gives a clue at once.
     if (dienst) dienst.handel({ taak: 'ic', actie: a });
+    // Review R17.1 B5: a clue takes no time; it is given and recorded at once, also while paused.
+    else if (a.type === 'clue_request') runner.requestClue();
     else runner.act(a);
     // Apply the queued action at once when paused, so the screen reflects it.
     setTick((x) => x + 1);

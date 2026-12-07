@@ -43,7 +43,7 @@ import { heardRequest, heardValues, REPORT_KEYS, REPORT_LABEL, sbarQuality, type
 import { matchContexts, matches, type MatchContext } from './match';
 import { ARRIVAL_TEXT, ARRIVAL_TEXT_VENT, isChild, ROLE_FIELD, TEAM_ROLES, teamFor, teamLabel, type TeamMember, type TeamRole } from './team';
 import { MDO_OPTIONS, MDO_REQUEST_QUESTION, MDO_REQUEST_ROLES, MDO_SHORT, type MdoOption } from './mdo';
-import { lumenKeys, MAINTENANCE, type StartState } from './access';
+import { lumenKeys, type StartState } from './access';
 
 
 /**
@@ -621,6 +621,11 @@ export class ScenarioRunner {
   private actionOrders = new Map<number, OrderKind>();
   /** IC 17.1 (tegenlezing B, T2): the runlog indices of stand-bys that were refused. */
   private refusedActions = new Set<number>();
+  /**
+   * Review R17.1 B3: pumps started without an order (the propofol of a reintubation), with how many orders were given
+   * before; the fold of a pump takes them in their place among the orders.
+   */
+  private directStarts: { drug: InfusionSetAction['drug']; dose: number; before: number; t: number }[] = [];
   /** Round 17.1 (H8): the clues given on request, in order. */
   private clueLog: { t: number; text: string }[] = [];
   /** Round 6: the patient variant (0: the standard patient) and how severe the course is for this patient (1: as described). */
@@ -765,6 +770,22 @@ export class ScenarioRunner {
     this.queueOrigin.push(origin ?? null);
   }
 
+  /**
+   * Review R17.1 B5: a clue takes no time: it is given and written to the runlog at once, also while the clock is paused,
+   * so that ending the run straight after keeps it. A replay gives it in the same step, at the same time.
+   */
+  requestClue(origin?: number): void {
+    if (this.status !== 'running') return;
+    const a: RunnerAction = { type: 'clue_request' };
+    // Tegenlezing R17.1 A T1: like an action of a step, its trace (what-if compares it by its place in the runlog).
+    const at = origin ?? this.runlog.actions.length;
+    const logFrom = this.log.length;
+    this.runlog.actions.push({ step: this.stepIndex, t: this.t, action: a });
+    this.log.push({ t: this.t, kind: 'actie', text: describeAction(a, this.scenario, this.weightKg) });
+    this.handle(a);
+    if (this.trace) this.trace.actions[at] = { step: this.stepIndex, log: this.log.slice(logFrom).map((e) => e.text), events: [], rhythm: this.patient.rhythm.kind, arrest: this.patient.arrest.active };
+  }
+
   /** Actions given but not yet carried out (they take effect at the next step; while paused they wait). */
   queued(): readonly RunnerAction[] {
     return this.queue;
@@ -821,8 +842,10 @@ export class ScenarioRunner {
       case 'infusion_set': {
         if (a.drug === 'ino') return null;
         const def = DRUGS[a.drug];
-        // Tegenlezing 17.1 T4: a withdrawn order does not make the pump "running".
-        const pending = this.orders.some((o) => o.startedAt === null && o.cancelledAt === null && o.action.type === 'infusion_set' && o.action.drug === a.drug && o.action.dose > 0);
+        // Review R17.1 B1: as on main, an order that waits (or waited and was withdrawn before it started) makes the next
+        // order of that drug a change. Counting a withdrawn order as "not running" (tegenlezing T4) gave a runlog from
+        // main another course with the same versions; the lumen of a withdrawn start is freed (L4, B6), its kind is not.
+        const pending = this.orders.some((o) => o.startedAt === null && o.action.type === 'infusion_set' && o.action.drug === a.drug && o.action.dose > 0);
         const running = this.patient.drugs[a.drug].rate > 0 || pending;
         // Round 17.1 (F10): stand-by stops the pump as stopping does (the same delay); a pump on stand-by resumes as a
         // change of dose, since the syringe is still in it (S2).
@@ -934,11 +957,15 @@ export class ScenarioRunner {
     const a = o.action;
     if (a.type !== 'infusion_set') return;
     this.recomputeStandby(a.drug);
-    if (a.dose > 0 && !a.standby && o.cancelledAt === null && !this.lumens.has(a.drug)) {
-      const used = new Set(this.lumens.values());
-      const free = lumenKeys(this.scenario).find((k) => !used.has(k));
-      if (free) this.lumens.set(a.drug, free);
-    }
+    if (a.dose > 0 && !a.standby && o.cancelledAt === null) this.takeLumen(a.drug);
+  }
+
+  /** L4: a pump that will run and has no lumen gets the first free one. */
+  private takeLumen(drug: string): void {
+    if (this.lumens.has(drug)) return;
+    const used = new Set(this.lumens.values());
+    const free = lumenKeys(this.scenario).find((k) => !used.has(k));
+    if (free) this.lumens.set(drug, free);
   }
 
   /**
@@ -949,7 +976,13 @@ export class ScenarioRunner {
     let dose = this.start.snap.infusions[drug] ?? 0;
     let kept: number | undefined;
     const empty: Order[] = [];
-    for (const x of this.orders) {
+    const direct = this.directStarts.filter((d) => d.drug === drug);
+    for (const [i, x] of this.orders.entries()) {
+      for (const d of direct) {
+        if (d.before !== i) continue;
+        kept = undefined;
+        dose = d.dose;
+      }
       if (x.cancelledAt !== null || x.action.type !== 'infusion_set' || x.action.drug !== drug) continue;
       const xa = x.action as InfusionSetAction;
       if (xa.standby) {
@@ -961,6 +994,11 @@ export class ScenarioRunner {
         dose = xa.dose;
       }
     }
+    for (const d of direct) {
+      if (d.before < this.orders.length) continue;
+      kept = undefined;
+      dose = d.dose;
+    }
     return { dose, kept, empty };
   }
 
@@ -970,15 +1008,37 @@ export class ScenarioRunner {
     else this.standby[drug] = kept;
   }
 
-  /** Round 17.1 (L4): a pump that no longer runs, waits or stands by gives its lumen back. */
+  /**
+   * Round 17.1 (L4): a pump that no longer runs, waits or stands by gives its lumen back; a pump that runs or will run
+   * without one gets the first free lumen (tegenlezing R17.1 B T5: in whatever order the actions of a step came).
+   */
   private releaseLumens(): void {
-    for (const pump of [...this.lumens.keys()]) {
-      if (pump === MAINTENANCE || !(DRUG_IDS as readonly string[]).includes(pump)) continue;
-      const drug = pump as (typeof DRUG_IDS)[number];
-      const waiting = this.orders.some((o) => o.startedAt === null && o.cancelledAt === null && o.action.type === 'infusion_set' && o.action.drug === drug && o.action.dose > 0);
-      if (this.patient.drugs[drug].rate > 0 || waiting || this.standby[drug] !== undefined) continue;
-      this.lumens.delete(pump);
+    const drugs = DRUG_IDS.filter((d) => d !== 'ino' && DRUGS[d].mode !== 'bolus') as InfusionSetAction['drug'][];
+    for (const drug of drugs) {
+      if (!this.lumens.has(drug)) continue;
+      // Tegenlezing R17.1 A T6: a pump waiting for any order (a stop included) is still connected; B T2: a pump started
+      // directly in this step runs by the fold before the engine has applied it.
+      const waiting = this.orders.some((o) => o.startedAt === null && o.cancelledAt === null && o.action.type === 'infusion_set' && o.action.drug === drug);
+      if (this.patient.drugs[drug].rate > 0 || waiting || this.standby[drug] !== undefined || this.foldPump(drug).dose > 0) continue;
+      this.lumens.delete(drug);
     }
+    for (const drug of drugs) if (this.patient.drugs[drug].rate > 0 || this.foldPump(drug).dose > 0) this.takeLumen(drug);
+  }
+
+  /**
+   * Tegenlezing R17.1 B T6: whether the syringe of a pump is at the bed (it ran, and no stop was carried out since): a
+   * pump on stand-by or waiting for its next order is still connected; a pump that never ran is not.
+   */
+  pumpAtBed(drug: InfusionSetAction['drug']): boolean {
+    const ev: { t: number; on: boolean }[] = [];
+    if ((this.start.snap.infusions[drug] ?? 0) > 0) ev.push({ t: -1, on: true });
+    for (const d of this.directStarts) if (d.drug === drug) ev.push({ t: d.t, on: true });
+    for (const o of this.orders) {
+      if (o.startedAt === null || o.action.type !== 'infusion_set' || o.action.drug !== drug) continue;
+      ev.push({ t: o.startedAt, on: o.kind !== 'infuus_stop' });
+    }
+    ev.sort((a, b) => a.t - b.t);
+    return ev[ev.length - 1]?.on ?? false;
   }
 
   /** "Interpretatie ECG (afgenomen 03:14): Boezemfibrilleren." */
@@ -1505,7 +1565,9 @@ export class ScenarioRunner {
     // Round 8c.2: the actions of this step that handed the engine something, with their place in engineActions.
     const engineOrigins: { origin: number; from: number; to: number }[] = [];
     for (let qi = 0; qi < queued.length; qi++) {
-      const a = queued[qi] as RunnerAction;
+      // Review R17.1 B4: a stand-by is a dose of nothing for every reader (runlog, recognition, score, model range).
+      const given = queued[qi] as RunnerAction;
+      const a: RunnerAction = given.type === 'infusion_set' && given.standby && given.dose !== 0 ? { ...given, dose: 0 } : given;
       const origin = origins[qi] ?? this.runlog.actions.length;
       const logFrom = this.log.length;
       const tr: ActionTrace | null = this.trace ? { step: this.stepIndex, log: [], events: [], rhythm: this.patient.rhythm.kind, arrest: this.patient.arrest.active } : null;
@@ -1822,6 +1884,8 @@ export class ScenarioRunner {
             this.log.push({ t: this.t, kind: 'opdracht', text: `Ingetrokken: ${e.label} (opgedragen ${this.clock(e.t)}; de pomp gaat niet lopen)`, ref: `ingetrokken:${e.id}` });
           }
           this.recomputeStandby(o.action.drug);
+          // Review R17.1 B6: the lumen of a withdrawn start is free for the next action of the same step.
+          this.releaseLumens();
         }
         this.reschedule();
         return [];
@@ -1840,9 +1904,16 @@ export class ScenarioRunner {
       case 'reintubate': {
         const v = this.patient.vent;
         const fio2 = Math.max(p.vent.fio20, v.fio2);
+        const sedation = p.drugs.propofol.doseLow * 2;
+        // Review R17.1 B3: the sedation of a reintubation runs on a pump: it gets a lumen and can stand by.
+        // Tegenlezing R17.1 A T2: it runs now, so it comes before the propofol orders that still wait (they follow it).
+        const waiting = this.orders.findIndex((o) => o.startedAt === null && o.cancelledAt === null && o.action.type === 'infusion_set' && o.action.drug === 'propofol');
+        this.directStarts.push({ drug: 'propofol', dose: sedation, before: waiting < 0 ? this.orders.length : waiting, t: this.t });
+        this.recomputeStandby('propofol');
+        this.takeLumen('propofol');
         return [
           { type: 'intubate', fio2, peep: p.vent.peep0, rr: p.vent.rr0, vtMl: p.vent.vtPerKg * this.weightKg },
-          { type: 'infusion_set', drug: 'propofol', dose: p.drugs.propofol.doseLow * 2 },
+          { type: 'infusion_set', drug: 'propofol', dose: sedation },
         ];
       }
       case 'mute':
@@ -1874,16 +1945,30 @@ export class ScenarioRunner {
     }
   }
 
+  /** The patient now, as a trend point (the same fields as the stored trend). */
+  trendPoint(): TrendPoint {
+    const s = this.snap;
+    return {
+      t: s.t, hr: s.hr, map: s.map, sbp: s.sbp, dbp: s.dbp, cvp: s.cvp, pap: s.pap, lap: s.lap, sao2: s.sao2 * 100, svo2: s.svo2 * 100,
+      co: s.co, ci: s.ci, lactate: s.lactate, ph: s.ph, paco2: s.paco2, pao2: s.pao2, etco2: s.etco2, urine: s.urine, temp: s.temp,
+      rr: s.rr, fio2: s.fio2, svr: s.svr, pvr: s.pvr, rhythm: s.rhythm, arrest: s.arrest,
+    };
+  }
+
+  /**
+   * Review R8c.3 B1: a run that is stopped from outside while still running (a what-if variant at the end of the run)
+   * gets a last trend point at the moment it reached, as a finished run gets one at its end.
+   */
+  closeTrend(): void {
+    this.recordTrend();
+  }
+
   private recordTrend(force = false) {
     const s = this.snap;
     const last = this.trend[this.trend.length - 1];
     if (!force && last && last.t === s.t) return;
     if (force && last && last.t === s.t) this.trend.pop();
-    this.trend.push({
-      t: s.t, hr: s.hr, map: s.map, sbp: s.sbp, dbp: s.dbp, cvp: s.cvp, pap: s.pap, lap: s.lap, sao2: s.sao2 * 100, svo2: s.svo2 * 100,
-      co: s.co, ci: s.ci, lactate: s.lactate, ph: s.ph, paco2: s.paco2, pao2: s.pao2, etco2: s.etco2, urine: s.urine, temp: s.temp,
-      rr: s.rr, fio2: s.fio2, svr: s.svr, pvr: s.pvr, rhythm: s.rhythm, arrest: s.arrest,
-    });
+    this.trend.push(this.trendPoint());
   }
 
   private checkEnd() {
@@ -1928,9 +2013,15 @@ export function replay(scenario: Scenario, log: RunLog): ReplayResult {
     for (const a of byStep.get(r.stepIndex) ?? []) r.act(a);
     r.step();
   }
+  giveCluesAtEnd(r, (byStep.get(end) ?? []).map((action) => ({ action })));
   if (r.status === 'running') r.finish((log.end_reason as EndReason) ?? 'beëindigd');
   const hash = r.outcomeHash();
   return { runner: r, hash, identical: log.outcome_hash ? hash === log.outcome_hash : null };
+}
+
+/** Review R17.1 B5: a clue asked for in the paused last step, just before the run was ended (it takes no time). */
+export function giveCluesAtEnd(r: ScenarioRunner, actions: readonly { action: RunnerAction; origin?: number }[]): void {
+  for (const a of actions) if (a.action.type === 'clue_request') r.requestClue(a.origin);
 }
 
 /**
