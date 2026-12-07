@@ -160,6 +160,9 @@ rood, de drie tests van het IC-spoor die alle registerwaarden met een bereik tel
 39. Een herstel is zelf een wijziging: het model heet `ok-11.2` (P12); de lijst van P7 legt ook de gemerkte regels
     vast (`P7 lijst`, `marked`); glippen wordt langs de weg van het pincet binnen de stap getoetst (A287). Pakken op de
     grens van de hap is bewust een sprong (wel of niet gepakt); P2 toetst vlak binnen en vlak buiten de hap.
+40. Een grens aan beide kanten (nieuw, uit de tegenlezingen): de rekgrens naast de volumegrens (A292); de
+    end-to-end legt hoek en kracht van het paneel tegen de simulatie; het contact van de wanden is in zijn eigen
+    maat gemeten en de afwijking gelabeld (A293).
 
 ## Tegenlezing
 
