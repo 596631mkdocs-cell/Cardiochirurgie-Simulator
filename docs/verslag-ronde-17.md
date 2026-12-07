@@ -119,12 +119,75 @@ mutatieproef:
   - T7: zie hierboven.
   - Mutatieproeven: 34; daarvan bleven er 12 groen, 1 daarvan gelijkwaardig.
 
+## Review R17.1 verwerkt (issue #58, 6 december)
+
+De reviewer beoordeelde `60f9236`. Alle elf bevindingen zijn nagespeeld met de invoer uit het issue en verwerkt. Elke
+proef staat als test in `content/test/review-r17-1.test.ts` (B1, B3–B7, B9–B11; alle negen eerst rood op de
+basis, commit `8a30ace`) en in `e2e/run.mjs` (B2, B5, B7 en B8 in de browser). Daarvoor is `main` binnengehaald met
+een merge (#49, #54).
+
+| | Bevinding | Herstel |
+| --- | --- | --- |
+| B1 | Een runlog van `main` (intrekken en opnieuw voorschrijven) gaf een ander beloop | De soort opdracht is weer als op `main`: een ingetrokken opdracht die nog niet liep, maakt het volgende voorschrift een wijziging. Het runlog uit het issue staat als vaste proef (`reference/review-r17-1-b1-runlog.json`) en geeft weer `0e5a394ca26fb0`. Het lumen van de ingetrokken start komt wel vrij (B6). Aanname A510. |
+| B2 | Hervatten na een ingetrokken 0,12 liep op 0,12 | Bij de overgang naar stand-by neemt het invoerveld de bewaarde dosis over; een dosis die je tijdens stand-by typt, blijft staan |
+| B3 | De propofol van een reïntubatie had geen lumen en weigerde stand-by | Een pomp die zonder opdracht start, telt mee in de pompboekhouding en krijgt het eerste vrije lumen |
+| B4 | Een stand-by met een ingevulde dosis telde als dosisverhoging | Een stand-by krijgt vóór verwerking dosis 0, ook in het runlog: score, meldingen, modelgrenzen en hash zijn gelijk voor 0, 0,2 en 100 |
+| B5 | Een aanwijzing tijdens pauze verdween bij direct beëindigen | Een aanwijzing kost geen tijd: ze wordt meteen gegeven en in het runlog gezet, ook tijdens pauze. Replay en wat-als geven haar ook in de laatste stap |
+| B6 | Een ingetrokken start hield het lumen nog één handeling bezet | Intrekken geeft het lumen meteen vrij, binnen dezelfde stap |
+| B7 | Een pomp op stand-by verdween uit de tekening, en tijdens het wachten op hervatten ook uit het overzicht | Overzicht, medicatietab en tekening lezen dezelfde rijen. Een pomp op stand-by blijft getekend met het lampje uit. Tijdens het wachten staat er "stand-by, hervat om …" |
+| B8 | De medicatietab liet het lumen van het onderhoudsinfuus weg | Het lumen staat erbij, uit dezelfde rij als in het overzicht |
+| B9 | Het OK-verslag noemde pacedraden die het model niet had | Een casus laadt alleen als het OK-verslag pacedraden noemt wanneer het model ze heeft, en alleen dan |
+| B10 | `{map}` bleef letterlijk staan in de vraag en de voorgeschiedenis | Elke tekst van de overdracht wordt ingevuld met de stand op t = 0 |
+| B11 | K7 zei dat de temperatuur "loopt op" bij een vaste modeltemperatuur | "Sinds de operatie is de temperatuur opgelopen; nu 37,9 °C." Dat is een waarneming van vóór de dienst en de gemeten waarde (ook in `ronde17_content.py`) |
+
+**Wat dit herziet.** De herziening van tegenlezing T4 (de soort opdracht na intrekken) is teruggedraaid. In het echt hangt
+de tweede spuit pas na de nieuwe wachttijd. Het model blijft hier, zoals op `main`, bij de wachttijd van een
+dosiswijziging. Dat staat in A510 en hieronder bij "Wat nog niet klopt".
+
+### Twee blinde tegenlezingen van het herstel (6 en 7 december)
+
+Lezer A (tegenlezer zoals ingesteld) en lezer B (Fable) lazen `603fe36`, blind voor elkaar. Elk gaf elk criterium
+B1–B11 een mutatietest: A 21 mutaties, B 33. Beide draaiden de 462 referentieruns (gelijk). B speelde daarnaast 60
+runlogs van `main` met intrekkingen na: nul afwijkingen. De bevindingen staan hieronder; elke bevinding heeft een test
+in `content/test/review-r17-1.test.ts` (blok "Tegenlezing herstel R17.1"), en alle elf waren rood op `603fe36`.
+
+| | Gevonden door | Bevinding | Herstel |
+| --- | --- | --- | --- |
+| T1 | A en B | Wat-als crashte na een aanwijzing in de gepauzeerde laatste stap (het pad van B5) | Een aanwijzing schrijft haar spoor zoals elke handeling; wat-als geeft haar mee in de laatste stap |
+| T2 | A, B (T7) | Reïntubatie tussen wachtende propofolopdrachten: de boekhouding volgde de volgorde van opdragen | De directe start staat vóór de opdrachten die nog wachten; stand-by, bewaarde dosis en rij volgen wat aan bed gebeurt |
+| T3 | A en B | K7 zei in het verhaal nog "Temperatuur loopt op naar 37,9 °C" (vast getal, soms 37,8 in de reden) | "Temperatuur sinds de operatie opgelopen.", zonder getal |
+| T4 | A en B | Door B1 blijft na één intrekking elk later voorschrift een wijziging van 30 s | Bewust zo gelaten (A510); beslispunt voor de gebruiker |
+| T5 | A, B (T8) | Pacedraden alleen als "pacedraden" herkend; omgekeerde richting niet getoetst; ontkenning telde als noemen | Synoniemen, verhaal erbij, "geen pacedraden" telt als ontkenning; beide richtingen getoetst |
+| T6 | A, B (T6) | Een stop op een pomp in stand-by, of een wachtende wijziging na een ingetrokken hervatting: rij en lumen weg vóór de uitvoering | Een spuit die aan bed hangt (`pumpAtBed`) blijft met lumen in de rijen, als "stopt om" of "hervat om" |
+| B T2 | B | Reïntubatie en intrekken in één stap: propofol zonder lumen | Het vrijgeven van lumens kijkt naar de vouw, niet alleen naar de lopende dosis |
+| B T5 | B | Een pomp die geen lumen kreeg, kreeg er nooit meer een | Een vrijgekomen lumen gaat meteen naar zo'n pomp (A511) |
+| A T7 | A en B | De schermcriteria (B2, B5-knop, B7-tekening, B8) worden door geen vitest gemeten | Ze worden gemeten door het e2e-blok "R17.1 review"; een mutatierun van dat blok staat hieronder |
+
+**Mutatierun van het e2e-blok (A T7).** Vier schermmutaties in één build: B2 (veld neemt de bewaarde dosis niet over),
+B5 (aanwijzing weer via de wachtrij), B7 (alleen lopende pompen getekend) en B8 (geen lumen bij onderhoud). Uitkomst: 190
+van 194 controles geslaagd; precies de vier review-controles B2, B5, B7 en B8 werden rood. Bij B2 ving de controle van het
+veld de mutatie; de gemeten dosis na hervatten was in die run 0,06 en onderscheidt dus niet.
+
+**Controle na alles (7 december):** `pnpm check`: test 1826/1826 (na het bijwerken van L4 voor A511), lint, typecheck,
+build, e2e 340/340; referentie N1 462 runs gelijk.
+
+Niet verwerkt, met reden:
+- **B2, de 15 seconden tussen het opdragen en het uitvoeren van een stand-by.** Typt de cursist in die tijd een dosis,
+  dan neemt het veld bij de uitvoering toch de bewaarde dosis over. Dat is het gedrag dat de review vroeg ("bij de
+  overgang naar stand-by").
+- **De sedatiedosis bij reïntubatie (`doseLow * 2`)** is een getal in de code dat al op `main` stond. Een registerwaarde
+  toevoegen raakt de gevoeligheidsanalyse R6bA4 (een uur rekenen). Het staat als open punt in de werkstand.
+
 ## Wat nog niet klopt
+
+- **Intrekken en opnieuw voorschrijven van een nieuw middel** telt als een dosiswijziging (wachttijd van een wijziging),
+  zoals op `main`. Zo spelen runlogs van `main` exact na (review B1, A510). Een eerlijker wachttijd vraagt een nieuwe
+  modelversie (les 27).
 
 - **Alle tekst is een eerste opzet**: reden, vraag, voorgeschiedenis, OK-verslag, toegangen en aanwijzingen. Geen
   clinicus heeft ze nagelezen (V360–V364). Pomp- en afklemtijden en bloedproducten zijn getypt; het model kent ze niet.
-- **Een vrijgekomen lumen gaat niet alsnog** naar een middel dat zonder lumen startte (A474). Een extra toegang
-  aanleggen kan niet.
+- **Een extra toegang aanleggen kan niet.** Een vrijgekomen lumen gaat wel meteen naar een middel dat zonder lumen
+  liep (A511).
 - **Doorspuiten en wat in de lijn achterblijft** zijn niet gemodelleerd. Dat staat als label bij stoppen en stand-by.
 - **Exact naspelen van runlogs van vóór de herstelcommit (les 27).** Een runlog met een stand-by op een pomp die niet
   (meer) loopt, speelt na het herstel anders na: de stand-by geeft geen opdracht meer, dus de verpleegkundige is eerder
