@@ -173,3 +173,15 @@ Het OK-spoor ging akkoord voor 15.1 met de IC en het MDO, en noemde zes punten v
 - punt 1 (rekenen tot `nu()`) en punt 2 (invoer die een stand is) zijn verwerkt, met tests die eerst rood waren en
   drie mutaties;
 - de punten 3 tot 6 horen volgens het OK-spoor zelf bij 15.2 en staan in V373.
+
+## Merge van het herstel R17.1 (#50)
+
+Het herstel van review R17.1 is in `ronde-15-1-dienstklok` gemerged. Daarmee zit ook `main` tot `ae1c7fd` erin, en dus
+#49. Er waren drie conflicten:
+- `docs/rondeplan.md`: beide rijen;
+- `e2e/run.mjs`: beide blokken;
+- `Icu.tsx`: een aanwijzing gaat sinds R17.1 B5 meteen naar de runner (`requestClue`), buiten `act` om. In een dienst
+  ging ze daardoor buiten de dienstlog om.
+
+Opgelost met een test die eerst rood was: in de dienst gaat ook een aanwijzing door `dienst.handel`. De dienst geeft
+haar meteen, ook met de klok stil, en de replay speelt haar exact na (A503).

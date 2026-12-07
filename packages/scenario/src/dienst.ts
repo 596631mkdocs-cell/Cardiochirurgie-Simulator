@@ -360,7 +360,9 @@ export class Dienst {
       if (this.runner.status !== 'running') return false;
       // Decision 1a: no MDO at the bed in a shift (it would hold its own clock and step the runner outside the shift).
       if (h.actie.type === 'mdo_request' || h.actie.type === 'mdo') return false;
-      this.runner.act(h.actie);
+      // Review R17.1 B5: a clue takes no time; the runner gives and records it at once (also with the clock held).
+      if (h.actie.type === 'clue_request') this.runner.requestClue();
+      else this.runner.act(h.actie);
     } else if (!this.mdo.voorleggen(h.actie.keuze, h.actie.waarom)) return false;
     this.log.regels.push({ stap: this.stapIndex, soort: 'handeling', ...h } as DienstRegel);
     return true;

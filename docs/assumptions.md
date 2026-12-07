@@ -950,3 +950,5 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   loopt of gaat lopen zonder lumen, in de volgorde van de middelen in het formularium. Dit vervangt de zin in A474 dat
   een vrijgekomen lumen niet alsnog naar zo'n middel gaat. Een spuit die niet loopt maar aan bed hangt (stand-by, of
   wachtend op hervatten, wijzigen of stoppen), houdt haar lumen tot de verpleegkundige stopt.
+- **A503** (IC 15.1, na de merge van R17.1) Een aanwijzing ("Aanwijzingen op verzoek") gaat in een dienst ook door de
+  dienst: ze staat in de dienstlog en wordt meteen gegeven, ook met de klok stil, zoals los (R17.1 B5).

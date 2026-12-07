@@ -662,6 +662,22 @@ describe('D7 en les 15: een alarm dat voorbij is (tegenlezing Fable T8)', () => 
   });
 });
 
+describe('D8 en review R17.1 B5: een aanwijzing in de dienst', () => {
+  it('wordt meteen gegeven (ook met de klok stil), staat in de dienstlog en speelt exact na', () => {
+    const d = speel(new Dienst(D1, ctx), [], 50);
+    d.stil('pauze', true);
+    expect(d.handel({ taak: 'ic', actie: { type: 'clue_request' } })).toBe(true);
+    expect(d.runner.runlog.actions.at(-1)).toMatchObject({ step: 50, action: { type: 'clue_request' } });
+    expect(d.log.regels.at(-1)).toMatchObject({ stap: 50, soort: 'handeling', taak: 'ic' });
+    d.stil('pauze', false);
+    speel(d, [], 120);
+    d.beeindig();
+    const r = speelDienstNa(structuredClone(d.log), ctx);
+    expect(r.runner.runlog.outcome_hash).toBe(d.runner.runlog.outcome_hash);
+    expect(r.runner.runlog.actions).toEqual(d.runner.runlog.actions);
+  });
+});
+
 describe('D13: schema van de dienst', () => {
   const fout = (p: unknown) => dienstFouten(p, ctx).map((f) => f.veld);
   it('D1 is geldig', () => {
