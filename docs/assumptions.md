@@ -870,39 +870,66 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   zuurstof noemt de voorwaarde: de extra ademprikkel verdwijnt pas als de PaO2 boven de drempel komt (patiënt 0 op
   420 s: neusbril 4 L/min → PaO2 42,9, AF 33,9; high flow 60 L/min FiO2 1 → PaO2 66,8, AF 15,0). Dit vervangt de
   formulering "met zuurstof verdwijnt de snelle ademhaling" van A421.
-- *A455–A462 (ronde 8c.2) stonden in commit `fe325c7` en vielen bij een latere merge weg; hier ongewijzigd teruggezet
-  (meting R8c, 3 december), met een verwijzing waar ze later zijn vervangen.*
-- **A455** Wat als (ronde 8c.2) rekent een variant vanaf 0:00 met de seed, de patiënt, het niveau en dt van de run. De
-  andere handelingen gebeuren op hun eigen stap en in hun eigen volgorde. Een verplaatste handeling komt in haar nieuwe
-  stap ná wat daar al stond. Er is één wijziging per variant, altijd ten opzichte van de eigen run.
-- **A456** Het toeval van de patiënt wordt per stap vastgehouden: aan het begin van elke stap krijgt de variant de
-  toevalsstand die de run op die stap had (besluit 1a). Valt binnen één stap een trekking meer of minder, dan krijgt een
-  latere trekking in die stap een ander getal. De monitorruis loopt vanzelf gelijk (vast aantal trekkingen per stap). De
-  engine verandert hiervoor niet.
-- **A457** Een uitslag, onderzoek of opdracht houdt in de variant het nummer dat dezelfde handeling in de run kreeg, en
-  een aanvraag dezelfde ruistrekking. Een opdracht die de run niet had (dezelfde handeling werd pas in de variant een
-  opdracht), krijgt een nieuw nummer boven alle nummers van de run.
-- **A458** Een variant rekent niet verder dan de laatste stap van de run (besluit 2a). Staat de variant daar nog niet
-  stil, dan heet dat "niet verder doorgerekend dan je run"; daarna is het toeval niet meer vast te houden.
-- **A459** (vervangen door A463, review R8c B3) Latere handelingen gebeuren op dezelfde seconde, ook als ze in de variant niet meer passen (besluit 3a).
-  "Anders uitgepakt" betekent: andere log- of enginemeldingen bij het uitvoeren, of een ander ritme of wel of geen
-  stilstand op dat moment. De enginemeldingen van een stap horen bij alle handelingen in die stap die de engine iets
-  gaven. Wat een opdracht later doet (de start door de verpleegkundige) wordt niet per handeling vergeleken, wel de
-  geplande starttijd.
-- **A460** Als kansuitkomst noemt de app de uitkomst van een schok, een cardioversie en het omslaan van AF door
-  amiodaron. Een plotselinge stilstand bij ischemie en VT die naar VF gaat, zijn ook trekkingen, maar de engine meldt
-  ze niet als gebeurtenis; de app zegt dan alleen "ritme of circulatie anders vanaf mm:ss".
-- **A461** Een variant is een berekening, geen run (besluit 4a): geen score, geen debrief, niet bewaard en geen eigen
-  export. De sessie houdt per run alleen de laatste variant (voor 8c.3).
-- **A462** (voor schokken vervangen door A464, review R8c B7) Een andere dosis volgt de regels van het bestelscherm: een bolus, vochtvolume of schokenergie groter dan 0,
-  een infuus 0 (stoppen) of meer. Boven de modelgrens mag, met de bestaande melding "gevolg onbekend" in de variant en
-  in de uitkomst.
-- **A571** (meting R8c, 3 december) De referentieomgeving voor alle opgeslagen hashes, nulmetingen en referenties is
-  Node 22 (V8 12.4), de versie van de CI. Een andere Node- of browserversie kan voor hetzelfde runlog een andere hash
-  geven doordat `Math.exp`, `Math.pow`, `Math.log` en dergelijke een ander laatste bit geven. Gemeten: Node 24 en
-  Chromium 158 tegen Node 22, 0 van 33 runs dezelfde hash, 33 van 33 dezelfde eindreden en eindstap
-  (`docs/meting-replay-omgevingen.md`). Exact naspelen geldt tot een herstel alleen binnen dezelfde omgeving.
+- **A281** (review R11.1, B1; tegenlezing T2 en T6) Het getekende kussen lost alle koppelingen samen op. Is die
+  oplossing niet eenduidig (twee koppelingen op dezelfde vlek, of een vlek die precies een menging van twee andere is),
+  dan krijgt elke koppeling een zeer kleine meegeving (1e-6, structureel) die de last verdeelt: koppelingen die het
+  eens zijn worden gehaald (twee instrumenten op dezelfde plek geven de deuk van de diepste). Koppelingen die elkaar
+  tegenwerken (van onderen getild en van boven gedrukt, op dezelfde plek of vlak naast elkaar) zouden als harde
+  voorwaarden krachten vragen die onbegrensd groeien naarmate ze dichter bij elkaar komen. Hoe hard ze elkaar
+  tegenwerken leest het model uit de harde oplossing: de grootste verplaatsing die de kracht van één koppeling haar
+  eigen vlek alleen zou geven, gedeeld door de grootste gevraagde verplaatsing (hooguit 1 voor koppelingen die het
+  eens zijn). Vanaf 8 geeft elke koppeling mee als veer, kwadratisch oplopend tot een relatieve meegeving van 0,2
+  bij 24 en hoger (twee tegengestelde vlekken op ongeveer 0,6 mm); op dezelfde plek komen tegengestelde koppelingen
+  dan halverwege uit, een tiende dichter bij rust ((+0,2 − 0,3) / 2,2 = −0,045 mm). De drempel ligt boven wat een
+  gewone hap vraagt: de kaken van de naaldvoerder naast het insteekgat werken het gat tot 5,7 tegen, en dat beeld
+  blijft de harde oplossing van 11.1 (bitgelijk). De drie getallen zijn structurele keuzes voor de tekening, zonder
+  bron. Gemeten met +0,2 en −0,3 mm: binnen 0,5 mm hooguit 0,03 N·mm en overal begrenzing 1 (als harde voorwaarden:
+  1,10 N·mm en begrenzing 0,0002 op 0,0001 mm). Tussen ongeveer 0,7 en 2 mm blijft het de harde oplossing, en die is
+  steil (0,56 N·mm en ±1,6 mm op 0,9 mm), zoals in 11.1. De energie is die van de getekende verplaatsing. De krachten per instrument, de
+  gebeurtenissen en de score lezen deze toestand niet. Eigen modelkeuze; wat weefsel doet dat tussen twee
+  instrumenten klem zit, is niet gemodelleerd (V250).
+- **A282** (review R11.1, B2; beide tegenlezingen) De risicostructuren van de annulus worden beoordeeld na elke
+  fysicastap waarin de naald in het weefsel zit, langs de weg van de naald binnen die stap: van zijn stand na de vorige
+  stap langs de standen van de hand aan elk beeldeinde naar zijn stand nu. Die weg wordt in gelijke delen van hooguit
+  0,25 mm afgelopen (structureel; hooguit 96 delen per stap; de maat is de verplaatsing van het middelpunt plus de
+  straal maal elke draaiing, een bovengrens voor elk punt van de naald), geteld over de hele weg, zodat dezelfde
+  beweging op dezelfde plekken wordt beoordeeld, hoe de beelden haar ook opdelen. Een treffer krijgt het moment waarop
+  de hand daar was; een hand die eerst stilhield, of binnen de stap heen en terug ging, wordt beoordeeld waar en
+  wanneer ze was. Volgde de naald de hand niet (de naaldvoerder hield hem tegen, hij is losgelaten), dan geldt de
+  rechte weg van stand naar stand. Tussen twee beeldeinden is de weg recht; een structuur dunner dan 0,25 mm kan nog
+  gemist worden. De fysica zelf (prik, uitsteek, scheur) ziet binnen een stap alleen de rechte weg van stand naar
+  stand: een uitstap die binnen één stap heen en terug gaat, geeft wel een treffer maar geen scheur.
+- **A283** (review R11.1, B3) In T0 telt de eerste aanraking: de plek en het tijdstip waarop de punt binnen de stap de
+  aanraakhoogte (0,2 mm boven het oppervlak) bereikte. Het gat van een prik ligt waar de punt was toen de kracht de
+  prikgrens haalde. De taak eindigt na de stap van de laatste aanraking, zodat een prik in dezelfde beweging nog telt.
+  De aanraking wordt gezocht langs de vastgelegde weg van de hand binnen de stap (de standen aan elk beeldeinde), niet
+  langs de rechte lijn tussen twee stappen (tegenlezing T1). Wat een stap nog mist: een beweging die binnen één stap
+  het weefsel in en weer uit gaat (alleen bij een beeldsnelheid boven 120 Hz) geeft wel de aanraking van T0, maar geen
+  prik en geen gat; de fysica ziet alleen de stand aan het eind van de stap.
+  Knikt de weg binnen één stap (de punt recht omlaag en dan 2,5 mm opzij, in twee beelden van een halve stap), dan
+  beoordeelt T0 de aanraking langs de echte weg ("Doel 1 geraakt"), maar ligt het gat op de rechte lijn van de stap:
+  1,7 mm ernaast (0,35 mm bij 144 Hz, 0 bij beelden van een hele stap). Tweede tegenlezing; niet opgelost, het vraagt
+  een fysicastap die de beeldeinden volgt.
+- **A284** (review R11.1, B4; vervangt de eerste zin van A270) Het paneel toont twee waarden: de belasting van het
+  weefsel nu (die van de laatste fysicastap, de stap van de getekende maas) en de grootste belasting binnen dit beeld
+  (de zwaarste stap van het beeld). De debrief telt de grootste waarde van de poging.
+- **A285** (review R11.1, B5) Het tijdstip van een grens binnen een fysicastap volgt de vastgelegde weg van de hand:
+  de standen aan elk beeldeinde binnen de stap, geprojecteerd op de rechte weg tussen de stand van de vorige en van
+  deze stap. De weg zelf blijft binnen een stap die rechte lijn; een bocht tussen twee stappen wordt niet gevolgd.
+  Gaat de hand binnen de stap heen en terug, dan telt de eerste keer dat ze de grens passeert (tegenlezing T8).
+  Trekt de hand de naald via het insteekgat terug, dan vallen scheur en terugtrekken op het moment dat de punt het
+  oppervlak passeerde. De lijst van gebeurtenissen staat altijd op tijd gesorteerd (tweede tegenlezing).
+- **A289** (review R11.1, tegenlezing T4) Het herstel van review R11.1 verandert de uitkomst van dezelfde invoer (het
+  gat van een prik, tijdstempels binnen een stap, risicotreffers in MA, het doel van T0). Het model van de OK-fysica
+  heet daarom `ok-11.1.1`. Een export van `ok-11.1` wordt bij het inlezen gemeld als een ander model en niet als
+  gelijk nagespeeld.
 - **A570** (review R8c.3 B2) Een periode van circulatiestilstand in Wat als loopt van het begin van de stap waarin de
   stilstand ontstond tot het begin van de stap waarin de circulatie terugkwam, zoals de meldingen van de engine die
   momenten noemen. De precisie is één tijdstap. Een periode van één stap blijft als band zichtbaar (minstens 3 px). Het eerste verschil in ritme of circulatie
   ("ritme anders vanaf") volgt dezelfde afspraak (tegenlezing R8c.3 T2).
+- **A608** (UI, U4) De inhoudsopgave van de debrief leest de onderdelen uit de pagina zelf (een sectie `d-…` met
+  inhoud), niet uit een vaste lijst. Een onderdeel dat er in een run niet is (geen beslismomenten; Terugzetten en Wat
+  als zonder mogelijke momenten) heeft dan ook geen link. De volgorde staat in `docs/rondes/ronde-U4.md`.
+- **A609** (UI, U4, tegenlezing T6) De laatste onderdelen van de debrief komen niet tot bovenaan de kolom; er staat
+  geen leeg vlak onder om dat af te dwingen. Onderaan de kolom is het onderdeel gemarkeerd dat in de inhoudsopgave
+  gekozen is, als het in beeld is, en anders het laatste.
