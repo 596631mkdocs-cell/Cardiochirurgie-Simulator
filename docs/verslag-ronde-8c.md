@@ -474,3 +474,23 @@ Mutatieproeven van de tegenlezer: B1, B2 (3 tests rood), B3 en B5 gevangen; de a
 
 Los van dit herstel: `content/test/r6bA4.test.ts` (S2, S3) en `content/test/prioriteit.test.ts` falen ook op schone
 `main` (0838203): het register heeft 824 waarden met een bereik, de analyse 807. Dat hoort bij het werk aan R6b-A.4.
+
+# Meting: exact naspelen per omgeving (open punt uit review R8c)
+
+Branch `ronde-8c-meting-replay-node`, alleen scripts en docs. Volledig verslag: `docs/meting-replay-omgevingen.md`.
+
+- **Oorzaak bij Node 24.** Eerste verschil na stap 5 van V1 (zonder handelingen): één bit in `p50`, uit
+  `Math.pow(10, 0.03246327070923882)` in `p50Effective` (Bohr-effect). Node 24 rondt juist af, Node 22 niet. Over de
+  hele replay verschilt alleen `Math.pow` (3747 van 55 372 verschillende aanroepen, elk 1 ulp).
+  Al vanaf de begintoestand geeft `pow` andere bits (Hill-exponenten 2,7 en 1,7 in een Newton-iteratie). Die komen
+  niet in de toestand: de iteratie komt op dezelfde double uit. Het eerste verschil in de toestand komt na stap 5.
+- **Chromium 158** (de end-to-endtests) wijkt al bij de begintoestand af, door `Math.exp`. Ook `log`, `log10`, `cos`
+  en `tanh` verschillen daar; alleen `sqrt` is overal gelijk.
+- **Reikwijdte.** 33 runs (22 voorbeeldruns, 11 casussen zonder handelingen): in elke omgeving een andere hash, maar
+  overal dezelfde eindreden en eindstap. De waarden verschillen relatief hooguit 1,5·10⁻¹².
+- **Belofte.** Exact naspelen geldt binnen dezelfde omgeving. Een runlog uit een andere browser of van na een update
+  wordt bij terugzetten, wat als en inlezen geweigerd, met een melding die de oorzaak niet noemt (A571, V357).
+- **Voorstel** (niet gebouwd): eigen deterministische `dmath` in de engine (A), eventueel met de omgeving in het runlog
+  (C). De criteria E1–E8 staan in het meetverslag.
+- Firefox en Safari zijn niet gemeten; `node scripts/dev/replay-gepaard/build.mjs` maakt een pagina om dat zelf te doen.
+- A455–A462 uit 8c.2 staan weer in `docs/assumptions.md`: ze vielen bij een merge weg (commit `fe325c7`).

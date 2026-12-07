@@ -35,6 +35,10 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
   lek; `--schrijf` schrijft `docs/kalibratie/F14-vocht-V1.md`; alleen meten).
 - Review R8c.3: `review-r8c3.ts` (de proeven van de reviewer voor B1, B2, B3, B5 en B7 op de gegevens van het paneel
   Wat als; draai met `pnpm exec vite-node`).
+- Meting R8c (exact naspelen per omgeving): `replay-gepaard/` met `node.ts` (vingerafdruk per stap, toestand, alle
+  Math-aanroepen, reikwijdte over 33 runs; elke Node-versie), `build.mjs` (één HTML-bestand voor Firefox, Safari en
+  Chrome), `chromium.mjs` en `chromium-herreken.mjs` (hetzelfde in de Chromium van Playwright). Uitleg en uitkomst in
+  `docs/meting-replay-omgevingen.md`.
 
 ## OK
 
