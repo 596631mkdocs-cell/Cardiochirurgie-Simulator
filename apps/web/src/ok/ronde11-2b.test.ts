@@ -93,7 +93,7 @@ function everted(theta: number, side: Zijde = 'A', opts: Partial<OrOptions> = {}
 function randAt(sim: OrSim, x: number, z: number, side: Zijde): Rand {
   const w = sim.wond;
   if (!w) throw new Error('geen wond');
-  return { X: [x, 0, z], s: w.stelsel(x, z, side) };
+  return { X: [x, 0, z], s: w.naaldStelsel(x, z, side) };
 }
 
 /**
@@ -107,10 +107,10 @@ const Z0 = -2.3;
  * Press the needle down by 0,001 mm per frame (theta 180, straight down in the frame `r`, its tip over the rest point
  * X0, Z0) until it pricks, skids or goes in; the forceps held still at `f`. With `r` null, on the pad as it is.
  */
-function slowPrickIn(sim: OrSim, p: OrParams, r: Rand | null, f?: ForcepsPose, from = 0.6) {
+function slowPrickIn(sim: OrSim, p: OrParams, r: Rand | null, f?: ForcepsPose, from = 0.6, z0 = Z0) {
   const R = p.needleRadius;
   const q = (y: number) => {
-    const m = { c: [X0, y, Z0 + R] as Vec3, theta: 180, yaw: 0, roll: 0 };
+    const m = { c: [X0, y, z0 + R] as Vec3, theta: 180, yaw: 0, roll: 0 };
     return r ? poseNaarWereld(r, m) : m;
   };
   // From high above to the start, then slowly down.
@@ -188,8 +188,10 @@ describe('Ronde 11.2b P13: de naald op de vastgehouden rand', () => {
     expect(rel(sd?.punctureForce as number, f90 / Math.sin((local * Math.PI) / 180))).toBeLessThan(0.02);
     // At 90° the same needle meets the surface edge-on: it skids.
     const n = everted(90, 'A', bare);
-    straightDown(n.sim, n.p, 'A', n.at);
+    const rn = straightDown(n.sim, n.p, 'A', n.at);
     expect(n.sim.events.some((ev) => ev.kind === 'glijdt')).toBe(true);
+    // Tweede tegenlezing T2: it skids at the surface, not in the air above it.
+    expect(Math.abs(n.sim.tip()[1] - rn.s.at[1]), 'de punt glijdt aan het oppervlak').toBeLessThan(0.5);
     expect(n.sim.holes.length).toBe(0);
     // Without a grasp the needle straight down at the same place pricks at 90°.
     const g = attempt(bare);
@@ -197,6 +199,21 @@ describe('Ronde 11.2b P13: de naald op de vastgehouden rand', () => {
     expect(g.sim.current?.entryAngle).toBeCloseTo(90, 6);
     expect(surfaceAngle([0, -1, 0])).toBe(90);
   }, 120_000);
+  it('P13 kant B: dezelfde starre steek in de vastgehouden rand aan de overkant prikt als op het vlakke kussen', () => {
+    const flat = attempt();
+    slowPrickIn(flat.sim, flat.p, null, undefined, 0.6, -Z0);
+    const s0 = flat.sim.current;
+    expect(s0?.punctureDepth).toBeGreaterThan(0);
+    const e = everted(60, 'B');
+    expect(e.sim.greep?.zijde).toBe('B');
+    const r = randAt(e.sim, X0, -Z0, 'B');
+    expect(kanteling(r.s)).toBeGreaterThan(40);
+    slowPrickIn(e.sim, e.p, r, e.at, 0.6, -Z0);
+    expect(e.sim.greep?.zijde).toBe('B');
+    const s1 = e.sim.current;
+    expect(rel(s1?.punctureDepth as number, s0?.punctureDepth as number)).toBeLessThan(1e-9);
+    expect(rel(s1?.punctureForce as number, s0?.punctureForce as number)).toBeLessThan(1e-9);
+  }, 60_000);
 });
 
 describe('Ronde 11.2b P14: twee hoeken', () => {
@@ -228,8 +245,8 @@ describe('Ronde 11.2b P14: twee hoeken', () => {
  * flat pad, without the needle holder): down from above, then turning 1° per frame of 1/45 s, `turn` frames. The forceps
  * opens from frame `release` on. `exitFrame` is the frame in which the tip came out.
  */
-function inEdge(turn: number, release: number | null) {
-  const e = everted(30, 'A', { holder: undefined });
+function inEdge(turn: number, release: number | null, opts: Partial<OrOptions> = {}, theta = 30) {
+  const e = everted(theta, 'A', { holder: undefined, ...opts });
   const r = randAt(e.sim, X0, Z0, 'A');
   const R = e.p.needleRadius;
   const h = R - 2;
@@ -328,6 +345,12 @@ describe('Ronde 11.2b P16: dezelfde steek bij elke beeldsnelheid', () => {
       expect(rel(s.current?.punctureDepth as number, ref.current?.punctureDepth as number), `${rate}`).toBeLessThan(0.01);
       expect(rel(s.loadPeaks.punt, ref.loadPeaks.punt), `${rate}`).toBeLessThan(0.01);
       expect(s.events.some((ev) => ev.kind === 'scheur'), `${rate}`).toBe(ref.events.some((ev) => ev.kind === 'scheur'));
+      // Tegenlezing T6: also the moment and the place of the prick.
+      const tIn = (x: OrSim) => (x.events.find((ev) => ev.kind === 'insteek') as { t: number }).t;
+      expect(Math.abs(tIn(s) - tIn(ref)), `${rate}`).toBeLessThan(1e-3);
+      const ha = s.holes[0]?.[0] as Vec3;
+      const hb = ref.holes[0]?.[0] as Vec3;
+      expect(Math.hypot(ha[0] - hb[0], ha[2] - hb[2]), `${rate}`).toBeLessThan(0.01);
     }
   }, 180_000);
 });
@@ -341,12 +364,12 @@ describe('Ronde 11.2b P17: de weg terug', () => {
       const w = e.sim.wond;
       if (!w) throw new Error('geen wond');
       // From p's own place up to 60°; at 90° the way back starts 0,14 mm from the answer, as in the simulation, where it starts
-      // at the needle's last rest point: from far away it needs more rounds there, and a point 0,7 mm out has a second foot
-      // on the curved edge (A297).
+      // where the last one ended, and from points close to the surface: over the sharp bend of the edge at 90° a point
+      // 0,3 mm or more out needs many more rounds or has a second foot (A297).
       const near: [number, number] = [X0 + 0.1, Z0 - 0.1];
-      const cases: [number, [number, number] | undefined][] = theta < 90 ? [[0.3, undefined], [-0.5, undefined], [0.7, near]] : [[0.3, near], [-0.5, near], [0.7, near]];
+      const cases: [number, [number, number] | undefined][] = theta < 90 ? [[0.3, undefined], [-0.5, undefined], [0.7, near]] : [[0.1, near], [-0.5, near]];
       for (const [h, start] of cases) {
-        const s = w.stelsel(X0, Z0, 'A');
+        const s = w.naaldStelsel(X0, Z0, 'A');
         const p: Vec3 = [s.at[0] + h * s.ey[0], s.at[1] + h * s.ey[1], s.at[2] + h * s.ey[2]];
         const back = w.terug(p, 'A', rondes, start);
         expect(Math.hypot(back.x - X0, back.z - Z0), `${theta}° ${h}`).toBeLessThan(1e-3);
@@ -356,7 +379,7 @@ describe('Ronde 11.2b P17: de weg terug', () => {
       }
       // One round is not enough at 90° (the register value matters).
       if (theta === 90) {
-        const s = w.stelsel(X0, Z0, 'A');
+        const s = w.naaldStelsel(X0, Z0, 'A');
         const one = w.terug(s.at, 'A', 1);
         expect(Math.hypot(one.x - X0, one.z - Z0)).toBeGreaterThan(1e-3);
       }
@@ -390,9 +413,11 @@ describe('Ronde 11.2b: eerlijk gelabeld en geen klinisch getal', () => {
     expect(note).toMatch(/niet stijver/);
     expect(note).toMatch(/helemaal in dat stelsel/);
     expect(note).toMatch(/blijft de rand staan zoals het pincet hem liet tot de naald eruit is/);
-    expect(note).toMatch(/Onder een opgetilde rand ziet de naald weefsel/);
-    expect(note).toMatch(/Tussen de rekenstappen/);
-    expect(note).toMatch(/knikt op de randen van haar cellen/);
+    expect(note).toMatch(/komt de punt in de lucht uit/);
+    expect(note).toMatch(/gemiddeld over 1,0 mm/);
+    expect(note).toMatch(/Bij het doorhalen rekent het model met een vlakke rand/);
+    expect(note).toMatch(/lijf en kaken voelen het weefsel waar ze zijn/);
+    expect(note).toMatch(/De app meldt dat bij de uitsteek/);
   });
 
   it('N12 scan: naaldrand.ts heeft geen getallen buiten 0, 1 en 2', () => {
@@ -406,4 +431,393 @@ describe('Ronde 11.2b: eerlijk gelabeld en geen klinisch getal', () => {
     }
     expect(seen).toBeGreaterThan(40);
   });
+});
+
+/** A needle pose from the park to (c, theta) in `n` frames of 1/60 s, straight; the forceps held at `f`. */
+function moveTo(sim: OrSim, from: { c: Vec3; theta: number }, to: { c: Vec3; theta: number }, n: number, f: ForcepsPose, each: () => void) {
+  for (let i = 1; i <= n; i++) {
+    const a = i / n;
+    sim.update(1 / 60, [from.c[0] + (to.c[0] - from.c[0]) * a, from.c[1] + (to.c[1] - from.c[1]) * a, from.c[2] + (to.c[2] - from.c[2]) * a], from.theta + (to.theta - from.theta) * a, 0, 0, f);
+    each();
+  }
+}
+
+describe('Ronde 11.2b: eerste tegenlezing', () => {
+  it('T1 zweven: een naald die ruim boven de geëverteerde rand hangt, voelt niets (30°, 60°, 90°)', () => {
+    for (const theta of [30, 60, 90]) {
+      const e = everted(theta, 'A', { holder: undefined });
+      const before = e.sim.events.length;
+      let worst = 0;
+      let from = { c: PARK, theta: 200 };
+      for (const x of [-2, 1.3]) for (const z of [-8, -6, -4, -2]) for (const y of [9, 12]) for (const th of [150, 200, 250, 300]) {
+        const to = { c: [x, y, z] as Vec3, theta: th };
+        moveTo(e.sim, from, to, 20, e.at, () => { worst = Math.max(worst, e.sim.forcePeak.tissue, e.sim.forcePeak.needle); });
+        from = to;
+      }
+      expect(worst, `${theta}°`).toBe(0);
+      expect(e.sim.events.slice(before).map((ev) => ev.kind), `${theta}°`).toEqual([]);
+      expect(e.sim.holes.length, `${theta}°`).toBe(0);
+    }
+  }, 180_000);
+
+  it('T3 naaldvoerder loslaten: in de vastgehouden rand geen melding dat de naald terugschiet als hij niet springt', () => {
+    for (const theta of [30, 60]) {
+      const e = everted(theta);
+      const r = randAt(e.sim, X0, Z0, 'A');
+      const R = e.p.needleRadius;
+      const h = R - 2;
+      const sDeg = (Math.asin(h / R) * 180) / Math.PI;
+      const c: Vec3 = [X0, h, Z0 + R * Math.cos((sDeg * Math.PI) / 180)];
+      for (let i = 0; i <= 40; i++) {
+        const q = poseNaarWereld(r, { c: [c[0], c[1] + 10 - (10 * i) / 40, c[2]], theta: 180 + sDeg - 8, yaw: 0, roll: 0 });
+        e.sim.update(FRAME, q.c, q.theta, q.yaw, q.roll, e.at);
+      }
+      let th = 180 + sDeg - 8;
+      for (let i = 0; i < 40; i++) {
+        th += 1;
+        const q = poseNaarWereld(r, { c, theta: th, yaw: 0, roll: 0 });
+        e.sim.update(1 / 45, q.c, q.theta, q.yaw, q.roll, e.at);
+      }
+      expect(e.sim.inTissue, `${theta}°`).toBe(true);
+      const n = e.sim.events.length;
+      const tip = e.sim.tip();
+      e.sim.release();
+      const q = poseNaarWereld(r, { c, theta: th, yaw: 0, roll: 0 });
+      for (let i = 0; i < 5; i++) e.sim.update(FRAME, q.c, q.theta, q.yaw, q.roll, e.at);
+      const after = e.sim.tip();
+      expect(Math.hypot(after[0] - tip[0], after[1] - tip[1], after[2] - tip[2]), `${theta}°`).toBeLessThan(0.05);
+      expect(e.sim.events.slice(n).filter((ev) => /schiet de naald/.test(ev.text)), `${theta}°`).toEqual([]);
+    }
+  }, 120_000);
+
+  it('T4 bereik: ook met het minimum van het register haalt de weg terug P17 (bij 90° binnen 1e-3 mm)', () => {
+    const reg = JSON.parse(readFileSync(new URL('../../../../packages/parameters/data/or.json', import.meta.url), 'utf8')) as { parameters: { id: string; rows: [string, number, number, number][] }[] };
+    const row = (reg.parameters.find((x) => x.id === 'or.wond_terug_rondes') as { rows: [string, number, number, number][] }).rows[0] as [string, number, number, number];
+    for (const rondes of [row[2], row[1]]) {
+      const e = everted(90);
+      const w = e.sim.wond;
+      if (!w) throw new Error('geen wond');
+      const s = w.naaldStelsel(X0, Z0, 'A');
+      for (const h of [0.1, -0.5]) {
+        const p: Vec3 = [s.at[0] + h * s.ey[0], s.at[1] + h * s.ey[1], s.at[2] + h * s.ey[2]];
+        const back = w.terug(p, 'A', rondes, [X0 + 0.1, Z0 - 0.1]);
+        expect(Math.hypot(back.x - X0, back.z - Z0), `${rondes} rondes, ${h}`).toBeLessThan(1e-3);
+      }
+    }
+  }, 60_000);
+
+  it('T5 helling: de helling die de naald ziet, springt niet op de rand van een cel (60° en 90°)', () => {
+    for (const theta of [60, 90]) {
+      const e = everted(theta);
+      const w = e.sim.wond;
+      if (!w) throw new Error('geen wond');
+      // Either side of the grid lines z = −2 and x = 1, 0,01 mm apart.
+      for (const [a, b] of [[[1.3, -2.01], [1.3, -1.99]], [[0.99, -2.3], [1.01, -2.3]]] as [[number, number], [number, number]][]) {
+        const ka = kanteling(w.naaldStelsel(a[0], a[1], 'A'));
+        const kb = kanteling(w.naaldStelsel(b[0], b[1], 'A'));
+        expect(Math.abs(ka - kb), `${theta}° ${a} ${b}`).toBeLessThan(1);
+      }
+    }
+  }, 60_000);
+
+  it('T6 op het moment van prikken: kantelt het pincet na de prik verder, dan blijft de debrief de hoeken van de prik noemen', () => {
+    const e = everted(60);
+    const r = randAt(e.sim, X0, Z0, 'A');
+    const forceps = e.sim.greep?.hoek as number;
+    const tilt = kanteling(r.s);
+    slowPrickIn(e.sim, e.p, r, e.at);
+    expect(e.sim.current).toBeTruthy();
+    // Turn on to 70° about the hinge, the needle held where it is in the world.
+    const g = everted(70);
+    const to = g.at;
+    let at = e.at;
+    const q = e.sim.pose();
+    for (let i = 1; i <= 20; i++) {
+      at = { ...at, p: [at.p[0] + (to.p[0] - e.at.p[0]) / 20, at.p[1] + (to.p[1] - e.at.p[1]) / 20, at.p[2] + (to.p[2] - e.at.p[2]) / 20], pitch: at.pitch + (to.pitch - e.at.pitch) / 20 };
+      e.sim.update(FRAME, q.c, q.theta, q.yaw, q.roll, at);
+    }
+    expect(e.sim.greepPiek.hoek).toBeGreaterThan(forceps + 3);
+    const m = e.sim.metrics();
+    expect(m.find((x) => x.id === 'pincet_insteek_hoek')?.value).toBeCloseTo(forceps, 6);
+    expect(m.find((x) => x.id === 'pincet_insteek_oppervlak')?.value).toBeCloseTo(tilt, 6);
+  }, 60_000);
+
+  it('T6 glippen met de naald erin: ook dan hangt de rand aan de naald', () => {
+    // A low limit of the turn: the edge slips when the forceps turns on with the needle in.
+    const a = inEdge(30, null, { wond: { maxAngle: 33 } });
+    expect(a.sim.inTissue).toBe(true);
+    const q = a.sim.pose();
+    const g = everted(45);
+    let at = a.at;
+    for (let i = 1; i <= 30 && a.sim.greep; i++) {
+      at = { ...at, p: [at.p[0] + (g.at.p[0] - a.at.p[0]) / 30, at.p[1] + (g.at.p[1] - a.at.p[1]) / 30, at.p[2] + (g.at.p[2] - a.at.p[2]) / 30], pitch: at.pitch + (g.at.pitch - a.at.pitch) / 30 };
+      a.sim.update(FRAME, q.c, q.theta, q.yaw, q.roll, at);
+    }
+    expect(a.sim.geglipt).toBe(1);
+    expect(a.sim.inTissue).toBe(true);
+    expect(a.sim.wond?.vast).toBe('A');
+    expect(a.sim.events.some((ev) => ev.kind === 'pincet' && /glipt[^]*hangt aan de naald/.test(ev.text))).toBe(true);
+  }, 60_000);
+});
+
+/**
+ * The bite of `inEdge` with the needle holder, rigid in the frame of the edge held at `theta` (null: on the flat pad, the
+ * forceps beside it), `turn` frames of 1° at 1/45 s.
+ */
+function biteWithHolder(theta: number | null, turn: number) {
+  const e = theta === null ? { ...attempt(), at: undefined as ForcepsPose | undefined } : everted(theta);
+  const at = theta === null ? e.base : e.at;
+  const r = theta === null ? null : randAt(e.sim, X0, Z0, 'A');
+  const R = e.p.needleRadius;
+  const h = R - 2;
+  const sDeg = (Math.asin(h / R) * 180) / Math.PI;
+  const c: Vec3 = [X0, h, Z0 + R * Math.cos((sDeg * Math.PI) / 180)];
+  const pose = (cc: Vec3, th: number) => (r ? poseNaarWereld(r, { c: cc, theta: th, yaw: 0, roll: 0 }) : { c: cc, theta: th, yaw: 0, roll: 0 });
+  const start = 180 + sDeg - 8;
+  for (let i = 0; i <= 40; i++) {
+    const q = pose([c[0], c[1] + 10 - (10 * i) / 40, c[2]], start);
+    e.sim.update(FRAME, q.c, q.theta, q.yaw, q.roll, at);
+  }
+  let th = start;
+  for (let i = 1; i <= turn; i++) {
+    th += 1;
+    const q = pose(c, th);
+    e.sim.update(1 / 45, q.c, q.theta, q.yaw, q.roll, at);
+  }
+  return { ...e, at, r, c, th, pose };
+}
+
+const kinds = (sim: OrSim) => sim.events.map((ev) => ev.kind);
+
+describe('Ronde 11.2b: tweede tegenlezing', () => {
+  it('T1 kaakstop: op de vastgehouden rand houden de kaken de naald tegen zoals op het vlakke kussen (30° en 60°)', () => {
+    const flat = biteWithHolder(null, 150);
+    expect(flat.sim.jawFaults).toBe(1);
+    for (const theta of [30, 60]) {
+      const e = biteWithHolder(theta, 150);
+      expect(e.sim.greep?.zijde, `${theta}°`).toBe('A');
+      expect(e.sim.jawFaults, `${theta}°`).toBe(flat.sim.jawFaults);
+      expect(e.sim.tears, `${theta}°`).toBe(flat.sim.tears);
+      expect(kinds(e.sim).includes('uitsteek'), `${theta}°`).toBe(kinds(flat.sim).includes('uitsteek'));
+    }
+  }, 120_000);
+
+  it('T2 geen contact in de lucht: lijf en kaken voelen geen weefsel waar het niet is (30° recht omlaag, 90° stil, 60° met naaldvoerder)', () => {
+    // 30°: straight down in the world, stopping with the tip 1 mm above the drawn surface point.
+    const a = everted(30, 'A', { holder: undefined });
+    const top = randAt(a.sim, X0, Z0, 'A').s.at;
+    const R = a.p.needleRadius;
+    const n0 = a.sim.events.length;
+    for (let i = 0; i <= 90; i++) a.sim.update(FRAME, [top[0], top[1] + 1 + 9 - (9 * i) / 90 + R * 0, top[2] + R], 180, 0, 0, a.at);
+    expect(a.sim.tip()[1] - top[1]).toBeCloseTo(1, 6);
+    expect(a.sim.events.slice(n0).map((ev) => ev.kind)).toEqual([]);
+    expect(a.sim.errors.schacht).toBe(0);
+    // 90°: the needle still high above the edge, then away from the wound.
+    const b = everted(90, 'A', { holder: undefined });
+    const n1 = b.sim.events.length;
+    for (let i = 0; i < 120; i++) b.sim.update(FRAME, [X0, 12, -1.5 + R], 180, 0, 0, b.at);
+    for (let i = 1; i <= 60; i++) b.sim.update(FRAME, [X0, 12, -1.5 + R - (8 * i) / 60], 180, 0, 0, b.at);
+    expect(b.sim.events.slice(n1).map((ev) => ev.kind)).toEqual([]);
+    expect(b.sim.loadPeaks.naaldlijf).toBe(0);
+    expect(b.sim.loadPeaks.punt).toBe(0);
+    // 60° with the needle holder: the bite of T1 from high above; the jaws stop no earlier than with the tip at the surface.
+    const c = everted(60);
+    const r = randAt(c.sim, X0, Z0, 'A');
+    const h = R - 2;
+    const sDeg = (Math.asin(h / R) * 180) / Math.PI;
+    const cc: Vec3 = [X0, h, Z0 + R * Math.cos((sDeg * Math.PI) / 180)];
+    let firstStop: number | null = null;
+    for (let i = 0; i <= 200 && firstStop === null; i++) {
+      const q = poseNaarWereld(r, { c: [cc[0], cc[1] + 10 - (10 * i) / 200, cc[2]], theta: 180 + sDeg - 8, yaw: 0, roll: 0 });
+      c.sim.update(FRAME, q.c, q.theta, q.yaw, q.roll, c.at);
+      if (c.sim.jawFaults > 0) firstStop = i;
+    }
+    expect(firstStop, 'de kaken raken niets zolang de punt boven het weefsel is').toBeNull();
+  }, 120_000);
+
+  it('T4 uitsteek in de andere rand vanuit het stelsel: de app zegt dat dat deel niet is nagebootst en hoe ver de naald van het gat is', () => {
+    const e = inEdge(150, null);
+    expect(kinds(e.sim)).toContain('uitsteek');
+    const exit = e.sim.current?.exit as Vec3;
+    expect(exit[2]).toBeGreaterThan(0);
+    const warn = e.sim.events.find((ev) => ev.kind === 'pincet' && /modelgrens \(11\.2b\)/.test(ev.text));
+    expect(warn, 'melding').toBeTruthy();
+    const d = Math.hypot(...(puntNaarWereld(e.r, exit).map((v, k) => v - (exit[k] as number)) as [number, number, number]));
+    expect(d).toBeGreaterThan(1);
+    expect(warn?.text).toContain(`${d.toFixed(1).replace('.', ',')} mm`);
+    // Not on the flat pad, and not for a bite that comes out in the held edge itself.
+    const flat = attempt({ holder: undefined });
+    expect(flat.sim.events.some((ev) => /modelgrens \(11\.2b\)/.test(ev.text))).toBe(false);
+  }, 60_000);
+
+  it('T5 vrije lengte en greep na loslaten: op de gekantelde rand zoals op het vlakke kussen (30° en 60°)', () => {
+    const flat = biteWithHolder(null, 40);
+    expect(flat.sim.inTissue).toBe(true);
+    flat.sim.release();
+    const free0 = flat.sim.freeLength();
+    const reach0 = flat.sim.reach();
+    expect(free0).toBeGreaterThan(1);
+    for (const theta of [30, 60]) {
+      const e = biteWithHolder(theta, 40);
+      expect(e.sim.inTissue, `${theta}°`).toBe(true);
+      expect(e.sim.jawFaults, `${theta}°`).toBe(0);
+      const n = e.sim.events.length;
+      e.sim.release();
+      expect(e.sim.moved, `${theta}°`).toBe(flat.sim.moved);
+      expect(e.sim.events.slice(n).filter((ev) => /schiet de naald/.test(ev.text)), `${theta}°`).toEqual([]);
+      expect(Math.abs(e.sim.freeLength() - free0), `${theta}°`).toBeLessThan(0.05);
+      expect(e.sim.reach(), `${theta}°`).toBe(reach0);
+    }
+  }, 120_000);
+
+  it('T6 tekening: ringen en gelegde steken staan op de gekantelde rand (de tekening leest wereldpunt)', () => {
+    const e = everted(60, 'A', { holder: undefined });
+    const m = e.sim.marker(0).entry;
+    const w = e.sim.wereldpunt(m);
+    expect(Math.hypot(w[0] - m[0], w[1] - m[1], w[2] - m[2])).toBeGreaterThan(1);
+    const src = readFileSync(new URL('./view.ts', import.meta.url), 'utf8');
+    const body = (name: string) => src.slice(src.indexOf(`private ${name}(`), src.indexOf('\n  }\n', src.indexOf(`private ${name}(`)));
+    expect(body('rebuildMarks')).toMatch(/sim\.wereldpunt\(p\)/);
+    expect(body('drawDone')).toMatch(/sim\.wereldpunt\(\[s\.entry/);
+    expect(body('drawDone')).toMatch(/sim\.wereldpunt\(\[s\.exit/);
+  });
+
+  it('T7 P13 wereld: na de stap staat de naald in de wereld waar de hand hem houdt', () => {
+    const e = everted(60, 'A', { holder: undefined });
+    const r = randAt(e.sim, X0, Z0, 'A');
+    const R = e.p.needleRadius;
+    let seen = 0;
+    for (let i = 0; i <= 40; i++) {
+      const q = poseNaarWereld(r, { c: [X0, 0.2 + 3 - (3 * i) / 40, Z0 + R], theta: 180, yaw: 0, roll: 0 });
+      e.sim.update(FRAME, q.c, q.theta, q.yaw, q.roll, e.at);
+      if (!e.sim.naaldRand) continue;
+      seen++;
+      const p = e.sim.pose();
+      expect(Math.hypot(p.c[0] - q.c[0], p.c[1] - q.c[1], p.c[2] - q.c[2]), `${i}`).toBeLessThan(1e-9);
+      expect(Math.abs(p.theta - q.theta), `${i}`).toBeLessThan(1e-9);
+    }
+    expect(seen, 'stappen in het stelsel').toBeGreaterThan(20);
+  }, 60_000);
+
+  it('T7 P14 laatste steek: de debrief noemt de hoeken van de laatste insteek, niet van de eerste', () => {
+    const e = everted(60, 'A', { holder: undefined });
+    const r = randAt(e.sim, X0, Z0, 'A');
+    slowPrickIn(e.sim, e.p, r, e.at);
+    expect(e.sim.current).toBeTruthy();
+    const first = e.sim.metrics().find((x) => x.id === 'pincet_insteek_hoek')?.value as number;
+    // Back out, upwards in the frame, and the forceps back to 30° along the hinge.
+    const R = e.p.needleRadius;
+    for (let i = 1; i <= 30; i++) {
+      const q = poseNaarWereld(r, { c: [X0, -0.2 + i * 0.3, Z0 + R], theta: 180, yaw: 0, roll: 0 });
+      e.sim.update(FRAME, q.c, q.theta, q.yaw, q.roll, e.at);
+    }
+    expect(e.sim.inTissue).toBe(false);
+    const g = everted(30, 'A', { holder: undefined });
+    let at = e.at;
+    for (let i = 1; i <= 30; i++) {
+      at = { ...at, p: [at.p[0] + (g.at.p[0] - e.at.p[0]) / 30, at.p[1] + (g.at.p[1] - e.at.p[1]) / 30, at.p[2] + (g.at.p[2] - e.at.p[2]) / 30], pitch: at.pitch + (g.at.pitch - e.at.pitch) / 30 };
+      e.sim.update(FRAME, PARK, 200, 0, 0, at);
+    }
+    const second = e.sim.greep?.hoek as number;
+    expect(Math.abs(second - first)).toBeGreaterThan(10);
+    // Down again 0,5 mm further along (slowPrickIn stops at the first prick of the run, so here by hand).
+    const r2 = randAt(e.sim, X0 + 0.5, Z0, 'A');
+    const ins = () => e.sim.events.filter((ev) => ev.kind === 'insteek').length;
+    const n = ins();
+    for (let y = 3; y > -1.5 && ins() === n; y -= y > 0.6 ? 0.1 : 0.001) {
+      const q = poseNaarWereld(r2, { c: [X0 + 0.5, y, Z0 + R], theta: 180, yaw: 0, roll: 0 });
+      e.sim.update(FRAME, q.c, q.theta, q.yaw, q.roll, at);
+    }
+    expect(ins()).toBe(n + 1);
+    expect(e.sim.randInsteken.length).toBe(2);
+    expect(e.sim.metrics().find((x) => x.id === 'pincet_insteek_hoek')?.value).toBeCloseTo(second, 6);
+  }, 120_000);
+
+  it('T7 P15 opnieuw pakken: zolang de rand aan de naald hangt, pakt het pincet hem niet, en de app zegt waarom', () => {
+    const a = inEdge(40, 25);
+    expect(a.sim.wond?.vast).toBe('A');
+    const g0 = a.sim.grepen;
+    const q = poseNaarWereld(a.r, { c: a.c, theta: a.th, yaw: 0, roll: 0 });
+    // The open forceps back down onto the edge where it grasped, and closed there.
+    const down = upright('A', [0, 0, -1], 4);
+    let f: ForcepsPose = { ...a.at, open: 4 };
+    for (let i = 1; i <= 12; i++) a.sim.update(FRAME, q.c, q.theta, q.yaw, q.roll, mixF(f, down, i / 12));
+    f = down;
+    for (let i = 1; i <= 6; i++) a.sim.update(FRAME, q.c, q.theta, q.yaw, q.roll, mixF(f, { ...down, open: 0 }, i / 6));
+    expect(a.sim.greep).toBeNull();
+    expect(a.sim.grepen).toBe(g0);
+    expect(a.sim.events.some((ev) => ev.kind === 'pincet' && /hangt nog aan de naald/.test(ev.text))).toBe(true);
+    // A needle that went in before the grasp does not hold the edge up: opening lets it go back at once.
+    const b = attempt({ holder: undefined });
+    slowPrickIn(b.sim, b.p, null, b.base, 0.6);
+    expect(b.sim.inTissue).toBe(true);
+    const p0: Vec3 = [X0 + 3, 0, -1];
+    // The needle stays where it pricked; the forceps grasps the edge 3 mm along, lifts it 2 mm and opens.
+    const pose = b.sim.pose();
+    const hold = (f: ForcepsPose) => b.sim.update(FRAME, pose.c, pose.theta, pose.yaw, pose.roll, f);
+    let at = b.base;
+    for (const f of [upright('A', [p0[0], 2, p0[2]], 4), upright('A', p0, 4), upright('A', p0, 0), upright('A', [p0[0], 2, p0[2]], 0)]) {
+      for (let i = 1; i <= 6; i++) hold(mixF(at, f, i / 6));
+      at = f;
+    }
+    expect(b.sim.greep?.zijde).toBe('A');
+    expect(b.sim.inTissue).toBe(true);
+    expect(b.sim.naaldRand, 'de naald wordt in het stelsel van de rand gelezen').toBeTruthy();
+    hold({ ...at, open: 4 });
+    expect(b.sim.inTissue).toBe(true);
+    expect(b.sim.grepen).toBe(1);
+    expect(b.sim.greep).toBeNull();
+    expect(b.sim.wond?.vast).toBeNull();
+  }, 120_000);
+
+  it('T7 P16 met bewegend pincet: na de prik wiebelt het pincet; de hele hap geeft bij elke beeldsnelheid dezelfde uitsteek', () => {
+    const run = (rate: Frames) => {
+      const e = everted(30, 'A', { holder: undefined });
+      const r = randAt(e.sim, X0, Z0, 'A');
+      const R = e.p.needleRadius;
+      const h = R - 2;
+      const sDeg = (Math.asin(h / R) * 180) / Math.PI;
+      const c: Vec3 = [X0, h, Z0 + R * Math.cos((sDeg * Math.PI) / 180)];
+      const start = 180 + sDeg - 8;
+      for (let i = 0; i <= 40; i++) {
+        const q = poseNaarWereld(r, { c: [c[0], c[1] + 10 - (10 * i) / 40, c[2]], theta: start, yaw: 0, roll: 0 });
+        e.sim.update(FRAME, q.c, q.theta, q.yaw, q.roll, e.at);
+      }
+      // 170° in 2 s, not linear in time; the forceps wiggles 0,1 mm along the wound.
+      let t = 0;
+      for (const d of frames(rate, 2)) {
+        t += d;
+        const s = Math.min(t, 2) / 2;
+        const q = poseNaarWereld(r, { c, theta: start + 170 * s * s, yaw: 0, roll: 0 });
+        const f: ForcepsPose = { ...e.at, p: [e.at.p[0] + 0.1 * Math.sin(2 * Math.PI * t), e.at.p[1], e.at.p[2]] };
+        e.sim.update(d, q.c, q.theta, q.yaw, q.roll, f);
+      }
+      return e.sim;
+    };
+    const ref = run(1000);
+    const ex = ref.current?.exit as Vec3;
+    expect(ex, 'uitsteek').toBeTruthy();
+    for (const rate of [...RATES, 'reeks'] as Frames[]) {
+      const s = run(rate);
+      const e2 = s.current?.exit as Vec3;
+      expect(e2, `${rate}`).toBeTruthy();
+      expect(Math.hypot(e2[0] - ex[0], e2[2] - ex[2]), `${rate}`).toBeLessThan(0.02);
+      expect(rel(s.current?.punctureForce as number, ref.current?.punctureForce as number), `${rate}`).toBeLessThan(0.01);
+      expect(s.tears, `${rate}`).toBe(ref.tears);
+    }
+  }, 240_000);
+
+  it('T8 glipmelding: hangt de rand aan de naald, dan zegt de melding niet dat opnieuw pakken kan', () => {
+    const a = inEdge(30, null, { wond: { maxAngle: 33 } });
+    const q = a.sim.pose();
+    const g = everted(45);
+    let at = a.at;
+    for (let i = 1; i <= 30 && a.sim.greep; i++) {
+      at = { ...at, p: [at.p[0] + (g.at.p[0] - a.at.p[0]) / 30, at.p[1] + (g.at.p[1] - a.at.p[1]) / 30, at.p[2] + (g.at.p[2] - a.at.p[2]) / 30], pitch: at.pitch + (g.at.pitch - a.at.pitch) / 30 };
+      a.sim.update(FRAME, q.c, q.theta, q.yaw, q.roll, at);
+    }
+    const slip = a.sim.events.find((ev) => ev.kind === 'pincet' && /glipt/.test(ev.text));
+    expect(slip?.text).toMatch(/hangt aan de naald/);
+    expect(slip?.text).not.toMatch(/open en sluit het pincet om opnieuw te pakken/);
+  }, 60_000);
 });

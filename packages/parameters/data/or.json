@@ -1092,7 +1092,7 @@
    "id": "or.wond_terug_rondes",
    "description": "Aantal rondes van de weg terug: van een punt in de ruimte naar het rustkussen van de vastgehouden wondrand, waar de naald gelezen wordt (vast aantal, zodat naspelen hetzelfde geeft)",
    "unit": "n",
-   "source": "Eigen modelkeuze bouwer ronde 11.2b (7 december 2026), geen bron: numerieke keuze uit de meting van de fysica-ontwerper (scripts/dev/r11_2/proef6_naald.ts: na 10 rondes 3e-4 mm bij 90 graden; in de wond van 11.2a na 10 rondes 1,3e-3 mm, daarom 20); geen weefseleigenschap (A296).",
+   "source": "Eigen modelkeuze bouwer ronde 11.2b (7 december 2026), geen bron: numerieke keuze uit de meting van de fysica-ontwerper (scripts/dev/r11_2/proef6_naald.ts: na 10 rondes 3e-4 mm bij 90 graden; in de wond van 11.2a, met de helling gemiddeld over 1 mm, bij 90 graden 0,1 mm boven het oppervlak na 15 rondes 4e-4 mm en na 20 rondes 7e-5 mm; daarom 20, ondergrens 15); geen weefseleigenschap (A296).",
    "confidence": "low",
    "reviewed_by": null,
    "reviewed_on": null,
@@ -1101,8 +1101,26 @@
     [
      "alle",
      20,
-     4,
-     30
+     15,
+     40
+    ]
+   ]
+  },
+  {
+   "id": "or.wond_helling_mm",
+   "description": "Over hoeveel van het rustkussen de helling van de vastgehouden rand wordt gemiddeld waar de naald hem leest (de maas knikt op de randen van haar cellen)",
+   "unit": "mm",
+   "source": "Eigen modelkeuze bouwer ronde 11.2b (tegenlezing, 7 december 2026), geen bron: numerieke keuze, de celgrootte van de fijne maas (voorstel van de fysica-ontwerper, scripts/dev/r11_2/voorstel.md, 3.5); geen weefseleigenschap (A301).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     0.5,
+     2
     ]
    ]
   },
