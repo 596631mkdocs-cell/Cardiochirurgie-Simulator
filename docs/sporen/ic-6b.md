@@ -16,7 +16,7 @@ Stapel, van onder naar boven. Samenvoegen gaat in deze volgorde:
    - Wacht op de review door Astra.
 2. **#55** `ronde-6b-A-5-6-criteria` → #53: de criteria van 6b-A.5 en 6b-A.6, met het advies over het afstelscript.
    Alleen docs. Bijgewerkt met #53 (a618b3c).
-3. **6b-A.6** `ronde-6b-A-6-afstelscript` → #55: het afstelscript is gebouwd. Pull request: zie hieronder.
+3. **6b-A.6** `ronde-6b-A-6-afstelscript` → #55: het afstelscript is gebouwd, pull request #65.
    - Alleen scripts, tests en docs. Model en register zijn ongewijzigd.
    - Tweelingproef V1: kosten 0,0080, één combinatie vast. V1 loopt tegen het budget van 400 evaluaties aan.
    - Tweelingproef V2: kosten 0,000018. `reexpl.open_s` en drie combinaties liggen vast.
@@ -69,4 +69,4 @@ doe metingen tot #53 is samengevoegd.
    - Zonder keuze: R6-3 blijft gelden en B4 hangt aan 3,3 s marge.
 3. **6b-A.5, drie beslispunten** (zie `docs/rondes/ronde-6b-A.md`, 6b-A.5). Zonder keuze geldt het voorstel daar zodra
    6b-A.5 gebouwd wordt.
-4. **Samenvoegen**: #53 → #55 → 6b-A.6, van onder naar boven.
+4. **Samenvoegen**: #53 → #55 → #65, van onder naar boven.
