@@ -349,10 +349,12 @@ describe('F3 · L1–L4 toegangen en lumens', () => {
     r.runFor(60);
     expect(r.lumenOf('dobutamine')).toBe(null);
     expect(r.lumenOf('noradrenaline')).toBe(s.pump_lumens.noradrenaline);
-    // Het vrijgekomen lumen gaat naar het volgende nieuwe middel.
+    // Tegenlezing R17.1 B T5 (A511, vervangt A474): het vrijgekomen lumen gaat meteen naar milrinon, dat zonder lumen liep;
+    // een volgend nieuw middel krijgt er dan geen.
+    expect(r.lumenOf('milrinon')).toBe(free[0]);
     r.act({ type: 'infusion_set', drug: 'vasopressine', dose: 0.02 });
     r.step();
-    expect(r.lumenOf('vasopressine')).toBe(free[0]);
+    expect(r.lumenOf('vasopressine')).toBe(null);
   });
 });
 
