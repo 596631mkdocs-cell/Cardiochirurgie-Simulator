@@ -110,8 +110,8 @@ describe('Ronde 10.0 (M2): wat getoond wordt, telt mee (kruisproef K8)', () => {
     let shown = 0;
     let ok = true;
     run(() => {
-      shown = Math.max(shown, sim.force.tissue);
-      if (sim.force.tissue > Math.max(...Object.values(sim.loadPeaks)) + 0) ok = false;
+      shown = Math.max(shown, sim.forcePeak.tissue); // N5 L16
+      if (sim.forcePeak.tissue > Math.max(...Object.values(sim.loadPeaks)) + 0) ok = false; // N5 L16
     });
     return { shown, ok };
   }

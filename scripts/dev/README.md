@@ -35,10 +35,10 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
   lek; `--schrijf` schrijft `docs/kalibratie/F14-vocht-V1.md`; alleen meten).
 - Review R8c.3: `review-r8c3.ts` (de proeven van de reviewer voor B1, B2, B3, B5 en B7 op de gegevens van het paneel
   Wat als; draai met `pnpm exec vite-node`).
-- Ronde 17.1: `r17_1_referentie.ts` (N1: uitkomsthash, vingerafdruk, eindstand en runlog van elke casus, elk
-  patiëntnummer en elke voorbeeldrun; schrijft `content/test/reference/r17-1-referentie.json`, of vergelijkt met
-  `--controle` en stopt bij een verschil met code 1; ongeveer drie minuten); `ronde17_content.py` (schrijft overdracht,
-  voorgeschiedenis, OK-verslag, aanwijzingen, toegangen en lumens in de elf casussen).
+- Meting R8c (exact naspelen per omgeving): `replay-gepaard/` met `node.ts` (vingerafdruk per stap, toestand, alle
+  Math-aanroepen, reikwijdte over 33 runs; elke Node-versie), `build.mjs` (één HTML-bestand voor Firefox, Safari en
+  Chrome), `chromium.mjs` en `chromium-herreken.mjs` (hetzelfde in de Chromium van Playwright). Uitleg en uitkomst in
+  `docs/meting-replay-omgevingen.md`.
 
 ## OK
 
@@ -61,7 +61,9 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
   `shot10_1.mjs` (het pincet: beginstand, open, dicht, op het weefsel, naast de naald bij de uitsteek).
 - Ronde 11 (meting, geen productcode): `r11_kussen/` (het eerste model met XPBD, het quasi-statische voorstel, hun
   proeven en de beeldsnelheid in de browser; overzicht en commando's in `r11_kussen/README.md`).
-- Ronde 11.1: `r11_fysica_ok.mjs` (N8: rekentijd van `sim.update` per beeld in de build, terwijl de punt over het
-  kussen glijdt en het pincet schuift; gemiddeld, mediaan en p95).
+- Ronde 11.1: `r11_fysica_ok.mjs` (N8, herzien na review R11.1 B7: rekentijd van een beeld van precies twee
+  fysicastappen in de build, terwijl de punt over het kussen glijdt en het pincet schuift; A alleen `sim.update`, B met
+  één uitlezing van de opgeloste maas; koud en warm, de opwarming apart; stopt met een foutcode als de naald niet
+  glijdt).
 - Ronde 11.2 (meting, geen productcode): `r11_2/` (snede, greep en eversie: prototype en proeven van de
   fysica-ontwerper; overzicht en commando's in `r11_2/README.md`).

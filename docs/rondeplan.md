@@ -32,6 +32,7 @@ staat in `docs/tijdpad-R2.md`. Nieuwe rondes staan elk in een eigen bestand in
 | 15 | IC en OK | De dienstmodus (M6): één klok met een taakwachtrij | 15.1: criteria in PR #52 (alleen docs); bouw gestapeld op #50 | `docs/rondes/ronde-15.md` |
 | 17 | IC | De patiënt aan bed (na het speelmoment van 2 december) | 17.1 gebouwd, PR #50; review R17.1 (#58) in verwerking | `docs/rondes/ronde-17.md` |
 | U3 | UI | IC aan bed (B) en voorschrijven (B), met F6, F7 en F10 uit het speelmoment van 2 december | samengevoegd (#41); aanvulling U3.11–U3.15 uit #38 in review | `docs/rondes/ronde-U3.md` |
+| U4 | UI | Debrief als verslag in lagen (B): inhoudsopgave, één kolom, in het kort en beslismomenten bovenaan | in review | `docs/rondes/ronde-U4.md` |
 
 ## Ronde 1 — Eerlijke beoordeling en terugkoppeling (klaar)
 
