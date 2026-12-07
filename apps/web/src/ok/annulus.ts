@@ -19,7 +19,8 @@ import type { ForcepsPose } from './forceps';
 import { driveIdeal } from './holder';
 import { withNeedle, type SimSetup } from './needles';
 import { orParams } from './params';
-import { cv, needleFrame, needlePoint, OrSim, START_THETA, type NeedleFrame, type OrParams, type Stitch, type Vec3 } from './sim';
+import type { NeedlePose } from './holder';
+import { cv, mixPose, needleFrame, needlePoint, OrSim, START_THETA, type NeedleFrame, type OrParams, type Stitch, type Vec3 } from './sim';
 
 export interface MvParams {
   cc: number;
@@ -430,6 +431,16 @@ export function freshAnnulusNeedle(mv: MvParams, radius = mv.needleRadius) {
 
 /** Points along the needle body, for the risk check. */
 const BODY_SAMPLES = 24;
+/**
+ * Review R11.1 (tegenlezing T3): the way of the needle within one physics step is judged every so far (mm, a bound on
+ * the move of any point of the needle: how far its centre moves plus its radius times how far it turns), in at most this
+ * many parts. Numerical: the free distance to a structure changes at most as fast as the needle moves, so it is known to
+ * within half this length.
+ */
+const SWEEP_MM = 0.25;
+const SWEEP_MAX = 96;
+/** Two steps over the same way are divided into the same number of parts, also when rounding makes one a hair longer. */
+const SWEEP_EPS = 1e-6;
 
 /** The task: landmarks first, then the row of stitches; the physics is an OrSim with the annulus rule. */
 export class AnnulusTask {
@@ -444,6 +455,10 @@ export class AnnulusTask {
   hits: { t: number; risk: RiskId; attempt: number; counted: boolean }[] = [];
   private attempt = 0;
   private wasIn = false;
+  /** The needle after the last physics step, and that step's moment: the start of the way of the next one. */
+  private lastNeedle: NeedlePose | null = null;
+  private lastResets = 0;
+  private lastMoved = 0;
   private pass = this.freshPass();
   /** The track of the current bite, kept because the physics clears it when a stitch is done. */
   private lastTrack: Vec3[] = [];
@@ -466,6 +481,7 @@ export class AnnulusTask {
       rule: (s, exit, track) => this.rule(s, exit, track),
       fresh: () => freshAnnulusNeedle(mv, radius),
       stitchesToFinish: 2 + mv.posteriorStitches,
+      afterStep: () => this.afterStep(),
       ...(setup ? { needle: setup.needle, holder: setup.holder, ...(setup.forceps ? { forceps: setup.forceps } : {}) } : {}),
     });
   }
@@ -526,22 +542,45 @@ export class AnnulusTask {
     return null;
   }
 
-  /** Advance the physics and check the needle against the risk structures. Round 10.1: with the pose of the forceps. */
+  /**
+   * Advance the physics; the needle is checked against the risk structures after every physics step (`afterStep`).
+   * Round 10.1: with the pose of the forceps.
+   */
   update(dt: number, c: Vec3, theta: number, yaw = 0, roll = 0, f?: ForcepsPose) {
     if (this.stage !== 'steken') return;
     const sim = this.sim;
     if (sim.current) this.lastTrack = sim.trackPoints();
     sim.update(dt, c, theta, yaw, roll, f);
-    if (sim.inTissue) {
-      if (!this.wasIn && !sim.current?.exit) {
-        // A new pass into the tissue.
-        this.attempt++;
-        this.pass = this.freshPass();
-      }
-      this.checkRisks();
-    }
-    this.wasIn = sim.inTissue;
     this.sync();
+  }
+
+  /**
+   * Review R11.1 (B2): after each physics step. A frame can hold up to twelve steps; a needle that passes through a
+   * structure and on within one frame was judged only where the frame ended. Every step in which the needle is in the
+   * tissue is judged now, from the step of the entry up to the last one before it is out, at the moment of that step.
+   */
+  private afterStep() {
+    const sim = this.sim;
+    const now = sim.pose();
+    const inNow = sim.inTissue;
+    if (inNow && !this.wasIn && !sim.current?.exit) {
+      // A new pass into the tissue.
+      this.attempt++;
+      this.pass = this.freshPass();
+    }
+    // The way of this step, from where the needle was after the last one. A needle the simulation placed itself (a fresh
+    // needle, or back onto its track) did not travel the way in between: only where it is now is judged.
+    const jumped = sim.resets !== this.lastResets || sim.moved !== this.lastMoved;
+    // The way the needle went in this step, with the moments of the hand (second tegenlezing): a hand that held still and
+    // then moved, or went there and back within the step, is judged where and when it was.
+    if (inNow || (this.wasIn && !jumped)) this.checkRisks(jumped || !this.lastNeedle ? [{ t: sim.t, pose: now }] : sim.stepPath);
+    this.lastNeedle = now;
+    this.lastResets = sim.resets;
+    this.lastMoved = sim.moved;
+    this.wasIn = inNow;
+    // A stitch completed in this step is recorded with the pass it belongs to, before a later step starts a new one.
+    this.sync();
+    if (sim.current) this.lastTrack = sim.trackPoints();
   }
 
   /** Smallest clearance to each structure in the current or last pass through the tissue (for a bite that did not count). */
@@ -579,19 +618,51 @@ export class AnnulusTask {
     return ok;
   }
 
-  private checkRisks() {
+  /**
+   * The needle against the risk structures along its way in one physics step (review R11.1, B2, tegenlezing T3 and the
+   * second tegenlezing): the poses of the hand from the last step to this one, each with its moment. The way is walked in
+   * equal parts of at most `SWEEP_MM`, counted along the whole way, so that the same motion is judged at the same places
+   * however the frames cut it up. Only what is under the surface counts. A hit is logged at the moment the hand was there.
+   */
+  private checkRisks(way: { t: number; pose: NeedlePose }[]) {
     const sim = this.sim;
     const p = sim.p;
-    for (let i = 0; i <= BODY_SAMPLES; i++) {
-      const q = needlePoint(sim.c, p.needleRadius, sim.theta - (p.needleArc * i) / BODY_SAMPLES, sim.frame);
-      if (q[1] >= 0) continue;
-      for (const risk of this.annulus.risks) {
-        const d = this.annulus.clearance(q, risk);
-        if (d < this.pass.min[risk.id]) this.pass.min[risk.id] = d;
-        if (d < 0 && !this.pass.hit.has(risk.id)) {
-          this.pass.hit.add(risk.id);
-          this.hits.push({ t: sim.t, risk: risk.id, attempt: this.attempt, counted: false });
-          sim.logEvent('risico', `De naald gaat door ${RISK_DE_NL[risk.id]}: ${RISK_CONSEQUENCE[risk.id]}. Dit gevolg blijft, ook als de steek wordt teruggetrokken.`);
+    const points = (q: NeedlePose): Vec3[] => {
+      const frame = needleFrame(q.yaw, q.roll);
+      const out: Vec3[] = [];
+      for (let i = 0; i <= BODY_SAMPLES; i++) out.push(needlePoint(q.c, p.needleRadius, q.theta - (p.needleArc * i) / BODY_SAMPLES, frame));
+      return out;
+    };
+    // How far the needle can have moved between two poses: its centre, plus its radius times every turn.
+    const span = (a: NeedlePose, b: NeedlePose) => Math.hypot(b.c[0] - a.c[0], b.c[1] - a.c[1], b.c[2] - a.c[2])
+      + p.needleRadius * rad(Math.abs(b.theta - a.theta) + Math.abs(b.yaw - a.yaw) + Math.abs(b.roll - a.roll));
+    const upTo = [0];
+    for (let i = 1; i < way.length; i++) upTo.push((upTo[i - 1] as number) + span((way[i - 1] as { pose: NeedlePose }).pose, (way[i] as { pose: NeedlePose }).pose));
+    const total = upTo[upTo.length - 1] as number;
+    const parts = Math.max(1, Math.min(SWEEP_MAX, Math.ceil(total / SWEEP_MM - SWEEP_EPS)));
+    const last = way[way.length - 1] as { t: number; pose: NeedlePose };
+    let seg = 1;
+    for (let k = 1; k <= parts; k++) {
+      let at = last;
+      if (k < parts) {
+        const far = (total * k) / parts;
+        while (seg < way.length - 1 && (upTo[seg] as number) < far) seg++;
+        const a = way[seg - 1] as { t: number; pose: NeedlePose };
+        const b = way[seg] as { t: number; pose: NeedlePose };
+        const len = (upTo[seg] as number) - (upTo[seg - 1] as number);
+        const f = len > 0 ? (far - (upTo[seg - 1] as number)) / len : 1;
+        at = { t: a.t + (b.t - a.t) * f, pose: mixPose(a.pose, b.pose, f) };
+      }
+      for (const q of points(at.pose)) {
+        if (q[1] >= 0) continue;
+        for (const risk of this.annulus.risks) {
+          const d = this.annulus.clearance(q, risk);
+          if (d < this.pass.min[risk.id]) this.pass.min[risk.id] = d;
+          if (d < 0 && !this.pass.hit.has(risk.id)) {
+            this.pass.hit.add(risk.id);
+            this.hits.push({ t: at.t, risk: risk.id, attempt: this.attempt, counted: false });
+            sim.logEvent('risico', `De naald gaat door ${RISK_DE_NL[risk.id]}: ${RISK_CONSEQUENCE[risk.id]}. Dit gevolg blijft, ook als de steek wordt teruggetrokken.`, at.t);
+          }
         }
       }
     }
