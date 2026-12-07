@@ -871,6 +871,13 @@ van 3 december, punt 4). Elk punt staat ook in het eindbericht, zodat de gebruik
     stap uit de vastgelegde weg van de naaldhand. Het pincet beweegt los daarvan: tilt het in 2 ms en staat het dan
     stil, dan viel het glippen 3,2 ms te laat, en een naaldhand die in de lucht bewoog verschoof het. Het pincet heeft
     nu zijn eigen vastgelegde weg (`P4 tijdstip`, faalde eerst).
+11. **Na de twee tegenlezingen (7 december; voorstel van de bouwer, geldt volgens het besluit van 3 december, punt 4).**
+    Een rekgrens bij de greep: een cel die groter wordt dan `or.greep_max_volume` (2, de bovengrens van P3) keer haar
+    rustvolume laat de rand glippen (A292). Zonder die grens rekte recht tillen de cellen tot 7 keer. Het rooster van P4
+    eindigt daardoor 61 heel en 59 geglipt (was 79 en 41); de verwachting in `P4 rooster` is aangepast. De eversiehoek
+    is de kanteling van het vastgehouden vlakje (A291), de debrief telt ook kantelen naar binnen. Niet gebouwd, wel
+    gelabeld: tafel onder de losse strook (A290), contact van de wanden op de werkelijke afstand (A293), een fijner
+    rooster (A294).
 
 ## Kleine keuzes, door de bouwer gemaakt (11.2)
 
