@@ -380,23 +380,7 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   het kind harder gaat ademen en zijn piekinspiratoire flow boven de ingestelde flow komt: daalt ze geleidelijk of vrij
   plotseling? Het model laat haar scherp dalen vanaf het punt waar beide flows gelijk zijn. Daardoor kan de hypoxische
   ademprikkel niet sterker zijn dan 0,03 per mmHg zonder dat de ademfrequentie gaat slingeren (A429).
-- **V360** (IC 17.1, F1) Voor een IC-verpleegkundige of intensivist, per casus: waarom belt een verpleegkundige op dat
-  moment, en wat vraagt ze? Of komt de arts op dat moment al aan bed (nu V5, V8, K1, K6, K7)? Tekst per casus in
-  `docs/verslag-ronde-17.md`.
-- **V361** (IC 17.1, F2) Wat staat in een echt OK-verslag en in de overdracht van de anesthesioloog na een CABG of
-  klepoperatie bij een volwassene, en na een VSD- of Fallotcorrectie bij een zuigeling? Welke getallen zijn
-  gebruikelijk (pomptijd, afklemtijd, vochtbalans, bloedproducten)? Kloppen de tijden die nu in de casussen staan?
-- **V362** (IC 17.1, F3) Welke toegangen heeft zo'n patiënt standaard (plaats van de arterielijn, CVC met hoeveel
-  lumens, PA-katheter of LA-lijn bij kinderen, perifere infusen), en welke pomp loopt waar? Mogen middelen een lumen
-  delen? Nu: één pomp per lumen (A473).
-- **V363** (IC 17.1, F10) Stand-by in de praktijk: voor welke middelen, hoe lang mag een spuit op stand-by staan, hoe
-  snel is een hervatte pomp weer op dosis, en wat is het risico bij doorspuiten van een lijn waarin nog een middel
-  staat? Nu: hervatten even snel als een dosiswijziging (A475), geen limiet, en doorspuiten niet gemodelleerd.
-- **V364** (IC 17.1, H6) Welke aanwijzing hoort per casus in voorgeschiedenis of verslag, en welke is te veel? De tabel
-  met zinnen en waarom staat in `docs/verslag-ronde-17.md`.
-- **V365** (IC 17.3a, ECG) Voor een (kinder)cardioloog: normaalwaarden per leeftijd voor as, PR, QRS-duur en T in
-  V1–V3; of een RBTB het standaardbeeld is na Fallot met transannulaire patch (K7) en na een VSD-patch (K1, K6); of bij
-  JET losse of retrograde P-toppen horen; breedte, frequentie en as van het escaperitme bij K6, en of 2:1 een
-  aanvaardbaar beeld is; plaats van het oude infarct bij V8 en of Q-golven na CABG passen; vorm en as van de gepacete
-  slag via epicardiale draden; diffuse ST-daling met stijging in aVR of regionale ST-elevatie na CABG; de vorm van de
-  VT bij V4; het standaardbeeld vlak na hartchirurgie. Uitgeschreven in `scripts/dev/r17_3_ecg/README.md` §5.
+- **V250** (review R11.1, B1) Wat gebeurt er met weefsel dat tussen twee instrumenten klem zit (de naaldpunt van
+  onderen, het pincet van boven op dezelfde plek), en wat moet de simulator daar tonen? Nu komt het getekende kussen
+  halverwege uit en leest elk instrument zijn eigen kracht alsof het andere er niet was (A281). Hoort bij de tegendruk
+  van subdoel 10.3.

@@ -751,9 +751,10 @@ export function OkSim() {
                   {task !== 'T0' && <tr><th scope="row">Fase</th><td className="right" data-testid="ok-phase">{PHASE_NL[sim.phase]}</td></tr>}
                   {sim.phase === 'indrukken' && <tr><th scope="row">Prikgrens bij deze hoek</th><td className="tab right">{nl(sim.force.tissue, 2)} van {nl(punctureThreshold(sim.p, angle), 2)} N</td></tr>}
                   <tr>
-                    <th scope="row">Belasting van het weefsel <span className="muted">(modelwaarde)</span></th>
+                    <th scope="row">Belasting van het weefsel nu <span className="muted">(modelwaarde)</span></th>
                     <td className="tab right strong" data-testid="ok-load">{nl(sim.force.tissue, 2)} N <LoadBar value={sim.force.tissue} limit={limit} blanch={sim.p.blanchForce} /></td>
                   </tr>
+                  <tr><th scope="row">Grootste belasting binnen dit beeld <span className="muted">(modelwaarde)</span></th><td className="tab right" data-testid="ok-load-peak">{nl(sim.forcePeak.tissue, 2)} N</td></tr>
                   <tr><th scope="row">Weerstand aan de naald <span className="muted">(modelwaarde)</span></th><td className="tab right">{nl(sim.force.needle, 2)} N</td></tr>
                   {sim.forceps && <tr><th scope="row">Druk van het pincet op het weefsel <span className="muted">(modelwaarde)</span></th><td className="tab right" data-testid="ok-forceps-load">{nl(sim.forcepsForce, 2)} N</td></tr>}
                   <tr><th scope="row">Beeldsnelheid</th><td className="tab right">{fps.avg.toFixed(0)} fps (min {fps.min.toFixed(0)})</td></tr>

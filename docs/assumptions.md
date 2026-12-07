@@ -870,55 +870,66 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   zuurstof noemt de voorwaarde: de extra ademprikkel verdwijnt pas als de PaO2 boven de drempel komt (patiënt 0 op
   420 s: neusbril 4 L/min → PaO2 42,9, AF 33,9; high flow 60 L/min FiO2 1 → PaO2 66,8, AF 15,0). Dit vervangt de
   formulering "met zuurstof verdwijnt de snelle ademhaling" van A421.
-- **A470** (IC 17.1, F1) Reden en vraag van de verpleegkundige per casus zijn eigen tekst (placeholder). Casussen
-  waarvan de aanleiding pas na 40–45 s komt (V5, V8, K1, K6, K7), beginnen aan bed: de verpleegkundige draagt over bij
-  de ronde. Het script verschuift niet (N1). Elke bewering over de toestand heeft een voorwaarde op t = 0 of noemt
-  alleen een getal van de monitor (R5).
-- **A471** (IC 17.1, F2) Voorgeschiedenis (ziekten, thuismedicatie, allergieën, functie) en OK-verslag (ingreep,
-  tijden, afgaan van de bypass, bloedproducten en protamine, echo, bijzonderheden, overdracht) zijn verdedigbare
-  placeholders in eigen woorden, geen tekst uit een richtlijn of een echt verslag. Pomp- en afklemtijden en
-  bloedproducten zijn getypt: het model kent ze niet. Doses, temperatuur, drains, beademing en onderhoud komen uit
-  het model via sjablonen (H3).
-- **A472** (IC 17.1, H6, 2a) De aanwijzingen per casus (twee per casus) zijn feiten die bij het beloop passen, nooit de
-  diagnose of iets wat per patiënt getrokken is. Het waarom staat alleen in de debrief.
-- **A473** (IC 17.1, F3) Toegangen per casus: volwassenen een arterielijn (a. radialis links), een CVC met drie lumens
-  (v. jugularis interna rechts, of v. subclavia links naast een PA-katheter via de jugularis), één perifeer infuus,
-  epicardiale pacedraden, een mediastinale en een linker pleuradrain, tube en blaaskatheter. Zuigelingen: arterielijn,
-  CVC met drie lumens in de lies (K1, K7) of de hals (K6), K1 een transthoracale PA-lijn, één perifeer infuus. Het
-  onderhoudsinfuus loopt perifeer, de pompen op de CVC. Eén pomp per lumen; geen menging op één lumen.
-- **A474** (IC 17.1, L4) Een middel dat tijdens het spelen start, krijgt het eerste vrije lumen in de volgorde van de
-  lijst. Stoppen geeft het lumen vrij zodra de pomp stilstaat; stand-by houdt het vast. Zonder vrij lumen loopt het
-  middel toch ("geen vrij lumen; in het echt eerst een extra toegang (niet gemodelleerd)"); een later vrijgekomen lumen
-  gaat niet alsnog naar dat middel.
-- **A475** (IC 17.1, F10) Stand-by gebruikt de vertraging van stoppen (`order.delay_infusion_stop_s`), hervatten die
-  van een dosiswijziging (`order.delay_infusion_change_s`). De pomp bewaart de dosis waarop hij liep, of die van een
-  nog niet gestarte opdracht. Geen tijdslimiet aan een stand-by binnen een casus. Een ingetrokken stand-by, hervatting
-  of stop zet de stand-by terug zoals hij was.
-- **A476** (IC 17.1, L5, 5a) De tekening aan bed leidt de plek van een toegang af uit de tekst van de plaats (hals,
-  subclavia, lies, transthoracaal, arm of voet); een vochtbolus loopt in de tekening via de toegang van het onderhoud.
-- **A477** (IC 17.1, tegenlezing T1/T3) De stand-by van een pomp volgt uit de opdrachten voor dat middel die niet zijn
-  ingetrokken, in volgorde, vanaf de dosis op t = 0. Een ingetrokken opdracht telt dus nergens meer mee: niet voor de
-  bewaarde dosis, niet voor "hervat" of "wijzigen", en niet voor de vraag of de pomp al loopt (een ingetrokken nieuw
-  middel is opnieuw opgedragen weer een nieuwe spuit). De overdracht en het OK-verslag noemen waarden uit het model
-  "bij de start van je dienst", nooit "bij aankomst".
-- **A478** (IC 17.1, herstel na de tegenlezingen) Een stand-by wordt geweigerd, met een melding en zonder opdracht, als
-  de pomp na de opdrachten die nog wachten niet loopt (nooit gestart, een stop of stand-by wacht nog, al op stand-by),
-  en altijd op iNO (dat loopt via de ventilator). Wie een start intrekt waar een wachtende stand-by op leunt, trekt de
-  stand-by mee in. Of in het echt een stop of een latere stand-by moet winnen, is niet nagegaan (V363).
-- **A479** (IC 17.3a, ontwerp ECG) Het 12-afleidingen-ECG is één hartdipool, uit golfjes per slag opgebouwd en op de
-  twaalf afleidingen geprojecteerd; alle 49 waarden `ecg.*` zijn eigen modelkeuze, placeholder, zonder gecontroleerde
-  bron. K7 krijgt als casuseigenschap een rechterbundeltakblok en V8 een oud voorwandinfarct; de casusteksten zeggen
-  dat niet (V365). Alleen populaties volwassene en zuigeling. Nog niet gebouwd; ontwerp in `scripts/dev/r17_3_ecg/`.
+- **A281** (review R11.1, B1; tegenlezing T2 en T6) Het getekende kussen lost alle koppelingen samen op. Is die
+  oplossing niet eenduidig (twee koppelingen op dezelfde vlek, of een vlek die precies een menging van twee andere is),
+  dan krijgt elke koppeling een zeer kleine meegeving (1e-6, structureel) die de last verdeelt: koppelingen die het
+  eens zijn worden gehaald (twee instrumenten op dezelfde plek geven de deuk van de diepste). Koppelingen die elkaar
+  tegenwerken (van onderen getild en van boven gedrukt, op dezelfde plek of vlak naast elkaar) zouden als harde
+  voorwaarden krachten vragen die onbegrensd groeien naarmate ze dichter bij elkaar komen. Hoe hard ze elkaar
+  tegenwerken leest het model uit de harde oplossing: de grootste verplaatsing die de kracht van één koppeling haar
+  eigen vlek alleen zou geven, gedeeld door de grootste gevraagde verplaatsing (hooguit 1 voor koppelingen die het
+  eens zijn). Vanaf 8 geeft elke koppeling mee als veer, kwadratisch oplopend tot een relatieve meegeving van 0,2
+  bij 24 en hoger (twee tegengestelde vlekken op ongeveer 0,6 mm); op dezelfde plek komen tegengestelde koppelingen
+  dan halverwege uit, een tiende dichter bij rust ((+0,2 − 0,3) / 2,2 = −0,045 mm). De drempel ligt boven wat een
+  gewone hap vraagt: de kaken van de naaldvoerder naast het insteekgat werken het gat tot 5,7 tegen, en dat beeld
+  blijft de harde oplossing van 11.1 (bitgelijk). De drie getallen zijn structurele keuzes voor de tekening, zonder
+  bron. Gemeten met +0,2 en −0,3 mm: binnen 0,5 mm hooguit 0,03 N·mm en overal begrenzing 1 (als harde voorwaarden:
+  1,10 N·mm en begrenzing 0,0002 op 0,0001 mm). Tussen ongeveer 0,7 en 2 mm blijft het de harde oplossing, en die is
+  steil (0,56 N·mm en ±1,6 mm op 0,9 mm), zoals in 11.1. De energie is die van de getekende verplaatsing. De krachten per instrument, de
+  gebeurtenissen en de score lezen deze toestand niet. Eigen modelkeuze; wat weefsel doet dat tussen twee
+  instrumenten klem zit, is niet gemodelleerd (V250).
+- **A282** (review R11.1, B2; beide tegenlezingen) De risicostructuren van de annulus worden beoordeeld na elke
+  fysicastap waarin de naald in het weefsel zit, langs de weg van de naald binnen die stap: van zijn stand na de vorige
+  stap langs de standen van de hand aan elk beeldeinde naar zijn stand nu. Die weg wordt in gelijke delen van hooguit
+  0,25 mm afgelopen (structureel; hooguit 96 delen per stap; de maat is de verplaatsing van het middelpunt plus de
+  straal maal elke draaiing, een bovengrens voor elk punt van de naald), geteld over de hele weg, zodat dezelfde
+  beweging op dezelfde plekken wordt beoordeeld, hoe de beelden haar ook opdelen. Een treffer krijgt het moment waarop
+  de hand daar was; een hand die eerst stilhield, of binnen de stap heen en terug ging, wordt beoordeeld waar en
+  wanneer ze was. Volgde de naald de hand niet (de naaldvoerder hield hem tegen, hij is losgelaten), dan geldt de
+  rechte weg van stand naar stand. Tussen twee beeldeinden is de weg recht; een structuur dunner dan 0,25 mm kan nog
+  gemist worden. De fysica zelf (prik, uitsteek, scheur) ziet binnen een stap alleen de rechte weg van stand naar
+  stand: een uitstap die binnen één stap heen en terug gaat, geeft wel een treffer maar geen scheur.
+- **A283** (review R11.1, B3) In T0 telt de eerste aanraking: de plek en het tijdstip waarop de punt binnen de stap de
+  aanraakhoogte (0,2 mm boven het oppervlak) bereikte. Het gat van een prik ligt waar de punt was toen de kracht de
+  prikgrens haalde. De taak eindigt na de stap van de laatste aanraking, zodat een prik in dezelfde beweging nog telt.
+  De aanraking wordt gezocht langs de vastgelegde weg van de hand binnen de stap (de standen aan elk beeldeinde), niet
+  langs de rechte lijn tussen twee stappen (tegenlezing T1). Wat een stap nog mist: een beweging die binnen één stap
+  het weefsel in en weer uit gaat (alleen bij een beeldsnelheid boven 120 Hz) geeft wel de aanraking van T0, maar geen
+  prik en geen gat; de fysica ziet alleen de stand aan het eind van de stap.
+  Knikt de weg binnen één stap (de punt recht omlaag en dan 2,5 mm opzij, in twee beelden van een halve stap), dan
+  beoordeelt T0 de aanraking langs de echte weg ("Doel 1 geraakt"), maar ligt het gat op de rechte lijn van de stap:
+  1,7 mm ernaast (0,35 mm bij 144 Hz, 0 bij beelden van een hele stap). Tweede tegenlezing; niet opgelost, het vraagt
+  een fysicastap die de beeldeinden volgt.
+- **A284** (review R11.1, B4; vervangt de eerste zin van A270) Het paneel toont twee waarden: de belasting van het
+  weefsel nu (die van de laatste fysicastap, de stap van de getekende maas) en de grootste belasting binnen dit beeld
+  (de zwaarste stap van het beeld). De debrief telt de grootste waarde van de poging.
+- **A285** (review R11.1, B5) Het tijdstip van een grens binnen een fysicastap volgt de vastgelegde weg van de hand:
+  de standen aan elk beeldeinde binnen de stap, geprojecteerd op de rechte weg tussen de stand van de vorige en van
+  deze stap. De weg zelf blijft binnen een stap die rechte lijn; een bocht tussen twee stappen wordt niet gevolgd.
+  Gaat de hand binnen de stap heen en terug, dan telt de eerste keer dat ze de grens passeert (tegenlezing T8).
+  Trekt de hand de naald via het insteekgat terug, dan vallen scheur en terugtrekken op het moment dat de punt het
+  oppervlak passeerde. De lijst van gebeurtenissen staat altijd op tijd gesorteerd (tweede tegenlezing).
+- **A289** (review R11.1, tegenlezing T4) Het herstel van review R11.1 verandert de uitkomst van dezelfde invoer (het
+  gat van een prik, tijdstempels binnen een stap, risicotreffers in MA, het doel van T0). Het model van de OK-fysica
+  heet daarom `ok-11.1.1`. Een export van `ok-11.1` wordt bij het inlezen gemeld als een ander model en niet als
+  gelijk nagespeeld.
 - **A570** (review R8c.3 B2) Een periode van circulatiestilstand in Wat als loopt van het begin van de stap waarin de
   stilstand ontstond tot het begin van de stap waarin de circulatie terugkwam, zoals de meldingen van de engine die
   momenten noemen. De precisie is één tijdstap. Een periode van één stap blijft als band zichtbaar (minstens 3 px). Het eerste verschil in ritme of circulatie
   ("ritme anders vanaf") volgt dezelfde afspraak (tegenlezing R8c.3 T2).
-- **A510** (IC 17.1, review R17.1 B1) Een voorschrift van een middel waarvan een eerdere, nog niet gestarte opdracht is
-  ingetrokken, is een dosiswijziging, met de wachttijd daarvan, zoals op `main`. In het echt hangt er nog geen spuit. Dit
-  blijft zo, zodat runlogs van `main` met dezelfde versies exact naspelen. Het lumen van de ingetrokken start komt wel
-  meteen vrij (B6). Een eerlijker wachttijd komt met een nieuwe modelversie. Gevolg (tegenlezingen A en B, T4): na één
-  intrekking blijft elk later voorschrift van dat middel in de run een wijziging (30 s in plaats van 180 s).
-- **A511** (IC 17.1, tegenlezing na review R17.1, B T5) Komt een lumen vrij, dan gaat het meteen naar een pomp die
-  loopt of gaat lopen zonder lumen, in de volgorde van de middelen in het formularium. Dit vervangt de zin in A474 dat
-  een vrijgekomen lumen niet alsnog naar zo'n middel gaat. Een spuit die niet loopt maar aan bed hangt (stand-by, of
-  wachtend op hervatten, wijzigen of stoppen), houdt haar lumen tot de verpleegkundige stopt.
+- **A608** (UI, U4) De inhoudsopgave van de debrief leest de onderdelen uit de pagina zelf (een sectie `d-…` met
+  inhoud), niet uit een vaste lijst. Een onderdeel dat er in een run niet is (geen beslismomenten; Terugzetten en Wat
+  als zonder mogelijke momenten) heeft dan ook geen link. De volgorde staat in `docs/rondes/ronde-U4.md`.
+- **A609** (UI, U4, tegenlezing T6) De laatste onderdelen van de debrief komen niet tot bovenaan de kolom; er staat
+  geen leeg vlak onder om dat af te dwingen. Onderaan de kolom is het onderdeel gemarkeerd dat in de inhoudsopgave
+  gekozen is, als het in beeld is, en anders het laatste.
