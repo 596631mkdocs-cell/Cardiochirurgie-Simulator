@@ -56,6 +56,8 @@ export interface WondParams {
   tableSlack: number;
   /** A cell of the wound mesh may grow to this multiple of its rest volume before the edge slips (tegenlezing 11.2a, L2 T1). */
   maxVolume: number;
+  /** Round 11.2b: the fixed number of rounds of the way back from a point in space to the rest surface of the held edge. */
+  terugRondes: number;
 }
 
 export type WondIds = Record<keyof WondParams, string>;
@@ -132,6 +134,7 @@ export function wondSpec(mesh: MeshSpec, p: WondParams, thickness: number, ids: 
   if (!(p.stripInto > p.graspBite)) throw new KussenFout(`De strook van de herbouw (${p.stripInto} mm het weefsel in) moet verder reiken dan de hap van de greep: ${ids.stripInto}.`);
   if (!(p.stripAcross >= 0)) throw new KussenFout(`De strook van de herbouw over de wond (${p.stripAcross} mm) moet nul of meer zijn: ${ids.stripAcross}.`);
   if (!(p.maxVolume > 1)) throw new KussenFout(`Het grootste volume van een cel bij een greep (${p.maxVolume} keer het rustvolume) moet groter zijn dan één: ${ids.maxVolume}.`);
+  if (!(Number.isInteger(p.terugRondes) && p.terugRondes >= 1)) throw new KussenFout(`Het aantal rondes van de weg terug (${p.terugRondes}) moet een geheel getal van minstens één zijn: ${ids.terugRondes}.`);
   if (!(p.tableSlack >= 0)) throw new KussenFout(`De speling onder de losse bodem (${p.tableSlack} mm) moet nul of meer zijn: ${ids.tableSlack}.`);
   if (!mesh.zs.some((z) => Math.abs(z) < GRID_EPS)) throw new KussenFout(`Het rooster van het kussen heeft geen knopenvlak op de wond (z = 0): ${gridId}.`);
   return { xs: mesh.xs, ys: mesh.ys, zs: mesh.zs, young: mesh.young, poisson: mesh.poisson, x0: -p.length / 2, x1: p.length / 2, depth: p.depth, free: p.free, fine: { x0: mesh.zone.x0, x1: mesh.zone.x1 } };
@@ -1059,6 +1062,31 @@ export class WondToestand {
     const ex = unit(tx);
     const ey = unit(cross3(tz, tx));
     return { at: pos, ex, ey, ez: cross3(ex, ey) };
+  }
+
+  /**
+   * Round 11.2b (P17): the way back from a point p in space to the rest surface of a side: the rest point (x, z) whose
+   * frame has p on its normal, and the height h of p above the surface along that normal (below it negative). A fixed
+   * point iteration with a fixed number of rounds, from `start` (or from p's own x and z), so that the same question
+   * always gives the same answer. The rest point stays on its side of the wound and within the mesh.
+   */
+  terug(p: V3, side: Zijde, rounds: number, start?: [number, number]): { x: number; z: number; h: number } {
+    const { xs, zs } = this.mesh.spec;
+    const x0 = xs[0] as number;
+    const x1 = xs[xs.length - 1] as number;
+    const [z0, z1] = side === 'A' ? [zs[0] as number, 0] : [0, zs[zs.length - 1] as number];
+    const keep = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+    let x = keep(start ? start[0] : p[0], x0, x1);
+    let z = keep(start ? start[1] : p[2], z0, z1);
+    for (let k = 0; k < rounds; k++) {
+      const s = this.stelsel(x, z, side);
+      const d: V3 = [p[0] - s.at[0], p[1] - s.at[1], p[2] - s.at[2]];
+      x = keep(x + s.ex[0] * d[0] + s.ex[1] * d[1] + s.ex[2] * d[2], x0, x1);
+      z = keep(z + s.ez[0] * d[0] + s.ez[1] * d[1] + s.ez[2] * d[2], z0, z1);
+    }
+    const s = this.stelsel(x, z, side);
+    const h = s.ey[0] * (p[0] - s.at[0]) + s.ey[1] * (p[1] - s.at[1]) + s.ey[2] * (p[2] - s.at[2]);
+    return { x, z, h };
   }
 
   /** Where along the wound (x at rest) the columns of `wand` are. */

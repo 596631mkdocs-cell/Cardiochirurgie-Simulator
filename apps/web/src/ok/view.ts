@@ -514,7 +514,9 @@ export class OrView {
   private drawHoles(sim: OrSim) {
     if (!sim.opts.needle) return;
     const sizes = drawSizes(sim, this.worldPerPx());
-    const key = `${sim.holes.map((h) => h.length).join(',')}|${sizes.holeR(0).toFixed(3)}`;
+    // Round 11.2b: on a held edge the holes move with it.
+    const held = sim.wond?.vast ? sim.holes.map((h) => (h[0] ? sim.wereldpunt(h[0]).map((v) => v.toFixed(2)).join(',') : '')).join(';') : '';
+    const key = `${sim.holes.map((h) => h.length).join(',')}|${sizes.holeR(0).toFixed(3)}|${held}`;
     if (key === this.holeKey) return;
     this.holeKey = key;
     this.clearGroup(this.holeMarks);
@@ -524,7 +526,14 @@ export class OrView {
       if (!q || h.length > 1) return;
       const disc = new THREE.Mesh(new THREE.CircleGeometry(sizes.holeR(k), 16), mat);
       disc.rotation.x = -Math.PI / 2;
-      disc.position.set(q[0], THREAD_LIFT / 4, q[2]);
+      if (sim.wond?.vast) {
+        // On the held edge: at its place on the turned surface, lying in that surface.
+        const w = sim.wereldpunt(q);
+        const n = sim.wereldpunt([q[0], 1, q[2]]);
+        const up = new THREE.Vector3(n[0] - w[0], n[1] - w[1], n[2] - w[2]).normalize();
+        disc.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), up);
+        disc.position.set(w[0] + up.x * THREAD_LIFT / 4, w[1] + up.y * THREAD_LIFT / 4, w[2] + up.z * THREAD_LIFT / 4);
+      } else disc.position.set(q[0], THREAD_LIFT / 4, q[2]);
       this.holeMarks.add(disc);
     });
   }

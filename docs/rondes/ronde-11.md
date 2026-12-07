@@ -845,7 +845,7 @@ van 3 december, punt 4). Elk punt staat ook in het eindbericht, zodat de gebruik
    | --- | --- | --- | --- |
    | M1 | Het model heet `ok-11.2` | `ronde10-review.test.ts` (876), `ronde10-herstel.test.ts` (431), `ronde11.test.ts` (624, 625, 633, 651): verwachte modelnaam in export en naspelen | P12: het model krijgt een nieuwe naam |
    | M2 | De melding bij sluiten op weefsel zonder greep zegt niet meer dat vastpakken in ronde 11 komt | `ronde10.test.ts` (257, 258) | P10: die melding is weg |
-   | M3 | De lijst van N5 zelf: het testbestand van 11.2 valt erbuiten, rij L15 mag, en `ronde10.test.ts` heeft een nieuwe hash zonder de regels van M2 en M4 | `ronde11.test.ts` (324, 331, 332) | Anders kan geen regel van M2 of M4 veranderen |
+   | M3 | De lijst van N5 zelf: de testbestanden van 11.2a en 11.2b vallen erbuiten, rij L15 mag, en `ronde10.test.ts` heeft een nieuwe hash zonder de regels van M2 en M4 | `ronde11.test.ts` (324, 331, 332) | Anders kan geen regel van M2 of M4 veranderen |
    | M4 | De debrief heeft meer regels over het pincet (grepen, geglipt, hoek, til, kracht, model van de wond); de vergelijking met een poging zonder pincet filtert op het voorvoegsel `pincet_` | `ronde10.test.ts` (462) | P9: de grepen staan in de debrief |
 
    De regelnummers zijn die van de basis (`7ccdfe4`). De regels van M2 en M4 dragen ook `// N5 L15`, die van M1 in de

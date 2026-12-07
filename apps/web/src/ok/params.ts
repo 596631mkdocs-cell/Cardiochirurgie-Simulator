@@ -102,6 +102,7 @@ export const WOND_IDS: WondIds = {
   stripAcross: 'or.wond_strook_over_mm',
   tableSlack: 'or.wond_tafel_speling_mm',
   maxVolume: 'or.greep_max_volume',
+  terugRondes: 'or.wond_terug_rondes',
 };
 
 /** Round 11.2a: the wound and the grasp from the register. */
