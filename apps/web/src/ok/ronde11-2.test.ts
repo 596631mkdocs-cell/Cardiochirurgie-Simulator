@@ -613,7 +613,7 @@ describe('Ronde 11.2a P4: te ver heeft een gevolg', () => {
     }
   }, 120_000);
 
-  it('P4 rooster: 120 standen (kantelen, tillen, terugtrekken) eindigen heel of geglipt, nooit met een cel onder de grens', () => {
+  it('P4 rooster: 120 standen (kantelen, tillen, terugtrekken) eindigen heel of geglipt, nooit met een cel onder de volumegrens of boven de rekgrens', () => {
     const f = forcepsAttempt();
     const { sim } = f;
     const min = kussenParams().minVolume;
@@ -635,6 +635,7 @@ describe('Ronde 11.2a P4: te ver heeft een gevolg', () => {
         const m = wondOf(sim).gemeten();
         if (sim.greep) {
           expect(wondOf(sim).kleinsteVolume().min, `${theta} ${lift} ${back}`).toBeGreaterThanOrEqual(min);
+          expect(wondOf(sim).kleinsteVolume().max, `${theta} ${lift} ${back}`).toBeLessThanOrEqual(w.maxVolume); // L2 T1
           expect(m.kracht, `${theta} ${lift} ${back}`).toBeLessThan(w.holdForce);
           expect(m.onderTafel, `${theta} ${lift} ${back}`).toBeLessThanOrEqual(w.tableSlack);
         } else expect(atRest(sim), `${theta} ${lift} ${back}`).toBe(0);
@@ -645,7 +646,7 @@ describe('Ronde 11.2a P4: te ver heeft een gevolg', () => {
         expect(sim.geglipt, `${theta} ${lift} ${back}`).toBe(n + 1);
         const text = lastText(sim);
         expect(text, `${theta} ${lift} ${back}`).toMatch(/glipt uit het pincet/);
-        const key = (/houdkracht|volumegrens|draaide|tafel/.exec(text) as RegExpExecArray)[0];
+        const key = (/houdkracht|volumegrens|opgerekt|draaide|tafel/.exec(text) as RegExpExecArray)[0];
         why[key] = (why[key] ?? 0) + 1;
       }
     }
@@ -657,11 +658,13 @@ describe('Ronde 11.2a P4: te ver heeft een gevolg', () => {
   }, 300_000);
 });
 /** P4: held, slipped and the limits that were reached in the grid of 120 stands (measured; a change of the model shows here). */
-const P4_GRID: [number, number, Record<string, number>] = [79, 41, { houdkracht: 17, volumegrens: 23, tafel: 1 }];
+// Before the stretch limit (tegenlezing 11.2a, L2 T1): 79 held, 41 slipped (hold force 17, volume 23, table 1).
+const P4_GRID: [number, number, Record<string, number>] = [61, 59, { opgerekt: 53, volumegrens: 5, tafel: 1 }];
 
 /** P5: one motion of the forceps: to the edge, close, lift and tilt, and on until the edge slips. Every part linear. */
 function p5(rate: Frames, opts: Partial<OrOptions> = {}) {
-  const f = forcepsAttempt({ wond: { holdForce: 0.4 }, ...opts });
+  // The stretch limit high (top of its range), so that the hold force is what lets go (L2 T1).
+  const f = forcepsAttempt({ wond: { holdForce: 0.4, maxVolume: 10 }, ...opts });
   const { sim } = f;
   const t0 = sim.t;
   let at = go(sim, f.base, upright('A', [0, 2, -1], 4), 0.2, rate);
@@ -708,7 +711,7 @@ describe('Ronde 11.2a P5: dezelfde beweging, dezelfde uitkomst', () => {
 
   it('P5 één stap: sluit het pincet tussen twee stappen en glipt de rand in dezelfde stap, dan staat het pakken eerst en het glippen op zijn moment daarna', () => {
     const run = (hold: number) => {
-      const f = forcepsAttempt({ wond: { holdForce: hold } });
+      const f = forcepsAttempt({ wond: { holdForce: hold, maxVolume: 10 } }); // L2 T1: the hold force lets go, not the stretch
       const { sim } = f;
       let at = go(sim, f.base, upright('A', [0, 2, -1], 4));
       at = go(sim, at, upright('A', [0, 0, -1], 4), 0.1);
@@ -963,7 +966,7 @@ describe('Ronde 11.2a P11: register en startfouten', () => {
       const j = sim.findIndex((l, k) => k > i && l === `${indent}}`);
       return sim.slice(i, j + 1);
     };
-    for (const head of [/^ {2}private stepForceps\(/, /^ {2}private closeCheck\(/, /^ {2}private pak\(/, /^ {2}private laatLos\(/, /^ {2}private beweegGreep\(/, /^ {2}tekenpunt\(/, /^ {2}wondwand\(/, /^ {2}greepMetrics\(/]) scan(`sim.ts ${head.source}`, body(head));
+    for (const head of [/^ {2}private stepForceps\(/, /^ {2}private closeCheck\(/, /^ {2}private pak\(/, /^ {2}private laatLos\(/, /^ {2}private beweegGreep\(/, /^ {2}tekenpunt\(/, /^ {2}wondwand\(/, /^ {2}greepMetrics\(/, /^ {2}private withinForceps\(/, /^ {2}private forcepsWayAt\(/]) scan(`sim.ts ${head.source}`, body(head));
     for (const name of ['WOND_PREP']) {
       const i = sim.findIndex((l) => l.startsWith(`const ${name} = `));
       expect(i, name).toBeGreaterThan(0);
@@ -1158,8 +1161,12 @@ describe('Ronde 11.2a: tweede tegenlezing', () => {
     expect(far.sim.geglipt).toBe(1);
     expect(lastText(far.sim)).toMatch(/een cel van de maas werd meer dan 2 keer haar rustvolume opgerekt/);
     expect(lastText(far.sim)).not.toMatch(/houdkracht|onder de volumegrens/);
-    // The note names the limit.
+    // The note names the limit, and what the contact of the walls and the mesh do not do (L2 T2, T5).
     expect(wondNote(w)).toMatch(/meer dan 2 keer haar rustvolume opgerekt/);
+    expect(wondNote(w)).toMatch(/bij kantelen kunnen de wanden daardoor tot bijna een millimeter in elkaar schuiven/);
+    expect(wondNote(w)).toMatch(/hangt ook af van waar langs de wond je pakt/);
+    // And the controls: far eversion needs lifting and tilting together (L2 T3).
+    expect(PINCET_GRENZEN).toMatch(/Ver everteren lukt alleen als je tegelijk tilt en kantelt/);
   }, 120_000);
 
   it('L2 T4 paneel: de kracht van de greep in het paneel is de kracht van de greep, niet het moment', () => {
@@ -1192,7 +1199,7 @@ describe('Ronde 11.2a: tweede tegenlezing', () => {
     expect(hi).toBeGreaterThan(8);
     expect(hi).toBeLessThan(9);
     expect(lo).toBeCloseTo(-hi, 9);
-    expect(lastText(end.sim)).toMatch(/alleen vastpakken in het middelste stuk van de wond, tot 8,4 mm van het midden/);
+    expect(lastText(end.sim)).toContain(`alleen vastpakken in het middelste stuk van de wond, tot ${hi.toFixed(1).replace('.', ',')} mm van het midden`);
     expect(lastText(end.sim)).not.toMatch(/uiteinden/);
   }, 60_000);
 });

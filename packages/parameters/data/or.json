@@ -1071,6 +1071,24 @@
    ]
   },
   {
+   "id": "or.greep_max_volume",
+   "description": "Hoe groot een cel van de wondmaas tijdens een greep mag worden, als veelvoud van haar rustvolume, voordat de rand uit het pincet glipt; daarboven kan het model de rek niet tonen",
+   "unit": "-",
+   "source": "Eigen modelkeuze bouwer ronde 11.2a (tegenlezing, 7 december 2026), geen bron: numerieke grens, gelijk aan de bovengrens die criterium P3 voor een gekantelde rand stelt; geen weefseleigenschap (A292).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2,
+     1.5,
+     10
+    ]
+   ]
+  },
+  {
    "id": "or.greep_sigma_mm",
    "description": "Het vlekje van een greep: breedte (σ) langs de wond van het weefsel dat het pincet vasthoudt",
    "unit": "mm",

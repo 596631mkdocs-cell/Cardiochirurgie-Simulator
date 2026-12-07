@@ -140,9 +140,9 @@ export const OK_MODEL = 'ok-11.2';
 /** Round 11.1: what the debrief says about the tissue model (N12). */
 export const WEEFSEL_NOTE = 'Het kussen is quasi-statisch en lineair elastisch gerekend: een maas van tetraëders waarin elke rekenstap een evenwicht is, zonder massa en zonder naveren (losgelaten staat het direct terug). Krachten en drempels zijn modelwaarden uit het register (placeholder). De kracht onder de naaldpunt en op de gaten wordt via de maas uitgelezen, elke last alsof hij alleen op het kussen staat; de bek, de schacht en het pincet houden de wet van ronde 7 bij hun diepte. Buiten het werkgebied is de maas grof; daar gelden voor de punt en de gaten ook de krachten van ronde 7 bij hun eigen indrukking. Een tweede instrument verandert de krachten op de naald niet. Grote vervormingen (meer dan enkele millimeters) zijn met een lineair model niet betrouwbaar: wordt een cel van de maas te plat, dan tekent het scherm een kleinere vervorming dan de belasting zou geven; de krachten in het paneel blijven die van de volle belasting. Waar twee instrumenten elkaar vlak naast elkaar tegenwerken (het ene tilt, het andere drukt), is het getekende kussen een benadering: het komt ertussenin uit en volgt de instrumenten daar niet precies; wat weefsel doet dat tussen twee instrumenten klem zit, is niet gemodelleerd.';
 /** Round 11.2a: what the panel and the debrief say about the wound and the grasp (P10). */
-export const wondNote = (w: Pick<WondParams, 'holdForce' | 'maxAngle' | 'tableSlack'>): string => `De wond is een snede in een eigen maas van het kussen, waar alleen het pincet aan trekt. Ook die is quasi-statisch gerekend: losgelaten staat de rand direct terug, zonder naveren. De rand glipt uit het pincet bij een modelgrens zonder bron: de houdkracht (${nl(w.holdForce, 1)} N), een cel van de maas die te ver vervormt, meer dan ${nl(w.maxAngle, 0)}° draaien sinds het sluiten, of de losse bodem meer dan ${nl(w.tableSlack, 1)} mm in de tafel. Onder de losse strook naast de wond ligt in dit model geen tafel: een vastgehouden rand die je aandrukt of naar binnen kantelt, zakt bijna zonder weerstand weg, tot hij bij die grens uit het pincet glipt. Het weefsel scheurt niet onder het pincet. De naald voelt de gekantelde rand nog niet (subdoel 11.2b): prikken en uitsteken gaan alsof de rand vlak ligt. De naald merkt de snede niet: hij gaat eronder door als door heel weefsel. Eversiehoek, til en kracht van de greep zijn modelwaarden (placeholder); de krachtschaal hangt aan de stijfheid van het kussen, waarvoor geen meting is.`;
+export const wondNote = (w: Pick<WondParams, 'holdForce' | 'maxAngle' | 'tableSlack' | 'maxVolume'>): string => `De wond is een snede in een eigen maas van het kussen, waar alleen het pincet aan trekt. Ook die is quasi-statisch gerekend: losgelaten staat de rand direct terug, zonder naveren. De rand glipt uit het pincet bij een modelgrens zonder bron: de houdkracht (${nl(w.holdForce, 1)} N), een cel van de maas die te ver wordt samengedrukt of meer dan ${nl(w.maxVolume, 0)} keer haar rustvolume opgerekt, meer dan ${nl(w.maxAngle, 0)}° draaien sinds het sluiten, of de losse bodem meer dan ${nl(w.tableSlack, 1)} mm in de tafel. Onder de losse strook naast de wond ligt in dit model geen tafel: een vastgehouden rand die je aandrukt of naar binnen kantelt, zakt bijna zonder weerstand weg, tot hij bij die grens uit het pincet glipt. Het contact tussen de wanden houdt alleen punten uit elkaar die in rust tegenover elkaar lagen: bij kantelen kunnen de wanden daardoor tot bijna een millimeter in elkaar schuiven. Hoe ver een rand meegaat voordat hij glipt, hangt ook af van waar langs de wond je pakt (het rooster van de maas). Het weefsel scheurt niet onder het pincet. De naald voelt de gekantelde rand nog niet (subdoel 11.2b): prikken en uitsteken gaan alsof de rand vlak ligt. De naald merkt de snede niet: hij gaat eronder door als door heel weefsel. Eversiehoek, til en kracht van de greep zijn modelwaarden (placeholder); de krachtschaal hangt aan de stijfheid van het kussen, waarvoor geen meting is.`;
 /** Round 11.2a: what the forceps does and does not do yet, for the panel (P10). */
-export const PINCET_GRENZEN = 'Het pincet beweegt, opent en sluit (C) en drukt het weefsel in. Sluit het in taak T1 op een wondrand, dan pakt het die vast: tillen en kantelen (Shift en het wiel, Q en E) everteert de rand, openen laat los. Het pakt de naald nog niet (subdoel 10.2) en verandert de prikkracht nog niet (subdoel 10.3). De instrumenten raken elkaar nog niet: ze gaan door elkaar heen. De grens voor te hard drukken komt in subdoel 10.3; tot dan telt drukken niet als fout.';
+export const PINCET_GRENZEN = 'Het pincet beweegt, opent en sluit (C) en drukt het weefsel in. Sluit het in taak T1 op een wondrand, dan pakt het die vast: tillen en kantelen (Shift en het wiel, Q en E) everteert de rand, openen laat los. Ver everteren lukt alleen als je tegelijk tilt en kantelt, alsof de rand om een scharnier naast de wond draait; alleen kantelen of alleen tillen laat de rand eerder glippen. Het pakt de naald nog niet (subdoel 10.2) en verandert de prikkracht nog niet (subdoel 10.3). De instrumenten raken elkaar nog niet: ze gaan door elkaar heen. De grens voor te hard drukken komt in subdoel 10.3; tot dan telt drukken niet als fout.';
 /** T0: the targets are spread over this field around the middle of the pad (mm). */
 export const T0_FIELD = { x: 36, z: 22 };
 
@@ -350,7 +350,7 @@ const WOND_PREP = 2;
 /** Round 11.2a: the two edges of the wound in words (the markers put the entry on side A). */
 const ZIJDE_NL: Record<Zijde, string> = { A: 'insteekkant', B: 'uitsteekkant' };
 /** Round 11.2a: the limits at which an edge slips out of the forceps, in the order in which a tie is decided. */
-type Glipgrens = 'houdkracht' | 'volume' | 'hoek' | 'tafel';
+type Glipgrens = 'houdkracht' | 'volume' | 'rek' | 'hoek' | 'tafel';
 /** Round 9: rounds of moving a let-go needle back onto its own track, and the smallest move that is reported (mm). */
 const RELAX_ROUNDS = 8;
 const RELAX_SHOWN = 0.05;
@@ -695,14 +695,14 @@ export class OrSim {
   readonly wond: WondToestand | null = null;
   readonly wp: WondParams;
   greep: { zijde: Zijde; hoek: number; til: number; kracht: number; moment: number } | null = null;
-  greepPiek = { hoek: 0, til: 0, kracht: 0 };
+  greepPiek = { hoek: 0, til: 0, kracht: 0, binnen: 0 };
   grepen = 0;
   geglipt = 0;
   /**
    * Round 11.2a: the grasp as the physics holds it: the working point and the axes of the forceps when it closed, the
    * moment it closed, the dent it had then, and what the grasp measured at the end of the last step.
    */
-  private held: { p: Vec3; axes: [Vec3, Vec3, Vec3]; t: number; dent: { p: Vec3; depth: number } | null; prev: { kracht: number; volume: number; draai: number; tafel: number; hoek: number; til: number } } | null = null;
+  private held: { p: Vec3; axes: [Vec3, Vec3, Vec3]; t: number; dent: { p: Vec3; depth: number } | null; prev: { kracht: number; volume: number; grootste: number; draai: number; tafel: number; hoek: number; til: number } } | null = null;
   /** Faults of a task's own rule (round 8), by name. */
   faults: Record<string, number> = {};
   /** Counts the times the simulation itself moved the needle (a fresh needle); the input must follow. */
@@ -1235,7 +1235,7 @@ export class OrSim {
       else if (deepest > 0) {
         const why = !w ? 'in deze taak is er geen wondrand om te pakken'
           : !this.started ? 'de taak is nog niet begonnen (de ruisvloer wordt gemeten)'
-            : can === 'buiten' ? 'bij de uiteinden van de wond kan het model de rand niet vastpakken'
+            : can === 'buiten' ? `het model kan de rand alleen vastpakken in het middelste stuk van de wond, tot ${nl(w.pakBereik()[1], 1)} mm van het midden`
               : `het pakt een wondrand als het sluit binnen ${nl(w.p.graspBite + spec.tipWidth / 2, 2)} mm van de wond`;
         this.log('pincet', `Het pincet sluit op het weefsel, maar pakt niets vast: ${why}.`);
       }
@@ -1249,7 +1249,7 @@ export class OrSim {
     this.held = {
       p: [f.p[0], f.p[1], f.p[2]], axes: [a, o, cross3(a, o)], t: this.t,
       dent: f.p[1] < 0 ? { p: [f.p[0], 0, f.p[2]], depth: -f.p[1] } : null,
-      prev: { kracht: 0, volume: 1, draai: 0, tafel: 0, hoek: 0, til: 0 },
+      prev: { kracht: 0, volume: 1, grootste: 1, draai: 0, tafel: 0, hoek: 0, til: 0 },
     };
     this.grepen++;
     this.greep = { zijde: side, hoek: 0, til: 0, kracht: 0, moment: 0 };
@@ -1285,7 +1285,7 @@ export class OrSim {
     for (let i = 0; i < 3; i++) move[i] = f.p[i as 0 | 1 | 2] - g.p[i as 0 | 1 | 2] + (R[3 * i] as number) * arm[0] + (R[3 * i + 1] as number) * arm[1] + (R[3 * i + 2] as number) * arm[2] - (arm[i] as number);
     const m = w.zet(move, turn);
     const side = w.vast as Zijde;
-    const val = { kracht: m.kracht, volume: m.volume, draai: draaiHoek(turn), tafel: m.onderTafel, hoek: eversieHoek(turn, side), til: move[1] };
+    const val = { kracht: m.kracht, volume: m.volume, grootste: m.grootste, draai: draaiHoek(turn), tafel: m.onderTafel, hoek: eversieHoek(turn, side), til: move[1] };
     const prev = g.prev;
     // A grasp that began within this step (at the end of a frame, between two steps) has moved only since then.
     const from = this.forcepsWayAt(g.t);
@@ -1298,6 +1298,7 @@ export class OrSim {
     };
     reach('houdkracht', !(val.kracht < p.holdForce), prev.kracht, val.kracht, p.holdForce);
     reach('volume', !(val.volume >= this.kp.minVolume), -prev.volume, -val.volume, -this.kp.minVolume);
+    reach('rek', !(val.grootste <= p.maxVolume), prev.grootste, val.grootste, p.maxVolume);
     reach('hoek', !(val.draai <= p.maxAngle), prev.draai, val.draai, p.maxAngle);
     reach('tafel', !(val.tafel <= p.tableSlack), prev.tafel, val.tafel, p.tableSlack);
     const slip = first as { grens: Glipgrens; a: number } | null;
@@ -1308,6 +1309,7 @@ export class OrSim {
     const hoek = mix(prev.hoek, val.hoek);
     const til = mix(prev.til, val.til);
     if (hoek > this.greepPiek.hoek) this.greepPiek.hoek = hoek;
+    if (-hoek > this.greepPiek.binnen) this.greepPiek.binnen = -hoek;
     if (til > this.greepPiek.til) this.greepPiek.til = til;
     if (kracht > this.greepPiek.kracht) this.greepPiek.kracht = kracht;
     if (!slip) {
@@ -1318,6 +1320,7 @@ export class OrSim {
     const why: Record<Glipgrens, string> = {
       houdkracht: `de kracht van de greep haalde de houdkracht van ${nl(p.holdForce, 1)} N`,
       volume: 'het weefsel bij de greep werd verder vervormd dan het model kan tonen (een cel van de maas onder de volumegrens)',
+      rek: `een cel van de maas werd meer dan ${nl(p.maxVolume, 0)} keer haar rustvolume opgerekt`,
       hoek: `het pincet draaide meer dan ${nl(p.maxAngle, 0)}° sinds het sluiten`,
       tafel: `de losse bodem van het kussen werd meer dan ${nl(p.tableSlack, 1)} mm in de tafel geduwd`,
     };
@@ -1395,6 +1398,7 @@ export class OrSim {
       { id: 'pincet_grepen', label: 'Keren dat het pincet een wondrand vastpakte', value: this.grepen, unit: 'n', target: info },
       { id: 'pincet_geglipt', label: 'Keren dat de rand uit het pincet glipte (modelgrens bereikt)', value: this.geglipt, unit: 'n', target: `${info}; telt niet als fout zolang er geen bron voor de grens is` },
       { id: 'pincet_greep_hoek', label: 'Grootste eversiehoek bij het pincet (modelwaarde, per rekenstap bijgehouden)', value: this.grepen ? this.greepPiek.hoek : null, unit: '°', target: info, note: 'hoe ver het vastgehouden vlakje sinds het sluiten uit het vlak is gekanteld, naar buiten positief; niet de hoek van het weefsel bij de insteek' },
+      { id: 'pincet_greep_binnen', label: 'Grootste kanteling naar binnen bij het pincet (modelwaarde, per rekenstap bijgehouden)', value: this.grepen ? this.greepPiek.binnen : null, unit: '°', target: info, note: 'hoe ver het vastgehouden vlakje sinds het sluiten naar de wond toe is gekanteld (inversie); het paneel toont dat als een negatieve eversiehoek' },
       { id: 'pincet_greep_til', label: 'Grootste til van de vastgehouden rand (modelwaarde)', value: this.grepen ? this.greepPiek.til : null, unit: 'mm', target: info },
       { id: 'pincet_greep_kracht', label: 'Grootste kracht van de greep (modelwaarde)', value: this.grepen ? this.greepPiek.kracht : null, unit: 'N', digits: 2, target: `${info}; bij ${nl(w.p.holdForce, 1)} N glipt de rand (houdkracht, modelgrens zonder bron)` },
       { id: 'pincet_wond', label: 'Model van de wond en de greep', value: null, unit: '–', target: info, note: wondNote(w.p) },

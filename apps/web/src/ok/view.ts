@@ -162,6 +162,8 @@ export class OrView {
   private walls: Record<'A' | 'B', THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>>;
   /** Round 11.2a: the widest the wound is drawn open now (mm between its two edges; 0 when closed). */
   woundGap = 0;
+  /** Round 11.2a: the highest drawn point of each side's copy of the wound row (mm), for the checks. */
+  woundLift = { A: 0, B: 0 };
   private basePos: Float32Array;
   private needle = new THREE.Group();
   private holder = new THREE.Group();
@@ -714,9 +716,12 @@ export class OrView {
     const pos = this.pad.geometry.attributes.position as THREE.BufferAttribute;
     const nor = this.pad.geometry.attributes.normal as THREE.BufferAttribute;
     let gap = 0;
+    const lift = { A: -Infinity, B: -Infinity };
     for (let i = 0; i < PAD_COLS; i++) {
       const a = PAD_ROW_WOUND * PAD_COLS + i;
       const b = a + PAD_COLS;
+      lift.A = Math.max(lift.A, pos.getY(a));
+      lift.B = Math.max(lift.B, pos.getY(b));
       const d = Math.hypot(pos.getX(a) - pos.getX(b), pos.getY(a) - pos.getY(b), pos.getZ(a) - pos.getZ(b));
       gap = Math.max(gap, d);
       if (d > WOUND_CLOSED) continue;
@@ -726,6 +731,7 @@ export class OrView {
     }
     nor.needsUpdate = true;
     this.woundGap = gap;
+    this.woundLift = lift;
   }
 
   /** Round 11.2a: the cut faces of the wound while a grasp holds it open (rows from the surface down, along the wound). */

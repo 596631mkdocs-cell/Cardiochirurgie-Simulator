@@ -63,3 +63,6 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
   glijdt).
 - Ronde 11.2 (meting, geen productcode): `r11_2/` (snede, greep en eversie: prototype en proeven van de
   fysica-ontwerper; overzicht en commando's in `r11_2/README.md`).
+- Ronde 11.2a: `r11_fysica_ok.mjs --greep` (P12: rekentijd per fysicastap terwijl het pincet de rand van de wond
+  vasthoudt en kantelt, en de duur van het beeld waarin het pincet sluit; stopt met een foutcode als de rand niet
+  wordt gepakt, glipt, of een beeld niet twee stappen rekent).

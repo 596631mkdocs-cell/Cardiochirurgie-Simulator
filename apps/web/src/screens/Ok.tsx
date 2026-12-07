@@ -188,7 +188,7 @@ function ForcepsPanel({ sim }: { sim: OrSim }) {
   return (
     <Panel title="Pincet">
       <p className="small" role="status" data-testid="ok-forceps">
-        Pincet: {f.open <= 0 ? 'dicht' : f.open >= spec.maxOpening ? `open (${nl(f.open, 1)} mm)` : `${nl(f.open, 1)} mm open`}; {low >= 0 ? `punten ${nl(low, 1)} mm boven het weefsel` : `drukt het weefsel ${nl(-low, 1)} mm in (${nl(sim.forcepsForce, 2)} N, modelwaarde)`}.
+        Pincet: {f.open <= 0 ? 'dicht' : f.open >= spec.maxOpening ? `open (${nl(f.open, 1)} mm)` : `${nl(f.open, 1)} mm open`}; {sim.greep ? 'houdt een wondrand vast (zie de greep hieronder)' : low >= 0 ? `punten ${nl(low, 1)} mm boven het weefsel` : `drukt het weefsel ${nl(-low, 1)} mm in (${nl(sim.forcepsForce, 2)} N, modelwaarde)`}.
       </p>
       <p className="small muted" data-testid="ok-forceps-limits">{PINCET_GRENZEN} Punt {nl(spec.tipWidth, 1)} × {nl(spec.tipThickness, 1)} mm, grootste opening {nl(spec.maxOpening, 0)} mm: aannames zonder bron, alle placeholder. {sim.forcepsClosures}× gesloten.</p>
       {/* Round 11.2a (P9, P10): the grasp on a wound edge, and what the wound's model does and does not do. */}
@@ -519,6 +519,7 @@ export function OkSim() {
       project: (p: Vec3) => viewRef.current?.project(p) ?? null,
       // Round 11.2a: how far the wound is drawn open now (mm between its two edges).
       woundGap: () => viewRef.current?.woundGap ?? 0,
+      woundLift: () => viewRef.current?.woundLift ?? null,
       plan: (u: number, r: number, depth: number, tilt = 0, dir: 1 | -1 = 1) => {
         const m = maRef.current;
         return m ? planBite(m.annulus, m.sim.p.needleRadius, u, r, depth, tilt, dir) : null;

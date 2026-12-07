@@ -54,6 +54,8 @@ export interface WondParams {
   stripAcross: number;
   /** The loose bottom may be pushed this far below the table before the edge slips (mm). */
   tableSlack: number;
+  /** A cell of the wound mesh may grow to this multiple of its rest volume before the edge slips (tegenlezing 11.2a, L2 T1). */
+  maxVolume: number;
 }
 
 export type WondIds = Record<keyof WondParams, string>;
@@ -129,6 +131,7 @@ export function wondSpec(mesh: MeshSpec, p: WondParams, thickness: number, ids: 
   if (!(p.stripAlong > 0)) throw new KussenFout(`De strook van de herbouw langs de wond (${p.stripAlong} mm) moet groter zijn dan nul: ${ids.stripAlong}.`);
   if (!(p.stripInto > p.graspBite)) throw new KussenFout(`De strook van de herbouw (${p.stripInto} mm het weefsel in) moet verder reiken dan de hap van de greep: ${ids.stripInto}.`);
   if (!(p.stripAcross >= 0)) throw new KussenFout(`De strook van de herbouw over de wond (${p.stripAcross} mm) moet nul of meer zijn: ${ids.stripAcross}.`);
+  if (!(p.maxVolume > 1)) throw new KussenFout(`Het grootste volume van een cel bij een greep (${p.maxVolume} keer het rustvolume) moet groter zijn dan één: ${ids.maxVolume}.`);
   if (!(p.tableSlack >= 0)) throw new KussenFout(`De speling onder de losse bodem (${p.tableSlack} mm) moet nul of meer zijn: ${ids.tableSlack}.`);
   if (!mesh.zs.some((z) => Math.abs(z) < GRID_EPS)) throw new KussenFout(`Het rooster van het kussen heeft geen knopenvlak op de wond (z = 0): ${gridId}.`);
   return { xs: mesh.xs, ys: mesh.ys, zs: mesh.zs, young: mesh.young, poisson: mesh.poisson, x0: -p.length / 2, x1: p.length / 2, depth: p.depth, free: p.free, fine: { x0: mesh.zone.x0, x1: mesh.zone.x1 } };
@@ -772,6 +775,8 @@ export interface GreepMeting {
   moment: number;
   /** Smallest volume of a cell of the wound mesh, as a fraction of its rest volume. */
   volume: number;
+  /** Largest volume of a cell of the wound mesh, as a multiple of its rest volume. */
+  grootste: number;
   /** How far the loose bottom is below the table (mm, 0 or more). */
   onderTafel: number;
   /** Pairs of the walls that touch. */
@@ -797,7 +802,7 @@ export class WondToestand {
   private energy = 0;
   private readonly u: Float64Array;
   private readonly x: Float64Array;
-  private meting: GreepMeting = { kracht: 0, moment: 0, volume: 1, onderTafel: 0, contact: 0 };
+  private meting: GreepMeting = { kracht: 0, moment: 0, volume: 1, grootste: 1, onderTafel: 0, contact: 0 };
 
   constructor(readonly mesh: WondMaas, readonly p: WondParams) {
     this.u = new Float64Array(DIM * mesh.n);
@@ -819,6 +824,13 @@ export class WondToestand {
    * 'naast': not within the bite of an edge (the bite from the edge, plus half the width of a point); 'buiten': at the
    * wound, but beyond its ends or where the mesh is too coarse to hold a patch.
    */
+  /** Where along the wound the model can hold a patch (mm from the middle): the fine part of the mesh, less the patch's reach. */
+  pakBereik(): [number, number] {
+    const s = this.mesh.spec;
+    const reach = GRASP_REACH * this.p.graspSigma;
+    return [Math.max(s.x0, s.fine.x0) + reach, Math.min(s.x1, s.fine.x1) - reach];
+  }
+
   kanPakken(q: V3, tipWidth: number): Zijde | 'boven' | 'naast' | 'buiten' {
     if (q[1] > 0) return 'boven';
     if (Math.abs(q[2]) > this.p.graspBite + tipWidth / 2) return 'naast';
@@ -852,7 +864,7 @@ export class WondToestand {
     this.energy = 0;
     this.u.fill(0);
     this.x.set(this.mesh.X);
-    this.meting = { kracht: 0, moment: 0, volume: 1, onderTafel: 0, contact: 0 };
+    this.meting = { kracht: 0, moment: 0, volume: 1, grootste: 1, onderTafel: 0, contact: 0 };
   }
 
   /**
@@ -936,7 +948,12 @@ export class WondToestand {
     }
     // Every cell of the mesh, not only the rebuilt strip: no cell may pass the limit unseen.
     let volume = Infinity;
-    for (let tet = 0; tet < m.vol.length; tet++) volume = Math.min(volume, m.volumeRatio(tet, x));
+    let grootste = -Infinity;
+    for (let tet = 0; tet < m.vol.length; tet++) {
+      const r = m.volumeRatio(tet, x);
+      volume = Math.min(volume, r);
+      grootste = Math.max(grootste, r);
+    }
     const table = m.spec.ys[0] as number;
     let low = 0;
     for (const a of m.loose) low = Math.max(low, table - (x[DIM * a + 1] as number));
@@ -945,7 +962,7 @@ export class WondToestand {
     for (let q = 0; q < GRASP_ROWS; q++) energy += ((lamG[q] as number) * (target[q] as number)) / 2;
     for (const a of active) energy += ((lamC[a] as number) * linearGap(a)) / 2;
     this.energy = energy;
-    this.meting = { kracht: Math.hypot(lamG[0] as number, lamG[1] as number, lamG[2] as number), moment: Math.hypot(lamG[DIM] as number, lamG[DIM + 1] as number, lamG[DIM + 2] as number), volume, onderTafel: low, contact: active.length };
+    this.meting = { kracht: Math.hypot(lamG[0] as number, lamG[1] as number, lamG[2] as number), moment: Math.hypot(lamG[DIM] as number, lamG[DIM + 1] as number, lamG[DIM + 2] as number), volume, grootste, onderTafel: low, contact: active.length };
     return this.meting;
   }
 
