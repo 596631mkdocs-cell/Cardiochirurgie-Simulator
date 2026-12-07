@@ -625,7 +625,7 @@ export class ScenarioRunner {
    * Review R17.1 B3: pumps started without an order (the propofol of a reintubation), with how many orders were given
    * before; the fold of a pump takes them in their place among the orders.
    */
-  private directStarts: { drug: InfusionSetAction['drug']; dose: number; before: number }[] = [];
+  private directStarts: { drug: InfusionSetAction['drug']; dose: number; before: number; t: number }[] = [];
   /** Round 17.1 (H8): the clues given on request, in order. */
   private clueLog: { t: number; text: string }[] = [];
   /** Round 6: the patient variant (0: the standard patient) and how severe the course is for this patient (1: as described). */
@@ -774,12 +774,16 @@ export class ScenarioRunner {
    * Review R17.1 B5: a clue takes no time: it is given and written to the runlog at once, also while the clock is paused,
    * so that ending the run straight after keeps it. A replay gives it in the same step, at the same time.
    */
-  requestClue(): void {
+  requestClue(origin?: number): void {
     if (this.status !== 'running') return;
     const a: RunnerAction = { type: 'clue_request' };
+    // Tegenlezing R17.1 A T1: like an action of a step, its trace (what-if compares it by its place in the runlog).
+    const at = origin ?? this.runlog.actions.length;
+    const logFrom = this.log.length;
     this.runlog.actions.push({ step: this.stepIndex, t: this.t, action: a });
     this.log.push({ t: this.t, kind: 'actie', text: describeAction(a, this.scenario, this.weightKg) });
     this.handle(a);
+    if (this.trace) this.trace.actions[at] = { step: this.stepIndex, log: this.log.slice(logFrom).map((e) => e.text), events: [], rhythm: this.patient.rhythm.kind, arrest: this.patient.arrest.active };
   }
 
   /** Actions given but not yet carried out (they take effect at the next step; while paused they wait). */
@@ -1004,15 +1008,37 @@ export class ScenarioRunner {
     else this.standby[drug] = kept;
   }
 
-  /** Round 17.1 (L4): a pump that no longer runs, waits or stands by gives its lumen back. */
+  /**
+   * Round 17.1 (L4): a pump that no longer runs, waits or stands by gives its lumen back; a pump that runs or will run
+   * without one gets the first free lumen (tegenlezing R17.1 B T5: in whatever order the actions of a step came).
+   */
   private releaseLumens(): void {
-    for (const pump of [...this.lumens.keys()]) {
-      if (pump === MAINTENANCE || !(DRUG_IDS as readonly string[]).includes(pump)) continue;
-      const drug = pump as (typeof DRUG_IDS)[number];
-      const waiting = this.orders.some((o) => o.startedAt === null && o.cancelledAt === null && o.action.type === 'infusion_set' && o.action.drug === drug && o.action.dose > 0);
-      if (this.patient.drugs[drug].rate > 0 || waiting || this.standby[drug] !== undefined) continue;
-      this.lumens.delete(pump);
+    const drugs = DRUG_IDS.filter((d) => d !== 'ino' && DRUGS[d].mode !== 'bolus') as InfusionSetAction['drug'][];
+    for (const drug of drugs) {
+      if (!this.lumens.has(drug)) continue;
+      // Tegenlezing R17.1 A T6: a pump waiting for any order (a stop included) is still connected; B T2: a pump started
+      // directly in this step runs by the fold before the engine has applied it.
+      const waiting = this.orders.some((o) => o.startedAt === null && o.cancelledAt === null && o.action.type === 'infusion_set' && o.action.drug === drug);
+      if (this.patient.drugs[drug].rate > 0 || waiting || this.standby[drug] !== undefined || this.foldPump(drug).dose > 0) continue;
+      this.lumens.delete(drug);
     }
+    for (const drug of drugs) if (this.patient.drugs[drug].rate > 0 || this.foldPump(drug).dose > 0) this.takeLumen(drug);
+  }
+
+  /**
+   * Tegenlezing R17.1 B T6: whether the syringe of a pump is at the bed (it ran, and no stop was carried out since): a
+   * pump on stand-by or waiting for its next order is still connected; a pump that never ran is not.
+   */
+  pumpAtBed(drug: InfusionSetAction['drug']): boolean {
+    const ev: { t: number; on: boolean }[] = [];
+    if ((this.start.snap.infusions[drug] ?? 0) > 0) ev.push({ t: -1, on: true });
+    for (const d of this.directStarts) if (d.drug === drug) ev.push({ t: d.t, on: true });
+    for (const o of this.orders) {
+      if (o.startedAt === null || o.action.type !== 'infusion_set' || o.action.drug !== drug) continue;
+      ev.push({ t: o.startedAt, on: o.kind !== 'infuus_stop' });
+    }
+    ev.sort((a, b) => a.t - b.t);
+    return ev[ev.length - 1]?.on ?? false;
   }
 
   /** "Interpretatie ECG (afgenomen 03:14): Boezemfibrilleren." */
@@ -1880,7 +1906,9 @@ export class ScenarioRunner {
         const fio2 = Math.max(p.vent.fio20, v.fio2);
         const sedation = p.drugs.propofol.doseLow * 2;
         // Review R17.1 B3: the sedation of a reintubation runs on a pump: it gets a lumen and can stand by.
-        this.directStarts.push({ drug: 'propofol', dose: sedation, before: this.orders.length });
+        // Tegenlezing R17.1 A T2: it runs now, so it comes before the propofol orders that still wait (they follow it).
+        const waiting = this.orders.findIndex((o) => o.startedAt === null && o.cancelledAt === null && o.action.type === 'infusion_set' && o.action.drug === 'propofol');
+        this.directStarts.push({ drug: 'propofol', dose: sedation, before: waiting < 0 ? this.orders.length : waiting, t: this.t });
         this.recomputeStandby('propofol');
         this.takeLumen('propofol');
         return [
@@ -1985,15 +2013,15 @@ export function replay(scenario: Scenario, log: RunLog): ReplayResult {
     for (const a of byStep.get(r.stepIndex) ?? []) r.act(a);
     r.step();
   }
-  giveCluesAtEnd(r, byStep.get(end) ?? []);
+  giveCluesAtEnd(r, (byStep.get(end) ?? []).map((action) => ({ action })));
   if (r.status === 'running') r.finish((log.end_reason as EndReason) ?? 'beëindigd');
   const hash = r.outcomeHash();
   return { runner: r, hash, identical: log.outcome_hash ? hash === log.outcome_hash : null };
 }
 
 /** Review R17.1 B5: a clue asked for in the paused last step, just before the run was ended (it takes no time). */
-export function giveCluesAtEnd(r: ScenarioRunner, actions: readonly RunnerAction[]): void {
-  for (const a of actions) if (a.type === 'clue_request') r.requestClue();
+export function giveCluesAtEnd(r: ScenarioRunner, actions: readonly { action: RunnerAction; origin?: number }[]): void {
+  for (const a of actions) if (a.action.type === 'clue_request') r.requestClue(a.origin);
 }
 
 /**

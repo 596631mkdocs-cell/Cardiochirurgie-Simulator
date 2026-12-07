@@ -91,7 +91,7 @@ function RxRow({ item, runner, onAct, standby }: { item: FormularyItem; runner: 
     wasPaused.current = paused;
   }, [paused, kept]);
   // Review R17.1 B7: a resume that waits keeps the row, with its dose and lumen.
-  const resuming = drug && item.kind === 'infusion' ? pumpRows(runner).find((x) => x.id === drug && x.state === 'hervat') ?? null : null;
+  const resuming = drug && item.kind === 'infusion' ? pumpRows(runner).find((x) => x.id === drug && (x.state === 'hervat' || x.state === 'stopt')) ?? null : null;
   const [min, setMin] = useState(10);
   const [armed, setArmed] = useState(false);
   const [done, setDone] = useState<string | null>(null);
@@ -161,7 +161,7 @@ function RxRow({ item, runner, onAct, standby }: { item: FormularyItem; runner: 
         )}
       </th>
       <td className="tab small">
-        {item.kind === 'infusion' && info ? (current > 0 ? `${doseText(current)} ${info.unit}` : paused ? `stand-by (${doseText(kept as number)} ${info.unit})` : resuming ? `stand-by, hervat op ${doseText(resuming.dose)} ${info.unit}` : 'uit') : ''}
+        {item.kind === 'infusion' && info ? (current > 0 ? `${doseText(current)} ${info.unit}` : paused ? `stand-by (${doseText(kept as number)} ${info.unit})` : resuming ? (resuming.state === 'stopt' ? `stand-by, stopt om ${runner.clock(resuming.stopAt ?? runner.t)}` : `stand-by, hervat op ${doseText(resuming.dose)} ${info.unit}`) : 'uit') : ''}
         {item.kind === 'infusion' && drug && current > 0 && <div className="muted">{pumpText(drug, current, w, conc)}</div>}
         {item.kind === 'infusion' && drug && (current > 0 || paused || resuming) && <div className="muted rx-lumen">{lumen ? lumenLabel(runner.scenario, lumen) : NO_LUMEN_NOTE}</div>}
         {pending.map((o) => <div key={o.id} className="muted">opgedragen, start {runner.clock(o.readyAt)}</div>)}

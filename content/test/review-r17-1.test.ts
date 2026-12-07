@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildDebrief, scoreRun } from '@dsim/scoring';
-import { handoverView, replay, ScenarioRunner, ScenarioSchema, type RunLog, type Scenario } from '@dsim/scenario';
+import { handoverText, handoverView, prepareWhatIf, replay, ScenarioRunner, ScenarioSchema, whatIf, type RunLog, type Scenario } from '@dsim/scenario';
 import { scenarioById } from '../index';
 import { pumpRows } from '../../apps/web/src/icu/bedcare';
 
@@ -152,5 +152,232 @@ describe('Review R17.1', () => {
     const t0 = r.snap.temp;
     r.runFor(300);
     expect(r.snap.temp).toBe(t0);
+  });
+});
+
+// Two blind counter-readings of the fix (tegenlezing A and B, 6 December); each test failed on 603fe36.
+describe('Tegenlezing herstel R17.1', () => {
+  it('A T1: wat-als werkt als de run eindigt met een aanwijzing in de gepauzeerde laatste stap', () => {
+    const s = sc('V1');
+    const r = new ScenarioRunner(s);
+    r.act({ type: 'infusion_set', drug: 'milrinon', dose: 0.3 });
+    r.runFor(100);
+    r.requestClue();
+    r.finish();
+    const prep = prepareWhatIf(s, structuredClone(r.runlog));
+    expect(prep.ok).toBe(true);
+    if (!prep.ok) return;
+    for (const change of [{ kind: 'weglaten', index: 0 }, { kind: 'dosis', index: 0, value: 0.5 }, { kind: 'verplaatsen', index: 0, step: 50 }] as const) {
+      const w = whatIf(prep.base, change);
+      expect(w.ok, JSON.stringify(change)).toBe(true);
+      if (!w.ok) continue;
+      expect(w.flags.some((f) => f.index === 1), JSON.stringify(change)).toBe(false);
+      expect(w.runner.cluesGiven()).toEqual(w.original.cluesGiven());
+    }
+  });
+
+  it('A T2: een propofolopdracht die bij de reïntubatie nog wacht, volgt de directe start (boekhouding = uitvoering)', () => {
+    // A: a new syringe of 1 ordered just before the reintubation runs after it; stand-by keeps 1.
+    const a = new ScenarioRunner(sc('V6'));
+    a.act({ type: 'infusion_set', drug: 'propofol', dose: 1 });
+    a.step();
+    a.act({ type: 'reintubate' });
+    a.runFor(900);
+    expect(a.snap.infusions.propofol).toBe(1);
+    a.act({ type: 'infusion_set', drug: 'propofol', dose: 0, standby: true });
+    a.runFor(120);
+    expect(a.standbyDose('propofol')).toBe(1);
+    // B: a stand-by that waits during a reintubation keeps the dose of the reintubation, with its lumen.
+    const b = new ScenarioRunner(sc('V6'));
+    b.act({ type: 'reintubate' });
+    b.runFor(5);
+    const dose = b.snap.infusions.propofol!;
+    b.act({ type: 'infusion_set', drug: 'propofol', dose: 0, standby: true });
+    b.step();
+    b.act({ type: 'reintubate' });
+    b.runFor(600);
+    expect(b.snap.infusions.propofol ?? 0).toBe(0);
+    expect(b.standbyDose('propofol')).toBe(dose);
+    expect(b.lumenOf('propofol')).toBe('cvc/distaal');
+    // C2: a stop that waits during the reintubation stops it; a later stand-by is refused.
+    const c = new ScenarioRunner(sc('V6'));
+    c.act({ type: 'reintubate' });
+    c.runFor(60);
+    c.act({ type: 'infusion_set', drug: 'propofol', dose: 0 });
+    c.step();
+    c.act({ type: 'reintubate' });
+    c.runFor(600);
+    expect(c.snap.infusions.propofol ?? 0).toBe(0);
+    c.act({ type: 'infusion_set', drug: 'propofol', dose: 0, standby: true });
+    c.runFor(120);
+    expect(c.standbyDose('propofol')).toBe(null);
+    expect(c.log.some((l) => /Stand-by niet uitgevoerd: Propofol loopt niet/.test(l.text))).toBe(true);
+  });
+
+  it('A T3: K7 zegt nergens op het overdrachtsscherm dat de temperatuur "loopt op"', () => {
+    const r = new ScenarioRunner(sc('K7'));
+    const v = handoverView(r);
+    for (const text of [handoverText(sc('K7')), ...v.paragraphs]) expect(text).not.toMatch(/loopt op/i);
+  });
+
+  it('A T5: pacedraden onder elke naam, in verslag en verhaal, moeten bij het model passen; beide richtingen', () => {
+    type Raw = { patient: { story: string; initial: { pacingWires?: boolean } }; access: { kind: string }[]; or_report: Record<string, string> };
+    const noWires = () => {
+      const raw = sc('K6') as unknown as Raw;
+      raw.patient.initial.pacingWires = false;
+      raw.access = raw.access.filter((a) => a.kind !== 'pacedraden');
+      return raw;
+    };
+    for (const name of ['pacemakerdraden', 'pacing-draden', 'epicardiale draden']) {
+      const raw = noWires();
+      for (const k of Object.keys(raw.or_report)) raw.or_report[k] = raw.or_report[k]!.replace(/pacedraden/gi, name);
+      raw.patient.story = raw.patient.story.replace(/pacedraden/gi, name);
+      expect(ScenarioSchema.safeParse(raw).success, name).toBe(false);
+    }
+    // Only the story names them.
+    const story = noWires();
+    for (const k of Object.keys(story.or_report)) story.or_report[k] = story.or_report[k]!.replace(/[^.;]*pacedraden[^.;]*[.;]?/gi, '');
+    expect(ScenarioSchema.safeParse(story).success).toBe(false);
+    // The other way: the model has wires, the report names none.
+    const silent = sc('V1') as unknown as Raw;
+    for (const k of Object.keys(silent.or_report)) silent.or_report[k] = silent.or_report[k]!.replace(/[^.;]*pacedraden[^.;]*[.;]?/gi, '');
+    silent.patient.story = silent.patient.story.replace(/[^.;]*pacedraden[^.;]*[.;]?/gi, '');
+    const res = ScenarioSchema.safeParse(silent);
+    expect(res.success).toBe(false);
+    expect(JSON.stringify(res.error?.issues)).toMatch(/noemt ze niet/);
+  });
+
+  it('A T6: een stop op een pomp in stand-by houdt rij en lumen tot de verpleegkundige stopt', () => {
+    const r = new ScenarioRunner(sc('V1'));
+    r.act({ type: 'infusion_set', drug: 'noradrenaline', dose: 0, standby: true });
+    r.runFor(60);
+    r.act({ type: 'infusion_set', drug: 'noradrenaline', dose: 0 });
+    r.step();
+    const stop = r.orders[r.orders.length - 1]!;
+    expect(pumpRows(r).find((x) => x.id === 'noradrenaline')).toMatchObject({ state: 'stopt', stopAt: stop.readyAt });
+    expect(r.lumenOf('noradrenaline')).toBe('cvc/distaal');
+    r.act({ type: 'infusion_set', drug: 'milrinon', dose: 0.3 });
+    r.step();
+    expect(r.lumenOf('milrinon')).toBe('cvc/proximaal');
+    r.runFor(120);
+    expect(pumpRows(r).find((x) => x.id === 'noradrenaline')).toBeUndefined();
+    expect(r.lumenOf('noradrenaline')).toBe(null);
+  });
+
+  it('B T2: reïntubatie en intrekken in één stap geven propofol in beide volgordes een lumen', () => {
+    for (const order of ['reint-eerst', 'intrek-eerst']) {
+      const r = new ScenarioRunner(sc('V6'));
+      r.act({ type: 'infusion_set', drug: 'milrinon', dose: 0.3 });
+      r.runFor(5);
+      const cancel = { type: 'order_cancel', orderId: r.orders[0]!.id } as const;
+      if (order === 'reint-eerst') { r.act({ type: 'reintubate' }); r.act(cancel); } else { r.act(cancel); r.act({ type: 'reintubate' }); }
+      r.step();
+      expect(r.lumenOf('propofol'), order).toMatch(/^cvc\//);
+      r.runFor(600);
+      expect(r.lumenOf('propofol'), order).toMatch(/^cvc\//);
+    }
+  });
+
+  it('B T5: een pomp zonder lumen krijgt er een zodra er een vrijkomt, in elke volgorde', () => {
+    // 1: in one step, first milrinon, then withdraw dobutamine (which held the last lumen).
+    const a = new ScenarioRunner(sc('V1'));
+    a.act({ type: 'infusion_set', drug: 'dobutamine', dose: 5 });
+    a.runFor(5);
+    a.act({ type: 'infusion_set', drug: 'milrinon', dose: 0.3 });
+    a.act({ type: 'order_cancel', orderId: a.orders[0]!.id });
+    a.runFor(600);
+    expect(a.lumenOf('milrinon')).toBe('cvc/proximaal');
+    // 2: both run, dobutamine is stopped: milrinon gets its lumen within the step the stop is carried out.
+    const b = new ScenarioRunner(sc('V1'));
+    b.act({ type: 'infusion_set', drug: 'dobutamine', dose: 5 });
+    b.act({ type: 'infusion_set', drug: 'milrinon', dose: 0.3 });
+    b.runFor(400);
+    expect(b.lumenOf('milrinon')).toBe(null);
+    b.act({ type: 'infusion_set', drug: 'dobutamine', dose: 0 });
+    b.runFor(200);
+    expect(b.snap.infusions.dobutamine ?? 0).toBe(0);
+    expect(b.lumenOf('milrinon')).toBe('cvc/proximaal');
+  });
+
+  it('B T6: stand-by, stop opdragen en intrekken: rij en lumen blijven; hervat, wijziging en ingetrokken hervatting: de rij blijft', () => {
+    const r = new ScenarioRunner(sc('V1'));
+    r.act({ type: 'infusion_set', drug: 'noradrenaline', dose: 0, standby: true });
+    r.runFor(60);
+    r.act({ type: 'infusion_set', drug: 'noradrenaline', dose: 0 });
+    r.runFor(3);
+    expect(pumpRows(r).find((x) => x.id === 'noradrenaline')).toMatchObject({ state: 'stopt' });
+    expect(r.lumenOf('noradrenaline')).toBe('cvc/distaal');
+    r.act({ type: 'order_cancel', orderId: r.orders[1]!.id });
+    r.runFor(3);
+    expect(pumpRows(r).find((x) => x.id === 'noradrenaline')).toMatchObject({ state: 'stand-by', dose: 0.06, lumen: expect.stringMatching(/lumen distaal/) });
+    r.act({ type: 'infusion_set', drug: 'noradrenaline', dose: 0.06 });
+    r.runFor(400);
+    expect(r.lumenOf('noradrenaline')).toBe('cvc/distaal');
+    const q = new ScenarioRunner(sc('V1'));
+    q.act({ type: 'infusion_set', drug: 'noradrenaline', dose: 0, standby: true });
+    q.runFor(60);
+    q.act({ type: 'infusion_set', drug: 'noradrenaline', dose: 0.09 });
+    q.step();
+    q.act({ type: 'infusion_set', drug: 'noradrenaline', dose: 0.03 });
+    q.step();
+    q.act({ type: 'order_cancel', orderId: q.orders[1]!.id });
+    for (let i = 0; i < 120 && (q.snap.infusions.noradrenaline ?? 0) === 0; i++) {
+      q.step();
+      expect(pumpRows(q).find((x) => x.id === 'noradrenaline'), `t ${q.t}`).toBeDefined();
+    }
+    expect(q.snap.infusions.noradrenaline).toBe(0.03);
+  });
+
+  it('B T7: reïntubatie tussen opdrachten van propofol volgt wat aan bed gebeurt; op een pomp in stand-by loopt hij weer', () => {
+    // A stand-by that waits during a second reintubation keeps the dose and the row.
+    const a = new ScenarioRunner(sc('V6'));
+    a.act({ type: 'reintubate' });
+    a.runFor(30);
+    a.act({ type: 'infusion_set', drug: 'propofol', dose: 0, standby: true });
+    a.runFor(3);
+    a.act({ type: 'reintubate' });
+    a.runFor(200);
+    expect(a.standbyDose('propofol')).toBe(a.patient.p.drugs.propofol.doseLow * 2);
+    expect(pumpRows(a).find((x) => x.id === 'propofol')).toMatchObject({ state: 'stand-by' });
+    // A new syringe of 3 that waits during a reintubation: stand-by keeps 3.
+    const b = new ScenarioRunner(sc('V6'));
+    b.act({ type: 'infusion_set', drug: 'propofol', dose: 3 });
+    b.step();
+    b.act({ type: 'reintubate' });
+    b.runFor(400);
+    expect(b.snap.infusions.propofol).toBe(3);
+    b.act({ type: 'infusion_set', drug: 'propofol', dose: 0, standby: true });
+    b.runFor(120);
+    expect(b.standbyDose('propofol')).toBe(3);
+    // A reintubation on a pump on stand-by: it runs again, no stand-by left.
+    const c = new ScenarioRunner(sc('V6'));
+    c.act({ type: 'reintubate' });
+    c.runFor(30);
+    c.act({ type: 'infusion_set', drug: 'propofol', dose: 0, standby: true });
+    c.runFor(120);
+    c.act({ type: 'reintubate' });
+    c.runFor(5);
+    expect(c.standbyDose('propofol')).toBe(null);
+    expect(pumpRows(c).find((x) => x.id === 'propofol')).toMatchObject({ state: 'loopt' });
+  });
+
+  it('B T8: "geen pacedraden" bij een model met pacedraden laadt niet; zonder pacedraden laadt het wel', () => {
+    type Raw = { patient: { story: string; initial: { pacingWires?: boolean } }; access: { kind: string }[]; or_report: Record<string, string> };
+    const deny = (raw: Raw) => {
+      for (const k of Object.keys(raw.or_report)) raw.or_report[k] = raw.or_report[k]!.replace(/[^.;]*pacedraden[^.;]*[.;]?/gi, '');
+      raw.patient.story = raw.patient.story.replace(/[^.;]*pacedraden[^.;]*[.;]?/gi, '');
+      raw.or_report.particulars = `${raw.or_report.particulars} Geen pacedraden achtergelaten.`;
+      return raw;
+    };
+    const withWires = deny(sc('V1') as unknown as Raw);
+    expect(ScenarioSchema.safeParse(withWires).success).toBe(false);
+    const without = deny(sc('V1') as unknown as Raw);
+    without.patient.initial.pacingWires = false;
+    without.access = without.access.filter((a) => a.kind !== 'pacedraden');
+    expect(ScenarioSchema.safeParse(without).success).toBe(true);
+  });
+
+  it('B T3: K7 noemt in het verhaal geen vast temperatuurgetal dat van de patiëntvariant kan afwijken', () => {
+    expect(handoverText(sc('K7'))).not.toMatch(/\d+,\d\s*°C/);
   });
 });

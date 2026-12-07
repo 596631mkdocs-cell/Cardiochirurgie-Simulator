@@ -22,9 +22,11 @@ export interface PumpRow {
   /** Running dose, or the dose a pump on stand-by keeps (mL/h for the maintenance). */
   dose: number;
   /** "hervat": on stand-by, with a resume ordered that has not started yet (review R17.1 B7). */
-  state: 'loopt' | 'stand-by' | 'hervat';
+  state: 'loopt' | 'stand-by' | 'hervat' | 'stopt';
   /** For "hervat": when the nurse resumes the pump. */
   resumeAt?: number;
+  /** For "stopt" (a pump on stand-by with a stop that waits; tegenlezing R17.1 A T6): when the nurse takes it off. */
+  stopAt?: number;
   /** "CVC (v. jugularis interna rechts), lumen distaal", or the note that there was no free lumen. */
   lumen: string;
 }
@@ -44,10 +46,15 @@ export function pumpRows(r: ScenarioRunner): PumpRow[] {
     if (DRUGS[id].mode === 'bolus' || id === 'ino') continue;
     const dose = r.snap.infusions[id as InfusionDrugId] ?? 0;
     const kept = r.standbyDose(id);
-    const resume = r.orders.find((o) => o.kind === 'infuus_hervat' && o.startedAt === null && o.cancelledAt === null && o.action.type === 'infusion_set' && o.action.drug === id);
+    // Review R17.1 B7, tegenlezing B T6: a syringe at the bed that does not run stays listed until the nurse takes it
+    // off: on stand-by, or waiting for its next order (resume, change or stop).
+    const next = r.orders.find((o) => o.startedAt === null && o.cancelledAt === null && o.action.type === 'infusion_set' && o.action.drug === id);
     if (dose > 0) rows.push({ id, dose, state: 'loopt', lumen: lumen(id) });
     else if (kept !== null) rows.push({ id, dose: kept, state: 'stand-by', lumen: lumen(id) });
-    else if (resume && resume.action.type === 'infusion_set') rows.push({ id, dose: resume.action.dose, state: 'hervat', resumeAt: resume.readyAt, lumen: lumen(id) });
+    else if (next && next.action.type === 'infusion_set' && r.pumpAtBed(id as InfusionDrugId)) {
+      if (next.action.dose > 0 && !next.action.standby) rows.push({ id, dose: next.action.dose, state: 'hervat', resumeAt: next.readyAt, lumen: lumen(id) });
+      else rows.push({ id, dose: 0, state: 'stopt', stopAt: next.readyAt, lumen: lumen(id) });
+    }
   }
   if (r.patient.maintenanceMlH > 0) rows.push({ id: MAINTENANCE, dose: r.patient.maintenanceMlH, state: 'loopt', lumen: lumen(MAINTENANCE) });
   return rows;

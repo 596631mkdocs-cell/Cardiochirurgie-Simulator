@@ -144,6 +144,32 @@ een merge (#49, #54).
 de tweede spuit pas na de nieuwe wachttijd. Het model blijft hier, zoals op `main`, bij de wachttijd van een
 dosiswijziging. Dat staat in A510 en hieronder bij "Wat nog niet klopt".
 
+### Twee blinde tegenlezingen van het herstel (6 en 7 december)
+
+Lezer A (tegenlezer zoals ingesteld) en lezer B (Fable) lazen `603fe36`, blind voor elkaar. Elk gaf elk criterium
+B1–B11 een mutatietest: A 21 mutaties, B 33. Beide draaiden de 462 referentieruns (gelijk). B speelde daarnaast 60
+runlogs van `main` met intrekkingen na: nul afwijkingen. De bevindingen staan hieronder; elke bevinding heeft een test
+in `content/test/review-r17-1.test.ts` (blok "Tegenlezing herstel R17.1"), en alle elf waren rood op `603fe36`.
+
+| | Gevonden door | Bevinding | Herstel |
+| --- | --- | --- | --- |
+| T1 | A en B | Wat-als crashte na een aanwijzing in de gepauzeerde laatste stap (het pad van B5) | Een aanwijzing schrijft haar spoor zoals elke handeling; wat-als geeft haar mee in de laatste stap |
+| T2 | A, B (T7) | Reïntubatie tussen wachtende propofolopdrachten: de boekhouding volgde de volgorde van opdragen | De directe start staat vóór de opdrachten die nog wachten; stand-by, bewaarde dosis en rij volgen wat aan bed gebeurt |
+| T3 | A en B | K7 zei in het verhaal nog "Temperatuur loopt op naar 37,9 °C" (vast getal, soms 37,8 in de reden) | "Temperatuur sinds de operatie opgelopen.", zonder getal |
+| T4 | A en B | Door B1 blijft na één intrekking elk later voorschrift een wijziging van 30 s | Bewust zo gelaten (A510); beslispunt voor de gebruiker |
+| T5 | A, B (T8) | Pacedraden alleen als "pacedraden" herkend; omgekeerde richting niet getoetst; ontkenning telde als noemen | Synoniemen, verhaal erbij, "geen pacedraden" telt als ontkenning; beide richtingen getoetst |
+| T6 | A, B (T6) | Een stop op een pomp in stand-by, of een wachtende wijziging na een ingetrokken hervatting: rij en lumen weg vóór de uitvoering | Een spuit die aan bed hangt (`pumpAtBed`) blijft met lumen in de rijen, als "stopt om" of "hervat om" |
+| B T2 | B | Reïntubatie en intrekken in één stap: propofol zonder lumen | Het vrijgeven van lumens kijkt naar de vouw, niet alleen naar de lopende dosis |
+| B T5 | B | Een pomp die geen lumen kreeg, kreeg er nooit meer een | Een vrijgekomen lumen gaat meteen naar zo'n pomp (A511) |
+| A T7 | A en B | De schermcriteria (B2, B5-knop, B7-tekening, B8) worden door geen vitest gemeten | Ze worden gemeten door het e2e-blok "R17.1 review"; een mutatierun van dat blok staat hieronder |
+
+Niet verwerkt, met reden:
+- **B2, de 15 seconden tussen het opdragen en het uitvoeren van een stand-by.** Typt de cursist in die tijd een dosis,
+  dan neemt het veld bij de uitvoering toch de bewaarde dosis over. Dat is het gedrag dat de review vroeg ("bij de
+  overgang naar stand-by").
+- **De sedatiedosis bij reïntubatie (`doseLow * 2`)** is een getal in de code dat al op `main` stond. Een registerwaarde
+  toevoegen raakt de gevoeligheidsanalyse R6bA4 (een uur rekenen). Het staat als open punt in de werkstand.
+
 ## Wat nog niet klopt
 
 - **Intrekken en opnieuw voorschrijven van een nieuw middel** telt als een dosiswijziging (wachttijd van een wijziging),
@@ -152,8 +178,8 @@ dosiswijziging. Dat staat in A510 en hieronder bij "Wat nog niet klopt".
 
 - **Alle tekst is een eerste opzet**: reden, vraag, voorgeschiedenis, OK-verslag, toegangen en aanwijzingen. Geen
   clinicus heeft ze nagelezen (V360–V364). Pomp- en afklemtijden en bloedproducten zijn getypt; het model kent ze niet.
-- **Een vrijgekomen lumen gaat niet alsnog** naar een middel dat zonder lumen startte (A474). Een extra toegang
-  aanleggen kan niet.
+- **Een extra toegang aanleggen kan niet.** Een vrijgekomen lumen gaat wel meteen naar een middel dat zonder lumen
+  liep (A511).
 - **Doorspuiten en wat in de lijn achterblijft** zijn niet gemodelleerd. Dat staat als label bij stoppen en stand-by.
 - **Exact naspelen van runlogs van vóór de herstelcommit (les 27).** Een runlog met een stand-by op een pomp die niet
   (meer) loopt, speelt na het herstel anders na: de stand-by geeft geen opdracht meer, dus de verpleegkundige is eerder

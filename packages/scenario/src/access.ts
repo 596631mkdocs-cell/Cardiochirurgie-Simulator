@@ -65,7 +65,11 @@ export function accessErrors(s: Scenario): string[] {
     ids.add(a.id);
   }
   // Review R17.1 B9: the operation report names pacing wires only when the model has them, and names them when it does.
-  const wiresNamed = Object.values(s.or_report).some((x) => /pacedra/i.test(x));
+  // Tegenlezing R17.1 A T5: every way of naming them, in the report and in the story of the handover.
+  // Tegenlezing R17.1 B T8: "geen pacedraden" denies them; it does not name them.
+  const texts = [...Object.values(s.or_report), s.patient.story];
+  const wiresNamed = texts.some((x) => WIRES_NAMED.test(x.replace(new RegExp(WIRES_DENIED.source, 'gi'), '')));
+  if (texts.some((x) => WIRES_DENIED.test(x)) && !!s.patient.initial.pacingWires) out.push(`${s.id}: de tekst zegt dat er geen pacedraden zijn, maar het model heeft pacingWires`);
   const wires = !!s.patient.initial.pacingWires;
   if (wiresNamed && !wires) out.push(`${s.id}: het OK-verslag noemt pacedraden, maar het model heeft geen pacingWires`);
   if (!wiresNamed && wires) out.push(`${s.id}: het model heeft pacedraden, maar het OK-verslag noemt ze niet`);
@@ -129,6 +133,11 @@ function templateTexts(s: Scenario): [string, string][] {
     ...Object.entries(s.or_report).map(([k, x]): [string, string] => [`or_report.${k}`, x]),
   ];
 }
+
+/** Pacing wires named in a text: "pacedraden", "pacemakerdraden", "pacing-draden", "epicardiale draden". */
+const WIRES_NAMED = /(pace|pacing|pacemaker|epicardiale)[\s-]*draden/i;
+/** "Geen pacedraden", "geen epicardiale draden": the text says there are none. */
+const WIRES_DENIED = /geen\s+(pace|pacing|pacemaker|epicardiale)[\s-]*draden/i;
 
 /** R3, H4: a template naming what cannot be seen at the bed refuses to load, with the case and the place. */
 export function templateErrors(s: Scenario): string[] {

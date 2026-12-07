@@ -912,4 +912,9 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A510** (IC 17.1, review R17.1 B1) Een voorschrift van een middel waarvan een eerdere, nog niet gestarte opdracht is
   ingetrokken, is een dosiswijziging, met de wachttijd daarvan, zoals op `main`. In het echt hangt er nog geen spuit. Dit
   blijft zo, zodat runlogs van `main` met dezelfde versies exact naspelen. Het lumen van de ingetrokken start komt wel
-  meteen vrij (B6). Een eerlijker wachttijd komt met een nieuwe modelversie.
+  meteen vrij (B6). Een eerlijker wachttijd komt met een nieuwe modelversie. Gevolg (tegenlezingen A en B, T4): na één
+  intrekking blijft elk later voorschrift van dat middel in de run een wijziging (30 s in plaats van 180 s).
+- **A511** (IC 17.1, tegenlezing na review R17.1, B T5) Komt een lumen vrij, dan gaat het meteen naar een pomp die
+  loopt of gaat lopen zonder lumen, in de volgorde van de middelen in het formularium. Dit vervangt de zin in A474 dat
+  een vrijgekomen lumen niet alsnog naar zo'n middel gaat. Een spuit die niet loopt maar aan bed hangt (stand-by, of
+  wachtend op hervatten, wijzigen of stoppen), houdt haar lumen tot de verpleegkundige stopt.

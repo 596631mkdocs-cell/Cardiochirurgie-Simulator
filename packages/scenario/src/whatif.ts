@@ -148,7 +148,7 @@ function playActions(r: ScenarioRunner, actions: Planned[], end: number, onStep?
     r.step();
     onStep?.(r);
   }
-  if (r.status === 'running' && r.stepIndex === end) giveCluesAtEnd(r, (byStep.get(end) ?? []).map((a) => a.action));
+  if (r.status === 'running' && r.stepIndex === end) giveCluesAtEnd(r, byStep.get(end) ?? []);
 }
 
 /**
