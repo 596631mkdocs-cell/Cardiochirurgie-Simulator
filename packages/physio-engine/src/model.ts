@@ -318,6 +318,15 @@ export function hypoxicShiftLimits(p: ModelParams, weightKg: number): { floorMl:
   return { floorMl, restMl, active: floorMl < restMl && shiftPerMmHg > growthPerMmHg };
 }
 
+/**
+ * Deficit of one coagulation component: 0 at or above the adequate level, 1 at the critical level, capped. Only defined
+ * for critical < adequate; with critical >= adequate the denominator is EPS and the deficit jumps from 0 to the cap
+ * (review R6b-A.4 B2: the sensitivity analysis rejects such combinations).
+ */
+export function coagDeficit(level: number, adequate: number, critical: number, cap: number): number {
+  return clamp((adequate - level) / Math.max(EPS, adequate - critical), 0, cap);
+}
+
 function cloneState(s: PatientState): PatientState {
   const drugs = {} as Record<DrugId, DrugState>;
   for (const id of DRUG_IDS) drugs[id] = { ...s.drugs[id] };
@@ -637,9 +646,9 @@ function evaluate(s: PatientState, dt: number): void {
     // Deficits are zero above an 'adequate' level and one at the critical level (PBM 2024 thresholds).
     // Cold slows the coagulation enzymes: the effective factor activity falls below 37 °C.
     const factorEff = cg.factor * Math.max(0, 1 - c.tempLossPerC * Math.max(0, p.temp0 - pv('temperature')));
-    const dFib = clamp((c.fibAdequate - cg.fib) / Math.max(EPS, c.fibAdequate - c.fibCrit), 0, c.deficitCap);
-    const dPlt = clamp((c.pltAdequate - cg.plt) / Math.max(EPS, c.pltAdequate - c.pltCrit), 0, c.deficitCap);
-    const dFac = clamp((c.factorAdequate - factorEff) / Math.max(EPS, c.factorAdequate - c.factorCrit), 0, c.deficitCap);
+    const dFib = coagDeficit(cg.fib, c.fibAdequate, c.fibCrit, c.deficitCap);
+    const dPlt = coagDeficit(cg.plt, c.pltAdequate, c.pltCrit, c.deficitCap);
+    const dFac = coagDeficit(factorEff, c.factorAdequate, c.factorCrit, c.deficitCap);
     const index = c.wHeparin * cg.heparin + c.wFib * dFib + c.wPlt * dPlt + c.wFactor * dFac;
     // Bleeding is driven by the arterial pressure (previous step): it slows in shock and stops without flow.
     const pressure = Number.isFinite(prevOut.map) ? clamp(prevOut.map / k.mapRef, 0, adv.bleed.pressureDriveCap) : 1;

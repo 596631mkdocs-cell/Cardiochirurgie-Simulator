@@ -431,7 +431,8 @@ komen uit deze sessie.
 | K7 | `hemo.t_sys0`, `hemo.tsys_hr_exponent`, `isch.cpp_rel_crit`, `baro.gain`, `hemo.beta_lv`, `rhythm.atrial_kick` | 0,38 / 0,09 | 0,45 / 0,13 | nee |
 
   Alleen in V1 en V6 verklaren de gekozen waarden lineair 70 % of meer van B1 en B2. In V4 verklaren alle kandidaten
-  samen B1 wel (0,99): daar zijn het meer dan zes waarden. Elders halen ook alle kandidaten samen het niet: het beloop
+  samen B1 wel (0,99); de geselecteerde zes missen de grens, maar een andere keuze van vijf waarden haalt haar in
+  dezelfde trekkingen wel (review R6b-A.4, B3). Hoeveel waarden V4 minstens nodig heeft, is niet gezocht. Elders halen ook alle kandidaten samen het niet: het beloop
   hangt via kantelpunten van deze waarden af, niet lineair (A428). Dat staat per casus in het rapport.
 - **Vragenlijst R6-2 en vastlegging v3** (keuze 2b): 9 kalibratievragen (A1, A3, A5, A9, A12; B2, B3, B6 en nieuw B13)
   en de 7 toetsvragen van R6-1. Elke gekozen modelwaarde en procestijd van V2 en V7 wordt gedekt door een vraag waarvan
@@ -519,3 +520,241 @@ verlaten.
   mogelijk, maar duurder.
 - De goede voorbeeldruns liggen dicht bij een kantelpunt (V1, V4, V6, V7): dat is 6b-A.5.
 - De steekproef van S3 rekent per casus opnieuw (samen ongeveer 75 s); de volledige `--controle` duurt een uur en draait niet in de CI.
+
+### Review R6b-A.4 verwerkt (issue #47)
+
+Op een nieuwe branch vanaf `main` (0838203), na het samenvoegen van #37. De analyse is opnieuw gedraaid (36 minuten);
+het model verandert niet (`coagDeficit` is uit `model.ts` gehaald zonder gedragswijziging, `ENGINE_VERSION` 0.6.0).
+
+- **B1** Een grens die het model weigert, zette het effect van de hele rij op oneindig, waarna de kandidaatfilter de
+  rij oversloeg. Nu bewaart de analyse de fout per grens en rekent screening en bevestiging met de grenzen die een
+  uitkomst gaven; een patiënt zonder zo'n grens telt niet mee in de mediaan. Gevolg: `hemo.msfp0` (ondergrens 8 mmHg
+  geweigerd) is kandidaat in V2 en V8 en hoort nu bij de gekozen zes van V1, V2 en V8. In V2 vervangt ze de ernst.
+- **B2** Bij de stolling is het tekort alleen gedefinieerd als de kritische drempel onder de adequate ligt. Combinaties
+  die dat breken worden niet meer gedraaid en apart geteld (`ORDENINGEN`, A480). Gevolg in V7: `coag.plt_crit` en
+  `coag.fib_crit` waren alleen bepalend door hun ongeldige bovengrens en vallen uit de gekozen zes;
+  `order.delay_blood_plt_s` en `coag.fib_adequate` komen erin. 32 van de 200 V7-trekkingen zijn ongeldig (met de
+  kandidatenlijst van vóór het herstel waren het er 34, zoals de reviewer telde). Al bij de registerwaarden is bij de
+  zuigeling `coag.fib_crit` gelijk aan `coag.fib_adequate` (1,5 g/L); het rapport meldt dat voor K1, K6 en K7 (V319).
+- **B3** Het rapport en de prioriteitenlijst zeggen nu dat de *gekozen* waarden het beloop niet lineair verklaren en
+  dat andere combinaties niet gezocht zijn. De vijf waarden van de reviewer staan als regressietest.
+- **B4** Het label heet nu "De gekozen waarden verklaren B1 en B2"; ernaast staan de R² van het eindmoment zonder en met
+  goed spel en de afloop van de trekkingen. In V6: B1/B2 0,87 / 0,86, eindmoment 0,04 / 0,61.
+- **B5** De dekkingsregel weegt nu ook "begint na" en "maximaal na" bij vragen die ze stellen (A481). Daarmee reageren
+  de vervallen vragen B1 (maximaal na +30 % op `bleed.med_max_ml_kg_h`, +37 % op `coag.w_fib`) en B4 (+10,1 %) op een
+  gekozen waarde. Een grens die het model weigert of die ongeldig is, telt ook hier niet.
+- **Trekkingen geweigerd.** Doordat `hemo.msfp0` nu kandidaat is, weigert het model in het samenspel trekkingen met een
+  lage vullingsdruk: V2 29, V3 13, K1 22 van de 200 (eerder 0).
+
+Uitkomst na het herstel:
+
+| Casus | Gekozen | R² B1 / B2 gekozen | R² alle kandidaten | R² eindmoment zonder / met goed spel | Verklaart B1 en B2 | Geweigerd / ongeldig |
+| --- | --- | --- | --- | --- | --- | --- |
+| V1 | ernst, `baro.a_v`, `hemo.stressed_fraction`, `hemo.msfp0`, `baro.gain`, `hemo.beta_rv` | 0,88 / 0,72 | 0,94 / 0,83 | 0,28 / 0,59 | ja | 0 / 0 |
+| V2 | `peri.vref_ml_kg`, `reexpl.open_s`, `peri.p0`, `peri.drain_strip_gain`, `peri.evac_tau_s`, `hemo.msfp0` | 0,64 / 0,66 | 0,7 / 0,67 | 0,1 / 0,57 | nee | 29 / 0 |
+| V3 | `baro.gain`, ernst, `isch.cpp_rel_crit`, `baro.a_svr`, `hemo.t_sys0`, `hemo.tsys_hr_exponent` | 0,74 / 0,38 | 0,83 / 0,54 | 0,29 / 0,41 | nee | 13 / 0 |
+| V4 | `drug.dobutamine.contractility.ec50` en `.emax`, `o2.vo2_per_kg`, `o2.shunt_base`, `drug.dobutamine.hr.emax`, `drug.dobutamine.svr.emax` | 0,022 / 0,71 | 0,99 / 0,8 | 0,022 / 0,58 | nee | 0 / 0 |
+| V5 | `hemo.beta_lv`, `hemo.tsys_hr_exponent`, `hemo.t_sys0`, `hemo.beta_fail_gain`, `isch.cpp_rel_crit`, `baro.gain` | 0,59 / 0,35 | 0,61 / 0,38 | 0,61 / 0,27 | nee | 0 / 0 |
+| V6 | ernst, `o2.atel_tau_recruit`, `o2.shunt_base`, `o2.vo2_per_kg`, `o2.atel_max_recruitable`, `o2.recruit_peep50` | 0,87 / 0,86 | 0,88 / 0,91 | 0,041 / 0,61 | ja | 0 / 0 |
+| V7 | `bleed.med_max_ml_kg_h`, `coag.plt_adequate`, `coag.fib_rise_per_mg_kg`, `coag.w_fib`, `order.delay_blood_plt_s`, `coag.fib_adequate` | 0,61 / 0,25 | 0,89 / 0,33 | 0,18 / 0,52 | nee | 0 / 32 |
+| V8 | `hemo.msfp0`, `arrest.noflow_death_s`, `baro.a_v`, `hemo.stressed_fraction`, `baro.gain`, `rhythm.vf_shock_p0` | 0,99 / 0,31 | 0,99 / 0,32 | 1 / 1 | nee | 0 / 0 |
+| K1 | `drug.ino.pvr.emax`, `pvr.ph_sensitivity`, `sed.stress_block`, `pvr.stress_gain`, `co2.vd_alv_lowflow`, `arrest.noflow_death_s` | 0,17 / 0,46 | 0,73 / 0,63 | 0,55 / 0,53 | nee | 22 / 0 |
+| K6 | `rhythm.avb_escape_rate`, `baro.a_svr`, `baro.gain`, `isch.tau_on`, `isch.cpp_rel_crit`, `arrest.noflow_death_s` | 0,65 / 0,93 | 0,76 / 0,99 | 0,65 / 1 | nee | 0 / 0 |
+| K7 | `hemo.t_sys0`, `hemo.tsys_hr_exponent`, `isch.cpp_rel_crit`, `baro.gain`, `hemo.beta_lv`, `rhythm.atrial_kick` | 0,38 / 0,092 | 0,45 / 0,13 | 0,27 / 0,15 | nee | 0 / 0 |
+
+**Vragenlijst R6-3 en vastlegging v4** (besluit gebruiker, 3 december 2026). Met de herstelde keuze dekte R6-2 twee
+gekozen waarden niet: `hemo.msfp0` in V2 en `order.delay_blood_plt_s` in V7. Ook hadden B1 en B4 onder de regel van
+het protocol niet mogen vervallen. R6-3 noemt `hemo.msfp0` bij A1, A3, A5 en A9 (die reageren met +55 %, +36 %,
++17 % en +13 %), neemt B1 en B4 terug uit R6-1 en voegt B14 toe: de tijd van het besluit tot een eenheid trombocyten
+loopt, gemeten via de bestelroute van de runner (15 min; 10 en 30 aan de grenzen). Elke vraag die al in v2 of v3 stond,
+heeft in v4 exact dezelfde voorspelling. Een test eist dat geen vervallen vraag nog op een gekozen waarde reageert.
+
+**Wat nog niet klopt.**
+- Het dekkingsoverzicht in `R6bA4-gevoeligheid.md` vergelijkt nog met R6-1, zoals in de criteria van 6b-A.4 (S9); de
+  dekking van de geldende R6-3 staat in de prioriteitenlijst en wordt getest.
+- De engine meldt een omgekeerde stollingsdrempel nog niet; bij de zuigeling is fibrinogeen al bij de registerwaarden
+  gelijk (V319).
+
+### Tegenlezingen van het herstel (PR #53, 3 december 2026)
+
+Twee blinde tegenlezingen van commit bfe3fa2 tegen main 0838203 (besluit gebruiker 3 december): `tegenlezer` zoals hij
+is, en dezelfde subagent op het zwaardere model. Elk criterium kreeg een mutatieproef.
+
+Eerste tegenlezing. De herstellen zelf klopten (de getallen van de reviewer nagerekend, 0 verschillen in de
+geldigheid van screening, bevestiging en trekkingen over elf casussen); de zwakte zat in de tests.
+
+| | Bevinding | Wat ermee gebeurde | Bewijs |
+| --- | --- | --- | --- |
+| T1 | Een fout in de analysecode gaf alleen een waarschuwing, ook als het bestand bij het huidige model hoort | `versOfFout`: zolang de vingerafdruk van het bestand gelijk is aan die van het model, is elk verschil met de code een fout; alleen bij een ander model, register, casus of voorbeeldrun een waarschuwing. Ook voor `prioriteit.md` | eigen test "bij een vers bestand is een verschil met de code een fout"; `VERS` is waar voor het huidige bestand |
+| T2 | De geldigheidsregel in screening, bevestiging, samenspel en dekking werd door geen test aangeroepen | directe tests op `screenRij`, `bevestig`, `samenspel` (eerste 16 trekkingen van V7, drie ongeldig) en `reactie` (B2 op `coag.fib_adequate`) | elk van de vier controles uitgeschakeld: de bijbehorende test wordt rood |
+| T3 | De R² van het eindmoment en `klein_aantal` werden niet uit de code getoetst | dezelfde samenspeltest rekent de R² van het eindmoment onafhankelijk na en toetst `klein_aantal` | `tGoed` met de eindtijd zonder behandeling gevuld: rood |
+| T4 | "R² eindmoment" toonde 1 waar het eindmoment niet varieert (V8, K6) | nieuw veld `spreiding_t`; het rapport zegt dan "geen spreiding" | test op het rapport; analyse opnieuw gedraaid |
+| T5 | De dekking in het rapport kwam nog uit R6-1 | dekking uit de geldende R6-3, met een verwijzing naar de test die ook het reageren toetst | test: R6-3, `hemo.msfp0` gedekt door A1, B14 genoemd |
+| T6 | De tijdregel deelde door een referentie van één stap (B2: 2354×) | een tijd wordt gemeten tegen minstens 1 minuut, zoals de breedte van het protocol | test met de getallen van de tegenlezer; mutatie terug: rood. De dekking verandert niet; B4 hangt nog aan 1 % marge op `maximaal_min` (0,1011 tegen 0,10) |
+
+Niet veranderd: de samenvatting van `pnpm check` toont een waarschuwing niet (alleen de regel met het aantal tests);
+dat script hoort bij de werkwijze van beide sporen. In GitHub Actions verschijnt de waarschuwing als annotatie.
+
+Tweede tegenlezing (zwaarder model). Ook hier geen fout berekende uitkomst (bevestiging, screening en samenspel van V7
+exact gelijk aan het bestand); de bevindingen overlappen deels met de eerste.
+
+| | Bevinding | Wat ermee gebeurde | Bewijs |
+| --- | --- | --- | --- |
+| T1 | B1 en B4 staan in R6-3 op een "maximaal na" dat met het meetvenster meegroeit; B4 haalt de drempel met 3,3 s | niet veranderd: een nieuwe vragenlijst vraagt een beslissing; open vraag V320 met voorstel | getallen van de tegenlezer in V320 |
+| T2 | Een bestand dat zichzelf tegenspreekt (V2 zonder `hemo.msfp0` in de keuze) bleef groen; de annotatie in GitHub Actions kreeg kleurcodes ervoor | zie T1 van de eerste lezing (hard zolang de vingerafdruk klopt); de annotatie gaat nu rauw naar stdout en ook naar de samenvatting van de job | "keuze van V2" faalt nu bij een vers bestand |
+| T3 | Screening, bevestiging en samenspel van de herstelde regels hadden geen test die rood wordt | zie T2 en T3 van de eerste lezing; daarnaast een live test op een geweigerde grens (V8 `hemo.msfp0`, exact gelijk aan het bestand) en een test op de drie paren van de geldigheidsregel | mutaties a–g van de tegenlezer vallen nu op een test |
+| T4 | Dekking in het rapport nog R6-1 | zie T5 van de eerste lezing | – |
+| T5 | De tabel onder "Hoe het model een vraag beantwoordt" in de vastlegging is die van R6-1, zonder dat erbij te staan; B14 is een uitzondering op "een ingreep loopt direct" | notitie boven de tabel; test (B6) eist die notitie en dat het voorspelscript R6-3 voorspelt | test B6 |
+| T6 | "Weegt ook begint na" kon niet rood worden; A8 vervalt alleen door de ondergrens van 1 minuut | test op `velden`; de ondergrens blijft (A481, beslissing gebruiker) | `velden` zonder `begin_min`: rood |
+| T7 | K1, K6 en K7 melden "0 ongeldige combinaties" terwijl elke run al `fib_crit` = `fib_adequate` heeft; R² 1 zonder spreiding; B14 is registerwaarde plus één stap | de samenspelregel zegt het nu; "geen spreiding" (T4 eerste lezing); B14 in de notitie van de vastlegging | rapport opnieuw gegenereerd |
+
+## 6b-A.6 — Afstelscript
+
+Gebouwd op 3 december 2026 op branch `ronde-6b-A-6-afstelscript`, gestapeld op de criteria (#55) en het herstel van
+R6b-A.4 (#53). Alleen scripts, tests en docs: model, register, casussen en voorbeeldruns veranderen niet
+(`ENGINE_VERSION` 0.6.0).
+
+### Wat er veranderde
+
+- `content/test/r6bA6-afstel.ts`:
+  - doelen als data, met een controle op hun vorm;
+  - de maat z uit de vastlegging (ook voor begint na en maximaal na, breedte minstens 1 minuut);
+  - de zoekruimte uit de gekozen waarden van 6b-A.4, met het registerbereik;
+  - Nelder–Mead in delen van het bereik (gespiegeld aan de rand; vaste beginpunten: de registerwaarde en het midden);
+  - de bepaalbaarheid per waarde en per combinatie (JᵀJ uit eindige verschillen, stap 0,05);
+  - voorstel en rapport.
+- `content/test/r6bA6-vragen.ts`: zeven eigen vragen voor V1 (A435); V2 gebruikt de vragen van R6-3.
+- `scripts/dev/r6bA6_afstellen.ts`: `--maak-tweeling` (overschrijft nooit), `--casus`, `--controle`, `--rapport`.
+- `docs/kalibratie/afstel/`:
+  - doelen V1 en V2, gecommit vóór de eerste zoekrun (76413d9);
+  - voorstellen V1 en V2;
+  - `R6bA6-afstellen.md`.
+- 32 tests in `content/test/r6bA6.test.ts`.
+
+### Tweelingproef (uitvoer van deze sessie, commit 11b843a, budget 400 per start)
+
+| | V1 | V2 |
+| --- | --- | --- |
+| Kalibratiedoelen (antwoorden) | 6 vragen (8 antwoorden), 1 toets | 5 vragen, 4 toets (8 antwoorden) |
+| Kosten (som z²) | 0,0080 | 0,000018 |
+| Evaluaties, afgewezen | 825, 0 | 371, 0 |
+| Stopreden per start | budget op, budget op | geconvergeerd (grootte), geconvergeerd (grootte) |
+| Rekentijd | 525 s | 586 s |
+| Afzonderlijk te bepalen | geen | `reexpl.open_s` (sd 0,21; teruggevonden op 0,00018) |
+| Combinaties te bepalen (sd) | 1 (0,047), teruggevonden op 0,0082 | 3 (0,086; 0,12; 0,21), teruggevonden op ≤ 0,0016 |
+| Bij de breedte van A118 | 1 combinatie (0,048) | geen afzonderlijke waarde; 1 combinatie (0,21) |
+| Niet te bepalen, reden | ernst, `baro.a_v`, `hemo.stressed_fraction`, `hemo.msfp0`, `baro.gain`: samenhang; `hemo.beta_rv`: te weinig invloed alleen (3,3 bandbreedtes, nodig 4) | `peri.vref_ml_kg` met `peri.p0`, `peri.drain_strip_gain` met `peri.evac_tau_s`: samenhang; `hemo.msfp0`: te weinig invloed alleen (3,7 bandbreedtes) |
+| Toets tussen laag en hoog | 1 van 1 | 7 van 8 (A6 maximaal na: model 1,2 min, typisch 0,6) |
+| Niet glad rond de oplossing | geen | geen |
+
+**Wat dat betekent voor 6b-B.**
+- De vijf kalibratievragen van V2 leggen `reexpl.open_s` vast, en verder twee combinaties van de pericardwaarden. Ze
+  leggen geen enkele pericardwaarde afzonderlijk vast.
+- Bij V1 leggen zeven eigen vragen met een band van ±10 % maar één combinatie vast.
+- Met de breedte van A118 (de helft van het typische antwoord) ligt in V2 ook `reexpl.open_s` niet meer vast. Een
+  echte vragenlijst heeft zulke of bredere banden; dan ligt nog minder vast.
+- Wie afzonderlijke waarden wil, heeft vragen nodig die de samenhang breken, bijvoorbeeld de CVD en het
+  pericardvolume op een tweede moment.
+
+**Wat niet klopt of beperkt is.**
+- V1 convergeert niet binnen 400 evaluaties per start. De kosten (0,0080) liggen onder de grens van de tweelingproef
+  (0,01), maar langs de richtingen zonder informatie blijft de zoeker drijven. Het rapport meldt "budget op".
+- Een niet te bepalen waarde kan toevallig dicht bij de ware liggen (V2 `hemo.msfp0` op 19,9 tegen 19,9). Het rapport
+  noemt haar dan toch niet te bepalen, en dat is juist: de doelen dwingen het niet af.
+- De bepaalbaarheid is lineair rond de oplossing (A433). Bij een sprong in een modelantwoord geldt ze niet; het rapport
+  noemt dan de rijen die niet glad zijn (in deze twee tweelingen geen).
+- Het V2-toetsdoel A6 "maximaal na" valt buiten de band, terwijl de kalibratiekosten bijna 0 zijn. Bij de ware waarden
+  geeft het model hier precies het typische antwoord. Waarschijnlijk hangt A6 af van een richting die de vijf
+  kalibratievragen niet vastleggen; nagespeeld is dat niet. Precies zo'n afwijking moet de toets laten zien. Zie ook
+  V320 (de maat voor "maximaal na").
+
+### Afwijkingen van het plan, bij het bouwen
+
+- **Combinaties toegevoegd.** De eerste run van V1 noemde geen enkele waarde te bepalen; de tweelingproef zei dan
+  niets. Daarom rapporteert het script nu ook de combinaties die de doelen wel vastleggen: de eigenrichtingen van JᵀJ
+  met sd ≤ 0,25. De tweelingproef eist dat het script die terugvindt binnen 0,05. Dat is strenger dan het criterium
+  (A4 noemt alleen waarden), niet losser.
+- Vanaf de tweede run staat de commit van de code in het voorstel. De doelen zijn niet veranderd.
+
+### Herhaalbaar (A6)
+
+- `--controle V1` gaf "gelijk aan het opgeslagen voorstel", exit 0.
+- Met één z in het opgeslagen voorstel 10⁻⁹ verschoven gaf het "verschil … doelen.0.z", exit 1.
+- De test rekent één evaluatie opnieuw en vergelijkt exact.
+
+### Eigen controle (lessen uit reviews)
+
+| Les | Gedaan |
+| --- | --- |
+| 1–5, 19–25, 28–30, 32 | Niet van toepassing: geen scherm, geen OK-fysica, geen melding aan de cursist |
+| 6 | Elk criterium een test die rood kan; de mutatieproeven staan onder "Tegenlezing" |
+| 7 | Voorstellen exact geschreven (`exact`); de vergelijking via `diffPaths` |
+| 8 | `--controle` negeert alleen `commit` en `rekentijd_s`; proef met één gewijzigd getal gaf exit 1 |
+| 9 | Alle punten liggen binnen het registerbereik (`naarWaarden` weigert daarbuiten); de tweeling op 30 en 70 % |
+| 10 | Niet van toepassing: geen broncodescanner |
+| 11 | Een breedte van 0 geeft een fout; een tweelingantwoord van 0 geeft geen doel (A434) |
+| 12 | Straf, z bij geen antwoord en de drempel van 0,25 staan als zoekkeuze in A432–A433 |
+| 13 | Geen bronnen toegevoegd |
+| 14 | Getallen in dit verslag uit de uitvoer van deze sessie (zoekruns, controle, tests) |
+| 15 | Niet van toepassing: geen toestandsveld |
+| 16 | De drempel van te bepalen getoetst op en net onder de grens |
+| 17 | Doelen gecommit vóór de eerste zoekrun |
+| 18 | Het rapport komt uit de bestanden; de tabellen gebruiken onafgeronde waarden, alleen de weergave rondt af |
+| 26 | De kleine tweeling toetst beide kanten (kosten 0 bij de ware waarde, > 1 bij de verkeerde) |
+| 27 | Niet van toepassing: het model verandert niet |
+| 31 | Niet van toepassing: geen terugkoppeling in het model gewijzigd |
+| 33 | De steekproef rekent opnieuw én vergelijkt de vingerafdruk van de doelen; het voorstel noemt engine, register, casus en commit |
+| 35 | Een geweigerde of ongeldige combinatie krijgt een straf, telt mee in `afgewezen`, en stopt de zoeker niet |
+
+### Tegenlezingen (besluit van 3 december: twee lezingen)
+
+Beide lezers lazen blind, elk in een eigen werkmap, op commit 8c91abe tegen de criteria (6d9c3c5). De tweede lezing
+(dezelfde subagent `tegenlezer`, met model fable) stopte twee keer op de verbruiksgrens van het account en werd elke keer
+hervat; ze is volledig afgerond. Er was geen derde lezing nodig.
+
+**Eerste lezing (T1–T8), verwerkt in 735f765**
+
+| Bevinding | Ernst | Verwerkt | Test (eerst rood) |
+| --- | --- | --- | --- |
+| T1 Geen test rekent J, bepaalbaarheid of richtingen na | belangrijk | J staat in het voorstel; de test rekent `bepaalbaarheid` en `richtingen` uit die J opnieuw; `jacobiaan` getoetst op een lineaire functie; de J-kolom van V2 `reexpl.open_s` echt nagerekend | "De Jacobiaan van een lineaire functie is haar matrix", "Eén kolom van J opnieuw gerekend", A4 "elke waarde die het script te bepalen noemt" |
+| T2 Te bepalen geldt alleen bij de smalle tweelingband | belangrijk | kolom "Te bepalen bij A118" en een alinea in de kop van het rapport | A4 "elke waarde die het script te bepalen noemt" rekent `bij_a118` na uit J |
+| T3 "Geen invloed" bij een waarde die de doelen wel verschuift | belangrijk | derde label "te weinig invloed alleen: x bandbreedtes (nodig: 4)"; "geen invloed" alleen bij een kolom ≤ 10⁻⁶ | "bepaalbaarheid: los te bepalen, zonder invloed, en samenhang" |
+| T4 Antwoord 0 zonder laag en hoog wordt "geweigerd door het model" | belangrijk | `doelfouten` weigert een breedte 0; alleen `voorspel` staat binnen de `try` | "een band met breedte 0 is een fout van de doelen" (V2 A3, `peri.p0`) |
+| T5 Criteriaconstanten niet vastgezet; tweeling niet getoetst | klein | constanten vastgezet; V2 geeft bij `tweeling.x` voor elk doel z = 0 | "de criteria liggen vast", "de tweelingdoelen van V2 zijn het modelantwoord bij de verschoven waarden" |
+| T6 Zoeker stopt altijd op het budget, zonder melding | klein | `gestopt` per start, in het rapport "budget op" | A4 "elke waarde …", A7 "het rapport is gelijk aan de gegenereerde tekst" |
+| T7 Hoofdantwoord in minuten zonder ondergrens van 1 minuut | klein | ondergrens ook voor een antwoord met eenheid min (A436, besluit van 3 december) | "z volgens het protocol (handgerekend)" |
+| T8 Toets "rekenen verandert geen casus" meet na eerdere tests | klein | hash bij het laden van de module (`BIJ_LADEN`) | "rekenen verandert geen casus en geen register" |
+
+**Tweede lezing (T1–T7), verwerkt in 11b843a**
+
+| Bevinding | Ernst | Verwerkt | Test (eerst rood) |
+| --- | --- | --- | --- |
+| T1 Tweelingproef V1 groen zonder zoeken (budget 8 gaf kosten 0,41 en bleef groen) | blokkerend | de tweeling moet de kosten onder 0,01 brengen (`TWEELING_KOSTEN_MAX`); budget 400 per start | A4 "elke waarde …" eist kosten ≤ 0,01. Bij budget 8, 30 en 75 waren de kosten 0,41, 0,17 en 0,024 (lezing 2): elk rood |
+| T2 J niet nagerekend | belangrijk | samen met T1 van de eerste lezing | zie daar |
+| T3 Bij een sprong in een antwoord schaalt de sd met de stap | belangrijk | `niet_glad`: J bij de halve stap vergeleken; het rapport noemt de rijen die niet glad zijn | "een rij van J is glad als de halve stap hetzelfde geeft" |
+| T4 Antwoord 0 wordt een weigering | belangrijk | samen met T4 van de eerste lezing | zie daar |
+| T5 Som van z², toets buiten de kosten en de geldigheidsregel niet gemeten | klein tot belangrijk | de steekproef eist kosten = Σz² van de kalibratieantwoorden en gelijk aan `beste.kosten`; de geldigheidsregel getoetst op een V7-paar | "één evaluatie opnieuw gerekend is exact gelijk aan het voorstel", "de geldigheidsregel van 6b-A.4 geldt in de zoekruimte" |
+| T6 Stopregel stopt op een plateau; krimpen niet getoetst | klein | stopreden `plateau` apart; test op een functie die alleen met krimpen convergeert (cheb3: 402 evaluaties zonder, 18 met) | "een plateau heet plateau, geen convergentie; krimpen werkt" |
+| T7 Rapport stelliger dan de getallen | klein | sd boven 0,25 als "> 0.25"; telling van de toets tussen laag en hoog; tijden minstens 1 minuut (A436) | A7 "het rapport is gelijk aan de gegenereerde tekst" |
+
+**Mutatieproeven na het herstel (fd5971c, heel `r6bA6.test.ts`)**
+
+| Criterium | Mutatie | Uitkomst (van 32 tests) |
+| --- | --- | --- |
+| A4 | `jacobiaan`: J 10× te klein | 1 rood (Jacobiaan van een lineaire functie) |
+| A4 | `J_STAP` 0,05 → 0,5 | 1 rood |
+| A4 | `TERUGVIND_MARGE` 0,05 → 0,5 | 1 rood (criteria liggen vast) |
+| A4 | `TWEELING_MARGE` 0,1 → 0,3 | 3 rood |
+| A4 | `TWEELING_KOSTEN_MAX` 0,01 → 1 | 1 rood |
+| A4 | `NM_SHRINK` 0,5 → 1 (krimpen doet niets) | 1 rood (krimpen werkt) |
+| A4 | gladheid: `GLAD_REL` 0,5 → 50 | 1 rood |
+| A3 | kosten Σ\|z\| in plaats van Σz² | 2 rood (steekproef V1 en V2) |
+| A3 | toetsdoelen tellen mee in de kosten | 2 rood |
+| A3 | teken van z om | 4 rood |
+| A3 | breedte A118 typisch/2 → typisch | 3 rood |
+| A2 | geldigheidsregel (`ongeldig`) uitgezet | 1 rood (V7, `coag.fib_adequate`) |
+| A1/A5 | eerste doel uit `doelen-V2.json` gehaald | 5 rood |
+
+Een mutatie die de zoeker overslaat (`budget = 0`) maakt de test op de code zelf niet rood. De test leest het
+opgeslagen voorstel. Een voorstel uit zo'n run heeft kosten boven 0,01 en is wel rood (zie T1, lezing 2). `--controle`
+rekent het hele voorstel opnieuw na.
