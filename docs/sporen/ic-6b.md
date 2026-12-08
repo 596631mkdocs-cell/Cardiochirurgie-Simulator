@@ -1,24 +1,32 @@
 # Werkstand IC-spoor, 6b (gevoeligheid en kalibratie)
 
-Bijgewerkt: 2026-12-03, na het verwerken van review R6b-A.4 (issue #47). Andere IC-chats werken aan 17.1 en R8c.3; hun
-stand staat in `docs/sporen/ic.md` en `docs/sporen/ic-8c.md`.
+Bijgewerkt: 2026-12-06, na de merge van `main` in #53 (met #49 en #54), het bijwerken van #55 en het bouwen van 6b-A.6.
+Andere IC-chats werken aan 17.1, 15.1 en 8c; hun stand staat in `docs/sporen/ic.md` en `docs/sporen/ic-8c.md`.
 
 ## Waar we zijn
 
-- **Review R6b-A.4 verwerkt** op branch `claude/magical-newton-x4fxg4` (vanaf `main` 0838203, waar #37 al in zit). Nog
-  geen pull request. Antwoord per punt in issue #47.
-  - B1 (blokkerend): een geweigerde grens verbergt het effect aan de andere grens niet meer. `hemo.msfp0` hoort nu bij
-    de gekozen waarden van V1, V2 en V8.
-  - B2: combinaties met een kritische stollingsdrempel die niet onder de adequate ligt, worden niet gedraaid en apart
-    geteld (A480). In V7 vallen `coag.plt_crit` en `coag.fib_crit` weg; `order.delay_blood_plt_s` en
-    `coag.fib_adequate` komen erbij.
-  - B3, B4: rapport en prioriteitenlijst zeggen voor welke maten en welke keuze het label geldt; R² van het eindmoment
-    staat erbij.
-  - B5: een vraag telt ook op begint na en maximaal na (A481).
-  - B6: het protocol noemt één geldende combinatie, getest tegen het voorspelscript.
-  - De analyse is opnieuw gedraaid (36 min); het model verandert niet (`ENGINE_VERSION` 0.6.0).
-- **Geldend: vragenlijst R6-3 en vastlegging v4** (besluit gebruiker 3 december: R6-3 + v4 met nieuwe vraag B14).
-  12 kalibratievragen, 7 toetsvragen. R6-1, R6-2, v1, v2 en v3 staan ongewijzigd, als vervangen.
+Stapel, van onder naar boven. Samenvoegen gaat in deze volgorde:
+
+1. **#53** `claude/magical-newton-x4fxg4` → `main`: herstel van review R6b-A.4 (B1–B6), vragenlijst R6-3 en
+   vastlegging v4.
+   - Beide tegenlezingen zijn verwerkt.
+   - `main` is binnengehaald met een merge (#49, #51, #52, #54). Daarna zijn de analyse r6bA4 (39 min) en
+     `prioriteit.md` opnieuw gedraaid. De uitkomsten zijn gelijk; alleen de commit verandert.
+   - `pnpm check` is groen op 38e62cc. Gemeld in issue #47.
+   - Wacht op de review door Astra.
+2. **#55** `ronde-6b-A-5-6-criteria` → #53: de criteria van 6b-A.5 en 6b-A.6, met het advies over het afstelscript.
+   Alleen docs. Bijgewerkt met #53 (a618b3c).
+3. **6b-A.6** `ronde-6b-A-6-afstelscript` → #55: het afstelscript is gebouwd, pull request #65.
+   - Alleen scripts, tests en docs. Model en register zijn ongewijzigd.
+   - Tweelingproef V1: kosten 0,0080, één combinatie vast. V1 loopt tegen het budget van 400 evaluaties aan.
+   - Tweelingproef V2: kosten 0,000018. `reexpl.open_s` en drie combinaties liggen vast.
+   - Bij de breedte van A118 ligt minder vast.
+   - Twee tegenlezingen verwerkt (T1–T8 en T1–T7). Daarna zijn 13 mutaties opnieuw geprobeerd; alle 13 maken een test
+     rood.
+4. **6b-A.5** (rand van de bereiken): de criteria staan in #55. **Nog niet gebouwd**, op opdracht van de gebruiker.
+
+Het IC-spoor heeft meer dan twee open pull requests (zie `pnpm stand`). Stapel niet verder; schrijf alleen criteria of
+doe metingen tot #53 is samengevoegd.
 
 ## Eigenaarschap en versheid (besluit gebruiker, 3 december 2026)
 
@@ -37,21 +45,28 @@ stand staat in `docs/sporen/ic.md` en `docs/sporen/ic-8c.md`.
 
 ## Volgende stap
 
-1. **PR #53** (https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/53) staat open naar `main`, volledige review door Astra.
-2. Daarna pas 6b-A.5 (bevindingen aan de rand); let op: het IC-spoor heeft al twee open PR's (#49, #50).
+1. Review van #53 door Astra (issue #47). Verwerken met `/review-verwerken R6b-A.4` als er een nieuwe review komt.
+2. Na het samenvoegen van #53: #55 en daarna de pull request van 6b-A.6. Elke merge van `main` in de stapel gaat met
+   een merge, niet met een rebase. Gegenereerde bestanden worden altijd opnieuw gemaakt door hun script, nooit met de
+   hand overgenomen.
+3. 6b-A.5 bouwen pas na de beslispunten hieronder en na een opdracht van de gebruiker.
+4. 6b-B (afstellen op echte antwoorden). Het rapport van 6b-A.6 laat zien dat de vijf kalibratievragen van V2 geen
+   enkele pericardwaarde afzonderlijk vastleggen. Daarvoor zijn vragen nodig die de samenhang breken.
 
 ## Open escalaties
 
-- Geen modelwissel nodig geweest.
+- Geen modelwissel gevraagd.
+- De tweede tegenlezing van 6b-A.6 (subagent `tegenlezer` met model fable) stopte twee keer op de verbruiksgrens. Ze
+  is hervat en afgerond.
 
 ## Te beslissen door de gebruiker
 
-- V319: fibrinogeendrempels bij de zuigeling gelijk (1,5 / 1,5 g/L) en overlappende bereiken. Voorstel: vraag aan de
-  stollingsexpert; de engine laat een omgekeerde combinatie dan ook melden. Zonder keuze: alleen de analyse sluit ze
-  uit, het model blijft zoals het is.
-
-## Let op bij #49
-
-Valt onder de regel hierboven. Komt #49 (herstel R8c.3, raakt `runner.ts`) eerder in `main`: haal `main` binnen in deze branch, draai
-`npx vite-node scripts/dev/r6bA4_gevoeligheid.ts` (ongeveer 40 min) en `npx vite-node scripts/dev/prioriteit.ts`
-opnieuw, en daarna `pnpm check`. De vingerafdruk van de analyse dekt de runner niet; alleen de steekproeftest merkt het.
+1. **V319**: de fibrinogeendrempels bij de zuigeling zijn gelijk (1,5 / 1,5 g/L) en de bereiken overlappen.
+   - Voorstel: een vraag aan de stollingsexpert; de engine laat een omgekeerde combinatie dan ook melden.
+   - Zonder keuze: alleen de analyse sluit de combinatie uit; het model blijft zoals het is.
+2. **V320**: B1/B4 "maximaal na" groeit mee met het meetvenster.
+   - Voorstel: vragenlijst R6-4 met een vast venster.
+   - Zonder keuze: R6-3 blijft gelden en B4 hangt aan 3,3 s marge.
+3. **6b-A.5, drie beslispunten** (zie `docs/rondes/ronde-6b-A.md`, 6b-A.5). Zonder keuze geldt het voorstel daar zodra
+   6b-A.5 gebouwd wordt.
+4. **Samenvoegen**: #53 → #55 → #65, van onder naar boven.
