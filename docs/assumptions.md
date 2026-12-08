@@ -989,3 +989,9 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   hand sinds de laatste stap niet meer mee voor de greep (hoogstens één stap van 1/120 s): de rand wordt losgelaten op
   zijn stand van die stap. De normalen van de getekende wondrij volgen zonder greep niet bitgelijk die van 11.1 (tot
   0,3°, onzichtbaar); de posities wel. P7 toetst de posities.
+- **A608** (UI, U4) De inhoudsopgave van de debrief leest de onderdelen uit de pagina zelf (een sectie `d-…` met
+  inhoud), niet uit een vaste lijst. Een onderdeel dat er in een run niet is (geen beslismomenten; Terugzetten en Wat
+  als zonder mogelijke momenten) heeft dan ook geen link. De volgorde staat in `docs/rondes/ronde-U4.md`.
+- **A609** (UI, U4, tegenlezing T6) De laatste onderdelen van de debrief komen niet tot bovenaan de kolom; er staat
+  geen leeg vlak onder om dat af te dwingen. Onderaan de kolom is het onderdeel gemarkeerd dat in de inhoudsopgave
+  gekozen is, als het in beeld is, en anders het laatste.

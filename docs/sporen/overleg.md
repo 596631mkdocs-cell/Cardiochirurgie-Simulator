@@ -4,7 +4,7 @@ De chat waarin de gebruiker de twee bouwsporen aanstuurt. Die chat bouwt geen mo
 begint hier: lees dit bestand, draai `pnpm stand` (skill `stand`) en ga verder. Werk dit bestand bij als er iets
 verandert aan wat op de gebruiker wacht, via een pull request met alleen docs.
 
-Bijgewerkt: 3 december 2026, 22:30.
+Bijgewerkt: 7 december 2026, 08:40.
 
 ## Wat het overleg doet
 
@@ -50,12 +50,22 @@ De bouwchats kregen op 3 december een afrondprompt. Zolang het extra tegoed loop
 - **OK leest mee met 15.1:** zodra de pull request van 15.1 er is, leest het OK-spoor het taakcontract mee (de klok en
   de taakwachtrij raken straks ook de OK).
 
-## Stand van de sporen (3 december, 22:30)
+## Stand van de sporen (7 december, 08:40)
 
-- `main` is rood op `r6bA4.test.ts` (S2, S3) en `prioriteit.test.ts` sinds 11.1; #49 lost dat op. Elke latere
-  registerwijziging maakt `main` opnieuw rood op die controle; het overleg zet dat dan opnieuw klaar.
-- In `main`, maar zonder review vooraf: 11.1 (#46), 6b-A.4 (#37) en 8c.3 (#45). Herstel R8c.3 (#49) heeft een akkoord
-  van het overleg (B1 nagespeeld); herstel R6b-A.4 is #53.
+- `main` is groen sinds #49 (5 december). Samengevoegd op 5 december: #49 (herstel R8c.3), #51 (criteria 11.2), #52
+  (criteria 15.1), #54 (dit besluit).
+- Open, met de volgende stap:
+  - #62 OK: herstel R11.1 (issue #57 beantwoord). Overleg: blokkerende punten uit #57 naspelen, akkoord, samenvoegen.
+  - #60 OK: meting draad en criteria 12.1 (docs en scripts); basis op 7 december naar `main` gezet. Samenvoegen bij
+    groene CI.
+  - #50 IC 17.1: Review R17.1 (#58) nog niet verwerkt.
+  - #59 IC 15.1, gestapeld op #50: Review R15.1 (#61) staat er, nog niet verwerkt.
+  - #53 IC herstel R6b-A.4, met #55 (criteria 6b-A.5 en 6b-A.6) erop. Overleg: B1 van #47 naspelen, akkoord.
+  - #56 IC 8c: meting replay per omgeving (docs en scripts). Samenvoegen bij groene CI zonder conflict.
+  - #63 UI U4: debrief. Wacht op het speelmoment van de gebruiker.
+- Review door Astra nog te doen: #53, daarna 11.2a met 11.2b zodra die pull requests er zijn.
+- Elke pull request die het register uitbreidt, maakt `main` na het samenvoegen weer rood op `r6bA4.test.ts` en
+  `prioriteit.test.ts`; de 6b-chat draait die dan opnieuw.
 
 ## Wat op de gebruiker wacht
 

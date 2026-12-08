@@ -11,18 +11,32 @@ een apart bestand dat de invuller pas na het invullen ziet.
 | Vragenlijst R6-1. **Vervangen** op 1 december 2026 door R6-2; ongewijzigd bewaard | `content/kalibratie/R6-vragen.json` | `8703e05a731191eeae06221e0c018f39af23f60a6b8e8b8fc0843ed957eca98f` |
 | Modelvoorspelling, eerste vastlegging (25 november 2026). **Vervangen** op 28 november 2026 door v2; ongewijzigd bewaard | `docs/kalibratie/R6-modelvoorspelling.json` | `c26533fc6908f83782d8ce9ff652bed72502465094e81b4c7cbf4029b5394c27` |
 | Modelvoorspelling v2 (28 november 2026, voor R6-1). **Vervangen** op 1 december 2026 door v3; ongewijzigd bewaard | `docs/kalibratie/R6-modelvoorspelling-v2.json` | `3e64c69d6a4b54464a77ba4bcb5438c4d6c8d2ef4704e8e097acec1a64c242bd` |
-| Vragenlijst R6-2 (geldend sinds 1 december 2026) | `content/kalibratie/R6-vragen-v2.json` | `045950b80575b3bf4a0762e5b21dd0e98442ed591aa234629ef158eefe911045` |
-| Modelvoorspelling v3 (geldend sinds 1 december 2026, voor R6-2) | `docs/kalibratie/R6-modelvoorspelling-v3.json` | `4befd3145580649bfd6cab0b9ac0e019cacc4e6b68aeb87a70d2ad9730037dc1` |
+| Vragenlijst R6-2 (1 december 2026). **Vervangen** op 3 december 2026 door R6-3; ongewijzigd bewaard | `content/kalibratie/R6-vragen-v2.json` | `045950b80575b3bf4a0762e5b21dd0e98442ed591aa234629ef158eefe911045` |
+| Modelvoorspelling v3 (1 december 2026, voor R6-2). **Vervangen** op 3 december 2026 door v4; ongewijzigd bewaard | `docs/kalibratie/R6-modelvoorspelling-v3.json` | `4befd3145580649bfd6cab0b9ac0e019cacc4e6b68aeb87a70d2ad9730037dc1` |
+| Vragenlijst R6-3 (geldend sinds 3 december 2026) | `content/kalibratie/R6-vragen-v3.json` | `b22178bf9e338b53be8ece2df8b8d7a16ca163463b3adc2c4c602364ea63293e` |
+| Modelvoorspelling v4 (geldend sinds 3 december 2026, voor R6-3) | `docs/kalibratie/R6-modelvoorspelling-v4.json` | `a900739598fe2c2a2153247f740cbdedc7d28dc4ca8b09a8d2c877e0fa08a876` |
 
-De eerste vastlegging rekende met het model van release R2.5b: engine 0.4.0, scenario's V2 en V7 versie 0.7.0,
-commit `9386fd1`. De geldende vastlegging (v2) rekent met engine 0.5.0, V2 versie 0.8.0 en V7 versie 0.9.0, commit
-`514dee0` (ronde 6b-A.2; na de rebase op de herstelde 6b-A.1 bewaard op de branch
-`bewaar/R6-vastlegging-v2-basis`, met dezelfde voorspelling); waarom staat hieronder bij "Opnieuw vastgelegd". De voorspelling is opnieuw te berekenen met
-`npx vite-node scripts/dev/kalibratie_voorspel.ts`; dat script schrijft alleen nog v2. De test in
-`content/test/ronde6.test.ts` bewaakt dat de vragenlijst, de eerste vastlegging en v2 niet meer veranderen, dat de
-eerste vastlegging als vervangen staat gemarkeerd en dat het model nog v2 voorspelt.
+**Geldend** is de combinatie in de tabel die niet als vervangen staat: vragenlijst R6-3
+(`content/kalibratie/R6-vragen-v3.json`) met voorspelling v4 (`docs/kalibratie/R6-modelvoorspelling-v4.json`). Alleen
+daarmee worden de antwoorden vergeleken. De voorspelling is opnieuw te berekenen met
+`npx vite-node scripts/dev/kalibratie_voorspel.ts`; dat script schrijft alleen de geldende vastlegging
+(`docs/kalibratie/R6-modelvoorspelling-v4.json`) en overschrijft nooit een bestaand bestand. De test in
+`content/test/r6bA4-vragenlijst.test.ts` eist dat deze alinea, de tabel en het script hetzelfde bestand noemen.
+
+**Geschiedenis.** De eerste vastlegging rekende met het model van release R2.5b: engine 0.4.0, scenario's V2 en V7
+versie 0.7.0, commit `9386fd1`. v2 rekende met engine 0.5.0, V2 versie 0.8.0 en V7 versie 0.9.0, commit `514dee0`
+(ronde 6b-A.2; na de rebase op de herstelde 6b-A.1 bewaard op de branch `bewaar/R6-vastlegging-v2-basis`, met dezelfde
+voorspelling). Waarom elke vastlegging werd vervangen, staat hieronder bij "Opnieuw vastgelegd". De test in
+`content/test/ronde6.test.ts` bewaakt dat R6-1, de eerste vastlegging en v2 niet meer veranderen en als vervangen
+gemarkeerd staan; `content/test/r6bA4-vragenlijst.test.ts` doet dat voor R6-2 en v3.
 
 ## Hoe het model een vraag beantwoordt
+
+> **Let op (3 december 2026).** De tabel in dit deel is die van de eerste vastlegging (R6-1). Geldend is R6-3 met
+> vastlegging v4: welke vragen kalibratie of toets zijn en wat elke vraag informeert, staat in
+> `content/kalibratie/R6-vragen-v3.json` en in "Opnieuw vastgelegd op 3 december 2026 (v4)" hieronder. Daar staat ook de
+> uitzondering op "een ingreep loopt direct": B14 meet juist de tijd van de opdracht tot de start (via de bloedbank);
+> het model geeft daar de registerwaarde plus één rekenstap (15,0167 min bij 900 s).
 
 - Het model draait de casus zoals de leerling die krijgt, met dezelfde gebeurtenissen in de tijdlijn. Het MDO en het
   einde van de casus staan uit, zodat de meting niet afbreekt.
@@ -143,8 +157,8 @@ bestanden blijven ongewijzigd staan.
 - R6-2 en v3 zijn tijdens het bouwen één keer opnieuw gemaakt, na de tegenlezing (het eindmoment telt mee in de
   analyse; A12 kwam terug, A4 verviel). Die eerdere versie heeft de branch niet verlaten en niemand heeft haar gezien.
 
-**Hoe opnieuw te maken.** `npx vite-node scripts/dev/kalibratie_voorspel.ts --schrijf` schrijft v3 (en overschrijft
-nooit een bestaand bestand); de tabel hieronder komt uit `npx vite-node scripts/dev/kalibratie_vragenlijst_verschil.ts`.
+**Hoe opnieuw te maken.** v3 is geschreven met `npx vite-node scripts/dev/kalibratie_voorspel.ts --schrijf`, de tabel
+hieronder met `scripts/dev/kalibratie_vragenlijst_verschil.ts`; beide scripts gaan sinds v4 over R6-3 en v4.
 Een test eist dat de tabel precies de vragen van R6-2 en de vervallen vragen bevat, met doel en status.
 
 | Vraag | Doel | Status | Wat er veranderde | Voorspelling v3 (onafgerond) |
@@ -174,3 +188,53 @@ Een test eist dat de tabel precies de vragen van R6-2 en de vervallen vragen bev
 | B8 | kalibratie | vervallen | antwoord reageert op geen bepalende waarde | – |
 | B9 | kalibratie | vervallen | antwoord reageert op geen bepalende waarde | – |
 | B12 | kalibratie | vervallen | antwoord reageert op geen bepalende waarde | – |
+
+## Opnieuw vastgelegd op 3 december 2026 (v4)
+
+**Waarom.** De review van ronde 6b-A.4 (issue #47) vond twee fouten in de gevoeligheidsanalyse. Een grens die het
+model weigerde, verborg het effect aan de andere grens (B1); en combinaties waarin een kritische stollingsdrempel niet
+onder de adequate lag, telden mee (B2). Na het herstel zijn de gekozen waarden van V2 en V7 anders: in V2 komt
+`hemo.msfp0` erbij, in V7 vallen `coag.plt_crit` en `coag.fib_crit` weg en komen `order.delay_blood_plt_s` en
+`coag.fib_adequate` erbij. Ook telt een vraag nu op elk antwoord dat de vergelijking weegt, dus ook op begint na en
+maximaal na (B5, A481). De gebruiker koos op 3 december 2026 voor een nieuwe vragenlijst R6-3 met vastlegging v4,
+vóór iemand R6-2 heeft ingevuld. R6-2 en v3 blijven ongewijzigd staan.
+
+**Wat er veranderde.**
+- `hemo.msfp0` staat in `informeert` van A1, A3, A5 en A9; hun modelantwoord verschuift aan de geldige bovengrens met
+  +55 %, +36 %, +17 % en +13 %.
+- B1 (alleen protamine) en B4 (alleen opwarmen) komen terug uit R6-1: hun "maximaal na" verschuift met 30 % en 10 % aan
+  een grens van `bleed.med_max_ml_kg_h` (B1 ook 37 % bij `coag.w_fib`). Hun voorspelling is exact die van v2.
+- Nieuw is B14: hoeveel minuten van het besluit tot een eenheid trombocyten bij het bed loopt. Het model geeft de
+  eenheid als opdracht via de bloedbank en de verpleegkundige, en meet de tijd tot ze start (15 minuten; 10 en 30 aan
+  de grenzen van `order.delay_blood_plt_s`). Anders dan bij de andere vragen telt de tijd hier vanaf het besluit, zoals
+  bij A12.
+- De toetsvragen en hun voorspelling zijn gelijk aan v2 en v3: het model is niet veranderd.
+- Er zijn nu 12 kalibratievragen (A1, A3, A5, A9 en A12 over V2; B1, B2, B3, B4, B6, B13 en B14 over V7) en 7
+  toetsvragen.
+
+**Hoe opnieuw te maken.** `npx vite-node scripts/dev/kalibratie_voorspel.ts --schrijf` schrijft v4 (en overschrijft
+nooit een bestaand bestand); de tabel hieronder, het verschil tussen R6-2 en R6-3, komt uit
+`npx vite-node scripts/dev/kalibratie_vragenlijst_verschil.ts`. Een test eist dat de tabel precies de vragen van R6-3
+en de vervallen vragen bevat, met doel en status.
+
+| Vraag | Doel | Status | Wat er veranderde | Voorspelling v4 (onafgerond) |
+| --- | --- | --- | --- | --- |
+| A1 | kalibratie | gewijzigd | informeert: + `hemo.msfp0` | 12,75 |
+| A2 | toets | gelijk | – | 23,566666666666666 |
+| A3 | kalibratie | gewijzigd | informeert: + `hemo.msfp0` | 12,881391239147762 |
+| A5 | kalibratie | gewijzigd | informeert: + `hemo.msfp0` | 244,39575273792985 |
+| A6 | toets | gelijk | – | 60,098543089723265 |
+| A7 | toets | gelijk | – | 11 |
+| A9 | kalibratie | gewijzigd | informeert: + `hemo.msfp0` | 107,75681717105003 |
+| A11 | toets | gelijk | – | 69,1854658979501 |
+| A12 | kalibratie | gelijk | – | 10 |
+| B1 | kalibratie | nieuw | terug uit R6-1; informeert: + `coag.w_fib` | 85,48252140705324 |
+| B2 | kalibratie | gelijk | – | 67,9046905355644 |
+| B3 | kalibratie | gelijk | – | 81,30718441966425 |
+| B4 | kalibratie | nieuw | terug uit R6-1; informeert: + `bleed.med_max_ml_kg_h` | 95,30658729128993 |
+| B5 | toets | gelijk | – | 121,79061157786099 |
+| B6 | kalibratie | gelijk | – | 0,7547999999999999 |
+| B13 | kalibratie | gelijk | – | -48,52943328243532 |
+| B14 | kalibratie | nieuw | nieuwe vraag | 15,016666666666667 |
+| B10 | toets | gelijk | – | 56,667610624730536 |
+| B11 | toets | gelijk | – | 120,52767342329518 |
