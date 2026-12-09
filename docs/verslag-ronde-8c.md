@@ -432,3 +432,65 @@ Mutaties door de tegenlezer: N5 (`<` → `≤`), N2 (volgnummer) en N10 (`displa
   debrief. De band en de tabel zeggen dat er een stilstand is; of de lijn leeg moet blijven, is een vraag (V355).
 - De markeringen staan in alle grafieken; bij veel kansuitkomsten wordt het druk.
 
+
+# Review R8c.3 verwerkt (issue #48)
+
+Branch `ronde-8c-herstel-r8c3`, vanaf `main` (8c.3 zat al in `main` via #45). Alle zeven bevindingen nagespeeld met de
+invoer van de reviewer (`scripts/dev/review-r8c3.ts`); alle zeven klopten. B1 was blokkerend.
+
+| | Bevinding | Herstel | Toets (eerst rood op `main`) |
+| --- | --- | --- | --- |
+| B1 | Variant die bij de tijdsgrens nog liep, had geen laatste trendpunt: eindtabel toonde 0:40 (circulatie) op 0:45 (stilstand) | `ScenarioRunner.closeTrend()`: een variant die bij het einde van de run nog loopt, krijgt daar een trendpunt, zoals een geëindigde run. Eindtabel, grafiek en tabel lezen dat punt | Proef van de reviewer: `45, 45, true, true`; drie cellen "– (stilstand)" aan beide kanten; geen lege variantcel op 0:45 |
+| B2 | Korte stilstand tussen twee trendpunten: "in je run geen" | Periodes uit de toestand per stap (`arrestAt`), niet uit de trendpunten; een band is minstens 3 px breed (A570) | Proef van de reviewer (patiënt 1, schok op 0:41): run 0:40–0:41, variant 0:40–1:00, ook in de tekst |
+| B3 | Lijnen liepen al vanaf 1:00 uiteen bij een wijziging op 1:09; cursor op 1:07 gaf de waarden van 1:10 | Beide lijnen krijgen het punt van de patiënt op het moment van de wijziging (`atChange`, in beide gelijk). De cursor van Wat als geeft de laatste meting op of vóór de cursor, met haar tijd ("gemeten 1:00") | Punt op 1:09 gelijk in beide en gelijk aan een onafhankelijke replay tot 1:09; eerste verschil 1:10; `pointAtOrBefore` |
+| B4 | Cursor gaf waarden na het einde van een lijn; as liep tot minstens 1:00 | Na het laatste punt van een lijn: "geen waarde: lijn geëindigd om …". De as eindigt bij het einde van de run (geen minimum van 60 s meer) | e2e: as tot 30:41; vlak vóór 10:40 een waarde, erna geen |
+| B5 | Marker "Variant: compressies gestart (20:00)" terwijl de variant op 10:40 overleed | De marker leest of de handeling in de variant werd uitgevoerd: "gepland op 20:00, niet uitgevoerd: de variant eindigde al om 10:40" | Deze proef en een verplaatsing naar 1:10 die wel wordt uitgevoerd |
+| B6 | Browsertest bleef groen zonder getekende variantlijnen | De e2e leest de getekende paden uit de SVG en vergelijkt ze met de punten onder de schaal van de grafiek; ook het eerste getekende verschilpunt | Mutatie `points: []`: B6 rood ("0/65 variantpunten getekend"), daarna hersteld en groen |
+| B7 | 69,5 s heette 1:09 in de tekst en 01:10 op de as | Eén tijdnotatie `tijd()` (uit `@dsim/scenario`) voor tekst, markers, as, tabel en cursor; een halve seconde als ",5" (1:09,5) | Markering, eindtekst, kop en grijze band bij dt 0,5 |
+
+Gevolgen voor bestaande tests: N1 ("de punten zijn de trendpunten") toetst nu de trendpunten plus, waar de trend er
+geen heeft, het punt op het moment van de wijziging, dat in beide lijnen gelijk is. Over 370 varianten: gelijk 166,
+anders 204 (onveranderd); per reeks gelijk 1365, te klein 272, anders 1323 (was 276 en 1319): vier reeksen verschillen
+nu op het eindpunt van een variant die bij het einde van de run nog liep (B1). Een gewone run verandert niet:
+`closeTrend` en `trendPoint` worden alleen door wat als gebruikt; `ENGINE_VERSION` blijft 0.6.0. Geen nulmeting of
+referentie opnieuw gemaakt.
+
+`LineChart` kreeg een optie `cursor="measured"` (alleen Wat als gebruikt die) en `data-series`/`data-scale` voor de
+browsertest. De minimale bandbreedte van 3 px geldt in elke grafiek met banden.
+
+Niet verwerkt: de didactische keuze rond modelwaarden tijdens stilstand (V355–V356) wacht nog op een speelmoment.
+
+### Tegenlezing van het herstel R8c.3
+
+Mutatieproeven van de tegenlezer: B1, B2 (3 tests rood), B3 en B5 gevangen; de as van B4 niet (T3).
+
+| | Bevinding | Ernst | Verwerkt |
+| --- | --- | --- | --- |
+| T1 | Kop "dezelfde afloop" terwijl de variant op 1:00 in stilstand eindigt en de run niet (bestond al; sinds B1 spreekt de tabel eronder het tegen) | belangrijk | Hersteld: zelfde eindmoment en reden maar een andere toestand heet "andere afloop", met circulatie of stilstand per kant. Test eerst rood |
+| T2 | Band en tekst "0:40–0:42", markering "ritme anders vanaf 0:43" | klein | Hersteld: `rhythmFrom` krijgt de tijd van de stap waarin het verschil ontstond (A570). Dat past bij R8c B4 ("uiterlijk op het eindtijdstip"): de V8-proef van toen geeft nu 1:40 in plaats van 1:41. Test eerst rood bij dt 0,5, 1 en 2 |
+| T3 | De astoets van B4 slaagde ook op de oude code | klein | Hersteld: e2e met een korte run (0:45): as tot 0:45 |
+| T4 | De e2e voor "niet uiteen vóór de wijziging" had een wijziging op een trendmoment | klein | Dezelfde korte e2e: wijziging op 0:05, getekend punt op 0:05, lijnen tot daar gelijk |
+| T5 | Cursorkop rondde af naar beneden ("cursor 1:09", "gemeten 1:09,5"); invoer nam 1:09,5 niet aan | klein | Hersteld: in Wat als geen cursorkop meer (elke regel heeft haar meettijd); de tijdinvoer leest 1:09,5 |
+
+Los van dit herstel: `content/test/r6bA4.test.ts` (S2, S3) en `content/test/prioriteit.test.ts` falen ook op schone
+`main` (0838203): het register heeft 824 waarden met een bereik, de analyse 807. Dat hoort bij het werk aan R6b-A.4.
+
+# Meting: exact naspelen per omgeving (open punt uit review R8c)
+
+Branch `ronde-8c-meting-replay-node`, alleen scripts en docs. Volledig verslag: `docs/meting-replay-omgevingen.md`.
+
+- **Oorzaak bij Node 24.** Eerste verschil na stap 5 van V1 (zonder handelingen): één bit in `p50`, uit
+  `Math.pow(10, 0.03246327070923882)` in `p50Effective` (Bohr-effect). Node 24 rondt juist af, Node 22 niet. Over de
+  hele replay verschilt alleen `Math.pow` (3747 van 55 372 verschillende aanroepen, elk 1 ulp).
+  Al vanaf de begintoestand geeft `pow` andere bits (Hill-exponenten 2,7 en 1,7 in een Newton-iteratie). Die komen
+  niet in de toestand: de iteratie komt op dezelfde double uit. Het eerste verschil in de toestand komt na stap 5.
+- **Chromium 158** (de end-to-endtests) wijkt al bij de begintoestand af, door `Math.exp`. Ook `log`, `log10`, `cos`
+  en `tanh` verschillen daar; alleen `sqrt` is overal gelijk.
+- **Reikwijdte.** 33 runs (22 voorbeeldruns, 11 casussen zonder handelingen): in elke omgeving een andere hash, maar
+  overal dezelfde eindreden en eindstap. De waarden verschillen relatief hooguit 1,5·10⁻¹².
+- **Belofte.** Exact naspelen geldt binnen dezelfde omgeving. Een runlog uit een andere browser of van na een update
+  wordt bij terugzetten, wat als en inlezen geweigerd, met een melding die de oorzaak niet noemt (A571, V357).
+- **Voorstel** (niet gebouwd): eigen deterministische `dmath` in de engine (A), eventueel met de omgeving in het runlog
+  (C). De criteria E1–E8 staan in het meetverslag.
+- Firefox en Safari zijn niet gemeten; `node scripts/dev/replay-gepaard/build.mjs` maakt een pagina om dat zelf te doen.
+- A455–A462 uit 8c.2 staan weer in `docs/assumptions.md`: ze vielen bij een merge weg (commit `fe325c7`).

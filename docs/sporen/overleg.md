@@ -4,8 +4,7 @@ De chat waarin de gebruiker de twee bouwsporen aanstuurt. Die chat bouwt geen mo
 begint hier: lees dit bestand, draai `pnpm stand` (skill `stand`) en ga verder. Werk dit bestand bij als er iets
 verandert aan wat op de gebruiker wacht, via een pull request met alleen docs.
 
-Bijgewerkt: 2 december 2026, 10:00.
-2026, 23:15.
+Bijgewerkt: 7 december 2026, 08:40.
 
 ## Wat het overleg doet
 
@@ -19,14 +18,54 @@ Bijgewerkt: 2 december 2026, 10:00.
 - Draait op Opus, effort medium. Fable is hier alleen nodig voor het ontwerp van de werkwijze zelf of een lastig
   oordeel over fysica; de gebruiker kiest dat dan voor één vraag.
 
-## Stand van de sporen
+## Tijdelijk besluit van de gebruiker (3 december, zolang het extra tegoed loopt)
 
-- **OK:** 10.0 en 10.1 (#8, met hertoets en akkoord) staan sinds 1 december in `main`. **Speelmoment 10.1
-  (30 nov):** de bediening is prima, maar de huid reageert nog onvoldoende realistisch op de naald. Besluit van de
-  gebruiker: eerst ronde 11 (weefsel), daarna 10.2 en 10.3. Volgende: 11.1.
-- **IC:** 6b-A.3 (#26) en 8c.1 (#25) staan in `main`, allebei zonder review door Astra. Volgende: 6b-A.4 (criteria),
-  8c.2 (criteria staan op `ronde-8c-2-wat-als`, nog op de oude basis).
-- **UI:** U0 klaar. Volgende: U1 (basis en startmenu).
+De bouwchats kregen op 3 december een afrondprompt. Zolang het extra tegoed loopt, geldt:
+
+- **Stapelen mag verder dan de stapelregel.** Wat hieronder per chat staat, telt niet als overtreding. Elk subdoel een
+  eigen branch en pull request, met de vorige als basis. Samenvoegen doet alleen het overleg, van onder naar boven.
+- **Twee tegenlezingen** bij elke inhoudelijke pull request (modelgedrag, fysica, scoring, analyse, formaat): de
+  tegenlezer (Opus) en dezelfde subagent met model Fable, blind voor elkaars bevindingen, met een mutatieproef per
+  criterium. Lukt Fable niet: twee keer de tegenlezer, en dat staat in de pull request.
+- **Beslispunten:** voor wat een chat nu bouwt, geldt het voorstel van de bouwer, vastgelegd als besluit van 3 december.
+- **Per chat:**
+  - **8c (#49):** gaat voor; draait de analyse r6bA4 en `prioriteit.md` opnieuw, zodat `main` weer groen wordt (17
+    registerwaarden van 11.1). Daarna een meting (alleen docs en scripts): waarom de replay op Node 24 anders uitkomt
+    dan op Node 22.
+  - **OK:** bouwt 11.2a en 11.2b, gestapeld op #51, zonder op review R11.1 te wachten (akkoord met de vijf voorstellen).
+    Verschijnt Review R11.1, dan eerst dat herstel vanaf `main`.
+  - **IC 17.1 (#50):** twee kleine herstellingen, daarna de criteria van 17.3 (17.3a–d) met een ECG-prototype van de
+    fysica-ontwerper. 17.3 nog niet bouwen.
+  - **IC 15.1:** bouwt 15.1 gestapeld op #50, vóór ronde 14 (beslispunt 4 van 15.1).
+  - **6b (#53):** doet alsnog beide tegenlezingen, schrijft de criteria van 6b-A.5 en 6b-A.6 en bouwt 6b-A.6 (alleen
+    scripts en docs; model en register blijven gelijk). 6b-A.5 niet bouwen.
+  - **UI:** maakt af wat loopt; U4 begint na #49; van het IC-scherm af tot 15.1 is samengevoegd.
+- **Nummerblokken:**
+  - ronde 17: A470–A479 en A510–A529, V360–V369 en V380–V389;
+  - 6b: A480–A481, daarna A432–A449, en V319–V349;
+  - ronde 15: A490–A509 en V370–V379;
+  - 8c: A570–A579 en V357–V359;
+  - ronde 12: A320–A339 en V270–V279.
+- **Reviews door Astra, per stapel, in deze volgorde:** R11.1 (achteraf, #46) → #50 met 15.1 → #53 → 11.2a met 11.2b.
+- **OK leest mee met 15.1:** zodra de pull request van 15.1 er is, leest het OK-spoor het taakcontract mee (de klok en
+  de taakwachtrij raken straks ook de OK).
+
+## Stand van de sporen (7 december, 08:40)
+
+- `main` is groen sinds #49 (5 december). Samengevoegd op 5 december: #49 (herstel R8c.3), #51 (criteria 11.2), #52
+  (criteria 15.1), #54 (dit besluit).
+- Open, met de volgende stap:
+  - #62 OK: herstel R11.1 (issue #57 beantwoord). Overleg: blokkerende punten uit #57 naspelen, akkoord, samenvoegen.
+  - #60 OK: meting draad en criteria 12.1 (docs en scripts); basis op 7 december naar `main` gezet. Samenvoegen bij
+    groene CI.
+  - #50 IC 17.1: Review R17.1 (#58) nog niet verwerkt.
+  - #59 IC 15.1, gestapeld op #50: Review R15.1 (#61) staat er, nog niet verwerkt.
+  - #53 IC herstel R6b-A.4, met #55 (criteria 6b-A.5 en 6b-A.6) erop. Overleg: B1 van #47 naspelen, akkoord.
+  - #56 IC 8c: meting replay per omgeving (docs en scripts). Samenvoegen bij groene CI zonder conflict.
+  - #63 UI U4: debrief. Wacht op het speelmoment van de gebruiker.
+- Review door Astra nog te doen: #53, daarna 11.2a met 11.2b zodra die pull requests er zijn.
+- Elke pull request die het register uitbreidt, maakt `main` na het samenvoegen weer rood op `r6bA4.test.ts` en
+  `prioriteit.test.ts`; de 6b-chat draait die dan opnieuw.
 
 ## Wat op de gebruiker wacht
 

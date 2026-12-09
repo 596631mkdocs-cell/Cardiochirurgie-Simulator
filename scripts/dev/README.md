@@ -33,6 +33,12 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
   beloop, voor de expertbeoordeling; opnieuw draaien als de analyse of het register verandert); `f14_vocht_V1.ts`
   (F14 van het speelmoment van 2 december: MAP, CVD en slagvolume per 30 s na een kristalloïdbolus in V1, met en zonder
   lek; `--schrijf` schrijft `docs/kalibratie/F14-vocht-V1.md`; alleen meten).
+- Review R8c.3: `review-r8c3.ts` (de proeven van de reviewer voor B1, B2, B3, B5 en B7 op de gegevens van het paneel
+  Wat als; draai met `pnpm exec vite-node`).
+- Meting R8c (exact naspelen per omgeving): `replay-gepaard/` met `node.ts` (vingerafdruk per stap, toestand, alle
+  Math-aanroepen, reikwijdte over 33 runs; elke Node-versie), `build.mjs` (één HTML-bestand voor Firefox, Safari en
+  Chrome), `chromium.mjs` en `chromium-herreken.mjs` (hetzelfde in de Chromium van Playwright). Uitleg en uitkomst in
+  `docs/meting-replay-omgevingen.md`.
 
 ## OK
 
@@ -55,9 +61,14 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
   `shot10_1.mjs` (het pincet: beginstand, open, dicht, op het weefsel, naast de naald bij de uitsteek).
 - Ronde 11 (meting, geen productcode): `r11_kussen/` (het eerste model met XPBD, het quasi-statische voorstel, hun
   proeven en de beeldsnelheid in de browser; overzicht en commando's in `r11_kussen/README.md`).
-- Ronde 11.1: `r11_fysica_ok.mjs` (N8: rekentijd van `sim.update` per beeld in de build, terwijl de punt over het
-  kussen glijdt en het pincet schuift; gemiddeld, mediaan en p95).
+- Ronde 11.1: `r11_fysica_ok.mjs` (N8, herzien na review R11.1 B7: rekentijd van een beeld van precies twee
+  fysicastappen in de build, terwijl de punt over het kussen glijdt en het pincet schuift; A alleen `sim.update`, B met
+  één uitlezing van de opgeloste maas; koud en warm, de opwarming apart; stopt met een foutcode als de naald niet
+  glijdt).
 - Ronde 11.2 (meting, geen productcode): `r11_2/` (snede, greep en eversie: prototype en proeven van de
   fysica-ontwerper; overzicht en commando's in `r11_2/README.md`).
+- Ronde 11.2a: `r11_fysica_ok.mjs --greep` (P12: rekentijd per fysicastap terwijl het pincet de rand van de wond
+  vasthoudt en kantelt, en de duur van het beeld waarin het pincet sluit; stopt met een foutcode als de rand niet
+  wordt gepakt, glipt, of een beeld niet twee stappen rekent).
 - Ronde 12 (meting, geen productcode): `r12/` (de draad door het steekkanaal: spandraad tegen een touw van deeltjes,
   acht proeven; overzicht en commando's in `r12/README.md`).

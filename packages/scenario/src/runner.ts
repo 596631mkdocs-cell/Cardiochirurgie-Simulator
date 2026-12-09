@@ -1681,16 +1681,30 @@ export class ScenarioRunner {
     }
   }
 
+  /** The patient now, as a trend point (the same fields as the stored trend). */
+  trendPoint(): TrendPoint {
+    const s = this.snap;
+    return {
+      t: s.t, hr: s.hr, map: s.map, sbp: s.sbp, dbp: s.dbp, cvp: s.cvp, pap: s.pap, lap: s.lap, sao2: s.sao2 * 100, svo2: s.svo2 * 100,
+      co: s.co, ci: s.ci, lactate: s.lactate, ph: s.ph, paco2: s.paco2, pao2: s.pao2, etco2: s.etco2, urine: s.urine, temp: s.temp,
+      rr: s.rr, fio2: s.fio2, svr: s.svr, pvr: s.pvr, rhythm: s.rhythm, arrest: s.arrest,
+    };
+  }
+
+  /**
+   * Review R8c.3 B1: a run that is stopped from outside while still running (a what-if variant at the end of the run)
+   * gets a last trend point at the moment it reached, as a finished run gets one at its end.
+   */
+  closeTrend(): void {
+    this.recordTrend();
+  }
+
   private recordTrend(force = false) {
     const s = this.snap;
     const last = this.trend[this.trend.length - 1];
     if (!force && last && last.t === s.t) return;
     if (force && last && last.t === s.t) this.trend.pop();
-    this.trend.push({
-      t: s.t, hr: s.hr, map: s.map, sbp: s.sbp, dbp: s.dbp, cvp: s.cvp, pap: s.pap, lap: s.lap, sao2: s.sao2 * 100, svo2: s.svo2 * 100,
-      co: s.co, ci: s.ci, lactate: s.lactate, ph: s.ph, paco2: s.paco2, pao2: s.pao2, etco2: s.etco2, urine: s.urine, temp: s.temp,
-      rr: s.rr, fio2: s.fio2, svr: s.svr, pvr: s.pvr, rhythm: s.rhythm, arrest: s.arrest,
-    });
+    this.trend.push(this.trendPoint());
   }
 
   private checkEnd() {

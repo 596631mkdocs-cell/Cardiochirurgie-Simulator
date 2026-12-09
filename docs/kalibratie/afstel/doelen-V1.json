@@ -1,0 +1,316 @@
+{
+ "casus": "V1",
+ "vastgelegd_op": "2026-12-03",
+ "placeholder": true,
+ "uitleg": [
+  "Tweelingdoelen voor V1 (ronde 6b-A.6): eigen vragen in het formaat van de vragenlijst, beantwoord door het model zelf bij verschoven waarden (`tweeling`).",
+  "Placeholder. Geen klinische waarheid: de proef laat zien of het script bekende waarden terugvindt."
+ ],
+ "tweeling": {
+  "x": [
+   0.3,
+   0.7,
+   0.3,
+   0.7,
+   0.3,
+   0.7
+  ],
+  "waarden": [
+   {
+    "id": "ernst",
+    "value": 0.92
+   },
+   {
+    "id": "baro.a_v",
+    "value": 0.19
+   },
+   {
+    "id": "hemo.stressed_fraction",
+    "value": 0.245
+   },
+   {
+    "id": "hemo.msfp0",
+    "value": 19.9
+   },
+   {
+    "id": "baro.gain",
+    "value": 2.5
+   },
+   {
+    "id": "hemo.beta_rv",
+    "value": 1.5499999999999998
+   }
+  ]
+ },
+ "doelen": [
+  {
+   "vraag": {
+    "id": "T1-1",
+    "deel": "V1",
+    "split": "kalibratie",
+    "eenheid": "min",
+    "tijden": false,
+    "vraag": "Zonder behandeling: na hoeveel minuten is de MAP onder 65 mmHg?",
+    "informeert": [
+     "ernst",
+     "baro.*",
+     "hemo.stressed_fraction",
+     "hemo.msfp0"
+    ],
+    "model": {
+     "casus": "V1",
+     "moment": {
+      "wanneer": {
+       "variable": "map",
+       "op": "<",
+       "value": 65
+      }
+     },
+     "meting": {
+      "soort": "tijd_tot_moment"
+     }
+    }
+   },
+   "herkomst_vraag": "eigen keuze",
+   "herkomst_antwoord": "tweeling",
+   "antwoord": {
+    "waarde": {
+     "typisch": 3.6666666666666665,
+     "laag": 3.3,
+     "hoog": 4.033333333333333
+    }
+   }
+  },
+  {
+   "vraag": {
+    "id": "T1-2",
+    "deel": "V1",
+    "split": "kalibratie",
+    "eenheid": "mmHg",
+    "tijden": false,
+    "vraag": "Zonder behandeling: de MAP na 10 minuten.",
+    "informeert": [
+     "ernst",
+     "baro.*",
+     "hemo.stressed_fraction",
+     "hemo.msfp0"
+    ],
+    "model": {
+     "casus": "V1",
+     "moment": {
+      "start_s": 0
+     },
+     "meting": {
+      "soort": "waarde",
+      "variabele": "map",
+      "na_s": 600
+     }
+    }
+   },
+   "herkomst_vraag": "eigen keuze",
+   "herkomst_antwoord": "tweeling",
+   "antwoord": {
+    "waarde": {
+     "typisch": 55.96521595565692,
+     "laag": 50.36869436009123,
+     "hoog": 61.56173755122261
+    }
+   }
+  },
+  {
+   "vraag": {
+    "id": "T1-3",
+    "deel": "V1",
+    "split": "kalibratie",
+    "eenheid": "/min",
+    "tijden": false,
+    "vraag": "Zonder behandeling: de hartfrequentie na 10 minuten.",
+    "informeert": [
+     "baro.gain",
+     "baro.a_v"
+    ],
+    "model": {
+     "casus": "V1",
+     "moment": {
+      "start_s": 0
+     },
+     "meting": {
+      "soort": "waarde",
+      "variabele": "hr",
+      "na_s": 600
+     }
+    }
+   },
+   "herkomst_vraag": "eigen keuze",
+   "herkomst_antwoord": "tweeling",
+   "antwoord": {
+    "waarde": {
+     "typisch": 105.58522306151846,
+     "laag": 95.02670075536662,
+     "hoog": 116.1437453676703
+    }
+   }
+  },
+  {
+   "vraag": {
+    "id": "T1-4",
+    "deel": "V1",
+    "split": "kalibratie",
+    "eenheid": "mmHg",
+    "tijden": false,
+    "vraag": "Zonder behandeling: de CVD na 10 minuten.",
+    "informeert": [
+     "hemo.msfp0",
+     "hemo.stressed_fraction",
+     "hemo.beta_rv"
+    ],
+    "model": {
+     "casus": "V1",
+     "moment": {
+      "start_s": 0
+     },
+     "meting": {
+      "soort": "waarde",
+      "variabele": "cvp",
+      "na_s": 600
+     }
+    }
+   },
+   "herkomst_vraag": "eigen keuze",
+   "herkomst_antwoord": "tweeling",
+   "antwoord": {
+    "waarde": {
+     "typisch": 2.4891846438154777,
+     "laag": 2.24026617943393,
+     "hoog": 2.7381031081970253
+    }
+   }
+  },
+  {
+   "vraag": {
+    "id": "T1-5",
+    "deel": "V1",
+    "split": "kalibratie",
+    "eenheid": "mmHg",
+    "tijden": true,
+    "vraag": "Bij een MAP onder 60 mmHg: 500 mL kristalloïd in 10 minuten. Hoe hoog wordt de MAP binnen 30 minuten, wanneer begint de stijging en wanneer is ze grotendeels bereikt?",
+    "informeert": [
+     "hemo.stressed_fraction",
+     "hemo.beta_rv",
+     "baro.*"
+    ],
+    "model": {
+     "casus": "V1",
+     "moment": {
+      "wanneer": {
+       "variable": "map",
+       "op": "<",
+       "value": 60
+      }
+     },
+     "ingreep": [
+      {
+       "type": "fluid_bolus",
+       "fluid": "kristalloid",
+       "volumeMl": 500,
+       "durationS": 600
+      }
+     ],
+     "meting": {
+      "soort": "hoogste",
+      "variabele": "map",
+      "venster_s": 1800
+     }
+    }
+   },
+   "herkomst_vraag": "eigen keuze",
+   "herkomst_antwoord": "tweeling",
+   "antwoord": {
+    "waarde": {
+     "typisch": 64.44840194657002,
+     "laag": 58.00356175191301,
+     "hoog": 70.89324214122702
+    },
+    "begin_min": {
+     "typisch": 1.7833333333333334,
+     "laag": 1.2833333333333334,
+     "hoog": 2.283333333333333
+    },
+    "maximaal_min": {
+     "typisch": 8.55,
+     "laag": 7.695,
+     "hoog": 9.405000000000001
+    }
+   }
+  },
+  {
+   "vraag": {
+    "id": "T1-6",
+    "deel": "V1",
+    "split": "kalibratie",
+    "eenheid": "mmHg",
+    "tijden": false,
+    "vraag": "Zonder behandeling: de MAP na 4 minuten.",
+    "informeert": [
+     "ernst",
+     "baro.*",
+     "hemo.stressed_fraction"
+    ],
+    "model": {
+     "casus": "V1",
+     "moment": {
+      "start_s": 0
+     },
+     "meting": {
+      "soort": "waarde",
+      "variabele": "map",
+      "na_s": 240
+     }
+    }
+   },
+   "herkomst_vraag": "eigen keuze",
+   "herkomst_antwoord": "tweeling",
+   "antwoord": {
+    "waarde": {
+     "typisch": 63.56703033542468,
+     "laag": 57.21032730188222,
+     "hoog": 69.92373336896715
+    }
+   }
+  },
+  {
+   "vraag": {
+    "id": "T1-7",
+    "deel": "V1",
+    "split": "toets",
+    "eenheid": "mmHg",
+    "tijden": false,
+    "vraag": "Zonder behandeling: de CVD na 5 minuten.",
+    "informeert": [
+     "hemo.msfp0",
+     "hemo.beta_rv"
+    ],
+    "model": {
+     "casus": "V1",
+     "moment": {
+      "start_s": 0
+     },
+     "meting": {
+      "soort": "waarde",
+      "variabele": "cvp",
+      "na_s": 300
+     }
+    }
+   },
+   "herkomst_vraag": "eigen keuze",
+   "herkomst_antwoord": "tweeling",
+   "antwoord": {
+    "waarde": {
+     "typisch": 2.690134907739633,
+     "laag": 2.4211214169656694,
+     "hoog": 2.9591483985135962
+    }
+   }
+  }
+ ]
+}
