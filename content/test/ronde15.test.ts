@@ -689,6 +689,11 @@ describe('D13: schema van de dienst', () => {
     expect(fout(preset({ mdo: { casus: 'M9' } }))).toContain('mdo.casus');
     expect(fout(preset({ mdo: { begin_s: 1800 } }))).toContain('mdo.begin_s');
     expect(fout(preset({ mdo: { begin_s: -1 } }))).toContain('mdo.begin_s');
+    // Review R15.1 B6: het MDO moet in een speelbare stap beginnen, niet alleen vóór het einde in seconden.
+    expect(fout(preset({ duur_s: 301, mdo: { begin_s: 300.4 } }))).toContain('mdo.begin_s');
+    expect(() => new Dienst(preset({ duur_s: 301, mdo: { begin_s: 300.4 } }), ctx)).toThrow(/mdo\.begin_s/);
+    expect(fout(preset({ duur_s: 301, mdo: { begin_s: 300 } }))).toEqual([]);
+    expect(new Dienst(preset({ duur_s: 301, mdo: { begin_s: 300 } }), ctx).mdo.beginStap).toBe(300);
     expect(fout(preset({ duur_s: 0 }))).toContain('duur_s');
     expect(fout(preset({ duur_s: -10 }))).toContain('duur_s');
     expect(fout(preset({ duur_s: Number.NaN }))).toContain('duur_s');

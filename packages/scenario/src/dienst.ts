@@ -8,7 +8,7 @@
  * from the ICU runner's own clock, so the screen, the queue and the debrief read the same bookkeeping.
  */
 import { z } from 'zod';
-import { ScenarioRunner, TEST_NAME, type LogEntry, type RunnerAction } from './runner';
+import { DEFAULT_RUNNER_DT, ScenarioRunner, TEST_NAME, type LogEntry, type RunnerAction } from './runner';
 import type { InterpretableTest } from '@dsim/physio-engine';
 import type { Level, Scenario } from './schema';
 
@@ -64,6 +64,11 @@ export class DienstFout extends Error {
   }
 }
 
+/** First whole time index at or after t seconds (the MDO's start step; the number of steps in a shift). */
+function stapVan(t: number, dt: number): number {
+  return Math.ceil(t / dt - EPS);
+}
+
 /** Les 11: what cannot work is refused at the start, with the field it is about. */
 export function dienstFouten(raw: unknown, ctx: DienstContext): { veld: string; tekst: string }[] {
   const parsed = DienstPresetSchema.safeParse(raw);
@@ -80,6 +85,9 @@ export function dienstFouten(raw: unknown, ctx: DienstContext): { veld: string; 
   if (!ctx.mdoCasus(p.mdo.casus)) out.push({ veld: 'mdo.casus', tekst: `onbekende MDO-casus ${p.mdo.casus}` });
   if (!Number.isFinite(p.mdo.begin_s) || p.mdo.begin_s < 0 || (p.duur_s > 0 && p.mdo.begin_s >= p.duur_s)) {
     out.push({ veld: 'mdo.begin_s', tekst: `het MDO moet binnen de dienst beginnen (0 tot ${p.duur_s} s; nu ${p.mdo.begin_s})` });
+  } else if (p.duur_s > 0 && Number.isFinite(p.duur_s) && stapVan(p.mdo.begin_s, DEFAULT_RUNNER_DT) >= stapVan(p.duur_s, DEFAULT_RUNNER_DT)) {
+    // Review R15.1 B6: the meeting opens at the first whole step at or after begin_s; that step must be in the shift.
+    out.push({ veld: 'mdo.begin_s', tekst: `het MDO begint pas na de laatste stap van de dienst (begin ${p.mdo.begin_s} s, duur ${p.duur_s} s)` });
   }
   return out;
 }
@@ -225,7 +233,7 @@ export class MdoTaak implements DienstTaak {
   /** First time index at or after the start time. */
   readonly beginStap: number;
   constructor(readonly casus: DienstMdoCasus, beginS: number, dt: number) {
-    this.beginStap = Math.ceil(beginS / dt - EPS);
+    this.beginStap = stapVan(beginS, dt);
   }
   /** Can a proposal be put now (the meeting is open and nothing was decided)? */
   get kanVoorleggen(): boolean {
@@ -316,7 +324,7 @@ export class Dienst {
     return this.runner.clock(k * this.dt);
   }
   get duurStappen(): number {
-    return Math.ceil(this.preset.duur_s / this.dt - EPS);
+    return stapVan(this.preset.duur_s, this.dt);
   }
 
   /** Hold or release the clock for a reason; the shift advances only when no reason holds it. */
