@@ -567,3 +567,181 @@ kalibratie ook goed; de bouwer koos een derde weg (4c): een eigen subdoel 6b-A.5
      samen bewegen. Waarom niet na de kalibratie: die wacht op ingevulde vragenlijsten en kan lang duren, en een
      voorbeeldrun die aan de rand faalt maakt ook de kalibratie minder betrouwbaar. Waarom niet in 6b-A.4: dan
      verandert de nulmeting midden in de analyse, en de analyse moet opnieuw.
+
+## 6b-A.5 — Wat aan de rand van de bereiken misgaat
+
+Criteria geschreven op 3 december 2026, na het herstel van review R6b-A.4 (PR #53). **Nog niet bouwen**: de
+beslispunten hieronder wachten op de gebruiker.
+
+### Samenvatting 6b-A.5 (voor de gebruiker)
+
+1. Wat er komt: de goede voorbeeldruns stabiliseren ook als één bepalende waarde aan de rand van haar registerbereik
+   staat; startdrukken die het model aan de rand weigert, worden als ongeldige combinatie behandeld in plaats van als
+   fout; een beslissing over de twee geldigheidsgrenzen die het beloop sturen (K1, K7) en over de stollingsdrempels.
+2. Voor de gebruiker verandert: in V1, V4 en V6 vooral, de voorbeeldruns reageren meer op de toestand; elke casus waar
+   dat niet kan, zegt waarom.
+3. Het model verandert misschien (geldigheidsgrens, melding bij een omgekeerde stollingsdrempel): dan een nieuwe
+   nulmeting en, als V2 of V7 geraakt wordt, een nieuwe vastlegging v5.
+4. Van jou: wat te doen met een waarde waarbij geen redelijk spel de casus redt (beslispunt 1), de K1-grens (2), en de
+   stollingsdrempels bij de zuigeling (3).
+
+### Wat het subdoel wel en niet is
+
+- **Wel:** de goede voorbeeldruns (`content/runs/`) robuust maken over de registerbereiken van de gekozen en bepalende
+  waarden; een regel in de analyse voor startdrukken die samen moeten kloppen; een besluit over `safety.res_rel_max`
+  (K1) en `safety.contractility_max` (K7); een melding van het model bij een omgekeerde stollingsdrempel; de analyse
+  van 6b-A.4 opnieuw draaien en de lijst "bevindingen aan de rand" leeg of verklaard.
+- **Niet:** registerbereiken van modelwaarden versmallen (dat vraagt een expert); de variatielijsten veranderen
+  (keuze 3a van 6b-A.4); kalibreren (6b-B); de vragenlijst veranderen, behalve een nieuwe vastlegging als het model
+  verandert.
+
+### Eerst zelf gekeken (branch `claude/magical-newton-x4fxg4`, analyse na het herstel van R6b-A.4)
+
+Uit `docs/kalibratie/R6bA4-gevoeligheid.json` (standaardpatiënt, screening; daarna over 13 patiënten):
+
+| Casus | Goed spel stabiliseert (s) | Goed spel kantelt aan een grens (geen gemeten startwaarde) | Afloop kantelt over 13 patiënten (sterkste) | Model weigert aan een grens |
+| --- | --- | --- | --- | --- |
+| V1 | 1009 | 8: `hemo.stressed_fraction`, `hemo.msfp0`, `hemo.k_rv`, `hemo.beta_rv`, `hemo.pit_transmission`, `baro.gain`, `baro.a_v`, ernst | ernst 13, `baro.a_v` 12, `hemo.stressed_fraction` 11 | `hemo.mpap0`, `hemo.spap0` (gemeten) |
+| V2 | 1119 | 0 | `peri.vref_ml_kg` 8 | `hemo.mpap0`, `hemo.spap0`, `hemo.msfp0` |
+| V3 | 964 | 1: `baro.gain` (overleden) | `baro.gain` 13, ernst 13, `isch.cpp_rel_crit` 12 | idem |
+| V4 | 855 | 6: `o2.vo2_per_kg`, `o2.shunt_base`, vier van dobutamine | `o2.vo2_per_kg` 13, dobutamine 13, `o2.shunt_base` 12 | ook `hemo.map0`, `hemo.cvp0` |
+| V5 | 479 | 1: `hemo.tsys_hr_exponent` (overleden) | `hemo.tsys_hr_exponent` 9, `hemo.beta_lv` 9 | ook `hemo.cvp0` |
+| V6 | 833 | 6: vijf `o2.*` en ernst | `o2.*` 10–13, ernst 13 | `hemo.mpap0`, `hemo.spap0` |
+| V7 | 2096 | 2: `bleed.med_max_ml_kg_h`, `coag.plt_adequate` | `bleed.med_max_ml_kg_h` 13 | `hemo.map0`, `hemo.spap0` |
+| V8 | 419 | 0 (gemeten `hemo.cvp0`: overleden) | `rhythm.vf_shock_p0` 3 | `hemo.mpap0`, `hemo.spap0`, `hemo.msfp0` |
+| K1 | 488 | 1: `drug.ino.pvr.emax` | `drug.ino.pvr.emax` 9, `pvr.ph_sensitivity` 7 | `hemo.spap0`, `hemo.msfp0` |
+| K6 | 431 | 0 (gemeten `hemo.map0`) | `rhythm.avb_escape_rate` 11 | idem |
+| K7 | 779 | 0 (gemeten `hemo.map0`) | `hemo.t_sys0` 10 | idem |
+
+- "Kantelt over 13" telt een andere afloop zonder behandeling of met goed spel; de analyse onderscheidt die twee niet
+  per patiënt. Dat moet 6b-A.5 wel doen (criterium R1).
+- **Startdrukken.** Elke weigering is een startdruk die alleen beweegt en een ordening breekt: `hemo.mpap0` onder de
+  LAP, `hemo.spap0` onder de mPAP, `hemo.msfp0` onder de CVD, `hemo.map0` boven de systolische druk, `hemo.cvp0`
+  onder de intrathoracale druk. De analyse telt ze nu als "het model weigert".
+- **Geldigheidsgrenzen.** K1 `safety.res_rel_max` (effect 6 %, onbehandeld einde 1200 tegen 1132 s) en K7
+  `safety.contractility_max` (0,5 %).
+- **Stolling.** Bij de zuigeling is al bij de registerwaarden `coag.fib_crit` = `coag.fib_adequate` = 1,5 g/L (V319);
+  de engine meldt dat niet.
+
+### Acceptatiecriteria
+
+| | Criterium | Test | Nu |
+| --- | --- | --- | --- |
+| R1 | **Goed spel stabiliseert aan de rand.** Voor elke casus en elke waarde die in 6b-A.4 bepalend is (geen gemeten startwaarde), op beide grenzen: de goede voorbeeldrun stabiliseert bij de standaardpatiënt, of de waarde staat in een lijst "niet te winnen aan de rand" met de reden en een vraag (beslispunt 1). Ook over de 13 patiënten bij de registerwaarden. De analyse rapporteert de afloop met goed spel apart van die zonder behandeling | nieuw `content/test/r6bA5.test.ts` › "goed spel stabiliseert aan de rand", gelezen uit de opnieuw gedraaide analyse | 25 waarden kantelen (zie tabel) |
+| R2 | **Voorbeeldruns reageren op de toestand, niet op de klok** (les 31). Een aangepaste run titreert op een gemeten waarde (MAP, SvO2, SpO2) in plaats van vaste tijden, en blijft binnen wat een cursist ook kan (dezelfde opdrachten en doseringen uit het formularium) | test per gewijzigde run: zelfde handelingen bij de registerwaarden als nu, of het verschil staat in het verslag | vaste tijden |
+| R3 | **Startdrukken die samen moeten kloppen.** De analyse breidt de geldigheidsregel van 6b-A.4 (`ORDENINGEN`) uit met de ordeningen van de startdrukken (mPAP > LAP, sPAP > mPAP, MSFP > CVD, SBP > MAP, CVD > intrathoracale druk). Een grens die zo'n ordening breekt, heet "ongeldige combinatie" en telt niet als fout van het model | `r6bA5.test.ts` › "startdrukken: ongeldig in plaats van fout"; de lijst "het model weigert" is leeg of verklaard | 30 weigeringen |
+| R4 | **Geldigheidsgrenzen sturen het beloop niet** (beslispunt 2). Na de wijziging heeft geen `safety.*`-waarde binnen haar bereik een effect in een casus, of het effect staat als besluit in het rapport | `r6bA5.test.ts` › "geldigheidsgrens zonder effect" | K1 6 %, K7 0,5 % |
+| R5 | **Omgekeerde stollingsdrempel gemeld** (beslispunt 3). Het model meldt bij de start "Model buiten geldigheid" als een kritische stollingsdrempel niet onder de adequate ligt, zoals bij het ademhalingspatroon (A430) | engine-test met fib_crit = fib_adequate; de melding verschijnt in de runlog | geen melding |
+| R6 | **Wat gelijk moet blijven.** Elke wijziging aan model of register krijgt een nieuwe nulmeting (r6bA5) met per casus wat veranderde; verandert een voorspelling van R6-3, dan een nieuwe vastlegging v5 vóór iemand invult; `ENGINE_VERSION` omhoog bij een modelwijziging | bestaande nulmetings- en vastleggingstests | – |
+| R7 | **Analyse opnieuw.** De analyse van 6b-A.4 en de prioriteitenlijst opnieuw gedraaid; de lijst "bevindingen aan de rand" bevat alleen nog verklaarde regels | `r6bA4.test.ts`, `prioriteit.test.ts` | – |
+| R8 | **Klaar volgens de werkafspraken**: `pnpm check` groen, twee tegenlezingen, verslag, aannames (A432–A449), vragen (V319–V349), werkstand. Review: volledig door Astra | CI | – |
+
+### Vooraf door experts vast te leggen
+
+- Bij welke waarden aan de rand van hun bereik een patiënt na hartchirurgie met goed beleid niet meer stabiliseert
+  (een vraag per waarde uit de lijst van R1). Tot dan: aanname, placeholder.
+- V316 (al open): hoe hoog kan de PVR bij een pulmonale hypertensieve crisis worden?
+- V319 (al open): de stollingsdrempels bij de zuigeling.
+
+### Beslispunten 6b-A.5 (open; 6b-A.5 wordt nu niet gebouwd)
+
+1. **Een waarde waarbij geen redelijk spel de casus redt** (bijvoorbeeld V4 met `drug.dobutamine.svr.emax` 0 en
+   `o2.vo2_per_kg` 4).
+   - a. De voorbeeldrun past zich aan waar een redelijke extra handeling bestaat; anders staat de waarde met reden in
+     de lijst "niet te winnen aan de rand" en wordt ze een vraag aan de expert.
+   - b. Het bereik versmallen tot waar goed spel wint.
+   - c. De tijdslimiet van de casus verlengen.
+   *Voorstel:* a. b verandert een klinisch bereik zonder expert, c verandert de casus. *Niets gekozen:* a.
+2. **`safety.res_rel_max` in K1.**
+   - a. De grens zo hoog dat ze binnen de bereiken van K1 niet meer raakt (registerwaarde, nieuwe nulmeting).
+   - b. Laten zoals ze is en in het rapport als modelkeuze benoemen.
+   *Voorstel:* a: een geldigheidsgrens bewaakt het rekenen, ze hoort het beloop niet te sturen. *Niets gekozen:* a.
+3. **Stollingsdrempels bij de zuigeling** (V319).
+   - a. Alleen de melding van het model (R5); de waarden blijven tot een expert ze geeft. K1, K6 en K7 tonen dan bij de
+     start een melding "buiten geldigheid".
+   - b. Melding plus een placeholder `coag.fib_crit` voor de zuigeling onder 1,5 g/L.
+   *Voorstel:* b met 1,0 g/L als placeholder (de ondergrens van het huidige bereik), zodat de K-casussen niet bij de
+   start al buiten geldigheid zijn. *Niets gekozen:* b.
+
+## 6b-A.6 — Afstelscript
+
+Criteria geschreven op 3 december 2026, op basis van het advies `docs/advies/besluit-ronde-11-en-afstelscript.md`
+(deel 2.3 en 2.5, branch `claude/determined-heisenberg-ccpn2a`, hier meegenomen). De beslispunten zijn op 3 december
+besloten volgens het voorstel (besluit gebruiker: voorstel geldt).
+
+### Samenvatting 6b-A.6 (voor de gebruiker)
+
+1. Wat er komt: een script dat voor een casus de bepalende waarden (uit 6b-A.4) binnen hun registerbereik zo kiest dat
+   vooraf vastgelegde doelen zo goed mogelijk gehaald worden, met de maat van de vastlegging (som van z²). Het is het
+   gereedschap voor 6b-B: zodra de vragenlijst is ingevuld, is kalibreren één opdracht.
+2. Het verandert niets aan model, register of casussen: het schrijft een voorstel in een eigen bestand.
+3. Het bewijst zich met een tweelingproef: doelen die het model zelf maakt bij bekende, verschoven waarden, en het
+   script moet die waarden terugvinden, of eerlijk zeggen welke niet te bepalen zijn.
+4. Proef in V1 (eigen doelen) en V2 (de kalibratievragen van R6-3). Eerste uitkomst die ik verwacht: in V2 zijn niet
+   alle zes waarden uit vijf vragen te bepalen; dat is precies wat 6b-B moet weten.
+5. Besloten op 3 december (voorstel): proefcasussen V1 en V2; bloedverlies bij volwassene en zuigeling komt in 6b-A.7.
+
+### Wat het subdoel wel en niet is
+
+- **Wel:** doelen als data; een zoeker binnen de registerbereiken; een maat voor wat te bepalen is; een tweelingproef
+  in V1 en V2; een voorstelbestand en een gegenereerd rapport; `--controle`.
+- **Niet:** een voorstel toepassen (dat is een eigen stap met review en nieuwe nulmeting); kalibreren op echte
+  antwoorden (6b-B); een tweede model (6b-A.7); nieuwe casussen; iets in de app.
+
+### Eerst zelf gekeken (branch `claude/magical-newton-x4fxg4`)
+
+- **Er is geen zoeker.** Afstellen gebeurt met de hand (`scripts/dev/tune.ts`, `course.ts`). De modelantwoorden op de
+  vragen bestaan wel: `voorspel(q, aanpassen)` in `content/kalibratie.ts` rekent een vraag uit voor een casus met
+  andere registerwaarden (sinds 6b-A.4).
+- **Rekentijd van één evaluatie** (alle kalibratievragen van een casus, standaardwaarden, gemeten naast andere
+  processen): V2 5 vragen samen ongeveer 1,2 s (A9 0,42 s het langst); V7 7 vragen samen ongeveer 4,5 s (B13 0,9 s).
+  Een zoeker met enkele honderden evaluaties kost dus minuten (V2) tot een half uur (V7): buiten de CI, op de achtergrond.
+- **De zoekruimte bestaat**: per casus de gekozen waarden in `R6bA4-gevoeligheid.json`. V2: `peri.vref_ml_kg`,
+  `reexpl.open_s`, `peri.p0`, `peri.drain_strip_gain`, `peri.evac_tau_s`, `hemo.msfp0`; V1: ernst, `baro.a_v`,
+  `hemo.stressed_fraction`, `hemo.msfp0`, `baro.gain`, `hemo.beta_rv`. `hemo.msfp0` heeft een ondergrens die het model
+  weigert: de zoeker moet een geweigerde combinatie aankunnen.
+- **De maat staat vast** in `docs/kalibratie/R6-vooraf-vastgelegd.md` ("Hoe we vergelijken"): z = (model − typisch) /
+  (hoog − laag); zonder laag en hoog de helft van het typische antwoord (A118); begint na en maximaal na op dezelfde
+  manier met een breedte van ten minste 1 minuut; toetsvragen nooit in de kalibratie.
+- **Te weinig doelen.** V2 heeft vijf kalibratievragen voor zes gekozen waarden; A12 hangt alleen aan
+  `reexpl.open_s`. Niet alles is dus te bepalen.
+
+### Kleine keuzes, door de bouwer gemaakt
+
+| Keuze | Waarom |
+| --- | --- |
+| Code in `content/test/r6bA6-afstel.ts`, script `scripts/dev/r6bA6_afstellen.ts`, doelen en uitvoer in `docs/kalibratie/afstel/` | Zelfde opzet als 6b-A.4; alleen scripts, tests en docs |
+| Een doel is een vraag in het formaat van de vragenlijst (`KalibratieVraag`) plus typisch, laag, hoog en herkomst | Dezelfde modeltegenhanger als de vragenlijst; een ingevulde vragenlijst is zo direct een doelenbestand |
+| Zoeker: Nelder–Mead in genormeerde coördinaten (0–1 per bereik), begrensd door spiegelen aan de rand, vaste beginpunten (registerwaarde en het midden), vast budget aan evaluaties | Zonder afgeleiden, deterministisch, weinig evaluaties; een gradiënt kost per stap een evaluatie per waarde |
+| Een geweigerde of ongeldige combinatie (regel van 6b-A.4) krijgt een vaste straf en wordt geteld | De zoeker moet over de rand heen kunnen kijken zonder te stoppen |
+| Te bepalen: uit de gevoeligheid van de z-waarden rond de oplossing (eindige verschillen, J), per waarde de standaardafwijking √((JᵀJ)⁻¹)ᵢᵢ in genormeerde eenheden; te bepalen als die ≤ 0,25 van het bereik is | Betekenis: als elk antwoord op één bandbreedte na bekend is, hoe nauw ligt de waarde dan vast; samenhang tussen waarden telt mee via JᵀJ |
+| Tweelingdoelen: het modelantwoord bij de verschoven waarden als typisch, laag en hoog op ±10 % (een tijd met een breedte van minstens 1 minuut: ±0,5 minuut; een negatieve ondergrens bij een korte tijd verandert z niet) | Een vooraf gekozen maat (criterium d); 10 % is de drempel van 6b-A.4 |
+| Verschoven waarden in de tweelingproef: elke zoekwaarde op 30 % of 70 % van haar bereik (vast patroon) | Niet op de registerwaarde, niet op de rand |
+| Versheid van het voorstelbestand: waarschuwen, niet falen | Zelfde besluit als voor 6b-A.4 (3 december); de 6b-A-chat is eigenaar |
+| Proefcasussen V1 en V2; V7 alleen als het script het binnen een uur haalt, als meting | Advies deel 2.5; V7 kost ongeveer vier keer zoveel per evaluatie |
+| Review: twee tegenlezingen en de CI; volledig door Astra zodra een voorstel wordt toegepast | Advies deel 2.3; het model verandert niet |
+
+### Acceptatiecriteria
+
+Tests in `content/test/r6bA6.test.ts`.
+
+| | Criterium | Test | Nu |
+| --- | --- | --- | --- |
+| A1 | **Doelen als data, vooraf** (les 17). Per casus `docs/kalibratie/afstel/doelen-<casus>.json`: per doel de vraag (zelfde formaat als de vragenlijst), typisch, laag, hoog, herkomst ("verhaal van de casus", "vragenlijst", "eigen keuze", "tweeling") en `split`. Alles placeholder. Gecommit vóór de eerste zoekrun | "doelen valideren"; de commitvolgorde in de pull request | bestaat niet |
+| A2 | **Zoekruimte uit 6b-A.4.** Alleen de gekozen waarden van de casus (en de ernst als die gekozen is), binnen het registerbereik van de populatie. Een waarde buiten de gekozen set of buiten het bereik geeft een fout; de geldigheidsregel van 6b-A.4 (`ORDENINGEN`) geldt | "zoekruimte uit de analyse", "waarde buiten de ruimte geeft een fout" | bestaat niet |
+| A3 | **De maat van de vastlegging.** z per doel volgens `R6-vooraf-vastgelegd.md`, ook voor begint na en maximaal na; de som van z² wordt geminimaliseerd. Een doel met `split` toets in de zoekset geeft een fout; toetsdoelen worden alleen achteraf gerapporteerd (hoeveel tussen laag en hoog) | "z volgens het protocol" (handgerekende voorbeelden), "toetsdoel geweigerd" | bestaat niet |
+| A4 | **Tweelingproef.** Doelen gemaakt door het model bij bekende verschoven waarden; het script vindt elke waarde die het "te bepalen" noemt terug binnen 0,05 van haar bereik, en noemt de andere "niet te bepalen" met de reden (geen invloed, of samenhang met een andere waarde). V1 met eigen doelen, V2 met de kalibratievragen van R6-3. Mutatie: één doel weg, een verkeerde breedte of een verkeerd teken maakt de test rood (les 6) | "tweeling V1", "tweeling V2", gelezen uit het opgeslagen resultaat; een kleine tweeling die in de test zelf rekent | bestaat niet |
+| A5 | **Het script verandert niets.** Geen registerwaarde, casus of voorbeeldrun; `ENGINE_VERSION` gelijk; de uitvoer is `docs/kalibratie/afstel/voorstel-<casus>.json` met engineversie, vingerafdruk van register en doelen, en commit | "voorstel noemt waarmee het gemaakt is"; bestaande nulmetingstests | – |
+| A6 | **Herhaalbaar en vers** (les 7, 8). Geen toeval zonder seed; `--controle` rekent opnieuw en stopt met code 1 bij een verschil (geprobeerd met één gewijzigde waarde); de test rekent één evaluatie opnieuw en vergelijkt exact. Klopt het bestand niet meer bij model of register: een waarschuwing (besluit 3 december) | "steekproef gelijk aan het voorstel" | bestaat niet |
+| A7 | **Eerlijk.** Het rapport `docs/kalibratie/afstel/R6bA6-afstellen.md` is gegenereerd uit de bestanden en zegt bovenaan dat het past op eigen of tweelingdoelen binnen placeholderbereiken, geen klinische waarheid; per waarde: gevonden, standaardafwijking, te bepalen of niet en waarom; per doel z | "rapport gelijk aan de gegenereerde tekst" | bestaat niet |
+| A8 | **Klaar volgens de werkafspraken.** `pnpm check` groen; twee tegenlezingen, elk criterium een mutatieproef; verslag met rekentijden uit deze sessie (les 14); aannames A432–A449, vragen V319–V349; werkstand | CI | – |
+
+### Vooraf door experts vast te leggen
+
+Niets houdt het bouwen tegen: het script verandert geen waarde. Voor 6b-B: welke clinici de vragenlijst invullen.
+
+### Beslispunten 6b-A.6 (besloten 3 december 2026, voorstel)
+
+1. **Proefcasussen.** V1 (eigen doelen) en V2 (kalibratievragen R6-3); bloedverlies bij volwassene en zuigeling in
+   6b-A.7, waar het tweede model ze nodig heeft. Een nieuwe proefcasus heeft geen zoekruimte uit 6b-A.4.
+2. **Wat het script met een voorstel doet.** Alleen schrijven; toepassen is een eigen stap met review.

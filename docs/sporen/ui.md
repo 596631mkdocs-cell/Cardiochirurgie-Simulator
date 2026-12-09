@@ -1,16 +1,16 @@
 # Werkstand UI-spoor
 
-Bijgewerkt: 3 december 2026.
+Bijgewerkt: 6 december 2026.
 
 ## Waar we zijn
 
-U1, U1.1 en U3 zijn samengevoegd (U3 als #41). #38, een tweede bouw van U3 door een andere sessie, is gesloten als
-vervangen; wat daar beter was (U3.11–U3.15: reanimatiebalk boven de monitor, klokbalk bij bellen, sein één keer,
-twee meldingen, opdrachten onderaan voorschrijven, label "loopt") staat in pull request #44 op branch
-`claude/magical-brahmagupta-fvp6mo`. Criteria onderaan `docs/rondes/ronde-U3.md`; verslag en tegenlezing in
-`docs/verslag-ui-3.md`.
+U1, U1.1, U3 (#41) en de aanvulling U3.11–U3.15 (#44) zijn samengevoegd. U4 (debrief als verslag in lagen, voorstel B)
+is gebouwd op branch `claude/happy-brown-r6d3sl` en staat in een pull request (zie `pnpm stand`). Criteria:
+`docs/rondes/ronde-U4.md`; verslag en tegenlezing (T1–T7, alle verwerkt): `docs/verslag-ui-4.md`.
 
-- De basis staat nog in `apps/web/src/basis.css` (A601); U3 voegt `apps/web/src/ic-bed.css` toe (na `basis.css`).
+- De basis staat nog in `apps/web/src/basis.css` (A601); U3 voegt `ic-bed.css` toe, U4 `debrief.css` (in die volgorde).
+- Alleen de U4-controles draaien: `node e2e/u4-alleen.mjs`. De referentie van de debrieftekst maakt
+  `node e2e/u4-debrieftekst.mjs` (op een build van `main` e5ffe7a; zie het verslag).
 
 - **IC 17.1 (bouwspoor, 5a) raakt UI-bestanden** op branch `claude/hopeful-mayer-sw7afz`: `icu/Bedside.tsx` (pomplijnen
   eindigen bij hun toegang, plek uit `accessPlace`; het vaste rechthoekje in de hals is weg), `icu/Prescribe.tsx`
@@ -20,11 +20,11 @@ twee meldingen, opdrachten onderaan voorschrijven, label "loopt") staat in pull 
 
 ## Volgende stap
 
-1. Review van de aanvulling U3.11–U3.15: de CI en het speelmoment (U3 en de aanvulling samen spelen: V1 en V8).
-2. Daarna U4: debrief (B).
-3. Eigen kleine PR: `basis.css` en `ic-bed.css` opnemen in `styles.css` en `icu.css` (#31 is samengevoegd).
-4. Als IC 17.1 stand-by levert: de knop Stand-by in de medicatietab aanzetten (staat er nu uit, met uitleg). Als IC
-   17.3 het 12-afleidingen-ECG levert: een plek voor het grote ECG (F8), als kijkpaneel of venster.
+1. Review van U4: de CI en het speelmoment van de gebruiker (een voorbeeldrun en een eigen run in de debrief lezen).
+2. Eigen kleine PR: `basis.css`, `ic-bed.css` en `debrief.css` opnemen in `styles.css` en `icu.css`.
+3. Het IC-scherm wacht tot IC 15.1 is samengevoegd. Daarna: als IC 17.1 stand-by levert, de knop Stand-by in de
+   medicatietab aanzetten; als IC 17.3 het 12-afleidingen-ECG levert, een plek voor het grote ECG (F8).
+4. Mogelijke volgende ronde: debrief A (tijdlijn als ingang) bovenop B, als het speelmoment daarom vraagt.
 
 ## Open escalaties
 
@@ -37,7 +37,9 @@ Geen.
    Zonder antwoord: bij aankomst.
 3. Volgorde in de werkbalk (A605): handelen boven, kijken eronder (zo gebouwd), of "Aan bed" helemaal bovenaan zoals
    in de mockup? Zonder antwoord blijft het zo.
+4. Speelmoment U4: leest de debrief als verslag, en is de volgorde goed (beslismomenten direct na "In het kort", vóór
+   werkwijze en tijdlijn)? Zonder antwoord blijft het zo.
 
 ## Nummers
 
-Aannames A600–A699, vragen V400–V499. Uitgedeeld: A600–A607 (A600 vervallen), V400–V401.
+Aannames A600–A699, vragen V400–V499. Uitgedeeld: A600–A609 (A600 vervallen), V400–V401.

@@ -106,6 +106,33 @@ const BLEND_EPS = 1e-14;
 const CELL_EPS = 1e-9;
 /** Active-set rounds for pressing couplings that would pull. */
 const ACTIVE_ROUNDS = 12;
+/**
+ * Structural (review R11.1, B1): a pivot of the small system below this fraction of its own diagonal means that a
+ * coupling repeats what the earlier ones already fix (two instruments on the same patch, or a patch that is a blend of
+ * two others). Far above rounding (1e-16) and far below any two patches a hand can tell apart (about 1e-5 mm).
+ */
+const DEPENDENT_EPS = 1e-9;
+/**
+ * Structural (review R11.1, B1): the relative give of each coupling of one instrument when its own couplings are
+ * dependent (a zero pivot): they are solved as very stiff springs instead of hard conditions.
+ */
+const SOFT_EPS = 1e-6;
+/**
+ * Review R11.1 (B1, tegenlezing T2): the drawn pad when couplings fight. Two patches that nearly coincide can only be
+ * held in two different places with forces that grow without bound as they come together (the tissue between them would
+ * have to stand upright); the linear pad then shows a pit and a hill millimetres away. How hard the couplings fight is
+ * read from the hard solution: the largest displacement a coupling's force would give its own patch if it stood alone,
+ * as a multiple of the largest displacement any coupling asks for. Couplings that agree stay at or below 1 and are met
+ * exactly, however close they lie; in an ordinary bite the jaws of the holder beside the hole the needle holds reach
+ * about 6, and that picture stays the hard one of round 11.1. From `FIGHT_FROM` up every coupling gives way as a spring,
+ * more as the fight grows, up to a relative give of `NEAR_GIVE` at `FIGHT_FULL` (two opposite patches about 0,6 mm
+ * apart): no jump anywhere, and couplings on the same place that contradict each other meet about halfway. Numerical
+ * choices for the drawing only, without a source: the forces of the instruments, the events and the score do not read
+ * this state.
+ */
+const FIGHT_FROM = 8;
+const FIGHT_FULL = 24;
+const NEAR_GIVE = 0.2;
 /** Three components per node. */
 const DIM = 3;
 /** Four nodes per tetrahedron; 3 × 3 entries in its inverse edge matrix. */
@@ -697,12 +724,20 @@ export function meshFor(spec: MeshSpec, ids: KussenIds): Mesh {
   return m;
 }
 
-/** Solve S λ = r for a small dense symmetric positive definite S (Gaussian elimination). */
-function solveSmall(S: number[][], r: number[]): number[] {
+/**
+ * Solve S λ = r for a small dense symmetric positive definite S (Gaussian elimination). `pivot` is the smallest pivot as
+ * a fraction of its own diagonal: 1 for couplings that do not feel each other, towards 0 when a row repeats what the rows
+ * before it fix. Null when it is at or below `floor`: there is then no single λ, and a zero pivot would give NaN.
+ */
+function solveSmall(S: number[][], r: number[], floor: number): { lam: number[]; pivot: number } | null {
   const m = r.length;
   const A = S.map((row) => [...row]);
   const b = [...r];
+  let pivot = 1;
   for (let i = 0; i < m; i++) {
+    const rel = ((A[i] as number[])[i] as number) / ((S[i] as number[])[i] as number);
+    if (!(rel > floor)) return null;
+    if (rel < pivot) pivot = rel;
     for (let k = i + 1; k < m; k++) {
       const f = (A[k] as number[])[i] as number / ((A[i] as number[])[i] as number);
       for (let c = i; c < m; c++) (A[k] as number[])[c] = ((A[k] as number[])[c] as number) - f * ((A[i] as number[])[c] as number);
@@ -714,7 +749,7 @@ function solveSmall(S: number[][], r: number[]): number[] {
     for (let c = i + 1; c < m; c++) s -= ((A[i] as number[])[c] as number) * (b[c] as number);
     b[i] = s / ((A[i] as number[])[i] as number);
   }
-  return b;
+  return { lam: b, pivot };
 }
 
 type Entry = Coupling & { b: Blend };
@@ -731,6 +766,12 @@ export class KussenToestand {
   private u: Float64Array | null = null;
   private joint: Entry[] = [];
   private scale = 1;
+  /** The smallest relative pivot of the hard joint solve: 1 for couplings that do not feel each other, 0 for dependent ones. */
+  conditie = 1;
+  /** How hard the couplings of the drawn state fight (see `FIGHT_FROM`): at most 1 for couplings that agree. */
+  strijd = 0;
+  /** The relative give the drawn state was solved with (0: every active coupling reaches its target). */
+  meegeving = 0;
 
   /** `minVolume`: the smallest volume ratio of a tetrahedron in the drawn state (register); 0 draws without a limit. */
   constructor(readonly mesh: Mesh, readonly minVolume = 0) {}
@@ -783,19 +824,28 @@ export class KussenToestand {
     return !!this.groups.get(group)?.has(role);
   }
 
-  /** Solve a set of couplings: pressing couplings that would pull let go. */
-  private solve(list: Entry[]) {
+  /**
+   * Solve a set of couplings: pressing couplings that would pull let go. With `give` every coupling is a stiff spring
+   * instead of a hard condition (its relative give; 0 is hard, exactly as before). Returns the smallest relative pivot of
+   * the set as it was solved, or 0 when a hard set had dependent couplings (nothing is solved then).
+   */
+  private solve(list: Entry[], give = 0): number {
     for (const c of list) { c.active = true; c.lam = 0; }
+    let pivot = 1;
     for (let round = 0; round < ACTIVE_ROUNDS; round++) {
       const act = list.filter((c) => c.active);
-      if (!act.length) return;
+      if (!act.length) return pivot;
       const S = act.map((a) => act.map((b) => dotFrom(a.b.w, b.b.w, Math.max(a.b.first, b.b.first), this.mesh.nd)));
-      const lam = solveSmall(S, act.map((c) => c.target));
-      act.forEach((c, i) => { c.lam = lam[i] as number; });
+      if (give > 0) S.forEach((row, i) => { row[i] = (row[i] as number) * (1 + give); });
+      const sol = solveSmall(S, act.map((c) => c.target), give > 0 ? -1 : DEPENDENT_EPS);
+      if (!sol) return 0;
+      pivot = sol.pivot;
+      act.forEach((c, i) => { c.lam = sol.lam[i] as number; });
       const pulling = act.filter((c) => c.oneSided && Math.sign(c.lam) === Math.sign(-c.target) && c.lam !== 0);
-      if (!pulling.length) return;
+      if (!pulling.length) return pivot;
       for (const c of pulling) { c.active = false; c.lam = 0; }
     }
+    return pivot;
   }
 
   /** The force of a coupling on the tissue along its direction (N), solved with its own instrument's couplings. */
@@ -803,7 +853,9 @@ export class KussenToestand {
     const g = this.groups.get(group);
     if (!g) return 0;
     if (this.dirty.has(group)) {
-      this.solve([...g.values()]);
+      // One instrument's own couplings: only exactly dependent ones (two holes of a group on one patch) are solved softly.
+      const list = [...g.values()];
+      if (this.solve(list) === 0) this.solve(list, SOFT_EPS);
       this.dirty.delete(group);
     }
     return g.get(role)?.lam ?? 0;
@@ -836,7 +888,25 @@ export class KussenToestand {
     if (this.u) return this.u;
     const all: Entry[] = [];
     for (const g of this.groups.values()) for (const c of g.values()) all.push({ ...c });
-    this.solve(all);
+    // Exactly dependent couplings (two instruments on one patch) have no single hard solution: a very small give picks
+    // the one that shares the load.
+    this.conditie = this.solve(all);
+    let give = this.conditie === 0 ? SOFT_EPS : 0;
+    if (give > 0) this.solve(all, give);
+    // Couplings that fight give way, more as they fight harder (see `FIGHT_FROM`).
+    let ask = 0;
+    let push = 0;
+    for (const c of all) {
+      ask = Math.max(ask, Math.abs(c.target));
+      if (c.active) push = Math.max(push, Math.abs(c.lam) * dotFrom(c.b.w, c.b.w, c.b.first, this.mesh.nd));
+    }
+    this.strijd = ask > 0 ? push / ask : 0;
+    const part = Math.max(0, Math.min(1, (this.strijd - FIGHT_FROM) / (FIGHT_FULL - FIGHT_FROM)));
+    if (part > 0) {
+      give = Math.max(give, NEAR_GIVE * part * part);
+      this.solve(all, give);
+    }
+    this.meegeving = give;
     this.joint = all;
     const u = this.mesh.displacement(all.map((c) => ({ b: c.b, lam: c.lam })));
     // The linear pad cannot show a displacement of the order of its own thickness: a cell would pass through itself. What
@@ -931,8 +1001,16 @@ export class KussenToestand {
 
   /** Elastic energy of the drawn state (N·mm): ½ Σ λ · target for a load of couplings only. */
   energie(): number {
-    this.state();
-    return this.joint.reduce((e, c) => e + (c.active ? (c.lam * c.target) / 2 : 0), 0);
+    const u = this.state();
+    if (!(this.meegeving > 0)) return this.joint.reduce((e, c) => e + (c.active ? (c.lam * c.target) / 2 : 0), 0);
+    // Couplings that give way do not all reach their target (review R11.1, B1): the energy is that of the displacement
+    // the patches really have.
+    return this.joint.reduce((e, c) => {
+      if (!c.active) return e;
+      let q = 0;
+      c.b.dofs.forEach((d, m) => { q += (c.b.wt[m] as number) * (u[d] as number); });
+      return e + (c.lam * q) / 2;
+    }, 0);
   }
 
   /** N4: how far the drawn state is from equilibrium and how well each coupled patch follows its instrument. */

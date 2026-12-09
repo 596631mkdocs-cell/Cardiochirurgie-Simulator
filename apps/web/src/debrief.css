@@ -1,0 +1,29 @@
+/* UI round U4 (docs/rondes/ronde-U4.md, proposal B "verslag in lagen"): the debrief as one readable column with a
+   table of contents on the left. Only the debrief screen; review and register keep icu.css. Loaded after ic-bed.css. */
+.debrief-wrap { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--s4); }
+
+.debrief-toc { overflow: auto; display: flex; flex-direction: column; gap: 1px; padding: var(--s2) var(--s1); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); font-size: var(--fs-sm); }
+.debrief-toc .toc-item { display: flex; flex-direction: column; }
+.debrief-toc .toc-group { margin: var(--s3) var(--s2) 2px; font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; }
+.debrief-toc > .toc-group:first-child { margin-top: var(--s1); }
+.debrief-toc .toc-link { text-align: left; background: none; border: 0; color: var(--text-2); font: inherit; padding: 5px var(--s2) 5px var(--s3); border-radius: var(--r-sm); cursor: pointer; }
+.debrief-toc .toc-link:hover { color: var(--text); background: var(--surface-2); }
+.debrief-toc .toc-link[aria-current] { color: var(--text); font-weight: 650; background: var(--surface-3); box-shadow: inset 3px 0 0 var(--accent); }
+
+/* One column; every section the same left edge and width. */
+main.debrief { gap: var(--s3); padding-right: var(--s2); }
+main.debrief > .dsec { width: 100%; max-width: 920px; flex: 0 0 auto; }
+main.debrief > .dsec:empty { display: none; }
+main.debrief > .dsec > .panel { overflow: visible; }
+main.debrief > .dsec:focus { outline: none; }
+main.debrief > .dsec:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r); }
+
+/* In het kort: the outcome is the largest; the placeholder score is smaller; then "Jouw beloop". */
+.dkort { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); }
+.dkort .debrief-title p { margin-top: 2px; }
+.dkort .kort-grid { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s5); align-items: stretch; }
+.dkort .outcome { min-width: 190px; padding: var(--s2) var(--s4); }
+.dkort .outcome strong { font-size: 28px; line-height: 1.15; }
+.dkort .scorebox { flex: 1 1 320px; }
+.dkort .score-total .num { font-size: 20px; }
+.dkort > .panel { padding: 0; background: none; }

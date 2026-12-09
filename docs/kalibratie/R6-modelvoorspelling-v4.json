@@ -1,0 +1,148 @@
+{
+ "vragenlijst": "R6-3",
+ "vastgelegd_op": "2026-12-03",
+ "vervangt": "R6-modelvoorspelling-v3.json",
+ "reden": "Review R6b-A.4: de vragenlijst is vervangen door R6-3, na het herstel van de gevoeligheidsanalyse (andere gekozen waarden in V2 en V7, en begint na en maximaal na tellen mee). Het model is niet veranderd; de voorspelling van elke vraag die ook in R6-2 of R6-1 stond, is gelijk aan v3 of v2. Vastgelegd voordat iemand de vragenlijst heeft ingevuld of gezien.",
+ "engine": "0.6.0",
+ "scenarioversies": {
+  "V2": "0.8.0",
+  "V7": "0.9.0"
+ },
+ "commit_basis": "d49dde40f54ab5bf0a9e8fbfc72a1babef561327",
+ "afronding": "onafgerond; de vergelijking rondt pas af bij het rapporteren",
+ "voorspellingen": [
+  {
+   "id": "A1",
+   "waarde": 12.75,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "A2",
+   "waarde": 23.566666666666666,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "A3",
+   "waarde": 12.881391239147762,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "A5",
+   "waarde": 244.39575273792985,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "A6",
+   "waarde": 60.098543089723265,
+   "begin_min": 0.016666666666666666,
+   "maximaal_min": 0.13333333333333333,
+   "opmerking": null
+  },
+  {
+   "id": "A7",
+   "waarde": 11,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "A9",
+   "waarde": 107.75681717105003,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "A11",
+   "waarde": 69.1854658979501,
+   "begin_min": 0.016666666666666666,
+   "maximaal_min": 0.25,
+   "opmerking": null
+  },
+  {
+   "id": "A12",
+   "waarde": 10,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "B1",
+   "waarde": 85.48252140705324,
+   "begin_min": 0.016666666666666666,
+   "maximaal_min": 38.266666666666666,
+   "opmerking": null
+  },
+  {
+   "id": "B2",
+   "waarde": 67.9046905355644,
+   "begin_min": 0.016666666666666666,
+   "maximaal_min": 0.016666666666666666,
+   "opmerking": null
+  },
+  {
+   "id": "B3",
+   "waarde": 81.30718441966425,
+   "begin_min": 3.3833333333333333,
+   "maximaal_min": 31.25,
+   "opmerking": null
+  },
+  {
+   "id": "B4",
+   "waarde": 95.30658729128993,
+   "begin_min": 0.016666666666666666,
+   "maximaal_min": 51.11666666666667,
+   "opmerking": null
+  },
+  {
+   "id": "B5",
+   "waarde": 121.79061157786099,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "B6",
+   "waarde": 0.7547999999999999,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "B13",
+   "waarde": -48.52943328243532,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "B14",
+   "waarde": 15.016666666666667,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "B10",
+   "waarde": 56.667610624730536,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  },
+  {
+   "id": "B11",
+   "waarde": 120.52767342329518,
+   "begin_min": null,
+   "maximaal_min": null,
+   "opmerking": null
+  }
+ ]
+}

@@ -481,7 +481,7 @@ describe('Review R10.0 B5: terug door een gat volgt de beweging en de maat van h
       const out = () => (sim.phase as string) === 'vrij';
       for (let i = 1; i <= 120 && !out(); i++) {
         sim.update(FRAME, [plan.c[0], plan.c[1], plan.c[2] + (shift * i) / 120], top + ((plan.phiE - 8 - top) * i) / 120);
-        if (!out()) shown = Math.max(shown, sim.force.tissue);
+        if (!out()) shown = Math.max(shown, sim.forcePeak.tissue); // N5 L16
       }
       expect(sim.retractions, `${shift} mm`).toBe(1);
       expect(sim.tears).toBe(0);
@@ -643,7 +643,7 @@ describe('Review R10.0 B5, tweede tegenlezing: een punt maakt alleen een gat met
     for (const n of [1, 12, 100]) {
       const m = inTissue('pp5_h13_rond', 2, 30);
       let shown = 0;
-      moveBy(m, [8, 3, 0], -40, n, 0.1 / n, () => { shown = Math.max(shown, m.sim.force.tissue); });
+      moveBy(m, [8, 3, 0], -40, n, 0.1 / n, () => { shown = Math.max(shown, m.sim.forcePeak.tissue); }); // N5 L16
       expect(m.sim.phase, `${n} beelden`).toBe('vrij');
       expect(m.sim.tears, `${n} beelden`).toBe(1);
       expect((m.sim.holes[0] as Vec3[]).length, `${n} beelden`).toBe(2);
@@ -779,7 +779,7 @@ describe('Review R10.0 B7: wat het paneel in T0 toont, staat in de debrief', () 
     let shown = 0;
     for (let i = 1; i <= 6; i++) {
       sim.update(FRAME, [0, 1 - (1.5 * i) / 6, 4], 180);
-      shown = Math.max(shown, sim.force.tissue);
+      shown = Math.max(shown, sim.forcePeak.tissue); // N5 L16
     }
     sim.finish();
     expect(Math.abs(shown - sim.p.punctureForce)).toBeLessThanOrEqual(0.01 * sim.p.punctureForce); // N5 L14
@@ -807,7 +807,7 @@ describe('Review R10.0 B8 (bekende afwijking, hoort bij de vaste tijdstap van ro
     let shown = 0;
     for (let i = 1; i <= hz / 10; i++) {
       sim.update(1 / hz, [0, 1 - (2 * i) / (hz / 10), z], 180);
-      shown = Math.max(shown, sim.force.tissue);
+      shown = Math.max(shown, sim.forcePeak.tissue); // N5 L16
     }
     return { sim, shown };
   }
@@ -873,7 +873,7 @@ describe('Review R10.0: de melding over een ouder model komt mee bij het inlezen
     const { json } = exported();
     expect(json.model).toBe(OK_MODEL);
     const r = readExport(JSON.stringify({ ...json, model: 'ok-10.0' }));
-    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-10\.0; dit is ok-11\.1\)/); // N5 L12
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-10\.0; dit is ok-11\.2\)/); // N5 L12 · P7 M1
   });
 
   it('geeft het naspelen een andere uitkomst dan in de export staat, dan zegt het inlezen dat, met de aantallen', () => {

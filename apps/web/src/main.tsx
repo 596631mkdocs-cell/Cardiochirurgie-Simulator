@@ -10,6 +10,7 @@ import './icu.css';
 import './basis.css';
 import './ic-bed.css';
 import './dienst.css';
+import './debrief.css';
 import { App } from './App';
 
 const root = document.getElementById('root');

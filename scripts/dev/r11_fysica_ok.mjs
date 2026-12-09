@@ -1,49 +1,174 @@
-// Ronde 11.1 (N8): rekentijd van de fysica per beeld in het OK-scherm van de build, in het duurste geval: de naaldpunt
-// glijdt over het kussen terwijl het pincet schuift en drukt. Meet `sim.update` zelf (niet het tekenen), per beeld.
-// Headless Chromium met softwarerendering. Gebruik:
-//   PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scripts/dev/r11_fysica_ok.mjs [pad/naar/build.html] [--rondes=3]
+// Ronde 11.1 (N8), herzien na review R11.1 (B7): rekentijd van de fysica van één beeld van 60 Hz in het OK-scherm van
+// de build, in het duurste geval: de naaldpunt glijdt over het kussen terwijl het pincet schuift en drukt.
+//
+// Wat een beeld hier is: precies twee fysicastappen (`sim.update(1/60, …)`) plus één uitlezing van de opgeloste maas
+// (`sim.kussen.oppervlak`). De gezamenlijke oplossing van het kussen wordt pas bij die eerste uitlezing gerekend; de
+// meting van vóór de review stopte na `sim.update` en miste dat deel. Beide tijden staan in de uitvoer: A (alleen
+// `sim.update`) en B (met de uitlezing); B is de maat voor N8.
+//
+// De opstelling is die van de reviewer: T1, de standaardnaald en het pincet; tijdens de ruisvloer staat de naald op
+// x = −6, y = 8, z = 4,2 met θ = 260°; daarna 91 beelden van x = −6 naar +6 met de punt 0,4 mm in het weefsel
+// (y = −r·sin 260° − 0,4), het pincet op (x − 4, −1, 6). De eerste zes beelden zijn de opwarming en staan apart.
+// Elke ronde rijdt twee keer over hetzelfde stuk: koud (elke vlek van het kussen onder de instrumenten is nieuw en
+// wordt dan opgelost en bewaard) en warm (de vlekken zijn er al).
+// Het script stopt met een foutcode als de naald niet in elk gemeten beeld drukkend glijdt (fase anders dan indrukken,
+// geen deuk in de maas onder de punt, of een insteek), als een beeld niet precies twee stappen rekende, of als het
+// pincet niet in elk gemeten beeld drukt.
+//
+// Met --greep (ronde 11.2a, P12): de rekentijd tijdens een greep. Het pincet sluit op de insteekkant van de wond en
+// tilt en kantelt de rand in 91 beelden (til 1,5 mm, 40° kantelen, 1,3 mm terug), de naald hangt erboven. Per beeld
+// twee stappen; A is alleen `sim.update`, B met één uitlezing van de getekende wond (`sim.tekenpunt`). Het beeld waarin
+// het pincet sluit staat apart. Het script stopt met een foutcode als de rand niet wordt gepakt of onderweg glipt.
+//
+// Headless Chromium met softwarerendering; het tekenen zelf is hier niet gemeten. Gebruik:
+//   PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scripts/dev/r11_fysica_ok.mjs [pad/naar/build.html] [--rondes=5] [--greep]
 import { chromium } from 'playwright';
+
 const args = process.argv.slice(2);
-const rounds = Number(args.find((a) => a.startsWith('--rondes='))?.split('=')[1] ?? 3);
+const rounds = Number(args.find((a) => a.startsWith('--rondes='))?.split('=')[1] ?? 5);
 const path = args.find((a) => !a.startsWith('--')) ?? new URL('../../dist/dienstsimulator.html', import.meta.url).pathname;
+const WARM = 6;
+const FRAMES = 91;
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
-const all = [];
-const perStep = [];
+const GREEP = args.includes('--greep');
+const quant = (list, f) => [...list].sort((x, y) => x - y)[Math.min(list.length - 1, Math.floor(f * list.length))];
+const fmt = (v) => v.toFixed(2).replace('.', ',');
+const all = { koud: { A: [], B: [] }, warm: { A: [], B: [] } };
+let failed = false;
+if (GREEP) {
+  const steps = [];
+  const B = [];
+  const close = [];
+  for (let k = 0; k < rounds; k++) {
+    const p = await b.newPage({ viewport: { width: 1366, height: 768 } });
+    await p.goto('file://' + (path.startsWith('/') ? path : process.cwd() + '/' + path) + '#/ok');
+    const tClick = Date.now();
+    await p.getByRole('radio', { name: /T1/ }).click();
+    await p.waitForFunction(() => !!window.dsimOk.sim().wond);
+    const build = Date.now() - tClick;
+    await p.evaluate(() => window.dsimOk.pose([0, 12, -4], 200));
+    await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 });
+    const r = await p.evaluate(([frames]) => {
+      const s = window.dsimOk.sim();
+      const park = [0, 12, -4];
+      const x = 4;
+      const up = (y, z, pitch, open) => ({ p: [x, y, z], yaw: 90, pitch, turn: 0, open });
+      const one = (f) => { const t0 = performance.now(); const n = s.stepsTaken; s.update(1 / 60, park, 200, 0, 0, f); return { ms: performance.now() - t0, steps: s.stepsTaken - n }; };
+      for (let i = 1; i <= 12; i++) one(up(2 - (2 * i) / 12, -1, 90, 4));
+      const closing = one(up(0, -1, 90, 0));
+      const held = !!s.greep;
+      const a = [];
+      const bb = [];
+      const stepCount = [];
+      for (let i = 1; i <= frames; i++) {
+        const f = i / frames;
+        const t0 = performance.now();
+        const n = s.stepsTaken;
+        s.update(1 / 60, park, 200, 0, 0, up(1.5 * f, -1 - 1.3 * f, 90 - 40 * f, 0));
+        const t1 = performance.now();
+        s.tekenpunt(x, -0.5, 'A');
+        const t2 = performance.now();
+        a.push(t1 - t0);
+        bb.push(t2 - t0);
+        stepCount.push(s.stepsTaken - n);
+      }
+      return { closing: closing.ms, held, a, b: bb, stepCount, greep: s.greep, geglipt: s.geglipt, grepen: s.grepen };
+    }, [FRAMES]);
+    const ok = r.held && !!r.greep && r.geglipt === 0 && r.stepCount.every((n) => n === 2);
+    if (!ok) failed = true;
+    steps.push(...r.a.map((v) => v / 2));
+    B.push(...r.b);
+    close.push(r.closing);
+    console.log(`ronde ${k + 1} greep: ${r.held ? 'gepakt' : 'NIET GEPAKT'}, ${r.geglipt ? 'GEGLIPT' : 'niet geglipt'}, ${r.stepCount.every((n) => n === 2) ? '2 stappen per beeld' : 'STAPPEN KLOPPEN NIET'}; eind: hoek ${r.greep ? fmt(r.greep.hoek) : '–'}°, til ${r.greep ? fmt(r.greep.til) : '–'} mm, kracht ${r.greep ? fmt(r.greep.kracht) : '–'} N; het beeld van het sluiten ${fmt(r.closing)} ms; van de klik op T1 tot de taak met de wondmaas er staat ${build} ms`);
+    console.log(`  per stap (sim.update / 2, n = ${r.a.length}): gemiddeld ${fmt(r.a.reduce((x, y) => x + y, 0) / r.a.length / 2)}, mediaan ${fmt(quant(r.a, 0.5) / 2)}, p95 ${fmt(quant(r.a, 0.95) / 2)}, hoogste ${fmt(Math.max(...r.a) / 2)} ms | per beeld met uitlezing: mediaan ${fmt(quant(r.b, 0.5))}, p95 ${fmt(quant(r.b, 0.95))}, hoogste ${fmt(Math.max(...r.b))} ms`);
+    await p.close();
+  }
+  console.log(`alle rondes greep (n = ${steps.length} beelden): per stap gemiddeld ${fmt(steps.reduce((x, y) => x + y, 0) / steps.length)} ms (P12: hoogstens 4 ms), p95 ${fmt(quant(steps, 0.95))} ms; per beeld met uitlezing p95 ${fmt(quant(B, 0.95))} ms, hoogste ${fmt(Math.max(...B))} ms; het beeld van het sluiten: ${close.map(fmt).join(' / ')} ms`);
+  await b.close();
+  if (failed) {
+    console.error('De meting is niet geldig: zie de regels met NIET GEPAKT, GEGLIPT of STAPPEN KLOPPEN NIET.');
+    process.exit(1);
+  }
+  process.exit(0);
+}
 for (let k = 0; k < rounds; k++) {
   const p = await b.newPage({ viewport: { width: 1366, height: 768 } });
   await p.goto('file://' + (path.startsWith('/') ? path : process.cwd() + '/' + path) + '#/ok');
   await p.getByRole('radio', { name: /T1/ }).click();
+  // The needle where the slide starts, while the noise floor is measured.
+  await p.evaluate(() => window.dsimOk.pose([-6, 8, 4.2], 260));
   await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 });
-  // Time every call of the physics of a frame.
-  await p.evaluate(() => {
+  const pass = () => p.evaluate(([frames]) => {
     const s = window.dsimOk.sim();
-    const orig = s.update.bind(s);
-    window.__ms = [];
-    window.__steps = [];
-    s.update = (...a) => { const n = s.stepsTaken; const t = performance.now(); orig(...a); window.__ms.push(performance.now() - t); window.__steps.push(s.stepsTaken - n); };
-  });
-  const hasForceps = await p.evaluate(() => !!window.dsimOk.forceps());
-  // The tip flat on the pad (theta 200°: too flat to bite, so it slides), about 0,4 mm in; the forceps beside it, 1 mm in.
-  const pose = (c, theta) => p.evaluate(([c, t]) => window.dsimOk.pose(c, t), [c, theta]);
-  const fpose = (q) => p.evaluate((q) => window.dsimOk.forcepsPose(q), q);
-  await p.evaluate(() => { window.__ms.length = 0; window.__steps.length = 0; });
-  const n = 90;
-  for (let i = 0; i <= n; i++) {
-    const x = -6 + (12 * i) / n;
-    await pose([x, 1.0, 4.2], 200);
-    if (hasForceps) await fpose([x - 4, -1, 6]);
-    await p.waitForTimeout(33);
+    const radius = s.p.needleRadius;
+    const y = -radius * Math.sin((260 * Math.PI) / 180) - 0.4;
+    // Back to the start, above the pad (not measured).
+    for (let i = 0; i < 12; i++) s.update(1 / 60, [-6, 8, 4.2], 260, 0, 0, s.forceps ? { ...s.forceps, p: [-10, 2, 6] } : undefined);
+    const a = [];
+    const bb = [];
+    const steps = [];
+    const phases = [];
+    const pressed = [];
+    const dents = [];
+    const events0 = s.events.length;
+    let slid = 0;
+    let last = null;
+    for (let i = 0; i < frames; i++) {
+      const x = -6 + (12 * i) / (frames - 1);
+      const f = s.forceps ? { ...s.forceps, p: [x - 4, -1, 6] } : undefined;
+      const n = s.stepsTaken;
+      const t0 = performance.now();
+      s.update(1 / 60, [x, y, 4.2], 260, 0, 0, f);
+      const t1 = performance.now();
+      const u = s.kussen.oppervlak(x, 4.2 - radius * Math.cos((260 * Math.PI) / 180));
+      const t2 = performance.now();
+      a.push(t1 - t0);
+      bb.push(t2 - t0);
+      steps.push(s.stepsTaken - n);
+      phases.push(s.phase);
+      pressed.push(s.forcepsForce);
+      dents.push(u[1]);
+      const tip = s.tip();
+      if (last) slid += Math.abs(tip[0] - last[0]);
+      last = tip;
+    }
+    return {
+      a, b: bb, steps, phases, pressed, dents, slid, forceps: !!s.forceps, forcepsForce: s.forcepsForce, load: s.force,
+      kinds: [...new Set(s.events.slice(events0).map((e) => e.kind))], tipY: s.tip()[1],
+    };
+  }, [FRAMES]);
+  // Twice over the same stretch of the pad: the first time every patch of the pad under the instruments is new (its
+  // kernel is solved then and kept), the second time they are there.
+  for (const name of ['koud', 'warm']) {
+    const r = await pass();
+    const twoSteps = r.steps.every((n) => n === 2);
+    // Every measured frame (after the warm-up) must be the state the measurement is about (tegenlezing T5): the point
+    // presses on the tissue and slides, the mesh under it is dented, and the forceps presses.
+    const measured = (list) => list.slice(WARM);
+    const notPressing = measured(r.phases).filter((ph) => ph !== 'indrukken').length;
+    const notDented = measured(r.dents).filter((y) => !(y < 0)).length;
+    const slides = notPressing === 0 && notDented === 0 && !r.kinds.includes('insteek') && r.slid > 11;
+    const forcepsIdle = measured(r.pressed).filter((f) => !(f > 0)).length;
+    const presses = r.forceps && forcepsIdle === 0;
+    if (!twoSteps || !slides || !presses) failed = true;
+    const phaseSet = [...new Set(r.phases)];
+    const dent = Math.min(...r.dents);
+    const A = r.a.slice(WARM);
+    const B = r.b.slice(WARM);
+    all[name].A.push(...A);
+    all[name].B.push(...B);
+    console.log(`ronde ${k + 1} ${name}: ${r.a.length} beelden van 2 stappen (${twoSteps ? 'klopt' : 'KLOPT NIET: ' + [...new Set(r.steps)].join('/')}); fase ${phaseSet.join('/')} (gemeten beelden niet in indrukken: ${notPressing}, zonder deuk: ${notDented}), punt ${fmt(r.tipY)} mm, ${fmt(r.slid)} mm gegleden (${slides ? 'glijdt' : 'GLIJDT NIET'}; gebeurtenissen: ${r.kinds.join(', ') || 'geen'}); pincet ${!r.forceps ? 'ONTBREEKT' : forcepsIdle ? 'DRUKT NIET in ' + forcepsIdle + ' beelden' : fmt(r.forcepsForce) + ' N'}; diepste punt van de maas onder de naald ${fmt(dent)} mm`);
+    console.log(`  opwarming (eerste ${WARM} beelden): A hoogste ${fmt(Math.max(...r.a.slice(0, WARM)))} ms, B hoogste ${fmt(Math.max(...r.b.slice(0, WARM)))} ms`);
+    console.log(`  daarna (n = ${A.length}): A alleen sim.update: mediaan ${fmt(quant(A, 0.5))}, p95 ${fmt(quant(A, 0.95))}, hoogste ${fmt(Math.max(...A))} ms | B met uitlezing van de maas: mediaan ${fmt(quant(B, 0.5))}, p95 ${fmt(quant(B, 0.95))}, hoogste ${fmt(Math.max(...B))} ms`);
   }
-  const r = await p.evaluate(() => ({ ms: window.__ms, steps: window.__steps, phase: window.dsimOk.sim().phase, f: window.dsimOk.sim().forcepsForce, load: window.dsimOk.sim().force }));
-  r.ms.slice(5).forEach((m, i) => { const n = r.steps[i + 5]; if (n > 0) perStep.push(m / n); });
-  all.push(...r.ms.slice(5));
-  console.log(`ronde ${k + 1}: ${r.ms.length} beelden, stappen per beeld ${Math.min(...r.steps)}–${Math.max(...r.steps)}, fase ${r.phase}, pincet ${hasForceps ? r.f.toFixed(2) + ' N' : 'geen'}, belasting ${r.load.tissue.toFixed(2)} N (${r.load.kind})`);
   await p.close();
 }
-all.sort((a, c) => a - c);
-const q = (f) => all[Math.min(all.length - 1, Math.floor(f * all.length))];
-perStep.sort((a, c) => a - c);
-const qs = (f) => perStep[Math.min(perStep.length - 1, Math.floor(f * perStep.length))];
-console.log(`fysica per stap: gemiddeld ${(perStep.reduce((a, c) => a + c, 0) / perStep.length).toFixed(2)} ms, p95 ${qs(0.95).toFixed(2)}; een beeld van 60 Hz is 2 stappen: p95 ongeveer ${(2 * qs(0.95)).toFixed(2)} ms`);
-console.log(`fysica per beeld (zoals gemeten, met de stappen van dit trage beeld): gemiddeld ${(all.reduce((a, c) => a + c, 0) / all.length).toFixed(2)} ms, mediaan ${q(0.5).toFixed(2)}, p95 ${q(0.95).toFixed(2)}, hoogste ${all.at(-1).toFixed(2)} (n = ${all.length})`);
+for (const name of ['koud', 'warm']) {
+  const { A, B } = all[name];
+  console.log(`alle rondes ${name}, na de opwarming (n = ${B.length}): A p95 ${fmt(quant(A, 0.95))} ms; B p95 ${fmt(quant(B, 0.95))} ms (N8: hooguit 8 ms), mediaan ${fmt(quant(B, 0.5))}, hoogste ${fmt(Math.max(...B))} ms; beelden boven 8 ms: ${B.filter((v) => v > 8).length}`);
+}
 await b.close();
+if (failed) {
+  console.error('De meting is niet geldig: zie de regels met KLOPT NIET, GLIJDT NIET, DRUKT NIET of ONTBREEKT.');
+  process.exit(1);
+}

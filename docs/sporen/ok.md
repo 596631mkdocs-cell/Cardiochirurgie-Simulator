@@ -1,19 +1,17 @@
 # Werkstand OK-spoor
 
-Bijgewerkt: 2026-12-03 (criteria 11.2), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch; #46 in `main`).
-Branch: `ronde-11-2-randen` (vanaf `main` `0838203`): alleen criteria van 11.2 in `docs/rondes/ronde-11.md`, deel C,
-en het prototype van de fysica-ontwerper in `scripts/dev/r11_2/`. Geen productcode.
+Bijgewerkt: 2026-12-07 (11.2b af: twee tegenlezingen verwerkt, pull request op 11.2a; 11.2a af en pull request #66), 2026-12-06 (pull request van het herstel #62; `main` met #51, #52 en #54 binnengehaald), 2026-12-05 (review R11.1 verwerkt, twee tegenlezingen verwerkt, `main` met #49 binnengehaald), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch).
+Branch van deze stand: `ronde-11-2b-naald-rand` (gestapeld op `ronde-11-2a-snede-greep`, #66): subdoel 11.2b, de
+naald op de vastgehouden rand. Model van de OK-fysica: `ok-11.2` (beslispunt 10).
 
-## Nu: criteria 11.2 (randen die meebewegen en everteren)
+Branches van dit spoor:
 
-- Deel C van `docs/rondes/ronde-11.md`: samenvatting, criteria P1–P17 (P1–P12 voor 11.2a, P13–P17 voor 11.2b), vijf
-  beslispunten. `fysica-ontwerper` één keer ingezet voor 11.2 (één inzet over).
-- **Wacht op de gebruiker:** beslispunten 1–5 van 11.2 (weefsel bij de wond, twee pull requests, wat te ver gaan
-  kost, tegendruk 10.3, verstijving). Het bericht van 3 december had de keuzes nog niet ingevuld (er stond een lege
-  plek); de punten zijn dus nog open.
-- **Besloten door de gebruiker (3 december):** de criteria gaan als eigen pull request (#51, alleen docs, review: de CI).
-  **11.2 wordt pas gebouwd na de review R11.1 van Astra**; verwerk die eerst met `review-verwerken R11.1`, daarna
-  `ronde-bouw 11.2a` vanaf `main`.
+| Branch | Wat | Pull request |
+| --- | --- | --- |
+| `ronde-11-1-herstel-r11-1` | Review R11.1 verwerkt (B1–B7) | #62, samengevoegd in `main` |
+| `ronde-11-2-randen` | Criteria 11.2 (alleen docs) | #51, samengevoegd in `main` (`73f7f05`) |
+| `ronde-11-2a-snede-greep` | 11.2a: de snede en de greep van het pincet (P1–P12), twee tegenlezingen verwerkt | #66 (basis `ronde-11-1-herstel-r11-1`, die al in `main` zit; beslispunt 11); volledige review |
+| `ronde-11-2b-naald-rand` | 11.2b: de naald op de vastgehouden rand (P13–P17), twee tegenlezingen verwerkt | naar `ronde-11-2a-snede-greep` (nummer: `pnpm stand`); volledige review |
 
 ## Waar we zijn
 
@@ -30,6 +28,34 @@ en het prototype van de fysica-ontwerper in `scripts/dev/r11_2/`. Geen productco
   - paneel en debrief zeggen dat het weefsel quasi-statisch en lineair is gerekend.
   Verslag: `docs/verslag-ronde-11.md`. Aannames A266–A274, vragen V244–V246. De tegenlezing vond acht punten
   (T1–T8); alle verwerkt met een test die eerst faalt of bij een mutatie rood wordt.
+- **11.1 staat in `main`** (pull request #46, `0838203`). **Review R11.1 (issue #57) is verwerkt** op
+  `ronde-11-1-herstel-r11-1`: B1 (samenvallende contacten gaven NaN), B2 (risico's van MA per stap), B3 (T0: eerste
+  aanraking en gat op de plek van de prik), B4 (paneel: belasting nu en piek van het beeld apart), B5 (de test bood de
+  genoemde snelheid niet aan; tijdstip binnen een stap), B6 (N5 mist geen bestand meer), B7 (de N8-meting). Elk met
+  een test die op `main` faalde; verslag onder "Review R11.1 verwerkt" in `docs/verslag-ronde-11.md`. Aannames
+  A281–A285 en A289, vraag V250, lessen 36–39.
+- **Twee tegenlezingen van het herstel**, beide met de subagent `tegenlezer` (de lezing op het tweede model brak af op
+  de verbruiksgrens van dat model). De eerste vond T1–T8 (onder meer: een sprong bij tegengestelde contacten vlak naast
+  elkaar, de risicolaag miste een passage binnen één stap, het model hoorde anders te heten: nu `ok-11.1.1`); de tweede
+  zes punten (het tijdstip van een risicotreffer volgde de stap en niet de hand). Alles verwerkt met een test die
+  eerst faalde, op twee na die met een proef zijn afgewezen of vastgelegd: de waarde van de pivotgrens, en het gat van
+  een prik bij een geknikte weg binnen één stap (A283).
+- **N8 is met de herziene meting niet gehaald** op de meetmachine van de sessie (koud B p95 19,3 ms, warm 8,3 ms;
+  grens 8 ms). Zie "Te beslissen", punt 3.
+- **11.2a is af** (`docs/verslag-ronde-11-2a.md`): de wond is een snede, het pincet pakt een rand en evertert hem tot
+  90°; te ver laat de rand glippen (houdkracht, volume, rek, draai, tafel). Zonder greep bitgelijk aan 11.1 met het
+  herstel (P7). Rekentijd P12: 1,72 ms per stap gemiddeld (grens 4 ms). Twee tegenlezingen (de tweede op het tweede
+  model, na de verbruiksgrens hervat): 15 punten, verwerkt met tests die eerst faalden of onder de gemiste mutatie rood
+  worden; vier niet gebouwd maar gelabeld (geen tafel onder de losse strook, wanden in elkaar bij kantelen, afhankelijk
+  van het rooster, beweging tussen laatste stap en openen). Aannames A275–A280, A286–A288, A290–A295; vragen
+  V247–V249, V251, V252.
+- **11.2b is af** (`docs/verslag-ronde-11-2b.md`): de naald voelt de vastgehouden rand. Per stap gaat de naaldstand
+  star naar het rustkussen in het plaatselijke stelsel van de rand (`naaldrand.ts`); daar gelden de wetten van ronde 7
+  ongewijzigd. Alleen de punt wordt star gelezen; lijf en kaken per punt. Loslaten met de naald in de rand laat de
+  rand hangen tot de naald eruit is. Twee tegenlezingen (de tweede op het tweede model): 15 punten, twee blokkerend
+  (kaakstop, contact in de lucht); verwerkt met tests die zonder herstel rood zijn, op drie na: de modelnaam
+  (beslispunt 10), één stelsel per gat (beslispunt 12, gelabeld en gemeld) en de getallen in het criterium van P13
+  (rondebestand 12k). Aannames A296–A303, vragen V253–V254.
 - **Ronde 10.2 tot en met 10.4** wachten tot 11.1 in `main` staat; de criteria van 10.2 en 10.3 worden dan opnieuw
   voorgelegd, op het nieuwe weefsel.
 
@@ -53,13 +79,14 @@ en het prototype van de fysica-ontwerper in `scripts/dev/r11_2/`. Geen productco
 
 ## Volgende stap
 
-1. **Review van 11.1 door Astra** (modelgedrag verandert: volledige blinde review). Daarna de review verwerken met
-   `review-verwerken`.
-2. **Speelmoment 11.1** van de gebruiker: T1 en T0 spelen op de laptop; voelt de huid nu echt, en haalt de laptop
+1. Review van 11.2a (#66) en 11.2b (de pull request op `ronde-11-2a-snede-greep`); samenvoegen van onder naar boven.
+2. Daarna: criteria voor het volgende OK-subdoel (voorstel: één stelsel per gat, of de tafel en het contact van 11.2a;
+   beslispunten 9 en 12).
+3. **Speelmoment 11.1** van de gebruiker: T1 en T0 spelen op de laptop; voelt de huid nu echt, en haalt de laptop
    minstens 30 beelden per seconde in T1 (N8)?
-3. Na samenvoegen: `ronde-criteria 10.2` opnieuw, op het nieuwe weefsel.
-4. Stapelen mag hooguit één subdoel: alleen criteria of metingen zolang 11.1 open staat en er nog een tweede pull
-   request van dit spoor komt.
+4. **Speelmoment 11.2a**: een rand pakken en everteren; voelt de bediening goed (V251), en is de rekgrens (2) niet te
+   streng (V252)?
+5. **Speelmoment 11.2b**: een rand everteren en er een steek in zetten; voelt een schuine prik goed (V253)?
 
 Niet zelf samenvoegen.
 
@@ -70,11 +97,39 @@ Niet zelf samenvoegen.
    Kies je niets: zo blijft het, en N4 geldt voor de getekende (geschaalde) toestand.
 2. **De review van 10.1.** 10.1 is zonder review door Astra in `main` gekomen. Voorstel: meenemen in de review van
    11.1. Kies je niets: zo gebeurt het.
-3. **Rekentijd (N8).** Op deze machine zonder GPU p95 ongeveer 8,2 ms per beeld van 60 Hz, op de grens van 8 ms.
-   Voorstel: beslissen na de meting op je laptop bij het speelmoment. Kies je niets: zo blijft het.
+3. **Rekentijd (N8), na de herziene meting van review R11.1 (B7).** Op de meetmachine zonder GPU: een beeld van twee
+   stappen met de uitlezing van de maas kost koud p95 19,3 ms en warm 8,3 ms (grens 8 ms; een eerdere meting gaf 24,4
+   en 9,8 ms); de reviewer mat op zijn
+   machine 9,6 ms in de eerste ronde en 3,7–3,8 ms daarna. Voorstel: een klein subdoel "11.1 rekentijd" dat (a) de
+   kernen van het werkgebied vooraf rekent tijdens de ruisvloer en (b) de uitlezing optelt uit bewaarde kernen in
+   plaats van per beeld terug te substitueren; (b) verandert de getekende maas op afrondingsniveau en vraagt daarom
+   nieuwe referenties. Kies je niets: het blijft zoals het is tot je speelmoment op de laptop, en N8 blijft open.
 4. De releasenaam in de app (`apps/web/src/i18n.ts`, "Release R2.9 · ronde 9") delen de sporen; niet aangepast.
 5. De vragen V240–V246 in `docs/open-questions.md`; voor 11.1 vooral V241 (één scheur of meerdere), V242 (naveren),
    V244 (tekengrens) en V245 (2,2 % aan de rand).
+6. **IC-tests rood door de registerwaarden van 11.2a.** `r6bA4.test.ts` (S2, S3) en `prioriteit.test.ts` tellen alle
+   waarden met een bereik; 11.2a voegt er 14 toe (824 → 838), 11.2b nog 2 (`or.wond_terug_rondes`,
+   `or.wond_helling_mm`). Bij 11.1 maakte het IC-spoor zijn bestanden opnieuw
+   (#49). Voorstel: het IC-spoor sluit `or.*` uit zijn screening uit (die gaat over de fysiologie), of maakt de
+   bestanden opnieuw zodra 11.2a in `main` komt. Kies je niets: de CI van 11.2a blijft op die drie tests rood.
+7. **De waarden van de wond in de export** (A288). Verandert een registerwaarde van de wond zonder nieuwe modelnaam,
+   dan speelt een oude export anders af zonder melding. Voorstel: de waarden in de export opnemen bij de volgende
+   formaatwijziging (ronde 12, de draad). Kies je niets: zo blijft het.
+8. **De rekgrens van de greep** (A292, `or.greep_max_volume` 2). Daardoor glipt recht tillen bij ongeveer 4 mm.
+   Voorstel: zo laten tot het speelmoment. Kies je niets: zo blijft het.
+9. **Wat 11.2a niet bouwt** (A290, A293–A295): een tafel onder de losse strook, contact van de wanden op hun werkelijke
+   afstand, een fijner rooster. Voorstel: de tafel en het contact als eigen subdoel na 11.2b (criteria eerst), het
+   rooster pas na de rekentijd (N8). Kies je niets: alleen gelabeld.
+10. **De modelnaam blijft `ok-11.2` in 11.2b** (rondebestand 12f; beide tegenlezingen, les 27). Een export van 11.2a
+    met een steek in een vastgehouden rand speelt in 11.2b anders af, zonder melding. Een nieuwe naam raakt vier
+    beschermde regels en drie lijsten met hashes in de testbestanden van 10.0 tot 11.2a. Voorstel: #66 en de pull
+    request van 11.2b samen samenvoegen, dan staat er nooit een 11.2a-export van `ok-11.2` in `main`. Kies je niets:
+    zo blijft het, en het overleg voegt ze samen samen.
+11. **De basis van #66** is `ronde-11-1-herstel-r11-1`, die al in `main` zit. Voorstel: de basis van #66 omzetten naar
+    `main` (op GitHub, "Edit"; buiten wat een bouwsessie mag). Kies je niets: de diff van #66 toont ook het herstel.
+12. **Eén stelsel per gat** (A298, A302): een steek die in de vastgehouden rand begint en de wond over gaat, komt op het
+    scherm niet uit bij het getekende gat; de app meldt het. Voorstel: een eigen subdoel (11.2c), criteria eerst. Kies
+    je niets: alleen gemeld en gelabeld.
 
 ## Voor de planner
 
@@ -94,11 +149,18 @@ Niet zelf samenvoegen.
 
 ## Open escalaties
 
-(geen) `fysica-ontwerper` is voor 11.1 één keer ingezet (de omgeklapte tekening bij N6); één inzet blijft over.
+- Bij het herstel brak de tweede tegenlezing op het tweede model af op de verbruiksgrens; toen is de tegenlezer twee
+  keer gedraaid. Bij 11.2a liep de tweede lezing wel op het tweede model (twee keer afgebroken op de vijfuursgrens en
+  hervat).
+- `fysica-ontwerper` is voor 11.1 één keer ingezet (de omgeklapte tekening bij N6); voor 11.2b niet.
+- 11.2b: beide tegenlezingen liepen, de tweede op het tweede model.
 
 ## Nummers
 
 Aannames A200–A399, vragen V200–V299. Uitgedeeld: A200–A221 en V200–V208 (rondes 9 en 10), A260–A265 en V240–V243
-(de meting voor ronde 11), A266–A274 en V244–V246 (11.1). Volgende vrije nummers: **A275 en V247**; A222–A259 en V209–V239 blijven ongebruikt, zodat
-de volgorde niet terugspringt. De lessen van het OK-spoor uit de review van R10.0 zijn 21–29 in
-`docs/lessen-uit-reviews.md`.
+(de meting voor ronde 11), A266–A274 en V244–V246 (11.1), A275–A280 en V247–V249 (11.2a, op zijn eigen branch),
+A286–A288 en A290–A295, V251–V252 (11.2a, na het herstel en de tegenlezingen), A281–A285, A289 en V250 (review
+R11.1), A296–A303 en V253–V254 (11.2b). Volgende vrije nummers: **A304 en V255**;
+A222–A259 en V209–V239 blijven ongebruikt, zodat de volgorde niet terugspringt. De lessen van het OK-spoor: 21–29
+(review R10.0) en 36–39 (review R11.1) in `docs/lessen-uit-reviews.md`; 34 en 35 zijn van het IC-spoor (pull
+requests #49 en #53).

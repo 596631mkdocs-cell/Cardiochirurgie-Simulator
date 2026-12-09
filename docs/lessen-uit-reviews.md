@@ -101,6 +101,25 @@ waar het vandaan komt.
 33. **Een kenmerk is geen identiteit, een herberekening geen bewijs.** Twee pogingen kunnen dezelfde hash hebben: sla
     op per poging. Een ingelezen bestand houdt zijn eigen versie, hash en controle; reken ze niet stil opnieuw uit en
     laat volgende stappen (terugzetten, vergelijken) van het bestand zelf uitgaan. (Review R8c, B1 en B2.)
+36. **Twee voorwaarden op dezelfde plek.** Krijgt elk contact een rij in een stelsel, toets dan contacten die exact
+    en bijna samenvallen (gelijke en verschillende diepte, tegengesteld) en een contact dat een menging van twee andere
+    is; eis een eindige uitkomst en het minimumvolume, niet alleen de gewone gevallen. Een deling door een pivot hoort
+    een bewaking te hebben. (Review R11.1, B1.)
+37. **Een vaste stap in de kern verplicht elke laag eromheen.** Speelt de fysica meerdere stappen binnen een beeld, dan
+    oordeelt elke laag die eerst per beeld keek (risico's, treffers, paneel, tijdstempels) per stap, op de plek en het
+    tijdstip van het moment zelf. Toets één lang beeld tegen veel korte, met begin en einde van de passage en met een
+    snelheidswissel binnen een stap; wat naast een tekening staat, hoort bij dezelfde stap als de tekening.
+    (Review R11.1, B2–B5.)
+38. **Biedt de test aan wat hij noemt, meet de meting wat ze zegt?** Lees de aangeboden snelheid terug uit de
+    vastgelegde invoer (afronden van het aantal beelden gaf elke "snelheid" dezelfde). Een tijdmeting sluit uitgesteld
+    rekenwerk in (de eerste uitlezing), meldt de opwarming apart en controleert dat de bedoelde toestand bereikt is.
+    Een lijst van bestanden vergelijkt ook de namen: een bestand dat verdwijnt, neemt zijn verwachtingen mee.
+    (Review R11.1, B5–B7.)
+39. **Een herstel is zelf een wijziging.** Een bewaking die bij een drempel van tak wisselt, maakt daar een sprong:
+    toets vlak onder en vlak boven de drempel, en laat de overgang geleidelijk lopen. Een herstel dat de uitkomst van
+    dezelfde invoer verandert, krijgt een nieuwe modelnaam. Een beoordeling per stap veegt de weg binnen de stap.
+    Een lijst van regels die mogen afwijken legt die regels zelf vast, niet alleen de rest van het bestand.
+    (Tegenlezing van het herstel van review R11.1, T1–T8.)
 34. **Elke kant van een vergelijking eindigt op haar eigen eindmoment, en een lijn verschilt niet vóór haar oorzaak.**
     Toets het laatste punt van beide kanten (ook een kant die van buitenaf stopt), korte toestanden tussen twee
     trendpunten, een cursor vóór de wijziging en na het einde, en lees in de browsertest wat er werkelijk getekend is.
@@ -120,3 +139,12 @@ waar het vandaan komt.
 39. **Eindvoorwaarden gaan over alle taken, en de volgorde komt uit de log.** Geen eindvoorwaarde die een vaste lijst
     taken noemt, en geen overzicht dat soorten regels na elkaar verzamelt als de log ze door elkaar heeft. (Review
     R15.1, B5 en B8.)
+40. **Een grens aan beide kanten, gemeten in de grootheid zelf.** Bewaak je dat iets niet te klein wordt, kijk dan ook
+    of het niet te groot kan worden (een cel die samengedrukt wordt, kan ook oprekken). Meet een grens in wat ze
+    belooft (wanden in elkaar, op hun werkelijke plek), niet in een hulpmaat die alleen in rust klopt. En laat de
+    end-to-end de getallen van het paneel tegen de simulatie leggen, niet alleen hun vorm. (Tegenlezingen van 11.2a.)
+35. **Een weigering aan één kant is geen uitkomst voor de hele rij; een geldigheidsregel hoort bij elke trekking.**
+    Bewaar per grens of per trekking waarom er geen uitkomst is, reken met de vergelijkingen die er wel zijn, en tel
+    verworpen combinaties apart. Toets waarden die samen een voorwaarde bepalen (kritisch onder adequaat) ook in de
+    gezamenlijke trekkingen. Beoordeel een vraag op elk antwoord dat de vergelijking gebruikt (ook begint na en
+    maximaal na), en schrijf bij een label voor welke maten en welke keuze het geldt. (Review R6b-A.4, B1–B5.)

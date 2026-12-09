@@ -110,8 +110,8 @@ describe('Ronde 10.0 (M2): wat getoond wordt, telt mee (kruisproef K8)', () => {
     let shown = 0;
     let ok = true;
     run(() => {
-      shown = Math.max(shown, sim.force.tissue);
-      if (sim.force.tissue > Math.max(...Object.values(sim.loadPeaks)) + 0) ok = false;
+      shown = Math.max(shown, sim.forcePeak.tissue); // N5 L16
+      if (sim.forcePeak.tissue > Math.max(...Object.values(sim.loadPeaks)) + 0) ok = false; // N5 L16
     });
     return { shown, ok };
   }
@@ -428,7 +428,7 @@ describe('Ronde 10.0 (M6, beslispunt 14): de versie van het model in de export',
     sim.pullThrough();
     const ex = JSON.parse(JSON.stringify(exportAttempt(attemptOf(sim))));
     expect(ex.model).toBe(OK_MODEL);
-    expect(OK_MODEL).toMatch(/^ok-11\.1/); // N5 L12
+    expect(OK_MODEL).toMatch(/^ok-11\.2/); // N5 L12 · P7 M1
     expect(ex.format).toBe('dsim-or-poses/5');
     expect(exportAttempt(attemptOf(new OrSim(orParams(), 'T1'))).format).toBe('dsim-or-poses/4');
     expect(modelNote(ex)).toBeNull();
