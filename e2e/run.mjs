@@ -2,6 +2,9 @@
 // Usage: node e2e/run.mjs   (needs dist/dienstsimulator.html; PLAYWRIGHT_BROWSERS_PATH if browsers live elsewhere)
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
+import { debriefTexts } from './u4-debrieftekst.mjs';
+
+const U4_REF = new URL('./ref/u4-debrieftekst.json', import.meta.url);
 
 const file = 'file://' + new URL('../dist/dienstsimulator.html', import.meta.url).pathname;
 const results = [];
@@ -1177,6 +1180,10 @@ await p.waitForTimeout(400);
 const okBar = await p.locator('[data-testid="ok-load"] .ok-bar').getAttribute('class');
 const okLoad = await p.locator('[data-testid="ok-load"]').innerText();
 check('OK ronde 7: zijwaarts trekken belast het weefsel boven de verbleekgrens (balk en waarde)', /ok-bar-blanch|ok-bar-over/.test(okBar ?? '') && parseFloat(okLoad.replace(',', '.')) > 1, `${okLoad} · ${okBar}`);
+// Review R11.1 (B4): the load now and the largest load within the frame are two named values.
+const okLoadPeak = await p.locator('[data-testid="ok-load-peak"]').innerText();
+const okLoadNames = await okSide();
+check('OK review R11.1 (B4): het paneel noemt de belasting nu en de grootste belasting binnen het beeld apart; stilgehouden zijn ze gelijk', /Belasting van het weefsel nu/.test(okLoadNames) && /Grootste belasting binnen dit beeld/.test(okLoadNames) && parseFloat(okLoadPeak.replace(',', '.')) === parseFloat(okLoad.replace(',', '.')), `nu ${okLoad.split('\n')[0]} · piek ${okLoadPeak}`);
 for (let i = 7; i >= 0; i--) { await okPose([okC[0] + (1.6 * i) / 8, okC[1], okC[2]], okPlan.phiE + 50); await p.waitForTimeout(140); }
 // Round 9 (K5, K6): loaded in the middle, the jaws come to the tissue before the tip is out: let go and grasp further back.
 await okDrive(okPlan.phiE + 50, okPlan.phiE + 82, okC, 1);
@@ -1265,7 +1272,7 @@ const r10Result = await p.getByRole('dialog', { name: 'Resultaat' }).innerText()
 const r10Export = await p.evaluate(() => { const j = JSON.parse(window.dsimOk.exportJson()); return { model: j.model, format: j.format, same: window.dsimOk.replaySame() }; });
 check('OK ronde 10.0 (M2, M3, M7): de debrief toont de belasting per bron (ook de kaken), noemt het laden bij elke insteek en telt "niet meer te pakken" apart', /Grootste belasting van het weefsel per bron/.test(r10Result) && /kaken van de naaldvoerder 0,5\d N/.test(r10Result) && /zijwaartse belasting en draadbelasting/.test(r10Result) && /Laden bij elke insteek/.test(r10Result) && /1: 50 % van de draad naar de punt, 90° \(loodrecht\); 2: 50 %/.test(r10Result) && /naald niet meer te pakken 1/.test(r10Result) && /naaldvoerder in het weefsel 1/.test(r10Result), r10Result.match(/kaken van de naaldvoerder[^\n·]*/)?.[0] ?? r10Result.slice(0, 120));
 // Round 10.1 (L7): the attempts of the app now have the forceps, so their export is format 6; without a forceps it stays 5.
-check('OK ronde 10.0 (beslispunt 14): de export noemt de versie van het model; de poging speelt exact na (met pincet formaat 6)', r10Export.model === 'ok-11.1' && r10Export.format === 'dsim-or-poses/6' && r10Export.same === true, JSON.stringify(r10Export));
+check('OK ronde 10.0 (beslispunt 14): de export noemt de versie van het model; de poging speelt exact na (met pincet formaat 6)', r10Export.model === 'ok-11.1.1' && r10Export.format === 'dsim-or-poses/6' && r10Export.same === true, JSON.stringify(r10Export));
 
 // Round 10.1 (L1–L8): the forceps as a second hand on the desktop, with real mouse and key events through the frame loop.
 await p.getByRole('button', { name: 'Nog een poging' }).click();
@@ -1394,7 +1401,7 @@ const hExport = await p.evaluate(() => { const j = JSON.parse(window.dsimOk.expo
 // threshold here, as with L9. The time the frames span together (every frame carries its duration in the input, L6)
 // does not get shorter on a slower machine: the fixed waits of the steps above alone add up to 14 s, and measured it
 // was 38 s at 14 frames a second and 67 to 73 s at 3 to 5, where the steps themselves take longer.
-check('OK ronde 10.1 (L6, L7): de poging met twee instrumenten speelt exact na; de export is formaat 6 met het pincet in elk beeld en zijn maten als getallen', hExport.same === true && hExport.format === 'dsim-or-poses/6' && hExport.model === 'ok-11.1' && hExport.withForceps === hExport.frames && hExport.seconds > 10 && hExport.posesWith === hExport.poses && hExport.spec.tipWidth === 1.5 && hExport.spec.maxOpening === 8 && Array.isArray(hExport.spec.start.p), JSON.stringify({ ...hExport, spec: undefined }));
+check('OK ronde 10.1 (L6, L7): de poging met twee instrumenten speelt exact na; de export is formaat 6 met het pincet in elk beeld en zijn maten als getallen', hExport.same === true && hExport.format === 'dsim-or-poses/6' && hExport.model === 'ok-11.1.1' && hExport.withForceps === hExport.frames && hExport.seconds > 10 && hExport.posesWith === hExport.poses && hExport.spec.tipWidth === 1.5 && hExport.spec.maxOpening === 8 && Array.isArray(hExport.spec.start.p), JSON.stringify({ ...hExport, spec: undefined }));
 check('OK ronde 10.1 (L8): de debrief heeft drie regels over het pincet, ter informatie', /Weglengte van de pincetpunt/.test(hResult) && /Keren dat het pincet sloot/.test(hResult) && /Grootste druk van het pincet op het weefsel \(modelwaarde, per beeld bijgehouden\)/.test(hResult) && /0,96 N/.test(hResult) && /ter informatie; de grens voor te hard drukken komt in subdoel 10\.3/.test(hResult), hResult.match(/Keren dat het pincet sloot[^\n]*\n?[^\n]*/)?.[0]?.replace(/\n/g, ' ') ?? '');
 
 // Review R10.0: reading an export in. The message about an older model of the OK physics reaches the learner, through
@@ -1407,7 +1414,7 @@ const importFile = p.locator('[data-testid="ok-import-file"]');
 await importFile.setInputFiles({ name: 'poging-r2-9.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(r10Old)) });
 await p.locator('[data-testid="ok-import"]').waitFor({ timeout: 5000 });
 const importOld = await p.locator('[data-testid="ok-import"]').innerText();
-check('OK review R10.0: een export zonder modelversie inlezen toont de melding over een ouder model, en speelt dezelfde poging na', /poging-r2-9\.json/.test(importOld) && /ouder model van de OK-fysica \(vóór ok-11\.1, zonder versie\)/.test(importOld) && /kan verschillen van de oorspronkelijke poging/.test(importOld) && /uitkomst van het naspelen is gelijk aan die in de export/.test(importOld) && (await r10Key()) === r10Before && r10Model === 'ok-11.1' && (await p.getByRole('dialog', { name: 'Resultaat' }).count()) === 1, importOld);
+check('OK review R10.0: een export zonder modelversie inlezen toont de melding over een ouder model, en speelt dezelfde poging na', /poging-r2-9\.json/.test(importOld) && /ouder model van de OK-fysica \(vóór ok-11\.1\.1, zonder versie\)/.test(importOld) && /kan verschillen van de oorspronkelijke poging/.test(importOld) && /uitkomst van het naspelen is gelijk aan die in de export/.test(importOld) && (await r10Key()) === r10Before && r10Model === 'ok-11.1.1' && (await p.getByRole('dialog', { name: 'Resultaat' }).count()) === 1, importOld);
 await importFile.setInputFiles({ name: 'poging-nu.json', mimeType: 'application/json', buffer: Buffer.from(r10Json) });
 await p.getByText(/poging-nu\.json/).waitFor({ timeout: 5000 });
 const importNow = await p.locator('[data-testid="ok-import"]').innerText();
@@ -1420,7 +1427,7 @@ check('OK review R10.0: een bestand dat geen OK-export is, wordt geweigerd met d
 await importFile.setInputFiles({ name: 'beoordeelde-bouw.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...JSON.parse(r10Json), model: 'ok-10.0' })) });
 await p.getByText(/beoordeelde-bouw\.json/).waitFor({ timeout: 5000 });
 const importReviewed = await p.locator('[data-testid="ok-import"]').innerText();
-check('OK review R10.0: een export van de beoordeelde bouw (ok-10.0) krijgt de melding over een ander model', /ander model van de OK-fysica \(ok-10\.0; dit is ok-11\.1\)/.test(importReviewed), importReviewed);
+check('OK review R10.0: een export van de beoordeelde bouw (ok-10.0) krijgt de melding over een ander model', /ander model van de OK-fysica \(ok-10\.0; dit is ok-11\.1\.1\)/.test(importReviewed), importReviewed);
 const { setup: r10Setup, ...r10Four } = JSON.parse(r10Json);
 await importFile.setInputFiles({ name: 'formaat-4.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...r10Four, format: 'dsim-or-poses/4' })) });
 await p.getByText(/formaat-4\.json/).waitFor({ timeout: 5000 });
@@ -1962,6 +1969,107 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
   const at5 = (ps) => ps.find(([x]) => x.toFixed(1) === x5);
   const before = (ps) => JSON.stringify(ps.filter(([x]) => x <= Number(x5)));
   check('review R8c.3 (B3, B4): de as eindigt op 0:45; beide lijnen hebben een getekend punt op 0:05 en zijn tot daar gelijk; beide eindigen op 0:45', axisEnd === '0:45' && g.scale.x1 === 45 && at5(rp) !== undefined && before(rp) === before(vp) && rp.at(-1)[0] === vp.at(-1)[0] && Math.abs(rp.at(-1)[0] - (g.scale.padL + g.scale.iw)) < 0.11, `as tot ${axisEnd}; punt op 0:05 run ${JSON.stringify(at5(rp))} variant ${JSON.stringify(at5(vp))}; laatste x ${rp.at(-1)?.[0]}/${vp.at(-1)?.[0]}`);
+}
+{
+  // UI round U4 (proposal B, docs/ui/README.md §2, docs/rondes/ronde-U4.md): the debrief as one readable column with
+  // a table of contents; "In het kort" on top, the decision moments straight after; every word as on main (e5ffe7a).
+  const ORDER = ['d-kort', 'd-momenten', 'd-werkwijze', 'd-tijdlijn', 'd-gebeurd', 'd-opdrachten', 'd-interpretaties', 'd-overleg', 'd-mdo', 'd-patient', 'd-terugzetten', 'd-watals', 'd-leerpunten', 'd-beperkingen', 'd-achtergrond', 'd-replay'];
+  const dctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+  const dp = await dctx.newPage();
+  dp.setDefaultTimeout(8000);
+  dp.on('pageerror', (e) => errors.push(e.message));
+  const layout = () => dp.evaluate(() => {
+    const col = document.querySelector('main.debrief');
+    const nav = document.querySelector('nav[aria-label="Inhoud van de debrief"]');
+    const secs = col ? [...col.querySelectorAll('section[id^="d-"]:not(:empty)')] : [];
+    const links = nav ? [...nav.querySelectorAll('[data-target]')] : [];
+    const r = (e) => e.getBoundingClientRect();
+    return {
+      nav: nav ? r(nav).width : null,
+      ids: secs.map((s) => s.id),
+      toc: links.map((l) => l.getAttribute('data-target')),
+      lefts: [...new Set(secs.map((s) => Math.round(r(s).left)))],
+      widest: Math.max(0, ...secs.map((s) => r(s).width)),
+      over: Math.max(document.documentElement.scrollWidth - window.innerWidth, col ? col.scrollWidth - col.clientWidth : 0),
+      navRight: nav ? r(nav).right : 0,
+      colLeft: col ? r(col).left : 0,
+    };
+  });
+  try {
+    await dp.goto(file + '#/ic');
+    await dp.locator('details.ref-runs summary').first().click();
+    await dp.getByRole('button', { name: 'Voorbeeldrun goed' }).first().click();
+    await dp.waitForSelector('main.debrief .outcome');
+    const l0 = await layout();
+    check('U4.1: inhoudsopgave links, ≤ 240 px, één link per onderdeel in de volgorde van de pagina', l0.nav !== null && l0.nav <= 240 && l0.ids.length >= 12 && l0.toc.join() === l0.ids.join() && l0.navRight <= l0.colLeft + 1, `nav ${l0.nav} px; ${l0.ids.join(',')} / ${l0.toc.join(',')}`);
+    const inOrder = l0.ids.every((x) => ORDER.includes(x)) && l0.ids.map((x) => ORDER.indexOf(x)).every((v, i, a) => i === 0 || v > a[i - 1]);
+    check('U4.5: volgorde: in het kort, beslismomenten, werkwijze, tijdlijn … naslag en replay onderaan', inOrder && l0.ids[0] === 'd-kort' && l0.ids[1] === 'd-momenten' && l0.ids.at(-1) === 'd-replay', l0.ids.join(','));
+    check('U4.3: één kolom: alle onderdelen met dezelfde linkerkant, hooguit 960 px breed', l0.lefts.length === 1 && l0.widest <= 960, `linkerkanten ${l0.lefts.join(',')}; breedste ${Math.round(l0.widest)} px`);
+    const kort = await dp.evaluate(() => {
+      const col = document.querySelector('main.debrief');
+      const fs = (s) => parseFloat(getComputedStyle(document.querySelector(s)).fontSize);
+      const li = document.querySelector('#d-kort .personal li');
+      const k = document.querySelector('#d-kort');
+      const lr = li?.getBoundingClientRect(); const cr = col.getBoundingClientRect();
+      return { top: col.scrollTop, outcome: fs('#d-kort .outcome strong'), score: fs('#d-kort .score-total strong'), liIn: !!lr && lr.height > 0 && lr.top >= cr.top && lr.bottom <= cr.bottom && li.checkVisibility({ visibilityProperty: true, opacityProperty: true }), hasBeloop: !!k?.querySelector('section[aria-label="Jouw beloop: wat ging goed, wat niet"]') };
+    });
+    check('U4.4: in het kort: uitkomst groter dan de placeholderscore; het eerste punt van "Jouw beloop" zonder scrollen in beeld', kort.top === 0 && kort.hasBeloop && kort.outcome > kort.score && kort.liIn, JSON.stringify(kort));
+    const nav = dp.getByRole('navigation', { name: 'Inhoud van de debrief' });
+    const jumpTo = async (id) => {
+      await nav.locator(`[data-target="${id}"]`).click();
+      await dp.waitForTimeout(400);
+      return dp.evaluate((x) => {
+        const col = document.querySelector('main.debrief');
+        const r = document.getElementById(x).getBoundingClientRect(); const c = col.getBoundingClientRect();
+        return { dy: Math.round(r.top - c.top), inView: r.top >= c.top - 1 && r.top < c.bottom, cur: document.querySelector('nav[aria-label="Inhoud van de debrief"] [aria-current]')?.getAttribute('data-target') ?? null, focus: document.activeElement?.id ?? document.activeElement?.tagName };
+      }, id);
+    };
+    const mid = await jumpTo('d-tijdlijn');
+    const last = await jumpTo('d-replay');
+    await dp.evaluate(() => { const col = document.querySelector('main.debrief'); col.scrollTop = document.querySelector('#d-werkwijze').offsetTop - col.offsetTop; });
+    await dp.waitForTimeout(400);
+    const cur2 = await dp.evaluate(() => document.querySelector('nav[aria-label="Inhoud van de debrief"] [aria-current]')?.getAttribute('data-target') ?? null);
+    check('U4.2: een link brengt het onderdeel bovenaan in beeld (het laatste: in beeld), markeert die link en geeft het onderdeel de focus; scrollen verplaatst de markering mee', Math.abs(mid.dy) <= 2 && mid.cur === 'd-tijdlijn' && mid.focus === 'd-tijdlijn' && last.inView && last.cur === 'd-replay' && last.focus === 'd-replay' && cur2 === 'd-werkwijze', `${JSON.stringify(mid)} / ${JSON.stringify(last)} → ${cur2}`);
+    // Tegenlezing T3: on a low screen the table of contents scrolls itself; the marked link stays in view.
+    await dp.setViewportSize({ width: 1024, height: 600 });
+    await dp.evaluate(() => { const col = document.querySelector('main.debrief'); col.scrollTop = col.scrollHeight; });
+    await dp.waitForTimeout(400);
+    const low = await dp.evaluate(() => {
+      const n = document.querySelector('nav[aria-label="Inhoud van de debrief"]'); const a = n.querySelector('[aria-current]');
+      const r = a?.getBoundingClientRect(); const b = n.getBoundingClientRect();
+      return { cur: a?.getAttribute('data-target') ?? null, inView: !!r && r.top >= b.top - 1 && r.bottom <= b.bottom + 1 };
+    });
+    check('U4.2 (T3): bij 1024×600 onderaan de kolom staat de gemarkeerde link in beeld in de inhoudsopgave', low.cur === 'd-replay' && low.inView, JSON.stringify(low));
+    await dp.setViewportSize({ width: 1366, height: 768 });
+    // An own (short) run also has Terugzetten and Wat als; they get a link too.
+    await dp.goto(file + '#/ic');
+    await dp.evaluate(() => window.dsim.start('V1', 0));
+    await dp.goto(file + '#/ic/V1');
+    await dp.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+    await dp.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+    await dp.evaluate(() => { const r = window.dsim.runner(); r.act({ type: 'exam', part: 'huid' }); r.runFor(30); });
+    await dp.getByRole('button', { name: 'Beëindigen', exact: true }).click();
+    await dp.getByRole('button', { name: 'Beëindigen en naar debrief' }).click();
+    await dp.waitForSelector('main.debrief .outcome');
+    const l1 = await layout();
+    check('U4.1: een eigen run: ook Terugzetten en Wat als staan in de inhoudsopgave, op hun plek', l1.toc.join() === l1.ids.join() && l1.ids.includes('d-terugzetten') && l1.ids.includes('d-watals') && l1.ids.map((x) => ORDER.indexOf(x)).every((v, i, a) => v >= 0 && (i === 0 || v > a[i - 1])), l1.ids.join(','));
+    await dp.setViewportSize({ width: 1024, height: 768 });
+    await dp.waitForTimeout(300);
+    const l2 = await layout();
+    check('U4.7: 1024 px: inhoudsopgave en kolom naast elkaar, geen horizontale overloop', l2.nav !== null && l2.navRight <= l2.colLeft + 1 && l2.over <= 0 && l2.lefts.length === 1, `overloop ${l2.over}; nav tot ${Math.round(l2.navRight)}, kolom vanaf ${Math.round(l2.colLeft)}`);
+    // U4.6: every word of every example run's debrief as on main; no panel closed.
+    const ref = JSON.parse(readFileSync(U4_REF, 'utf8'));
+    await dp.setViewportSize({ width: 1366, height: 768 });
+    const now = await debriefTexts(dp);
+    const diff = [];
+    for (const [run, parts] of Object.entries(ref)) for (const [k, v] of Object.entries(parts)) if (now[run]?.[k] !== v) diff.push(`${run} / ${k}`);
+    for (const [run, parts] of Object.entries(now)) for (const k of Object.keys(parts)) if (!(k in (ref[run] ?? {}))) diff.push(`nieuw: ${run} / ${k}`);
+    const closed = await dp.evaluate(() => document.querySelectorAll('main.debrief details:not([open]) section.panel, main.debrief section.panel[hidden]').length);
+    check('U4.6: debrieftekst van alle 22 voorbeeldruns woord voor woord gelijk aan main; geen paneel dicht', Object.keys(ref).length === 22 && Object.keys(now).length === 22 && diff.length === 0 && closed === 0, `${diff.length} verschillen${diff.length ? ': ' + diff.slice(0, 3).join(' | ') : ''}; dicht ${closed}`);
+  } catch (e) {
+    check('U4: de controles van de debrief liepen door', false, e.message.split('\n')[0]);
+  }
+  await dctx.close();
 }
 check('geen fouten in de console', errors.length === 0, errors.slice(0, 3).join(' | '));
 await b.close();

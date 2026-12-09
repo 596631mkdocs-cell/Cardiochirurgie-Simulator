@@ -380,33 +380,7 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   het kind harder gaat ademen en zijn piekinspiratoire flow boven de ingestelde flow komt: daalt ze geleidelijk of vrij
   plotseling? Het model laat haar scherp dalen vanaf het punt waar beide flows gelijk zijn. Daardoor kan de hypoxische
   ademprikkel niet sterker zijn dan 0,03 per mmHg zonder dat de ademfrequentie gaat slingeren (A429).
-- **V360** (IC 17.1, F1) Voor een IC-verpleegkundige of intensivist, per casus: waarom belt een verpleegkundige op dat
-  moment, en wat vraagt ze? Of komt de arts op dat moment al aan bed (nu V5, V8, K1, K6, K7)? Tekst per casus in
-  `docs/verslag-ronde-17.md`.
-- **V361** (IC 17.1, F2) Wat staat in een echt OK-verslag en in de overdracht van de anesthesioloog na een CABG of
-  klepoperatie bij een volwassene, en na een VSD- of Fallotcorrectie bij een zuigeling? Welke getallen zijn
-  gebruikelijk (pomptijd, afklemtijd, vochtbalans, bloedproducten)? Kloppen de tijden die nu in de casussen staan?
-- **V362** (IC 17.1, F3) Welke toegangen heeft zo'n patiënt standaard (plaats van de arterielijn, CVC met hoeveel
-  lumens, PA-katheter of LA-lijn bij kinderen, perifere infusen), en welke pomp loopt waar? Mogen middelen een lumen
-  delen? Nu: één pomp per lumen (A473).
-- **V363** (IC 17.1, F10) Stand-by in de praktijk: voor welke middelen, hoe lang mag een spuit op stand-by staan, hoe
-  snel is een hervatte pomp weer op dosis, en wat is het risico bij doorspuiten van een lijn waarin nog een middel
-  staat? Nu: hervatten even snel als een dosiswijziging (A475), geen limiet, en doorspuiten niet gemodelleerd.
-- **V364** (IC 17.1, H6) Welke aanwijzing hoort per casus in voorgeschiedenis of verslag, en welke is te veel? De tabel
-  met zinnen en waarom staat in `docs/verslag-ronde-17.md`.
-- **V370** (IC 15.1) Wat hoort een dienstdoende tijdens een MDO van de IC: elk alarm via de centrale bewaking, alleen wat
-  de verpleegkundige doorbelt, of alleen hoge prioriteit? En met welke vertraging? Nu: elk alarm direct (A490).
-- **V371** (IC 15.1) Hoe lang duurt de MDO-bespreking van één casus, en mag de dienstdoende eruit weglopen? Wat gebeurt
-  er als die te laat komt? Nu: zolang je nodig hebt, zonder gevolg (A495); gevolgen in 15.2.
-- **V372** (IC 15.1) Welke IC-patiënt en welke bespreking vormen samen een realistische eerste dienst overdag? En wat
-  stelt een ervaren collega op als referentie voor prioriteren (nodig voor 15.3)? Nu: D1 als proef van de klok (A496).
-- **V373** (IC 15.1, voor het OK-spoor in 15.2) Wat het taakcontract voor de OK-taak nog mist. Punt 1 en 2 uit de
-  reactie van het OK-spoor in #59 zijn in 15.1 verwerkt: `tot(τ)` om tot `nu()` te rekenen, en een taak bepaalt zelf
-  hoe ver haar invoer reikt. Open voor 15.2:
-  - (3) rekentijd per beeld, en het plafond van de OK (`or.stap_plafond`) tegenover "de beeldsnelheid doet er niet
-    toe" (D9): één van de twee moet wijken;
-  - (4) wat de OK-taak hoort bij stilstand en bij weggaan en terugkomen (`hervat()` of de focus in `stap` of `tot`),
-    zodat het verschil in de stand van de hand niet als één beweging telt;
-  - (5) de OK-stap als geheel getal vanaf de dienststap van haar begin (`k0·n + j`), zonder kommagetallen;
-  - (6) de dienstlog voor de OK: tijd per monster of een verwijzing naar `dsim-or-poses`, met de modelnaam. Dit is een
-    formaatbesluit voor 15.2 of 15.4.
+- **V250** (review R11.1, B1) Wat gebeurt er met weefsel dat tussen twee instrumenten klem zit (de naaldpunt van
+  onderen, het pincet van boven op dezelfde plek), en wat moet de simulator daar tonen? Nu komt het getekende kussen
+  halverwege uit en leest elk instrument zijn eigen kracht alsof het andere er niet was (A281). Hoort bij de tegendruk
+  van subdoel 10.3.
