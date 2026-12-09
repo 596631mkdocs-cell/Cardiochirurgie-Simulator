@@ -235,3 +235,25 @@ describe('R15.1 B2: hervatten vlak voor een tik telt de stilstand niet mee', () 
     expect(d.nu()).toBeCloseTo(0.13, 6);
   });
 });
+
+describe('R15.1 B8: binnen één stap volgt het overzicht de dienstlog', () => {
+  const metVolgorde = (voorstelEerst: boolean) => {
+    const d = startDienst('D1');
+    d.stil('overdracht', false);
+    const voorstel = (x: Dienst) => x.handel({ taak: 'mdo', actie: { type: 'voorleggen', keuze: 'correctie', waarom: 'Twee aanvallen ondanks medicatie.' } });
+    speel(d, 360, [
+      { stap: 300, doe: (x) => x.kies('mdo') },
+      { stap: 350, doe: (x) => { if (voorstelEerst) { voorstel(x); x.kies('ic'); } else { x.kies('overzicht'); x.kies('mdo'); voorstel(x); } } },
+    ]);
+    d.beeindig();
+    return dienstOverzicht(d).filter((r) => r.stap === 350 && r.bron !== 'wachtrij').map((r) => `${r.bron}:${r.tekst}`);
+  };
+  it('eerst het voorstel, dan naar de IC', () => {
+    const rows = metVolgorde(true);
+    expect(rows.map((r) => r.split(':')[0])).toEqual(['besluit', 'wissel']);
+  });
+  it('eerst naar het overzicht en terug, dan het voorstel', () => {
+    const rows = metVolgorde(false);
+    expect(rows.map((r) => r.split(':')[0])).toEqual(['wissel', 'wissel', 'besluit']);
+  });
+});

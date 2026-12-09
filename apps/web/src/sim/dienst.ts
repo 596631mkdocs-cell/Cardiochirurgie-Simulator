@@ -164,15 +164,19 @@ export function dienstOverzicht(d: Dienst, namesRhythms = true): OverzichtRegel[
   for (const x of d.wachtrij) {
     rows.push({ stap: x.stap, klok: klok(x.stap), bron: 'wachtrij', taak: x.taak, tekst: wachtrijRegel(d, x, namesRhythms).split(' · ').slice(2).join(' · '), gezien: x.gezien, gezienKlok: x.gezien === null ? null : klok(x.gezien), gezienNaS: x.gezien === null ? null : (x.gezien - x.stap) * d.dt, inBeeld: x.inBeeld });
   }
-  for (const r of d.log.regels) if (r.soort === 'focus') rows.push({ stap: r.stap, klok: klok(r.stap), bron: 'wissel', taak: 'dienst', tekst: FOCUS_NL[r.focus] ?? r.focus, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false });
+  // Switches and the decision in the order of the shift log, also within one step (R15.1 B8). The decision is the
+  // MDO line of its step (a proposal that the end of the shift cut off has no decision and no row).
   const b = d.mdo.besluit;
-  if (b) rows.push({ stap: b.stap, klok: klok(b.stap), bron: 'besluit', taak: 'mdo', tekst: `Voorstel aan het MDO: ${MDO_CASES.find((c) => c.id === d.mdo.casus.id)?.options.find((o) => o.id === b.keuze)?.label ?? b.keuze}`, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false });
+  for (const r of d.log.regels) {
+    if (r.soort === 'focus') rows.push({ stap: r.stap, klok: klok(r.stap), bron: 'wissel', taak: 'dienst', tekst: FOCUS_NL[r.focus] ?? r.focus, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false });
+    else if (r.taak === 'mdo' && b && r.stap === b.stap) rows.push({ stap: b.stap, klok: klok(b.stap), bron: 'besluit', taak: 'mdo', tekst: `Voorstel aan het MDO: ${MDO_CASES.find((c) => c.id === d.mdo.casus.id)?.options.find((o) => o.id === b.keuze)?.label ?? b.keuze}`, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false });
+  }
   if (d.log.eind_stap !== null) {
     const k = d.log.eind_stap;
     const mdo = d.mdo.status === 'niet afgerond' ? ' Het MDO is niet afgerond.' : '';
     rows.push({ stap: k, klok: klok(k), bron: 'einde', taak: 'dienst', tekst: `Einde van de dienst (${d.log.eind_reden}).${mdo}`, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false });
   }
-  // Stable: rows of the same step keep the order above (queue, switch, decision, end of the shift).
+  // Stable: rows of the same step keep the order above (queue, then the log lines as recorded, then the end).
   return rows.map((x, i) => ({ x, i })).sort((a, b) => a.x.stap - b.x.stap || a.i - b.i).map((y) => y.x);
 }
 
