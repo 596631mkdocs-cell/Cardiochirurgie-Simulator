@@ -1882,7 +1882,7 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
 {
   // UI round U4 (proposal B, docs/ui/README.md §2, docs/rondes/ronde-U4.md): the debrief as one readable column with
   // a table of contents; "In het kort" on top, the decision moments straight after; every word as on main (e5ffe7a).
-  const ORDER = ['d-kort', 'd-momenten', 'd-werkwijze', 'd-tijdlijn', 'd-gebeurd', 'd-opdrachten', 'd-interpretaties', 'd-overleg', 'd-mdo', 'd-patient', 'd-terugzetten', 'd-watals', 'd-leerpunten', 'd-beperkingen', 'd-achtergrond', 'd-replay'];
+  const ORDER = ['d-kort', 'd-momenten', 'd-werkwijze', 'd-tijdlijn', 'd-gebeurd', 'd-opdrachten', 'd-interpretaties', 'd-overleg', 'd-mdo', 'd-patient', 'd-terugzetten', 'd-watals', 'd-aanwijzingen', 'd-leerpunten', 'd-beperkingen', 'd-achtergrond', 'd-replay'];
   const dctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
   const dp = await dctx.newPage();
   dp.setDefaultTimeout(8000);
