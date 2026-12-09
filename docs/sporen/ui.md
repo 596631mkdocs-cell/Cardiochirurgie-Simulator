@@ -7,7 +7,7 @@ Bijgewerkt: 9 december 2026.
 U1, U1.1, U3 (#41), de aanvulling U3.11–U3.15 (#44) en U4 (debrief als verslag in lagen) zijn samengevoegd.
 Criteria U4: `docs/rondes/ronde-U4.md`; verslag en tegenlezing: `docs/verslag-ui-4.md`.
 
-- Stijlen samengevoegd (stap 2, branch `claude/wonderful-dijkstra-5uyg52`, eigen pull request): `basis.css` staat nu
+- Stijlen samengevoegd (stap 2, branch `claude/wonderful-dijkstra-5uyg52`, pull request #75): `basis.css` staat nu
   achteraan in `styles.css`, `ic-bed.css` en `debrief.css` achteraan in `icu.css` (A601 uitgevoerd). De declaraties
   in `icu.css` die de basis altijd overschreef, zijn weg. Bewijs: dezelfde DOM met de oude vijf en de nieuwe twee
   bestanden geeft op 14 schermen (1100, 1366 en 1920 px, ook nacht en verminderde beweging) 0 verschillen in de
@@ -18,7 +18,7 @@ Criteria U4: `docs/rondes/ronde-U4.md`; verslag en tegenlezing: `docs/verslag-ui
 ## Volgende stap
 
 1. Speelmoment U4 (zie hieronder, vraag 4).
-2. Pull request van de stijlsamenvoeging: alleen de CI.
+2. Pull request #75 (stijlsamenvoeging): alleen de CI.
 3. Het IC-scherm wacht tot IC 15.1 en 17.1 zijn samengevoegd. Daarna: als IC 17.1 stand-by levert, de knop Stand-by in de
    medicatietab aanzetten; als IC 17.3 het 12-afleidingen-ECG levert, een plek voor het grote ECG (F8).
 4. Mogelijke volgende ronde: debrief A (tijdlijn als ingang) bovenop B, als het speelmoment daarom vraagt.
