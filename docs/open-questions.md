@@ -384,3 +384,20 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   onderen, het pincet van boven op dezelfde plek), en wat moet de simulator daar tonen? Nu komt het getekende kussen
   halverwege uit en leest elk instrument zijn eigen kracht alsof het andere er niet was (A281). Hoort bij de tegendruk
   van subdoel 10.3.
+- **V247** (11.2a) Hoe diep is de wond in het fysieke oefenkussen, en ligt het kussen los, vastgelijmd of geklemd? Het
+  model snijdt door de hele dikte (4 mm) en laat de bodem 6 mm los aan elke kant (A275); zonder die losse strook
+  evertert het tot ongeveer 30°. Bij echt weefsel: hoeveel van de rand is gemobiliseerd bij de steken die geoefend
+  worden?
+- **V248** (11.2a) Hoeveel weefsel neemt een pincet bij het everteren van een wondrand (breedte langs de wond, afstand
+  van de rand, diepte), en houdt het de rand als een star stukje vast of scharniert het weefsel in de bek? Nu een
+  vlekje van ongeveer 2 × 2 × 2 mm dat star met het pincet meegaat (A276).
+- **V249** (11.2a) Bij welke kracht of beweging glipt een wondrand uit een pincet, en is glippen een fout, een
+  waarschuwing of gewoon gedrag? Nu 1 N zonder bron en ter informatie (A280). En omgekeerd: hoe hard mag je aan een
+  rand trekken voordat het weefsel schade heeft? Het model kent onder het pincet geen schade.
+- **V251** (11.2a, tweede tegenlezing T3) Hoe everteert een chirurg een wondrand met een pincet: tilt en kantelt hij
+  tegelijk, om een scharnier naast de wond? Met de toetsen alleen (Q en E, of F) glipt de rand in de simulator vanuit
+  de startstand al bij 17° tot 33°; ver everteren lukt alleen als je tilt en kantelt samen. Is dat een eerlijke
+  oefening, of moet de bediening een scharnierbeweging aanbieden? Speelmoment 11.2a.
+- **V252** (11.2a, tweede tegenlezing T1) Hoe ver rekt het weefsel van een wondrand als je het met een pincet optilt,
+  voordat het scheurt of uit het pincet glipt? Het model stopt bij 2 keer het rustvolume van een cel (A292), zonder
+  bron; recht tillen glipt daardoor bij ongeveer 4 mm.

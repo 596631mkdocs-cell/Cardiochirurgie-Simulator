@@ -55,7 +55,9 @@ Kan tegelijk met stap 1.
 | 6b-A.2 | De vier afwijkende effecten: amiodaron op de sinusfrequentie, adrenalinebolus bij de zuigeling, DDD bij de bovengrens, passief opwarmen | Richting en grootteorde passen bij de literatuur die erbij staat |
 | 6b-A.3 | De ademprikkel bij hypoxemie | Een lage saturatie geeft een duidelijke stijging van de ademfrequentie |
 | 6b-A.4 | Gevoeligheidsanalyse per casus | Per casus de paar parameters die het beloop bepalen; de vragenlijst gaat alleen daarover |
-| 6b-A.5 | Wat aan de rand van de bereiken misgaat (uit 6b-A.4): goede voorbeeldruns, geldigheidsgrens in K1, startdrukken | Goed spel stabiliseert over de registerbereiken; criteria volgen na 6b-A.4 |
+| 6b-A.5 | Wat aan de rand van de bereiken misgaat (uit 6b-A.4): goede voorbeeldruns, geldigheidsgrens in K1, startdrukken, stollingsdrempels | Goed spel stabiliseert over de registerbereiken; criteria geschreven 3 december, wacht op drie beslissingen |
+| 6b-A.6 | Afstelscript: bepalende waarden binnen hun bereik zoeken op vooraf vastgelegde doelen | Tweelingproef in V1 en V2 vindt de waarden terug of zegt welke niet te bepalen zijn; model en register onveranderd |
+| 6b-A.7 | Bloedverlies bij volwassene en zuigeling als proefcasussen van het afstelscript | Volgt na 6b-A.6 |
 
 **Speelmoment:** de casussen V2, V4 en K7 voelen klinisch geloofwaardiger dan nu.
 

@@ -1,6 +1,7 @@
 import { defaultRegister } from '@dsim/parameters';
 import type { KussenParams } from './kussen';
 import type { OrParams } from './sim';
+import type { WondIds, WondParams } from './wond';
 
 /** Register id per OK parameter (all placeholders, see packages/parameters/data/or.json). */
 export const OR_PARAM_IDS: Record<keyof OrParams, string> = {
@@ -78,6 +79,36 @@ export function kussenParams(): KussenParams {
   const reg = defaultRegister();
   const out = {} as KussenParams;
   for (const [key, id] of Object.entries(KUSSEN_IDS) as [keyof typeof KUSSEN_IDS, string][]) {
+    const e = reg.byId.get(id)?.[0];
+    if (!e) throw new Error(`Parameter ontbreekt in het register: ${id}`);
+    out[key] = e.value;
+  }
+  return out;
+}
+
+/** Round 11.2a: register id per value of the wound and the grasp (all placeholders). */
+export const WOND_IDS: WondIds = {
+  length: 'or.wond_lengte_mm',
+  depth: 'or.wond_diepte_mm',
+  free: 'or.wond_los_mm',
+  graspSigma: 'or.greep_sigma_mm',
+  graspBite: 'or.greep_hap_mm',
+  graspDepth: 'or.greep_diepte_mm',
+  holdForce: 'or.greep_houdkracht_n',
+  maxAngle: 'or.greep_max_hoek_deg',
+  contactReach: 'or.wond_contact_mm',
+  stripAlong: 'or.wond_strook_langs_mm',
+  stripInto: 'or.wond_strook_dwars_mm',
+  stripAcross: 'or.wond_strook_over_mm',
+  tableSlack: 'or.wond_tafel_speling_mm',
+  maxVolume: 'or.greep_max_volume',
+};
+
+/** Round 11.2a: the wound and the grasp from the register. */
+export function wondParams(): WondParams {
+  const reg = defaultRegister();
+  const out = {} as WondParams;
+  for (const [key, id] of Object.entries(WOND_IDS) as [keyof WondParams, string][]) {
     const e = reg.byId.get(id)?.[0];
     if (!e) throw new Error(`Parameter ontbreekt in het register: ${id}`);
     out[key] = e.value;

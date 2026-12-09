@@ -28,12 +28,51 @@ const PAD_D = 40;
 /** Pad mesh resolution: 0,5 mm between vertices, finer than the tented area. */
 const PAD_SEG_W = 120;
 const PAD_SEG_D = 80;
+/** Round 11.2a: the cut face of a wound edge (the tissue under the surface). */
+const CUT_FACE = new THREE.Color('#7a2f2f');
+/** Round 11.2a: the row of the pad's vertices on the wound (z = 0); it is there twice, once for each wound edge. */
+const PAD_ROW_WOUND = PAD_SEG_D / 2;
+/** Vertices per row of the pad. */
+const PAD_COLS = PAD_SEG_W + 1;
+
+/**
+ * The surface of the pad as a grid in the plane y = 0: x from −PAD_W/2 to +PAD_W/2 in each row, rows from z = −PAD_D/2
+ * to +PAD_D/2. Round 11.2a: the row on the wound (z = 0) is there twice, the first copy belonging to edge A (z < 0) and
+ * the second to edge B (z > 0), with no triangles between the two: where the wound opens the edges part; elsewhere the
+ * two copies are drawn at the same place.
+ */
+function padGeometry(): THREE.BufferGeometry {
+  const rows = PAD_SEG_D + 2;
+  const pos = new Float32Array(rows * PAD_COLS * 3);
+  for (let r = 0; r < rows; r++) {
+    const k = r <= PAD_ROW_WOUND ? r : r - 1;
+    for (let i = 0; i < PAD_COLS; i++) pos.set([-PAD_W / 2 + (PAD_W * i) / PAD_SEG_W, 0, -PAD_D / 2 + (PAD_D * k) / PAD_SEG_D], (r * PAD_COLS + i) * 3);
+  }
+  const index: number[] = [];
+  for (let r = 0; r < rows - 1; r++) {
+    if (r === PAD_ROW_WOUND) continue;
+    for (let i = 0; i < PAD_SEG_W; i++) {
+      const a = r * PAD_COLS + i;
+      const c = a + PAD_COLS;
+      index.push(a, c, a + 1, a + 1, c, c + 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setIndex(index);
+  geo.computeVertexNormals();
+  return geo;
+}
+/** The wound edge a vertex of the pad belongs to (by its row; it matters on the wound itself). */
+const padSide = (i: number): 'A' | 'B' => (i < (PAD_ROW_WOUND + 1) * PAD_COLS ? 'A' : 'B');
 /** Visual caps: how far a dragged hole or the thread visibly pulls the surface (mm). */
 const DRAG_MAX = 3;
 const BRIDGE_MAX = 1.5;
 /** Radius of a hole and half-width of a slit as drawn (mm). */
 const HOLE_R = 0.3;
 const SLIT_R = 0.22;
+/** Round 11.2a, structural: the two edges of the wound closer together than this are drawn as one surface (mm; rounding). */
+const WOUND_CLOSED = 1e-4;
 /** Blanching starts at half the blanching threshold and is full at one and a half times it. */
 const BLANCH_FROM = 0.5;
 /** Most of the colour a loaded spot can take on (it never turns white). */
@@ -118,7 +157,13 @@ export class OrView {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
-  private pad: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
+  private pad: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+  /** Round 11.2a: the cut faces of the two wound edges, drawn while a grasp holds the wound open. */
+  private walls: Record<'A' | 'B', THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>>;
+  /** Round 11.2a: the widest the wound is drawn open now (mm between its two edges; 0 when closed). */
+  woundGap = 0;
+  /** Round 11.2a: the highest drawn point of each side's copy of the wound row (mm), for the checks. */
+  woundLift = { A: 0, B: 0 };
   private basePos: Float32Array;
   private needle = new THREE.Group();
   private holder = new THREE.Group();
@@ -181,8 +226,7 @@ export class OrView {
     base.position.y = -7;
     this.scene.add(base);
     this.padBox.push(base);
-    const geo = new THREE.PlaneGeometry(PAD_W, PAD_D, PAD_SEG_W, PAD_SEG_D);
-    geo.rotateX(-Math.PI / 2);
+    const geo = padGeometry();
     const pos = geo.attributes.position as THREE.BufferAttribute;
     this.basePos = new Float32Array(pos.array as Float32Array);
     const colors = new Float32Array(pos.count * 3);
@@ -198,6 +242,12 @@ export class OrView {
     side.position.y = -2.02;
     this.scene.add(side);
     this.padBox.push(side);
+    const wallMat = () => new THREE.MeshStandardMaterial({ color: CUT_FACE, roughness: 0.6, side: THREE.DoubleSide });
+    this.walls = { A: new THREE.Mesh(new THREE.BufferGeometry(), wallMat()), B: new THREE.Mesh(new THREE.BufferGeometry(), wallMat()) };
+    for (const w of Object.values(this.walls)) {
+      w.visible = false;
+      this.scene.add(w);
+    }
     this.wound = new THREE.Mesh(new THREE.BoxGeometry(PAD_W * 0.7, 0.4, 0.5), new THREE.MeshStandardMaterial({ color: '#3b0d10', roughness: 0.4 }));
     this.wound.position.set(0, -0.15, 0);
     this.scene.add(this.wound, this.well, this.risks);
@@ -565,11 +615,14 @@ export class OrView {
     if (!sim) return;
     const d = sim.deform;
     const r2 = (x: number) => Math.round(x * 100) / 100;
+    const r3 = (x: number) => Math.round(x * 1000) / 1000;
     const key = JSON.stringify([
       d.tent && [d.tent.p.map(r2), r2(d.tent.depth)], d.drags.map((g) => [g.p.map(r2), g.d.map(r2)]), d.shaft.map((s) => r2(s.depth)),
       d.bridge && [r2(d.bridge.f), d.bridge.d.map(r2)], sim.holes.map((h) => h.length), sim.cutMarks.length, r2(sim.force.tissue),
       d.jaws && [d.jaws.p.map(r2), r2(d.jaws.depth)],
       d.forceps.map((q) => [q.p.map(r2), r2(q.depth)]),
+      // Round 11.2a: a held wound edge follows the forceps.
+      sim.greep && sim.forceps && [sim.greep.zijde, sim.forceps.p.map(r3), r3(sim.forceps.yaw), r3(sim.forceps.pitch), r3(sim.forceps.turn)],
     ]);
     if (key === this.padKey) return;
     this.padKey = key;
@@ -588,7 +641,8 @@ export class OrView {
     if (d.bridge) loads.push({ x: d.bridge.p[0], z: d.bridge.p[2], f: d.bridge.f });
     if (d.jaws) loads.push({ x: d.jaws.p[0], z: d.jaws.p[2], f: indentForce(p, d.jaws.depth) });
     for (const q of d.forceps) loads.push({ x: q.p[0], z: q.p[2], f: indentForce(p, q.depth) });
-    const deformed = !!d.tent || d.drags.length > 0 || d.shaft.length > 0 || !!d.bridge || !!d.jaws || d.forceps.length > 0;
+    const held = !!sim.greep;
+    const deformed = held || !!d.tent || d.drags.length > 0 || d.shaft.length > 0 || !!d.bridge || !!d.jaws || d.forceps.length > 0;
     const holeR = sim.opts.needle ? drawSizes(sim, this.worldPerPx()).holeR : () => HOLE_R;
     const bridgeShift = d.bridge ? Math.min(BRIDGE_MAX, d.bridge.f / p.lateralK) : 0;
     const c = new THREE.Color();
@@ -599,8 +653,9 @@ export class OrView {
       let dy = 0;
       let dz = 0;
       if (deformed && sim.kussen) {
-        // Round 11.1: the surface of the pad's mesh, as the simulation solved it in its last step.
-        const u = sim.kussen.oppervlak(x, z);
+        // Round 11.1: the surface of the pad's mesh, as the simulation solved it in its last step. Round 11.2a: on the side
+        // of the wound the vertex belongs to; with a grasp the wound carries the surface there.
+        const u = sim.tekenpunt(x, z, padSide(i));
         dx = u[0];
         dy = u[1];
         dz = u[2];
@@ -644,8 +699,74 @@ export class OrView {
     }
     pos.needsUpdate = true;
     col.needsUpdate = true;
-    if (deformed || this.wasDeformed) this.pad.geometry.computeVertexNormals();
+    if (deformed || this.wasDeformed) {
+      this.pad.geometry.computeVertexNormals();
+      this.joinWoundNormals();
+    }
     this.wasDeformed = deformed;
+    this.drawWalls();
+  }
+
+  /**
+   * Round 11.2a: the two copies of the pad's row on the wound share their normal wherever they are drawn at the same
+   * place (the wound is closed there), so that the closed wound shows no crease in the light. Also measures how far the
+   * wound is drawn open (`woundGap`).
+   */
+  private joinWoundNormals() {
+    const pos = this.pad.geometry.attributes.position as THREE.BufferAttribute;
+    const nor = this.pad.geometry.attributes.normal as THREE.BufferAttribute;
+    let gap = 0;
+    const lift = { A: -Infinity, B: -Infinity };
+    for (let i = 0; i < PAD_COLS; i++) {
+      const a = PAD_ROW_WOUND * PAD_COLS + i;
+      const b = a + PAD_COLS;
+      lift.A = Math.max(lift.A, pos.getY(a));
+      lift.B = Math.max(lift.B, pos.getY(b));
+      const d = Math.hypot(pos.getX(a) - pos.getX(b), pos.getY(a) - pos.getY(b), pos.getZ(a) - pos.getZ(b));
+      gap = Math.max(gap, d);
+      if (d > WOUND_CLOSED) continue;
+      const n = new THREE.Vector3(nor.getX(a) + nor.getX(b), nor.getY(a) + nor.getY(b), nor.getZ(a) + nor.getZ(b)).normalize();
+      nor.setXYZ(a, n.x, n.y, n.z);
+      nor.setXYZ(b, n.x, n.y, n.z);
+    }
+    nor.needsUpdate = true;
+    this.woundGap = gap;
+    this.woundLift = lift;
+  }
+
+  /** Round 11.2a: the cut faces of the wound while a grasp holds it open (rows from the surface down, along the wound). */
+  private drawWalls() {
+    const sim = this.sim;
+    for (const side of ['A', 'B'] as const) {
+      const mesh = this.walls[side];
+      const rows = sim?.wondwand(side) ?? null;
+      const cols = rows?.[0]?.length ?? 0;
+      if (!rows || rows.length < 2 || cols < 2) {
+        mesh.visible = false;
+        continue;
+      }
+      const count = rows.length * cols;
+      let pos = mesh.geometry.attributes.position as THREE.BufferAttribute | undefined;
+      if (!pos || pos.count !== count) {
+        // The grid of the wall is that of the wound's mesh: made once per mesh.
+        mesh.geometry.dispose();
+        mesh.geometry = new THREE.BufferGeometry();
+        pos = new THREE.BufferAttribute(new Float32Array(count * 3), 3);
+        mesh.geometry.setAttribute('position', pos);
+        const index: number[] = [];
+        for (let r = 0; r < rows.length - 1; r++) for (let i = 0; i < cols - 1; i++) {
+          const a = r * cols + i;
+          const c = a + cols;
+          index.push(a, c, a + 1, a + 1, c, c + 1);
+        }
+        mesh.geometry.setIndex(index);
+      }
+      rows.forEach((row, r) => row.forEach((q, i) => (pos as THREE.BufferAttribute).setXYZ(r * cols + i, q[0], q[1], q[2])));
+      pos.needsUpdate = true;
+      mesh.geometry.computeVertexNormals();
+      mesh.geometry.computeBoundingSphere();
+      mesh.visible = true;
+    }
   }
 
   /** The thread: through the tissue when the stitch has it, otherwise a loose strand from the swage; a tube of its own

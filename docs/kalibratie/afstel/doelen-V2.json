@@ -1,0 +1,442 @@
+{
+ "casus": "V2",
+ "vastgelegd_op": "2026-12-03",
+ "placeholder": true,
+ "uitleg": [
+  "Tweelingdoelen voor V2 (ronde 6b-A.6): de vragen van vragenlijst R6-3 voor V2 (kalibratie en toets), beantwoord door het model zelf bij verschoven waarden (`tweeling`).",
+  "Placeholder. Geen klinische waarheid: de proef laat zien of het script bekende waarden terugvindt, en welke vijf vragen niet volstaan."
+ ],
+ "tweeling": {
+  "x": [
+   0.3,
+   0.7,
+   0.3,
+   0.7,
+   0.3,
+   0.7
+  ],
+  "waarden": [
+   {
+    "id": "peri.vref_ml_kg",
+    "value": 1.5899999999999999
+   },
+   {
+    "id": "reexpl.open_s",
+    "value": 930
+   },
+   {
+    "id": "peri.p0",
+    "value": 0.95
+   },
+   {
+    "id": "peri.drain_strip_gain",
+    "value": 0.6200000000000001
+   },
+   {
+    "id": "peri.evac_tau_s",
+    "value": 222
+   },
+   {
+    "id": "hemo.msfp0",
+    "value": 19.9
+   }
+  ]
+ },
+ "doelen": [
+  {
+   "vraag": {
+    "id": "A1",
+    "deel": "A",
+    "split": "kalibratie",
+    "eenheid": "min",
+    "tijden": false,
+    "vraag": "Zonder behandeling: na hoeveel minuten is de MAP onder 60 mmHg?",
+    "informeert": [
+     "V2: bloeding in het pericard (bleed_ml_h)",
+     "peri.vref_ml_kg",
+     "peri.p0",
+     "hemo.msfp0"
+    ],
+    "model": {
+     "casus": "V2",
+     "moment": {
+      "wanneer": {
+       "variable": "map",
+       "op": "<",
+       "value": 60
+      }
+     },
+     "meting": {
+      "soort": "tijd_tot_moment"
+     }
+    }
+   },
+   "herkomst_vraag": "vragenlijst",
+   "herkomst_antwoord": "tweeling",
+   "antwoord": {
+    "waarde": {
+     "typisch": 22.833333333333332,
+     "laag": 20.549999999999997,
+     "hoog": 25.116666666666667
+    }
+   }
+  },
+  {
+   "vraag": {
+    "id": "A2",
+    "deel": "A",
+    "split": "toets",
+    "eenheid": "min",
+    "tijden": false,
+    "vraag": "Zonder behandeling: na hoeveel minuten volgt een circulatiestilstand?",
+    "informeert": [
+     "V2: bloeding en escalatie",
+     "peri.*",
+     "arrest.*"
+    ],
+    "model": {
+     "casus": "V2",
+     "moment": {
+      "start_s": 0
+     },
+     "meting": {
+      "soort": "tijd_tot",
+      "tot": "stilstand"
+     }
+    }
+   },
+   "herkomst_vraag": "vragenlijst",
+   "herkomst_antwoord": "tweeling",
+   "antwoord": {
+    "waarde": {
+     "typisch": 35.05,
+     "laag": 31.544999999999998,
+     "hoog": 38.555
+    }
+   }
+  },
+  {
+   "vraag": {
+    "id": "A3",
+    "deel": "A",
+    "split": "kalibratie",
+    "eenheid": "mmHg",
+    "tijden": false,
+    "vraag": "Op het moment dat de MAP 60 mmHg is: de CVD.",
+    "informeert": [
+     "peri.p0",
+     "peri.vref_ml_kg",
+     "hemo.msfp0"
+    ],
+    "model": {
+     "casus": "V2",
+     "moment": {
+      "wanneer": {
+       "variable": "map",
+       "op": "<",
+       "value": 60
+      }
+     },
+     "meting": {
+      "soort": "waarde",
+      "variabele": "cvp"
+     }
+    }
+   },
+   "herkomst_vraag": "vragenlijst",
+   "herkomst_antwoord": "tweeling",
+   "antwoord": {
+    "waarde": {
+     "typisch": 14.827407924843786,
+     "laag": 13.344667132359408,
+     "hoog": 16.310148717328165
+    }
+   }
+  },
+  {
+   "vraag": {
+    "id": "A5",
+    "deel": "A",
+    "split": "kalibratie",
+    "eenheid": "mL",
+    "tijden": false,
+    "vraag": "Op dat moment: hoeveel bloed en stolsel zit er in het pericard, zoals je het bij heropening zou vinden?",
+    "informeert": [
+     "peri.vref_ml_kg",
+     "peri.p0",
+     "V2: pericardvolume bij de start",
+     "hemo.msfp0"
+    ],
+    "model": {
+     "casus": "V2",
+     "moment": {
+      "wanneer": {
+       "variable": "map",
+       "op": "<",
+       "value": 60
+      }
+     },
+     "meting": {
+      "soort": "waarde",
+      "variabele": "vPeri"
+     }
+    }
+   },
+   "herkomst_vraag": "vragenlijst",
+   "herkomst_antwoord": "tweeling",
+   "antwoord": {
+    "waarde": {
+     "typisch": 305.85949922899806,
+     "laag": 275.27354930609823,
+     "hoog": 336.4454491518979
+    }
+   }
+  },
+  {
+   "vraag": {
+    "id": "A6",
+    "deel": "A",
+    "split": "toets",
+    "eenheid": "mmHg",
+    "tijden": true,
+    "vraag": "Bij MAP 60: 500 mL kristalloïd in 10 minuten. Wat is de hoogste MAP in de 30 minuten na de start van de bolus?",
+    "informeert": [
+     "vulling bij tamponade (uitkomst van peri.* en hemo.*)"
+    ],
+    "model": {
+     "casus": "V2",
+     "moment": {
+      "wanneer": {
+       "variable": "map",
+       "op": "<",
+       "value": 60
+      }
+     },
+     "ingreep": [
+      {
+       "type": "fluid_bolus",
+       "fluid": "kristalloid",
+       "volumeMl": 500,
+       "durationS": 600
+      }
+     ],
+     "meting": {
+      "soort": "hoogste",
+      "variabele": "map",
+      "venster_s": 1800
+     }
+    }
+   },
+   "herkomst_vraag": "vragenlijst",
+   "herkomst_antwoord": "tweeling",
+   "antwoord": {
+    "waarde": {
+     "typisch": 60.27403955390542,
+     "laag": 54.24663559851488,
+     "hoog": 66.30144350929596
+    },
+    "begin_min": {
+     "typisch": 0.03333333333333333,
+     "laag": -0.4666666666666667,
+     "hoog": 0.5333333333333333
+    },
+    "maximaal_min": {
+     "typisch": 0.6,
+     "laag": 0.09999999999999998,
+     "hoog": 1.1
+    }
+   }
+  },
+  {
+   "vraag": {
+    "id": "A7",
+    "deel": "A",
+    "split": "toets",
+    "eenheid": "min",
+    "tijden": false,
+    "vraag": "Zelfde bolus: na hoeveel minuten, gerekend vanaf de start van de bolus, is de MAP onder 50 mmHg?",
+    "informeert": [
+     "vulling bij tamponade",
+     "V2: bloeding"
+    ],
+    "model": {
+     "casus": "V2",
+     "moment": {
+      "wanneer": {
+       "variable": "map",
+       "op": "<",
+       "value": 60
+      }
+     },
+     "ingreep": [
+      {
+       "type": "fluid_bolus",
+       "fluid": "kristalloid",
+       "volumeMl": 500,
+       "durationS": 600
+      }
+     ],
+     "meting": {
+      "soort": "tijd_tot",
+      "tot": {
+       "variable": "map",
+       "op": "<",
+       "value": 50
+      }
+     }
+    }
+   },
+   "herkomst_vraag": "vragenlijst",
+   "herkomst_antwoord": "tweeling",
+   "antwoord": {
+    "waarde": {
+     "typisch": 13.85,
+     "laag": 12.465,
+     "hoog": 15.235
+    }
+   }
+  },
+  {
+   "vraag": {
+    "id": "A9",
+    "deel": "A",
+    "split": "kalibratie",
+    "eenheid": "mL",
+    "tijden": false,
+    "vraag": "Bij MAP 60: de drains worden gestript. Hoeveel mL komt er in de eerste 10 minuten extra uit?",
+    "informeert": [
+     "peri.drain_strip_gain",
+     "peri.drain_strip_tau_s",
+     "peri.evac_tau_s",
+     "peri.vref_ml_kg",
+     "peri.p0",
+     "hemo.msfp0"
+    ],
+    "model": {
+     "casus": "V2",
+     "moment": {
+      "wanneer": {
+       "variable": "map",
+       "op": "<",
+       "value": 60
+      }
+     },
+     "ingreep": [
+      {
+       "type": "drain_strip"
+      }
+     ],
+     "meting": {
+      "soort": "extra",
+      "variabele": "drainCum",
+      "na_s": 600
+     }
+    }
+   },
+   "herkomst_vraag": "vragenlijst",
+   "herkomst_antwoord": "tweeling",
+   "antwoord": {
+    "waarde": {
+     "typisch": 180.0631215027482,
+     "laag": 162.05680935247338,
+     "hoog": 198.06943365302303
+    }
+   }
+  },
+  {
+   "vraag": {
+    "id": "A11",
+    "deel": "A",
+    "split": "toets",
+    "eenheid": "mmHg",
+    "tijden": true,
+    "vraag": "Bij MAP 50 wordt het pericard geopend. Wat is de MAP 2 minuten later?",
+    "informeert": [
+     "herstel na ontlasten (uitkomst van peri.* en hemo.*)"
+    ],
+    "model": {
+     "casus": "V2",
+     "moment": {
+      "wanneer": {
+       "variable": "map",
+       "op": "<",
+       "value": 50
+      }
+     },
+     "ingreep": [
+      {
+       "type": "resternotomy"
+      }
+     ],
+     "meting": {
+      "soort": "waarde",
+      "variabele": "map",
+      "na_s": 120,
+      "vanaf": "borstkas_open",
+      "venster_s": 600
+     }
+    }
+   },
+   "herkomst_vraag": "vragenlijst",
+   "herkomst_antwoord": "tweeling",
+   "antwoord": {
+    "waarde": {
+     "typisch": 68.09865209461907,
+     "laag": 61.288786885157165,
+     "hoog": 74.90851730408097
+    },
+    "begin_min": {
+     "typisch": 0.016666666666666666,
+     "laag": -0.48333333333333334,
+     "hoog": 0.5166666666666667
+    },
+    "maximaal_min": {
+     "typisch": 0.26666666666666666,
+     "laag": -0.23333333333333334,
+     "hoog": 0.7666666666666666
+    }
+   }
+  },
+  {
+   "vraag": {
+    "id": "A12",
+    "deel": "A",
+    "split": "kalibratie",
+    "eenheid": "min",
+    "tijden": false,
+    "vraag": "Re-exploratie op de OK: hoeveel minuten van het besluit tot de borstkas daar open is (transport, inleiding, openen)?",
+    "informeert": [
+     "reexpl.open_s"
+    ],
+    "model": {
+     "casus": "V2",
+     "moment": {
+      "wanneer": {
+       "variable": "map",
+       "op": "<",
+       "value": 60
+      }
+     },
+     "ingreep": [
+      {
+       "type": "reexploration"
+      }
+     ],
+     "meting": {
+      "soort": "tijd_tot",
+      "tot": "borstkas_open"
+     }
+    }
+   },
+   "herkomst_vraag": "vragenlijst",
+   "herkomst_antwoord": "tweeling",
+   "antwoord": {
+    "waarde": {
+     "typisch": 15.5,
+     "laag": 13.95,
+     "hoog": 17.05
+    }
+   }
+  }
+ ]
+}

@@ -360,7 +360,16 @@ function DebriefView({ run }: { run: FinishedRun }) {
           <section id="d-watals" className="dsec" data-toc="Wat als">
             <WhatIfPanel run={run} />
           </section>
-          <section id="d-leerpunten" className="dsec" data-toc="Algemene leerpunten" data-group="Naslag">
+          {/* IC round 17.1 (H6, H9): which sentences of the handover were a clue and why; and when the learner asked for one.
+              As before U4, right before the general learning points; restored after the merge of U4 lost it. */}
+          <section id="d-aanwijzingen" className="dsec" data-toc="Aanwijzingen in de overdracht" data-group="Naslag">
+            <Panel title="Aanwijzingen in de overdracht" className="dpanel">
+              <ul className="bullets" data-testid="debrief-clues">{d.clues.map((c) => <li key={c.text}><strong>{c.text}</strong> {c.why}</li>)}</ul>
+              {d.clueRequests.length > 0 && <ul className="bullets" data-testid="debrief-clue-requests">{d.clueRequests.map((c) => <li key={c.t}>{c.text}</li>)}</ul>}
+              <p className="muted small">De aanwijzingen zijn een eerste opzet (placeholder), nog niet door een clinicus beoordeeld. Vragen om een aanwijzing telt niet mee in de score.</p>
+            </Panel>
+          </section>
+          <section id="d-leerpunten" className="dsec" data-toc="Algemene leerpunten">
             <Panel title="Algemene leerpunten van dit scenario" className="dpanel">
               <ul className="bullets">{d.learningPoints.map((x) => <li key={x}>{x}</li>)}</ul>
             </Panel>

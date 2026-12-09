@@ -357,14 +357,14 @@ describe('Ronde 11.1 N4: elke stap is een evenwicht', () => {
  */
 const N5_LIST: Record<string, { rows: string[]; old: number[]; hash: string; marked: string }> = {
   'annulus.test.ts': { rows: ['L11', 'L16'], old: [145, 143], hash: '44fb55f0ea5ff4004e6cf25baf3cbf003462cb3bdd09125b62eceb39b513079c', marked: '76c581c8feadd09ac5d24c8eab91edb92d0cb72e143963bb4998912fdefea25e' },
-  'ronde10-herstel.test.ts': { rows: ['L7', 'L12', 'L16'], old: [171, 431, 113, 114], hash: '75b6820bbdafb54bd7b0c7de61318fea3bdfe4253647759626ee5865d4b430c3', marked: '0569e9d2b0d2adeff9cba039d5fb87906bec8a84327594f220ab5da1d09dce8a' },
-  'ronde10-review.test.ts': { rows: ['L8', 'L9', 'L10', 'L12', 'L14', 'L16'], old: [650, 653, 654, 655, 656, 657, 785, 790, 830, 838, 876, 484, 646, 782, 810], hash: 'db74fb91505b245df09e8f75cca8395e53efe3756806d8b477dfd2ceebc63f5c', marked: 'e85c73fd59ac5c773febcc36680ddaa9816f72e5aebe63473f0ff525a4d8258b' },
-  'ronde10.test.ts': { rows: ['L13'], old: [417, 421, 422, 423, 424, 425], hash: 'afd138c55acfff1ce254f670e733cca0e2a52f6ff90fb852abccab44c5094292', marked: 'b15a441d657a26e81d4b61d11bfba39763bc7b01059b7fdcfedc35bb2beabcfb' },
+  'ronde10-herstel.test.ts': { rows: ['L7', 'L12', 'L16'], old: [171, 431, 113, 114], hash: '75b6820bbdafb54bd7b0c7de61318fea3bdfe4253647759626ee5865d4b430c3', marked: 'baf9eda2ecd3afe81f8f1251a5e7c044aea814ef64ec218401c46b1a8c41bcc7' },
+  'ronde10-review.test.ts': { rows: ['L8', 'L9', 'L10', 'L12', 'L14', 'L16'], old: [650, 653, 654, 655, 656, 657, 785, 790, 830, 838, 876, 484, 646, 782, 810], hash: 'db74fb91505b245df09e8f75cca8395e53efe3756806d8b477dfd2ceebc63f5c', marked: '7d1d46902b04d32fa0009486907a1349170f132709a07ed135cc77b4c4b86181' },
+  'ronde10.test.ts': { rows: ['L13', 'L15'], old: [257, 258, 417, 421, 422, 423, 424, 425, 462], hash: '79dd992ffd798f203c1ecbd4c760ff7b6bfb8bdcdd00a4107a35ef9824418b98', marked: '0213012d2685109da30e9f8aec2bbf7abe0d2f9887fd38d1d3e74f306b2ccd8b' }, // P7 M3
   'ronde7.test.ts': { rows: ['L1', 'L3', 'L4', 'L5'], old: [38, 120, 124, 125], hash: 'f51adb21596713a2a46739c5b4da34253f6d832b822c02eba5a2383cbb91659b', marked: '0e7c3ac0d4caa896b45f3446794632a934015aceaa9c2eb9b474af6210354803' },
   'sim.test.ts': { rows: ['L6'], old: [42, 140], hash: 'c65d347d3cda938f46fafdeb44e25a896750259d9a63475564233e9d7a0227e1', marked: '03a8588c70a6caa5024c21c1df293280b6c0e368421761934418bdbaafaf214d' },
 };
 /** Test files of this round and later: not part of the list, but known by name (review R11.1, B6). */
-const N5_LATER = ['ronde11.test.ts', 'ronde11-review.test.ts'];
+const N5_LATER = ['ronde11.test.ts', 'ronde11-review.test.ts', 'ronde11-2.test.ts']; // P7 M3
 /**
  * What is wrong with the OK test files against the list of N5: a file that is missing or unknown (review R11.1, B6: a
  * whole file that disappears takes its expectations with it), a label outside the list, or a changed line without one.
@@ -374,7 +374,7 @@ function n5Problems(files: string[], read: (f: string) => string): string[] {
   const expected = [...Object.keys(N5_LIST), ...Object.keys(BASE_HASH), ...N5_LATER];
   for (const f of expected) if (!files.includes(f)) out.push(`${f}: ontbreekt`);
   for (const f of files) if (!expected.includes(f)) out.push(`${f}: onbekend testbestand`);
-  const allowed = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14', 'L16']);
+  const allowed = new Set(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13', 'L14', 'L15', 'L16']); // P7 M3
   for (const f of files) {
     if (N5_LATER.includes(f) || !expected.includes(f)) continue;
     const lines = read(f).split('\n');
@@ -688,8 +688,8 @@ describe('Ronde 11.1 N10: wat het scherm toont, telt de debrief', () => {
 });
 
 describe('Ronde 11.1 N11: naspelen', () => {
-  it('N11 replay: een poging speelt uit haar export exact opnieuw af, met en zonder pincet; het model heet ok-11.1.1', () => {
-    expect(OK_MODEL).toBe('ok-11.1.1');
+  it('N11 replay: een poging speelt uit haar export exact opnieuw af, met en zonder pincet; het model heet ok-11.2', () => { // P7 M1
+    expect(OK_MODEL).toBe('ok-11.2'); // P7 M1
     for (const withForceps of [false, true]) {
       const f = forcepsAttempt(withForceps ? {} : { forceps: undefined });
       const plan = padBite(f.p, f.sim.marker(0).entry[0], 2);
@@ -697,7 +697,7 @@ describe('Ronde 11.1 N11: naspelen', () => {
       for (let th = plan.phiE - 8; th < plan.phiE + 40; th += 1) f.sim.update(1 / 45, [plan.c[0], plan.c[1], plan.c[2] + 0.02 * (th - plan.phiE)], th, 0, 0, { ...f.base, p: [-9, 0, 6], open: 0 });
       f.sim.finish();
       const json = exportAttempt(attemptOf(f.sim));
-      expect(json.model).toBe('ok-11.1.1');
+      expect(json.model).toBe('ok-11.2'); // P7 M1
       const r = readExport(JSON.stringify(json));
       expect(r.note).toBeNull();
       expect(r.same).toBe(true);
@@ -715,7 +715,7 @@ describe('Ronde 11.1 N11: naspelen', () => {
   it('N11 oude export: een export van ronde 10 speelt af met de melding dat de uitkomst kan verschillen', () => {
     const ref = JSON.parse(readFileSync(new URL('./reference/r10-0-kussen-formaat5.json', import.meta.url), 'utf8'));
     const r = readExport(JSON.stringify(ref.export));
-    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-10\.0\.2; dit is ok-11\.1\.1\)/);
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-10\.0\.2; dit is ok-11\.2\)/); // P7 M1
     expect(r.attempt.sim.kussen).not.toBeNull();
   });
 });
