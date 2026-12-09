@@ -428,7 +428,7 @@ describe('Ronde 10.0 (M6, beslispunt 14): de versie van het model in de export',
     sim.pullThrough();
     const ex = JSON.parse(JSON.stringify(exportAttempt(attemptOf(sim))));
     expect(ex.model).toBe(OK_MODEL);
-    expect(OK_MODEL).toMatch(/^ok-11\.1/); // N5 L12
+    expect(OK_MODEL).toMatch(/^ok-11\.2/); // N5 L12 · P7 M1
     expect(ex.format).toBe('dsim-or-poses/5');
     expect(exportAttempt(attemptOf(new OrSim(orParams(), 'T1'))).format).toBe('dsim-or-poses/4');
     expect(modelNote(ex)).toBeNull();

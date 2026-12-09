@@ -919,6 +919,41 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   Gaat de hand binnen de stap heen en terug, dan telt de eerste keer dat ze de grens passeert (tegenlezing T8).
   Trekt de hand de naald via het insteekgat terug, dan vallen scheur en terugtrekken op het moment dat de punt het
   oppervlak passeerde. De lijst van gebeurtenissen staat altijd op tijd gesorteerd (tweede tegenlezing).
+- **A275** (11.2a) De wond van T1 is een snede van 42 mm midden op het kussen, 4 mm diep (de hele dikte), met de bodem
+  aan elke kant 6 mm los van de tafel (`or.wond_lengte_mm`, `or.wond_diepte_mm`, `or.wond_los_mm`; besluit van de
+  gebruiker van 3 december, beslispunt 1). De snede zit in een eigen maas waar alleen het pincet aan trekt; de naald
+  rekent op het hele kussen van 11.1 en merkt de snede niet. Zonder de losse bodem evertert het model tot ongeveer 30°.
+  Geen meting van een echt oefenkussen (V247).
+- **A276** (11.2a) Het pincet pakt een rand als het sluit met zijn werkpunt op of onder het oppervlak en binnen de hap
+  van die rand plus een halve puntbreedte van de wond. De greep is een vlekje van de wondmaas: Gaussisch langs de wond
+  (σ 1 mm), 2 mm het weefsel in en 2 mm diep (`or.greep_sigma_mm`, `or.greep_hap_mm`, `or.greep_diepte_mm`). Het
+  vlekje volgt het pincet als star lichaam vanaf de stand bij het sluiten: zijn gewogen midden staat waar het pincet
+  het houdt en zijn best passende stand heeft de draai van het pincet. Geen bron (V248).
+- **A277** (11.2a) De vorm van de vastgehouden rand komt uit een lineaire oplossing die daarna per knoop wordt herbouwd
+  uit rotatie en rek, alleen in een strook rond de greep (`or.wond_strook_langs_mm`, `or.wond_strook_dwars_mm`,
+  `or.wond_strook_over_mm`). Tegen een corotationele referentie met dezelfde greep wijkt de vorm 0,096 mm af bij 30°,
+  0,307 mm bij 60° en 0,643 mm bij 90° (P3). Voorbij 90° is niets gemeten.
+- **A278** (11.2a) De wanden van de wond gaan niet door elkaar binnen `or.wond_contact_mm` (6 mm) van de greep: paren
+  van tegenover elkaar liggende knopen worden eenzijdig gekoppeld, in één vaste ronde op de herbouwde vorm. De overlap
+  die overblijft is hoogstens 0,05 mm in de proef van P8. Elders langs de wond is er geen contact; daar bewegen de
+  wanden in dit model niet. Wrijving tussen de wanden is er niet.
+- **A279** (11.2a, bij het bouwen besloten) Naast de houdkracht en de volumegrens glipt de rand als het pincet sinds het
+  sluiten meer dan `or.greep_max_hoek_deg` (100°) is gedraaid, of als de losse bodem meer dan
+  `or.wond_tafel_speling_mm` (0,5 mm) onder de tafel komt. Beide zijn grenzen van het model, geen eigenschappen van
+  weefsel: voorbij 90° is niet gemeten, en het model kent geen contact tussen de losse bodem en de tafel.
+- **A280** (11.2a) De rand glipt uit het pincet als de kracht van de greep `or.greep_houdkracht_n` haalt: 1 N, besluit
+  van de gebruiker van 3 december (beslispunt 3), zonder bron. Glippen telt ter informatie, niet als fout. De kracht
+  van de greep is de reactie van de wondmaas op het vlekje; haar schaal hangt aan de stijfheid van het kussen
+  (`or.kussen_e_n_mm2`), waarvoor geen meting is (V243, V249). Het weefsel scheurt niet onder het pincet.
+- **A286** (11.2a) Tijdens een greep staan de deuken van het pincet in het kussen van de naald stil op hun waarde bij
+  het sluiten: de rand beweegt alleen in de wondmaas. De kracht van het pincet in het paneel is tijdens een greep die
+  van de greep. De naald voelt de getilde of gekantelde rand niet (subdoel 11.2b).
+- **A287** (11.2a; A285 doorgetrokken) Het tijdstip waarop de rand glipt, volgt de vastgelegde weg van het pincet binnen
+  de stap, niet die van de naaldhand: de twee handen bewegen los van elkaar. Zonder beeldeinde binnen de stap is het de
+  gelijke verdeling. De waarden van de greep (kracht, hoek, til) lopen binnen een stap lineair langs die weg.
+- **A288** (11.2a) De waarden van de wond en de greep staan niet in de export (formaat 6 blijft): bij naspelen komen ze
+  uit het register van dat moment, net als die van het kussen sinds 11.1. Verandert een registerwaarde zonder dat de
+  modelnaam verandert, dan speelt een oude export anders af zonder melding.
 - **A289** (review R11.1, tegenlezing T4) Het herstel van review R11.1 verandert de uitkomst van dezelfde invoer (het
   gat van een prik, tijdstempels binnen een stap, risicotreffers in MA, het doel van T0). Het model van de OK-fysica
   heet daarom `ok-11.1.1`. Een export van `ok-11.1` wordt bij het inlezen gemeld als een ander model en niet als
@@ -927,6 +962,33 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   stilstand ontstond tot het begin van de stap waarin de circulatie terugkwam, zoals de meldingen van de engine die
   momenten noemen. De precisie is één tijdstap. Een periode van één stap blijft als band zichtbaar (minstens 3 px). Het eerste verschil in ritme of circulatie
   ("ritme anders vanaf") volgt dezelfde afspraak (tegenlezing R8c.3 T2).
+- **A290** (11.2a, tegenlezing T1) Onder de losse strook naast de wond ligt in dit model geen tafel (A279 noemde al dat
+  er geen contact is). Een vastgehouden rand die je aandrukt, zakt daardoor bijna zonder weerstand weg: 0,4 mm omlaag
+  kost 0,038 N, tegen 0,400 N voor hetzelfde pincet dat heel weefsel 0,4 mm indrukt. Naar binnen kantelen en over de
+  wond schuiven doen hetzelfde. Voorbij `or.wond_tafel_speling_mm` glipt de rand, met de melding van de tafel. Paneel en
+  debrief zeggen dit sinds de tegenlezing. Contact met de tafel (zoals tussen de wanden, A278) is niet gebouwd.
+- **A291** (11.2a, tegenlezing T3) De eversiehoek in paneel en debrief is de kanteling van het vastgehouden vlakje: de
+  hoek tussen zijn normaal (bij het sluiten de verticaal) en de verticaal, naar buiten positief. Gieren om de verticaal
+  verandert hem niet. Eerst was het de draai om de richting van de wond (één component van de draaivector); langs de
+  scharnierbaan zijn beide gelijk.
+- **A292** (11.2a, tweede tegenlezing T1) De rand glipt ook als een cel van de wondmaas tijdens een greep groter wordt
+  dan `or.greep_max_volume` (2) keer haar rustvolume; de melding zegt dat de cel te ver is opgerekt. Zonder die grens
+  rekte recht tillen de cellen bij de greep tot 7 keer hun rustvolume (9,5 mm tillen) zonder melding. 2 is de
+  bovengrens die P3 voor een gekantelde rand stelt (langs de scharnierbaan tot 90° hoogstens 1,62); geen bron. Met 2
+  glipt recht tillen bij ongeveer 4 mm, en eindigen in het rooster van P4 61 van de 120 standen heel (was 79): 53 keer
+  op de rek, 5 op de volumegrens, 1 op de tafel.
+- **A293** (11.2a, tweede tegenlezing T2) Het contact tussen de wondwanden (A278) houdt alleen knopen uit elkaar die in
+  rust tegenover elkaar lagen. Kantelt een rand, dan schuiven de wanden langs elkaar en komen andere punten tegenover
+  elkaar te liggen: bij 60° kantelen ligt de ene wand tot 0,85 mm in de andere (het eigen maatgetal `overlap()` zegt
+  0,14 mm). Paneel en debrief zeggen dit; een contact op de werkelijke afstand is niet gebouwd.
+- **A294** (11.2a, tweede tegenlezing T5) Hoe ver een rand mee kantelt voordat hij glipt, hangt af van waar langs de
+  wond het pincet sluit: op de plaats kantelen glipt bij 62° tot 80° binnen 1 mm, met de kolommen van het rooster
+  (0,5 mm). Langs de scharnierbaan tot 90° is de kleinste cel 0,33 op x = 0 en 0,28 op x = 8,4. Paneel en debrief zeggen
+  dat de plaats meetelt; een fijner rooster kost rekentijd.
+- **A295** (11.2a, tweede tegenlezing T7 en T8) Opent het pincet tussen twee fysicastappen, dan telt de beweging van de
+  hand sinds de laatste stap niet meer mee voor de greep (hoogstens één stap van 1/120 s): de rand wordt losgelaten op
+  zijn stand van die stap. De normalen van de getekende wondrij volgen zonder greep niet bitgelijk die van 11.1 (tot
+  0,3°, onzichtbaar); de posities wel. P7 toetst de posities.
 - **A608** (UI, U4) De inhoudsopgave van de debrief leest de onderdelen uit de pagina zelf (een sectie `d-…` met
   inhoud), niet uit een vaste lijst. Een onderdeel dat er in een run niet is (geen beslismomenten; Terugzetten en Wat
   als zonder mogelijke momenten) heeft dan ook geen link. De volgorde staat in `docs/rondes/ronde-U4.md`.

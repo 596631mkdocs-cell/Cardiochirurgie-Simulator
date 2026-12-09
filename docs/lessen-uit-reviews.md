@@ -124,6 +124,10 @@ waar het vandaan komt.
     Toets het laatste punt van beide kanten (ook een kant die van buitenaf stopt), korte toestanden tussen twee
     trendpunten, een cursor vóór de wijziging en na het einde, en lees in de browsertest wat er werkelijk getekend is.
     (Review R8c.3, B1–B4 en B6.)
+40. **Een grens aan beide kanten, gemeten in de grootheid zelf.** Bewaak je dat iets niet te klein wordt, kijk dan ook
+    of het niet te groot kan worden (een cel die samengedrukt wordt, kan ook oprekken). Meet een grens in wat ze
+    belooft (wanden in elkaar, op hun werkelijke plek), niet in een hulpmaat die alleen in rust klopt. En laat de
+    end-to-end de getallen van het paneel tegen de simulatie leggen, niet alleen hun vorm. (Tegenlezingen van 11.2a.)
 35. **Een weigering aan één kant is geen uitkomst voor de hele rij; een geldigheidsregel hoort bij elke trekking.**
     Bewaar per grens of per trekking waarom er geen uitkomst is, reken met de vergelijkingen die er wel zijn, en tel
     verworpen combinaties apart. Toets waarden die samen een voorwaarde bepalen (kritisch onder adequaat) ook in de

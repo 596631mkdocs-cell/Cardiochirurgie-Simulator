@@ -18,6 +18,7 @@ uitkomst en het voorstel staan in `voorstel.md`. Draai alles vanuit de projectma
 | `proef7_contact.ts` | Contact tussen de wondwanden | `npx vite-node scripts/dev/r11_2/proef7_contact.ts` |
 | `proef8_tijd.ts` | De maat van de machine: één substitutie per maas | `npx vite-node scripts/dev/r11_2/proef8_tijd.ts` |
 | `proef9_strook.ts` | Hoe klein de strook van de herbouw mag zijn: rekentijd en verschil met de hele maas | `npx vite-node scripts/dev/r11_2/proef9_strook.ts` |
+| `referentie.ts` | De referentie van criterium P3 (11.2a): corotationeel evenwicht langs de scharnierbaan bij 30°, 60° en 90°, met de greep van het product en wandcontact; schrijft `apps/web/src/ok/reference/r11-2-corot.json` (ongeveer vier minuten; tussenstanden in `.werk/r11_2/referentie.log`) | `npx vite-node scripts/dev/r11_2/referentie.ts [--schrijf]` |
 
 Tijdmetingen vragen een rustige machine. De weefselvarianten: `stijf` = 11.1 met snede, `slap` = onderste laag 20×
 slapper, `los` = bodem los over 6 mm per kant, `dunlos` = wand van 2 mm met losse bodem.
