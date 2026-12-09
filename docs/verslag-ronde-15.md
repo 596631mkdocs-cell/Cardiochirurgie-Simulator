@@ -185,3 +185,20 @@ Het herstel van review R17.1 is in `ronde-15-1-dienstklok` gemerged. Daarmee zit
 
 Opgelost met een test die eerst rood was: in de dienst gaat ook een aanwijzing door `dienst.handel`. De dienst geeft
 haar meteen, ook met de klok stil, en de replay speelt haar exact na (A503).
+
+## Review R15.1 (issue #61)
+
+Acht bevindingen, alle acht verwerkt, elk met een test die zonder het herstel faalt:
+
+| Bevinding | Herstel | Test |
+| --- | --- | --- |
+| B1 debriefknop opent `lastRun()` | `openDienstDebrief(d)` zet de eigen run van de dienst | Vitest (voorbeeldrun ertussen, zelfde poging-id) en e2e "review B1" (rood zonder herstel, 17/18) |
+| B2 hervatten vlak voor een tik telt stilstand | `Dienst.voorStil`: de klok telt de echte tijd tot elke wissel onder de oude stand | Vitest met nepklokken, pauze en tweede reden (0,2 en 0,1 in plaats van 0,12 en 0,13) |
+| B3 MDO na "alles klaar" niet terug te lezen | na het einde opent de knop MDO het besluit met de paneltekst, als schermtoestand | e2e "review B3": paneltekst zichtbaar, dienstlog en gezien-tijden gelijk |
+| B4 eindigen tussen twee stappen | `eind_t` in de dienstlog; `nu()` na het einde is `eind_t` (A504) | de proef van de reviewer op 0,5 s, 1 s, 1,25 s en 1,5 s |
+| B5 "alles klaar" met een lopende derde taak | eindvoorwaarde over alle taken (A506) | derde taak open: einde om 1800 door de tijd; klaar op 1750: "alles klaar" op 1750, ook in de naspeling |
+| B6 `begin_s` 300,4 bij `duur_s` 301 | `dienstFouten` toetst de beginstap aan het aantal stappen | 300,4 geeft een fout op `mdo.begin_s`; 300 blijft geldig met beginstap 300 |
+| B7 dode knoppen in de wachtrij na het einde | geen knoppen na het einde; "niet gezien" in plaats van "nieuw" | e2e "review B7": 0 knoppen |
+| B8 volgorde binnen een stap | het overzicht loopt de dienstlog in volgorde door | Vitest in beide volgordes |
+
+Nieuw in de werkwijze: lessen 36 tot en met 39.

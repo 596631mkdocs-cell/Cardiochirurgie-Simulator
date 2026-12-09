@@ -952,3 +952,11 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   wachtend op hervatten, wijzigen of stoppen), houdt haar lumen tot de verpleegkundige stopt.
 - **A503** (IC 15.1, na de merge van R17.1) Een aanwijzing ("Aanwijzingen op verzoek") gaat in een dienst ook door de
   dienst: ze staat in de dienstlog en wordt meteen gegeven, ook met de klok stil, zoals los (R17.1 B5).
+- **A504** (IC 15.1, review R15.1 B4) Beëindigt de cursist de dienst tussen twee stappen, dan telt het deel van de
+  eindstap dat al gerekend was mee. De interne dienstlog bewaart die eindtijd in seconden (`eind_t`); een naspeling
+  rekent tot daar. Eindigt de dienst door de klok of door "alles klaar", dan is `eind_t` de eindstap maal dt.
+- **A505** (IC 15.1, review R15.1 B3 en B7) Na het einde is de dienst alleen nog terug te lezen: het overzicht en, als
+  er een voorstel was, het MDO met de paneltekst. Dat terugkijken staat niet in de dienstlog en verandert geen
+  "gezien"-tijd. De IC opent na het einde niet meer (daarvoor is de debrief), en de wachtrij heeft dan geen knoppen.
+- **A506** (IC 15.1, review R15.1 B5) "Alles klaar" geldt voor alle taken van de dienst. Een extra taak die nog loopt
+  (straks de OK), houdt de dienst open tot ze zelf eindigt of de tijd om is.
