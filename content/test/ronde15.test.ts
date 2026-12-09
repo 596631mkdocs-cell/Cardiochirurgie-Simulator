@@ -714,3 +714,40 @@ describe('D14: de losse IC verandert niet', () => {
     expect(r.t).toBe(t + r.runlog.dt);
   });
 });
+
+describe('R15.1 B4: eindigen tussen twee stappen geeft dezelfde naspeling', () => {
+  const proef = (echt: number[]) => {
+    const live = new ProefTaak();
+    const terug = new ProefTaak();
+    live.v = terug.v = 1;
+    const d = new Dienst(D1, ctx, [live]);
+    d.stil('overdracht', false);
+    for (const s of echt) d.verstreken(s);
+    d.beeindig();
+    const r = speelDienstNa(structuredClone(d.log), ctx, [terug]);
+    return { d, r, live, terug };
+  };
+  it('op 0,5 s: de naspeling rekent tot dezelfde deelstap', () => {
+    const { d, r, live, terug } = proef([0.5]);
+    expect(d.nu()).toBeCloseTo(0.5, 9);
+    expect([r.nu(), terug.gerekend, terug.x]).toEqual([d.nu(), live.gerekend, live.x]);
+    expect(live.x).toBeCloseTo(0.5, 9);
+  });
+  it('op een hele seconde en daarna nog een halve', () => {
+    for (const echt of [[1], [1, 0.25], [0.75, 0.75]]) {
+      const { d, r, live, terug } = proef(echt);
+      expect([r.nu(), terug.gerekend, terug.x, r.stapIndex]).toEqual([d.nu(), live.gerekend, live.x, d.stapIndex]);
+    }
+  });
+  it('een einde door de klok of door "alles klaar" rekent niet voorbij de laatste stap', () => {
+    const live = new ProefTaak();
+    live.v = 1;
+    const d = new Dienst({ ...D1, duur_s: 3, mdo: { ...D1.mdo, begin_s: 1 } }, ctx, [live]);
+    d.stil('overdracht', false);
+    d.verstreken(1);
+    d.verstreken(1);
+    d.verstreken(1);
+    expect(d.log.eind_reden).toBe('tijd verstreken');
+    expect(live.gerekend).toBe(3 * live.invoer.n);
+  });
+});

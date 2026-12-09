@@ -191,6 +191,12 @@ export interface DienstLog {
   regels: DienstRegel[];
   eind_stap: number | null;
   eind_reden: DienstEindReden | null;
+  /**
+   * Clock time (s) at the end, with the part of the end step already computed (R15.1 B4): the learner can end the
+   * shift between two steps, after a task computed sub-steps up to that moment. eind_stap × dt for an end by the clock
+   * or by "alles klaar".
+   */
+  eind_t: number | null;
 }
 
 /** The ICU patient as a task: the runner, one step per shift step. */
@@ -288,7 +294,7 @@ export class Dienst {
     this.ic = new IcTaak(runner);
     this.mdo = new MdoTaak(ctx.mdoCasus(p.mdo.casus) as DienstMdoCasus, p.mdo.begin_s, this.dt);
     this.taken = [this.ic, this.mdo, ...extra];
-    this.log = { formaat: 'dsim-dienst-intern/1', preset: p, dt: this.dt, seed: runner.runlog.seed, regels: [], eind_stap: null, eind_reden: null };
+    this.log = { formaat: 'dsim-dienst-intern/1', preset: p, dt: this.dt, seed: runner.runlog.seed, regels: [], eind_stap: null, eind_reden: null, eind_t: null };
     this.openMdo();
   }
 
@@ -301,6 +307,8 @@ export class Dienst {
   }
   /** Continuous shift time: the whole steps plus the real time already counted towards the next one. */
   nu(): number {
+    // After the end the clock reads the recorded end time (the same live and in a replay, R15.1 B4).
+    if (this.status !== 'loopt' && this.log.eind_t !== null) return this.log.eind_t;
     return this.t + Math.min(this.schuld, this.dt - EPS);
   }
   /** Time of day of time index k, from the ICU runner's own clock (one clock for the whole shift). */
@@ -393,15 +401,23 @@ export class Dienst {
     else if (this.stapIndex >= this.duurStappen) this.beeindig('tijd verstreken');
   }
 
-  /** End the shift (by the learner, the clock or because everything is done); open tasks close. */
-  beeindig(reden: DienstEindReden = 'beëindigd'): void {
+  /**
+   * End the shift (by the learner, the clock or because everything is done); open tasks close. The learner can end
+   * between two steps: the part of the step up to now counts (tasks compute their sub-steps up to it). A replay passes
+   * the recorded end time instead of now.
+   */
+  beeindig(reden: DienstEindReden = 'beëindigd', eindT?: number): void {
     if (this.status !== 'loopt') return;
+    const t0 = this.stapIndex * this.dt;
+    const tau = reden !== 'beëindigd' ? t0 : eindT === undefined ? this.nu() : Math.min(Math.max(eindT, t0), t0 + this.dt - EPS);
+    if (tau > t0) for (const taak of this.taken) if (!taak.klaar) taak.tot?.(tau, this.dt);
     for (const taak of this.taken) taak.einde(this.stapIndex);
     // Les 32: what the last step produced still counts.
     this.leesIc();
     this.status = 'afgelopen';
     this.log.eind_stap = this.stapIndex;
     this.log.eind_reden = reden;
+    this.log.eind_t = tau;
   }
 
   /** Queue items the learner has not seen yet. */
@@ -487,6 +503,6 @@ export function speelDienstNa(log: DienstLog, ctx: DienstContext, extra: DienstT
     if (d.stapIndex === end) break;
     d.stap();
   }
-  if (d.status === 'loopt') d.beeindig(log.eind_reden ?? 'beëindigd');
+  if (d.status === 'loopt') d.beeindig(log.eind_reden ?? 'beëindigd', log.eind_t ?? undefined);
   return d;
 }
