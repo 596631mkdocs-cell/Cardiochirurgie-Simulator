@@ -413,3 +413,9 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
 - **V252** (11.2a, tweede tegenlezing T1) Hoe ver rekt het weefsel van een wondrand als je het met een pincet optilt,
   voordat het scheurt of uit het pincet glipt? Het model stopt bij 2 keer het rustvolume van een cel (A292), zonder
   bron; recht tillen glipt daardoor bij ongeveer 4 mm.
+- **V253** (11.2b) Hoe schuin mag een naald de geëverteerde rand raken? In het model glijdt een naald die recht omlaag
+  in een rand gaat die 90° is gekanteld weg (15° met het oppervlak), en prikt hij bij 60° onder 46° met 1,4 keer de
+  prikkracht. Klopt het dat chirurgen de naald zo ver meedraaien dat ze loodrecht op de rand prikken? Speelmoment 11.2b.
+- **V254** (11.2b) Wordt de wondrand onder de naald stijver als een pincet hem vlak ernaast vasthoudt (tegendruk)? Het
+  model zegt nee (A296); de meting van de ontwerper wijst op × 1,2 tot × 14, afhankelijk van de afstand. Een meting
+  op een oefenkussen zou het beslissen.

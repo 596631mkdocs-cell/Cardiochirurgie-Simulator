@@ -364,7 +364,7 @@ const N5_LIST: Record<string, { rows: string[]; old: number[]; hash: string; mar
   'sim.test.ts': { rows: ['L6'], old: [42, 140], hash: 'c65d347d3cda938f46fafdeb44e25a896750259d9a63475564233e9d7a0227e1', marked: '03a8588c70a6caa5024c21c1df293280b6c0e368421761934418bdbaafaf214d' },
 };
 /** Test files of this round and later: not part of the list, but known by name (review R11.1, B6). */
-const N5_LATER = ['ronde11.test.ts', 'ronde11-review.test.ts', 'ronde11-2.test.ts']; // P7 M3
+const N5_LATER = ['ronde11.test.ts', 'ronde11-review.test.ts', 'ronde11-2.test.ts', 'ronde11-2b.test.ts']; // P7 M3
 /**
  * What is wrong with the OK test files against the list of N5: a file that is missing or unknown (review R11.1, B6: a
  * whole file that disappears takes its expectations with it), a label outside the list, or a changed line without one.
