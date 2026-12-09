@@ -2,7 +2,7 @@
 
 Opgesteld 30 november 2026 op de branch `ronde-11-meting` (vanaf `main`, `a63d4fc`). Dit bestand bevat twee delen:
 **deel A** is een meting (geen productcode), **deel B** zijn de criteria voor subdoel **11.1** (`docs/tijdpad-R2.md`,
-stap 3). De subdoelen 11.2 tot en met 11.4 komen hier later bij. Alle getallen zijn modelwaarden met placeholders;
+stap 3). Deel C bevat de criteria van 11.2, deel D die van 11.3; 11.4 komt hier later bij. Alle getallen zijn modelwaarden met placeholders;
 niets hiervan is klinisch gevalideerd.
 
 ## Samenvatting
@@ -927,3 +927,178 @@ van 3 december, punt 4). Elk punt staat ook in het eindbericht, zodat de gebruik
   verplaatste oppervlak? Meegegeven: de probe hierboven. Opgeleverd: `scripts/dev/r11_2/` met negen proeven, het
   voorstel en acht testvoorstellen. Twee proeven heb ik zelf nagespeeld (snede, herbouw op het losse kussen); de
   getallen kwamen gelijk uit.
+
+# Deel D — Subdoel 11.3: gaten met een grootte die lekken
+
+Criteria opgesteld 9 december 2026 op de branch `ronde-11-3-criteria` (vanaf `main`, `d7ce508`), met een meting van de
+fysica-ontwerper (`scripts/dev/r11_3/`). Nog niets gebouwd. Alle getallen zijn modelwaarden met placeholders.
+
+## Samenvatting
+
+1. Na een taak T1 komt er een **drukproef**: elk steekgat krijgt de uitslag dicht of lekt, met de druk waarbij het
+   gaat lekken en een lekstroom. Het is een oefenkussen onder een lage proefdruk (30 mmHg, geen klinische druk).
+2. Een gat is zo groot als de naald het maakte (een omgekeerd snijdende naald groter), plus **blijvende oprekking**
+   als je het gat zijwaarts of door wrikken belastte, ook onder de scheurgrens. Nu verandert een gat pas bij een scheur.
+3. Dicht of lek is een vergelijking per gat: wat er van de gatrand overblijft na terugveren, tegen de omtrek van de
+   draad die erin ligt. Een gat zonder draad (teruggetrokken, weggehaalde hap) lekt altijd.
+4. Uit de meting: een goede steek met een ronde naald (4-0, 5-0, 6-0) is dicht tot ongeveer 133 mmHg; 1 mm zijwaarts uit
+   de boog lekt, 0,25 mm niet; een scheur en een doorgesneden gat lekken veel; een omgekeerd snijdende naald lekt ook
+   bij een goede steek.
+5. Alleen de steekgaten worden getest. De wondlijn tussen de steken telt als dicht tot ronde 12 de draad als touw
+   bouwt; de app zegt dat. Een schuine insteek of herhaald wrikken lekt op zichzelf niet: ook dat zegt de app.
+6. De fysica van de steek verandert niet: zonder drukproef blijft alles bitgelijk.
+7. Van jou: of een lek als fout telt in de score (1), de modelnaam (2), of een omgekeerd snijdende naald bij een goede
+   steek mag lekken (3), en de rekdrempel na het speelmoment (4).
+
+## Wat 11.3 wel en niet is
+
+Wel:
+- Per gat de grootste zijwaartse belasting sinds het ontstond of voor het laatst scheurde (naald en, bij doorhalen met
+  de hand, draad), per vaste stap bijgehouden.
+- Blijvende oprekking boven een drempel onder de scheurgrens; scheuren en doorsnijden blijven zoals ze zijn (spleet).
+- Een drukproef na de taak, algebraïsch per gat, met de draad uit het register in elk gat van een gelukte steek.
+- Paneel en debrief: per gat dicht of lekt, lekdruk en stroom; een melding bij de drukproef; eerlijke labels.
+
+Niet:
+- De wondlijn tussen de steken, knoopspanning, draad als touw (ronde 12).
+- Andere weefsels (11.4): het model krijgt de stijfheid van het kussen al mee, zodat 11.4 per weefsel een eigen lekdruk
+  geeft, maar 11.4 bouwt dat.
+- Bloed, stolling, een echte vaatwand; de proefdruk is geen bloeddruk.
+- Lekken door een schuine insteek zonder zijwaartse belasting, en optellen van herhaald wrikken (gelabeld, vraag aan de
+  chirurg).
+
+## Eerst zelf gekeken
+
+Probe op `main` (`d7ce508`), T1, zonder naaldvoerder, de leerboekhap `padBite` van 2 mm, dan `pullThrough()`:
+
+| Steek | Naald / gat / draad (mm) | Gaten na de steek | Scheuren | Piek zijwaarts (N) |
+| --- | --- | --- | --- | --- |
+| Goed, 5-0 H13 rond | 0,274 / 0,274 / 0,124 | twee ronde gaten, 0,274 | 0 | 0,00 |
+| Goed, 4-0 H17 rond | 0,384 / 0,384 / 0,174 | twee ronde gaten, 0,384 | 0 | 0,00 |
+| Goed, 4-0 H17 omgekeerd snijdend | 0,384 / 0,768 / 0,174 | twee ronde gaten, 0,768 | 0 | 0,00 |
+| 0,3 mm zijwaarts tijdens de hap | 5-0 | ronde gaten, 0,274 | 0 | 0,39 |
+| 1 mm zijwaarts | 5-0 | ronde gaten, 0,274 | 0 | 1,30 |
+| 3 mm zijwaarts | 5-0 | twee spleten van 2,3 mm | 2 | 3,50 |
+| 1 mm wrikken (op en neer) | 5-0 | ronde gaten; de hap werd een fout | 0 | 0,95 |
+
+Wat dat zegt: een gat is nu de naalddikte (× `naald.snijdend_gatfactor` voor snijdend) en verandert alleen bij een
+scheur (`tearCheck`, 3,5 N) of doorsnijden (`cutMarks`). 1 mm zijwaarts laat hetzelfde gat achter als een goede steek.
+Er is geen drukproef en geen debriefregel over lekken; `needleMetrics` toont alleen de gemiddelde gatgrootte.
+
+De fysica-ontwerper mat daarna met een prototype dat de echte `OrSim` aanstuurt (`scripts/dev/r11_3/`, uitvoer
+nagespeeld in deze sessie met `proef1_steken.ts`):
+- De maas kan de gatrand niet uitlezen (cel 1 mm, gaten 0,19–0,77 mm); de belasting per gat (`holeLoad`) wel.
+- Zijwaarts uit de boog geeft 1,5 N per mm op het gat, wrikken omhoog 0,9 N per mm.
+- Uitslagen bij 30 mmHg, terugveer 0,30, rekdrempel 0,15 × de scheurkracht, blijvend deel 0,5:
+
+| Steek | Piek (N) | Rand / draadomtrek | Uitslag |
+| --- | --- | --- | --- |
+| Goed, 4-0, 5-0, 6-0 rond | 0,00–0,03 | 0,66 | dicht, lekdruk 133 mmHg |
+| Goed, 4-0 omgekeerd snijdend | 0,03 | 1,32 | lekt, 0,24 ml/min |
+| Zijwaarts 0,25 mm | 0,38 | 0,66 | dicht |
+| Zijwaarts 0,5 mm | 0,75 | 1,05 | net open, 0,004 ml/min |
+| Zijwaarts 1 mm | 1,51 | 2,33 | lekt, 3,3 ml/min |
+| Zijwaarts 3 mm (scheur 2,32 mm) | – | 13,4 | lekt, 449 ml/min |
+| Wrikken 3× omhoog, 1 mm | 0,90 | 1,29 | lekt, 0,05 ml/min |
+| Teruggetrokken (gat zonder draad) | 0,00 | – | lekt, 0,10 ml/min |
+| Draad met de hand dwars doorgehaald, 150 mm/s | 2,92 | 4,74 | lekt, 44 ml/min |
+| Draad naar de wond doorgehaald, doorgesneden | 3,50 | – | lekt, 1457 ml/min |
+
+- Gevoeligheid: de terugveer moet tussen 0,204 en 0,407 liggen (daaronder sluit ook de snijdende naald, daarboven
+  lekt de goede steek). Onder E = 0,0113 N/mm² lekt de goede steek al bij 30 mmHg; het bereik van `or.kussen_e_n_mm2`
+  begint bij 0,01.
+- Beeldsnelheid: de piek per gat is bit voor bit gelijk bij 10, 30, 60, 120, 1000 Hz en de onregelmatige reeks voor een
+  rechte beweging; een vloeiende zwaai wijkt bij 10 Hz tot 4,9 % af, omdat de beelden de kromme knippen (invoer, geen
+  model). Naspelen van de opgenomen invoer: bitgelijk.
+- Rekentijd: 160 ns per gat voor de drukproef.
+- `pullThrough()` (spatie) belast het uitsteekgat niet; alleen met de hand doorhalen doet dat.
+
+## Ontwerp in het kort
+
+Per gat: `u` = de grootste belasting sinds het gat ontstond of voor het laatst scheurde, als deel van de grens
+(scheurkracht voor de naald, doorsnijkracht voor de draad); `draad` = ligt de draad van een gelukte steek erin.
+- Oprekking: `e = β · max(0, u − f) · F_scheur / k_zijwaarts` (mm).
+- Randlengte in rust: `P = π·ρ·w + 2·(s + e)`, met `w` de gatbreedte en `s` de lengte van de spleet.
+- Onder proefdruk `p`: een rond gat met dezelfde rand rekt elastisch op, `D(p) = (P/π)·(1 + (1+ν)·p/E)`. Met draad
+  (dikte `d`) dicht zolang `D(p) ≤ d`; lekdruk `p_open = E/(1+ν) · (π·d/P − 1)`; zonder draad open.
+- Lekstroom: laminair door de ring tussen draad en wand over de kussendikte, in serie met het uitstroomverlies.
+- De drukproef is een pure functie in een eigen bestand, met een eigen parametergroep (zoals `wondParams()`), niet in
+  `OrParams`. Steken, gaten en gebeurtenissen veranderen niet; de uitslag volgt uit de eindtoestand.
+
+Nieuwe registerwaarden (alle placeholder, "eigen modelkeuze, geen bron gecontroleerd"): `or.gat_terugveer` (0,30;
+0,2–0,45), `or.gat_rek_drempel` (0,15; 0,05–0,3), `or.gat_rek_blijvend` (0,5; 0,25–1), `or.drukproef_druk_mmhg`
+(30; 10–100), viscositeit en dichtheid van de proefvloeistof (water). Bestaand: `or.kussen_e_n_mm2`, `or.kussen_nu`,
+`or.lateral_k_n_mm`, `or.tear_force_n`, `or.cut_through_force_n`, `or.tissue_thickness_mm`, de draaddiameters en
+`naald.snijdend_gatfactor`.
+
+## Acceptatiecriteria 11.3
+
+Testbestand: `apps/web/src/ok/ronde11-3.test.ts`, tenzij anders genoemd. Steken zoals in de meting: de leerboekhap van
+2 mm (`padBite`), T1, zonder naaldvoerder tenzij genoemd.
+
+| | Criterium | Test | `main` nu |
+| --- | --- | --- | --- |
+| Q1 | **Piek per gat.** Elk gat houdt de grootste zijwaartse belasting bij sinds het ontstond of voor het laatst scheurde of werd doorgesneden, van naald en draad, per vaste stap (ook de stappen binnen één beeld; les 37). Na een scheur begint hij opnieuw. Dezelfde rechte beweging geeft bij 10, 30, 60, 120, 1000 Hz en de onregelmatige reeks dezelfde piek, bitgelijk (les 2) | `Q1 piek per gat`, `Q1 beeldsnelheid`, `Q1 na een scheur` | Geen piek per gat |
+| Q2 | **Blijvende oprekking.** Onder de drempel rekt een gat niet (0,25 mm zijwaarts: 0); erboven volgens de formule, en meer belasting geeft nooit minder oprekking. Net onder en net boven de drempel (les 16, 26). Scheuren en doorsnijden blijven zoals ze zijn | `Q2 oprekking`, `Q2 drempel beide kanten` | Gat 0,274 mm na 1 mm zijwaarts |
+| Q3 | **Welke steek lekt.** Bij de standaardwaarden: een goede steek 4-0, 5-0 en 6-0 rond is in elk gat dicht; 1 mm zijwaarts, 1 mm wrikken naar de wond, een scheur, een doorgesneden gat en een gat zonder draad lekken; 0,25 mm zijwaarts niet; een scheur lekt meer dan 1 mm zijwaarts. Een omgekeerd snijdende naald volgens beslispunt 3 | `Q3 welke steek lekt` (een tabel van gevallen, elk met de verwachte uitslag) | Geen drukproef |
+| Q4 | **Lekdruk, beide kanten.** Een gat met rand gelijk aan de draadomtrek ligt op de grens: een proefdruk net onder de lekdruk geeft dicht, net erboven lekt (les 16, 26, 40). De lekdruk volgt de formule en schaalt met E van het kussen | `Q4 lekdruk` | – |
+| Q5 | **Wat het scherm toont, telt de debrief.** Na de taak: per gat dicht of lekt, lekdruk en stroom, in paneel en debrief uit dezelfde functie (les 1, 28); een melding bij de drukproef die zegt hoeveel gaten lekken (les 25). End-to-end: de regel staat in het paneel na een taak | `Q5 paneel en debrief`; e2e `OK ronde 11.3 (Q5)` | – |
+| Q6 | **Eerlijk gelabeld.** Paneel en debrief zeggen: alleen de steekgaten zijn getest, de wondlijn telt als dicht (ronde 12); de proefdruk is geen bloeddruk; een schuine insteek en herhaald wrikken lekken in dit model niet op zichzelf; alle waarden zijn placeholders zonder bron. Een uitblijvend lek mag niet als "veilig" overkomen: de tekst zegt "dicht in deze proef" | `Q6 label`; e2e | – |
+| Q7 | **De steek zelf verandert niet.** Zonder het lezen van de drukproef zijn alle bestaande OK-tests en de referenties van P7 en N11 bitgelijk; de lijst van wat mag veranderen staat vooraf in dit bestand (les 17) | `Q7 ongewijzigd`; de bestaande testbestanden | – |
+| Q8 | **Naspelen.** Een export met lekkende en dichte gaten speelt bitgelijk na, met dezelfde uitslag per gat; met de modelnaam van beslispunt 2 (les 27) | `Q8 naspelen` | – |
+| Q9 | **Register en startfouten.** De nieuwe waarden staan in `or.json` als placeholder met bereik en reden; een terugveer of draaddikte van nul of minder, E ≤ 0 of ν ≥ 0,5 geeft bij de start een fout met het register-id (les 11); de proeven draaien binnen het bereik (les 9); de scan van N12 loopt het nieuwe bestand af (les 10, 12) | `Q9 register`, `Q9 startfouten`, `N12 scan` | – |
+| Q10 | **Ook in de vastgehouden rand.** Een steek in een rand die het pincet vasthoudt (11.2b) geeft dezelfde gaten en dezelfde uitslag als dezelfde steek star meegedraaid op het vlakke kussen | `Q10 vastgehouden rand` | – |
+| Q11 | **Rekentijd.** De drukproef kost voor 20 gaten minder dan 1 ms; het bijhouden van de piek maakt een fysicastap in de meting van P12 niet meetbaar trager (verslag, geen harde grens in de CI) | `scripts/dev/r11_fysica_ok.mjs`; `Q11 rekentijd` (alleen de drukproef) | – |
+
+Lessen nagelopen: 1, 2, 9, 10, 11, 12, 16, 17, 25, 26, 27, 28, 37 en 40 staan hierboven. 3 (grens heeft gevolg): de
+lekdruk is de grens, het gevolg is de uitslag. 5 (benoem de toestand): Q6. 6 (rood kunnen worden): elke test eerst rood
+op `main`, plus een mutatie per criterium. 14 (getallen uit de uitvoer): het verslag neemt de tabel uit de proef. 24
+(gebeurtenis volgt de beweging): de piek komt uit de stappen, niet uit de eindstand. 33 (kenmerk geen identiteit): een
+gat wordt herkend aan zijn index, niet aan zijn plek. Niet van toepassing: 7 en 8 (geen nieuwe referentie-export), 19
+(geen racende end-to-end; de proef draait na de taak), 21–23, 29–32, 34–36, 38 en 39.
+
+## Vooraf door experts vast te leggen
+
+Tot dan aannames, placeholder:
+- Hoeveel van een naaldgat blijft open na terugveren, per weefsel (terugveer 0,30)? Een bankproef (kussen, naald,
+  draad, waterkolom) zou het beslissen.
+- Vanaf welke belasting rekt een gat blijvend op (0,15 × de scheurkracht), en hoeveel?
+- Lekt een goede steek met een omgekeerd snijdende naald in vaatweefsel of een prothese? (beslispunt 3)
+- Moeten een schuine insteek en herhaald wrikken op zichzelf lekken?
+- Welke proefdruk past bij een oefening op een kussen?
+- Vanaf welke lekstroom is een lek klinisch van belang (nu telt elke opening)?
+
+## Beslispunten 11.3
+
+1. **Telt een lek als fout?** Voorstel: nee, nog niet. Lekkende gaten staan als eigen regel in de debrief, met de
+   uitslag per gat, maar tellen niet mee in "fouten" en de score, zolang er geen bron is (zoals het glippen in 11.2a).
+   Kies je niets: zo.
+2. **Modelnaam.** De steek zelf verandert niet, maar dezelfde export geeft na 11.3 een uitslag die er eerst niet was.
+   Voorstel: `ok-11.3`, met de vier beschermde regels en de lijsten met hashes in de lijst van wat mag veranderen
+   (Q7; les 27). Kies je niets: zo.
+3. **Omgekeerd snijdende naald.** Met de gekozen terugveer (0,30) lekt een goede steek met een omgekeerd snijdende
+   naald, omdat het register zijn gat twee keer zo groot maakt. Voorstel: zo laten, als placeholder; de debrief zegt
+   dat het gat van de naald komt en niet van de techniek. Alternatief: terugveer 0,42, dan is ook die steek dicht en
+   lekt alleen slechte techniek. Kies je niets: het voorstel.
+4. **Hoe streng (rekdrempel).** Met 0,15 × de scheurkracht blijft een zwaai van ±0,2 mm dicht en is ±0,3 mm net open.
+   Of een gewone hand met de muis daaronder blijft, is niet gemeten. Voorstel: bouwen met 0,15, op het speelmoment een
+   paar gewone steken opnemen en de drempel net boven hun piek leggen. Kies je niets: 0,15 tot het speelmoment.
+
+## Kleine keuzes, door de bouwer gemaakt (11.3)
+
+| Keuze | Reden |
+| --- | --- |
+| Algebraïsch per gat, niet via de maas | Een gat (0,19–0,77 mm) is kleiner dan een cel (1 mm); de maas levert alleen de belasting |
+| Rond gat met dezelfde randlengte | Een spleet gaat onder druk open tot rond; de stroom door een spleet is daardoor een bovengrens (gelabeld) |
+| De drukproef na de taak, niet per beeld | De uitslag volgt uit de eindtoestand; per beeld kost en zegt het niets extra |
+| Elke opening telt als lek, met de stroom erbij | Een ondergrens is een klinische keuze (experts); de stroom laat zien hoe klein het is |
+| Eigen parametergroep, niet in `OrParams` | Dan groeit het blok `params` van de export niet: geen formaatwijziging |
+| De drukterm blijft, ook al is de proefdruk vast | Hij geeft per gat een lekdruk en laat 11.4 per weefsel verschillen |
+| De criteria gelden bij de standaardwaarden; aan de onderkant van het bereik van E lekt de goede steek al bij 30 mmHg | Zo is het gemeten; de debrief toont de lekdruk, zodat het zichtbaar is (les 9: de proeven blijven binnen het bereik) |
+| Criteria krijgen de letter Q | P is in gebruik door 11.2 |
+| Het prototype blijft in `scripts/dev/r11_3/` | Zo is de meting naspeelbaar, zoals bij 11.1 en 11.2 |
+
+## Modelwissels 11.3
+
+- `fysica-ontwerper`: één inzet bij de criteria (het lekmodel per gat, met prototype en drie proeven in
+  `scripts/dev/r11_3/`).
