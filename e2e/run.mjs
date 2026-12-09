@@ -1425,7 +1425,7 @@ await p.waitForTimeout(500);
 const g5 = { text: await greep(), gap: await gap(), side: await okSide() };
 check('OK ronde 11.2a (P4): te hard trekken en de rand glipt uit het pincet; de melding noemt de modelgrens en het paneel telt het', /houdt geen wondrand vast\. 2× gepakt, 1× geglipt/.test(g5.text) && g5.gap < 1e-3 && /De wondrand glipt uit het pincet: .*\(modelgrens, placeholder\)/.test(g5.side), `${g5.text} · ${g5.side.match(/De wondrand glipt[^\n]*/)?.[0] ?? ''}`);
 const wondModel = await p.locator('[data-testid="ok-wondmodel"]').innerText();
-check('OK ronde 11.2a (P10): het paneel zegt dat de snede quasi-statisch is gerekend, dat de houdkracht een modelgrens zonder bron is, en dat de naald de gekantelde rand en de snede nog niet voelt', /quasi-statisch gerekend/.test(wondModel) && /staat de rand direct terug/.test(wondModel) && /modelgrens zonder bron: de houdkracht/.test(wondModel) && /voelt de gekantelde rand nog niet \(subdoel 11\.2b\)/.test(wondModel) && /merkt de snede niet/.test(wondModel), wondModel.slice(0, 120));
+check('OK ronde 11.2a (P10): het paneel zegt dat de snede quasi-statisch is gerekend, dat de houdkracht een modelgrens zonder bron is, dat de naald de vastgehouden rand voelt (11.2b) en de snede niet', /quasi-statisch gerekend/.test(wondModel) && /staat de rand direct terug/.test(wondModel) && /modelgrens zonder bron: de houdkracht/.test(wondModel) && /voelt de vastgehouden rand/.test(wondModel) && /merkt de snede niet/.test(wondModel), wondModel.slice(0, 120));
 await p.keyboard.press('c');
 await p.waitForTimeout(400);
 // L6, L7, L8: the attempt with both instruments replays exactly; the export is format 6; three rows in the debrief.
