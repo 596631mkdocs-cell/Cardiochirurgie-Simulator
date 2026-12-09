@@ -1,10 +1,10 @@
 // Ronde 15.1, de dienst in de app: urimeter, wachtrijtekst, stilstand, overzicht en herkomst van de IC-run
 // (docs/rondes/ronde-15.md, D10, D11, D12, D14, D16). De kern staat in content/test/ronde15.test.ts.
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { findBlindTerms, playScript, type Dienst } from '@dsim/scenario';
 import { RUN_SCRIPTS, SCENARIOS, scenarioById } from '@dsim/content';
 import { hourIndex, lastRun, referenceRun, setAppLevel, setLast } from './session';
-import { dienstNoot, dienstOverzicht, klokStilRedenen, openDienstDebrief, sluitDienst, startDienst, tipsGezien, uurStart, wachtrijRegel } from './dienst';
+import { dienstNoot, dienstOverzicht, klokStilRedenen, openDienstDebrief, sluitDienst, startDienst, startKlok, stopKlok, tipsGezien, uurStart, wachtrijRegel } from './dienst';
 
 const speel = (d: Dienst, tot: number, plan: { stap: number; doe: (x: Dienst) => void }[] = []) => {
   while (d.status === 'loopt' && d.stapIndex < tot) {
@@ -191,5 +191,47 @@ describe('D16: overzicht uit de log', () => {
     expect(dienstNoot(lastRun()!)).toMatch(/dienst D1/);
     // Nog eens openen: dezelfde poging.
     expect(openDienstDebrief(d).id).toBe(run.id);
+  });
+});
+
+describe('R15.1 B2: hervatten vlak voor een tik telt de stilstand niet mee', () => {
+  afterEach(() => {
+    stopKlok();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+  const opKlok = () => {
+    vi.stubGlobal('window', globalThis);
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] });
+    const d = startDienst('D1');
+    d.stil('overdracht', false);
+    startKlok(() => {});
+    return d;
+  };
+  it('pauze en hervatten tussen twee tikken: alleen de lopende tijd telt', () => {
+    const d = opKlok();
+    // Pauze vlak na een tik, hervatten vlak voor een tik.
+    vi.advanceTimersByTime(110);
+    d.stil('pauze', true);
+    vi.advanceTimersByTime(10_080);
+    d.stil('pauze', false);
+    vi.advanceTimersByTime(10);
+    // Lopend: 0–110 ms en 10 190–10 200 ms, samen 0,12 s (zonder herstel telde de tik 10 100–10 200 helemaal).
+    expect(d.nu()).toBeCloseTo(0.12, 6);
+  });
+  it('met een tweede reden: de klok loopt pas weer als beide weg zijn', () => {
+    const d = opKlok();
+    vi.advanceTimersByTime(110);
+    d.stil('pauze', true);
+    vi.advanceTimersByTime(3_000);
+    d.stil('bellen', true);
+    vi.advanceTimersByTime(3_000);
+    // Pauze weg terwijl er nog gebeld wordt: de klok blijft staan.
+    d.stil('pauze', false);
+    vi.advanceTimersByTime(4_070);
+    d.stil('bellen', false);
+    vi.advanceTimersByTime(20);
+    // Lopend: 0–110 ms en 10 180–10 200 ms, samen 0,13 s.
+    expect(d.nu()).toBeCloseTo(0.13, 6);
   });
 });

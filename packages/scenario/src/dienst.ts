@@ -312,7 +312,15 @@ export class Dienst {
   }
 
   /** Hold or release the clock for a reason; the shift advances only when no reason holds it. */
+  /**
+   * Called just before a hold reason changes, so a real-time clock can count the time up to that moment under the
+   * old hold state (R15.1 B2). Not part of the log: it only moves when real time is handed to verstreken().
+   */
+  voorStil: (() => void) | null = null;
+
   stil(reden: string, aan: boolean): void {
+    if (aan === this.stilRedenen.has(reden)) return;
+    this.voorStil?.();
     if (aan) this.stilRedenen.add(reden);
     else this.stilRedenen.delete(reden);
   }

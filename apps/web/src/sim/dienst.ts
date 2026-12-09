@@ -30,6 +30,8 @@ interface DienstState {
   concept: { keuze: string | null; waarom: string };
   run: FinishedRun | null;
   timer: number | null;
+  /** Hands the real time since the last tick to the shift; set while the clock runs (R15.1 B2). */
+  bij: (() => void) | null;
   /** Tips already shown on the ICU in this shift (kept across visits, as the ICU alone keeps them per run). */
   tips: Set<number>;
 }
@@ -58,7 +60,7 @@ export function startDienst(id: string, over: Partial<Pick<DienstPreset, 'ic' | 
   const preset = parsed.ic.niveau || !sc ? parsed : { ...parsed, ic: { ...parsed.ic, niveau: levelFor(sc, appLevelNu()) } };
   const d = new Dienst(preset, DIENST_CONTEXT);
   const s = d.runner.scenario;
-  const st: DienstState = { dienst: d, uur: { idx: hourIndex(s, d.runner.t), cum: d.runner.snap.urineCum }, concept: { keuze: null, waarom: '' }, run: null, timer: null, tips: new Set<number>() };
+  const st: DienstState = { dienst: d, uur: { idx: hourIndex(s, d.runner.t), cum: d.runner.snap.urineCum }, concept: { keuze: null, waarom: '' }, run: null, timer: null, bij: null, tips: new Set<number>() };
   d.naStap.push((x) => {
     const idx = hourIndex(s, x.runner.t);
     if (idx !== st.uur.idx) st.uur = { idx, cum: x.runner.snap.urineCum };
@@ -92,18 +94,31 @@ export function startKlok(onTick: () => void): void {
   const st = current;
   if (!st || st.timer !== null || typeof window === 'undefined') return;
   let last = performance.now();
-  st.timer = window.setInterval(() => {
+  // Hand the real time up to now to the shift, under the hold state that held until now.
+  const bij = () => {
     const now = performance.now();
-    st.dienst.verstreken((now - last) / 1000);
+    if (st.dienst.status === 'loopt') st.dienst.verstreken((now - last) / 1000);
     last = now;
+  };
+  st.bij = bij;
+  st.dienst.voorStil = bij;
+  st.timer = window.setInterval(() => {
+    bij();
     if (st.dienst.status !== 'loopt') stopKlok();
     onTick();
   }, TICK_MS);
 }
 
 export function stopKlok(): void {
-  if (current?.timer != null && typeof window !== 'undefined') window.clearInterval(current.timer);
-  if (current) current.timer = null;
+  if (current?.timer != null && typeof window !== 'undefined') {
+    current.bij?.();
+    window.clearInterval(current.timer);
+  }
+  if (current) {
+    current.timer = null;
+    current.bij = null;
+    current.dienst.voorStil = null;
+  }
 }
 
 /** What holds the clock, from the ICU screen's state; in a shift the handover belongs to the shift, not the ICU. */
