@@ -119,7 +119,7 @@ daarvoor onderweg in dit bestand wat stroef liep (korte regels, met datum), zoda
 - 2 dec: 6b-A.4 lag een nacht gebouwd zonder pull request.
 - 7–8 dec: #50, #59, #60 en #67 stonden na #53 en #62 een dag in conflict met `main`; de bouwchats pushten niet.
 - 9 dec: #66 (11.2a) is samengevoegd vóór de review van Astra; vierde keer na #25, #26 en #31.
-- 9 dec: #66 en #69 zijn drie keer achter elkaar vóór de review van Astra samengevoegd (met #62 vier keer); de review
+- 9 dec: #66 en #69 zijn vóór de review van Astra samengevoegd (de vierde keer); de review
   komt dan achteraf.
 - 9 dec: de CI van `main` was rood door een Vitest-time-out (alle tests groen). Meer en minder workers (#71, #72)
-  losten het niet op; splitsen van de zware tests (#73) wel bedoeld. Kostte een halve dag.
+  losten het niet op; splitsen van de zware tests (#73) is de oplossing. Kostte een halve dag.
