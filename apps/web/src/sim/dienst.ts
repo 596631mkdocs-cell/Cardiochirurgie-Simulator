@@ -6,7 +6,7 @@ import { Dienst, DienstPresetSchema, type DienstContext, type DienstPreset, type
 import { DIENSTEN, scenarioById } from '@dsim/content';
 import { MDO_CASES } from '../mdo/cases';
 import { alarmLabel } from '../icu/format';
-import { appLevelNu, finalize, hourIndex, levelFor, type FinishedRun } from './session';
+import { appLevelNu, finalize, hourIndex, levelFor, setLast, type FinishedRun } from './session';
 
 export const DIENST_CONTEXT: DienstContext = {
   scenario: scenarioById,
@@ -171,6 +171,13 @@ export function sluitDienst(d: Dienst): FinishedRun {
   st.run = finalize(d.runner, 'eigen run', label, { maxSpeed: 1, dienst: { id: d.preset.id, titel: d.preset.titel } });
   emit();
   return st.run;
+}
+
+/** The debrief button of a shift: opens the shift's own ICU run, whatever run was viewed in between (R15.1 B1). */
+export function openDienstDebrief(d: Dienst): FinishedRun {
+  const run = sluitDienst(d);
+  setLast(run);
+  return run;
 }
 
 export function dienstNoot(run: FinishedRun): string | null {

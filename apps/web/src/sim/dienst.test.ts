@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { findBlindTerms, playScript, type Dienst } from '@dsim/scenario';
 import { RUN_SCRIPTS, SCENARIOS, scenarioById } from '@dsim/content';
-import { hourIndex, setAppLevel } from './session';
-import { dienstNoot, dienstOverzicht, klokStilRedenen, sluitDienst, startDienst, tipsGezien, uurStart, wachtrijRegel } from './dienst';
+import { hourIndex, lastRun, referenceRun, setAppLevel, setLast } from './session';
+import { dienstNoot, dienstOverzicht, klokStilRedenen, openDienstDebrief, sluitDienst, startDienst, tipsGezien, uurStart, wachtrijRegel } from './dienst';
 
 const speel = (d: Dienst, tot: number, plan: { stap: number; doe: (x: Dienst) => void }[] = []) => {
   while (d.status === 'loopt' && d.stapIndex < tot) {
@@ -171,5 +171,25 @@ describe('D16: overzicht uit de log', () => {
     expect(run.label).toContain('dienst D1');
     // Een tweede keer sluiten geeft dezelfde run, geen tweede poging.
     expect(sluitDienst(d)).toBe(run);
+  });
+  it('R15.1 B1: de debriefknop opent de run van de dienst, ook na een andere run ertussen, zonder tweede poging', () => {
+    const d = startDienst('D1');
+    d.stil('overdracht', false);
+    speel(d, 200);
+    d.beeindig();
+    const run = sluitDienst(d);
+    // Tussendoor een voorbeeldrun van een andere patiënt bekijken.
+    const ander = referenceRun(RUN_SCRIPTS.find((x) => x.scenario !== d.runner.scenario.id)!.id);
+    setLast(ander);
+    expect(lastRun()).toBe(ander);
+    const open = openDienstDebrief(d);
+    expect(open).toBe(run);
+    expect(lastRun()).toBe(run);
+    expect(lastRun()?.id).toBe(run.id);
+    expect(lastRun()?.scenario.id).toBe(d.runner.scenario.id);
+    expect(lastRun()?.runner.t).toBe(d.runner.t);
+    expect(dienstNoot(lastRun()!)).toMatch(/dienst D1/);
+    // Nog eens openen: dezelfde poging.
+    expect(openDienstDebrief(d).id).toBe(run.id);
   });
 });

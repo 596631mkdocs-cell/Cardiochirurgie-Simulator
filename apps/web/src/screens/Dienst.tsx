@@ -4,7 +4,7 @@ import { audio } from '../audio/audio';
 import { Modal } from '../icu/Dialogs';
 import { MDO_CASES, MDO_SOURCES, rationaleCheck } from '../mdo/cases';
 import { navigate } from '../router';
-import { DIENST_NIET_GEMODELLEERD, DIENSTEN, dienstOverzicht, huidigeDienst, mdoConcept, sluitDienst, startDienst, startKlok, stopKlok, wachtrijRegel } from '../sim/dienst';
+import { DIENST_NIET_GEMODELLEERD, DIENSTEN, dienstOverzicht, huidigeDienst, mdoConcept, openDienstDebrief, sluitDienst, startDienst, startKlok, stopKlok, wachtrijRegel } from '../sim/dienst';
 import { useApp } from '../store';
 import { AppHeader, P, Panel } from '../ui';
 import { IcuRun } from './Icu';
@@ -254,7 +254,7 @@ function Overzicht({ d, onNieuw }: { d: Dienst; onNieuw: () => void }) {
       </table>
       {ended && (
         <div className="scen-actions">
-          <button className="btn primary big" data-testid="dienst-debrief" onClick={() => { sluitDienst(d); navigate('debrief'); }}>Debrief van de IC-patiënt</button>
+          <button className="btn primary big" data-testid="dienst-debrief" onClick={() => { openDienstDebrief(d); navigate('debrief'); }}>Debrief van de IC-patiënt</button>
           <button className="btn big" onClick={onNieuw}>Nieuwe dienst</button>
         </div>
       )}
