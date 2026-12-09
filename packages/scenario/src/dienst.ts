@@ -397,7 +397,8 @@ export class Dienst {
     if (icLiep && this.ic.klaar) this.voegToe({ taak: 'ic', soort: 'ic_einde', stap: this.stapIndex, tekst: `De casus op de IC is afgelopen: ${this.runner.status}` });
     this.openMdo();
     for (const f of this.naStap) f(this);
-    if (this.ic.klaar && this.mdo.klaar) this.beeindig('alles klaar');
+    // Every task, not only the ICU and the MDO: an extra task still running keeps the shift open (R15.1 B5).
+    if (this.taken.every((t) => t.klaar)) this.beeindig('alles klaar');
     else if (this.stapIndex >= this.duurStappen) this.beeindig('tijd verstreken');
   }
 

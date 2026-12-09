@@ -751,3 +751,32 @@ describe('R15.1 B4: eindigen tussen twee stappen geeft dezelfde naspeling', () =
     expect(live.gerekend).toBe(3 * live.invoer.n);
   });
 });
+
+describe('R15.1 B5: "alles klaar" geldt voor alle taken', () => {
+  class Open implements DienstTaak {
+    readonly id = 'open';
+    klaar = false;
+    gestapt = 0;
+    constructor(readonly klaarOp: number | null) {}
+    stap(k: number): void {
+      this.gestapt++;
+      if (this.klaarOp !== null && k + 1 >= this.klaarOp) this.klaar = true;
+    }
+    einde(): void {}
+  }
+  const klaarPlan = () => [...icPlan(script('V6-goed')), focus(300, 'mdo'), { stap: 310, doe: (x: Dienst) => x.handel({ taak: 'mdo', actie: { type: 'voorleggen', keuze: 'correctie', waarom: WHY } }) }];
+  it('een derde taak die nog loopt, houdt de dienst open tot de tijd om is', () => {
+    const t = new Open(null);
+    const d = speel(new Dienst(D1, ctx, [t]), klaarPlan());
+    expect(d.ic.klaar && d.mdo.klaar).toBe(true);
+    expect([d.log.eind_reden, d.log.eind_stap]).toEqual(['tijd verstreken', d.duurStappen]);
+    expect(t.gestapt).toBe(d.duurStappen);
+  });
+  it('een derde taak die zelf eindigt op 1750 s: dan is alles klaar', () => {
+    const t = new Open(1750);
+    const d = speel(new Dienst(D1, ctx, [t]), klaarPlan());
+    expect([d.log.eind_reden, d.log.eind_stap]).toEqual(['alles klaar', 1750]);
+    const r = speelDienstNa(structuredClone(d.log), ctx, [new Open(1750)]);
+    expect([r.log.eind_reden, r.log.eind_stap]).toEqual(['alles klaar', 1750]);
+  });
+});
