@@ -15,8 +15,13 @@
 // geen deuk in de maas onder de punt, of een insteek), als een beeld niet precies twee stappen rekende, of als het
 // pincet niet in elk gemeten beeld drukt.
 //
+// Met --greep (ronde 11.2a, P12): de rekentijd tijdens een greep. Het pincet sluit op de insteekkant van de wond en
+// tilt en kantelt de rand in 91 beelden (til 1,5 mm, 40° kantelen, 1,3 mm terug), de naald hangt erboven. Per beeld
+// twee stappen; A is alleen `sim.update`, B met één uitlezing van de getekende wond (`sim.tekenpunt`). Het beeld waarin
+// het pincet sluit staat apart. Het script stopt met een foutcode als de rand niet wordt gepakt of onderweg glipt.
+//
 // Headless Chromium met softwarerendering; het tekenen zelf is hier niet gemeten. Gebruik:
-//   PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scripts/dev/r11_fysica_ok.mjs [pad/naar/build.html] [--rondes=5]
+//   PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scripts/dev/r11_fysica_ok.mjs [pad/naar/build.html] [--rondes=5] [--greep]
 import { chromium } from 'playwright';
 
 const args = process.argv.slice(2);
@@ -25,10 +30,67 @@ const path = args.find((a) => !a.startsWith('--')) ?? new URL('../../dist/dienst
 const WARM = 6;
 const FRAMES = 91;
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+const GREEP = args.includes('--greep');
 const quant = (list, f) => [...list].sort((x, y) => x - y)[Math.min(list.length - 1, Math.floor(f * list.length))];
 const fmt = (v) => v.toFixed(2).replace('.', ',');
 const all = { koud: { A: [], B: [] }, warm: { A: [], B: [] } };
 let failed = false;
+if (GREEP) {
+  const steps = [];
+  const B = [];
+  const close = [];
+  for (let k = 0; k < rounds; k++) {
+    const p = await b.newPage({ viewport: { width: 1366, height: 768 } });
+    await p.goto('file://' + (path.startsWith('/') ? path : process.cwd() + '/' + path) + '#/ok');
+    const tClick = Date.now();
+    await p.getByRole('radio', { name: /T1/ }).click();
+    await p.waitForFunction(() => !!window.dsimOk.sim().wond);
+    const build = Date.now() - tClick;
+    await p.evaluate(() => window.dsimOk.pose([0, 12, -4], 200));
+    await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 });
+    const r = await p.evaluate(([frames]) => {
+      const s = window.dsimOk.sim();
+      const park = [0, 12, -4];
+      const x = 4;
+      const up = (y, z, pitch, open) => ({ p: [x, y, z], yaw: 90, pitch, turn: 0, open });
+      const one = (f) => { const t0 = performance.now(); const n = s.stepsTaken; s.update(1 / 60, park, 200, 0, 0, f); return { ms: performance.now() - t0, steps: s.stepsTaken - n }; };
+      for (let i = 1; i <= 12; i++) one(up(2 - (2 * i) / 12, -1, 90, 4));
+      const closing = one(up(0, -1, 90, 0));
+      const held = !!s.greep;
+      const a = [];
+      const bb = [];
+      const stepCount = [];
+      for (let i = 1; i <= frames; i++) {
+        const f = i / frames;
+        const t0 = performance.now();
+        const n = s.stepsTaken;
+        s.update(1 / 60, park, 200, 0, 0, up(1.5 * f, -1 - 1.3 * f, 90 - 40 * f, 0));
+        const t1 = performance.now();
+        s.tekenpunt(x, -0.5, 'A');
+        const t2 = performance.now();
+        a.push(t1 - t0);
+        bb.push(t2 - t0);
+        stepCount.push(s.stepsTaken - n);
+      }
+      return { closing: closing.ms, held, a, b: bb, stepCount, greep: s.greep, geglipt: s.geglipt, grepen: s.grepen };
+    }, [FRAMES]);
+    const ok = r.held && !!r.greep && r.geglipt === 0 && r.stepCount.every((n) => n === 2);
+    if (!ok) failed = true;
+    steps.push(...r.a.map((v) => v / 2));
+    B.push(...r.b);
+    close.push(r.closing);
+    console.log(`ronde ${k + 1} greep: ${r.held ? 'gepakt' : 'NIET GEPAKT'}, ${r.geglipt ? 'GEGLIPT' : 'niet geglipt'}, ${r.stepCount.every((n) => n === 2) ? '2 stappen per beeld' : 'STAPPEN KLOPPEN NIET'}; eind: hoek ${r.greep ? fmt(r.greep.hoek) : '–'}°, til ${r.greep ? fmt(r.greep.til) : '–'} mm, kracht ${r.greep ? fmt(r.greep.kracht) : '–'} N; het beeld van het sluiten ${fmt(r.closing)} ms; van de klik op T1 tot de taak met de wondmaas er staat ${build} ms`);
+    console.log(`  per stap (sim.update / 2, n = ${r.a.length}): gemiddeld ${fmt(r.a.reduce((x, y) => x + y, 0) / r.a.length / 2)}, mediaan ${fmt(quant(r.a, 0.5) / 2)}, p95 ${fmt(quant(r.a, 0.95) / 2)}, hoogste ${fmt(Math.max(...r.a) / 2)} ms | per beeld met uitlezing: mediaan ${fmt(quant(r.b, 0.5))}, p95 ${fmt(quant(r.b, 0.95))}, hoogste ${fmt(Math.max(...r.b))} ms`);
+    await p.close();
+  }
+  console.log(`alle rondes greep (n = ${steps.length} beelden): per stap gemiddeld ${fmt(steps.reduce((x, y) => x + y, 0) / steps.length)} ms (P12: hoogstens 4 ms), p95 ${fmt(quant(steps, 0.95))} ms; per beeld met uitlezing p95 ${fmt(quant(B, 0.95))} ms, hoogste ${fmt(Math.max(...B))} ms; het beeld van het sluiten: ${close.map(fmt).join(' / ')} ms`);
+  await b.close();
+  if (failed) {
+    console.error('De meting is niet geldig: zie de regels met NIET GEPAKT, GEGLIPT of STAPPEN KLOPPEN NIET.');
+    process.exit(1);
+  }
+  process.exit(0);
+}
 for (let k = 0; k < rounds; k++) {
   const p = await b.newPage({ viewport: { width: 1366, height: 768 } });
   await p.goto('file://' + (path.startsWith('/') ? path : process.cwd() + '/' + path) + '#/ok');
