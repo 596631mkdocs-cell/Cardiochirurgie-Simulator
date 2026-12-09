@@ -1,7 +1,7 @@
 // `pnpm check`: the five checks that define "a round is done" (CLAUDE.md), with a short summary instead of the
 // full output. Complete logs go to .werk/check/<step>.log, so a build session reads only what failed.
-//   --snel            test, lint and typecheck only (no build, no end-to-end)
-//   --alleen=a,b      only the named steps (test, lint, typecheck, build, e2e)
+//   --snel            test, zwaar (long-running tests), lint and typecheck only (no build, no end-to-end)
+//   --alleen=a,b      only the named steps (test, zwaar, lint, typecheck, build, e2e)
 import { spawnSync } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -21,6 +21,7 @@ const MS_PER_S = 1000;
 
 const steps = [
   { name: 'test', cmd: ['pnpm', 'test'], summary: /^\s*(Test Files|Tests)\s/ },
+  { name: 'zwaar', cmd: ['pnpm', 'test:zwaar'], summary: /^\s*(Test Files|Tests)\s/ },
   { name: 'lint', cmd: ['pnpm', 'lint'], summary: /problems?\b/ },
   { name: 'typecheck', cmd: ['pnpm', 'typecheck'], summary: /error TS/ },
   { name: 'build', cmd: ['pnpm', 'build'], summary: /Statische build|built in/, slow: true },

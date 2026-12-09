@@ -9,6 +9,7 @@
     "dev": "pnpm --filter @dsim/web dev",
     "build": "pnpm --filter @dsim/web build && node scripts/copy-dist.mjs",
     "test": "vitest run",
+    "test:zwaar": "vitest run --config vitest.zwaar.config.ts",
     "test:watch": "vitest",
     "lint": "eslint . && tsc -p tsconfig.json --noEmit",
     "typecheck": "tsc -p tsconfig.json --noEmit",
