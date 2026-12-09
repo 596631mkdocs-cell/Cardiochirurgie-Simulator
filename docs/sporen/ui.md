@@ -1,22 +1,25 @@
 # Werkstand UI-spoor
 
-Bijgewerkt: 6 december 2026.
+Bijgewerkt: 9 december 2026.
 
 ## Waar we zijn
 
-U1, U1.1, U3 (#41) en de aanvulling U3.11–U3.15 (#44) zijn samengevoegd. U4 (debrief als verslag in lagen, voorstel B)
-is gebouwd op branch `claude/happy-brown-r6d3sl` en staat in een pull request (zie `pnpm stand`). Criteria:
-`docs/rondes/ronde-U4.md`; verslag en tegenlezing (T1–T7, alle verwerkt): `docs/verslag-ui-4.md`.
+U1, U1.1, U3 (#41), de aanvulling U3.11–U3.15 (#44) en U4 (debrief als verslag in lagen) zijn samengevoegd.
+Criteria U4: `docs/rondes/ronde-U4.md`; verslag en tegenlezing: `docs/verslag-ui-4.md`.
 
-- De basis staat nog in `apps/web/src/basis.css` (A601); U3 voegt `ic-bed.css` toe, U4 `debrief.css` (in die volgorde).
+- Stijlen samengevoegd (stap 2, branch `claude/wonderful-dijkstra-5uyg52`, eigen pull request): `basis.css` staat nu
+  achteraan in `styles.css`, `ic-bed.css` en `debrief.css` achteraan in `icu.css` (A601 uitgevoerd). De declaraties
+  in `icu.css` die de basis altijd overschreef, zijn weg. Bewijs: dezelfde DOM met de oude vijf en de nieuwe twee
+  bestanden geeft op 14 schermen (1100, 1366 en 1920 px, ook nacht en verminderde beweging) 0 verschillen in de
+  berekende stijl. Het meetscript staat niet in de repo; de werkwijze staat in de pull request.
 - Alleen de U4-controles draaien: `node e2e/u4-alleen.mjs`. De referentie van de debrieftekst maakt
   `node e2e/u4-debrieftekst.mjs` (op een build van `main` e5ffe7a; zie het verslag).
 
 ## Volgende stap
 
-1. Review van U4: de CI en het speelmoment van de gebruiker (een voorbeeldrun en een eigen run in de debrief lezen).
-2. Eigen kleine PR: `basis.css`, `ic-bed.css` en `debrief.css` opnemen in `styles.css` en `icu.css`.
-3. Het IC-scherm wacht tot IC 15.1 is samengevoegd. Daarna: als IC 17.1 stand-by levert, de knop Stand-by in de
+1. Speelmoment U4 (zie hieronder, vraag 4).
+2. Pull request van de stijlsamenvoeging: alleen de CI.
+3. Het IC-scherm wacht tot IC 15.1 en 17.1 zijn samengevoegd. Daarna: als IC 17.1 stand-by levert, de knop Stand-by in de
    medicatietab aanzetten; als IC 17.3 het 12-afleidingen-ECG levert, een plek voor het grote ECG (F8).
 4. Mogelijke volgende ronde: debrief A (tijdlijn als ingang) bovenop B, als het speelmoment daarom vraagt.
 
