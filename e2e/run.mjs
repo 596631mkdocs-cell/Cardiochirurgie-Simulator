@@ -1972,7 +1972,11 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
     const now = await debriefTexts(dp);
     const diff = [];
     for (const [run, parts] of Object.entries(ref)) for (const [k, v] of Object.entries(parts)) if (now[run]?.[k] !== v) diff.push(`${run} / ${k}`);
-    for (const [run, parts] of Object.entries(now)) for (const k of Object.keys(parts)) if (!(k in (ref[run] ?? {}))) diff.push(`nieuw: ${run} / ${k}`);
+    // IC 17.1 added one panel after the reference was written on main: it is content of 17.1, not layout. It must be in
+    // every run; every other part must still match the reference word for word.
+    const ADDED_BY_IC = ['Aanwijzingen in de overdracht'];
+    for (const [run, parts] of Object.entries(now)) for (const k of Object.keys(parts)) if (!(k in (ref[run] ?? {})) && !ADDED_BY_IC.includes(k)) diff.push(`nieuw: ${run} / ${k}`);
+    for (const [run, parts] of Object.entries(now)) for (const k of ADDED_BY_IC) if (!parts[k]) diff.push(`ontbreekt: ${run} / ${k}`);
     const closed = await dp.evaluate(() => document.querySelectorAll('main.debrief details:not([open]) section.panel, main.debrief section.panel[hidden]').length);
     check('U4.6: debrieftekst van alle 22 voorbeeldruns woord voor woord gelijk aan main; geen paneel dicht', Object.keys(ref).length === 22 && Object.keys(now).length === 22 && diff.length === 0 && closed === 0, `${diff.length} verschillen${diff.length ? ': ' + diff.slice(0, 3).join(' | ') : ''}; dicht ${closed}`);
   } catch (e) {
