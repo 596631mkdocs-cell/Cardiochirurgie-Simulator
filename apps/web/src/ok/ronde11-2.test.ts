@@ -152,7 +152,7 @@ const P7_LIST: Record<string, { rows: string[]; hash: string; marked: string }> 
   'ronde10-review.test.ts': { rows: ['M1'], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: '66d5ada00c2cca8c244f100658996f1f2804c9cdd38bba3b5a896d913d28919c' },
   'ronde10.test.ts': { rows: ['M2', 'M4'], hash: '7ca31e673d887a59d04ae57246ab8674aa941964faec6d4be47cb48047051dd4', marked: 'f5ca3af6b4a7b674b3c558026505212d87cd10127486de933ccab3d93cb72a39' },
   'ronde11-review.test.ts': { rows: ['M1'], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: '8c6b01b65521da270c08567c7bd4c46e0036d896d2617f31d26b1551cbbbe3f7' },
-  'ronde11.test.ts': { rows: ['M1', 'M3'], hash: '7e1f863f1e50cde6aeb76dc4833d6a0f1cfbf185f9fcb9af645d92632651e3c1', marked: 'c233a8279c48742eeb237f2b2f9b929aef9ef477199ada28af9e0971240bf9fa' },
+  'ronde11.test.ts': { rows: ['M1', 'M3'], hash: '7e1f863f1e50cde6aeb76dc4833d6a0f1cfbf185f9fcb9af645d92632651e3c1', marked: 'cebd988beed4ba63d01424575916595424cb7d274c29164471d8dbd2366ef412' },
   'ronde7.test.ts': { rows: [], hash: '51a7274cd98f5800ad2b631093dccfe31ee01322ac16d1c65f8910c056feaaab', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde8b.test.ts': { rows: [], hash: '15a0a7715d087cb32d5239e5a660c2c1a7efc1cf15d8209b35e8606b446ee4df', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde9.test.ts': { rows: [], hash: '75c825630d0729670d84d73a1b1c732937d90d5db1041bcb308b946cd77dba8a', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
@@ -162,7 +162,7 @@ const P7_LIST: Record<string, { rows: string[]; hash: string; marked: string }> 
 describe('Ronde 11.2a P7: de lijst van wat mag veranderen', () => {
   it('P7 lijst: buiten de gemerkte regels zijn de testbestanden van rondes 7 tot en met 11.1 ongewijzigd', () => {
     const dir = new URL('./', import.meta.url);
-    const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts') && f !== 'ronde11-2.test.ts');
+    const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts') && f !== 'ronde11-2.test.ts' && f !== 'ronde11-2b.test.ts');
     expect(files.sort()).toEqual(Object.keys(P7_LIST).sort());
     for (const f of files) {
       const lines = readFileSync(new URL(f, dir), 'utf8').split('\n');
@@ -864,7 +864,8 @@ describe('Ronde 11.2a P10: eerlijk gelabeld', () => {
     expect(note).toMatch(/losgelaten staat de rand direct terug, zonder naveren/);
     expect(note).toMatch(/modelgrens zonder bron/);
     expect(note).toContain(`houdkracht (${w.holdForce.toFixed(1).replace('.', ',')} N)`);
-    expect(note).toMatch(/De naald voelt de gekantelde rand nog niet \(subdoel 11\.2b\)/);
+    // Since 11.2b the needle feels the held edge (ronde11-2b.test.ts, label).
+    expect(note).toMatch(/De naald voelt de vastgehouden rand/);
     expect(note).toMatch(/De naald merkt de snede niet: hij gaat eronder door als door heel weefsel/);
     expect(note).toMatch(/scheurt niet/);
     expect(note).toMatch(/modelwaarden \(placeholder\)/);

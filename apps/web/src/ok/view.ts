@@ -93,6 +93,9 @@ const SUTURE_PP = '#2d5bd6';
 const SUTURE_PE = '#2f8f5b';
 /** Lift of a thread lying on the surface, so that it does not flicker into the pad (mm). */
 const THREAD_LIFT = 0.12;
+/** Drawing only (mm): markers lie this far above the surface, and the knot of a laid stitch this far above its ends. */
+const MARK_LIFT = 0.08;
+const KNOT_RISE = 1.2;
 /** Round 10.1: the instrument of the active hand glows a little in this colour. */
 const ACTIVE_GLOW = '#1f4f7a';
 const ACTIVE_GLOW_STRENGTH = 0.55;
@@ -514,7 +517,9 @@ export class OrView {
   private drawHoles(sim: OrSim) {
     if (!sim.opts.needle) return;
     const sizes = drawSizes(sim, this.worldPerPx());
-    const key = `${sim.holes.map((h) => h.length).join(',')}|${sizes.holeR(0).toFixed(3)}`;
+    // Round 11.2b: on a held edge the holes move with it.
+    const held = sim.wond?.vast ? sim.holes.map((h) => (h[0] ? sim.wereldpunt(h[0]).map((v) => v.toFixed(2)).join(',') : '')).join(';') : '';
+    const key = `${sim.holes.map((h) => h.length).join(',')}|${sizes.holeR(0).toFixed(3)}|${held}`;
     if (key === this.holeKey) return;
     this.holeKey = key;
     this.clearGroup(this.holeMarks);
@@ -524,7 +529,14 @@ export class OrView {
       if (!q || h.length > 1) return;
       const disc = new THREE.Mesh(new THREE.CircleGeometry(sizes.holeR(k), 16), mat);
       disc.rotation.x = -Math.PI / 2;
-      disc.position.set(q[0], THREAD_LIFT / 4, q[2]);
+      if (sim.wond?.vast) {
+        // On the held edge: at its place on the turned surface, lying in that surface.
+        const w = sim.wereldpunt(q);
+        const n = sim.wereldpunt([q[0], 1, q[2]]);
+        const up = new THREE.Vector3(n[0] - w[0], n[1] - w[1], n[2] - w[2]).normalize();
+        disc.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), up);
+        disc.position.set(w[0] + up.x * THREAD_LIFT / 4, w[1] + up.y * THREAD_LIFT / 4, w[2] + up.z * THREAD_LIFT / 4);
+      } else disc.position.set(q[0], THREAD_LIFT / 4, q[2]);
       this.holeMarks.add(disc);
     });
   }
@@ -561,14 +573,28 @@ export class OrView {
     const sim = this.sim;
     if (!sim) return;
     const ma = this.ma;
-    const key = `${sim.task}:${sim.targetIdx}:${sim.stitches.length}:${ma ? ma.answers.length : 0}`;
+    // Round 11.2b (tweede tegenlezing T6): on a held edge the markers lie on the turned surface, where the tissue is.
+    const t1 = !ma && sim.task !== 'T0';
+    const held = t1 && sim.wond?.vast ? Array.from({ length: Math.max(0, sim.p.t1Stitches - sim.stitches.length) }, (_, i) => {
+      const m = sim.marker(sim.stitches.length + i);
+      return [...sim.wereldpunt(m.entry), ...sim.wereldpunt(m.exit)].map((v) => v.toFixed(2)).join(',');
+    }).join(';') : '';
+    const key = `${sim.task}:${sim.targetIdx}:${sim.stitches.length}:${ma ? ma.answers.length : 0}|${held}`;
     if (key === this.marksKey) return;
     this.marksKey = key;
     this.clearGroup(this.marks);
     const ring = (p: Vec3, color: string, rr: number, tube = 0.18) => {
       const m = new THREE.Mesh(new THREE.TorusGeometry(rr, tube, 8, 32), new THREE.MeshBasicMaterial({ color }));
-      m.rotation.x = Math.PI / 2;
-      m.position.set(p[0], 0.08, p[2]);
+      if (t1 && sim.wond?.vast) {
+        const w = sim.wereldpunt(p);
+        const n = sim.wereldpunt([p[0], 1, p[2]]);
+        const up = new THREE.Vector3(n[0] - w[0], n[1] - w[1], n[2] - w[2]).normalize();
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), up);
+        m.position.set(w[0] + up.x * MARK_LIFT, w[1] + up.y * MARK_LIFT, w[2] + up.z * MARK_LIFT);
+      } else {
+        m.rotation.x = Math.PI / 2;
+        m.position.set(p[0], MARK_LIFT, p[2]);
+      }
       this.marks.add(m);
     };
     if (ma) {
@@ -804,7 +830,9 @@ export class OrView {
   private drawDone() {
     const sim = this.sim;
     if (!sim) return;
-    const key = `${sim.task}:${sim.stitches.length}`;
+    // Round 11.2b (tweede tegenlezing T6): a stitch laid in a held edge is drawn where that edge is now.
+    const held = sim.wond?.vast ? sim.stitches.map((s) => (s.exit ? [...sim.wereldpunt(s.entry), ...sim.wereldpunt(s.exit)].map((v) => v.toFixed(2)).join(',') : '')).join(';') : '';
+    const key = `${sim.task}:${sim.stitches.length}|${held}`;
     if (key === this.doneKey) return;
     this.doneKey = key;
     this.clearGroup(this.done);
@@ -830,9 +858,12 @@ export class OrView {
     const r = n ? tr : 0.15;
     for (const s of sim.stitches) {
       if (!s.exit) continue;
-      const a = new THREE.Vector3(s.entry[0], 0, s.entry[2]);
-      const b = new THREE.Vector3(s.exit[0], 0, s.exit[2]);
-      const mid = a.clone().add(b).multiplyScalar(0.5).setY(1.2);
+      const ea = sim.wereldpunt([s.entry[0], 0, s.entry[2]]);
+      const eb = sim.wereldpunt([s.exit[0], 0, s.exit[2]]);
+      const a = new THREE.Vector3(ea[0], ea[1], ea[2]);
+      const b = new THREE.Vector3(eb[0], eb[1], eb[2]);
+      const mid = a.clone().add(b).multiplyScalar(0.5);
+      mid.setY(mid.y + KNOT_RISE);
       const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
       this.done.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, r, 6, false), mat));
       const knot = new THREE.Mesh(new THREE.TorusGeometry(n ? Math.max(0.2, 4 * r) : 0.5, n ? 1.2 * r : 0.18, 8, 16), mat);
