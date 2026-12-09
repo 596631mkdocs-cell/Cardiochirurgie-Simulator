@@ -9,6 +9,6 @@ export default defineConfig({
     // The analysis suites are CPU-bound for tens of seconds. With the default worker count the CI runner (2 vCPU)
     // starves the worker heartbeat and vitest fails with "Timeout calling onTaskUpdate" although every test passes.
     pool: 'forks',
-    poolOptions: { forks: { minForks: 1, maxForks: 2 } },
+    poolOptions: { forks: { minForks: 1, maxForks: 1 } },
   },
 });
