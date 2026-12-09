@@ -51,6 +51,9 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
   const { settings } = useApp();
   const [, setTick] = useState(0);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  // After the end the shift is read only: looking back at the MDO or the overview is screen state, not a switch in the
+  // shift log, and leaves the "gezien" times as they were (R15.1 B3, B7).
+  const [terug, setTerug] = useState<'mdo' | 'overzicht'>('overzicht');
   const nieuwRef = useRef(d.nieuw().length);
   // The clock runs while this screen is open, whichever task is shown; it stops when the learner leaves the shift.
   useEffect(() => {
@@ -81,7 +84,7 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
   const overdracht = d.stilOm.includes('overdracht') && !ended;
   const paused = d.stilOm.includes('pauze');
   const nieuw = d.nieuw();
-  const focus: DienstFocus = ended ? 'overzicht' : d.focus;
+  const focus: DienstFocus = ended ? terug : d.focus;
   const casus = MDO_CASES.find((c) => c.id === d.mdo.casus.id);
   const s = d.runner.scenario;
 
@@ -106,23 +109,23 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
           <button className={`btn${focus === 'ic' ? ' primary' : ''}`} aria-pressed={focus === 'ic'} disabled={ended} data-testid="taak-ic" onClick={() => kies('ic')}>
             IC · {s.patient.bed}{d.runner.status !== 'running' ? ` (${d.runner.status})` : ''}
           </button>
-          <button className={`btn${focus === 'mdo' ? ' primary' : ''}`} aria-pressed={focus === 'mdo'} disabled={ended} data-testid="taak-mdo" onClick={() => kies('mdo')}>
+          <button className={`btn${focus === 'mdo' ? ' primary' : ''}`} aria-pressed={focus === 'mdo'} disabled={ended && !d.mdo.besluit} data-testid="taak-mdo" onClick={() => (ended ? setTerug('mdo') : kies('mdo'))}>
             MDO {d.klok(d.mdo.beginStap)} · {MDO_STATUS_NL[d.mdo.status]}
           </button>
-          <button className={`btn${focus === 'overzicht' ? ' primary' : ''}`} aria-pressed={focus === 'overzicht'} disabled={ended} data-testid="taak-overzicht" onClick={() => kies('overzicht')}>
+          <button className={`btn${focus === 'overzicht' ? ' primary' : ''}`} aria-pressed={focus === 'overzicht'} data-testid="taak-overzicht" onClick={() => (ended ? setTerug('overzicht') : kies('overzicht'))}>
             Overzicht
           </button>
           {!ended && <button className="btn" data-testid="dienst-einde" onClick={() => setConfirmEnd(true)}>Dienst beëindigen</button>}
         </nav>
         <section className="wachtrij" aria-label="Wachtrij" aria-live="polite" data-testid="wachtrij">
-          <span className="clk-lab">Wachtrij{nieuw.length ? ` (${nieuw.length} nieuw)` : ''}</span>
+          <span className="clk-lab">Wachtrij{nieuw.length ? ` (${nieuw.length} ${ended ? 'niet gezien' : 'nieuw'})` : ''}</span>
           {nieuw.length === 0 && <span className="muted small">Niets nieuw.</span>}
           {d.mdo.status === 'gepland' && <span className="muted small" data-testid="mdo-gepland">MDO gepland om {d.klok(d.mdo.beginStap)}.</span>}
           <ul>
             {nieuw.slice(-4).map((x) => (
               <li key={x.id} className={`wq wq-${x.soort}${x.prioriteit ? ` pr-${x.prioriteit}` : ''}`} data-testid="wachtrij-item" data-soort={x.soort}>
                 <span>{wachtrijRegel(d, x, settings.rhythmLabels)}</span>
-                <button className="btn small" onClick={() => kies(x.taak)}>{x.taak === 'ic' ? 'Naar de IC' : 'Naar het MDO'}</button>
+                {!ended && <button className="btn small" onClick={() => kies(x.taak)}>{x.taak === 'ic' ? 'Naar de IC' : 'Naar het MDO'}</button>}
               </li>
             ))}
           </ul>

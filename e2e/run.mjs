@@ -1926,6 +1926,27 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
     const noot = await q.locator('[data-testid="dienst-noot"]').innerText();
     const lastRun = await q.evaluate(() => window.dsim.last());
     check('15.1 dienst: de IC-debrief zegt dat de run in de dienst is gespeeld; het IC-runlog is gewoon het runlog', /Gespeeld in de dienst D1/.test(noot) && lastRun.runlog.end_step === s7.log.eind_stap && lastRun.label.includes('dienst D1'), `${noot} | ${lastRun.label}`);
+    // Review R15.1 B1, B3, B7: another run in between, then back to the ended shift.
+    await q.goto(file + '#/ic');
+    await q.locator('details.ref-runs summary').first().click();
+    await q.getByRole('button', { name: 'Voorbeeldrun goed' }).first().click();
+    await q.waitForFunction(() => window.dsim.last() && !window.dsim.last().label.includes('dienst D1'));
+    const tussen = await q.evaluate(() => window.dsim.last());
+    await q.goto(file + '#/dienst/D1');
+    await q.locator('[data-testid="dienst-overzicht"]').waitFor();
+    const knoppen = await q.locator('[data-testid="wachtrij"] button').count();
+    check('15.1 review B7: na het einde biedt de wachtrij geen knoppen die niets doen', knoppen === 0, `${knoppen} knoppen`);
+    const gezienVoor = JSON.stringify((await st()).wachtrij.map((x) => x.gezien));
+    await q.locator('[data-testid="taak-mdo"]').click();
+    await q.locator('[data-testid="dienst-mdo"]').waitFor();
+    const panel = await q.locator('.mdo-panel').count();
+    const s8 = await st();
+    check('15.1 review B3: na het einde is het MDO met de paneltekst terug te lezen; de dienstlog en "gezien" veranderen niet', panel === 1 && JSON.stringify(s8.wachtrij.map((x) => x.gezien)) === gezienVoor && s8.log.regels.length === s7.log.regels.length, `${panel} | ${s8.log.regels.length}/${s7.log.regels.length}`);
+    await q.locator('[data-testid="taak-overzicht"]').click();
+    await q.locator('[data-testid="dienst-debrief"]').click();
+    await q.locator('[data-testid="dienst-noot"]').waitFor();
+    const terug = await q.evaluate(() => window.dsim.last());
+    check('15.1 review B1: de debriefknop van de dienst opent de dienstrun, ook na een andere run ertussen', !tussen.label.includes('dienst D1') && terug.label === lastRun.label && terug.runlog.end_step === s7.log.eind_stap, `${tussen.label} → ${terug.label}`);
   } catch (e) {
     check('15.1 dienst: het blok liep zonder fout', false, String(e).slice(0, 300));
   }
