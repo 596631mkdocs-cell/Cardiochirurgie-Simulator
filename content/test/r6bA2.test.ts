@@ -59,7 +59,7 @@ describe('ronde 6b-A.2 · N7 alleen de verwachte runs veranderen', () => {
   // Round 6b-A.3 changes every V6 run (the hypoxic breathing pattern); its own test (H8) compares V6 with the r6bA2
   // baseline. Here V6 is no longer replayed; the file comparison below still covers 6b-A.2.
   // Round 17.3a (beslispunt 5a) gives K6 its own escape rate: every K6 run changes; ronde17-3 N1 checks K6 instead.
-  const LATER = (b: { scenario: string }) => b.scenario === 'V6' || R17_3_VRIJGESTELD(b);
+  const LATER = (b: { scenario: string; play: string }) => b.scenario === 'V6' || R17_3_VRIJGESTELD(b);
   for (const s of SCENARIOS) for (const v of VARIANTS) {
     if (baselineRuns().filter((x) => x.scenario === s.id && x.variant === v).every((x) => MAY_CHANGE(x) || LATER(x))) continue;
     it(`alleen de verwachte runs veranderen: ${s.id} nr. ${v}`, async () => {

@@ -14,8 +14,8 @@ import { ecgParams, LabResultCard } from './Panels';
 
 type Ecg = NonNullable<LabResult['ecg']>;
 const dot3 = (a: readonly number[], b: readonly number[]) => a.reduce((s, x, i) => s + x * (b[i] as number), 0);
-/** Pacing spikes (6 ms, 1.2) clipped so that only the complexes count. */
-const removeSpike = (v: number) => (Math.abs(v) > 1.1 ? 0 : v);
+/** Running median over nine samples (36 ms): removes the pacing spikes (6 ms) and keeps the wide complexes (≥ 100 ms). */
+const median5 = (v: number[]) => v.map((_, i) => { const w = v.slice(Math.max(0, i - 4), i + 5).sort((a, b) => a - b); return w[Math.floor(w.length / 2)] as number; });
 const P = readEcgParams(resolveParameters(defaultRegister(), { population: 'volwassene', ageYears: 60, weightKg: 75 }).values);
 const sinus: Ecg = { rhythm: 'sinus', hr: 80, paced: false, pacing: 'uit', cpr: false, ischemia: false, pacedAtria: false, atrialRate: 80 };
 
@@ -120,11 +120,12 @@ describe('tegenlezing 17.3a: T3 monitor en ECG, T4 pacing zonder spikes, T5 zaad
     const sch = ecg12(ecgEngineInput(jet), P, 4).schedule;
     const pp = (sch.looseP[2] as number) - (sch.looseP[1] as number);
     expect(60 / pp).toBeCloseTo(atrialRateFor('jet', 200, 150), 6);
-    expect(sheetPaths(ecgSheetData(jet, P, 4)).strip).toBe(sheetPaths({ ...ecg12(ecgEngineInput(jet), P, 4), pInT: false }).strip);
+    expect(sheetPaths(ecgSheetData(jet, P, 4)).strip).toBe(sheetPaths(ecg12(ecgEngineInput(jet), P, 4)).strip);
   });
   it('T3: een breed complex staat op de monitor met hetzelfde teken als het QRS in II van het ECG', () => {
     const { runner } = k6Run();
     const params = ecgParams(runner);
+    const signs: number[] = [];
     for (const [origin, inputs] of [
       ['escape', { rhythm: 'avb3' as const, hr: 60, atrialRate: 130, paced: false, pacing: 'uit' as const }],
       ['paced', { rhythm: 'avb3' as const, hr: 120, atrialRate: 130, paced: true, pacing: 'VVI' as const }],
@@ -132,11 +133,15 @@ describe('tegenlezing 17.3a: T3 monitor en ECG, T4 pacing zonder spikes, T5 zaad
       const sign = Math.sign(dot3(ecgQrsTarget(origin, params), ecgLeadVectors(params).II));
       const g = new SignalGenerator();
       g.inputs = { ...DEFAULT_INPUTS, ...inputs, qrsSign: qrsSignFor(inputs, params) };
-      let mx = 0, mn = 0;
-      for (let k = 0; k < 6 * 250; k++) { const t = k / 250; g.advance(t); const v = removeSpike(g.sample('ecg', t)); mx = Math.max(mx, v); mn = Math.min(mn, v); }
-      expect(sign, origin).toBe(-1);
+      const raw: number[] = [];
+      for (let k = 0; k < 6 * 250; k++) { const t = k / 250; g.advance(t); raw.push(g.sample('ecg', t)); }
+      const v = median5(raw);
+      const mx = Math.max(...v), mn = Math.min(...v);
       expect(Math.sign(mx + mn), origin).toBe(sign);
+      signs.push(sign);
     }
+    // The paced complex points away from II (register axis −70°): the case where the old upright drawing was wrong.
+    expect(signs).toContain(-1);
   });
   it('T4: staat de pacemaker aan zonder gepacete slagen, dan zegt de uitslag dat er geen spikes getekend zijn; anders niet', () => {
     const aai: Ecg = { ...sinus, rhythm: 'avb3', hr: 66, atrialRate: 177, pacing: 'AAI', paced: false };

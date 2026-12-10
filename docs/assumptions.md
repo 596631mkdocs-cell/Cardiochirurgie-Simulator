@@ -1164,3 +1164,13 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A515** (IC 17.3a, A8) Monitor en 12-afleidingen-ECG gebruiken dezelfde slagregels (`beatPlan` in de engine): welke
   slag paced is, waar spikes staan, of een P gevoeld of geblokkeerd is. AAI in een totaal AV-blok geeft geen spikes als
   de engine de boezems niet paced (`pacedAtria` onwaar), zoals op de monitor.
+- **A516** (IC 17.3a, tegenlezing T8) De richtingen van het infarctgebied (voorwand, onderwand), van het
+  rechterbundeltakblok, de septale q, de JT-ondergrens en de 10 ms tussen boezemspike en P staan als benoemde
+  tekenconstanten in `ecg12.ts` (allowlist met reden), niet in het register. Grootte en duur staan wel in het register.
+  Het zijn modelkeuzes; een expert kan ze herzien (V367).
+- **A517** (IC 17.3a, tegenlezing T1–T4) (1) Lopen boezems en kamers los maar varieert de afstand van P tot complex
+  over de strook minder dan één PR-interval, dan zegt het ECG dat de P-top op zijn plek lijkt te blijven. (2) Ischemie
+  verschuift het ST ook na een breed complex (escape, gepacet, VT), op ECG en monitor. (3) De monitor tekent een breed
+  complex met het teken van het QRS in II uit dezelfde hartvector. Bij JET krijgt het ECG de boezemfrequentie van de
+  monitor (de bestaande tekenconventie 0,7 × de frequentie in `atrialRateFor`). (4) Staat de pacemaker aan zonder
+  gepacete slagen in het model, dan tekent het ECG geen spikes en zegt het dat.

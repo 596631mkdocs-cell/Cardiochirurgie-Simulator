@@ -266,7 +266,7 @@ describe('tegenlezing 17.3a: T1 K6 over 100 patiëntnummers, T2 ST bij brede com
       expect(a5?.driftMs ?? 0, `nr. ${variant} +5 s`).toBeGreaterThanOrEqual(80);
     }
   });
-  it('T1: "P-top lijkt stil te staan" alleen als de P in 10 s minder verschuift dan haar eigen duur; beide kanten', () => {
+  it('T1: "P-top lijkt stil te staan" alleen als de afstand P–complex in 10 s minder varieert dan het PR-interval; beide kanten', () => {
     const p = resolveEcgParams('zuigeling');
     const base = { rhythm: 'avb3' as const, paced: false, pacing: 'uit' as const, cpr: false, ischemia: false, pacedAtria: false };
     expect(ecg12({ ...base, hr: 66, atrialRate: 132 }, p, 3).schedule.pLocked).toBe(true);

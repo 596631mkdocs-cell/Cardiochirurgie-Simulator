@@ -290,6 +290,11 @@ function qrsSupra(p: EcgParams): { wavelets: Wavelet[]; dur: number } {
 }
 
 /** Target direction of the net QRS area of a beat of this origin. */
+/** Sign of the net QRS of a ventricular origin in lead II (+1 or −1): the monitor draws its wide complex the same way. */
+export function ecgQrsSignII(origin: EcgOrigin, p: EcgParams): number {
+  return Math.sign(dot(ecgQrsTarget(origin, p), ecgLeadVectors(p).II)) || 1;
+}
+
 export function ecgQrsTarget(origin: EcgOrigin, p: EcgParams): Vec3 {
   if (origin === 'escape') return ecgDirection(p.escapeAxisDeg, p.escapeAnteriorDeg);
   if (origin === 'paced') return ecgDirection(p.pacedAxisDeg, p.pacedAnteriorDeg);
@@ -331,7 +336,12 @@ function beatShape(origin: EcgOrigin, p: EcgParams, ischemia: boolean, meanRr: n
   }
   const q = qrsVent(origin, p);
   const tVec = scale(q.target, -p.ventTRel * p.ventAmpRel * p.qrsAmpMv);
-  return { wavelets: [...q.wavelets, { t0: q.dur, dur: jt, vec: tVec, shape: 't' }], st: null, qrsDur: q.dur };
+  // Tegenlezing 17.3a (T2): ischaemia shifts the ST segment of wide complexes too (same vector, after the wide QRS);
+  // the interpretation key names ST changes whenever the model is ischaemic.
+  const st: StSegment | null = ischemia
+    ? { rise0: q.dur - ST_RISE_S, j: q.dur, peak: q.dur + Math.SQRT1_2 * jt, end: q.dur + jt, vec: scale(ecgDirection(p.stAxisDeg, p.stAnteriorDeg), p.stIschemiaMv) }
+    : null;
+  return { wavelets: [...q.wavelets, { t0: q.dur, dur: jt, vec: tVec, shape: 't' }], st, qrsDur: q.dur };
 }
 
 function pWavelets(onset: number, p: EcgParams): Wavelet[] {
@@ -361,6 +371,11 @@ export interface EcgSchedule {
   meanRr: number;
   /** Did the strip draw the P wave inside the T wave of the previous beat (coupling not visible)? */
   pInT: boolean;
+  /**
+   * Tegenlezing 17.3a (T1): P waves on their own clock whose distance to the next complex varies over the strip by less
+   * than one PR interval. Atria and ventricles then look coupled (for instance 2:1) although they are dissociated.
+   */
+  pLocked: boolean;
 }
 
 /** Atrial pacing: the spike comes this long before its P wave (s); the same 10 ms as the monitor. */
@@ -369,7 +384,7 @@ const SPIKE_TO_P_S = 0.01;
 export function ecgSchedule(e: EcgState, p: EcgParams, seed: number, tEnd = ECG12_STRIP_S): EcgSchedule {
   const meanRr = SEC_PER_MIN / Math.max(MIN_HR, Number.isFinite(e.hr) ? e.hr : 0);
   const plan = beatPlan({ rhythm: e.rhythm, paced: e.paced, pacing: e.pacing, pacedAtria: e.pacedAtria, pacingBlock: e.pacingBlock, dddLowerRate: dddPacesAtLowerRate(e.pacingBlock, e.hr, e.atrialRate) });
-  const out: EcgSchedule = { beats: [], looseP: [], meanRr, pInT: false };
+  const out: EcgSchedule = { beats: [], looseP: [], meanRr, pInT: false, pLocked: false };
   const phase = new Rng(deriveSeed(seed, 'ecg12:fase'));
   const spike = p.spikeMs * MS;
   if (e.rhythm !== 'vf' && e.rhythm !== 'asystole') {
@@ -396,6 +411,18 @@ export function ecgSchedule(e: EcgState, p: EcgParams, seed: number, tEnd = ECG1
     const pp = SEC_PER_MIN / Math.max(MIN_HR, e.atrialRate);
     const pPhase = new Rng(deriveSeed(seed, 'ecg12:p-fase'));
     for (let t = -LEAD_IN_S + pPhase.uniform() * pp; t < tEnd; t += pp) out.looseP.push(t);
+    // Interval from the last loose P wave to each complex on the strip; its spread is how far the P moves.
+    const gaps = out.beats.filter((b) => b.tq >= 0 && b.tq < tEnd).flatMap((b) => {
+      const before = out.looseP.filter((t) => t <= b.tq);
+      return before.length ? [b.tq - (before[before.length - 1] as number)] : [];
+    });
+    // On a circle of one P-P interval: a P wave that passes the complex is no jump of a whole P-P interval.
+    if (gaps.length > 1) {
+      const g = gaps.map((x) => x % pp).sort((a, b) => a - b);
+      let widest = (g[0] as number) + pp - (g[g.length - 1] as number);
+      for (let k = 1; k < g.length; k++) widest = Math.max(widest, (g[k] as number) - (g[k - 1] as number));
+      out.pLocked = pp - widest < p.prMs * MS;
+    }
   }
   // Coupled P wave inside the T wave of the previous beat: the coupling cannot be read from the strip.
   if (out.beats.some((b) => b.pOnsets.length) && e.rhythm !== 'af') {

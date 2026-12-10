@@ -332,6 +332,27 @@ Controle).
 - **De aannames A470–A478, A490–A502 en vragen V360–V364, V370–V373** waren bij een merge (`46ffe1c`, 15.1) uit
   `docs/assumptions.md` en `docs/open-questions.md` weggevallen. Ze staan weer onderaan, letterlijk uit `20576eb`.
 - **Het grote ECG-scherm** (inzoomen, meten) is voor het UI-spoor (F8); de regel staat in `docs/sporen/ui.md`.
+- **Monitor tegen ECG (T3, deels):** de monitor tekent geen RBTB-breedte bij K7 en houdt zijn eigen compressieartefact
+  (60/110 en 0,7 in de code van de monitor, nu ook als `ecg.cpr.*` in het register). Samentrekken is een volgende stap.
+- **AAI in een totaal AV-blok** paced de boezems niet in de engine; ECG en monitor tekenen dan geen spikes, het ECG zegt
+  dat (T4).
+
+## Tegenlezing (17.3a, blind, Opus)
+
+Acht bevindingen op `2336715`. Tests eerst in `c5d8…` (zie de git-log, "tests eerst voor T1-T5 en T7"): T1, T2, T3
+en T4 waren rood; T5 en T7 zijn tests die er nog niet waren en vangen hun mutatie (zaad `Math.random` in `Panels.tsx`;
+`ST_ISCHEMIA_MV` op −0,4), beide nagespeeld.
+
+| | Bevinding | Wat ermee gedaan is |
+| --- | --- | --- |
+| T1 (blokkerend) | K6 leest bij 17 van 100 patiëntnummers op het moment van de omslag nog als 2:1 | Proef over 100 nummers: bij de omslag 17 onder 80 ms, 5 s later 0. Het rooster kent nu `pLocked` (afstand P–complex varieert minder dan één PR, rond gemeten over één P-P), en de uitslag zegt dan dat de P-top op zijn plek lijkt te blijven (A517). Test over 100 nummers: ≥ 80 ms of de zin, en 5 s later altijd ≥ 80 ms. Escape 66 blijft |
+| T2 | Bij brede complexen geen ST terwijl de sleutel ST-afwijkingen noemt | ST ook na escape, gepacet en VT, op ECG en monitor; test op de projectie in II (± 0,03 mV) |
+| T3 | Monitor en II spreken elkaar tegen (teken breed complex, boezemfrequentie bij JET) | Monitor tekent het brede complex met het teken uit de hartvector (`ecgQrsSignII`); ECG krijgt bij JET de boezemfrequentie van de monitor. RBTB-breedte en het compressieartefact op de monitor blijven zoals ze waren (in "Wat nog niet klopt") |
+| T4 | Pacemaker aan, geen gepacete slagen: geen spikes, geen label | Zin op de uitslag; test aan beide kanten. De oorzaak (AAI in totaal AV-blok niet gemodelleerd in de engine) blijft |
+| T5 | Zaad van de tekening in de kaart niet getoetst | Test op `LabResultCard` met het zaad van de run en een ander zaad |
+| T6 | `r17_1_referentie.ts --controle` faalt op K6 | Script laat de vooraf vrijgestelde K6-runs weg en zegt hoeveel: 420 runs gelijk, 42 vrijgesteld |
+| T7 | A7 vergelijkt met een vast getal | Test vergelijkt de ST in II met `ST_ISCHEMIA_MV` van de monitor |
+| T8 (klein) | Richtingen (infarct, RBTB, septale q) als tekenconstante in code | Niet verplaatst: richting is meetkunde van het model, grootte en duur staan in het register. Vastgelegd als A516 en V367 |
 
 ## Eigen controle tegen `docs/lessen-uit-reviews.md` (17.3a)
 

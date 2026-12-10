@@ -44,10 +44,18 @@ const GRID_MINOR = gridPath(1, STRIP_W, SHEET_H);
 const GRID_MAJOR = gridPath(5, STRIP_W, SHEET_H);
 const calPath = (base: number) => `M0 ${base}H2V${base - MM_PER_MV}H7V${base}H${CAL_MM}`;
 
+/**
+ * Tegenlezing 17.3a (T3): the ECG gets the atrial rate the monitor draws (in JET the drawing convention of
+ * atrialRateFor), so that the monitor and the printed ECG show the same P waves.
+ */
+export function ecgEngineInput(ecg: NonNullable<LabResult['ecg']>): NonNullable<LabResult['ecg']> {
+  return { ...ecg, atrialRate: atrialRateFor(ecg.rhythm, ecg.hr, ecg.atrialRate) };
+}
+
 /** The 12-lead ECG of a stored result (signals computed when shown, never stored). */
-export function ecgSheetData(ecg: NonNullable<LabResult['ecg']>, params: EcgParams, seed: number): Ecg12 & { pInT: boolean } {
-  const e = ecg12(ecg, params, seed);
-  return { fs: e.fs, leads: e.leads, pInT: e.schedule.pInT };
+export function ecgSheetData(ecg: NonNullable<LabResult['ecg']>, params: EcgParams, seed: number): Ecg12 & { pInT: boolean; pLocked?: boolean } {
+  const e = ecg12(ecgEngineInput(ecg), params, seed);
+  return { fs: e.fs, leads: e.leads, pInT: e.schedule.pInT, pLocked: e.schedule.pLocked };
 }
 
 /** The rhythm strip: lead II of the 12-lead ECG, 10 s, as samples (mV every dt seconds). */
@@ -77,10 +85,12 @@ export function sheetPaths(e: Ecg12): { leads: { lead: EcgLead; x: number; y: nu
  * 25 mm/s, 10 mm/mV, with a calibration pulse on every row.
  */
 export function EcgSheet({ ecg, params, seed, large }: { ecg: NonNullable<LabResult['ecg']>; params: EcgParams; seed: number; large?: boolean }) {
-  const { paths: p, pInT } = useMemo(() => {
+  const { paths: p, pInT, pLocked } = useMemo(() => {
     const e = ecgSheetData(ecg, params, seed);
-    return { paths: sheetPaths(e), pInT: e.pInT };
+    return { paths: sheetPaths(e), pInT: e.pInT, pLocked: e.pLocked === true };
   }, [ecg, params, seed]);
+  // Tegenlezing 17.3a (T4): pacing switched on without paced beats in the model draws no spikes; say so.
+  const pacingSilent = ecg.pacing !== 'uit' && !ecg.paced;
   const rows = SHEET_COLS[0]!.length;
   return (
     <>
@@ -103,12 +113,16 @@ export function EcgSheet({ ecg, params, seed, large }: { ecg: NonNullable<LabRes
       <text x={STRIP_W - 2} y={SHEET_H - 1.5} className="scale" textAnchor="end">25 mm/s · 10 mm/mV</text>
     </svg>
     {pInT && <p className="muted small" data-testid="ecg12-p-in-t">{ECG12_P_IN_T_NOTE}</p>}
+    {pLocked && <p className="muted small" data-testid="ecg12-p-locked">{ECG12_LOCKED_NOTE}</p>}
+    {pacingSilent && <p className="muted small" data-testid="ecg12-pacing">{ECG12_PACING_NOTE}</p>}
     </>
   );
 }
 
 /** Round 17.3a (A14): what the 12-lead ECG does not model, and a coupling the drawing cannot show. */
 export const ECG12_NOTE = 'Twaalf afleidingen getekend uit de modeltoestand (één hartvector), geen echte registratie. Niet gemodelleerd: het QT-interval (alleen een tekenconventie), elektrolyten, voltages en lichaamsbouw, en regionale ischemie (ST volgt één ischemiegetal, overal hetzelfde patroon).';
+export const ECG12_LOCKED_NOTE = 'Boezems en kamers lopen hier los van elkaar, maar hun frequenties staan nu bijna in een vaste verhouding: op deze strook lijkt de P-top op zijn plek te blijven. Een later ECG of een langere strook laat de dissociatie zien.';
+export const ECG12_PACING_NOTE = 'De pacemaker staat aan, maar het model heeft nu geen gepacete slagen: er zijn geen spikes getekend. Of de pacemaker hier geremd wordt of niet vangt, laat dit ECG niet zien.';
 export const ECG12_P_IN_T_NOTE = 'Bij deze frequentie valt de P-top in de T-top: hoe P-top en complex op elkaar volgen, is op dit ECG niet te zien.';
 
 /**

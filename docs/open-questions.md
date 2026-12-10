@@ -454,3 +454,5 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   (A512); zonder die override leest het ECG als 2:1-blok.
 - **V366** (IC 17.3a) Welke ECG-normen (PR, QRS-breedte, frontale as, voltages) horen bij neonaat, zuigeling, kind en
   adolescent, en na een Fallot- of VSD-correctie? Nu zijn neonaat en kind opgevuld uit zuigeling en volwassene (A514).
+- **V367** (IC 17.3a, tegenlezing T8) Kloppen de richtingen van het voorwand- en onderwandgebied, het beeld van het
+  rechterbundeltakblok (late R in V1, late S in I) en de septale q zoals het model ze tekent (A516)?
