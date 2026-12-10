@@ -29,6 +29,10 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
   `docs/kalibratie/R6bA4-gevoeligheid.json` en `.md`; `--controle` rekent alles opnieuw en vergelijkt, `--rapport`
   schrijft alleen het rapport). `kalibratie_voorspel.ts --schrijf` schrijft nu v3 voor de vragenlijst R6-2;
   `kalibratie_vragenlijst_verschil.ts` maakt de tabel R6-1 tegen R6-2 met de voorspelling van v3.
+- Ronde 17: `r17_1_referentie.ts` en `r17_3_referentie.ts` (referentie N1 van 17.1 en 17.3: alle casussen, vaste
+  patiëntnummers en voorbeeldruns; `--controle` vergelijkt en stopt met code 1 bij een verschil buiten de vrijstelling
+  in `content/test/r17-3-vrij.ts`); `r17_3_ecg/` (prototype van het 12-afleidingen-ECG met `proef.ts`, `mutatie`,
+  `determinisme`).
 - Na 6b-A.4: `prioriteit.ts` (schrijft `docs/kalibratie/prioriteit.md`, de registerwaarden geordend naar invloed op het
   beloop, voor de expertbeoordeling; opnieuw draaien als de analyse of het register verandert); `f14_vocht_V1.ts`
   (F14 van het speelmoment van 2 december: MAP, CVD en slagvolume per 30 s na een kristalloïdbolus in V1, met en zonder
