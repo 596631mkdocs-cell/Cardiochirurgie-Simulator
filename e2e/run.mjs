@@ -10,7 +10,7 @@ const file = 'file://' + new URL('../dist/dienstsimulator.html', import.meta.url
 const results = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`); };
 
-const TEST = { abg: 'Bloedgas arterieel', vbg: 'Veneus bloedgas (ScvO2)', co: 'Cardiac output', echo: 'Echo hart (metingen)', cxr: 'Thoraxfoto (schematisch beeld)', exam: 'Lichamelijk onderzoek', coag: 'Stolling (PT/INR, APTT, ACT, fibrinogeen, trombocyten)', ecg: 'ECG-ritmestrook (afleiding II)' };
+const TEST = { abg: 'Bloedgas arterieel', vbg: 'Veneus bloedgas (ScvO2)', co: 'Cardiac output', echo: 'Echo hart (metingen)', cxr: 'Thoraxfoto (schematisch beeld)', exam: 'Lichamelijk onderzoek', coag: 'Stolling (PT/INR, APTT, ACT, fibrinogeen, trombocyten)', ecg: 'ECG (12 afleidingen)' };
 const DEVICE = { geen: 'Geen zuurstof', neusbril: 'Neusbril', masker: 'Zuurstofmasker', highflow: 'High-flow neusbril', cpap: 'CPAP / NIV-masker' };
 const nl = (x) => String(x).replace('.', ',');
 const fio2 = (x) => x.toFixed(2).replace('.', ',');
@@ -832,6 +832,19 @@ const shown = await p.evaluate(() => ({
   text: document.querySelector('.labs')?.textContent ?? '',
 }));
 check('uitslag: ritmestrook en thoraxfoto als beeld, zonder conclusie in de tekst', shown.cxr && shown.strip && !shown.exam && !blindHits(shown.text, terms.V6).length && !/sinusritme|verdichting/i.test(shown.text));
+// IC round 17.3a (A13, A14): the ECG result is a 12-lead ECG (3×4 plus a rhythm strip II) with its honest labels.
+const ecg12Shown = await p.evaluate(() => {
+  const svg = document.querySelector('.labcard svg[data-testid="ecg12"]');
+  const card = svg?.closest('.labcard');
+  return {
+    leads: svg ? [...svg.querySelectorAll('g[data-lead]')].map((g) => g.getAttribute('data-lead')) : [],
+    traces: svg ? [...svg.querySelectorAll('g[data-lead] path.trace')].filter((x) => (x.getAttribute('d') ?? '').split('L').length > 100).length : 0,
+    scale: svg?.textContent?.includes('25 mm/s · 10 mm/mV') ?? false,
+    text: card?.textContent ?? '',
+  };
+});
+check('R17.3 ECG V6: de ECG-uitslag toont twaalf afleidingen in 3×4 en een ritmestrook II, met papiersnelheid en ijking', ecg12Shown.leads.join() === 'I,II,III,aVR,aVL,aVF,V1,V2,V3,V4,V5,V6,II-ritme' && ecg12Shown.traces === 13 && ecg12Shown.scale, `${ecg12Shown.leads.join()} / ${ecg12Shown.traces}`);
+check('R17.3 eerlijke labels: de uitslag zegt wat het ECG niet modelleert (QT, elektrolyten, voltages, regionale ischemie), niet meer "overige afleidingen niet gemodelleerd"', /Niet gemodelleerd: het QT-interval/.test(ecg12Shown.text) && /elektrolyten/.test(ecg12Shown.text) && /voltages/.test(ecg12Shown.text) && /regionale ischemie/.test(ecg12Shown.text) && !/overige afleidingen/.test(ecg12Shown.text) && /trainingssimulatie/i.test(await p.locator('body').innerText()), ecg12Shown.text.slice(0, 200));
 const cxrId = await p.evaluate(() => window.dsim.runner().labs.find((l) => l.test === 'cxr').id);
 await p.getByRole('button', { name: 'Simulatie hervatten' }).click();
 await p.locator(`.labcard[data-lab-id="${cxrId}"]`).getByRole('button', { name: 'Interpretatie vastleggen' }).click();
@@ -1971,7 +1984,7 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
     // Fable T4: een handeling op de IC via het scherm gaat door de dienst (dienstlog, replay), niet buiten haar om.
     await acties.getByRole('button', { name: 'Onderzoek', exact: true }).click();
     const ond = q.getByRole('dialog', { name: 'Onderzoek aanvragen' });
-    await ond.getByRole('checkbox', { name: 'ECG-ritmestrook (afleiding II)' }).check();
+    await ond.getByRole('checkbox', { name: 'ECG (12 afleidingen)' }).check();
     await ond.getByRole('button', { name: /^Aanvragen/ }).click();
     const h0 = await st();
     await q.evaluate(() => window.dsim.dienst.stappen(1));
