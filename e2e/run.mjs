@@ -2163,7 +2163,10 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
     await dp.setViewportSize({ width: 1366, height: 768 });
     const now = await debriefTexts(dp);
     const diff = [];
-    for (const [run, parts] of Object.entries(ref)) for (const [k, v] of Object.entries(parts)) if (now[run]?.[k] !== v) diff.push(`${run} / ${k}`);
+    // IC 17.3a (beslispunt 5a) changes the course of K6 (own escape rate, K6 0.9.0), fixed beforehand by case: its texts
+    // may differ from the reference, but every part must still be there.
+    const CHANGED_BY_IC_17_3 = (run) => run.includes('· K6 ·');
+    for (const [run, parts] of Object.entries(ref)) for (const [k, v] of Object.entries(parts)) if (now[run]?.[k] !== v && !(CHANGED_BY_IC_17_3(run) && typeof now[run]?.[k] === 'string')) diff.push(`${run} / ${k}`);
     // IC 17.1 added one panel after the reference was written on main: it is content of 17.1, not layout. It must be in
     // every run; every other part must still match the reference word for word.
     const ADDED_BY_IC = ['Aanwijzingen in de overdracht'];

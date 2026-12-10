@@ -10,6 +10,7 @@ import nulmeting from './reference/r6bA1-nulmeting.json';
 import laatste from './reference/r6bA3-nulmeting.json';
 import { NEW_PARAMETERS } from '../../packages/physio-engine/test/r6bA1-parameters';
 import { baselineRuns, endFingerprint, fingerprint, playBaselineRun, runKey, VARIANTS } from './r6bA1-runs';
+import { R17_3_VRIJGESTELD } from './r17-3-vrij';
 
 /**
  * Give the Vitest worker a macrotask turn between the many synchronous tests. Without it the worker's RPC to the main
@@ -41,7 +42,8 @@ describe('ronde 6b-A.1 · M2 uitkomst exact gelijk aan de laatste nulmeting (na 
   for (const s of SCENARIOS) for (const v of VARIANTS) {
     it(`uitkomsthash gelijk aan de nulmeting: ${s.id} nr. ${v}`, async () => {
       await yieldToWorker();
-      for (const b of baselineRuns().filter((x) => x.scenario === s.id && x.variant === v)) {
+      // Round 17.3a (beslispunt 5a) changes every K6 run (own escape rate, K6 0.9.0); ronde17-3 N1 checks K6 instead.
+      for (const b of baselineRuns().filter((x) => x.scenario === s.id && x.variant === v && !R17_3_VRIJGESTELD(x))) {
         const r = playBaselineRun(b);
         const k = runKey(b);
         expect(r.runlog.outcome_hash, k).toBe(latest.runs[k]?.outcome_hash);
@@ -51,7 +53,8 @@ describe('ronde 6b-A.1 · M2 uitkomst exact gelijk aan de laatste nulmeting (na 
     });
   }
 
-  for (const [k, log] of Object.entries(latest.runlogs)) {
+  // K6: see above (17.3a); its stored runlogs belong to K6 0.8.0.
+  for (const [k, log] of Object.entries(latest.runlogs).filter(([, l]) => l.scenario_id !== 'K6')) {
     it(`replay van de nulmeting is identiek: ${k}`, async () => {
       await yieldToWorker();
       const rep = replay(scenarioById(log.scenario_id) as NonNullable<ReturnType<typeof scenarioById>>, JSON.parse(JSON.stringify(log)) as RunLog);
