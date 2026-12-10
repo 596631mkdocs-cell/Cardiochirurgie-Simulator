@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { defaultRegister } from '@dsim/parameters';
-import { ENGINE_VERSION, ECG_LEADS, beatPlan, ecg12, ecg12Seed, readEcgParams, type EcgState } from '@dsim/physio-engine';
+import { ENGINE_VERSION, ECG_LEADS, beatPlan, ecg12, ecg12Seed, ecgDirection, ecgLeadVectors, readEcgParams, type EcgState } from '@dsim/physio-engine';
+const dot = (a: readonly number[], b: readonly number[]) => a.reduce((s, x, i) => s + x * (b[i] as number), 0);
 import { ScenarioRunner, type RunnerAction } from '@dsim/scenario';
 import { SCENARIOS, scenarioById } from '@dsim/content';
 import { check, caseMoment, caseMoments, MUTATIONS, resolveEcgParams, type Case } from './ecg-controle';
@@ -245,5 +246,47 @@ describe('N1–N4 (17.3a): wat niet mag veranderen', () => {
     // Every field of the ECG parameters is read from the register.
     const src = readFileSync(new URL('../../packages/physio-engine/src/ecg12.ts', import.meta.url), 'utf8');
     for (const id of ids) expect(src, id).toContain(id.startsWith('ecg.lead.v') && id.endsWith('_azimuth_deg') ? 'ecg.lead.v${k}_azimuth_deg' : `'${id}'`);
+  });
+});
+
+describe('tegenlezing 17.3a: T1 K6 over 100 patiëntnummers, T2 ST bij brede complexen', () => {
+  it('T1: op het moment van de omslag is de dissociatie te zien (≥ 80 ms), of het ECG zegt dat de P-top stil lijkt te staan; 5 s later altijd te zien', () => {
+    for (let variant = 0; variant < 100; variant++) {
+      const r = new ScenarioRunner(sc('K6'), { variant });
+      while (r.patient.rhythm.kind === 'sinus' && r.t < 1800) r.step();
+      const at = () => ({ rhythm: r.snap.rhythm, hr: r.snap.hr, paced: false, pacing: 'uit' as const, cpr: false, ischemia: false, pacedAtria: false, atrialRate: r.snap.atrialRate });
+      const params = readEcgParams(r.params.values);
+      const e0 = ecg12(at(), params, 11);
+      const a0 = measure(e0).atrial;
+      expect(a0?.kind === 'los' && (a0.driftMs ?? 0) >= 80 || e0.schedule.pLocked, `nr. ${variant}`).toBe(true);
+      const t0 = r.t;
+      while (r.t < t0 + 5) r.step();
+      const a5 = measure(ecg12(at(), params, 11)).atrial;
+      expect(a5?.kind, `nr. ${variant} +5 s`).toBe('los');
+      expect(a5?.driftMs ?? 0, `nr. ${variant} +5 s`).toBeGreaterThanOrEqual(80);
+    }
+  });
+  it('T1: "P-top lijkt stil te staan" alleen als de P in 10 s minder verschuift dan haar eigen duur; beide kanten', () => {
+    const p = resolveEcgParams('zuigeling');
+    const base = { rhythm: 'avb3' as const, paced: false, pacing: 'uit' as const, cpr: false, ischemia: false, pacedAtria: false };
+    expect(ecg12({ ...base, hr: 66, atrialRate: 132 }, p, 3).schedule.pLocked).toBe(true);
+    expect(ecg12({ ...base, hr: 66, atrialRate: 142 }, p, 3).schedule.pLocked).toBe(false);
+    expect(ecg12({ ...base, rhythm: 'sinus', hr: 120, atrialRate: 120 }, p, 3).schedule.pLocked).toBe(false);
+  });
+  it('T2: ischemie geeft ook bij brede complexen (escape, gepacet, VT) een ST-verschuiving in II, de projectie van de ST-vector', () => {
+    const p = resolveEcgParams('volwassene');
+    const stII = p.stIschemiaMv * dot(ecgDirection(p.stAxisDeg, p.stAnteriorDeg), ecgLeadVectors(p).II);
+    for (const e of [
+      { rhythm: 'avb3' as const, hr: 45, paced: false, pacing: 'uit' as const, atrialRate: 90 },
+      { rhythm: 'avb3' as const, hr: 80, paced: true, pacing: 'VVI' as const, atrialRate: 90 },
+      { rhythm: 'vt' as const, hr: 160, paced: false, pacing: 'uit' as const, atrialRate: 90 },
+    ]) {
+      const s = { ...e, cpr: false, pacedAtria: false };
+      const a = ecg12({ ...s, ischemia: true }, p, 5).leads.II;
+      const b = ecg12({ ...s, ischemia: false }, p, 5).leads.II;
+      const d = a.map((x, i) => x - (b[i] as number));
+      const extreme = d.reduce((m, x) => (Math.abs(x) > Math.abs(m) ? x : m), 0);
+      expect(Math.abs(extreme - stII), e.rhythm + e.pacing).toBeLessThanOrEqual(0.03);
+    }
   });
 });

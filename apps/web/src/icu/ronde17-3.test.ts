@@ -4,13 +4,18 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
 import { defaultRegister, resolveParameters } from '@dsim/parameters';
-import { ECG_LEADS, ecg12, ecg12Seed, readEcgParams, type LabResult } from '@dsim/physio-engine';
+import { ECG_LEADS, ecg12, ecg12Seed, ecgLeadVectors, ecgQrsTarget, readEcgParams, type LabResult } from '@dsim/physio-engine';
 import { playScript, type ScenarioRunner } from '@dsim/scenario';
 import { RUN_SCRIPTS, scenarioById } from '@dsim/content';
-import { ECG12_NOTE, ECG12_P_IN_T_NOTE, EcgSheet, ecgSheetData, sheetPaths, stripSamples } from './Results';
+import { atrialRateFor, ECG12_LOCKED_NOTE, ECG12_NOTE, ECG12_P_IN_T_NOTE, ECG12_PACING_NOTE, ecgEngineInput, EcgSheet, ecgSheetData, sheetPaths, stripSamples } from './Results';
+import { DEFAULT_INPUTS, SignalGenerator, ST_ISCHEMIA_MV } from '../monitor/signals';
+import { qrsSignFor } from './monitor-inputs';
 import { ecgParams, LabResultCard } from './Panels';
 
 type Ecg = NonNullable<LabResult['ecg']>;
+const dot3 = (a: readonly number[], b: readonly number[]) => a.reduce((s, x, i) => s + x * (b[i] as number), 0);
+/** Pacing spikes (6 ms, 1.2) clipped so that only the complexes count. */
+const removeSpike = (v: number) => (Math.abs(v) > 1.1 ? 0 : v);
 const P = readEcgParams(resolveParameters(defaultRegister(), { population: 'volwassene', ageYears: 60, weightKg: 75 }).values);
 const sinus: Ecg = { rhythm: 'sinus', hr: 80, paced: false, pacing: 'uit', cpr: false, ischemia: false, pacedAtria: false, atrialRate: 80 };
 
@@ -92,5 +97,57 @@ describe('A14: eerlijke labels', () => {
     expect(renderToStaticMarkup(createElement(EcgSheet, { ecg: fast, params: inf, seed: 1 }))).toContain(ECG12_P_IN_T_NOTE);
     expect(ecgSheetData(sinus, P, 1).pInT).toBe(false);
     expect(renderToStaticMarkup(createElement(EcgSheet, { ecg: sinus, params: P, seed: 1 }))).not.toContain(ECG12_P_IN_T_NOTE);
+  });
+});
+
+describe('tegenlezing 17.3a: T3 monitor en ECG, T4 pacing zonder spikes, T5 zaad in de kaart, T7 ST tegen de monitor', () => {
+  it('T5: de uitslagkaart tekent met het zaad van de run en het id van de uitslag, niet met een ander zaad', () => {
+    const { runner, labs } = k6Run();
+    const l = labs[0]!;
+    const card = renderToStaticMarkup(createElement(LabResultCard, { l, runner, units: 'nl' }));
+    const sheet = (seed: number) => renderToStaticMarkup(createElement(EcgSheet, { ecg: l.ecg!, params: ecgParams(runner), seed }));
+    expect(card).toContain(sheet(ecg12Seed(runner.runlog.seed, l.id)));
+    expect(card).not.toContain(sheet(ecg12Seed(runner.runlog.seed, l.id) + 1));
+  });
+  it('T7: de ST-daling in II van het ECG is die van de monitor (± 0,03 mV)', () => {
+    const a = ecg12({ ...sinus, ischemia: true }, P, 3).leads.II;
+    const b = ecg12(sinus, P, 3).leads.II;
+    const extreme = a.map((x, i) => x - (b[i] as number)).reduce((m, x) => (Math.abs(x) > Math.abs(m) ? x : m), 0);
+    expect(Math.abs(extreme - ST_ISCHEMIA_MV)).toBeLessThanOrEqual(0.03);
+  });
+  it('T3: bij JET tekent het ECG de P-toppen op dezelfde boezemfrequentie als de monitor', () => {
+    const jet: Ecg = { ...sinus, rhythm: 'jet', hr: 200, atrialRate: 150 };
+    const sch = ecg12(ecgEngineInput(jet), P, 4).schedule;
+    const pp = (sch.looseP[2] as number) - (sch.looseP[1] as number);
+    expect(60 / pp).toBeCloseTo(atrialRateFor('jet', 200, 150), 6);
+    expect(sheetPaths(ecgSheetData(jet, P, 4)).strip).toBe(sheetPaths({ ...ecg12(ecgEngineInput(jet), P, 4), pInT: false }).strip);
+  });
+  it('T3: een breed complex staat op de monitor met hetzelfde teken als het QRS in II van het ECG', () => {
+    const { runner } = k6Run();
+    const params = ecgParams(runner);
+    for (const [origin, inputs] of [
+      ['escape', { rhythm: 'avb3' as const, hr: 60, atrialRate: 130, paced: false, pacing: 'uit' as const }],
+      ['paced', { rhythm: 'avb3' as const, hr: 120, atrialRate: 130, paced: true, pacing: 'VVI' as const }],
+    ] as const) {
+      const sign = Math.sign(dot3(ecgQrsTarget(origin, params), ecgLeadVectors(params).II));
+      const g = new SignalGenerator();
+      g.inputs = { ...DEFAULT_INPUTS, ...inputs, qrsSign: qrsSignFor(inputs, params) };
+      let mx = 0, mn = 0;
+      for (let k = 0; k < 6 * 250; k++) { const t = k / 250; g.advance(t); const v = removeSpike(g.sample('ecg', t)); mx = Math.max(mx, v); mn = Math.min(mn, v); }
+      expect(sign, origin).toBe(-1);
+      expect(Math.sign(mx + mn), origin).toBe(sign);
+    }
+  });
+  it('T4: staat de pacemaker aan zonder gepacete slagen, dan zegt de uitslag dat er geen spikes getekend zijn; anders niet', () => {
+    const aai: Ecg = { ...sinus, rhythm: 'avb3', hr: 66, atrialRate: 177, pacing: 'AAI', paced: false };
+    expect(renderToStaticMarkup(createElement(EcgSheet, { ecg: aai, params: P, seed: 1 }))).toContain(ECG12_PACING_NOTE);
+    expect(renderToStaticMarkup(createElement(EcgSheet, { ecg: { ...aai, pacing: 'uit' }, params: P, seed: 1 }))).not.toContain(ECG12_PACING_NOTE);
+    expect(renderToStaticMarkup(createElement(EcgSheet, { ecg: { ...aai, pacing: 'VVI', paced: true, hr: 100 }, params: P, seed: 1 }))).not.toContain(ECG12_PACING_NOTE);
+  });
+  it('T1: lijkt de P-top stil te staan tegen het complex, dan zegt de uitslag dat de dissociatie op deze strook niet te zien is', () => {
+    const inf = readEcgParams(resolveParameters(defaultRegister(), { population: 'zuigeling', ageYears: 0.5, weightKg: 6 }).values);
+    const locked: Ecg = { ...sinus, rhythm: 'avb3', hr: 66, atrialRate: 132 };
+    expect(renderToStaticMarkup(createElement(EcgSheet, { ecg: locked, params: inf, seed: 1 }))).toContain(ECG12_LOCKED_NOTE);
+    expect(renderToStaticMarkup(createElement(EcgSheet, { ecg: { ...locked, atrialRate: 142 }, params: inf, seed: 1 }))).not.toContain(ECG12_LOCKED_NOTE);
   });
 });
