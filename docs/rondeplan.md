@@ -26,8 +26,8 @@ staat in `docs/tijdpad-R2.md`. Nieuwe rondes staan elk in een eigen bestand in
 | 6b-B | IC | Kalibratie met de vragenlijst | wacht op de ingevulde vragenlijst | hieronder (ronde 6b) |
 | 8c | IC | Vrij oefenen in de IC: wat als | 8c.1 en 8c.2 in main; herstel na review R8c in PR #39; 8c.3 gebouwd, gestapeld op #39, wacht op speelmoment | `docs/rondes/ronde-8c.md` |
 | 10 | OK | Twee instrumenten tegelijk: het pincet (desktop; VR ligt stil) | 10.0 en 10.1 in `main`; 10.2–10.4 na ronde 11 | `docs/rondes/ronde-10.md` |
-| 11 | OK | Weefsel dat echt vervormt | 11.1 in `main` (#46), review R11.1 verwerkt (eigen pull request); 11.2a (snede en greep) gebouwd, gestapeld op de criteria (#51); 11.2b volgt | `docs/rondes/ronde-11.md` |
-| 12 | OK | Draad en knopen | na 11 | hieronder |
+| 11 | OK | Weefsel dat echt vervormt | 11.1 en 11.2a in `main` (#46, #62, #66); 11.2b in PR #69, wacht op review | `docs/rondes/ronde-11.md` |
+| 12 | OK | Draad en knopen | meting gedaan en criteria 12.1 klaar, wachten op beslissingen; bouwen na 11.2 | `docs/rondes/ronde-12.md` |
 | 13 | OK | Canulatie met tabaksbuidelhechting | wacht op de chirurg | hieronder |
 | 15 | IC en OK | De dienstmodus (M6): één klok met een taakwachtrij | 15.1: criteria in PR #52 (alleen docs); bouw gestapeld op #50 | `docs/rondes/ronde-15.md` |
 | 17 | IC | De patiënt aan bed (na het speelmoment van 2 december) | 17.1 gebouwd, PR #50; review R17.1 (#58) in verwerking | `docs/rondes/ronde-17.md` |
