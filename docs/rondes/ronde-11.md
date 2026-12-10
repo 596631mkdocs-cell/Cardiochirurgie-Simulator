@@ -1040,7 +1040,7 @@ Testbestand: `apps/web/src/ok/ronde11-3.test.ts`, tenzij anders genoemd. Steken 
 | --- | --- | --- | --- |
 | Q1 | **Piek per gat.** Elk gat houdt de grootste zijwaartse belasting bij sinds het ontstond of voor het laatst scheurde of werd doorgesneden, van naald en draad, per vaste stap (ook de stappen binnen één beeld; les 37). Na een scheur begint hij opnieuw. Dezelfde rechte beweging geeft bij 10, 30, 60, 120, 1000 Hz en de onregelmatige reeks dezelfde piek, bitgelijk (les 2) | `Q1 piek per gat`, `Q1 beeldsnelheid`, `Q1 na een scheur` | Geen piek per gat |
 | Q2 | **Blijvende oprekking.** Onder de drempel rekt een gat niet (0,25 mm zijwaarts: 0); erboven volgens de formule, en meer belasting geeft nooit minder oprekking. Net onder en net boven de drempel (les 16, 26). Scheuren en doorsnijden blijven zoals ze zijn | `Q2 oprekking`, `Q2 drempel beide kanten` | Gat 0,274 mm na 1 mm zijwaarts |
-| Q3 | **Welke steek lekt.** Bij de standaardwaarden: een goede steek 4-0, 5-0 en 6-0 rond is in elk gat dicht; 1 mm zijwaarts, 1 mm wrikken naar de wond, een scheur, een doorgesneden gat en een gat zonder draad lekken; 0,25 mm zijwaarts niet; een scheur lekt meer dan 1 mm zijwaarts. Een omgekeerd snijdende naald volgens beslispunt 3 | `Q3 welke steek lekt` (een tabel van gevallen, elk met de verwachte uitslag) | Geen drukproef |
+| Q3 | **Welke steek lekt.** Bij de standaardwaarden: een goede steek 4-0, 5-0 en 6-0 rond is in elk gat dicht; 1 mm zijwaarts, 1 mm wrikken naar de wond, een scheur, een doorgesneden gat en een gat zonder draad lekken; 0,25 mm zijwaarts niet; een scheur lekt meer dan 1 mm zijwaarts. Een goede steek met een omgekeerd snijdende naald lekt, en de debrief zegt dat het van de naald komt (besluit 3) | `Q3 welke steek lekt` (een tabel van gevallen, elk met de verwachte uitslag) | Geen drukproef |
 | Q4 | **Lekdruk, beide kanten.** Een gat met rand gelijk aan de draadomtrek ligt op de grens: een proefdruk net onder de lekdruk geeft dicht, net erboven lekt (les 16, 26, 40). De lekdruk volgt de formule en schaalt met E van het kussen | `Q4 lekdruk` | – |
 | Q5 | **Wat het scherm toont, telt de debrief.** Na de taak: per gat dicht of lekt, lekdruk en stroom, in paneel en debrief uit dezelfde functie (les 1, 28); een melding bij de drukproef die zegt hoeveel gaten lekken (les 25). End-to-end: de regel staat in het paneel na een taak | `Q5 paneel en debrief`; e2e `OK ronde 11.3 (Q5)` | – |
 | Q6 | **Eerlijk gelabeld.** Paneel en debrief zeggen: alleen de steekgaten zijn getest, de wondlijn telt als dicht (ronde 12); de proefdruk is geen bloeddruk; een schuine insteek en herhaald wrikken lekken in dit model niet op zichzelf; alle waarden zijn placeholders zonder bron. Een uitblijvend lek mag niet als "veilig" overkomen: de tekst zegt "dicht in deze proef" | `Q6 label`; e2e | – |
@@ -1083,6 +1083,17 @@ Tot dan aannames, placeholder:
 4. **Hoe streng (rekdrempel).** Met 0,15 × de scheurkracht blijft een zwaai van ±0,2 mm dicht en is ±0,3 mm net open.
    Of een gewone hand met de muis daaronder blijft, is niet gemeten. Voorstel: bouwen met 0,15, op het speelmoment een
    paar gewone steken opnemen en de drempel net boven hun piek leggen. Kies je niets: 0,15 tot het speelmoment.
+
+## Besloten door de gebruiker (10 december 2026): de beslispunten van 11.3
+
+"Akkoord": alle vier de voorstellen.
+1. Een lek telt nog niet als fout: eigen regel in de debrief, buiten "fouten" en de score, zolang er geen bron is.
+2. De modelnaam wordt `ok-11.3`; de beschermde regels en lijsten met hashes die daardoor veranderen, komen vooraf in
+   de lijst van wat mag veranderen (Q7).
+3. Terugveer 0,30: een goede steek met een omgekeerd snijdende naald lekt (placeholder); de debrief zegt dat het lek
+   van de naald komt, niet van de techniek.
+4. Rekdrempel 0,15 × de scheurkracht tot het speelmoment; daar worden gewone steken opgenomen en wordt de drempel net
+   boven hun piek gelegd.
 
 ## Kleine keuzes, door de bouwer gemaakt (11.3)
 
