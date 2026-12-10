@@ -222,6 +222,27 @@ check('start: melding “niet voor klinisch gebruik” zichtbaar', await p.getBy
 // UI round U1: the training banner is the first line of the screen; the ICU shift is the one main button.
 const u1Banner = await p.locator('.training-banner').boundingBox();
 check('U1: trainingsbalk staat bovenaan, over de volle breedte', u1Banner !== null && u1Banner.y === 0 && u1Banner.width === 1366 && u1Banner.height <= 30, JSON.stringify(u1Banner));
+{
+  // UI round U5a: one token set, a legible P mark, the training notice inside a landmark (docs/rondes/ronde-U5.md).
+  const u5a = await p.evaluate(() => {
+    const roots = [...document.styleSheets].flatMap((sh) => [...sh.cssRules]).filter((r) => r instanceof CSSStyleRule && r.selectorText === ':root').length;
+    const pm = document.querySelector('.training-banner .pmark');
+    const LANDMARK = 'header, nav, main, aside, footer, [role="dialog"], [role="region"], [role="banner"], [role="navigation"], [role="main"], [role="complementary"], [role="contentinfo"]';
+    const loose = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const el = n.parentElement;
+      if (!n.textContent.trim() || !el || el.closest('script, style, template')) continue;
+      if (!el.getClientRects().length) continue;
+      if (!el.closest(LANDMARK)) loose.push(n.textContent.trim().slice(0, 30));
+    }
+    return { roots, pmFont: pm ? getComputedStyle(pm).fontSize : null, pmBottom: pm ? pm.getBoundingClientRect().bottom : null, bannerBottom: document.querySelector('.training-banner')?.getBoundingClientRect().bottom, loose };
+  });
+  check('U5a.1: één :root voor de hele app', u5a.roots === 1, `${u5a.roots} :root-regels`);
+  check('U5a.2: P-merkje in de trainingsbalk is 12 px en past in de balk', u5a.pmFont === '12px' && u5a.pmBottom <= u5a.bannerBottom, `${u5a.pmFont}, onderkant ${u5a.pmBottom} / ${u5a.bannerBottom}`);
+  const notice = p.getByRole('complementary', { name: 'Trainingsmelding' });
+  check('U5a.3: trainingsmelding is een landmark met naam, en alle tekst op het startscherm staat in een landmark', (await notice.count()) === 1 && (await notice.innerText()).includes('Trainingssimulatie, niet voor klinisch gebruik') && u5a.loose.length === 0, u5a.loose.slice(0, 3).join(' | '));
+}
 check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder "Voor experts"', (await p.locator('.start-main').count()) === 1 && (await p.locator('.start-main').innerText()).startsWith('IC-dienst') && (await p.getByRole('region', { name: 'Andere oefeningen' }).getByRole('button').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'OK-simulator|MDO|Fysiologie-lab' && (await p.getByRole('region', { name: 'Voor experts' }).getByRole('button').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'Reviewmodus|Parameterregister');
 {
   // UI round U1, own context so the setting does not leak: night mode dims surfaces, not the alarms, and a tile

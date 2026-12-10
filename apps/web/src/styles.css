@@ -1,27 +1,3 @@
-:root {
-  --bg: #07090c;
-  --panel: #11151b;
-  --panel-2: #1c222b;
-  --line: #262c35;
-  --border: #39424e;
-  --text: #e8ecf1;
-  --text-2: #d5dbe3;
-  --muted: #a8b0ba;
-  --ecg: #3ddc84;
-  --abp: #ff6b6b;
-  --cvp: #6fb3ff;
-  --pap: #f2c744;
-  --spo2: #4de3e3;
-  --co2: #f1f3f5;
-  --temp: #f0a35e;
-  --alarm-high: #ff4d4d;
-  --alarm-mid: #f2c744;
-  --alarm-low: #4de3e3;
-  --focus: #9fc4ff;
-  --font: Inter, system-ui, sans-serif;
-  --font-num: 'Barlow Semi Condensed', Inter, sans-serif;
-  color-scheme: dark;
-}
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.35; }
@@ -57,7 +33,7 @@ select { background: var(--panel-2); border: 1px solid var(--border); border-rad
 
 .disclaimer { flex: none; padding: 5px 14px; background: var(--panel-2); border-radius: 6px; font-size: 13px; color: var(--text-2); display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .disclaimer strong { font-weight: 600; }
-.pmark { display: inline-block; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font-size: 10px; font-weight: 600; line-height: 14px; vertical-align: 1px; margin: 0 2px; color: var(--text-2); font-family: var(--font); }
+.pmark { display: inline-block; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font-size: var(--fs-xs); font-weight: 600; line-height: 14px; vertical-align: 1px; margin: 0 2px; color: var(--text-2); font-family: var(--font); }
 
 .toolbar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 6px 12px; background: var(--panel); border-radius: 8px; }
 .screen-title { font-size: 16px; font-weight: 600; margin-right: 6px; }
@@ -247,7 +223,8 @@ input[type='range'] { width: 100%; accent-color: #cfd6df; height: 22px; }
  * Visual base (UI track, round U1): colours, type, space, buttons, alarms, training banner, night mode.
  * Rationale and the contrast checks: docs/ui/basis.md. These are UI values, not clinical ones.
  *
- * Formerly basis.css. It redefines the tokens above (so every screen follows) and restyles the shared components.
+ * Formerly basis.css. Since U5a it holds the only :root, so every token has one definition; it also restyles the
+ * shared components.
  * icu.css comes after this file; the declarations there that the base used to override have been removed.
  */
 :root {
@@ -315,6 +292,13 @@ input[type='range'] { width: 100%; accent-color: #cfd6df; height: 22px; }
   --ecg: #4fdc8a;
   --spo2: #4de0e0;
   --co2: #e9edf2;
+  /* Monitor colours that the base does not redefine (U5a: one :root for the whole app). */
+  --abp: #ff6b6b;
+  --cvp: #6fb3ff;
+  --pap: #f2c744;
+  --temp: #f0a35e;
+  --alarm-low: #4de3e3;
+  color-scheme: dark;
 }
 
 /* Night mode lowers surfaces and text, not the alarms (no filter over the whole screen any more). */

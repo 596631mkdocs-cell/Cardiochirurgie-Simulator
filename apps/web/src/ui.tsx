@@ -10,12 +10,12 @@ import { copyText } from './storage';
 export function TrainingBanner() {
   const { t } = useApp();
   return (
-    <div className="training-banner" role="note">
+    <aside className="training-banner" aria-label={t('disclaimer.label')}>
       <strong>{t('disclaimer.main')}</strong>
       <span className="banner-extra">
         {t('disclaimer.waves')} <PlaceholderText />
       </span>
-    </div>
+    </aside>
   );
 }
 
