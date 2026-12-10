@@ -1,8 +1,8 @@
 # Werkstand OK-spoor
 
-Bijgewerkt: 2026-12-07 (11.2b af: twee tegenlezingen verwerkt, pull request op 11.2a; 11.2a af en pull request #66), 2026-12-06 (pull request van het herstel #62; `main` met #51, #52 en #54 binnengehaald), 2026-12-05 (review R11.1 verwerkt, twee tegenlezingen verwerkt, `main` met #49 binnengehaald), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch).
-Branch van deze stand: `ronde-11-2b-naald-rand` (gestapeld op `ronde-11-2a-snede-greep`, #66): subdoel 11.2b, de
-naald op de vastgehouden rand. Model van de OK-fysica: `ok-11.2` (beslispunt 10).
+Bijgewerkt: 2026-12-10 (11.2a en 11.2b in `main` via #66 en #69, review R11.2 achteraf; criteria 11.3 geschreven en door de gebruiker besloten), 2026-12-07 (11.2b af: twee tegenlezingen verwerkt, pull request op 11.2a; 11.2a af en pull request #66), 2026-12-06 (pull request van het herstel #62; `main` met #51, #52 en #54 binnengehaald), 2026-12-05 (review R11.1 verwerkt, twee tegenlezingen verwerkt, `main` met #49 binnengehaald), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch).
+Branch van deze stand: `ronde-11-3-criteria` (vanaf `main`, met #73): criteria van subdoel 11.3, gaten met een grootte
+die lekken (deel D van `docs/rondes/ronde-11.md`, Q1–Q11). Nog geen pull request; nog niet gebouwd.
 
 Branches van dit spoor:
 
@@ -10,8 +10,9 @@ Branches van dit spoor:
 | --- | --- | --- |
 | `ronde-11-1-herstel-r11-1` | Review R11.1 verwerkt (B1–B7) | #62, samengevoegd in `main` |
 | `ronde-11-2-randen` | Criteria 11.2 (alleen docs) | #51, samengevoegd in `main` (`73f7f05`) |
-| `ronde-11-2a-snede-greep` | 11.2a: de snede en de greep van het pincet (P1–P12), twee tegenlezingen verwerkt | #66 (basis `ronde-11-1-herstel-r11-1`, die al in `main` zit; beslispunt 11); volledige review |
-| `ronde-11-2b-naald-rand` | 11.2b: de naald op de vastgehouden rand (P13–P17), twee tegenlezingen verwerkt | naar `ronde-11-2a-snede-greep` (nummer: `pnpm stand`); volledige review |
+| `ronde-11-2a-snede-greep` | 11.2a: de snede en de greep van het pincet (P1–P12), twee tegenlezingen verwerkt | #66, samengevoegd in `main`; review R11.2 achteraf |
+| `ronde-11-2b-naald-rand` | 11.2b: de naald op de vastgehouden rand (P13–P17), twee tegenlezingen verwerkt | #69, samengevoegd in `main`; review R11.2 achteraf |
+| `ronde-11-3-criteria` | Criteria 11.3 (Q1–Q11), vier beslispunten besloten op 10 december; prototype in `scripts/dev/r11_3/` | nog geen |
 
 ## Waar we zijn
 
@@ -79,9 +80,9 @@ Branches van dit spoor:
 
 ## Volgende stap
 
-1. Review van 11.2a (#66) en 11.2b (de pull request op `ronde-11-2a-snede-greep`); samenvoegen van onder naar boven.
-2. Daarna: criteria voor het volgende OK-subdoel (voorstel: één stelsel per gat, of de tafel en het contact van 11.2a;
-   beslispunten 9 en 12).
+1. **11.3 bouwen** (`/ronde-bouw 11.3`) zodra de gebruiker dat zegt: op `ronde-11-3-criteria`, criteria Q1–Q11 en de
+   besluiten van 10 december in deel D van `docs/rondes/ronde-11.md`. Model `ok-11.3`.
+2. Review R11.2 (Astra, achteraf, issue "Review R11.2") verwerken met `/review-verwerken R11.2` zodra die er is.
 3. **Speelmoment 11.1** van de gebruiker: T1 en T0 spelen op de laptop; voelt de huid nu echt, en haalt de laptop
    minstens 30 beelden per seconde in T1 (N8)?
 4. **Speelmoment 11.2a**: een rand pakken en everteren; voelt de bediening goed (V251), en is de rekgrens (2) niet te
@@ -160,7 +161,7 @@ Niet zelf samenvoegen.
 Aannames A200–A399, vragen V200–V299. Uitgedeeld: A200–A221 en V200–V208 (rondes 9 en 10), A260–A265 en V240–V243
 (de meting voor ronde 11), A266–A274 en V244–V246 (11.1), A275–A280 en V247–V249 (11.2a, op zijn eigen branch),
 A286–A288 en A290–A295, V251–V252 (11.2a, na het herstel en de tegenlezingen), A281–A285, A289 en V250 (review
-R11.1), A296–A303 en V253–V254 (11.2b). Volgende vrije nummers: **A304 en V255**;
+R11.1), A296–A303 en V253–V254 (11.2b); 11.3 heeft in de criteria nog geen nummers uitgedeeld. Volgende vrije nummers: **A304 en V255**;
 A222–A259 en V209–V239 blijven ongebruikt, zodat de volgorde niet terugspringt. De lessen van het OK-spoor: 21–29
 (review R10.0) en 36–39 (review R11.1) in `docs/lessen-uit-reviews.md`; 34 en 35 zijn van het IC-spoor (pull
 requests #49 en #53).
