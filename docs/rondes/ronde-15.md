@@ -198,3 +198,159 @@ Bij de bouw vastgelegd:
 
 Na de reactie van het OK-spoor in #59 heeft het taakcontract een optionele `tot(τ, dt)`: rekenen tot de doorlopende
 tijd, zonder dat de uitkomst verandert. De overige punten voor de OK-taak staan in V373, voor 15.2.
+
+# 15.2 — Urgentie, deadline en gevolg; de telefoon (criteria, nog niet gebouwd)
+
+Opgesteld 10 december 2026 op `ronde-15-2-criteria` (vanaf `main` `aa950ca`, 15.1 en 17.1 samengevoegd). Er is nog
+niets gebouwd. Volgens de verdeling van 15.1 (beslispunt 3) bouwt het IC-spoor 15.2a; de OK-oproep als taak (15.2b) is
+van het OK-spoor en begint pas na ronde 12. Dit bestand legt voor 15.2b alleen vast wat het contract levert.
+
+## Samenvatting 15.2 (voor de gebruiker)
+
+1. Wat er komt: elk ding in de dienst krijgt een **urgentie**, een **deadline** en een **gevolg** als je te laat bent.
+   Een alarm waar niemand naar kijkt, wordt na een tijd doorgebeld door de verpleegkundige; een MDO waar je niet komt,
+   besluit zonder jou; een telefoontje dat je niet opneemt, gaat naar de achterwacht.
+2. **De telefoon** wordt een taak: in de dienst gaat de telefoon (SEH, afdeling, lab, OK-coördinator). Opnemen kost
+   klok-tijd; je kiest een antwoord. Niet opnemen heeft een gevolg dat je ziet.
+3. Nieuwe preset **D2** met drie telefoontjes naast V6 en M2; D1 blijft zoals hij is.
+4. Het dienstoverzicht toont per item: ontstaan, deadline, wanneer je het oppakte, hoe laat, en het gevolg.
+5. De fysiologie verandert niet: de patiënt op de IC loopt bit voor bit als los. Een gevolg is een bericht, een besluit
+   zonder jou of een escalatie, nooit een stille verbetering.
+6. Beslissing 1: wat het MDO doet als je niet komt. Beslissing 2: wat de telefoontjes zijn (inhoud) en of opnemen je van
+   de IC weghaalt. Beslissing 3: of een gevolg ooit de patiënt mag veranderen (de verpleegkundige die zelf handelt).
+7. Beslissing 4: of het OK-spoor zijn OK-oproep (15.2b) als eigen subdoel na ronde 12 bouwt, met dit contract.
+
+## Wat 15.2a wel en niet is
+
+Wel:
+- een **taakbrede afspraak voor urgentie, deadline en gevolg** in `packages/scenario/src/dienst.ts`: elk wachtrij-item
+  en elke taak kan een urgentie (`hoog`, `middel`, `laag`), een deadline (stap) en een gevolg (wat er gebeurt als de
+  deadline verstrijkt zonder dat je het oppakte) dragen. "Oppakken" is per soort vastgelegd (zie T4);
+- **escalatie van IC-alarmen**: een alarm dat niet gezien is, wordt na een vaste tijd per prioriteit een telefoontje van
+  de verpleegkundige ("Bed 1 belt: SpO2 laag, al 2 minuten"). Daarna, als ook dat niet opgepakt wordt, de achterwacht.
+  Het alarm zelf en de patiënt veranderen niet;
+- **het MDO met een deadline**: kom je niet binnen de deadline na het begin, dan besluit het panel zonder jou (beslispunt
+  1). Het overzicht noemt dat "besloten zonder jou", met de neiging van het panel uit de casus;
+- **de telefoon als taak** (`TelefoonTaak`): een telefoontje met begintijd, beller, urgentie, deadline om op te nemen,
+  duur van het gesprek, een vraag met keuzes (zoals het MDO), en een gevolg bij niet opnemen. Opnemen zet je focus op de
+  telefoon voor de duur van het gesprek (beslispunt 2);
+- een **preset D2** (V6, M2 en drie telefoontjes), met een schema dat bij de start weigert wat niet kan;
+- het **dienstoverzicht** met per item: ontstaan, deadline, opgepakt, te laat (s) en gevolg, alles uit de dienstlog;
+- een **dienstlog met de nieuwe regels** (opnemen, antwoord, gevolg), intern formaat `dsim-dienst-intern/2`; replay.
+
+Niet:
+- de OK-oproep als taak (15.2b, OK-spoor, na ronde 12). Wel levert 15.2a in het contract wat die taak nodig heeft:
+  urgentie, deadline, gevolg en de punten van V373 die niet van de OK zelf afhangen (zie "15.2b");
+- een score of oordeel over je volgorde (15.3). 15.2a legt vast wat 15.3 nodig heeft;
+- een gevolg dat de fysiologie raakt (beslispunt 3); de verpleegkundige handelt niet zelf;
+- een export of import van een dienst (15.4); `dsim-runlog/1` verandert niet;
+- gesprekken met ouders aan de telefoon (ronde 16.3, na 15.2).
+
+## Eerst zelf gekeken (stand `main` `aa950ca`, probe in deze sessie, niet bewaard)
+
+Preset D1 (V6 om 10:45, MDO M2 om 10:50 = 300 s, duur 1800 s), stap voor stap gespeeld met `Dienst` uit
+`packages/scenario/src/dienst.ts`:
+
+| Spel | Einde dienst | IC | MDO | Wachtrij |
+| --- | --- | --- | --- | --- |
+| altijd op de IC, niets doen | tijd verstreken, 1800 | overleden op 1740 s | niet afgerond | 10 alarmen (182 … 1146 s), `mdo_begin` 300 nooit gezien, `ic_einde` 1740 |
+| naar het MDO op 300 s, daar blijven, niets op de IC | tijd verstreken, 1800 | overleden op 1740 s | niet afgerond (geen besluit) | 10 items **nooit gezien** (alarmen 360 … 1146 s en `ic_einde`) |
+| V6-goed op de IC, MDO nooit | tijd verstreken, 1800 | gestabiliseerd op 833 s | niet afgerond | `mdo_begin` 300 nooit gezien |
+| V6-goed, MDO 300–330 met besluit op 320 | alles klaar, 833 | gestabiliseerd 833 s | besloten op 320 | alles gezien |
+
+- **Te laat of nooit heeft nu geen gevolg dat de dienst laat zien.** Wie in het MDO blijft, ziet tien alarmen niet en de
+  patiënt overlijdt; de dienst meldt dat alleen als ongezien item. Niemand belt. Het MDO zonder jou is "niet afgerond" en
+  heeft geen gevolg; het scherm zegt dat ook (`apps/web/src/sim/dienst.ts:23`: "Te laat komen bij het MDO heeft in deze
+  versie nog geen gevolg").
+- **Urgentie bestaat alleen als alarmprioriteit** (`WachtrijItem.prioriteit`, uit de tekst "Alarm (hoog)" van de
+  runner). Uitslagen, oproepen en het MDO hebben er geen. Er is geen deadline en geen duur.
+- **Er is geen telefoon.** De oproepen in de wachtrij komen uit de runner en gaan alleen over collega's die jij belde
+  (`oproepTekst`, `dienst.ts:478`) of het reanimatieteam. Niemand belt jou van buiten de IC.
+- **Een OK-achtige oproep bestaat al op de IC**: "Re-exploratie aangevraagd: de OK wacht op de chirurg"
+  (`packages/scenario/src/runner.ts:1836`). Dat is een gebeurtenis van de IC-casus, geen OK-taak.
+- **Het MDO kent een neiging van het panel** (`tendency` in `apps/web/src/mdo/cases.ts`): een besluit zonder jou kan
+  daaruit komen zonder nieuwe inhoud.
+- **Het taakcontract** (`DienstTaak`: `stap`, `tot`, `einde`, `klaar`) heeft geen urgentie of deadline. "Alles klaar"
+  kijkt naar elke taak (R15.1 B5): een telefoontje dat nog gaat, houdt de dienst open.
+- **De pieper** speelt als het aantal nieuwe items stijgt (`apps/web/src/screens/Dienst.tsx:63–65`).
+- **Geen `dienst.*` in het register**: er zijn nog geen klinische tijden van de dienst.
+
+## Acceptatiecriteria
+
+Testbestanden: `content/test/ronde15-2.test.ts` (kern), `apps/web/src/sim/dienst.test.ts` (web-logica) en het deel
+"15.2 dienst" van `e2e/run.mjs`. Elke test is eerst rood op de basis en wordt met een mutatie opnieuw rood (les 6).
+
+| | Criterium | Test | Wat `main` nu geeft |
+| --- | --- | --- | --- |
+| T1 | **Urgentie en deadline op elk item.** Elk wachtrij-item heeft een urgentie en, waar de soort er een heeft, een deadline (stap). Alarm: urgentie uit de prioriteit, deadline = ontstaan + `dienst.alarm_escalatie_s` per prioriteit (register, placeholder). MDO: deadline = begin + `mdo.deadline_s` uit de preset. Telefoon: uit de preset. Uitslag en `ic_einde`: urgentie laag, geen deadline | `ronde15-2.test.ts` "T1 urgentie en deadline" | alleen de alarmprioriteit |
+| T2 | **Alarm-escalatie.** Is een alarm op zijn deadline niet gezien en nog niet voorbij, dan komt er een telefoontje van de verpleegkundige (soort `telefoon`, beller "Verpleegkundige bed 1", tekst met het alarm en hoe lang al), met eigen deadline; blijft ook dat liggen, dan een item "achterwacht ingeschakeld". Een alarm dat vóór de deadline voorbij is of gezien, escaleert niet (beide kanten, les 26; net vóór, op en na de deadline, les 16) | "T2 een alarm dat niemand ziet, wordt doorgebeld" | ongezien blijft ongezien |
+| T3 | **Het MDO met een deadline** (beslispunt 1a). Ben je op `begin + mdo.deadline_s` nog niet binnen geweest, dan besluit het panel zonder jou: status `besloten zonder jou`, keuze = de neiging van het panel, stap = de deadline. Daarna kun je niet meer voorleggen; de knop zegt waarom. Ben je binnen geweest maar weggegaan zonder besluit, dan geldt dezelfde deadline voor het besluit (beide gevallen getoetst) | "T3 het MDO besluit zonder jou" | `niet afgerond`, zonder gevolg |
+| T4 | **Oppakken is per soort vastgelegd** (les 5, 22): een alarm is opgepakt als je de IC opent (gezien), een telefoontje als je opneemt, het MDO als je binnengaat. "Opgepakt" heet niet "afgehandeld". Het item bewaart de stap van oppakken en hoeveel stappen na de deadline dat was (0 als op tijd) | "T4 oppakken per soort" | alleen `gezien` |
+| T5 | **De telefoon als taak.** Een telefoontje gaat over vanaf zijn begintijd tot de deadline. Opnemen (knop in de wachtrij of in de balk) zet de focus op `telefoon` voor `duur_s`; daarna kies je een antwoord uit de keuzes. Het gesprek legt het antwoord één keer vast, met stap en kloktijd. Neem je niet op vóór de deadline, dan het gevolg uit de preset (bijv. "de SEH belt de achterwacht"), zichtbaar als item | "T5 een telefoontje opnemen en beantwoorden" | geen telefoon |
+| T6 | **Twee telefoontjes tegelijk**: het tweede gaat over terwijl je aan de lijn bent; het staat in de wachtrij met zijn eigen deadline en loopt die af als het gesprek langer duurt (beslispunt 2a: één lijn). Ophangen vóór de duur om is mag; het antwoord kan dan niet meer (het gesprek is "afgebroken", les 5) | "T6 één lijn: wachten of afbreken" | n.v.t. |
+| T7 | **Een gevolg is zichtbaar** (tijdpad: "te laat of nooit uitvoeren heeft een zichtbaar gevolg"; les 25): elk gevolg geeft een item in de wachtrij (met pieper), een regel in de dienstlog en een regel in het dienstoverzicht met ontstaan, deadline, opgepakt en te laat (s) | "T7 elk gevolg staat in wachtrij, log en overzicht" | geen gevolgen |
+| T8 | **De patiënt verandert niet** (beslispunt 3a; les 17 en 27). De IC-taak in D1 en D2 geeft dezelfde uitkomsthash (vanaf stap 0) en volledige toestand als `playScript` met dezelfde handelingen, ook als alarmen escaleren en telefoontjes je wegroepen. `ENGINE_VERSION` blijft 0.6.0; geen runner-log-regel erbij | "T8 escalatie raakt de patiënt niet" | n.v.t. |
+| T9 | **Geen stille veiligheid** (CLAUDE.md, "Eerlijk labelen"): een item dat zijn deadline passeert zonder dat er een gevolg gemodelleerd is (uitslag, `ic_einde`), toont geen "op tijd" of groen; het overzicht zegt "geen deadline in dit model". Het scherm noemt wat niet gemodelleerd is: de verpleegkundige handelt niet zelf, de achterwacht komt niet aan bed | "T9 eerlijk over wat geen gevolg heeft" en e2e | zin "nog geen gevolg" |
+| T10 | **Replay en beeldsnelheid** (les 2, 30, 32). Een dienstlog van D2 met opnemen, antwoorden, ophangen en wisselen speelt exact na (wachtrij met alle stappen, MDO-status, antwoorden, gevolgen). Dezelfde handelingen bij brokken van 1/10, 1/60, 1/144 s en onregelmatig geven dezelfde dienst. Een deadline en een oppakken in dezelfde stap: oppakken gaat vóór (vastgelegd en getoetst in beide volgordes van invoer) | "T10 replay en beeldreeks met deadlines" | 15.1 zonder deadlines |
+| T11 | **Stilstand** (les 21): staat de klok stil (overdracht, SBAR, interpretatie, pauze), dan verloopt geen deadline en gaat geen telefoon over; de deadline schuift niet (het is een stap op de dienstklok, die stilstaat) | "T11 geen deadline verloopt bij stilstand" | n.v.t. |
+| T12 | **Einde** (les 39): "alles klaar" wacht ook op een telefoontje dat nog overgaat of aan de lijn is; een telefoontje dat bij het einde van de dienst nog niet beantwoord is, heet "niet beantwoord" (niet "gemist" of leeg) | "T12 einde over alle taken" | 15.1: IC en MDO |
+| T13 | **Een preset die niet kan, start niet** (les 11): een telefoontje buiten de dienst, een deadline ≤ 0, een duur ≤ 0, een gesprek dat langer duurt dan de dienst, of een keuze-lijst zonder keuzes geeft een fout met het veld. D1 blijft geldig en speelt als in 15.1 (D1-tests ongewijzigd) | "T13 schema van D2" | D1-schema |
+| T14 | **Wat het overzicht toont, komt uit de log** (les 1, 28): elk tijdstip is een stap uit de log, omgezet met `runner.clock`; "te laat" is opgepakt − deadline in stappen × dt, niet opnieuw gemeten | `dienst.test.ts` "T14 overzicht met deadlines uit de log" | n.v.t. |
+| T15 | **Op het scherm** (les 19, 25, 30): start D2, ga om 10:50 naar het MDO en blijf; het SpO2-alarm escaleert tot een telefoontje van bed 1 (wachtrij, pieper); neem op, hang op, ga naar de IC; laat het telefoontje van de SEH overgaan tot zijn deadline; het overzicht toont beide gevolgen en "besloten zonder jou" of jouw besluit. Testhaak `dsim.dienst.stappen`, klok stil vóór controles. De zin "nog geen gevolg" is weg; de nieuwe eerlijke zin (T9) staat in beeld | `e2e/run.mjs` "15.2 dienst" | 15.1-blok |
+
+## 15.2b — de OK-oproep (OK-spoor, na ronde 12): wat 15.2a levert
+
+15.2a schrijft geen OK-code. Het contract krijgt wat de OK-taak nodig heeft en wat niet van de OK afhangt:
+- urgentie, deadline en gevolg op een taak en haar items (T1, T4, T7), ook voor een extra taak (zoals de proeftaak);
+- V373 punt 5 (de OK-stap als geheel getal vanaf de dienststap van haar begin) wordt in de proeftaak getoetst;
+- V373 punten 3, 4 en 6 (plafond tegenover D9, stilstand en weggaan voor de hand, de OK in de dienstlog) blijven voor het
+  OK-spoor; het formaatbesluit van punt 6 valt met 15.4.
+
+## Vooraf door experts vast te leggen (15.2)
+
+Tot er antwoord is, zijn het aannames (A507 en verder), placeholder.
+
+1. **Na hoeveel tijd een verpleegkundige een alarm doorbelt** als de dienstdoende niet komt, per prioriteit, en wanneer
+   de achterwacht gebeld wordt. Voorstel (eigen modelkeuze, geen bron gecontroleerd): hoog 60 s, middel 180 s, laag
+   geen escalatie; achterwacht na nog eens dezelfde tijd. In het register als `dienst.*`, placeholder.
+2. **Welke telefoontjes een dienstdoende op de kinder-cardio-IC overdag krijgt**, met hun urgentie en hoe lang je mag
+   wachten met opnemen (SEH-consult, afdeling, lab met een kritieke waarde, OK-coördinator).
+3. **Hoe lang een MDO op de dienstdoende wacht** voor het zonder hem besluit, en of het dan besluit of uitstelt.
+
+## Beslispunten (15.2)
+
+1. **Wat het MDO doet als je niet komt.**
+   - a (voorstel): na `mdo.deadline_s` (preset, D2: 600 s) besluit het panel zonder jou, met de neiging van het panel
+     uit de casus. Het overzicht zegt "besloten zonder jou".
+   - b: het MDO wordt uitgesteld (status "uitgesteld"), zonder besluit.
+   - Zonder keuze: a.
+2. **De telefoon: inhoud en wat opnemen kost.**
+   - a (voorstel): drie fictieve telefoontjes in D2 (SEH vraagt advies over een kind met een souffle en lage saturatie;
+     de afdeling meldt veel drainproductie bij een patiënt van gisteren; het lab belt een kritiek kalium van de
+     IC-patiënt (alleen een bericht: het model van V6 heeft geen kalium)), elk met twee of drie antwoorden zoals het
+     MDO. Opnemen zet je focus op de telefoon voor de duur; je ziet de IC niet zolang je belt. Eén lijn.
+   - b: telefoontjes zonder vraag (alleen opnemen of niet); opnemen kost geen klok-tijd.
+   - Zonder keuze: a. De teksten zijn placeholder tot een clinicus ze leest (vraag 2).
+3. **Mag een gevolg de patiënt veranderen?**
+   - a (voorstel): nee. Een gevolg is een bericht, een besluit zonder jou of een escalatie. De IC-patiënt blijft bit voor
+     bit gelijk (T8); het scherm zegt dat de verpleegkundige niet zelf handelt.
+   - b: ja, de verpleegkundige grijpt in bij een geëscaleerd alarm (bijv. zuurstof hoger). Dat vraagt een
+     verpleegkundigemodel, een nieuwe modelversie (les 27) en raakt de nulmetingen van 6b-A.
+   - Zonder keuze: a.
+4. **De OK-oproep (15.2b).**
+   - a (voorstel): eigen subdoel van het OK-spoor na ronde 12, met het contract van 15.2a; 15.2a wacht er niet op.
+   - b: 15.2 is pas af als ook de OK-oproep er is; 15.3 wacht dan op ronde 12.
+   - Zonder keuze: a.
+
+## Kleine keuzes, door de bouwer gemaakt (15.2)
+
+| Keuze | Reden |
+| --- | --- |
+| Reviewtype R2 | Dienstkern in `packages/scenario` en een nieuw intern logformaat; geen nieuw fysiologisch model |
+| Escalatietijden in het register (`dienst.alarm_escalatie_s` per prioriteit, `dienst.achterwacht_s`), placeholder | Klinische tijden horen in het register; deadlines van telefoontjes en MDO zijn inhoud van de preset, zoals tijden in een scenario |
+| Intern logformaat `dsim-dienst-intern/2`; een log van /1 wordt bij replay geweigerd met een melding | Er is geen export (15.4); /1 bestond alleen in het geheugen |
+| D1 blijft ongewijzigd; D2 is nieuw | Bestaande 15.1-tests en e2e blijven gelden |
+| Oppakken gaat vóór een deadline in dezelfde stap | Eén vaste volgorde, getoetst in beide volgordes van invoer (T10, les 32) |
+| Een escalatie is een `telefoon`-item van de verpleegkundige, dezelfde soort als een telefoontje van buiten | Eén manier van opnemen, één regel voor het overzicht |
+| De telefoon staat in de dienst, niet in de runner | De IC-casus blijft los speelbaar en bit voor bit gelijk (T8) |
+| Nummers: A507–A509, V374–V379 (blok ronde 15); daarna een nieuw blok via het overleg | Blok van ronde 15 |
