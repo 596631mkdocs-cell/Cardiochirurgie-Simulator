@@ -9,7 +9,8 @@ manier om van model te wisselen. Fysica eerst; VR en instrumentgrepen liggen sti
   branch, werkstand en nummerreeks.
 - **Opschalen naar Fable 5.2** alleen voor afgebakende ontwerp- en debugvragen, altijd na jouw "ja", hooguit een
   kwart van het weekbudget.
-- **Reviewer:** Astra 6.2 Max in Codex, blind, bij elke PR die modelgedrag, fysica, scoring of formaten verandert.
+- **Reviewer:** GPT-6.2 in Codex, blind, naar gewicht: reviewtype R0–R3 en RH bepaalt model en reasoning (Sol High
+  tot Astra High; Extra High alleen met reden, nooit Max). Het overleg plant met de skill `review-plannen`.
 - **Poort:** een PR gaat pas in `main` als de CI groen is en de review verwerkt is.
 - **Geheugen:** de werkstand in `docs/sporen/`, niet de chat.
 - **Jij** keurt criteria goed, weegt de review en voegt samen. Dat is de beperkende factor; daarom bundelen de bouwers
@@ -24,7 +25,7 @@ manier om van model te wisselen. Fysica eerst; VR en instrumentgrepen liggen sti
 | Bouwer IC-spoor | Opus 5.5 | Claude Code, sessie 2 | Ronde 6b-A, daarna 8c |
 | Fysica-ontwerper | Fable 5.2 | Subagent in de bouwsessie | Na jouw "ja", volgens de regels in `CLAUDE.md` |
 | Uitvoerder | Sonnet 5.5 | Subagent in de bouwsessie | Mechanisch werk, na jouw "ja" |
-| Reviewer | Astra 6.2, Max | Codex (ChatGPT) | PR's met inhoudelijke wijzigingen |
+| Reviewer | GPT-6.2 Sol of Astra, naar reviewtype | Codex (ChatGPT) | R1–R3, volgens de wachtrij in `docs/sporen/overleg.md` |
 | Planner | Opus 5.5 | De claude.ai-projectchat | Keuzes die beide sporen raken, het rondeplan op hoofdlijnen |
 | Eindoordeel | jij | | Criteria, review afwegen, samenvoegen |
 
@@ -56,8 +57,9 @@ Kies je toch twee Pro-accounts: alles wat de bouwers nodig hebben staat in de re
 de claude.ai-projectdocs ziet alleen het eerste account. Twijfel je over de voorwaarden, vraag het Anthropic support.
 
 ChatGPT Plus is genoeg voor de reviewer: een review is één grote opdracht. Op Plus is het aantal Astra-berichten per
-vijf uur beperkt; daarom alleen een volledige review waar het inhoudelijk ertoe doet. Gebruik Max, niet Ultrafast
-(sneller, niet slimmer, en een veelvoud van het verbruik).
+vijf uur beperkt; daarom een review naar gewicht (skill `review-plannen`). Een review op Max of Extra High kan de
+limiet in minuten opmaken (29 november: drie keer op in een paar uur); de afbakening van de opdracht scheelt meer dan
+de instelling. Nooit Ultrafast (sneller, niet slimmer, en een veelvoud van het verbruik).
 
 ## GitHub: wat er al is en wat jij nog doet
 
@@ -105,7 +107,8 @@ Na jouw akkoord, in dezelfde sessie:
 > Akkoord (eventueel: met deze wijzigingen ...). Bouw de ronde volgens `CLAUDE.md`, werk verslag, aannames, open
 > vragen en werkstand bij, push de branch en open een pull request met het sjabloon.
 
-**Review** (Codex, GPT-6.2 Astra, Max), alleen bij "Review: volledig" in de PR:
+**Review** (Codex, model en reasoning volgens het reviewtype): het overleg geeft de prompt, met afbakening, zodra
+de review aan de beurt is (skill `review-plannen`). De kern:
 
 > Beoordeel pull request #<nummer> in deze repo volgens `AGENTS.md`. Begin met stap 1 (blind).
 

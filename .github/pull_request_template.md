@@ -3,7 +3,7 @@
 - Ronde: <!-- bijvoorbeeld 10 — Twee instrumenten tegelijk -->
 - Spoor: <!-- OK of IC -->
 - Bouwer: <!-- model en account, bijvoorbeeld Opus 5.5 (account 1) -->
-- Review: <!-- volledig (modelgedrag, fysica, scoring of formaten veranderd) of alleen CI (docs, scripts, werkwijze) -->
+- Reviewtype (voorstel): <!-- R0 (docs, scripts, werkwijze, UI: alleen CI), R1 (afgebakende functie of bugfix), R2 (engine, scoring, OK-fysica, numeriek, formaten) of R3 (nieuw model, architectuur), met één regel reden. Het overleg beslist (skill review-plannen). -->
 
 ## Doel
 
@@ -44,4 +44,4 @@
 - [ ] De tests van eerdere rondes slagen ongewijzigd, of de wijziging staat hierboven met reden
 - [ ] Verslag, aannames (nummers uit de reeks van het spoor) en open vragen bijgewerkt
 - [ ] Werkstand `docs/sporen/<spoor>.md` bijgewerkt
-- [ ] Bij een volledige review: Astra heeft beoordeeld; elke bevinding is nagespeeld en verwerkt of met reden afgewezen
+- [ ] Bij R1–R3: de externe review is gedaan en volledig; elke bevinding is nagespeeld en verwerkt of met reden afgewezen
