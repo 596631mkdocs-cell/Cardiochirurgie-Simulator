@@ -31,8 +31,8 @@ bestand voorkomt dat beide chats in hetzelfde bestand schrijven. Bijgewerkt: 202
 
 ## Volgende stap
 
-1. **R8c.3:** #49 staat in `main`. Nog open: de tweede tegenlezing (Fable) van het herstel en het speelmoment van de
-   gebruiker. Daarmee is ronde 8c af.
+1. **R8c.3:** #49 staat in `main`. Nog open: het speelmoment van de gebruiker; daarmee is ronde 8c af.
+   De tweede tegenlezing met Fable vervalt (besluit 10 december).
 2. **Meting overdraagbaarheid:** pull request #56 (zie onder); daarna het besluit over het herstel.
 3. Open uit 8c.2 (zie "Wat nog niet klopt" in het verslag):
    - verschuiving van trekkingen binnen één stap;

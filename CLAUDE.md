@@ -75,7 +75,8 @@ Er werken twee bouwsessies tegelijk, elk op een eigen spoor. Zie `docs/werkplan.
   De stappen staan in de skill `review-verwerken`.
 - **Tegenlezing vóór de pull request.** Laat een gebouwd subdoel eerst lezen door de subagent `tegenlezer` (blind,
   in een eigen werkmap) en verwerk wat hij vindt. De reviewer heeft weinig berichten; wat de tegenlezer vangt, hoeft
-  de reviewer niet meer te vinden. De tegenlezing vervangt de review niet. Bij R0 is ze niet nodig.
+  de reviewer niet meer te vinden. De tegenlezing vervangt de review niet. Eén tegenlezing (Opus) is genoeg; een
+  tweede, blinde lezing met Fable alleen bij R3. Bij R0 is ze niet nodig.
 - **Stapelen.** Wacht een pull request op review, bouw dan hooguit één subdoel verder: op een branch vanaf die
   pull request, en met die branch als basis van de nieuwe. Staan er twee open pull requests van je spoor, schrijf dan
   alleen criteria of doe metingen. De review mag per stapel; samenvoegen gaat van onder naar boven.
