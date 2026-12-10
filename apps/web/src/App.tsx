@@ -8,6 +8,7 @@ import { Review } from './screens/Review';
 import { Register } from './screens/Register';
 import { Mdo } from './screens/Mdo';
 import { OkSim } from './screens/Ok';
+import { DienstScherm } from './screens/Dienst';
 import { scenarioById } from '@dsim/content';
 import { TrainingBanner } from './ui';
 
@@ -36,6 +37,8 @@ function Router() {
       return <Mdo param={route.params[0]} />;
     case 'ok':
       return <OkSim />;
+    case 'dienst':
+      return <DienstScherm param={route.params[0]} />;
     default:
       return <Home onStartDemo={startDemo} />;
   }

@@ -79,3 +79,9 @@ export function flag(v: number, lo: number | null, hi: number | null): '↑' | '
 }
 
 export const PRIORITY_NL = { high: 'HOOG', medium: 'MIDDEL', low: 'LAAG' } as const;
+
+/** Alarms that name a rhythm; with "Monitor benoemt ritmes" off they read "Ritmealarm" (the learner reads the ECG). */
+const RHYTHM_ALARMS = new Set(['asystole', 'vf_vt']);
+export function alarmLabel(a: { id: string; label: string }, namesRhythms: boolean): string {
+  return !namesRhythms && RHYTHM_ALARMS.has(a.id) ? 'Ritmealarm' : a.label;
+}

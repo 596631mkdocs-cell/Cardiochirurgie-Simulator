@@ -11,3 +11,4 @@ export * from './mdo';
 export * from './rewind';
 export * from './whatif';
 export * from './access';
+export * from './dienst';

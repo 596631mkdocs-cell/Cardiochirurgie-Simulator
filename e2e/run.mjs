@@ -1877,6 +1877,156 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
   check('review R8c (B1): de teruggezette poging begint met een lege beoordeling; ouder en kind elk een eigen sleutel en label', child.runlog.outcome_hash === child.runlog.teruggezet?.outcome_hash && childNote === '' && mine.length === 1 && theirs.length === 1 && mine[0].k !== theirs[0].k && mine[0].v.run_label === parentLabel && theirs[0].v.run_label === child.label, `${mine.map((x) => x.k)} | ${theirs.map((x) => x.k)}`);
 }
 
+{
+  // IC round 15.1 (docs/rondes/ronde-15.md, D15): the shift. One clock outside the task screens: the ICU goes on while
+  // the learner is in the MDO; what arises on the ICU enters the queue. Checks pause the clock and step it with the
+  // test hook (lesson 19), never by waiting for a number of frames (lesson 30). Own context.
+  const dctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+  const q = await dctx.newPage();
+  q.setDefaultTimeout(8000);
+  q.on('pageerror', (e) => errors.push(e.message));
+  q.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const st = () => q.evaluate(() => window.dsim.dienst.state());
+  try {
+    await q.goto(file + '#/ic');
+    await q.locator('[data-testid="naar-dienst"]').click();
+    await q.locator('[data-testid="dienst-start"]').click();
+    const ho = q.getByRole('dialog', { name: 'Overdracht van de dienst' });
+    const agenda = await ho.locator('[data-testid="dienst-agenda"]').innerText();
+    const verslagNoot = (await ho.locator('[data-testid="dienst-verslag-noot"]').innerText()).trim();
+    await q.waitForTimeout(1200);
+    const s0 = await st();
+    check('15.1 dienst: de overdracht noemt de IC-patiënt en het MDO om 10:50; de klok staat stil tot je aan het werk gaat', /^Om 10:50 MDO-bespreking: /.test(agenda) && (await ho.locator('[data-testid="handover"]').count()) === 1 && s0.stap === 0 && s0.stil.join() === 'overdracht' && verslagNoot.length > 0, `${agenda} | stap ${s0.stap} | ${s0.stil} | ${verslagNoot}`);
+    await ho.getByRole('button', { name: 'Aan het werk' }).click();
+    // The clock runs outside the screens: in the MDO view (the ICU screen is closed) the patient goes on.
+    await q.locator('[data-testid="taak-mdo"]').click();
+    const a0 = await st();
+    await q.waitForTimeout(2500);
+    const a1 = await st();
+    check('15.1 dienst: "MDO gepland om 10:50" staat bij de wachtrij zolang het MDO nog niet begon (tegenlezing T7)', a1.mdo.status === 'gepland' && (await q.locator('[data-testid="mdo-gepland"]').innerText()) === 'MDO gepland om 10:50.');
+    check('15.1 dienst: met het MDO in beeld loopt de klok door, en de IC loopt mee (één klok)', a1.stap > a0.stap && a1.icT === a1.stap && a1.focus === 'mdo' && a1.stil.length === 0, `${a0.stap} → ${a1.stap}, IC ${a1.icT}`);
+    await q.locator('[data-testid="dienst-pauze"]').click();
+    await q.locator('[data-testid="taak-ic"]').click();
+    const k = await st();
+    await q.evaluate((n) => window.dsim.dienst.stappen(n), 300 - k.stap);
+    await q.waitForTimeout(250);
+    const items300 = await q.locator('[data-testid="wachtrij-item"]').allInnerTexts();
+    check('15.1 dienst: om 10:50 staat "MDO begint" in de wachtrij met kloktijd en een knop naar het MDO', items300.some((x) => /^10:50 · MDO · MDO begint: /.test(x) && x.includes('Naar het MDO')), items300.join(' | '));
+    await q.locator('[data-testid="wachtrij-item"][data-soort="mdo_begin"] button').click();
+    await q.locator('[data-testid="dienst-mdo"]').waitFor();
+    await q.evaluate(() => window.dsim.dienst.stappen(100));
+    await q.waitForTimeout(250);
+    const s4 = await st();
+    const qItems = await q.locator('[data-testid="wachtrij-item"][data-soort="alarm"]').allInnerTexts();
+    const fromState = s4.wachtrij.filter((x) => x.taak === 'ic' && !x.inBeeld && x.gezien === null);
+    check('15.1 dienst: in het MDO verschijnt het SpO2-alarm van de IC in de wachtrij; de IC is 100 s verder', s4.focus === 'mdo' && s4.icT === 400 && s4.stap === 400 && qItems.some((x) => /· IC · Alarm \(hoog\): SpO2 kritisch laag/.test(x)) && fromState.length >= 1 && fromState.every((x) => x.stap > 300), qItems.join(' | '));
+    const alarm = fromState.find((x) => x.soort === 'alarm');
+    await q.locator('[data-testid="wachtrij-item"][data-soort="alarm"] button').first().click();
+    await q.locator('.alarmbar').waitFor();
+    const bar = await q.locator('.alarmbar').innerText();
+    const active = await q.evaluate(() => window.dsim.dienst.activeAlarms());
+    const s5 = await st();
+    check('15.1 dienst: de knop bij het alarm opent de IC met dat alarm op de monitor; de IC-items zijn dan gezien', s5.focus === 'ic' && active.includes(alarm?.alarm) && /SpO2 kritisch laag/.test(bar) && s5.wachtrij.filter((x) => x.taak === 'ic').every((x) => x.gezien !== null) && (await q.locator('[data-testid="wachtrij-item"][data-soort="alarm"]').count()) === 0, `${bar.replace(/\n/g, ' ')} | ${active}`);
+    await q.locator('[data-testid="taak-mdo"]').click();
+    await q.getByRole('radio', { name: /Primaire correctie/ }).click();
+    await q.locator('[data-testid="taak-ic"]').click();
+    await q.locator('[data-testid="taak-mdo"]').click();
+    const kept = await q.getByRole('radio', { name: /Primaire correctie/ }).getAttribute('aria-checked');
+    await q.locator('[data-testid="mdo-waarom"]').fill('Twee aanvallen ondanks propranolol; anatomie en gewicht wegen mee.');
+    await q.locator('[data-testid="mdo-voorleggen"]').click();
+    await q.evaluate(() => window.dsim.dienst.stappen(1));
+    await q.waitForTimeout(250);
+    const s6 = await st();
+    const status = await q.locator('[data-testid="mdo-status"]').innerText();
+    check('15.1 dienst: je keuze blijft staan als je even naar de IC gaat; voorleggen legt het besluit vast met zijn stap', kept === 'true' && s6.mdo.status === 'besloten' && s6.mdo.besluit?.keuze === 'correctie' && s6.mdo.besluit?.stap === 400 && status === 'Voorgelegd om 10:51.', `${kept} | ${JSON.stringify(s6.mdo.besluit)} | ${status}`);
+    // Tegenlezing T1: in de dienst kan het team niet aan bed bijeenkomen (besluit 1a); de knop is er niet, de reden wel.
+    await q.locator('[data-testid="taak-ic"]').click();
+    const acties = q.getByRole('navigation', { name: 'Acties' });
+    await acties.getByRole('button', { name: 'Procedures en besluiten' }).click();
+    const proc = q.getByRole('dialog', { name: 'Procedures en besluiten' });
+    const geenBed = await proc.locator('[data-testid="mdo-bed-niet-in-dienst"]').count();
+    const bijeen = await proc.getByRole('button', { name: /Team bijeenroepen/ }).count();
+    check('15.1 dienst: geen MDO aan bed in de dienst: geen knop "Team bijeenroepen", wel de reden (tegenlezing T1)', geenBed === 1 && bijeen === 0, `${geenBed} / ${bijeen}`);
+    await proc.getByRole('button', { name: 'Sluiten' }).click();
+    // Tegenlezing T2: het belvenster op de IC zet de hele dienst stil, met de echte klok (niet de testhaak).
+    await acties.getByRole('button', { name: 'Collega bellen' }).click();
+    await q.getByRole('dialog', { name: 'Collega bellen (SBAR)' }).waitFor();
+    await q.locator('[data-testid="dienst-pauze"]').click();
+    const b0 = await st();
+    await q.waitForTimeout(1600);
+    const b1 = await st();
+    await q.locator('[data-testid="dienst-pauze"]').click();
+    check('15.1 dienst: met het belvenster open staat de hele dienst stil, ook na de pauze (tegenlezing T2)', b0.stil.includes('bellen') && !b0.stil.includes('pauze') && b1.stap === b0.stap && b1.icT === b0.icT, `${b0.stap} → ${b1.stap} | ${b0.stil}`);
+    await q.getByRole('dialog', { name: 'Collega bellen (SBAR)' }).getByRole('button', { name: 'Sluiten' }).click();
+    // Tegenlezing T3: de urimeter op het scherm na een heel uur (11:00, stap 900) weg van de IC.
+    await q.locator('[data-testid="taak-mdo"]').click();
+    const u0 = await st();
+    await q.evaluate((n) => window.dsim.dienst.stappen(n), 1000 - u0.stap);
+    await q.locator('[data-testid="taak-ic"]').click();
+    await q.getByRole('tab', { name: /^Overzicht/ }).click();
+    const urTekst = await q.locator('.drain-col', { hasText: 'Urine dit uur' }).locator('.vval').innerText();
+    const u1 = await st();
+    const shown = Number(urTekst.replace(/[^0-9,.-]/g, '').replace(',', '.'));
+    check('15.1 dienst: de urimeter na een uur weg toont de urine sinds 11:00 uit de runner (tegenlezing T3)', u1.stap === 1000 && u1.uur.cum > 0 && Math.abs(shown - (u1.urineCum - u1.uur.cum)) < 1 && shown > 0, `${urTekst} | ${u1.urineCum} - ${u1.uur.cum}`);
+    // Fable T4: een handeling op de IC via het scherm gaat door de dienst (dienstlog, replay), niet buiten haar om.
+    await acties.getByRole('button', { name: 'Onderzoek', exact: true }).click();
+    const ond = q.getByRole('dialog', { name: 'Onderzoek aanvragen' });
+    await ond.getByRole('checkbox', { name: 'ECG-ritmestrook (afleiding II)' }).check();
+    await ond.getByRole('button', { name: /^Aanvragen/ }).click();
+    const h0 = await st();
+    await q.evaluate(() => window.dsim.dienst.stappen(1));
+    const h1 = await st();
+    const regel = h1.log.regels.at(-1);
+    check('15.1 dienst: een IC-handeling op het scherm staat in de dienstlog met haar stap (Fable T4)', regel?.soort === 'handeling' && regel.taak === 'ic' && regel.actie?.type === 'lab_request' && regel.stap === h0.stap, JSON.stringify(regel));
+    // Fable: buiten het dienstscherm staat de klok stil met die reden, niet zonder reden.
+    await q.goto(file + '#/ic');
+    await q.locator('[data-testid="naar-dienst"]').waitFor();
+    const w0 = await st();
+    await q.goto(file + '#/dienst/D1');
+    await q.locator('[data-testid="dienst-balk"]').waitFor();
+    const w1 = await st();
+    check('15.1 dienst: buiten het dienstscherm staat de dienst stil met die reden; terug loopt hij weer (Fable)', w0.stil.includes('buiten het dienstscherm') && !w1.stil.includes('buiten het dienstscherm') && w1.stap === w0.stap, `${w0.stil} → ${w1.stil}`);
+    const label = await q.locator('[data-testid="dienst-balk"]').innerText();
+    check('15.1 dienst: trainingsbalk en de zin over wat nog niet gemodelleerd is staan in beeld', (await q.getByText('Trainingssimulatie, niet voor klinisch gebruik').first().isVisible()) && label.includes('Te laat komen bij het MDO heeft in deze versie nog geen gevolg.'));
+    await q.locator('[data-testid="dienst-einde"]').click();
+    await q.locator('[data-testid="dienst-einde-ja"]').click();
+    await q.locator('[data-testid="dienst-overzicht"]').waitFor();
+    const s7 = await st();
+    const rows = await q.locator('[data-testid="dienst-tijdlijn"] tbody tr').evaluateAll((trs) => trs.map((tr) => ({ stap: Number(tr.getAttribute('data-stap')), bron: tr.getAttribute('data-bron'), klok: tr.children[0]?.textContent, taak: tr.children[1]?.textContent })));
+    const same = rows.length === s7.overzicht.length && rows.every((r, i) => r.stap === s7.overzicht[i].stap && r.bron === s7.overzicht[i].bron && r.klok === s7.overzicht[i].klok);
+    check('15.1 dienst: het overzicht toont beide taken op één tijdlijn, met dezelfde stappen als de dienstlog', s7.status === 'afgelopen' && same && rows.some((r) => r.taak === 'IC') && rows.some((r) => r.taak === 'MDO') && rows.at(-1)?.bron === 'einde' && rows.find((r) => r.bron === 'besluit')?.stap === 400, `${rows.length} rijen`);
+    await q.locator('[data-testid="dienst-debrief"]').click();
+    await q.locator('[data-testid="dienst-noot"]').waitFor();
+    const noot = await q.locator('[data-testid="dienst-noot"]').innerText();
+    const lastRun = await q.evaluate(() => window.dsim.last());
+    check('15.1 dienst: de IC-debrief zegt dat de run in de dienst is gespeeld; het IC-runlog is gewoon het runlog', /Gespeeld in de dienst D1/.test(noot) && lastRun.runlog.end_step === s7.log.eind_stap && lastRun.label.includes('dienst D1'), `${noot} | ${lastRun.label}`);
+    // Review R15.1 B1, B3, B7: another run in between, then back to the ended shift.
+    await q.goto(file + '#/ic');
+    await q.locator('details.ref-runs summary').first().click();
+    await q.getByRole('button', { name: 'Voorbeeldrun goed' }).first().click();
+    await q.waitForFunction(() => window.dsim.last() && !window.dsim.last().label.includes('dienst D1'));
+    const tussen = await q.evaluate(() => window.dsim.last());
+    await q.goto(file + '#/dienst/D1');
+    await q.locator('[data-testid="dienst-overzicht"]').waitFor();
+    const knoppen = await q.locator('[data-testid="wachtrij"] button').count();
+    check('15.1 review B7: na het einde biedt de wachtrij geen knoppen die niets doen', knoppen === 0, `${knoppen} knoppen`);
+    const gezienVoor = JSON.stringify((await st()).wachtrij.map((x) => x.gezien));
+    await q.locator('[data-testid="taak-mdo"]').click();
+    await q.locator('[data-testid="dienst-mdo"]').waitFor();
+    const panel = await q.locator('.mdo-panel').count();
+    const s8 = await st();
+    check('15.1 review B3: na het einde is het MDO met de paneltekst terug te lezen; de dienstlog en "gezien" veranderen niet', panel === 1 && JSON.stringify(s8.wachtrij.map((x) => x.gezien)) === gezienVoor && s8.log.regels.length === s7.log.regels.length, `${panel} | ${s8.log.regels.length}/${s7.log.regels.length}`);
+    await q.locator('[data-testid="taak-overzicht"]').click();
+    await q.locator('[data-testid="dienst-debrief"]').click();
+    await q.locator('[data-testid="dienst-noot"]').waitFor();
+    const terug = await q.evaluate(() => window.dsim.last());
+    check('15.1 review B1: de debriefknop van de dienst opent de dienstrun, ook na een andere run ertussen', !tussen.label.includes('dienst D1') && terug.label === lastRun.label && terug.runlog.end_step === s7.log.eind_stap, `${tussen.label} → ${terug.label}`);
+  } catch (e) {
+    check('15.1 dienst: het blok liep zonder fout', false, String(e).slice(0, 300));
+  }
+  await dctx.close();
+}
+
 // Review R8c.3 B1, B3, B4 (tegenlezing T3, T4): a short run (V8, skin exam at 0:05, ended at 0:45), the exam left out.
 {
   await p.goto(file + '#/ic');

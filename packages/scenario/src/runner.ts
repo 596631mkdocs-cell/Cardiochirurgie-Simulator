@@ -550,6 +550,9 @@ export function severityScales(target: PerturbTarget): boolean {
 const CALL_DELAY_FACTOR: Record<Level, number> = { 'co-assistent': 0.5, aios: 1, specialist: 1.5 };
 
 /** Scenario runner (§7): reads the scenario, drives the engine, records actions and hands the runlog to scoring. */
+/** Step of the runner (s) when none is given: the ICU runs in whole seconds. Structural, not clinical. */
+export const DEFAULT_RUNNER_DT = 1;
+
 export class ScenarioRunner {
   readonly scenario: Scenario;
   readonly runlog: RunLog;
@@ -641,7 +644,7 @@ export class ScenarioRunner {
     const seed = opts.seed ?? (variant ? deriveSeed(scenario.variability.seed, `patient ${variant}`) : scenario.variability.seed);
     const layer = opts.layer ?? scenario.layer ?? 'L5';
     this.level = opts.level ?? (scenario.levels.includes('aios') ? 'aios' : (scenario.levels[0] ?? 'aios'));
-    const dt = opts.dt ?? 1;
+    const dt = opts.dt ?? DEFAULT_RUNNER_DT;
     const reg = defaultRegister();
     const pt = scenario.patient;
     const population = scenario.population_profile.population;

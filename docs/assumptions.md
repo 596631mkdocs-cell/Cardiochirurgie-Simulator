@@ -988,6 +988,25 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   stilstand ontstond tot het begin van de stap waarin de circulatie terugkwam, zoals de meldingen van de engine die
   momenten noemen. De precisie is één tijdstap. Een periode van één stap blijft als band zichtbaar (minstens 3 px). Het eerste verschil in ritme of circulatie
   ("ritme anders vanaf") volgt dezelfde afspraak (tegenlezing R8c.3 T2).
+- **A510** (IC 17.1, review R17.1 B1) Een voorschrift van een middel waarvan een eerdere, nog niet gestarte opdracht is
+  ingetrokken, is een dosiswijziging, met de wachttijd daarvan, zoals op `main`. In het echt hangt er nog geen spuit. Dit
+  blijft zo, zodat runlogs van `main` met dezelfde versies exact naspelen. Het lumen van de ingetrokken start komt wel
+  meteen vrij (B6). Een eerlijker wachttijd komt met een nieuwe modelversie. Gevolg (tegenlezingen A en B, T4): na één
+  intrekking blijft elk later voorschrift van dat middel in de run een wijziging (30 s in plaats van 180 s).
+- **A511** (IC 17.1, tegenlezing na review R17.1, B T5) Komt een lumen vrij, dan gaat het meteen naar een pomp die
+  loopt of gaat lopen zonder lumen, in de volgorde van de middelen in het formularium. Dit vervangt de zin in A474 dat
+  een vrijgekomen lumen niet alsnog naar zo'n middel gaat. Een spuit die niet loopt maar aan bed hangt (stand-by, of
+  wachtend op hervatten, wijzigen of stoppen), houdt haar lumen tot de verpleegkundige stopt.
+- **A503** (IC 15.1, na de merge van R17.1) Een aanwijzing ("Aanwijzingen op verzoek") gaat in een dienst ook door de
+  dienst: ze staat in de dienstlog en wordt meteen gegeven, ook met de klok stil, zoals los (R17.1 B5).
+- **A504** (IC 15.1, review R15.1 B4) Beëindigt de cursist de dienst tussen twee stappen, dan telt het deel van de
+  eindstap dat al gerekend was mee. De interne dienstlog bewaart die eindtijd in seconden (`eind_t`); een naspeling
+  rekent tot daar. Eindigt de dienst door de klok of door "alles klaar", dan is `eind_t` de eindstap maal dt.
+- **A505** (IC 15.1, review R15.1 B3 en B7) Na het einde is de dienst alleen nog terug te lezen: het overzicht en, als
+  er een voorstel was, het MDO met de paneltekst. Dat terugkijken staat niet in de dienstlog en verandert geen
+  "gezien"-tijd. De IC opent na het einde niet meer (daarvoor is de debrief), en de wachtrij heeft dan geen knoppen.
+- **A506** (IC 15.1, review R15.1 B5) "Alles klaar" geldt voor alle taken van de dienst. Een extra taak die nog loopt
+  (straks de OK), houdt de dienst open tot ze zelf eindigt of de tijd om is.
 - **A290** (11.2a, tegenlezing T1) Onder de losse strook naast de wond ligt in dit model geen tafel (A279 noemde al dat
   er geen contact is). Een vastgehouden rand die je aandrukt, zakt daardoor bijna zonder weerstand weg: 0,4 mm omlaag
   kost 0,038 N, tegen 0,400 N voor hetzelfde pincet dat heel weefsel 0,4 mm indrukt. Naar binnen kantelen en over de
