@@ -172,11 +172,26 @@ veld de mutatie; de gemeten dosis na hervatten was in die run 0,06 en onderschei
 build, e2e 340/340; referentie N1 462 runs gelijk.
 
 Niet verwerkt, met reden:
-- **B2, de 15 seconden tussen het opdragen en het uitvoeren van een stand-by.** Typt de cursist in die tijd een dosis,
-  dan neemt het veld bij de uitvoering toch de bewaarde dosis over. Dat is het gedrag dat de review vroeg ("bij de
-  overgang naar stand-by").
 - **De sedatiedosis bij reïntubatie (`doseLow * 2`)** is een getal in de code dat al op `main` stond. Een registerwaarde
   toevoegen raakt de gevoeligheidsanalyse R6bA4 (een uur rekenen). Het staat als open punt in de werkstand.
+
+### Review R17.1 B2, vervolg (9 december)
+
+De reviewer meldde: bij een tweede stand-by sprong een getypte 0,09 terug naar 0,06 en liep hervatten op 0,06. De
+oorzaak lag in `RxRow`. Het veld nam de bewaarde dosis over op het moment dat de stand-by **inging**, niet bij de klik.
+Een dosis die de cursist typte terwijl de stand-by-opdracht nog wachtte (ongeveer 15 s, of langer met de klok op
+pauze), werd bij het ingaan overschreven. Dat stond eerder hierboven als "niet verwerkt"; dat was fout.
+
+Herstel: bij de klik op Stand-by neemt het veld meteen de lopende dosis over. Wat de cursist daarna typt, blijft staan,
+ook als de stand-by later ingaat.
+
+Test: twee nieuwe e2e-controles "R17.1 review B2 (vervolg)":
+- de reeks van de reviewer (0,09 na de tweede stand-by: veld en toegediende dosis);
+- een derde stand-by waarbij 0,08 getypt wordt terwijl de opdracht nog wacht.
+
+De tweede controle faalde op de vorige code (veld 0,09, dosis 0,09 in plaats van 0,08). De letterlijke reeks faalde in de
+browser alleen als het typen vóór de volgende schermverversing viel, dus vóór het ingaan op het scherm. Ze staat erin als
+regressiecontrole.
 
 ## Wat nog niet klopt
 

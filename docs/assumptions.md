@@ -870,6 +870,32 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   zuurstof noemt de voorwaarde: de extra ademprikkel verdwijnt pas als de PaO2 boven de drempel komt (patiënt 0 op
   420 s: neusbril 4 L/min → PaO2 42,9, AF 33,9; high flow 60 L/min FiO2 1 → PaO2 66,8, AF 15,0). Dit vervangt de
   formulering "met zuurstof verdwijnt de snelle ademhaling" van A421.
+- **A320** (12, meting) Rekstijfheid en massa van de draad staan niet in het register. De meting rekent met een
+  elasticiteitsmodulus van 2000 N/mm² (rekstijfheid 24,3 N per eenheid rek voor 5-0) en een dichtheid van 0,9 g/cm³.
+  Eigen modelkeuze, geen bron gecontroleerd; placeholder (V272).
+- **A321** (12, meting) De draad is voor de krachten een spandraad: een pad door draadknopen van het weefsel, met een
+  rechte overspanning ertussen die alleen spanning draagt als ze langer is dan de draad erin. Per stap een evenwicht
+  met het kussen, zonder massa, demping, buigstijfheid of torsie. Een touw van deeltjes (XPBD) valt af op de meting
+  (`docs/rondes/ronde-12.md`, A4).
+- **A322** (12, meting) Wrijving van de draad: om een gatrand de kaapstanderwet van ronde 7 met de bocht van de
+  vervormde stand; in het kanaal de sleep van ronde 7, naar lengte over de stukken verdeeld; in de bochten van het
+  kanaal zelf geen extra wrijving. Zo komt de draadwet van ronde 7 terug op een kussen dat niet meegeeft.
+- **A323** (12, meting) Een steek heeft zes draadknopen (insteekgat, twee punten per kant in het kanaal, uitsteekgat),
+  elk een vlek van `or.tent_sigma_mm`. De richting van het kanaal bij een gat volgt uit de eerste twee koorden.
+- **A324** (12, meting) Een gapende wond is in de meting een boekhouding: elke helft van het kussen start de halve
+  gaping van het midden; de wanden raken elkaar eenzijdig en zonder wrijving. Het weefsel zelf is in rust spanningsloos.
+- **A325** (12, meting) De route van een vrij draadeind over het oppervlak (de kortste lijn op of boven het oppervlak,
+  één stap achter het oppervlak aan) is een tekening: de druk van de draad op het oppervlak wordt niet aan het weefsel
+  doorgegeven. Die druk is bij een draad die plat op het weefsel ligt van de orde van de spanning zelf.
+- **A326** (12, meting) Houd je de draad stil, dan valt het snelheidsdeel van de sleep weg en kruipt de draad terug
+  tot de spanning die de sleep bij stilstand houdt (0,5 N wordt 0,3 N in 5 s bij de waarden van ronde 7). Dat volgt
+  uit de draadwet van ronde 7 als evenwicht gelezen; het is niet gemeten aan echte draad (V273).
+- **A327** (12, vooruitblik 12.2) Een knoop is een wrijvingselement op de draad met een houdkracht per knooptype: tot
+  die spanning houdt hij, daarboven laat hij draad door. De houdkrachten in proef 6 zijn verzonnen (V274).
+- **A328** (12, vooruitblik 12.2) Een worp wordt herkend aan de hoek waarover het lange eind om de as van het
+  instrument draait (aantal slagen en draairichting), niet aan de vorm van de draad.
+- **A329** (12, meting) Vindt een stap van de draad geen evenwicht, dan wordt de beweging van de hand in tweeën
+  gedeeld (hooguit vier keer); lukt dat niet, dan houdt de draad zijn vorige stand en meldt de stap het.
 - **A281** (review R11.1, B1; tegenlezing T2 en T6) Het getekende kussen lost alle koppelingen samen op. Is die
   oplossing niet eenduidig (twee koppelingen op dezelfde vlek, of een vlek die precies een menging van twee andere is),
   dan krijgt elke koppeling een zeer kleine meegeving (1e-6, structureel) die de last verdeelt: koppelingen die het
@@ -989,6 +1015,46 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   hand sinds de laatste stap niet meer mee voor de greep (hoogstens één stap van 1/120 s): de rand wordt losgelaten op
   zijn stand van die stap. De normalen van de getekende wondrij volgen zonder greep niet bitgelijk die van 11.1 (tot
   0,3°, onzichtbaar); de posities wel. P7 toetst de posities.
+- **A296** (11.2b) De naald leest de vastgehouden rand in één plaatselijk stelsel per steek: plek en assen van het
+  herbouwde oppervlak op één rustpunt, waar de punt drukte (voorstel §3.4). De naaldstand gaat daar star heen; de
+  prik-, scheur- en uitsteekwet van ronde 7 en de uitlezing op de maas van 11.1 gelden er ongewijzigd. Zolang de naald
+  vrij is, volgt het rustpunt de punt (de weg terug, `or.wond_terug_rondes`, 20 rondes, placeholder); vanaf het
+  indrukken blijft het staan tot de naald weer vrij is. De greep maakt het weefsel onder de naald niet stijver (de
+  meting van de ontwerper vond × 1,2 tot × 14 bij een pincet vlak naast de naald; zonder meting op een kussen niet
+  gebouwd).
+- **A297** (11.2b) De weg terug start waar de vorige eindigde. Hij telt alleen als de punt op de normaal van een punt
+  van de vastgehouden rand ligt (niet geklemd op de snede of het einde van de maas, binnen 1e-6 mm); anders ziet de
+  naald het kussen zoals het is (tegenlezing T1). Een stelsel begint niet met de punt al onder het oppervlak. Bij 90°
+  heeft de rand een scherpe bocht: een punt 0,3 mm of meer erboven heeft veel meer rondes nodig of een tweede
+  voetpunt; daar ziet de naald de rand pas als hij dichterbij komt.
+- **A298** (11.2b) Een steek die in de vastgehouden rand begint, wordt helemaal in het stelsel van zijn insteek
+  gerekend, ook het stuk dat de wond over gaat naar de andere rand. Een steek die in de andere rand begint, ziet de
+  vastgehouden rand niet. De naald in beide randen tegelijk, elk in zijn eigen stelsel, is niet gebouwd.
+- **A299** (11.2b) Loslaten (of glippen) met de naald in het stuk van de vastgehouden rand dat de greep meenam (de
+  herbouwde strook, `or.wond_strook_*`), met een insteek die in de vastgehouden rand is gemaakt: de rand blijft staan zoals het pincet
+  hem liet tot de naald eruit is, en staat dan direct terug. Hij volgt de naald niet, en opnieuw pakken terwijl hij aan
+  de naald hangt, kan niet. Een naald die er al in zat vóór de greep, houdt de rand niet vast: bij loslaten staat de
+  rand direct terug, en de naald wordt weer op het kussen in rust gelezen (tweede tegenlezing; zo bleven de
+  end-to-endproeven P2 en P4 van 11.2a gelijk).
+- **A300** (11.2b) Onder een opgetilde rand ziet de naald geen weefsel van die rand: een stelsel begint alleen boven
+  het oppervlak (A297), en daaronder geldt het kussen zoals het is. Tussen de rekenstappen (de naaldvoerder pakken,
+  doorhalen) leest het model de naald in het stelsel van de laatste stap: loslaten van de naaldvoerder laat de naald in
+  de rand staan waar hij is, en de vrije lengte en de plek om te pakken komen uit dat stelsel (tegenlezing T3, tweede
+  tegenlezing T5). Doorhalen rekent nog met een vlakke rand.
+- **A301** (11.2b, tegenlezing T5) De helling die de naald leest, is gemiddeld over 1 mm rustkussen
+  (`or.wond_helling_mm`, placeholder): de maas knikt op de randen van haar cellen (tot 20° à 30° tussen twee cellen bij
+  60° en 90°), en zo springt de helling daar niet. De tekening van de rand gebruikt de maas zelf.
+- **A302** (11.2b, tegenlezing T2) Een steek die in de vastgehouden rand begint en de wond over gaat, komt in het stelsel
+  van de insteek uit. Op het scherm komt de naaldpunt dan niet uit waar het uitsteekgat op de vlakke overkant getekend
+  wordt (bij 60° tot 7,7 mm ernaast, de punt in de lucht boven kant B). Eén stelsel per gat (voorstel §3.4) is niet
+  gebouwd. De app meldt het bij zo'n uitsteek, met de afstand tussen naald en getekend gat; de steek telt (tweede
+  tegenlezing T4).
+- **A303** (11.2b, tweede tegenlezing T2) In het stelsel wordt alleen de naaldpunt star gelezen. Elk ander punt van de
+  naald en elke hoek van de kaken wordt gelezen waar het is: op de vastgehouden rand langs de normaal van zijn eigen
+  voetpunt (de weg terug, met hetzelfde aantal rondes), daarbuiten (over de snede, voorbij de maas) op het kussen zoals
+  het is. Zo raken lijf en kaken geen weefsel in de lucht boven de overkant. De plek om de naald te pakken wordt
+  gezocht met de hoogtes in het stelsel en getoetst met deze hoogtes: een plek kan dan gemist worden, nooit ten
+  onrechte goedgekeurd.
 - **A608** (UI, U4) De inhoudsopgave van de debrief leest de onderdelen uit de pagina zelf (een sectie `d-…` met
   inhoud), niet uit een vaste lijst. Een onderdeel dat er in een run niet is (geen beslismomenten; Terugzetten en Wat
   als zonder mogelijke momenten) heeft dan ook geen link. De volgorde staat in `docs/rondes/ronde-U4.md`.

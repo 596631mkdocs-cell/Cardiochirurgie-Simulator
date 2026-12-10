@@ -29,6 +29,10 @@ jobs:
       - name: Test
         run: pnpm test
 
+      - name: Test (long-running analysis)
+        run: pnpm test:zwaar
+        timeout-minutes: 25
+
       - name: Lint
         run: pnpm lint
 

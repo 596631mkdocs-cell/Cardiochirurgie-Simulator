@@ -98,10 +98,20 @@ function jawCorners(pose: NeedlePose, g: NeedleGeom, grip: Grip, h: JawBox): Vec
   return out;
 }
 
-/** Lowest point of the jaws (y < 0 is in the tissue), and where it is. */
-export function jawLowest(pose: NeedlePose, g: NeedleGeom, grip: Grip, h: JawBox): { y: number; at: Vec3 } {
+/** The height of a point above the tissue (mm; below 0: in it). On the pad as it is, its y. */
+export type Hoogte = (q: Vec3) => number;
+const flat: Hoogte = (q) => q[1];
+
+/**
+ * Lowest point of the jaws (y < 0 is in the tissue), and where it is. Round 11.2b: `height` says how high a point is above
+ * the tissue (on a held edge not its y in the frame of the needle; tweede tegenlezing T2).
+ */
+export function jawLowest(pose: NeedlePose, g: NeedleGeom, grip: Grip, h: JawBox, height: Hoogte = flat): { y: number; at: Vec3 } {
   let best: { y: number; at: Vec3 } = { y: Infinity, at: pose.c };
-  for (const q of jawCorners(pose, g, grip, h)) if (q[1] < best.y) best = { y: q[1], at: q };
+  for (const q of jawCorners(pose, g, grip, h)) {
+    const y = height(q);
+    if (y < best.y) best = { y, at: q };
+  }
   return best;
 }
 
@@ -129,11 +139,11 @@ export function armAxis(pose: NeedlePose, g: NeedleGeom, grip: Grip): { c: Vec3;
 }
 
 /** Can the jaws grasp the needle here: not past the swage, not on the point, the jaws out of the tissue. */
-export function graspCheck(pose: NeedlePose, g: NeedleGeom, grip: Grip, h: HolderSpec, length: number): { ok: boolean; reason: string | null; side: 1 | -1 } {
+export function graspCheck(pose: NeedlePose, g: NeedleGeom, grip: Grip, h: HolderSpec, length: number, height: Hoogte = flat): { ok: boolean; reason: string | null; side: 1 | -1 } {
   const side = risingSide(pose, g, grip);
   if (grip.at * length < h.jawWidth / 2) return { ok: false, reason: 'achter het einde van de naald, bij de draad', side };
   if ((1 - grip.at) * length - h.jawWidth / 2 < h.pointGuard) return { ok: false, reason: 'op de punt (die wordt dan bot)', side };
-  if (jawLowest(pose, g, { ...grip, side }, h).y <= 0) return { ok: false, reason: 'dat deel van de naald zit in het weefsel', side };
+  if (jawLowest(pose, g, { ...grip, side }, h, height).y <= 0) return { ok: false, reason: 'dat deel van de naald zit in het weefsel', side };
   return { ok: true, reason: null, side };
 }
 
@@ -145,9 +155,11 @@ export function graspCheck(pose: NeedlePose, g: NeedleGeom, grip: Grip, h: Holde
  * the grip moving along the needle, each corner of the jaws moves on a circle, so its height is K + A·cos x + B·sin x in
  * the angle x along the needle. The lowest corner is highest at an end of the allowed part, at the top of one corner's
  * curve, or where two corners are level; those places are all tried with the same check the instrument uses for a grasp
- * (`graspCheck`), so "there is a place" and "the instrument accepts it" cannot disagree.
+ * (`graspCheck`), so "there is a place" and "the instrument accepts it" cannot disagree. Round 11.2b: on a held edge the
+ * places are found with the heights in the frame of the needle and checked with `height`; a place may then be missed,
+ * never accepted wrongly.
  */
-export function bestGrasp(pose: NeedlePose, g: NeedleGeom, angle: number, h: HolderSpec, length: number, lo = 0, hi = 1): number | null {
+export function bestGrasp(pose: NeedlePose, g: NeedleGeom, angle: number, h: HolderSpec, length: number, lo = 0, hi = 1, height: Hoogte = flat): number | null {
   // Not past the swage and not on the point (the two length conditions of `graspCheck`), a hair inside for rounding.
   const from = Math.max(0, lo, h.jawWidth / 2 / length + GRASP_EDGE);
   const to = Math.min(1, hi, 1 - (h.pointGuard + h.jawWidth / 2) / length - GRASP_EDGE);
@@ -187,9 +199,9 @@ export function bestGrasp(pose: NeedlePose, g: NeedleGeom, angle: number, h: Hol
   let best: { at: number; y: number } | null = null;
   for (const x of xs.sort((p, q) => p - q)) {
     const at = Math.min(to, from + x / rad(g.arc));
-    const ok = graspCheck(pose, g, { at, angle }, h, length);
+    const ok = graspCheck(pose, g, { at, angle }, h, length, height);
     if (!ok.ok) continue;
-    const y = jawLowest(pose, g, { at, angle, side: ok.side }, h).y;
+    const y = jawLowest(pose, g, { at, angle, side: ok.side }, h, height).y;
     if (!best || y > best.y) best = { at, y };
   }
   return best ? best.at : null;

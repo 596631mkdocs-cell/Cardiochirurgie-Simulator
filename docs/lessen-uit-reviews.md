@@ -137,3 +137,7 @@ waar het vandaan komt.
     verworpen combinaties apart. Toets waarden die samen een voorwaarde bepalen (kritisch onder adequaat) ook in de
     gezamenlijke trekkingen. Beoordeel een vraag op elk antwoord dat de vergelijking gebruikt (ook begint na en
     maximaal na), en schrijf bij een label voor welke maten en welke keuze het geldt. (Review R6b-A.4, B1–B5.)
+36. **Een veld dat een waarde overneemt bij een toestandsovergang, overschrijft wat de gebruiker intussen typte.**
+    Neem de waarde over bij de handeling van de gebruiker (de klik), niet pas als het model de toestand bereikt, en laat
+    een getypte waarde daarna staan. Test ook de volgorde "handeling, typen, toestand gaat in", niet alleen "toestand
+    gaat in, typen". (Review R17.1 B2, vervolg.)

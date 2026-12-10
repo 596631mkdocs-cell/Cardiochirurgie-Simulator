@@ -845,7 +845,7 @@ van 3 december, punt 4). Elk punt staat ook in het eindbericht, zodat de gebruik
    | --- | --- | --- | --- |
    | M1 | Het model heet `ok-11.2` | `ronde10-review.test.ts` (876), `ronde10-herstel.test.ts` (431), `ronde11.test.ts` (624, 625, 633, 651): verwachte modelnaam in export en naspelen | P12: het model krijgt een nieuwe naam |
    | M2 | De melding bij sluiten op weefsel zonder greep zegt niet meer dat vastpakken in ronde 11 komt | `ronde10.test.ts` (257, 258) | P10: die melding is weg |
-   | M3 | De lijst van N5 zelf: het testbestand van 11.2 valt erbuiten, rij L15 mag, en `ronde10.test.ts` heeft een nieuwe hash zonder de regels van M2 en M4 | `ronde11.test.ts` (324, 331, 332) | Anders kan geen regel van M2 of M4 veranderen |
+   | M3 | De lijst van N5 zelf: de testbestanden van 11.2a en 11.2b vallen erbuiten, rij L15 mag, en `ronde10.test.ts` heeft een nieuwe hash zonder de regels van M2 en M4 | `ronde11.test.ts` (324, 331, 332) | Anders kan geen regel van M2 of M4 veranderen |
    | M4 | De debrief heeft meer regels over het pincet (grepen, geglipt, hoek, til, kracht, model van de wond); de vergelijking met een poging zonder pincet filtert op het voorvoegsel `pincet_` | `ronde10.test.ts` (462) | P9: de grepen staan in de debrief |
 
    De regelnummers zijn die van de basis (`7ccdfe4`). De regels van M2 en M4 dragen ook `// N5 L15`, die van M1 in de
@@ -878,6 +878,31 @@ van 3 december, punt 4). Elk punt staat ook in het eindbericht, zodat de gebruik
     is de kanteling van het vastgehouden vlakje (A291), de debrief telt ook kantelen naar binnen. Niet gebouwd, wel
     gelabeld: tafel onder de losse strook (A290), contact van de wanden op de werkelijke afstand (A293), een fijner
     rooster (A294).
+12. **11.2b gebouwd (7 december; voorstel van de bouwer, geldt volgens het besluit van 3 december, punt 4).**
+    (a) Eén stelsel per steek, op het rustpunt waar de punt drukte; zolang de naald vrij is, volgt dat punt de punt via
+    de weg terug, vanaf het vorige rustpunt (A296, A297). (b) De weg terug: 20 rondes in plaats van 10
+    (`or.wond_terug_rondes`, placeholder): in deze wond geeft 10 rondes bij 90° 1,3e-3 mm, boven de grens van P17. (c)
+    De proef van P13 prikt op 1,3 mm langs de wond van het pincet en 2,3 mm van de snede, midden in een cel (op een
+    roosterlijn knikt het oppervlak). Daar is het oppervlak bij een pincet op 60° 48° gekanteld (helling gemiddeld over
+    1 mm, zie (i)), niet 58° zoals in de meting van de ontwerper (een andere greep en scharnier): recht omlaag prikt de
+    naald onder 42°, niet 32°, met 1,50 keer de prikkracht (1/sin 42°). Bij de greep zelf is het oppervlak 76° gekanteld
+    (P14: "ongeveer 76°"). (d) De
+    proef recht omlaag draait zonder naaldvoerder: met de naaldvoerder raken zijn kaken de gekantelde rand eerst en
+    draaien ze de naald (dat is gedrag van ronde 10, geen fout). (e) Loslaten met de naald in de rand: de rand blijft
+    staan tot de naald eruit is (A299). (f) Het model blijft `ok-11.2`, zoals P12 voor heel 11.2 vastlegt. Een export
+    van 11.2a met een steek in een vastgehouden rand speelt in 11.2b anders af zonder melding (tegen les 27). Een nieuwe
+    naam raakt vier beschermde regels in de testbestanden van 10.0 tot 11.2a en drie lijsten met hashes; voorstel:
+    11.2a en 11.2b samen samenvoegen, dan bestaat zo'n export niet (beslispunt in de werkstand). (g) De debriefregels
+    heten `pincet_insteek_oppervlak` en `pincet_insteek_hoek` (de lijst van P7 laat regels met `pincet_` vrij). (h) De
+    lijst van P7 (M3): `N5_LATER` noemt ook het testbestand van 11.2b. (i) Na de eerste tegenlezing: een stelsel
+    begint alleen als de weg terug een voetpunt vindt, met de punt boven het oppervlak (A297); de weg terug krijgt
+    bereik 15–40 rondes (bij 12 haalt hij P17 niet); de helling is gemiddeld over 1 mm (`or.wond_helling_mm`, A301).
+    (j) Na de tweede tegenlezing: lijf en kaken worden per punt gelezen (A303); de kaken stoppen op de weg in het
+    stelsel; vrije lengte en greep komen uit het stelsel; een uitsteek in de andere rand vanuit het stelsel krijgt een
+    melding (A302); alleen een insteek die in de vastgehouden rand is gemaakt, houdt de rand vast bij loslaten (A299);
+    elke nieuwe doorgang telt als insteek voor de debrief, ook een tweede doorgang van dezelfde steek. (k) P13 noemt
+    "ongeveer 32°"; op de plek van de proef is het 42° (zie (c)). Het venster van de test (20–60°) blijft; de waarde
+    komt uit het stelsel, niet uit een vast getal.
 
 ## Kleine keuzes, door de bouwer gemaakt (11.2)
 
@@ -889,7 +914,7 @@ van 3 december, punt 4). Elk punt staat ook in het eindbericht, zodat de gebruik
 | Herbouw alleen in de strook aan de kant van de greep | 0,8 ms per stap tegen 5,4 ms voor de hele maas |
 | Contact tussen de wanden alleen binnen 6 mm van de greep | Elders bewegen de wanden niet; 0,1 tot 0,7 ms per stap |
 | Bij het laten vallen voor rekentijd: eerst het contact, dan een smallere strook, dan draai per knoop | De volgorde van de ontwerper, met het vormverschil per stap gemeten |
-| De weg terug naar het rustkussen: 10 vaste rondes | Na 10 rondes 3e-4 mm bij 90°; een vast aantal houdt naspelen exact |
+| De weg terug naar het rustkussen: 10 vaste rondes (11.2b: 20, punt 12) | Na 10 rondes 3e-4 mm bij 90°; een vast aantal houdt naspelen exact |
 | Criteria krijgen de letter P | A tot en met N zijn in gebruik; O lijkt op een nul |
 | Het prototype blijft in `scripts/dev/r11_2/` | Zo is de meting naspeelbaar, zoals bij 11.1 |
 | Aannames vanaf A275, vragen vanaf V247 | Volgende vrije nummers van het OK-spoor |

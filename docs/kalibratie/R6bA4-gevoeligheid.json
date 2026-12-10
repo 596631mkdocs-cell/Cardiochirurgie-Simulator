@@ -1,6 +1,6 @@
 {
  "beschrijving": "Ronde 6b-A.4: gevoeligheidsanalyse per casus (screening, bevestiging over 13 patiëntnummers, samenspel); exacte getallen",
- "commit": "46cd85276d51504a0240192de322ec28f9ed9c01",
+ "commit": "8248104f87b2ca5d4a8e6cb670d4b9dd9aa9612d",
  "model": {
   "engine_version": "0.6.0",
   "scenarios": {
@@ -16,7 +16,7 @@
    "K6": "0.8.0",
    "K7": "0.8.0"
   },
-  "register": "b4a8ffa0f4d01744cccbd15d29e95ebf8c344c8780d89db33dcc0f0201c6b909",
+  "register": "426a04f3be136da6c599c5a1aa975716c8aa51bb5b1ce7b61465a47a1423df9c",
   "voorbeeldruns": "c086c9db5b6986aeffc6150d8191cecf7d7dd2de552d8557564563a8ad7bc0cd",
   "vragenlijst": "b4ee732ebb886029dd0ce44aa2d62ad7886187dca12da4478b65349cdbce0bd8"
  },
@@ -26961,6 +26961,84 @@
      "bereik": [
       1.5,
       10
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 56.08287179501726,
+       "b2": 0.7527154118088718,
+       "afloop": "overleden",
+       "t": 2044
+      },
+      "goed": {
+       "b1": 66.860032240324,
+       "b2": 0.018163533938931418,
+       "afloop": "gestabiliseerd",
+       "t": 1009
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 56.08287179501726,
+       "b2": 0.7527154118088718,
+       "afloop": "overleden",
+       "t": 2044
+      },
+      "goed": {
+       "b1": 66.860032240324,
+       "b2": 0.018163533938931418,
+       "afloop": "gestabiliseerd",
+       "t": 1009
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
+    "or.wond_terug_rondes": {
+     "waarde": 20,
+     "bereik": [
+      15,
+      40
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 56.08287179501726,
+       "b2": 0.7527154118088718,
+       "afloop": "overleden",
+       "t": 2044
+      },
+      "goed": {
+       "b1": 66.860032240324,
+       "b2": 0.018163533938931418,
+       "afloop": "gestabiliseerd",
+       "t": 1009
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 56.08287179501726,
+       "b2": 0.7527154118088718,
+       "afloop": "overleden",
+       "t": 2044
+      },
+      "goed": {
+       "b1": 66.860032240324,
+       "b2": 0.018163533938931418,
+       "afloop": "gestabiliseerd",
+       "t": 1009
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
+    "or.wond_helling_mm": {
+     "waarde": 1,
+     "bereik": [
+      0.5,
+      2
      ],
      "gemeten": false,
      "lo": {
@@ -61458,6 +61536,84 @@
      "kantelt": false,
      "vergelijkingen": 2
     },
+    "or.wond_terug_rondes": {
+     "waarde": 20,
+     "bereik": [
+      15,
+      40
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 62.16715494553665,
+       "b2": 4.536432553284714,
+       "afloop": "overleden",
+       "t": 2014
+      },
+      "goed": {
+       "b1": 70.81711330575935,
+       "b2": 0.32474314723837966,
+       "afloop": "gestabiliseerd",
+       "t": 1119
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 62.16715494553665,
+       "b2": 4.536432553284714,
+       "afloop": "overleden",
+       "t": 2014
+      },
+      "goed": {
+       "b1": 70.81711330575935,
+       "b2": 0.32474314723837966,
+       "afloop": "gestabiliseerd",
+       "t": 1119
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
+    "or.wond_helling_mm": {
+     "waarde": 1,
+     "bereik": [
+      0.5,
+      2
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 62.16715494553665,
+       "b2": 4.536432553284714,
+       "afloop": "overleden",
+       "t": 2014
+      },
+      "goed": {
+       "b1": 70.81711330575935,
+       "b2": 0.32474314723837966,
+       "afloop": "gestabiliseerd",
+       "t": 1119
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 62.16715494553665,
+       "b2": 4.536432553284714,
+       "afloop": "overleden",
+       "t": 2014
+      },
+      "goed": {
+       "b1": 70.81711330575935,
+       "b2": 0.32474314723837966,
+       "afloop": "gestabiliseerd",
+       "t": 1119
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
     "or.greep_sigma_mm": {
      "waarde": 1,
      "bereik": [
@@ -95194,6 +95350,84 @@
      "bereik": [
       1.5,
       10
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 36.40847988306724,
+       "b2": 0.48346870566818273,
+       "afloop": "overleden",
+       "t": 1271
+      },
+      "goed": {
+       "b1": 61.38809754004145,
+       "b2": 0.029995777760267083,
+       "afloop": "gestabiliseerd",
+       "t": 964
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 36.40847988306724,
+       "b2": 0.48346870566818273,
+       "afloop": "overleden",
+       "t": 1271
+      },
+      "goed": {
+       "b1": 61.38809754004145,
+       "b2": 0.029995777760267083,
+       "afloop": "gestabiliseerd",
+       "t": 964
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
+    "or.wond_terug_rondes": {
+     "waarde": 20,
+     "bereik": [
+      15,
+      40
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 36.40847988306724,
+       "b2": 0.48346870566818273,
+       "afloop": "overleden",
+       "t": 1271
+      },
+      "goed": {
+       "b1": 61.38809754004145,
+       "b2": 0.029995777760267083,
+       "afloop": "gestabiliseerd",
+       "t": 964
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 36.40847988306724,
+       "b2": 0.48346870566818273,
+       "afloop": "overleden",
+       "t": 1271
+      },
+      "goed": {
+       "b1": 61.38809754004145,
+       "b2": 0.029995777760267083,
+       "afloop": "gestabiliseerd",
+       "t": 964
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
+    "or.wond_helling_mm": {
+     "waarde": 1,
+     "bereik": [
+      0.5,
+      2
      ],
      "gemeten": false,
      "lo": {
@@ -129770,6 +130004,84 @@
      "kantelt": false,
      "vergelijkingen": 2
     },
+    "or.wond_terug_rondes": {
+     "waarde": 20,
+     "bereik": [
+      15,
+      40
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 1.7654309199580809,
+       "b2": 0.8996562191140236,
+       "afloop": "overleden",
+       "t": 2026
+      },
+      "goed": {
+       "b1": 2.123701666377295,
+       "b2": 0.03928219001352854,
+       "afloop": "gestabiliseerd",
+       "t": 855
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 1.7654309199580809,
+       "b2": 0.8996562191140236,
+       "afloop": "overleden",
+       "t": 2026
+      },
+      "goed": {
+       "b1": 2.123701666377295,
+       "b2": 0.03928219001352854,
+       "afloop": "gestabiliseerd",
+       "t": 855
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
+    "or.wond_helling_mm": {
+     "waarde": 1,
+     "bereik": [
+      0.5,
+      2
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 1.7654309199580809,
+       "b2": 0.8996562191140236,
+       "afloop": "overleden",
+       "t": 2026
+      },
+      "goed": {
+       "b1": 2.123701666377295,
+       "b2": 0.03928219001352854,
+       "afloop": "gestabiliseerd",
+       "t": 855
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 1.7654309199580809,
+       "b2": 0.8996562191140236,
+       "afloop": "overleden",
+       "t": 2026
+      },
+      "goed": {
+       "b1": 2.123701666377295,
+       "b2": 0.03928219001352854,
+       "afloop": "gestabiliseerd",
+       "t": 855
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
     "or.greep_sigma_mm": {
      "waarde": 1,
      "bereik": [
@@ -164044,6 +164356,84 @@
      "kantelt": false,
      "vergelijkingen": 2
     },
+    "or.wond_terug_rondes": {
+     "waarde": 20,
+     "bereik": [
+      15,
+      40
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 63.23621830121825,
+       "b2": 0.8348953470438633,
+       "afloop": "tijd verstreken",
+       "t": 2700
+      },
+      "goed": {
+       "b1": 68.83128639593276,
+       "b2": 0.037351768555647556,
+       "afloop": "gestabiliseerd",
+       "t": 479
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 63.23621830121825,
+       "b2": 0.8348953470438633,
+       "afloop": "tijd verstreken",
+       "t": 2700
+      },
+      "goed": {
+       "b1": 68.83128639593276,
+       "b2": 0.037351768555647556,
+       "afloop": "gestabiliseerd",
+       "t": 479
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
+    "or.wond_helling_mm": {
+     "waarde": 1,
+     "bereik": [
+      0.5,
+      2
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 63.23621830121825,
+       "b2": 0.8348953470438633,
+       "afloop": "tijd verstreken",
+       "t": 2700
+      },
+      "goed": {
+       "b1": 68.83128639593276,
+       "b2": 0.037351768555647556,
+       "afloop": "gestabiliseerd",
+       "t": 479
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 63.23621830121825,
+       "b2": 0.8348953470438633,
+       "afloop": "tijd verstreken",
+       "t": 2700
+      },
+      "goed": {
+       "b1": 68.83128639593276,
+       "b2": 0.037351768555647556,
+       "afloop": "gestabiliseerd",
+       "t": 479
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
     "or.greep_sigma_mm": {
      "waarde": 1,
      "bereik": [
@@ -197702,6 +198092,84 @@
      "bereik": [
       1.5,
       10
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 0.7505504322132218,
+       "b2": 0.775949133441964,
+       "afloop": "overleden",
+       "t": 1740
+      },
+      "goed": {
+       "b1": 0.925692967606163,
+       "b2": 0.0060592974283167475,
+       "afloop": "gestabiliseerd",
+       "t": 833
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 0.7505504322132218,
+       "b2": 0.775949133441964,
+       "afloop": "overleden",
+       "t": 1740
+      },
+      "goed": {
+       "b1": 0.925692967606163,
+       "b2": 0.0060592974283167475,
+       "afloop": "gestabiliseerd",
+       "t": 833
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
+    "or.wond_terug_rondes": {
+     "waarde": 20,
+     "bereik": [
+      15,
+      40
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 0.7505504322132218,
+       "b2": 0.775949133441964,
+       "afloop": "overleden",
+       "t": 1740
+      },
+      "goed": {
+       "b1": 0.925692967606163,
+       "b2": 0.0060592974283167475,
+       "afloop": "gestabiliseerd",
+       "t": 833
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 0.7505504322132218,
+       "b2": 0.775949133441964,
+       "afloop": "overleden",
+       "t": 1740
+      },
+      "goed": {
+       "b1": 0.925692967606163,
+       "b2": 0.0060592974283167475,
+       "afloop": "gestabiliseerd",
+       "t": 833
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
+    "or.wond_helling_mm": {
+     "waarde": 1,
+     "bereik": [
+      0.5,
+      2
      ],
      "gemeten": false,
      "lo": {
@@ -231828,6 +232296,84 @@
      "bereik": [
       1.5,
       10
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 67.51845836965215,
+       "b2": 8.511705856224571,
+       "afloop": "overleden",
+       "t": 5867
+      },
+      "goed": {
+       "b1": 67.79124686455604,
+       "b2": 0.09459817576710701,
+       "afloop": "gestabiliseerd",
+       "t": 2096
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 67.51845836965215,
+       "b2": 8.511705856224571,
+       "afloop": "overleden",
+       "t": 5867
+      },
+      "goed": {
+       "b1": 67.79124686455604,
+       "b2": 0.09459817576710701,
+       "afloop": "gestabiliseerd",
+       "t": 2096
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
+    "or.wond_terug_rondes": {
+     "waarde": 20,
+     "bereik": [
+      15,
+      40
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 67.51845836965215,
+       "b2": 8.511705856224571,
+       "afloop": "overleden",
+       "t": 5867
+      },
+      "goed": {
+       "b1": 67.79124686455604,
+       "b2": 0.09459817576710701,
+       "afloop": "gestabiliseerd",
+       "t": 2096
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 67.51845836965215,
+       "b2": 8.511705856224571,
+       "afloop": "overleden",
+       "t": 5867
+      },
+      "goed": {
+       "b1": 67.79124686455604,
+       "b2": 0.09459817576710701,
+       "afloop": "gestabiliseerd",
+       "t": 2096
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
+    "or.wond_helling_mm": {
+     "waarde": 1,
+     "bereik": [
+      0.5,
+      2
      ],
      "gemeten": false,
      "lo": {
@@ -266011,6 +266557,84 @@
      "kantelt": false,
      "vergelijkingen": 2
     },
+    "or.wond_terug_rondes": {
+     "waarde": 20,
+     "bereik": [
+      15,
+      40
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 18.46184508938451,
+       "b2": 1.6484514899026272,
+       "afloop": "overleden",
+       "t": 640
+      },
+      "goed": {
+       "b1": 71.02221677156409,
+       "b2": 0.03701290448304237,
+       "afloop": "gestabiliseerd",
+       "t": 419
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 18.46184508938451,
+       "b2": 1.6484514899026272,
+       "afloop": "overleden",
+       "t": 640
+      },
+      "goed": {
+       "b1": 71.02221677156409,
+       "b2": 0.03701290448304237,
+       "afloop": "gestabiliseerd",
+       "t": 419
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
+    "or.wond_helling_mm": {
+     "waarde": 1,
+     "bereik": [
+      0.5,
+      2
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 18.46184508938451,
+       "b2": 1.6484514899026272,
+       "afloop": "overleden",
+       "t": 640
+      },
+      "goed": {
+       "b1": 71.02221677156409,
+       "b2": 0.03701290448304237,
+       "afloop": "gestabiliseerd",
+       "t": 419
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 18.46184508938451,
+       "b2": 1.6484514899026272,
+       "afloop": "overleden",
+       "t": 640
+      },
+      "goed": {
+       "b1": 71.02221677156409,
+       "b2": 0.03701290448304237,
+       "afloop": "gestabiliseerd",
+       "t": 419
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
     "or.greep_sigma_mm": {
      "waarde": 1,
      "bereik": [
@@ -299380,6 +300004,84 @@
      "bereik": [
       1.5,
       10
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 1.0086918772647904,
+       "b2": 1.2053626185671085,
+       "afloop": "overleden",
+       "t": 1132
+      },
+      "goed": {
+       "b1": 0.5420185246792188,
+       "b2": 0.07857422657475291,
+       "afloop": "gestabiliseerd",
+       "t": 488
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 1.0086918772647904,
+       "b2": 1.2053626185671085,
+       "afloop": "overleden",
+       "t": 1132
+      },
+      "goed": {
+       "b1": 0.5420185246792188,
+       "b2": 0.07857422657475291,
+       "afloop": "gestabiliseerd",
+       "t": 488
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
+    "or.wond_terug_rondes": {
+     "waarde": 20,
+     "bereik": [
+      15,
+      40
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 1.0086918772647904,
+       "b2": 1.2053626185671085,
+       "afloop": "overleden",
+       "t": 1132
+      },
+      "goed": {
+       "b1": 0.5420185246792188,
+       "b2": 0.07857422657475291,
+       "afloop": "gestabiliseerd",
+       "t": 488
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 1.0086918772647904,
+       "b2": 1.2053626185671085,
+       "afloop": "overleden",
+       "t": 1132
+      },
+      "goed": {
+       "b1": 0.5420185246792188,
+       "b2": 0.07857422657475291,
+       "afloop": "gestabiliseerd",
+       "t": 488
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
+    "or.wond_helling_mm": {
+     "waarde": 1,
+     "bereik": [
+      0.5,
+      2
      ],
      "gemeten": false,
      "lo": {
@@ -334158,6 +334860,84 @@
      "kantelt": false,
      "vergelijkingen": 2
     },
+    "or.wond_terug_rondes": {
+     "waarde": 20,
+     "bereik": [
+      15,
+      40
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 23.14084801712445,
+       "b2": 1.3242264080940658,
+       "afloop": "overleden",
+       "t": 1059
+      },
+      "goed": {
+       "b1": 57.48140489836096,
+       "b2": 0.012060537189195695,
+       "afloop": "gestabiliseerd",
+       "t": 431
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 23.14084801712445,
+       "b2": 1.3242264080940658,
+       "afloop": "overleden",
+       "t": 1059
+      },
+      "goed": {
+       "b1": 57.48140489836096,
+       "b2": 0.012060537189195695,
+       "afloop": "gestabiliseerd",
+       "t": 431
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
+    "or.wond_helling_mm": {
+     "waarde": 1,
+     "bereik": [
+      0.5,
+      2
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 23.14084801712445,
+       "b2": 1.3242264080940658,
+       "afloop": "overleden",
+       "t": 1059
+      },
+      "goed": {
+       "b1": 57.48140489836096,
+       "b2": 0.012060537189195695,
+       "afloop": "gestabiliseerd",
+       "t": 431
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 23.14084801712445,
+       "b2": 1.3242264080940658,
+       "afloop": "overleden",
+       "t": 1059
+      },
+      "goed": {
+       "b1": 57.48140489836096,
+       "b2": 0.012060537189195695,
+       "afloop": "gestabiliseerd",
+       "t": 431
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
     "or.greep_sigma_mm": {
      "waarde": 1,
      "bereik": [
@@ -368384,6 +369164,84 @@
      "bereik": [
       1.5,
       10
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 56.58675534487174,
+       "b2": 0.6670055717275989,
+       "afloop": "overleden",
+       "t": 2360
+      },
+      "goed": {
+       "b1": 55.82298768708895,
+       "b2": 0.02916229242125196,
+       "afloop": "gestabiliseerd",
+       "t": 779
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 56.58675534487174,
+       "b2": 0.6670055717275989,
+       "afloop": "overleden",
+       "t": 2360
+      },
+      "goed": {
+       "b1": 55.82298768708895,
+       "b2": 0.02916229242125196,
+       "afloop": "gestabiliseerd",
+       "t": 779
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
+    "or.wond_terug_rondes": {
+     "waarde": 20,
+     "bereik": [
+      15,
+      40
+     ],
+     "gemeten": false,
+     "lo": {
+      "geen": {
+       "b1": 56.58675534487174,
+       "b2": 0.6670055717275989,
+       "afloop": "overleden",
+       "t": 2360
+      },
+      "goed": {
+       "b1": 55.82298768708895,
+       "b2": 0.02916229242125196,
+       "afloop": "gestabiliseerd",
+       "t": 779
+      }
+     },
+     "hi": {
+      "geen": {
+       "b1": 56.58675534487174,
+       "b2": 0.6670055717275989,
+       "afloop": "overleden",
+       "t": 2360
+      },
+      "goed": {
+       "b1": 55.82298768708895,
+       "b2": 0.02916229242125196,
+       "afloop": "gestabiliseerd",
+       "t": 779
+      }
+     },
+     "effect": 0,
+     "kantelt": false,
+     "vergelijkingen": 2
+    },
+    "or.wond_helling_mm": {
+     "waarde": 1,
+     "bereik": [
+      0.5,
+      2
      ],
      "gemeten": false,
      "lo": {

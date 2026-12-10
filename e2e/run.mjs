@@ -628,6 +628,35 @@ const barLabels = new Set();
     const rateB2 = await q.evaluate(() => window.dsim.runner().snap.infusions.noradrenaline ?? 0);
     check('R17.1 review B2: na een ingetrokken 0,12 neemt het veld bij stand-by 0,06 over, en hervatten loopt op 0,06', fieldSb === '0,06' && rateB2 === 0.06, `veld ${fieldSb}, dosis ${rateB2}`);
     check('R17.1 review B7: tijdens stand-by blijven spuit en lijn in de tekening; tijdens het wachten op hervatten blijft de pomp in overzicht en tekening', drawSb === 'stand-by' && lineSb === 1 && /hervat om/.test(waitRow) && /lumen distaal/.test(waitRow) && drawWait === 1, `${drawSb} / ${lineSb} / ${waitRow.replace(/\n/g, ' | ')} / ${drawWait}`);
+    // B2, second round (reviewer's follow-up, issue #58): stand-by again, wait 60 s, type 0,09; the field keeps 0,09 and
+    // resuming runs at 0,09. Then a third stand-by with 0,08 typed while the stand-by order still waits (the clock
+    // paused): the stand-by taking effect later must not overwrite it either.
+    await kijken.getByRole('tab', { name: 'Medicatie' }).click();
+    await noraRow().getByRole('button', { name: 'Stand-by' }).click();
+    await q.evaluate(() => window.dsim.runner().runFor(60));
+    await q.waitForTimeout(700);
+    const fieldSb2 = await noraRow().getByLabel(/^Dosis Noradrenaline/).inputValue();
+    await noraRow().getByLabel(/^Dosis Noradrenaline/).fill('0,09');
+    await q.evaluate(() => window.dsim.runner().runFor(5));
+    await q.waitForTimeout(700);
+    const fieldTyped2 = await noraRow().getByLabel(/^Dosis Noradrenaline/).inputValue();
+    await noraRow().getByRole('button', { name: 'Hervatten' }).click();
+    await q.evaluate(() => window.dsim.runner().runFor(120));
+    await q.waitForTimeout(700);
+    const rateB2b = await q.evaluate(() => window.dsim.runner().snap.infusions.noradrenaline ?? 0);
+    check('R17.1 review B2 (vervolg): bij een tweede stand-by blijft een getypte 0,09 staan en hervatten loopt op 0,09', fieldSb2 === '0,06' && fieldTyped2 === '0,09' && rateB2b === 0.09, `veld bij stand-by ${fieldSb2}, na typen ${fieldTyped2}, dosis ${rateB2b}`);
+    await noraRow().getByRole('button', { name: 'Stand-by' }).click();
+    await q.waitForTimeout(700);
+    const fieldSb3 = await noraRow().getByLabel(/^Dosis Noradrenaline/).inputValue();
+    await noraRow().getByLabel(/^Dosis Noradrenaline/).fill('0,08');
+    await q.evaluate(() => window.dsim.runner().runFor(60));
+    await q.waitForTimeout(700);
+    const fieldTyped3 = await noraRow().getByLabel(/^Dosis Noradrenaline/).inputValue();
+    await noraRow().getByRole('button', { name: 'Hervatten' }).click();
+    await q.evaluate(() => window.dsim.runner().runFor(120));
+    await q.waitForTimeout(700);
+    const rateB2c = await q.evaluate(() => window.dsim.runner().snap.infusions.noradrenaline ?? 0);
+    check('R17.1 review B2 (vervolg): een dosis getypt terwijl de stand-by nog wacht, blijft staan als de stand-by ingaat; hervatten loopt op die dosis', fieldSb3 === '0,09' && fieldTyped3 === '0,08' && rateB2c === 0.08, `veld na klik ${fieldSb3}, na ingaan ${fieldTyped3}, dosis ${rateB2c}`);
     // B5: clue on request while paused, then end straight away (no internal clock step).
     await q.goto(file + '#/ic');
     await q.evaluate(() => window.dsim.start('V1', 0, 'specialist'));
@@ -1425,7 +1454,7 @@ await p.waitForTimeout(500);
 const g5 = { text: await greep(), gap: await gap(), side: await okSide() };
 check('OK ronde 11.2a (P4): te hard trekken en de rand glipt uit het pincet; de melding noemt de modelgrens en het paneel telt het', /houdt geen wondrand vast\. 2× gepakt, 1× geglipt/.test(g5.text) && g5.gap < 1e-3 && /De wondrand glipt uit het pincet: .*\(modelgrens, placeholder\)/.test(g5.side), `${g5.text} · ${g5.side.match(/De wondrand glipt[^\n]*/)?.[0] ?? ''}`);
 const wondModel = await p.locator('[data-testid="ok-wondmodel"]').innerText();
-check('OK ronde 11.2a (P10): het paneel zegt dat de snede quasi-statisch is gerekend, dat de houdkracht een modelgrens zonder bron is, en dat de naald de gekantelde rand en de snede nog niet voelt', /quasi-statisch gerekend/.test(wondModel) && /staat de rand direct terug/.test(wondModel) && /modelgrens zonder bron: de houdkracht/.test(wondModel) && /voelt de gekantelde rand nog niet \(subdoel 11\.2b\)/.test(wondModel) && /merkt de snede niet/.test(wondModel), wondModel.slice(0, 120));
+check('OK ronde 11.2a (P10): het paneel zegt dat de snede quasi-statisch is gerekend, dat de houdkracht een modelgrens zonder bron is, dat de naald de vastgehouden rand voelt (11.2b) en de snede niet', /quasi-statisch gerekend/.test(wondModel) && /staat de rand direct terug/.test(wondModel) && /modelgrens zonder bron: de houdkracht/.test(wondModel) && /voelt de vastgehouden rand/.test(wondModel) && /merkt de snede niet/.test(wondModel), wondModel.slice(0, 120));
 await p.keyboard.press('c');
 await p.waitForTimeout(400);
 // L6, L7, L8: the attempt with both instruments replays exactly; the export is format 6; three rows in the debrief.
