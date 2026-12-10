@@ -43,6 +43,10 @@ export interface Debrief {
   /** Round 6: which patient this was (the standard patient, or a drawn variant). */
   patient: PatientVariantInfo;
   events: DebriefEvent[];
+  /** Round 17.1 (H6): which sentences of history and operation report were a clue, and why (only after the run). */
+  clues: { text: string; why: string }[];
+  /** Round 17.1 (H9): every request for a clue during play ("Aanwijzing gevraagd om 4:12"). */
+  clueRequests: { t: number; text: string }[];
   limitations: string[];
   references: Scenario['references'];
   review: Scenario['clinical_review'];
@@ -418,6 +422,8 @@ export function buildDebrief(scenario: Scenario, runner: ScenarioRunner, score: 
     mdos: mdoPoints(scenario, runner),
     patient: patientVariant(scenario, runner),
     events,
+    clues: scenario.clues.map((c) => ({ text: c.text, why: c.why })),
+    clueRequests: runner.runlog.actions.filter((a) => a.action.type === 'clue_request').map((a) => ({ t: a.t, text: `Aanwijzing gevraagd om ${fmtClock(a.t)}` })),
     limitations: scenario.known_limitations,
     references: scenario.references,
     review: scenario.clinical_review,

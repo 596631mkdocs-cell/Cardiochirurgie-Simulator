@@ -124,6 +124,10 @@ waar het vandaan komt.
     Toets het laatste punt van beide kanten (ook een kant die van buitenaf stopt), korte toestanden tussen twee
     trendpunten, een cursor vóór de wijziging en na het einde, en lees in de browsertest wat er werkelijk getekend is.
     (Review R8c.3, B1–B4 en B6.)
+35. **Een herstel binnen dezelfde versie mag oude runlogs niet raken.** Speel vóór elk herstel van gedrag een export
+    van `main` na die precies die invoer gebruikt (intrekken, opnieuw voorschrijven, dezelfde stap), niet alleen de
+    vaste referentieruns. Pompen die buiten de opdrachten om starten (reïntubatie) horen in dezelfde boekhouding als de
+    rest. (Review R17.1, B1 en B3.)
 40. **Een grens aan beide kanten, gemeten in de grootheid zelf.** Bewaak je dat iets niet te klein wordt, kijk dan ook
     of het niet te groot kan worden (een cel die samengedrukt wordt, kan ook oprekken). Meet een grens in wat ze
     belooft (wanden in elkaar, op hun werkelijke plek), niet in een hulpmaat die alleen in rust klopt. En laat de
@@ -133,3 +137,7 @@ waar het vandaan komt.
     verworpen combinaties apart. Toets waarden die samen een voorwaarde bepalen (kritisch onder adequaat) ook in de
     gezamenlijke trekkingen. Beoordeel een vraag op elk antwoord dat de vergelijking gebruikt (ook begint na en
     maximaal na), en schrijf bij een label voor welke maten en welke keuze het geldt. (Review R6b-A.4, B1–B5.)
+36. **Een veld dat een waarde overneemt bij een toestandsovergang, overschrijft wat de gebruiker intussen typte.**
+    Neem de waarde over bij de handeling van de gebruiker (de klik), niet pas als het model de toestand bereikt, en laat
+    een getypte waarde daarna staan. Test ook de volgorde "handeling, typen, toestand gaat in", niet alleen "toestand
+    gaat in, typen". (Review R17.1 B2, vervolg.)

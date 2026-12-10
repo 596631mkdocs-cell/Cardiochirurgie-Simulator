@@ -154,7 +154,7 @@ export function whatIfSeries(res: WhatIfResult, defs: readonly ChartDef[]): What
   const a = log.actions[res.change.index];
   const markers: ChartMarker[] = [];
   if (a) {
-    const text = describeAction(a.action, scenario, scenario.patient.weight_kg);
+    const text = describeAction(a.action, scenario, scenario.patient.weight_kg, o.orderKindAt(res.change.index));
     markers.push({ t: a.t, label: `Je run: ${text} (${mmss(a.t)})`, kind: 'action' });
     if (res.change.kind === 'verplaatsen') {
       // Review R8c.3 B5: a moved action the variant never reached was planned, not carried out.

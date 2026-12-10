@@ -199,8 +199,10 @@ export function earlierReviews(run: FinishedRun, store: ReviewStore = browserSto
 export function whatIfChangeText(res: WhatIfResult): string | null {
   const c = res.changeResult;
   if (!c) return null;
-  const v = c.variant === null ? 'niet uitgevoerd' : c.variant.join(' ') || 'niets';
-  return `Je gewijzigde handeling gaf in de variant: ${v}. In je run: ${c.original.join(' ') || 'niets'}.`;
+  // IC 17.1 (tegenlezing B, T8): a log line that ends with a full stop does not get a second one.
+  const clip = (x: string) => x.replace(/\.$/, '');
+  const v = c.variant === null ? 'niet uitgevoerd' : clip(c.variant.join(' ')) || 'niets';
+  return `Je gewijzigde handeling gaf in de variant: ${v}. In je run: ${clip(c.original.join(' ')) || 'niets'}.`;
 }
 
 /** Review R8c B1, B2: what a review records of the run: its label, the versions and hash it rests on, and the check. */
@@ -251,9 +253,9 @@ export function rewindChoices(run: FinishedRun): RewindChoice[] {
   const log = run.runner.runlog;
   const end = log.end_step ?? 0;
   const out: RewindChoice[] = [];
-  for (const a of log.actions) {
+  for (const [i, a] of log.actions.entries()) {
     if (a.step >= end) continue;
-    const text = describeAction(a.action, run.scenario, run.scenario.patient.weight_kg);
+    const text = describeAction(a.action, run.scenario, run.scenario.patient.weight_kg, run.runner.orderKindAt(i));
     const last = out[out.length - 1];
     if (last && last.step === a.step) last.text = `${last.text}; ${text}`;
     else out.push({ step: a.step, t: a.step * log.dt, text });
@@ -368,7 +370,7 @@ export function whatIfChoices(run: FinishedRun): WhatIfChoice[] {
   return log.actions.map((a, index) => {
     const f = doseField(a.action);
     const options = a.action.type === 'defibrillate' ? shockEnergies(run.runner) : null;
-    return { index, t: a.t, text: describeAction(a.action, run.scenario, w), dose: f ? { field: f, value: (a.action as unknown as Record<string, number>)[f] as number, unit: doseUnit(a.action), options } : null };
+    return { index, t: a.t, text: describeAction(a.action, run.scenario, w, run.runner.orderKindAt(index)), dose: f ? { field: f, value: (a.action as unknown as Record<string, number>)[f] as number, unit: doseUnit(a.action), options } : null };
   });
 }
 
@@ -467,7 +469,7 @@ export function describeChange(run: FinishedRun, c: WhatIfChange): string {
   const log = run.runner.runlog;
   const a = log.actions[c.index];
   if (!a) return '';
-  const text = describeAction(a.action, run.scenario, run.scenario.patient.weight_kg);
+  const text = describeAction(a.action, run.scenario, run.scenario.patient.weight_kg, run.runner.orderKindAt(c.index));
   if (c.kind === 'weglaten') return `Weglaten: ${text} (${tijd(a.t)})`;
   if (c.kind === 'verplaatsen') return `Naar ${tijd(c.step * log.dt)}: ${text} (was ${tijd(a.t)})`;
   return `Andere dosis: ${text} (${tijd(a.t)}) wordt ${String(c.value).replace('.', ',')} ${doseUnit(a.action)}`.trim();
@@ -498,7 +500,7 @@ if (typeof window !== 'undefined') {
     runner: () => current,
     fastForward: (seconds: number) => current?.runFor(seconds),
     /** Round 6: start a case with a given patient number (screenshots and tests). */
-    start: (id: string, variant = 0) => startScenario(id, undefined, variant).variant,
+    start: (id: string, variant = 0, level?: Level) => startScenario(id, level, variant).variant,
     reference: (scriptId: string) => {
       const r = referenceRun(scriptId).runner;
       return { status: r.status, hash: r.runlog.outcome_hash, actions: r.runlog.actions.length };

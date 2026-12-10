@@ -1,5 +1,5 @@
 import { rhythmLabel, type RhythmKind } from '@dsim/physio-engine';
-import { describeAction, ScenarioRunner, type ActionTrace, type EndReason, type LoggedAction, type RunLog, type RunnerAction, type RunTrace, type TrendPoint } from './runner';
+import { describeAction, giveCluesAtEnd, ScenarioRunner, type ActionTrace, type EndReason, type LoggedAction, type RunLog, type RunnerAction, type RunTrace, type TrendPoint } from './runner';
 import { checkRunlog, type RewindRefusal } from './rewind';
 import type { Scenario } from './schema';
 
@@ -19,8 +19,10 @@ export type DoseField = 'dose' | 'volumeMl' | 'joules';
 export function doseField(a: RunnerAction): DoseField | null {
   switch (a.type) {
     case 'drug_bolus':
-    case 'infusion_set':
       return 'dose';
+    case 'infusion_set':
+      // Round 17.1: a stand-by keeps the dose the pump had; it has no dose of its own to change.
+      return a.standby ? null : 'dose';
     case 'fluid_bolus':
       return 'volumeMl';
     case 'defibrillate':
@@ -146,6 +148,7 @@ function playActions(r: ScenarioRunner, actions: Planned[], end: number, onStep?
     r.step();
     onStep?.(r);
   }
+  if (r.status === 'running' && r.stepIndex === end) giveCluesAtEnd(r, byStep.get(end) ?? []);
 }
 
 /**
@@ -261,11 +264,11 @@ export function whatIf(base: WhatIfBase, change: WhatIfChange, opts: { onStep?: 
       // Tegenlezing T6: a moved action that falls after the variant's own end was not carried out either. Review R8c B6:
       // at the time it was planned for in the variant, not its time in the run.
       const planned = change.kind === 'verplaatsen' ? change.step * log.dt : a.t;
-      if (change.kind !== 'weglaten' && !vt.actions[index]) flags.push({ index, t: planned, text: describeAction(a.action, scenario, scenario.patient.weight_kg), kind: 'niet_uitgevoerd', original: [], variant: [], context: null });
+      if (change.kind !== 'weglaten' && !vt.actions[index]) flags.push({ index, t: planned, text: describeAction(a.action, scenario, scenario.patient.weight_kg, original.orderKindAt(index)), kind: 'niet_uitgevoerd', original: [], variant: [], context: null });
       return;
     }
     if (a.step < fromStep) return;
-    const text = describeAction(a.action, scenario, scenario.patient.weight_kg);
+    const text = describeAction(a.action, scenario, scenario.patient.weight_kg, original.orderKindAt(index));
     const o = trace.actions[index] as ActionTrace;
     const v = vt.actions[index];
     if (!v) {

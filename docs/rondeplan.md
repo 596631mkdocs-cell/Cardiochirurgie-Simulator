@@ -30,6 +30,7 @@ staat in `docs/tijdpad-R2.md`. Nieuwe rondes staan elk in een eigen bestand in
 | 12 | OK | Draad en knopen | meting gedaan en criteria 12.1 klaar, wachten op beslissingen; bouwen na 11.2 | `docs/rondes/ronde-12.md` |
 | 13 | OK | Canulatie met tabaksbuidelhechting | wacht op de chirurg | hieronder |
 | 15 | IC en OK | De dienstmodus (M6): één klok met een taakwachtrij | 15.1: criteria in PR #52 (alleen docs); bouw gestapeld op #50 | `docs/rondes/ronde-15.md` |
+| 17 | IC | De patiënt aan bed (na het speelmoment van 2 december) | 17.1 in PR #50, review R17.1 (#58) verwerkt; criteria 17.3a–d klaar, beslispunten 1–6 open | `docs/rondes/ronde-17.md` |
 | U3 | UI | IC aan bed (B) en voorschrijven (B), met F6, F7 en F10 uit het speelmoment van 2 december | samengevoegd (#41); aanvulling U3.11–U3.15 uit #38 in review | `docs/rondes/ronde-U3.md` |
 | U4 | UI | Debrief als verslag in lagen (B): inhoudsopgave, één kolom, in het kort en beslismomenten bovenaan | in review | `docs/rondes/ronde-U4.md` |
 

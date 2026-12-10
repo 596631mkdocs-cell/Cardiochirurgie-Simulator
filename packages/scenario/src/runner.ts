@@ -43,11 +43,22 @@ import { heardRequest, heardValues, REPORT_KEYS, REPORT_LABEL, sbarQuality, type
 import { matchContexts, matches, type MatchContext } from './match';
 import { ARRIVAL_TEXT, ARRIVAL_TEXT_VENT, isChild, ROLE_FIELD, TEAM_ROLES, teamFor, teamLabel, type TeamMember, type TeamRole } from './team';
 import { MDO_OPTIONS, MDO_REQUEST_QUESTION, MDO_REQUEST_ROLES, MDO_SHORT, type MdoOption } from './mdo';
+import { lumenKeys, type StartState } from './access';
 
+
+/**
+ * Round 17.1 (F10, beslispunt 3a): an infusion setting. With `standby` the pump stops with the syringe in place (dose
+ * 0, the same as stopping for the patient); resuming it is an ordinary setting, which the runner recognises as a
+ * resume because the pump is on stand-by. The field is absent in every other setting, so older runlogs stay equal.
+ */
+export type InfusionSetAction = Extract<EngineAction, { type: 'infusion_set' }> & { standby?: true };
 
 /** Everything a learner (or a test script) can do. Engine actions are passed through. */
 export type RunnerAction =
-  | EngineAction
+  | Exclude<EngineAction, { type: 'infusion_set' }>
+  | InfusionSetAction
+  /** Round 17.1 (H8, beslispunt 2d): ask for the next clue of the handover. */
+  | { type: 'clue_request' }
   | { type: 'lab_request'; test: LabTest }
   | { type: 'call'; who: string; sbar: Sbar; come?: boolean }
   | { type: 'decision'; what: string }
@@ -73,7 +84,7 @@ export type RunnerAction =
  * starts after the register time for that kind of order (faster for what lies ready). Ventilator settings, iNO,
  * procedures and decisions stay direct.
  */
-export type OrderKind = 'infuus_nieuw' | 'infuus_wijzigen' | 'infuus_stop' | 'bolus' | 'vocht' | 'bloed_ery' | 'bloed_ffp' | 'bloed_plt' | 'zuurstof' | 'niet_gemodelleerd';
+export type OrderKind = 'infuus_nieuw' | 'infuus_wijzigen' | 'infuus_stop' | 'infuus_standby' | 'infuus_hervat' | 'bolus' | 'vocht' | 'bloed_ery' | 'bloed_ffp' | 'bloed_plt' | 'zuurstof' | 'niet_gemodelleerd';
 export interface Order {
   id: number;
   /** Time of the order (the learner's decision). */
@@ -229,11 +240,14 @@ const TREND_EVERY_S = 10; // §8.6: trends with one point per 10 s
 
 const fmtNum = (v: number, d = 0) => (Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '–');
 
-export function describeAction(a: RunnerAction, s: Scenario, weightKg: number): string {
+export function describeAction(a: RunnerAction, s: Scenario, weightKg: number, kind: OrderKind | 'geweigerd' | null = null): string {
   switch (a.type) {
     case 'fluid_bolus':
       return `Vochtbolus ${a.fluid === 'ery' ? 'erytrocyten' : a.fluid} ${fmtNum(a.volumeMl)} mL (${fmtNum(a.volumeMl / weightKg, 1)} mL/kg) in ${fmtNum(a.durationS / 60)} min`;
     case 'infusion_set':
+      if (a.standby) return kind === 'geweigerd' ? `${a.drug} op stand-by (niet uitgevoerd)` : `${a.drug} op stand-by`;
+      // IC 17.1: a resume is named as such where the order is known (rewind and what-if lists).
+      if (kind === 'infuus_hervat' && a.dose > 0) return `${a.drug} hervat (${fmtNum(a.dose, a.dose < 1 ? 2 : 1)})`;
       return a.dose > 0 ? `${a.drug === 'ino' ? 'iNO' : a.drug} naar ${fmtNum(a.dose, a.dose < 1 ? 2 : 1)}` : `${a.drug === 'ino' ? 'iNO' : a.drug} gestopt`;
     case 'drug_bolus':
       return `Bolus ${a.drug} ${fmtNum(a.dose, 2)} per kg`;
@@ -251,6 +265,8 @@ export function describeAction(a: RunnerAction, s: Scenario, weightKg: number): 
       return 'Team bijeengeroepen voor een besluit (MDO)';
     case 'mdo':
       return `MDO, jouw voorstel: ${MDO_SHORT[a.choice]}`;
+    case 'clue_request':
+      return 'Aanwijzing gevraagd';
     case 'order_cancel':
       return `Opdracht ${a.orderId} intrekken`;
     case 'rea_alarm':
@@ -595,6 +611,23 @@ export class ScenarioRunner {
   private eventsSeen = 0;
   private firedOnce = new Set<string>();
   readonly level: Level;
+  /** Round 17.1: the state at t = 0, for the handover's templates and conditions (R3, R5, H3). */
+  readonly start: StartState;
+  /** Round 17.1 (F10): pumps on stand-by, with the dose they keep. */
+  private standby: Partial<Record<string, number>> = {};
+  /** Round 17.1 (L3, L4): the lumen each pump runs on (drug id or "onderhoud" → "access/lumen"). */
+  private lumens = new Map<string, string>();
+  /** IC 17.1: per index in the runlog, the kind of order the action became (rewind and what-if lists name it). */
+  private actionOrders = new Map<number, OrderKind>();
+  /** IC 17.1 (tegenlezing B, T2): the runlog indices of stand-bys that were refused. */
+  private refusedActions = new Set<number>();
+  /**
+   * Review R17.1 B3: pumps started without an order (the propofol of a reintubation), with how many orders were given
+   * before; the fold of a pump takes them in their place among the orders.
+   */
+  private directStarts: { drug: InfusionSetAction['drug']; dose: number; before: number; t: number }[] = [];
+  /** Round 17.1 (H8): the clues given on request, in order. */
+  private clueLog: { t: number; text: string }[] = [];
   /** Round 6: the patient variant (0: the standard patient) and how severe the course is for this patient (1: as described). */
   readonly variant: number;
   readonly severity: number;
@@ -649,6 +682,8 @@ export class ScenarioRunner {
       format: 'dsim-runlog/1', engine_version: ENGINE_VERSION, scenario_id: scenario.id, scenario_version: scenario.version,
       seed, variant, layer, level: this.level, dt, created: new Date().toISOString(), actions: [], end_step: null, end_reason: null, outcome_hash: null,
     };
+    this.start = { display: structuredClone(this.display), snap: structuredClone(this.snap), maintenanceMlH: this.patient.maintenanceMlH };
+    for (const [k, v] of Object.entries(scenario.pump_lumens)) this.lumens.set(k, v);
     this.log.push({ t: 0, kind: 'systeem', text: `Start dienst: ${scenario.patient.bed}, ${scenario.patient.procedure}`, detail: `Start scenario ${scenario.id}: ${scenario.title}` });
     this.recordTrend();
   }
@@ -669,6 +704,62 @@ export class ScenarioRunner {
     return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}`;
   }
 
+  /** Round 17.1 (R5): does a condition hold for the state at t = 0? */
+  holdsAtStart(c: Condition): boolean {
+    return holds(c, this.start.snap, this.start.display);
+  }
+
+  /**
+   * IC 17.1: the kind of order the action at this index of the runlog became, "geweigerd" for a refused stand-by, or
+   * null when it gave no order.
+   */
+  orderKindAt(index: number): OrderKind | 'geweigerd' | null {
+    if (this.refusedActions.has(index)) return 'geweigerd';
+    return this.actionOrders.get(index) ?? null;
+  }
+
+  /**
+   * IC 17.1: why a stand-by is refused, or null. iNO runs at the ventilator, not on a pump (tegenlezing B, T6); a pump on
+   * stand-by already, or one that will not run after the orders that wait, keeps nothing (lezer A T1/T3, lezer B T8).
+   */
+  private standbyRefusal(drug: InfusionSetAction['drug']): string | null {
+    const label = DRUGS[drug].label.nl;
+    if (drug === 'ino') return `Stand-by niet uitgevoerd: ${label} loopt via de ventilator, niet via een pomp.`;
+    if (this.pumpRunsOrWaits(drug)) return null;
+    const f = this.foldPump(drug);
+    return f.kept !== undefined ? `Stand-by niet uitgevoerd: ${label} staat al op stand-by.` : `Stand-by niet uitgevoerd: ${label} loopt niet.`;
+  }
+
+  /**
+   * IC 17.1 (tegenlezing T1, T3): the pump runs once the orders that are not withdrawn have been carried out. The same
+   * fold as the stand-by: a stand-by on a pump that will not run (it never ran, a stop or a stand-by is still waiting)
+   * keeps nothing and is refused.
+   */
+  private pumpRunsOrWaits(drug: InfusionSetAction['drug']): boolean {
+    return this.foldPump(drug).dose > 0;
+  }
+
+  /** Round 17.1 (F10): the dose a pump on stand-by keeps, or null when it is not on stand-by. */
+  standbyDose(drug: string): number | null {
+    return this.standby[drug] ?? null;
+  }
+
+  /** Round 17.1 (L3, L4): the lumen a pump runs on ("access/lumen"), or null (not running, or no free lumen). */
+  lumenOf(pump: string): string | null {
+    return this.lumens.get(pump) ?? null;
+  }
+
+  /** Round 17.1 (H8): the clues given so far on request. */
+  cluesGiven(): readonly { t: number; text: string }[] {
+    return this.clueLog;
+  }
+
+  /** Round 17.1 (L2): the lines and drains this patient has, from the access list (one source). */
+  findingsLines(): { cvc: boolean; pac: boolean; la: boolean; drains: boolean } {
+    const has = (k: string) => this.scenario.access.some((a) => a.kind === k);
+    return { cvc: has('cvc'), pac: has('pac'), la: has('la_lijn'), drains: has('drain') };
+  }
+
   /**
    * Queue a learner action; it is applied at the start of the next step and written to the runlog. `origin` (round
    * 8c.2, a variant only): the action's place in the runlog of the run being followed.
@@ -677,6 +768,22 @@ export class ScenarioRunner {
     if (this.status !== 'running') return;
     this.queue.push(a);
     this.queueOrigin.push(origin ?? null);
+  }
+
+  /**
+   * Review R17.1 B5: a clue takes no time: it is given and written to the runlog at once, also while the clock is paused,
+   * so that ending the run straight after keeps it. A replay gives it in the same step, at the same time.
+   */
+  requestClue(origin?: number): void {
+    if (this.status !== 'running') return;
+    const a: RunnerAction = { type: 'clue_request' };
+    // Tegenlezing R17.1 A T1: like an action of a step, its trace (what-if compares it by its place in the runlog).
+    const at = origin ?? this.runlog.actions.length;
+    const logFrom = this.log.length;
+    this.runlog.actions.push({ step: this.stepIndex, t: this.t, action: a });
+    this.log.push({ t: this.t, kind: 'actie', text: describeAction(a, this.scenario, this.weightKg) });
+    this.handle(a);
+    if (this.trace) this.trace.actions[at] = { step: this.stepIndex, log: this.log.slice(logFrom).map((e) => e.text), events: [], rhythm: this.patient.rhythm.kind, arrest: this.patient.arrest.active };
   }
 
   /** Actions given but not yet carried out (they take effect at the next step; while paused they wait). */
@@ -735,8 +842,25 @@ export class ScenarioRunner {
       case 'infusion_set': {
         if (a.drug === 'ino') return null;
         const def = DRUGS[a.drug];
+        // Review R17.1 B1: as on main, an order that waits (or waited and was withdrawn before it started) makes the next
+        // order of that drug a change. Counting a withdrawn order as "not running" (tegenlezing T4) gave a runlog from
+        // main another course with the same versions; the lumen of a withdrawn start is freed (L4, B6), its kind is not.
         const pending = this.orders.some((o) => o.startedAt === null && o.action.type === 'infusion_set' && o.action.drug === a.drug && o.action.dose > 0);
         const running = this.patient.drugs[a.drug].rate > 0 || pending;
+        // Round 17.1 (F10): stand-by stops the pump as stopping does (the same delay); a pump on stand-by resumes as a
+        // change of dose, since the syringe is still in it (S2).
+        if (a.standby) {
+          kind = 'infuus_standby';
+          delay = d.infusionStop;
+          label = `${def.label.nl} op stand-by`;
+          break;
+        }
+        if (a.dose > 0 && this.standby[a.drug] !== undefined) {
+          kind = 'infuus_hervat';
+          delay = d.infusionChange;
+          label = `${def.label.nl} hervat (${nlNumber(a.dose)} ${def.unit})`;
+          break;
+        }
         kind = a.dose <= 0 ? 'infuus_stop' : running ? 'infuus_wijzigen' : 'infuus_nieuw';
         prefilled = kind === 'infuus_nieuw' && ready.has(a.drug);
         delay = kind === 'infuus_stop' ? d.infusionStop : kind === 'infuus_wijzigen' ? d.infusionChange : prefilled ? d.prefilled : d.infusionNew;
@@ -797,7 +921,7 @@ export class ScenarioRunner {
   /** The nurse starts an order: log it, mark an unknown consequence, and hand the engine what it computes. */
   private startOrder(o: Order, t: number): EngineAction[] {
     const a = o.action;
-    const verb = o.kind === 'infuus_stop' ? 'Gestopt' : o.kind === 'infuus_wijzigen' ? 'Aangepast' : o.kind === 'bolus' || o.kind === 'niet_gemodelleerd' ? 'Toegediend' : 'Gestart';
+    const verb = o.kind === 'infuus_standby' || o.kind === 'infuus_hervat' ? 'Uitgevoerd' : o.kind === 'infuus_stop' ? 'Gestopt' : o.kind === 'infuus_wijzigen' ? 'Aangepast' : o.kind === 'bolus' || o.kind === 'niet_gemodelleerd' ? 'Toegediend' : 'Gestart';
     this.log.push({ t, kind: 'opdracht', text: `${verb}: ${o.label} (opgedragen ${this.clock(o.t)})`, ref: `gestart:${o.id}` });
     if (a.type === 'order_unmodelled') {
       o.outOfModel = `${o.label}: dit middel is in dit model niet gemodelleerd`;
@@ -819,7 +943,102 @@ export class ScenarioRunner {
       this.outOfModel.push({ t, reason: o.outOfModel });
       this.log.push({ t, kind: 'waarschuwing', text: `Gevolg onbekend: ${o.label} (${nlNumber(Math.round(a.volumeMl / this.weightKg))} mL/kg) ligt boven het gemodelleerde bereik (tot ${max}). Wat dit volume doet, berekent het model niet betrouwbaar; het beloop vanaf nu is niet betrouwbaar.`, ref: `buiten_model:${o.id}` });
     }
-    return this.handle(a);
+    // Round 17.1 (S1): for the engine a stand-by is a stop.
+    return this.handle(a.type === 'infusion_set' && a.standby ? { type: 'infusion_set', drug: a.drug, dose: 0 } : a);
+  }
+
+  /**
+   * Round 17.1: what an order does to the pumps when it is given or withdrawn. The stand-by of a drug follows from the
+   * orders that are not withdrawn, in the order they were given, starting from the dose at t = 0 (tegenlezing T1, T3):
+   * a stand-by keeps the dose the pump runs at, or is about to run at, after the orders before it; a resume or a stop
+   * ends it. A drug that will run and has no lumen gets the first free one (L4, T4).
+   */
+  private noteOrder(o: Order): void {
+    const a = o.action;
+    if (a.type !== 'infusion_set') return;
+    this.recomputeStandby(a.drug);
+    if (a.dose > 0 && !a.standby && o.cancelledAt === null) this.takeLumen(a.drug);
+  }
+
+  /** L4: a pump that will run and has no lumen gets the first free one. */
+  private takeLumen(drug: string): void {
+    if (this.lumens.has(drug)) return;
+    const used = new Set(this.lumens.values());
+    const free = lumenKeys(this.scenario).find((k) => !used.has(k));
+    if (free) this.lumens.set(drug, free);
+  }
+
+  /**
+   * The pump after every order that is not withdrawn, in the order given, from the dose at t = 0: the dose it will run
+   * at, the dose a stand-by keeps, and the waiting stand-by orders that keep nothing (their pump will not run).
+   */
+  private foldPump(drug: InfusionSetAction['drug']): { dose: number; kept: number | undefined; empty: Order[] } {
+    let dose = this.start.snap.infusions[drug] ?? 0;
+    let kept: number | undefined;
+    const empty: Order[] = [];
+    const direct = this.directStarts.filter((d) => d.drug === drug);
+    for (const [i, x] of this.orders.entries()) {
+      for (const d of direct) {
+        if (d.before !== i) continue;
+        kept = undefined;
+        dose = d.dose;
+      }
+      if (x.cancelledAt !== null || x.action.type !== 'infusion_set' || x.action.drug !== drug) continue;
+      const xa = x.action as InfusionSetAction;
+      if (xa.standby) {
+        if (dose > 0) kept = dose;
+        else if (x.startedAt === null) empty.push(x);
+        dose = 0;
+      } else {
+        kept = undefined;
+        dose = xa.dose;
+      }
+    }
+    for (const d of direct) {
+      if (d.before < this.orders.length) continue;
+      kept = undefined;
+      dose = d.dose;
+    }
+    return { dose, kept, empty };
+  }
+
+  private recomputeStandby(drug: InfusionSetAction['drug']): void {
+    const { kept } = this.foldPump(drug);
+    if (kept === undefined) delete this.standby[drug];
+    else this.standby[drug] = kept;
+  }
+
+  /**
+   * Round 17.1 (L4): a pump that no longer runs, waits or stands by gives its lumen back; a pump that runs or will run
+   * without one gets the first free lumen (tegenlezing R17.1 B T5: in whatever order the actions of a step came).
+   */
+  private releaseLumens(): void {
+    const drugs = DRUG_IDS.filter((d) => d !== 'ino' && DRUGS[d].mode !== 'bolus') as InfusionSetAction['drug'][];
+    for (const drug of drugs) {
+      if (!this.lumens.has(drug)) continue;
+      // Tegenlezing R17.1 A T6: a pump waiting for any order (a stop included) is still connected; B T2: a pump started
+      // directly in this step runs by the fold before the engine has applied it.
+      const waiting = this.orders.some((o) => o.startedAt === null && o.cancelledAt === null && o.action.type === 'infusion_set' && o.action.drug === drug);
+      if (this.patient.drugs[drug].rate > 0 || waiting || this.standby[drug] !== undefined || this.foldPump(drug).dose > 0) continue;
+      this.lumens.delete(drug);
+    }
+    for (const drug of drugs) if (this.patient.drugs[drug].rate > 0 || this.foldPump(drug).dose > 0) this.takeLumen(drug);
+  }
+
+  /**
+   * Tegenlezing R17.1 B T6: whether the syringe of a pump is at the bed (it ran, and no stop was carried out since): a
+   * pump on stand-by or waiting for its next order is still connected; a pump that never ran is not.
+   */
+  pumpAtBed(drug: InfusionSetAction['drug']): boolean {
+    const ev: { t: number; on: boolean }[] = [];
+    if ((this.start.snap.infusions[drug] ?? 0) > 0) ev.push({ t: -1, on: true });
+    for (const d of this.directStarts) if (d.drug === drug) ev.push({ t: d.t, on: true });
+    for (const o of this.orders) {
+      if (o.startedAt === null || o.action.type !== 'infusion_set' || o.action.drug !== drug) continue;
+      ev.push({ t: o.startedAt, on: o.kind !== 'infuus_stop' });
+    }
+    ev.sort((a, b) => a.t - b.t);
+    return ev[ev.length - 1]?.on ?? false;
   }
 
   /** "Interpretatie ECG (afgenomen 03:14): Boezemfibrilleren." */
@@ -832,8 +1051,7 @@ export class ScenarioRunner {
 
   /** What the findings may refer to: scenario hints plus the lines and drains this patient has. */
   private findingsHints() {
-    const ch = this.scenario.monitor.channels;
-    return { ...this.scenario.findings_hints, lines: { cvc: ch.includes('cvp'), pac: ch.includes('pap'), la: ch.includes('lap'), drains: this.scenario.patient.initial.drainMlH !== undefined } };
+    return { ...this.scenario.findings_hints, lines: this.findingsLines() };
   }
 
   /** Conditions in scenario content: engine variables plus a few run variables. */
@@ -1347,19 +1565,34 @@ export class ScenarioRunner {
     // Round 8c.2: the actions of this step that handed the engine something, with their place in engineActions.
     const engineOrigins: { origin: number; from: number; to: number }[] = [];
     for (let qi = 0; qi < queued.length; qi++) {
-      const a = queued[qi] as RunnerAction;
+      // Review R17.1 B4: a stand-by is a dose of nothing for every reader (runlog, recognition, score, model range).
+      const given = queued[qi] as RunnerAction;
+      const a: RunnerAction = given.type === 'infusion_set' && given.standby && given.dose !== 0 ? { ...given, dose: 0 } : given;
       const origin = origins[qi] ?? this.runlog.actions.length;
       const logFrom = this.log.length;
       const tr: ActionTrace | null = this.trace ? { step: this.stepIndex, log: [], events: [], rhythm: this.patient.rhythm.kind, arrest: this.patient.arrest.active } : null;
       if (tr && this.trace) this.trace.actions[origin] = tr;
       this.curOrigin = origin;
       this.runlog.actions.push({ step: this.stepIndex, t, action: a });
+      // IC 17.1 (open point of the counter-reading): a stand-by needs a pump that runs or is about to run; otherwise
+      // nothing happens to the patient and the log says so, instead of "op stand-by" for a pump that never ran.
+      const refusal = a.type === 'infusion_set' && a.standby ? this.standbyRefusal(a.drug) : null;
+      if (refusal) {
+        this.refusedActions.add(this.runlog.actions.length - 1);
+        this.log.push({ t, kind: 'waarschuwing', text: refusal });
+        if (tr) tr.log = this.log.slice(logFrom).map((e) => e.text);
+        this.curOrigin = null;
+        continue;
+      }
       const order = this.makeOrder(a, t);
       if (order) {
+        this.actionOrders.set(this.runlog.actions.length - 1, order.kind);
         this.orders.push(order);
+        this.noteOrder(order);
         this.reschedule(t);
         const min = Math.max(1, Math.round((order.readyAt - t) / 60));
-        this.log.push({ t, kind: 'opdracht', text: `Opdracht: ${order.label} — start om ${this.clock(order.readyAt)} (${order.prefilled ? 'ligt klaar, ' : ''}over ca. ${min} min)`, ref: `opdracht:${order.id}` });
+        const when = order.kind === 'infuus_standby' ? 'op stand-by om' : order.kind === 'infuus_hervat' ? 'hervat om' : 'start om';
+        this.log.push({ t, kind: 'opdracht', text: `Opdracht: ${order.label} — ${when} ${this.clock(order.readyAt)} (${order.prefilled ? 'ligt klaar, ' : ''}over ca. ${min} min)`, ref: `opdracht:${order.id}` });
         if (tr) {
           tr.orderId = order.id;
           tr.log = this.log.slice(logFrom).map((e) => e.text);
@@ -1491,6 +1724,7 @@ export class ScenarioRunner {
       }
     }
     this.eventsSeen = this.patient.events.length;
+    this.releaseLumens();
     if (Math.round(this.t) % TREND_EVERY_S === 0) this.recordTrend();
     this.checkEnd();
   }
@@ -1642,6 +1876,17 @@ export class ScenarioRunner {
         if (!o || o.startedAt !== null || o.cancelledAt !== null) return [];
         o.cancelledAt = this.t;
         this.log.push({ t: this.t, kind: 'opdracht', text: `Ingetrokken: ${o.label} (opgedragen ${this.clock(o.t)})`, ref: `ingetrokken:${o.id}` });
+        // Round 17.1: a withdrawn stand-by, resume or stop leaves the pump as the other orders make it (T3).
+        if (o.action.type === 'infusion_set') {
+          // Tegenlezing T2: a waiting stand-by that leaned on the withdrawn order keeps nothing now; it is withdrawn too.
+          for (const e of this.foldPump(o.action.drug).empty) {
+            e.cancelledAt = this.t;
+            this.log.push({ t: this.t, kind: 'opdracht', text: `Ingetrokken: ${e.label} (opgedragen ${this.clock(e.t)}; de pomp gaat niet lopen)`, ref: `ingetrokken:${e.id}` });
+          }
+          this.recomputeStandby(o.action.drug);
+          // Review R17.1 B6: the lumen of a withdrawn start is free for the next action of the same step.
+          this.releaseLumens();
+        }
         this.reschedule();
         return [];
       }
@@ -1659,9 +1904,16 @@ export class ScenarioRunner {
       case 'reintubate': {
         const v = this.patient.vent;
         const fio2 = Math.max(p.vent.fio20, v.fio2);
+        const sedation = p.drugs.propofol.doseLow * 2;
+        // Review R17.1 B3: the sedation of a reintubation runs on a pump: it gets a lumen and can stand by.
+        // Tegenlezing R17.1 A T2: it runs now, so it comes before the propofol orders that still wait (they follow it).
+        const waiting = this.orders.findIndex((o) => o.startedAt === null && o.cancelledAt === null && o.action.type === 'infusion_set' && o.action.drug === 'propofol');
+        this.directStarts.push({ drug: 'propofol', dose: sedation, before: waiting < 0 ? this.orders.length : waiting, t: this.t });
+        this.recomputeStandby('propofol');
+        this.takeLumen('propofol');
         return [
           { type: 'intubate', fio2, peep: p.vent.peep0, rr: p.vent.rr0, vtMl: p.vent.vtPerKg * this.weightKg },
-          { type: 'infusion_set', drug: 'propofol', dose: p.drugs.propofol.doseLow * 2 },
+          { type: 'infusion_set', drug: 'propofol', dose: sedation },
         ];
       }
       case 'mute':
@@ -1676,6 +1928,18 @@ export class ScenarioRunner {
       case 'order_unmodelled':
         // Not computed by the model (handled as an order; see startOrder).
         return [];
+      case 'clue_request': {
+        // Round 17.1 (H8): the next clue that was not given yet, without the why (that is for the debrief).
+        const c = this.scenario.clues[this.clueLog.length];
+        if (c) {
+          this.clueLog.push({ t: this.t, text: c.text });
+          this.log.push({ t: this.t, kind: 'gebeurtenis', text: `Aanwijzing: ${c.text}`, ref: 'aanwijzing' });
+        } else this.log.push({ t: this.t, kind: 'gebeurtenis', text: 'Er zijn geen aanwijzingen meer.', ref: 'aanwijzing' });
+        return [];
+      }
+      case 'infusion_set':
+        // Round 17.1 (S1): for the engine a stand-by is a stop (iNO is set directly, without an order).
+        return [a.standby ? { type: 'infusion_set', drug: a.drug, dose: 0 } : a];
       default:
         return [a];
     }
@@ -1749,9 +2013,15 @@ export function replay(scenario: Scenario, log: RunLog): ReplayResult {
     for (const a of byStep.get(r.stepIndex) ?? []) r.act(a);
     r.step();
   }
+  giveCluesAtEnd(r, (byStep.get(end) ?? []).map((action) => ({ action })));
   if (r.status === 'running') r.finish((log.end_reason as EndReason) ?? 'beëindigd');
   const hash = r.outcomeHash();
   return { runner: r, hash, identical: log.outcome_hash ? hash === log.outcome_hash : null };
+}
+
+/** Review R17.1 B5: a clue asked for in the paused last step, just before the run was ended (it takes no time). */
+export function giveCluesAtEnd(r: ScenarioRunner, actions: readonly { action: RunnerAction; origin?: number }[]): void {
+  for (const a of actions) if (a.action.type === 'clue_request') r.requestClue(a.origin);
 }
 
 /**

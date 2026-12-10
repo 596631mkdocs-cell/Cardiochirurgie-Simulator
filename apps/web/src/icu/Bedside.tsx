@@ -1,5 +1,6 @@
 import { appearance, EXAM_LABEL, EXAM_PARTS, examDuration, type DrugId, type ExamPart } from '@dsim/physio-engine';
-import type { RunnerAction, ScenarioRunner } from '@dsim/scenario';
+import { MAINTENANCE, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
+import { accessPlace, pumpRows, type Place } from './bedcare';
 import { drugLabel, fmt } from './format';
 
 /**
@@ -13,6 +14,12 @@ const SKIN: Record<'roze' | 'bleek' | 'grauw' | 'cyanotisch', { face: string; li
   grauw: { face: '#b9b2a8', lips: '#8f8580' },
   cyanotisch: { face: '#bdbbd3', lips: '#5f63a3' },
 };
+
+/**
+ * IC round 17.1 (L5, beslispunt 5a): where an access enters the drawn patient (adult figure coordinates; the child
+ * figure is scaled). A pump line ends at the access its lumen belongs to; a drug without a free lumen has no line.
+ */
+const PLACE_XY: Record<Place, [number, number]> = { hals: [88, 102], borst: [104, 105], thorax: [140, 106], arm: [176, 125], lies: [200, 124], been: [330, 118] };
 
 /** Pumps drawn on the pole; more are summarised as "+n" (a real pole holds about this many). */
 const POLE_SLOTS = 6;
@@ -30,7 +37,7 @@ const shortName = (label: string) => {
  */
 function SyringePump({ y, id, name, running }: { y: number; id: string; name: string; running: boolean }) {
   return (
-    <g data-pump={id}>
+    <g data-pump={id} data-state={running ? "loopt" : "stand-by"}>
       <rect x="354" y={y} width="90" height="30" rx="3" fill="#26303b" stroke="#4a5462" />
       <g className="syringe">
         <rect x="360" y={y + 3} width="52" height="7" rx="1.5" fill="#dfe6ee" stroke="#9aa6b4" strokeWidth="0.6" />
@@ -65,8 +72,10 @@ export function PatientFigure({ runner }: { runner: ScenarioRunner }) {
   const child = runner.patient.population !== 'volwassene' && runner.patient.population !== 'adolescent';
   const v = s.vent;
   const device = v.mode === 'spontaneous' ? v.device : 'tube';
-  const running = (Object.entries(s.infusions) as [DrugId, number][]).filter(([drug, dose]) => drug !== 'ino' && (dose ?? 0) > 0);
-  const pumps = running.length;
+  // Review R17.1 B7: a pump on stand-by, or waiting to be resumed, is still connected: drawn with its line, light off.
+  const running = pumpRows(runner).filter((x) => x.id !== MAINTENANCE).map((x): [DrugId, boolean] => [x.id as DrugId, x.state === 'loopt']);
+  const pumps = running.filter(([, on]) => on).length;
+  const paused = running.length - pumps;
   const maint = runner.patient.maintenanceMlH > 0;
   const bags = runner.patient.fluids.length;
   const capacity = 30 * runner.weightKg;
@@ -81,14 +90,27 @@ export function PatientFigure({ runner }: { runner: ScenarioRunner }) {
     `Drainpot: ${look.drainRed ? 'helderrood' : 'serosanguinolent'} vocht${look.drainClotted ? ', stolsels in de slangen' : ''}.`,
     `Urinezak: ${look.lowUrine ? 'weinig, donkere urine' : 'heldere urine'}.`,
     pumps ? `${pumps} ${pumps === 1 ? 'pomp loopt' : 'pompen lopen'}.` : '',
+    paused ? `${paused} ${paused === 1 ? 'pomp staat' : 'pompen staan'} op stand-by.` : '',
     sp.chestOpen ? 'Borstkas open, steriel afgedekt.' : '',
     s.ecmoFlow > 0 ? 'ECMO-canules in de lies.' : '',
     sp.iabp ? 'Ballonpomp aangesloten.' : '',
   ].filter(Boolean).join(' ');
   const scale = child ? 0.66 : 1;
-  // Where the lines enter: the central venous line in the neck (moves with the smaller child figure).
+  // Where the lines enter: the access of each pump's lumen (moves with the smaller child figure).
   const at = (x: number, y: number): [number, number] => (child ? [60 + x * scale, 44 + y * scale] : [x, y]);
-  const [nx, ny] = at(88, 102);
+  const placeOf = (pump: string): Place | null => {
+    const key = runner.lumenOf(pump);
+    const a = key ? runner.scenario.access.find((x) => x.id === key.split('/')[0]) : undefined;
+    return a ? accessPlace(a.site) : null;
+  };
+  const point = (place: Place) => at(...PLACE_XY[place]);
+  const maintPlace = placeOf(MAINTENANCE);
+  // Fluid boluses run in with the maintenance infusion (or, without one, the first access with a lumen).
+  const firstLumen = runner.scenario.access.find((a) => a.lumens.length);
+  const bagPlace: Place = maintPlace ?? (firstLumen ? accessPlace(firstLumen.site) : 'arm');
+  const [nx, ny] = point(bagPlace);
+  // Every access with a lumen in use gets a hub where its lines enter.
+  const hubs = [...new Set([...running.map(([drug]) => placeOf(drug)), maint ? maintPlace : null].filter((x): x is Place => x !== null))];
   const [dx, dy] = at(168, 128);
   const [ux, uy] = at(200, 126);
   const shown = running.slice(0, POLE_SLOTS);
@@ -121,12 +143,22 @@ export function PatientFigure({ runner }: { runner: ScenarioRunner }) {
           <path d={`M${337 - k * 18} 28 C ${330 - k * 18} 60, 170 60, ${nx} ${ny}`} stroke="#9ad0ef" strokeWidth="1" fill="none" opacity="0.8" />
         </g>
       ))}
-      {/* the lines: from every pump to the central line in the neck */}
-      {shown.map(([drug], k) => (
-        <path key={`l${drug}`} d={`M354 ${yOf(k) + 20} C 300 ${yOf(k) + 20}, 170 52, ${nx} ${ny}`} stroke="#d9c27a" strokeWidth="1.2" fill="none" opacity="0.9" />
-      ))}
-      {maint && <path d={`M354 ${yOf(shown.length) + 15} C 300 ${yOf(shown.length) + 15}, 170 60, ${nx} ${ny}`} stroke="#9ad0ef" strokeWidth="1.2" fill="none" opacity="0.9" />}
-      {shown.map(([drug], k) => <SyringePump key={drug} y={yOf(k)} id={drug} name={shortName(drugLabel(drug))} running />)}
+      {/* the lines: from every pump to the access its lumen belongs to (none without a free lumen) */}
+      {shown.map(([drug], k) => {
+        const place = placeOf(drug);
+        if (!place) return null;
+        const [px, py] = point(place);
+        return <path key={`l${drug}`} data-line={drug} data-to={place} d={`M354 ${yOf(k) + 20} C 300 ${yOf(k) + 20}, 170 52, ${px} ${py}`} stroke="#d9c27a" strokeWidth="1.2" fill="none" opacity="0.9" />;
+      })}
+      {maint && maintPlace && (() => {
+        const [px, py] = point(maintPlace);
+        return <path data-line="onderhoud" data-to={maintPlace} d={`M354 ${yOf(shown.length) + 15} C 300 ${yOf(shown.length) + 15}, 170 60, ${px} ${py}`} stroke="#9ad0ef" strokeWidth="1.2" fill="none" opacity="0.9" />;
+      })()}
+      {hubs.map((h) => {
+        const [hx, hy] = point(h);
+        return <rect key={`hub${h}`} data-access-place={h} x={hx - 4} y={hy - 3} width="8" height="6" rx="1.5" fill="#d9c27a" />;
+      })}
+      {shown.map(([drug, on], k) => <SyringePump key={drug} y={yOf(k)} id={drug} name={shortName(drugLabel(drug))} running={on} />)}
       {maint && <VolumePump y={yOf(shown.length)} />}
       {running.length > POLE_SLOTS && <text x="399" y={yOf(slots) + 12} textAnchor="middle" fontSize="9" fill="#8a94a2">+{running.length - POLE_SLOTS} pompen</text>}
       <g transform={`translate(${child ? 60 : 0} ${child ? 44 : 0}) scale(${scale})`}>
@@ -163,8 +195,6 @@ export function PatientFigure({ runner }: { runner: ScenarioRunner }) {
           {device === 'highflow' && <path d="M58 106 C 44 110, 36 92, 40 70 L 40 40" stroke="#9ad0ef" strokeWidth="4" fill="none" />}
           {(device === 'masker' || device === 'cpap') && <path d="M54 102 l10 -2 l2 14 l-12 2 z" fill="#bfe1f5" opacity="0.8" stroke="#7fb3d1" />}
           {device === 'cpap' && <path d="M58 116 C 44 124, 30 100, 34 70 L 34 40" stroke="#9ad0ef" strokeWidth="5" fill="none" />}
-          {/* central venous line in the neck: where the pump lines enter */}
-          <rect x="84" y="99" width="8" height="6" rx="1.5" fill="#d9c27a" opacity={pumps || maint ? 1 : 0.4} />
           {/* pacing wires from the chest to the box on the blanket */}
           {sp.wires && (
             <g>
@@ -200,7 +230,7 @@ export function PatientFigure({ runner }: { runner: ScenarioRunner }) {
       )}
       <g className="fig-label" fontSize="9" fill="#8a94a2">
         {v.mode === 'mechanical' && <text x="62" y="22">beademing</text>}
-        {(pumps > 0 || maint) && <text x="399" y={yOf(slots) + (running.length > POLE_SLOTS ? 24 : 10)} textAnchor="middle">pompen</text>}
+        {(running.length > 0 || maint) && <text x="399" y={yOf(slots) + (running.length > POLE_SLOTS ? 24 : 10)} textAnchor="middle">pompen</text>}
         <text x="206" y="249" textAnchor="middle">thoraxdrain</text>
         <text x="298" y="214" textAnchor="middle">urine</text>
         {sp.wires && <text x={at(237, 0)[0]} y={at(0, 80)[1]} textAnchor="middle">pacemaker</text>}

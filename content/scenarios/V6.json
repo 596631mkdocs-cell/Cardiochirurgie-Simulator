@@ -105,6 +105,107 @@
       "sternotomy": true
     }
   },
+  "handover": {
+    "form": "telefoon",
+    "reason": [
+      {
+        "text": "de patiënt twee uur geleden is geëxtubeerd en ze wil dat je hem voor de nacht beoordeelt."
+      },
+      {
+        "text": "De saturatie is {spo2} % op de neusbril."
+      }
+    ],
+    "question": "Wil je langskomen om te kijken of hij zo de nacht in kan?"
+  },
+  "history": {
+    "conditions": [
+      "Drievatslijden",
+      "Obesitas (BMI 32)",
+      "Obstructief slaapapneusyndroom, met CPAP thuis"
+    ],
+    "medication": [
+      "acetylsalicylzuur",
+      "metoprolol",
+      "atorvastatine",
+      "CPAP-apparaat voor de nacht"
+    ],
+    "allergies": [
+      "geen bekende allergieën"
+    ],
+    "function": "Goede linkerkamerfunctie; rookt niet meer sinds vijf jaar."
+  },
+  "or_report": {
+    "procedure": "CABG ×3 (LIMA op LAD, veneuze grafts op RCA en circumflexus).",
+    "times": "Pomptijd 100 min, afklemtijd 75 min.",
+    "weaning": "Vlot van de bypass zonder ondersteuning.",
+    "blood": "Geen donorbloed. Protamine volledig gegeven.",
+    "echo": "Goede functie van beide kamers.",
+    "particulars": "Linkerpleura geopend bij het vrijleggen van de LIMA. Moeizame intubatie bij de inleiding.",
+    "transfer": "Op de IC geëxtubeerd na een korte beademingsperiode; bij de start van je dienst {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Pijnstilling met morfine op verzoek. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
+  },
+  "clues": [
+    {
+      "text": "Obstructief slaapapneusyndroom, met CPAP thuis",
+      "why": "Thuis al positieve druk nodig voor de nacht: na de operatie zakken longdelen bij hem sneller in."
+    },
+    {
+      "text": "Linkerpleura geopend bij het vrijleggen van de LIMA.",
+      "why": "Na het openen van de pleura en met pijn bij doorzuchten wordt de linkeronderkwab slecht geventileerd."
+    }
+  ],
+  "access": [
+    {
+      "id": "art",
+      "kind": "arterielijn",
+      "site": "a. radialis links",
+      "lumens": []
+    },
+    {
+      "id": "cvc",
+      "kind": "cvc",
+      "site": "v. jugularis interna rechts",
+      "lumens": [
+        "distaal",
+        "mediaal",
+        "proximaal"
+      ]
+    },
+    {
+      "id": "piv1",
+      "kind": "perifeer_infuus",
+      "site": "onderarm links",
+      "lumens": [
+        "enkel"
+      ]
+    },
+    {
+      "id": "pacing",
+      "kind": "pacedraden",
+      "site": "epicardiaal, atriaal en ventriculair",
+      "lumens": []
+    },
+    {
+      "id": "drain_med",
+      "kind": "drain",
+      "site": "mediastinaal",
+      "lumens": []
+    },
+    {
+      "id": "drain_pl",
+      "kind": "drain",
+      "site": "pleura links",
+      "lumens": []
+    },
+    {
+      "id": "kath",
+      "kind": "katheter",
+      "site": "blaas",
+      "lumens": []
+    }
+  ],
+  "pump_lumens": {
+    "onderhoud": "piv1/enkel"
+  },
   "monitor": {
     "channels": [
       "ecg",
@@ -540,7 +641,8 @@
   },
   "known_limitations": [
     "De oorzaak is in deze versie altijd een atelectase; pneumothorax en longoedeem als oorzaak volgen later.",
-    "Ademarbeid, vermoeidheid en uitputting worden niet gemodelleerd.", "De snelle, oppervlakkige ademhaling komt in dit model alleen uit het zuurstoftekort. Brengt extra zuurstof de PaO2 boven de drempel, dan verdwijnt de extra ademprikkel door hypoxemie, ook als de atelectase blijft. Blijft de PaO2 eronder, dan blijft de ademhaling snel: beoordeel dus na elke zuurstofstap opnieuw. Kortademigheid door de stijve long zelf wordt niet gemodelleerd.",
+    "Ademarbeid, vermoeidheid en uitputting worden niet gemodelleerd.",
+    "De snelle, oppervlakkige ademhaling komt in dit model alleen uit het zuurstoftekort. Brengt extra zuurstof de PaO2 boven de drempel, dan verdwijnt de extra ademprikkel door hypoxemie, ook als de atelectase blijft. Blijft de PaO2 eronder, dan blijft de ademhaling snel: beoordeel dus na elke zuurstofstap opnieuw. Kortademigheid door de stijve long zelf wordt niet gemodelleerd.",
     "De FiO2 van een neusbril of masker is een vaste schatting.",
     "Ademdepressie door een opioïd zie je in dit model vooral als lagere ademfrequentie en stijgende PaCO2; omdat sedatie ook het zuurstofverbruik verlaagt, daalt de saturatie nauwelijks. Een expert moet beoordelen of dat klopt.",
     "Golfvormen zijn synthetisch; er is geen capnografie bij spontane ademhaling."

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { pumpRateMlH, type BolusDrugId, type DrugId, type FluidId, type InfusionDrugId } from '@dsim/physio-engine';
-import { CATEGORIES, CATEGORY_LABEL, FORMULARY, modelInfo, type FormularyCategory, type FormularyItem, type Order, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
+import { CATEGORIES, CATEGORY_LABEL, FORMULARY, lumenLabel, MAINTENANCE, modelInfo, type FormularyCategory, type FormularyItem, type Order, type RunnerAction, type ScenarioRunner } from '@dsim/scenario';
+import { LINE_NOTE, NO_LUMEN_NOTE, pumpRows } from './bedcare';
 import { Prov } from '../prov';
 import { Modal } from './Dialogs';
 import { concText, doseText, fmt, FLUID_LABEL, pumpText } from './format';
@@ -43,7 +44,9 @@ export function PrescribeDialog({ runner, onAct, onClose }: { runner: ScenarioRu
     >
       <p className="muted small">
         Een opdracht gaat naar de verpleegkundige: klaarmaken, controleren en toedienen. Het effect begint bij de start, niet bij de opdracht. Doseringen per kg
-        lichaamsgewicht ({fmt(runner.weightKg)} kg). Bereiken en tijden zijn placeholders.
+        lichaamsgewicht ({fmt(runner.weightKg)} kg). Bereiken en tijden zijn placeholders.{' '}
+        {/* IC round 17.1 (S8): in the same paragraph, so that the drawer keeps rows in view at 1024×700 (U3.14). */}
+        <span className="warn" data-testid="line-note">{LINE_NOTE}.</span>
       </p>
       <div className="rx-filter">
         <input type="search" placeholder="Zoek middel of product" aria-label="Zoek middel of product" value={query} onChange={(e) => { setQuery(e.target.value); setFirst(runningNow()); }} />
@@ -72,11 +75,25 @@ function RxRow({ item, runner, onAct, standby }: { item: FormularyItem; runner: 
   const fluid = item.kind === 'fluid';
   const drug = info ? (item.id as DrugId) : null;
   const current = drug && item.kind === 'infusion' ? runner.snap.infusions[drug] ?? 0 : 0;
+  // IC round 17.1 (S4): a pump on stand-by keeps its dose; resuming starts from that dose.
+  const kept = drug && item.kind === 'infusion' ? runner.standbyDose(drug) : null;
+  const paused = kept !== null && current <= 0;
   // From PR #38: a running pump is recognisable in the prescribing list (the medication tab lists only running ones).
   const on = !standby && item.kind === 'infusion' && current > 0;
   const fp = runner.patient.p.fluid;
-  const start = fluid ? (w >= 40 ? 500 : Math.round(fp.presetMlKg * w)) : info ? (current > 0 ? current : info.usual[0]) : null;
+  const start = fluid ? (w >= 40 ? 500 : Math.round(fp.presetMlKg * w)) : info ? (current > 0 ? current : kept ?? info.usual[0]) : null;
   const [dose, setDose] = useState(start === null ? '' : fluid ? String(start) : doseText(start));
+  // Review R17.1 B2: going on stand-by, the field takes the dose the pump keeps (not what was typed or withdrawn before);
+  // a dose typed during stand-by stays. Review R17.1 B2 (follow-up): also a dose typed after the stand-by was ordered but
+  // before it took effect (the order waits for the nurse, or the clock is paused); the field takes the dose at the click.
+  const wasPaused = useRef(paused);
+  const typed = useRef(false);
+  useEffect(() => {
+    if (paused && !wasPaused.current && kept !== null && !typed.current) setDose(doseText(kept));
+    wasPaused.current = paused;
+  }, [paused, kept]);
+  // Review R17.1 B7: a resume that waits keeps the row, with its dose and lumen.
+  const resuming = drug && item.kind === 'infusion' ? pumpRows(runner).find((x) => x.id === drug && (x.state === 'hervat' || x.state === 'stopt')) ?? null : null;
   const [min, setMin] = useState(10);
   const [armed, setArmed] = useState(false);
   const [done, setDone] = useState<string | null>(null);
@@ -101,6 +118,7 @@ function RxRow({ item, runner, onAct, standby }: { item: FormularyItem; runner: 
   const pending = allOrders(runner).filter((o) => o.startedAt === null && o.cancelledAt === null && orderItem(o) === item.id);
   const conc = drug ? runner.patient.p.drugs[drug].conc : 0;
   const rate = drug && item.kind === 'infusion' && valid && val > 0 ? pumpRateMlH(drug, val, w, conc) : null;
+  const lumen = drug && item.kind === 'infusion' && (current > 0 || paused || resuming) ? runner.lumenOf(drug) : null;
   const give = () => {
     if (!action) return;
     if (confirm && !armed) {
@@ -116,6 +134,7 @@ function RxRow({ item, runner, onAct, standby }: { item: FormularyItem; runner: 
       <th scope="row">
         <span className="rx-name">{item.label}</span>
         {on && <span className="badge run-badge">loopt</span>}
+        {paused && <span className="badge" data-testid="standby-badge">stand-by</span>}
         {ready && <span className="badge ok-badge">ligt klaar</span>}
         {!item.modelled && <span className="badge warn-badge">niet gemodelleerd</span>}
         <div className="muted small">
@@ -144,8 +163,9 @@ function RxRow({ item, runner, onAct, standby }: { item: FormularyItem; runner: 
         )}
       </th>
       <td className="tab small">
-        {item.kind === 'infusion' && info ? (current > 0 ? `${doseText(current)} ${info.unit}` : 'uit') : ''}
+        {item.kind === 'infusion' && info ? (current > 0 ? `${doseText(current)} ${info.unit}` : paused ? `stand-by (${doseText(kept as number)} ${info.unit})` : resuming ? (resuming.state === 'stopt' ? `stand-by, stopt om ${runner.clock(resuming.stopAt ?? runner.t)}` : `stand-by, hervat op ${doseText(resuming.dose)} ${info.unit}`) : 'uit') : ''}
         {item.kind === 'infusion' && drug && current > 0 && <div className="muted">{pumpText(drug, current, w, conc)}</div>}
+        {item.kind === 'infusion' && drug && (current > 0 || paused || resuming) && <div className="muted rx-lumen">{lumen ? lumenLabel(runner.scenario, lumen) : NO_LUMEN_NOTE}</div>}
         {pending.map((o) => <div key={o.id} className="muted">opgedragen, start {runner.clock(o.readyAt)}</div>)}
       </td>
       <td>
@@ -154,7 +174,7 @@ function RxRow({ item, runner, onAct, standby }: { item: FormularyItem; runner: 
             type="text"
             inputMode="decimal"
             value={dose}
-            onChange={(e) => { setDose(e.target.value); setArmed(false); setDone(null); }}
+            onChange={(e) => { setDose(e.target.value); typed.current = true; setArmed(false); setDone(null); }}
             aria-label={fluid ? `Volume ${item.label} in mL` : `Dosis ${item.label} in ${item.unit}`}
           />
           <span className="unit">{item.unit}</span>
@@ -170,7 +190,7 @@ function RxRow({ item, runner, onAct, standby }: { item: FormularyItem; runner: 
             </select>
           </label>
         )}
-        {plan && <div className="muted small">{plan.kind === 'infuus_stop' ? 'stoppen' : 'start'} ca. {minutes(plan.readyAt - runner.t)} na de opdracht{plan.prefilled ? ' (ligt klaar)' : ''}</div>}
+        {plan && <div className="muted small">{plan.kind === 'infuus_stop' ? 'stoppen' : plan.kind === 'infuus_hervat' ? 'hervat' : 'start'} ca. {minutes(plan.readyAt - runner.t)} na de opdracht{plan.prefilled ? ' (ligt klaar)' : ''}</div>}
         {tenfold && <div className="warn small" role="alert">≥ 10× de gebruikelijke maximale dosis: mogelijk een tienvoudige fout.</div>}
         {outside && <div className="warn small" role="alert">Boven het gemodelleerde bereik: gevolg onbekend. Het beloop telt daarna niet mee.</div>}
         {above && !outside && <div className="warn small">Boven de gebruikelijke dosis.</div>}
@@ -179,11 +199,16 @@ function RxRow({ item, runner, onAct, standby }: { item: FormularyItem; runner: 
         {done && <div className="ok small" aria-live="polite">{done}</div>}
       </td>
       <td>
-        <button className={`btn${armed ? ' danger' : ''}`} onClick={give} disabled={!action}>{armed ? 'Toch opdragen' : 'Opdragen'}</button>
-        {item.kind === 'infusion' && info && current > 0 && (
+        <button className={`btn${armed ? ' danger' : ''}`} onClick={give} disabled={!action || (paused && action?.type === 'infusion_set' && action.dose > 0)}>{armed ? 'Toch opdragen' : 'Opdragen'}</button>
+        {paused && (
+          <button className="btn" onClick={give} disabled={!action || action.type !== 'infusion_set' || action.dose <= 0}>Hervatten</button>
+        )}
+        {item.kind === 'infusion' && info && (current > 0 || paused) && (
           <button className="btn ghost" onClick={() => { onAct({ type: 'infusion_set', drug: item.id as InfusionDrugId, dose: 0 }); setDone('Opgedragen: stoppen'); }}>Stop</button>
         )}
-        {standby && <button className="btn ghost" disabled aria-describedby="standby-note">Stand-by</button>}
+        {standby && current > 0 && (
+          <button className="btn ghost" onClick={() => { onAct({ type: 'infusion_set', drug: item.id as InfusionDrugId, dose: 0, standby: true }); setDose(doseText(current)); typed.current = false; setDone('Opgedragen: stand-by'); }}>Stand-by</button>
+        )}
       </td>
     </tr>
   );
@@ -258,7 +283,11 @@ export function OrderList({ runner, limit, onAct }: { runner: ScenarioRunner; li
  */
 export function MedicationPanel({ runner, onAct, onPrescribe }: { runner: ScenarioRunner; onAct?: (a: RunnerAction) => void; onPrescribe?: () => void }) {
   const w = runner.weightKg;
-  const running = FORMULARY.filter((f) => f.kind === 'infusion' && f.modelled && f.id !== 'ino' && (runner.snap.infusions[f.id as DrugId] ?? 0) > 0);
+  // IC round 17.1 (S4): a pump on stand-by stays in the tab, with its dose and a button to resume.
+  // Review R17.1 B7: the same pumps as the overview (one source), a resume that waits included.
+  const rows = pumpRows(runner);
+  const running = FORMULARY.filter((f) => f.kind === 'infusion' && f.modelled && rows.some((x) => x.id === f.id));
+  const maintLumen = rows.find((x) => x.id === MAINTENANCE)?.lumen;
   const fluids = runner.patient.fluids;
   return (
     <div className="med-panel">
@@ -280,13 +309,14 @@ export function MedicationPanel({ runner, onAct, onPrescribe }: { runner: Scenar
       ) : (
         <p className="muted small">Er loopt geen pomp met medicatie.</p>
       )}
-      <p className="muted small" id="standby-note">Stand-by zetten (de spuit blijft aangesloten, de pomp staat stil) kan nog niet in de simulator; dat komt met IC-ronde 17.1.</p>
+      <p className="muted small" id="standby-note">Stand-by: de pomp staat stil en de spuit blijft aangesloten. Hervatten gaat zo snel als een dosiswijziging; na stoppen is opnieuw starten een nieuwe spuit.</p>
+      <p className="warn small" data-testid="line-note">{LINE_NOTE}.</p>
       <ul className="med-other">
         {fluids.map((f, i) => (
           <li key={`f${i}`}><span>{FLUID_LABEL[f.fluid]} <span className="muted">bolus</span></span><span className="tab muted small">{fmt(f.rateMlS * 3600)} mL/u · nog {fmt(f.remainingMl)} mL</span></li>
         ))}
         {runner.patient.maintenanceMlH > 0 && (
-          <li><span>Onderhoud kristalloïd</span><span className="tab muted small">{fmt(runner.patient.maintenanceMlH)} mL/u ({fmt(runner.patient.maintenanceMlH / w, 1)} mL/kg/u) · niet aan te passen in de simulator</span></li>
+          <li data-testid="med-maintenance"><span>Onderhoud kristalloïd{maintLumen && <span className="muted small rx-lumen"> · {maintLumen}</span>}</span><span className="tab muted small">{fmt(runner.patient.maintenanceMlH)} mL/u ({fmt(runner.patient.maintenanceMlH / w, 1)} mL/kg/u) · niet aan te passen in de simulator</span></li>
         )}
       </ul>
       <section aria-label="Opdrachten">

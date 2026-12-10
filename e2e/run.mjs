@@ -349,7 +349,8 @@ check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder
     const runNow = await up.evaluate(() => Object.entries(window.dsim.runner().snap.infusions).filter(([d, v]) => d !== 'ino' && v > 0).map(([d]) => d).sort());
     const medText = await med.innerText();
     const sb = med.getByRole('button', { name: /^Stand-by/ });
-    check('U3 (F10): medicatietab toont elke lopende pomp met dosis en mL/u, het onderhoud, en een plek voor stand-by (nog niet in de simulator)', medRows.join() === runNow.join() && /Onderhoud/i.test(medText) && (await sb.count()) === runNow.length && (await sb.first().isDisabled()) && /stand-by[^.]*nog niet/i.test(medText), `${medRows.join(',')}`);
+    // IC round 17.1 (S4) replaces the check on the disabled button: stand-by works now (see the block "R17.1").
+    check('U3 (F10): medicatietab toont elke lopende pomp met dosis en mL/u, het onderhoud, en per pomp een werkende knop Stand-by', medRows.join() === runNow.join() && /Onderhoud/i.test(medText) && (await sb.count()) === runNow.length && (await sb.first().isEnabled()) && !/nog niet/i.test(medText), `${medRows.join(',')}`);
     // Tegenlezing T8: the column "Nu" gives what the pump does now, in mL/h, for every running row.
     const nowCells = await med.locator('tr[data-item] td:nth-child(2)').allInnerTexts();
     check('U3 (F10, T8): per lopende pomp staat in "Nu" de huidige dosis met mL/u', nowCells.length === medRows.length && nowCells.every((x) => /mL\/u/.test(x)), nowCells.join(' | '));
@@ -483,6 +484,202 @@ const menuHits = blindHits(await p.locator('main').innerText(), Object.values(te
 check('blind: het IC-menu noemt geen diagnose (titels en leerdoelen verborgen)', menuHits.length === 0 && (await p.locator('.scen-card').count()) === 11, menuHits.join(', '));
 const barLabels = new Set();
 
+{
+  // IC round 17.1 (docs/rondes/ronde-17.md): the handover says why she calls (R2), the file holds history, operation
+  // report and accesses (H2, L5), the medication tab puts a pump on stand-by and resumes it (S4, S8), the drawing
+  // follows the accesses (L5), the clue on request (H7, H8) and the clues in the debrief (H6, H9). Own context.
+  const qctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+  const q = await qctx.newPage();
+  q.setDefaultTimeout(8000);
+  q.on('pageerror', (e) => errors.push(e.message));
+  try {
+    await q.goto(file + '#/ic');
+    await q.evaluate(() => window.dsim.start('V1', 0));
+    await q.goto(file + '#/ic/V1');
+    await q.waitForTimeout(300);
+    const ho = q.getByRole('dialog', { name: 'Overdracht' });
+    const ps = await ho.locator('[data-testid="handover"] p').allInnerTexts();
+    const hoText = await ho.innerText();
+    const hr0 = await q.evaluate(() => Math.round(window.dsim.runner().display.map));
+    check('R17.1 overdracht V1: "belt je, omdat …" met de MAP van de monitor, de voorgeschiedenis, en haar vraag als laatste', /^De verpleegkundige van bed 4 belt je, omdat de patiënt/.test(ps[0] ?? '') && (ps[0] ?? '').includes(`De MAP is nu ${hr0}`) && !/belt je over de patiënt/.test(hoText) && /^Voorgeschiedenis: /.test(ps[1] ?? '') && ps[ps.length - 1] === 'Wil je komen kijken en zeggen welke doelen je voor de nacht wilt?' && /Fictieve patiënt/.test(hoText) && /trainingssimulatie/i.test(hoText), ps.join(' | ').slice(0, 300));
+    await ho.getByRole('button', { name: 'Naar bed' }).click();
+    await q.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+    const kijken = q.getByRole('tablist', { name: 'Kijken' });
+    // H2, L5, N5: the file shows history, operation report and accesses; fictional patient.
+    await kijken.getByRole('tab', { name: 'Patiënt' }).click();
+    const hist = await q.locator('[data-testid="dossier-history"]').innerText();
+    const rep = await q.locator('[data-testid="dossier-report"]').innerText();
+    const acc = await q.locator('[data-testid="dossier-access"]').innerText();
+    const file1 = await q.locator('.patient-file').innerText();
+    check('R17.1 dossier V1: voorgeschiedenis, OK-verslag met de startdoses uit het model, toegangen; fictieve patiënt', /Thuismedicatie/.test(hist) && /Allergieën/.test(hist) && /Overdracht naar de IC/.test(rep) && /noradrenaline 0,06 µg\/kg\/min/.test(rep) && !/\{/.test(rep) && /Arterielijn/.test(acc) && /Centrale veneuze lijn: v\. jugularis interna rechts \(lumen distaal, lumen mediaal, lumen proximaal\)/.test(acc) && /Fictieve patiënt/.test(file1) && blindHits(hist + rep + acc, terms.V1).length === 0, acc.replace(/\n/g, ' | ').slice(0, 200));
+    // L5: the pumps panel and the medication tab give each pump its lumen.
+    await kijken.getByRole('tab', { name: 'Overzicht' }).click();
+    const pumpLumen = await q.locator('[data-pump-row]').evaluateAll((rs) => rs.map((x) => `${x.getAttribute('data-pump-row')}=${x.querySelector('.pump-lumen')?.textContent ?? ''}`));
+    check('R17.1 toegangen V1: elke pomp in het pompenpaneel met zijn lumen', pumpLumen.length === 3 && pumpLumen[0] === 'noradrenaline=CVC (v. jugularis interna rechts), lumen distaal' && pumpLumen[2] === 'onderhoud=Perifeer infuus (onderarm links), enkel lumen', pumpLumen.join(' | '));
+    await kijken.getByRole('tab', { name: 'Aan bed' }).click();
+    const lines1 = await q.locator('svg.pt-figure [data-line]').evaluateAll((ls) => ls.map((x) => `${x.getAttribute('data-line')}>${x.getAttribute('data-to')}`));
+    const hubs1 = await q.locator('svg.pt-figure [data-access-place]').evaluateAll((ls) => ls.map((x) => x.getAttribute('data-access-place')).sort());
+    check('R17.1 toegangen V1: de tekening trekt elke pomplijn naar zijn eigen toegang', lines1.join() === 'noradrenaline>hals,propofol>hals,onderhoud>arm' && hubs1.join() === 'arm,hals', `${lines1.join()} / ${hubs1.join()}`);
+    // S4, S8: stand-by from the medication tab; the pump stays with its dose and "Hervatten"; then resume.
+    await kijken.getByRole('tab', { name: 'Medicatie' }).click();
+    const med = q.getByRole('tabpanel', { name: 'Medicatie' });
+    const medText0 = await med.innerText();
+    const sbBtn = med.locator('tr[data-item="noradrenaline"]').getByRole('button', { name: 'Stand-by' });
+    check('R17.1 stand-by V1: de knop Stand-by werkt, "kan nog niet" is weg, en het eerlijke label staat erbij', (await med.getByRole('button', { name: 'Stand-by' }).count()) === 2 && (await sbBtn.isEnabled()) && !/nog niet/i.test(medText0) && /Niet in het model: wat er in de lijn achterblijft; doorspuiten geeft in het echt een bolus/.test(medText0) && /CVC \(v\. jugularis interna rechts\), lumen distaal/.test(medText0));
+    await sbBtn.click();
+    await q.evaluate(() => window.dsim.runner().runFor(60));
+    await q.waitForTimeout(400);
+    const row = med.locator('tr[data-item="noradrenaline"]');
+    const rowText = await row.innerText();
+    const st = await q.evaluate(() => { const r = window.dsim.runner(); return { kept: r.standbyDose('noradrenaline'), rate: r.snap.infusions.noradrenaline ?? 0, log: r.log.map((l) => l.text).filter((x) => /noradrenaline/i.test(x)) }; });
+    check('R17.1 stand-by V1: de pomp staat als "stand-by" met de bewaarde dosis en een knop Hervatten; het logboek zegt "op stand-by"', st.kept === 0.06 && st.rate === 0 && /stand-by \(0,06 µg\/kg\/min\)/.test(rowText) && (await row.getByRole('button', { name: 'Hervatten' }).isEnabled()) && st.log.some((x) => /Noradrenaline op stand-by/.test(x)) && !st.log.some((x) => /gestopt|nieuwe spuit/i.test(x)), `${rowText.replace(/\n/g, ' | ')} / ${JSON.stringify(st)}`);
+    await row.getByRole('button', { name: 'Hervatten' }).click();
+    await q.waitForTimeout(200);
+    const plan = await q.evaluate(() => { const r = window.dsim.runner(); r.step(); const o = r.orders[r.orders.length - 1]; return { kind: o.kind, wait: o.readyAt - o.t, change: r.mp.order.infusionChange, label: o.label }; });
+    await q.evaluate(() => window.dsim.runner().runFor(60));
+    await q.waitForTimeout(400);
+    // Lesson 19: the row redraws after the step that took the order; wait for it instead of racing the render.
+    await med.locator('tr[data-item="noradrenaline"]').getByRole('button', { name: 'Hervatten' }).waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+    const after = await q.evaluate(() => ({ rate: window.dsim.runner().snap.infusions.noradrenaline ?? 0, kept: window.dsim.runner().standbyDose('noradrenaline') }));
+    check('R17.1 stand-by V1: hervatten gaat als een dosiswijziging naar de dosis van vóór de stand-by', plan.kind === 'infuus_hervat' && plan.wait === plan.change && plan.label === 'Noradrenaline hervat (0,06 µg/kg/min)' && after.rate === 0.06 && after.kept === null && (await med.locator('tr[data-item="noradrenaline"]').getByRole('button', { name: 'Hervatten' }).count()) === 0, `${JSON.stringify(plan)} → ${JSON.stringify(after)}`);
+    // H7: the clue button is off by default.
+    check('R17.1 aanwijzing uit: standaard geen knop Aanwijzing', (await q.locator('[data-testid="clue-btn"]').count()) === 0);
+    // H6, H9 in the debrief (without a request: no request listed).
+    await q.evaluate(() => window.dsim.fastForward(window.dsim.runner().scenario.end_conditions.time_limit_s + 3600));
+    await q.waitForTimeout(400);
+    await q.getByRole('dialog', { name: /Scenario afgelopen|overleden/ }).getByRole('button', { name: 'Naar debrief' }).click();
+    await q.waitForTimeout(300);
+    const clues = await q.locator('[data-testid="debrief-clues"] li').allInnerTexts();
+    check('R17.1 debrief V1: "Aanwijzingen in de overdracht" met de zinnen en waarom; geen vraag om een aanwijzing', clues.length === 2 && clues[0].startsWith('Vochtbalans op de OK licht negatief.') && (await q.getByText('Aanwijzingen in de overdracht').count()) >= 1 && (await q.locator('[data-testid="debrief-clue-requests"]').count()) === 0, clues.join(' | ').slice(0, 200));
+    // H8: the setting on; one clue per press, on the specialist level as well; no blind term; the request in the debrief.
+    await q.goto(file + '#/ic');
+    await q.waitForTimeout(300);
+    await q.getByRole('button', { name: 'Instellingen' }).click();
+    await q.getByLabel(/^Aanwijzingen op verzoek/).check();
+    await q.getByRole('button', { name: 'Instellingen' }).click();
+    await q.evaluate(() => window.dsim.start('V1', 0, 'specialist'));
+    await q.goto(file + '#/ic/V1');
+    await q.waitForTimeout(300);
+    await q.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+    await q.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+    await q.evaluate(() => window.dsim.runner().runFor(100));
+    await q.locator('[data-testid="clue-btn"]').click();
+    await q.evaluate(() => window.dsim.runner().step());
+    await q.waitForTimeout(400);
+    const given = await q.evaluate(() => ({ level: window.dsim.runner().level, clues: window.dsim.runner().cluesGiven().map((c) => c.text), log: window.dsim.runner().log.filter((l) => l.ref === 'aanwijzing').map((l) => l.text) }));
+    await kijken.getByRole('tab', { name: 'Logboek' }).click();
+    const logText = await q.getByRole('tabpanel', { name: 'Logboek' }).innerText();
+    check('R17.1 aanwijzing aan: één aanwijzing per vraag, ook als specialist, zonder het waarom en zonder blinde term', given.level === 'specialist' && given.clues.length === 1 && given.log[0] === `Aanwijzing: ${given.clues[0]}` && logText.includes(given.clues[0]) && !/voorbelasting/.test(logText) && blindHits(logText, terms.V1).length === 0, JSON.stringify(given));
+    await q.evaluate(() => window.dsim.fastForward(window.dsim.runner().scenario.end_conditions.time_limit_s + 3600));
+    await q.waitForTimeout(400);
+    await q.getByRole('dialog', { name: /Scenario afgelopen|overleden/ }).getByRole('button', { name: 'Naar debrief' }).click();
+    await q.waitForTimeout(300);
+    const reqs = await q.locator('[data-testid="debrief-clue-requests"] li').allInnerTexts();
+    check('R17.1 debrief V1: de vraag om een aanwijzing staat in de debrief met het tijdstip', reqs.length === 1 && /^Aanwijzing gevraagd om 1:4\d$/.test(reqs[0] ?? ''), reqs.join(' | '));
+    // R2, L5 for a child: K1 starts at the bed; no central line in the neck, the lines go to the groin.
+    await q.goto(file + '#/ic');
+    await q.evaluate(() => window.dsim.start('K1', 0));
+    await q.goto(file + '#/ic/K1');
+    await q.waitForTimeout(300);
+    const k1 = await q.getByRole('dialog', { name: 'Overdracht' }).locator('[data-testid="handover"] p').allInnerTexts();
+    await q.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+    await q.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+    const lines2 = await q.locator('svg.pt-figure [data-line]').evaluateAll((ls) => ls.map((x) => `${x.getAttribute('data-line')}>${x.getAttribute('data-to')}`));
+    const hubs2 = await q.locator('svg.pt-figure [data-access-place]').evaluateAll((ls) => ls.map((x) => x.getAttribute('data-access-place')).sort());
+    check('R17.1 toegangen K1: aan bed vertelt de verpleegkundige; geen lijn in de hals, de pomplijnen gaan naar de lies', /^Aan bed vertelt de verpleegkundige dat ze je het kind overdraagt/.test(k1[0] ?? '') && k1[k1.length - 1] === 'Wil je dat ik vóór het uitzuigen nog iets geef?' && !hubs2.includes('hals') && lines2.filter((x) => x.endsWith('>lies')).length === 3 && lines2.includes('onderhoud>arm'), `${k1[0]} / ${lines2.join()} / ${hubs2.join()}`);
+    // Review R17.1 (issue #58): B8, B2, B7 and B5 in the browser, with the reviewer's click sequences.
+    await q.goto(file + '#/ic');
+    await q.evaluate(() => window.dsim.start('V1', 0));
+    await q.goto(file + '#/ic/V1');
+    await q.waitForTimeout(300);
+    await q.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+    await q.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+    await kijken.getByRole('tab', { name: 'Medicatie' }).click();
+    const medR = q.getByRole('tabpanel', { name: 'Medicatie' });
+    const maintMed = await medR.locator('[data-testid="med-maintenance"]').innerText();
+    check('R17.1 review B8: de medicatietab noemt het lumen van het onderhoudsinfuus, zoals het overzicht', /Perifeer infuus \(onderarm links\), enkel lumen/.test(maintMed), maintMed);
+    // B2: 0,12 typed, ordered and withdrawn; then stand-by and resume without new input: resumes at 0,06.
+    const noraRow = () => medR.locator('tr[data-item="noradrenaline"]');
+    await noraRow().getByLabel(/^Dosis Noradrenaline/).fill('0,12');
+    await noraRow().getByRole('button', { name: 'Opdragen' }).click();
+    await q.evaluate(() => window.dsim.runner().step());
+    await q.waitForTimeout(200);
+    await medR.getByRole('button', { name: /^Intrekken: Noradrenaline/ }).click();
+    await q.evaluate(() => window.dsim.runner().step());
+    await q.waitForTimeout(200);
+    await noraRow().getByRole('button', { name: 'Stand-by' }).click();
+    await q.evaluate(() => window.dsim.runner().runFor(60));
+    await q.waitForTimeout(400);
+    const fieldSb = await noraRow().getByLabel(/^Dosis Noradrenaline/).inputValue();
+    // B7: during stand-by the syringe and its line stay in the drawing, light off.
+    await kijken.getByRole('tab', { name: 'Aan bed' }).click();
+    const drawSb = await q.locator('svg.pt-figure [data-pump="noradrenaline"]').getAttribute('data-state').catch(() => null);
+    const lineSb = await q.locator('svg.pt-figure [data-line="noradrenaline"]').count();
+    await kijken.getByRole('tab', { name: 'Medicatie' }).click();
+    await noraRow().getByRole('button', { name: 'Hervatten' }).click();
+    await q.evaluate(() => window.dsim.runner().runFor(5));
+    await q.waitForTimeout(300);
+    await kijken.getByRole('tab', { name: 'Overzicht' }).click();
+    const waitRow = await q.locator('[data-pump-row="noradrenaline"]').innerText().catch(() => '');
+    await kijken.getByRole('tab', { name: 'Aan bed' }).click();
+    const drawWait = await q.locator('svg.pt-figure [data-pump="noradrenaline"]').count();
+    await q.evaluate(() => window.dsim.runner().runFor(120));
+    await q.waitForTimeout(300);
+    const rateB2 = await q.evaluate(() => window.dsim.runner().snap.infusions.noradrenaline ?? 0);
+    check('R17.1 review B2: na een ingetrokken 0,12 neemt het veld bij stand-by 0,06 over, en hervatten loopt op 0,06', fieldSb === '0,06' && rateB2 === 0.06, `veld ${fieldSb}, dosis ${rateB2}`);
+    check('R17.1 review B7: tijdens stand-by blijven spuit en lijn in de tekening; tijdens het wachten op hervatten blijft de pomp in overzicht en tekening', drawSb === 'stand-by' && lineSb === 1 && /hervat om/.test(waitRow) && /lumen distaal/.test(waitRow) && drawWait === 1, `${drawSb} / ${lineSb} / ${waitRow.replace(/\n/g, ' | ')} / ${drawWait}`);
+    // B2, second round (reviewer's follow-up, issue #58): stand-by again, wait 60 s, type 0,09; the field keeps 0,09 and
+    // resuming runs at 0,09. Then a third stand-by with 0,08 typed while the stand-by order still waits (the clock
+    // paused): the stand-by taking effect later must not overwrite it either.
+    await kijken.getByRole('tab', { name: 'Medicatie' }).click();
+    await noraRow().getByRole('button', { name: 'Stand-by' }).click();
+    await q.evaluate(() => window.dsim.runner().runFor(60));
+    await q.waitForTimeout(700);
+    const fieldSb2 = await noraRow().getByLabel(/^Dosis Noradrenaline/).inputValue();
+    await noraRow().getByLabel(/^Dosis Noradrenaline/).fill('0,09');
+    await q.evaluate(() => window.dsim.runner().runFor(5));
+    await q.waitForTimeout(700);
+    const fieldTyped2 = await noraRow().getByLabel(/^Dosis Noradrenaline/).inputValue();
+    await noraRow().getByRole('button', { name: 'Hervatten' }).click();
+    await q.evaluate(() => window.dsim.runner().runFor(120));
+    await q.waitForTimeout(700);
+    const rateB2b = await q.evaluate(() => window.dsim.runner().snap.infusions.noradrenaline ?? 0);
+    check('R17.1 review B2 (vervolg): bij een tweede stand-by blijft een getypte 0,09 staan en hervatten loopt op 0,09', fieldSb2 === '0,06' && fieldTyped2 === '0,09' && rateB2b === 0.09, `veld bij stand-by ${fieldSb2}, na typen ${fieldTyped2}, dosis ${rateB2b}`);
+    await noraRow().getByRole('button', { name: 'Stand-by' }).click();
+    await q.waitForTimeout(700);
+    const fieldSb3 = await noraRow().getByLabel(/^Dosis Noradrenaline/).inputValue();
+    await noraRow().getByLabel(/^Dosis Noradrenaline/).fill('0,08');
+    await q.evaluate(() => window.dsim.runner().runFor(60));
+    await q.waitForTimeout(700);
+    const fieldTyped3 = await noraRow().getByLabel(/^Dosis Noradrenaline/).inputValue();
+    await noraRow().getByRole('button', { name: 'Hervatten' }).click();
+    await q.evaluate(() => window.dsim.runner().runFor(120));
+    await q.waitForTimeout(700);
+    const rateB2c = await q.evaluate(() => window.dsim.runner().snap.infusions.noradrenaline ?? 0);
+    check('R17.1 review B2 (vervolg): een dosis getypt terwijl de stand-by nog wacht, blijft staan als de stand-by ingaat; hervatten loopt op die dosis', fieldSb3 === '0,09' && fieldTyped3 === '0,08' && rateB2c === 0.08, `veld na klik ${fieldSb3}, na ingaan ${fieldTyped3}, dosis ${rateB2c}`);
+    // B5: clue on request while paused, then end straight away (no internal clock step).
+    await q.goto(file + '#/ic');
+    await q.evaluate(() => window.dsim.start('V1', 0, 'specialist'));
+    await q.goto(file + '#/ic/V1');
+    await q.waitForTimeout(300);
+    await q.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+    await q.getByRole('button', { name: 'Simulatie pauzeren' }).click();
+    await q.locator('[data-testid="clue-btn"]').click();
+    await q.waitForTimeout(300);
+    const btnLabel = await q.locator('[data-testid="clue-btn"]').getAttribute('aria-label');
+    const b5 = await q.evaluate(() => ({ clues: window.dsim.runner().cluesGiven().length, queued: window.dsim.runner().queued().length, logged: window.dsim.runner().runlog.actions.filter((a) => a.action.type === 'clue_request').length }));
+    await q.getByRole('button', { name: /Beëindigen/ }).first().click();
+    await q.waitForTimeout(300);
+    const endBtn = q.getByRole('button', { name: 'Beëindigen en naar debrief' });
+    if (await endBtn.count()) await endBtn.click();
+    await q.waitForTimeout(400);
+    const reqsB5 = await q.locator('[data-testid="debrief-clue-requests"] li').allInnerTexts();
+    check('R17.1 review B5: een aanwijzing tijdens pauze telt meteen (knop, runlog) en staat in de debrief na direct beëindigen', btnLabel === 'Aanwijzing (nog 1)' && b5.clues === 1 && b5.queued === 0 && b5.logged === 1 && reqsB5.length === 1 && /^Aanwijzing gevraagd om 0:00$/.test(reqsB5[0] ?? ''), `${btnLabel} / ${JSON.stringify(b5)} / ${reqsB5.join(' | ')}`);
+  } catch (e) {
+    check('R17.1: de controles van R17.1 liepen door tot het eind', false, String(e.message).split('\n')[0]);
+  }
+  await qctx.close();
+}
 // ICU: every scenario twice (good and harmful) through the real dialogs
 const only = process.argv.slice(2);
 const scripts = (await p.evaluate(() => window.dsim.scripts())).filter((x) => !only.length || only.includes(x.id));
@@ -1714,7 +1911,7 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
 {
   // UI round U4 (proposal B, docs/ui/README.md §2, docs/rondes/ronde-U4.md): the debrief as one readable column with
   // a table of contents; "In het kort" on top, the decision moments straight after; every word as on main (e5ffe7a).
-  const ORDER = ['d-kort', 'd-momenten', 'd-werkwijze', 'd-tijdlijn', 'd-gebeurd', 'd-opdrachten', 'd-interpretaties', 'd-overleg', 'd-mdo', 'd-patient', 'd-terugzetten', 'd-watals', 'd-leerpunten', 'd-beperkingen', 'd-achtergrond', 'd-replay'];
+  const ORDER = ['d-kort', 'd-momenten', 'd-werkwijze', 'd-tijdlijn', 'd-gebeurd', 'd-opdrachten', 'd-interpretaties', 'd-overleg', 'd-mdo', 'd-patient', 'd-terugzetten', 'd-watals', 'd-aanwijzingen', 'd-leerpunten', 'd-beperkingen', 'd-achtergrond', 'd-replay'];
   const dctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
   const dp = await dctx.newPage();
   dp.setDefaultTimeout(8000);
@@ -1804,7 +2001,11 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
     const now = await debriefTexts(dp);
     const diff = [];
     for (const [run, parts] of Object.entries(ref)) for (const [k, v] of Object.entries(parts)) if (now[run]?.[k] !== v) diff.push(`${run} / ${k}`);
-    for (const [run, parts] of Object.entries(now)) for (const k of Object.keys(parts)) if (!(k in (ref[run] ?? {}))) diff.push(`nieuw: ${run} / ${k}`);
+    // IC 17.1 added one panel after the reference was written on main: it is content of 17.1, not layout. It must be in
+    // every run; every other part must still match the reference word for word.
+    const ADDED_BY_IC = ['Aanwijzingen in de overdracht'];
+    for (const [run, parts] of Object.entries(now)) for (const k of Object.keys(parts)) if (!(k in (ref[run] ?? {})) && !ADDED_BY_IC.includes(k)) diff.push(`nieuw: ${run} / ${k}`);
+    for (const [run, parts] of Object.entries(now)) for (const k of ADDED_BY_IC) if (!parts[k]) diff.push(`ontbreekt: ${run} / ${k}`);
     const closed = await dp.evaluate(() => document.querySelectorAll('main.debrief details:not([open]) section.panel, main.debrief section.panel[hidden]').length);
     check('U4.6: debrieftekst van alle 22 voorbeeldruns woord voor woord gelijk aan main; geen paneel dicht', Object.keys(ref).length === 22 && Object.keys(now).length === 22 && diff.length === 0 && closed === 0, `${diff.length} verschillen${diff.length ? ': ' + diff.slice(0, 3).join(' | ') : ''}; dicht ${closed}`);
   } catch (e) {

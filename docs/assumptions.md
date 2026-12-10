@@ -788,9 +788,9 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   (zoals bij een langzame sleep). Hooguit 64 keer per stap (structureel). V241 (één scheur of meerdere) blijft open.
 - **A600** (UI, U1) *Vervallen na U1.1:* het IC-scherm volgt nu ook de basis (15 px). De knoppen in de dichte rasters
   (onderzoek) houden 12 px zijruimte, zodat ze op 1366 px passen.
-- **A601** (UI, U1) De basis staat in een eigen bestand (`apps/web/src/basis.css`, na `styles.css` en `icu.css`
-  geladen) zolang het OK-spoor (#8) en het IC-spoor (#25) die twee bestanden open hebben. Na hun samenvoeging kan hij
-  in `styles.css` op.
+- **A601** (UI, U1) *Uitgevoerd:* de basis stond in een eigen bestand (`apps/web/src/basis.css`) zolang het OK- en
+  het IC-spoor `styles.css` en `icu.css` open hadden. Hij staat nu achteraan in `styles.css`; `ic-bed.css` en
+  `debrief.css` staan achteraan in `icu.css`. De declaraties in `icu.css` die de basis altijd overschreef, zijn weg.
 - **A602** (UI, U1, aangevuld in U1.1) De nachtstand dimt vlakken, tekst en de monitor (golven en tegels die niet in
   alarm zijn, helderheid 0,78); alarmbalk en alarmtegels blijven even fel. Een alarm
   hoort 's nachts niet zachter te zijn (docs/ui/basis.md, "Nachtstand").

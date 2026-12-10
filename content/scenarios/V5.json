@@ -117,6 +117,114 @@
       "sternotomy": true
     }
   },
+  "handover": {
+    "form": "aan_bed",
+    "reason": [
+      {
+        "text": "dat ze je de patiënt overdraagt nu je bij je avondronde langs bed komt."
+      },
+      {
+        "text": "Dag 1; de ontwenning van de ventilator gaat traag."
+      }
+    ],
+    "question": "Wil je afspreken hoe we vannacht verder ontwennen?"
+  },
+  "history": {
+    "conditions": [
+      "Mitralisklepinsufficiëntie, ernstig",
+      "Hypertensie",
+      "COPD GOLD 2"
+    ],
+    "medication": [
+      "enalapril",
+      "metoprolol, op de dag van de operatie niet gegeven",
+      "tiotropium (inhalatie)"
+    ],
+    "allergies": [
+      "geen bekende allergieën"
+    ],
+    "function": "Linkerkamerfunctie licht verminderd (ejectiefractie 40 %); vergrote linkerboezem."
+  },
+  "or_report": {
+    "procedure": "Mitralisklepvervanging met een biologische klep.",
+    "times": "Pomptijd 120 min, afklemtijd 90 min.",
+    "weaning": "Vlot van de bypass in sinusritme, met lage dosis noradrenaline.",
+    "blood": "Geen donorbloed. Protamine volledig gegeven.",
+    "echo": "Klepprothese goed; vergrote linkerboezem.",
+    "particulars": "Kaliumgehalte aan het eind aan de lage kant, aangevuld.",
+    "transfer": "Bij de start van je dienst lopen {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
+  },
+  "clues": [
+    {
+      "text": "metoprolol, op de dag van de operatie niet gegeven",
+      "why": "Een bètablokker die wegvalt na de operatie maakt een snelle ritmestoornis waarschijnlijker."
+    },
+    {
+      "text": "Klepprothese goed; vergrote linkerboezem.",
+      "why": "Een grote linkerboezem na mitralischirurgie is een bekende voedingsbodem voor een snel onregelmatig ritme."
+    }
+  ],
+  "access": [
+    {
+      "id": "art",
+      "kind": "arterielijn",
+      "site": "a. radialis links",
+      "lumens": []
+    },
+    {
+      "id": "cvc",
+      "kind": "cvc",
+      "site": "v. jugularis interna rechts",
+      "lumens": [
+        "distaal",
+        "mediaal",
+        "proximaal"
+      ]
+    },
+    {
+      "id": "piv1",
+      "kind": "perifeer_infuus",
+      "site": "onderarm links",
+      "lumens": [
+        "enkel"
+      ]
+    },
+    {
+      "id": "pacing",
+      "kind": "pacedraden",
+      "site": "epicardiaal, atriaal en ventriculair",
+      "lumens": []
+    },
+    {
+      "id": "drain_med",
+      "kind": "drain",
+      "site": "mediastinaal",
+      "lumens": []
+    },
+    {
+      "id": "drain_pl",
+      "kind": "drain",
+      "site": "pleura links",
+      "lumens": []
+    },
+    {
+      "id": "tube",
+      "kind": "tube",
+      "site": "oraal",
+      "lumens": []
+    },
+    {
+      "id": "kath",
+      "kind": "katheter",
+      "site": "blaas",
+      "lumens": []
+    }
+  ],
+  "pump_lumens": {
+    "noradrenaline": "cvc/distaal",
+    "propofol": "cvc/mediaal",
+    "onderhoud": "piv1/enkel"
+  },
   "monitor": {
     "channels": [
       "ecg",

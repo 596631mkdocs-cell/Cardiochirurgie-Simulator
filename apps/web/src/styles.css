@@ -242,3 +242,244 @@ input[type='range'] { width: 100%; accent-color: #cfd6df; height: 22px; }
 .ok-load-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0.4rem 0; }
 .ok-load-row label { display: flex; flex-direction: column; gap: 0.15rem; min-width: 9rem; flex: 1; }
 .ok-load-row input[type="range"] { width: 100%; }
+
+/*
+ * Visual base (UI track, round U1): colours, type, space, buttons, alarms, training banner, night mode.
+ * Rationale and the contrast checks: docs/ui/basis.md. These are UI values, not clinical ones.
+ *
+ * Formerly basis.css. It redefines the tokens above (so every screen follows) and restyles the shared components.
+ * icu.css comes after this file; the declarations there that the base used to override have been removed.
+ */
+:root {
+  /* Surfaces: dark but not black, so text does not glare in a dimmed ICU room. */
+  --bg: #0c1015;
+  --surface: #141a21;
+  --surface-2: #1c242d;
+  --surface-3: #26303b;
+  --line: #2c3743;
+  --line-strong: #43505e;
+  /* Text: no pure white; three levels. */
+  --text: #dde3ea;
+  --text-2: #b4bdc8;
+  --text-3: #8893a0;
+  --accent: #8fb8ff;
+  --accent-ink: #07111f;
+  /* Alarm priorities: colour + shape + word; HIGH dark with white ink, MEDIUM light with dark ink (red-green blindness). */
+  --al-high: #d42b24;
+  --al-high-dim: #7a1410;
+  --al-high-bg: #3a0f10;
+  --al-high-ink: #ffffff;
+  /* HIGH as text on a dark surface: the same hue, light enough to read (6,2 : 1 on --surface). */
+  --al-high-text: #ff6a5f;
+  --al-mid: #f6c443;
+  --al-mid-bg: #33280a;
+  --al-mid-ink: #1c1400;
+  --al-low: #59c7ea;
+  --al-low-bg: #0b2a35;
+  /* Not modelled / unknown: its own colour and a dashed border, so it never reads as normal or safe. */
+  --unknown: #c9a6ff;
+  --unknown-bg: #241a36;
+  /* Training banner: warm and muted, so it never looks like an alarm. */
+  --banner-bg: #2a2414;
+  --banner-ink: #f3e3b3;
+  --banner-faint: #b8a978;
+  --banner-line: #4a3f1d;
+  --banner-h: 28px;
+  /* Type scale (px); nothing below 12. */
+  --font: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-num: 'Barlow Semi Condensed', 'Roboto Condensed', 'Arial Narrow', Inter, sans-serif;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 24px;
+  /* Space: 4 px grid. */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --r: 8px;
+  --r-sm: 5px;
+  --tap: 40px;
+
+  /* The tokens the existing stylesheets use, mapped onto the base. */
+  --panel: var(--surface);
+  --panel-2: var(--surface-2);
+  --border: var(--line-strong);
+  --muted: var(--text-3);
+  --focus: var(--accent);
+  --alarm-mid: var(--al-mid);
+  --alarm-high: var(--al-high-text);
+  --ecg: #4fdc8a;
+  --spo2: #4de0e0;
+  --co2: #e9edf2;
+}
+
+/* Night mode lowers surfaces and text, not the alarms (no filter over the whole screen any more). */
+.screen.night, .screen.icu.night {
+  filter: none;
+  --bg: #07090c;
+  --surface: #0d1116;
+  --surface-2: #131920;
+  --surface-3: #1b222b;
+  --line: #1f2831;
+  --line-strong: #34404c;
+  --text: #b9c1cb;
+  --text-2: #959fab;
+  --text-3: #7a8592;
+  --accent: #7ea6e6;
+  /* Aliases are resolved where they are declared, so they must be declared again here to follow the night values. */
+  --panel: var(--surface);
+  --panel-2: var(--surface-2);
+  --border: var(--line-strong);
+  --muted: var(--text-3);
+  --focus: var(--accent);
+  background: var(--bg);
+  color: var(--text);
+}
+
+body { font-size: var(--fs); line-height: 1.45; }
+/* The ICU screen follows the base type size; its buttons sit in dense grids, so they keep 12 px side padding. */
+.screen.icu .btn { padding: 0 12px; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.unit { font-size: var(--fs-xs); color: var(--text-3); }
+
+/* The training banner: the first line of every screen, above navigation and above every dialog. */
+#root { display: flex; flex-direction: column; }
+.training-banner {
+  position: relative; z-index: 200; flex: none; height: var(--banner-h);
+  display: flex; align-items: center; gap: var(--s3); padding: 0 var(--s3);
+  background: var(--banner-bg); color: var(--banner-ink); border-bottom: 1px solid var(--banner-line);
+  font-size: var(--fs-sm); white-space: nowrap; overflow: hidden;
+}
+.training-banner strong { font-weight: 700; flex: none; }
+.training-banner .banner-extra { color: var(--banner-faint); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.training-banner .pmark { color: var(--banner-ink); }
+.screen { height: calc(100vh - var(--banner-h)); background: var(--bg); }
+@media (max-width: 1180px) {
+  :root { --banner-h: 46px; }
+  .training-banner { white-space: normal; line-height: 1.25; flex-wrap: wrap; gap: 0 var(--s3); align-content: center; }
+  .training-banner .banner-extra { overflow: visible; }
+}
+
+/* Buttons: one primary per view; danger only for what cannot be taken back. */
+.btn { min-height: var(--tap); padding: 0 var(--s4); border-radius: var(--r-sm); border-color: var(--line-strong); background: var(--surface-2); font-size: var(--fs-sm); }
+.btn:hover { background: var(--surface-3); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background: #a9c8ff; }
+.btn.danger { background: var(--al-high-bg); border-color: var(--al-high); color: #ffd6d2; }
+.btn.small { font-size: var(--fs-sm); }
+.btn.big { min-height: 48px; padding: 0 var(--s5); font-size: var(--fs); }
+.btn[aria-pressed='true'] { background: var(--surface-3); border-color: var(--accent); }
+.navbtn { min-height: var(--tap); border-radius: var(--r-sm); }
+.navbtn:hover { background: var(--surface-2); }
+.navbtn.active { background: var(--surface-2); border-color: var(--line-strong); }
+.seg-btn.on { background: var(--text); color: var(--bg); }
+input, select, textarea { border-radius: var(--r-sm); }
+select { background: var(--surface-2); border-color: var(--line-strong); }
+input[type='range'] { accent-color: var(--accent); }
+
+.panel { background: var(--surface); border-radius: var(--r); }
+.panel h2 { font-size: var(--fs-xs); color: var(--text-3); }
+
+/* Alarm bar: shape + word + colour; only HIGH flashes, and never with reduced motion. */
+.alarmbar { background: var(--surface-2); }
+.alarmbar.pr-high { background: var(--al-high); color: var(--al-high-ink); animation: basis-flash 1s steps(1) infinite; }
+.alarmbar.pr-high .mute { color: #ffd6d2; }
+.alarmbar.pr-medium { background: var(--al-mid); color: var(--al-mid-ink); }
+.alarmbar.pr-medium .mute { color: var(--al-mid); }
+.alarmbar.pr-low { background: var(--al-low-bg); color: var(--al-low); box-shadow: inset 0 0 0 1.5px var(--al-low); }
+.alarmbar.pr-low .mute { color: var(--al-low); }
+.alarmbar .alarm-more { background: rgba(0, 0, 0, 0.18); }
+.alarmbar.pr-low .alarm-more { background: rgba(255, 255, 255, 0.06); }
+.alarmbar .pr-chip { font-weight: 750; }
+/* The alarm text wraps on words instead of losing the value (docs/ui/README.md §4.1). The bar takes more of the
+   header than the patient line (which truncates anyway) and the chip and mute button are a little tighter, so it
+   usually takes one or two lines. It is never clipped: a longer text makes the bar taller, and it never breaks per
+   letter. */
+.icu-head .pt { flex: 1 1 170px; }
+.icu-head .alarmbar { flex: 3 1 420px; }
+.alarmbar .pr-chip { letter-spacing: 0.02em; padding: 1px 6px; }
+.alarmbar .mute { padding: 0 10px; }
+/* Below 1200 px the clocks and buttons leave too little room: the alarm bar gets its own row across the header. */
+@media (max-width: 1200px) {
+  .icu-head { flex-wrap: wrap; }
+  .icu-head .alarmbar { order: 3; flex: 1 1 100%; }
+}
+.alarmbar .alarm-main { white-space: normal; overflow: visible; text-overflow: clip; font-size: 14px; line-height: 1.15; min-width: 8.5em; flex: 1 1 auto; overflow-wrap: normal; }
+.alarmbar.pr-high .pr-chip::before { content: '▲ ' / ''; }
+.alarmbar.pr-medium .pr-chip::before { content: '◆ ' / ''; }
+.alarmbar.pr-low .pr-chip::before { content: '● ' / ''; }
+@keyframes basis-flash { 50% { background: var(--al-high-dim); } }
+
+/* A value outside its limits: the frame and the tinted tile say it; the value itself stays still and readable. */
+.ntile.alarm-high { background: var(--al-high-bg); outline: 2px solid var(--al-high); }
+.ntile.alarm-medium { background: var(--al-mid-bg); outline: 2px solid var(--al-mid); }
+.ntile.alarm-low { background: var(--al-low-bg); outline: 2px solid var(--al-low); }
+.ntile.alarm-high .nval, .ntile.alarm-medium .nval { animation: none; }
+@media (prefers-reduced-motion: reduce) { .alarmbar.pr-high { animation: none; } }
+
+/* Outside the model: the "unknown" colour with a dashed border. */
+.out-of-model { background: var(--unknown-bg); color: var(--unknown); border: 1.5px dashed var(--unknown); border-radius: var(--r-sm); }
+
+/* Settings pop-up and dialogs on the new surfaces. */
+.settings-pop, .modal { background: var(--surface); border-color: var(--line-strong); }
+
+/* Start menu (U1, proposal A): one way to the shift; the other modules as a quiet list. */
+.home.start { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); gap: var(--s5); align-content: start; padding: var(--s3) var(--s2) var(--s5); max-width: 1320px; width: 100%; margin: 0 auto; }
+.start-hero { align-self: start; display: flex; flex-direction: column; gap: var(--s4); padding: var(--s5) var(--s6); border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(160deg, #18222d, var(--surface)); }
+.start-title { font-size: 30px; font-weight: 650; margin: 0; }
+.home-intro { padding: 0; font-size: var(--fs); color: var(--text-2); }
+.start-h { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.04em; color: var(--text-3); }
+.start-block { gap: var(--s2); }
+.level-grid { display: flex; gap: var(--s2); }
+.level-card { flex: 1 1 0; min-height: 0; padding: var(--s3); gap: var(--s1); background: var(--surface); border-color: var(--line-strong); border-radius: var(--r); }
+.level-card:hover { background: var(--surface-2); border-color: var(--line-strong); }
+.level-card.on { background: var(--surface); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.level-name { font-size: var(--fs); font-weight: 650; }
+.level-body { font-size: var(--fs-xs); color: var(--text-2); }
+.module-card.start-main { flex-direction: row; align-items: center; gap: var(--s4); min-height: 0; padding: var(--s4); background: #0e141a; border: 1px solid var(--line); border-radius: var(--r); }
+.module-card.start-main:hover { border-color: var(--accent); background: #101820; }
+.start-main::before { content: attr(data-mark) / ''; flex: none; width: 72px; text-align: center; font: 600 32px var(--font-num); color: var(--accent); }
+.start-main-text { flex: 1; display: flex; flex-direction: column; gap: var(--s1); }
+.start-main .module-title { font-size: var(--fs-lg); }
+.start-main .module-body { font-size: var(--fs-sm); color: var(--text-2); }
+.start-main-go { flex: none; display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--s5); border-radius: var(--r-sm); background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: var(--fs); }
+.start-demo { align-self: flex-start; display: inline; padding: 0; background: none; border: 0; color: var(--text-3); font-size: var(--fs-sm); text-align: left; cursor: pointer; }
+.start-demo .module-title { font-size: var(--fs-sm); font-weight: 600; color: var(--accent); text-decoration: underline; }
+.start-demo .module-body { font-size: var(--fs-sm); color: var(--text-3); }
+.start-side { display: flex; flex-direction: column; gap: var(--s2); }
+.start-side .start-h + .start-list { margin-top: 0; }
+.start-list { display: flex; flex-direction: column; gap: var(--s2); }
+.start-side .start-h.grp { margin-top: var(--s3); }
+.module-card.start-row { flex-direction: row; align-items: center; gap: var(--s3); min-height: 0; padding: var(--s3) var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.module-card.start-row:hover { background: var(--surface-2); border-color: var(--line-strong); }
+.start-row::before { content: attr(data-mark) / ''; flex: none; width: 40px; height: 40px; border-radius: var(--r); background: var(--surface-3); display: grid; place-items: center; font-weight: 700; font-size: var(--fs-xs); color: var(--text-2); }
+.start-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.start-row .module-title { font-size: var(--fs); }
+.start-row .module-body { font-size: var(--fs-xs); color: var(--text-3); }
+.start-row .module-meta { font-size: var(--fs-xs); color: var(--text-3); }
+.start-row-go { flex: none; color: var(--text-3); font-size: 20px; }
+@media (max-width: 900px) {
+  .home.start { grid-template-columns: 1fr; }
+  .start-hero { padding: var(--s4); }
+  .level-grid { flex-direction: column; }
+  .module-card.start-main { flex-wrap: wrap; }
+}
+
+/* One red for HIGH: frames and fills of the resuscitation bar, button and role list use the alarm red itself. */
+.resus-bar, .resus-state { background: var(--al-high-bg); border-color: var(--al-high); }
+.abtn.urgent { background: var(--al-high-bg); border-color: var(--al-high); }
+.rea-btn { background: var(--al-high-bg); border-color: var(--al-high); }
+.ok-bar-over .ok-bar-fill { background: var(--al-high); }
+
+/* Night mode also lowers the monitor (waves and values), but never a tile in alarm or the alarm bar. */
+.screen.night canvas { filter: brightness(0.78); }
+.screen.night .ntile:not(.alarm-high):not(.alarm-medium):not(.alarm-low) { filter: brightness(0.78); }
+
+/* Case list: one main action per screen, so the start button of each case card is an ordinary button. */
+.scen-card .btn.primary { background: var(--surface-2); border-color: var(--line-strong); color: var(--text); }
+.scen-card .btn.primary:hover { background: var(--surface-3); border-color: var(--accent); }

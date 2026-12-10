@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { herkomst, type ParamInfo, type UnitProfile } from '@dsim/parameters';
 import { echoReferences, optionLabel, WOOD_TO_DYN, type DrugId, type InterpretableTest, type LabResult } from '@dsim/physio-engine';
-import type { LogEntry, ScenarioRunner } from '@dsim/scenario';
+import { dossierView, type LogEntry, type ScenarioRunner } from '@dsim/scenario';
+import { pumpRows } from './bedcare';
 import { Sweep } from '../monitor/Sweep';
 import type { MonitorRuntime } from '../monitor/signals';
 import { Prov } from '../prov';
@@ -23,23 +24,26 @@ function Section({ title, children, right, className }: { title: string; childre
 }
 
 export function PumpsPanel({ runner }: { runner: ScenarioRunner }) {
-  const snap = runner.snap;
   const p = runner.patient.p;
   const w = runner.weightKg;
-  const running = (Object.entries(snap.infusions) as [DrugId, number][]).filter(([id, dose]) => id !== 'ino' && dose > 0);
+  // IC round 17.1 (L5, S4): each pump with the lumen it runs on; a pump on stand-by stays, with the dose it keeps.
+  const rows = pumpRows(runner);
+  const running = rows.filter((r) => r.id !== 'onderhoud');
+  const maint = rows.find((r) => r.id === 'onderhoud');
   const fluids = runner.patient.fluids;
   return (
     <Section title="Infuuspompen">
       <div className="pumps">
         {running.length === 0 && fluids.length === 0 && <div className="muted">Geen vasoactieve of sedatiepompen.</div>}
-        {running.map(([id, dose]) => {
+        {running.map((row) => {
+          const id = row.id as DrugId;
           const conc = p.drugs[id].conc;
           return (
-            <div className="pump" key={id}>
-              <div className="pump-name">{drugLabel(id)} <span className="muted">{concText(id, conc)}</span></div>
-              <div className="tab right">{pumpText(id, dose, w, conc)}</div>
+            <div className={`pump${row.state !== 'loopt' ? ' standby' : ''}`} key={id} data-pump-row={id} data-state={row.state}>
+              <div className="pump-name">{drugLabel(id)} <span className="muted">{concText(id, conc)}</span><div className="muted small pump-lumen">{row.lumen}</div></div>
+              <div className="tab right">{row.state === 'stand-by' ? 'stand-by' : row.state === 'hervat' ? `stand-by, hervat om ${runner.clock(row.resumeAt ?? runner.t)}` : row.state === 'stopt' ? `stand-by, stopt om ${runner.clock(row.stopAt ?? runner.t)}` : pumpText(id, row.dose, w, conc)}</div>
               <div className="tab right strong">
-                <Prov ids={[`drug.${id}.dose_low`, `drug.${id}.dose_high`, `drug.${id}.conc`]} label={`dosering ${drugLabel(id)}`}>{doseText(dose)} {drugUnit(id)}</Prov>
+                <Prov ids={[`drug.${id}.dose_low`, `drug.${id}.dose_high`, `drug.${id}.conc`]} label={`dosering ${drugLabel(id)}`}>{doseText(row.dose)} {drugUnit(id)}</Prov>
               </div>
             </div>
           );
@@ -51,9 +55,9 @@ export function PumpsPanel({ runner }: { runner: ScenarioRunner }) {
             <div className="tab right muted">nog {fmt(f.remainingMl)} mL</div>
           </div>
         ))}
-        {runner.patient.maintenanceMlH > 0 && (
-          <div className="pump">
-            <div className="pump-name">Onderhoud kristalloïd</div>
+        {maint && (
+          <div className="pump" data-pump-row="onderhoud" data-state="loopt">
+            <div className="pump-name">Onderhoud kristalloïd<div className="muted small pump-lumen">{maint.lumen}</div></div>
             <div className="tab right">{fmt(runner.patient.maintenanceMlH)} mL/u</div>
             <div className="tab right muted">onderhoud</div>
           </div>
@@ -371,12 +375,27 @@ function PatientKnowledge({ runner }: { runner: ScenarioRunner }) {
 export function PatientPanel({ runner }: { runner: ScenarioRunner }) {
   const s = runner.scenario;
   const p = s.patient;
+  // IC round 17.1 (H1, H2, L5): history, operation report and accesses, as the file gives them at the start.
+  const d = dossierView(runner);
   return (
     <div className="patient-file">
       <p><strong>{p.diagnosis}</strong></p>
       <p>{p.procedure}</p>
       <p>{p.story}</p>
       <p className="muted small">{p.age_text} · {fmt(p.weight_kg)} kg · {fmt(p.height_cm)} cm · {p.shift}, start {p.clock_start}</p>
+      <section data-testid="dossier-history" aria-label="Voorgeschiedenis">
+        <h3>Voorgeschiedenis</h3>
+        <dl className="small">{d.history.map((x) => <div key={x.label}><dt>{x.label}</dt><dd>{x.text}</dd></div>)}</dl>
+      </section>
+      <section data-testid="dossier-report" aria-label="OK-verslag">
+        <h3>OK-verslag</h3>
+        <dl className="small">{d.report.map((x) => <div key={x.label}><dt>{x.label}</dt><dd>{x.text}</dd></div>)}</dl>
+      </section>
+      <section data-testid="dossier-access" aria-label="Toegangen">
+        <h3>Toegangen</h3>
+        <ul className="small">{d.access.map((a, i) => <li key={i}>{a.label}: {a.site}{a.lumens.length ? ` (${a.lumens.join(', ')})` : ''}</li>)}</ul>
+        <p className="muted small">Een overzicht: dat lumens op kunnen raken en wat er in een lijn achterblijft, rekent het model niet.</p>
+      </section>
       <PatientKnowledge runner={runner} />
       {/* Learning objectives and guideline basis name the problem: only after the run (round 2). */}
       {runner.status !== 'running' && (

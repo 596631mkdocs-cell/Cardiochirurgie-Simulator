@@ -102,6 +102,122 @@
       "sternotomy": true
     }
   },
+  "handover": {
+    "form": "telefoon",
+    "reason": [
+      {
+        "text": "de MAP sinds de overname laag blijft, nu {map}, terwijl de noradrenaline al loopt.",
+        "when": [
+          {
+            "variable": "map",
+            "op": "<",
+            "value": 80
+          }
+        ]
+      },
+      {
+        "text": "De CVD is {cvp}."
+      }
+    ],
+    "question": "Wil je komen kijken en een ondergrens voor de MAP afspreken?"
+  },
+  "history": {
+    "conditions": [
+      "Mitralisklepinsufficiëntie, ernstig",
+      "Tweevatslijden",
+      "Hypertensie"
+    ],
+    "medication": [
+      "lisinopril (ACE-remmer), tot de dag van de operatie",
+      "amlodipine",
+      "acetylsalicylzuur",
+      "simvastatine"
+    ],
+    "allergies": [
+      "geen bekende allergieën"
+    ],
+    "function": "Goede linkerkamerfunctie; zelfstandig."
+  },
+  "or_report": {
+    "procedure": "Mitralisklepplastiek met ring en CABG ×2.",
+    "times": "Bypasstijd 190 min, afklemtijd 140 min.",
+    "weaning": "Van de bypass met noradrenaline; de dosis moest na de bypass enkele keren omhoog.",
+    "blood": "Eén eenheid erytrocyten tijdens de bypass. Protamine volledig gegeven.",
+    "echo": "Geen restlekkage van de mitralisklep; goede functie van beide kamers.",
+    "particulars": "Lange bypasstijd. Patiënt voelde aan het eind warm en goed doorbloed aan.",
+    "transfer": "Bij de start van je dienst lopen {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
+  },
+  "clues": [
+    {
+      "text": "lisinopril (ACE-remmer), tot de dag van de operatie",
+      "why": "Een ACE-remmer tot de operatie maakt een lage vaatweerstand na de bypass waarschijnlijker."
+    },
+    {
+      "text": "Bypasstijd 190 min, afklemtijd 140 min.",
+      "why": "Een lange bypass geeft vaker een ontstekingsreactie met lage vaatweerstand."
+    }
+  ],
+  "access": [
+    {
+      "id": "art",
+      "kind": "arterielijn",
+      "site": "a. radialis links",
+      "lumens": []
+    },
+    {
+      "id": "cvc",
+      "kind": "cvc",
+      "site": "v. jugularis interna rechts",
+      "lumens": [
+        "distaal",
+        "mediaal",
+        "proximaal"
+      ]
+    },
+    {
+      "id": "piv1",
+      "kind": "perifeer_infuus",
+      "site": "onderarm links",
+      "lumens": [
+        "enkel"
+      ]
+    },
+    {
+      "id": "pacing",
+      "kind": "pacedraden",
+      "site": "epicardiaal, atriaal en ventriculair",
+      "lumens": []
+    },
+    {
+      "id": "drain_med",
+      "kind": "drain",
+      "site": "mediastinaal",
+      "lumens": []
+    },
+    {
+      "id": "drain_pl",
+      "kind": "drain",
+      "site": "pleura links",
+      "lumens": []
+    },
+    {
+      "id": "tube",
+      "kind": "tube",
+      "site": "oraal",
+      "lumens": []
+    },
+    {
+      "id": "kath",
+      "kind": "katheter",
+      "site": "blaas",
+      "lumens": []
+    }
+  ],
+  "pump_lumens": {
+    "noradrenaline": "cvc/distaal",
+    "propofol": "cvc/mediaal",
+    "onderhoud": "piv1/enkel"
+  },
   "monitor": {
     "channels": [
       "ecg",
