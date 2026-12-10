@@ -339,7 +339,7 @@ Controle).
 
 ## Tegenlezing (17.3a, blind, Opus)
 
-Acht bevindingen op `2336715`. Tests eerst in `c5d8…` (zie de git-log, "tests eerst voor T1-T5 en T7"): T1, T2, T3
+Acht bevindingen op `2336715`. Tests eerst in `45b799c`, herstel in `c86277c`: T1, T2, T3
 en T4 waren rood; T5 en T7 zijn tests die er nog niet waren en vangen hun mutatie (zaad `Math.random` in `Panels.tsx`;
 `ST_ISCHEMIA_MV` op −0,4), beide nagespeeld.
 
