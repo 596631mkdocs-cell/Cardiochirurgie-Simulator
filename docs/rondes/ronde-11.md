@@ -2,7 +2,7 @@
 
 Opgesteld 30 november 2026 op de branch `ronde-11-meting` (vanaf `main`, `a63d4fc`). Dit bestand bevat twee delen:
 **deel A** is een meting (geen productcode), **deel B** zijn de criteria voor subdoel **11.1** (`docs/tijdpad-R2.md`,
-stap 3). Deel C bevat de criteria van 11.2, deel D die van 11.3; 11.4 komt hier later bij. Alle getallen zijn modelwaarden met placeholders;
+stap 3). Deel C bevat de criteria van 11.2, deel D die van 11.3, deel E die van 11.4. Alle getallen zijn modelwaarden met placeholders;
 niets hiervan is klinisch gevalideerd.
 
 ## Samenvatting
@@ -1113,3 +1113,194 @@ Tot dan aannames, placeholder:
 
 - `fysica-ontwerper`: één inzet bij de criteria (het lekmodel per gat, met prototype en drie proeven in
   `scripts/dev/r11_3/`).
+
+---
+
+# Deel E — Subdoel 11.4: verschillende weefsels
+
+Criteria opgesteld 10 december 2026 op de branch `ronde-11-4-criteria` (vanaf `ronde-11-3-criteria`, `270c92a`: 11.4
+bouwt op de drukproef van 11.3). Nog niets gebouwd; 11.3 ook nog niet. Alle getallen zijn modelwaarden met
+placeholders, geen bron gecontroleerd.
+
+## Samenvatting
+
+1. Vóór een taak T0 of T1 kies je het weefsel: **oefenkussen** (zoals nu), **dun atrium**, **kwetsbare aorta** of
+   **prothese**. MA houdt zijn eigen model.
+2. Een weefsel is een **blok van dat materiaal** met eigen waarden: dikte, stijfheid, prik-, scheur- en doorsnijkracht,
+   zijwaartse stijfheid, verbleken en hoeveel een naaldgat terugveert (11.3). De fysica zelf verandert niet.
+3. Uit de meting, met dezelfde handeling: 1 mm zijwaarts lekt in het kussen, **scheurt** in de aorta; de draad dwars
+   doorhalen **snijdt door** in atrium en aorta, niet in kussen en prothese; een hap van 2,6 mm gaat **door** het atrium
+   en de prothese; een goede steek is dicht in kussen, atrium en aorta, maar **lekt** in de prothese.
+4. Paneel en debrief zeggen per gevolg welk weefsel het was en welke grens het raakte, met het getal.
+5. Het kussen blijft bitgelijk: bestaande pogingen, tests en exports veranderen niet.
+6. Niet in 11.4: een echte dunne wand (minder dan 2 mm) met een steek door de volle wanddikte, lagen, bloed.
+7. Van jou: wat een weefsel hier is (1), of de export een eigen formaat krijgt (2), en of een goede steek in een
+   prothese mag lekken (3).
+
+## Wat 11.4 wel en niet is
+
+Wel:
+- Een weefselprofiel per weefsel in het register (`or.json`), met per waarde bereik en reden; het kussen is het
+  bestaande profiel (dezelfde ids, geen kopie).
+- De keuze op het OK-scherm vóór T0 en T1, zoals de naaldkeuze; een andere keuze begint de taak opnieuw.
+- Per weefsel een eigen maas (andere dikte en stijfheid), een eigen kleur in het 3D-beeld ter herkenning, en de naam
+  en grenzen in het paneel.
+- Paneel, debrief en het voorspellingspaneel "wat het model voorspelt voor deze naald" per weefsel.
+- De drukproef van 11.3 met de terugveer van het weefsel en de kanaallengte gelijk aan zijn dikte.
+- Een export die het weefsel meedraagt, zodat het naspelen niet van het register afhangt (beslispunt 2).
+
+Niet:
+- Een wand dunner dan 2 mm, een steek door de volle wanddikte met de uitsteek aan de onderkant, twee lagen (prothese op
+  weefsel). Dat is een nieuw mechanisme (beslispunt 1).
+- Weefsel dat per plek verschilt (een naad tussen prothese en aorta): ronde 13, de anastomose.
+- Bloed, stolling, de echte wanddruk; de proefdruk blijft die van 11.3.
+- Andere regels voor de score per weefsel: dezelfde regels, het weefsel geeft het andere gevolg.
+- Het pincet afstellen per weefsel (houdkracht, schade door pakken): 10.3. Wat het pincet in een stijf weefsel doet,
+  wordt gemeten en gelabeld (W6).
+
+## Eerst zelf gekeken
+
+Op `ronde-11-3-criteria` (`270c92a`, de code van `main` met 11.2b; 11.3 nog niet gebouwd), proef
+`scripts/dev/r11_4/proef0_weefsels.ts`. Die stuurt de echte `OrSim` aan (T1, naald 5-0 H13 rond, naaldvoerder) met de
+steken van de meting van 11.3, en zet per weefsel bestaande registerwaarden anders. De drukproef is het prototype van
+11.3 (`scripts/dev/r11_3/lek.ts`, 30 mmHg), met een terugveer per weefsel.
+
+Wat er nu is: één weefsel. Alle weefselwaarden staan als één rij `alle` in `or.json` (`or.tissue_thickness_mm` 4,
+`or.kussen_e_n_mm2` 0,05, `or.tear_force_n` 3,5, ...). De rijen van het register zijn populaties (neonaat, kind, ...),
+geen weefsels; een weefsel als rij toevoegen is een wijziging van het registerschema, buiten dit spoor. De export bevat
+`params` (alle `OrParams`, dus dikte, prik-, scheur- en doorsnijkracht), maar niet de stijfheid van het kussen
+(`KussenParams`) en niet de waarden van de wond (A288); de drukproef van 11.3 krijgt een eigen parametergroep, ook niet
+in de export.
+
+Kandidaat-profielen van de meting (eigen modelkeuze, geen bron):
+
+| Weefsel | Dikte (mm) | E (N/mm²) | Prik (N) | Zijwaarts k (N/mm) | Scheur (N) | Doorsnijden (N) | Terugveer |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Kussen | 4 | 0,05 | 0,6 | 1,5 | 3,5 | 3,5 | 0,30 |
+| Atrium (zacht, zwak, dun) | 2,5 | 0,025 | 0,4 | 0,8 | 2,0 | 2,0 | 0,35 |
+| Aorta (stijf, broos) | 3 | 0,12 | 0,8 | 2,5 | 1,6 | 1,4 | 0,30 |
+| Prothese (stijf, sterk, veert niet terug) | 2 | 0,5 | 1,2 | 4,0 | 6,0 | 4,5 | 0,90 |
+
+Uitkomst, per gat (insteek | uitsteek); "dicht 133" is dicht met een lekdruk van 133 mmHg, "lekt 3,29" een lek van
+3,29 ml/min:
+
+| Handeling | Kussen | Atrium | Aorta | Prothese |
+| --- | --- | --- | --- | --- |
+| Goede steek | dicht 133 \| dicht 133 | dicht 39 \| dicht 39 | dicht 320 \| dicht 320 | lekt 1,37 \| lekt 1,37 |
+| 1 mm zijwaarts | lekt 3,29 \| dicht | lekt 7,92 \| dicht | **scheur**; lekt 37,2 \| dicht | lekt 24,7 \| lekt 1,37 |
+| 3× 1 mm wrikken | lekt 0,05 \| dicht | lekt 0,27 \| dicht | lekt 1,04 \| dicht | lekt 9,44 \| lekt 1,37 |
+| Draad dwars doorhalen, 150 mm/s | dicht \| lekt 37,2 | **doorgesneden**; dicht \| lekt 394 | **doorgesneden**; dicht \| lekt 106 | lekt 1,37 \| lekt 21,0 |
+| Hap 2,6 mm diep | goed | **fout: door de onderkant** | goed | **fout: door de onderkant** |
+
+Wat dat zegt:
+- Alleen andere registerwaarden geven al per weefsel een ander, verklaarbaar gevolg: de grens die geraakt wordt, is
+  steeds een bestaande grens (scheurkracht, doorsnijkracht, dikte, lekdruk). Er is geen nieuw mechanisme nodig voor het
+  doel van 11.4.
+- De lekdruk van een goede steek volgt E: atrium 39, kussen 133, aorta 320 mmHg. Het atrium is bij 30 mmHg dicht, maar
+  dicht bij de grens.
+- De prothese lekt bij elke steek een beetje, omdat zijn gaten nauwelijks terugveren (0,90). Of dat klopt, is een
+  klinische vraag (beslispunt 3).
+- **De maas gaat niet onder 2 mm.** Dikte 2 mm werkt; 1,5 mm geeft een startfout (`or.kussen_toplaag_mm` 0,75 moet
+  dunner zijn dan de halve dikte), en de houddiepte (2 mm) moet ook in het weefsel passen. Een echte prothese of
+  kinderatriumwand is dunner. Daarvoor moet de geometrie van de steek anders (beslispunt 1).
+- De eerste steek in een nieuw weefsel kost 450–500 ms in Node, tegen 40–140 ms voor de volgende: de maas van een
+  nieuwe dikte en stijfheid wordt één keer opgebouwd (`meshFor` houdt hem bij per spec). Dat gebeurt bij de start van
+  de taak.
+- `or.min_depth_mm` (1,5) en de doelhap (2 mm diep in de proef) passen in 2 mm; een hap op de grens (diepte gelijk aan
+  de dikte) telt nu niet als te diep (`-tip[1] > p.thickness`).
+- Niet gemeten: het pincet en de eversie op een stijf weefsel (E = 0,5 is tien keer het kussen, met dezelfde
+  houdkracht van 1 N), en de beeldsnelheid per weefsel. Dat zijn criteria (W5, W6).
+
+## Ontwerp in het kort
+
+- `Weefsel` = `'kussen' | 'atrium' | 'aorta' | 'prothese'`. Een profiel is een vaste lijst velden: dikte, E,
+  prikkracht, snijkracht, wrijving per mm, zijwaartse stijfheid, scheurkracht, doorsnijkracht, verbleekkracht en
+  terugveer. Voor het kussen wijzen die naar de bestaande ids; de andere drie krijgen ids `or.weefsel_<weefsel>_<veld>`.
+  ν, de maaswaarden, de wond en het pincet blijven gedeeld.
+- De simulatie krijgt het weefsel als optie (`OrOptions.weefsel`); `OrParams` en `KussenParams` worden bij de start uit
+  het profiel gevuld. De indrukstijfheid buiten het werkgebied (`indentK1`, `indentK2`) schaalt met E ten opzichte van
+  het kussen, zodat binnen en buiten het werkgebied hetzelfde weefsel geldt.
+- Een prothese verbleekt niet: het profiel heeft `verbleekt: false`, en dan toont het scherm geen verbleking.
+- Zonder keuze, of met het kussen, is alles wat de simulatie doet en schrijft bitgelijk aan 11.3.
+
+## Acceptatiecriteria 11.4
+
+Testbestand: `apps/web/src/ok/ronde11-4.test.ts`, tenzij anders genoemd. Steken zoals in de meting: de leerboekhap van
+2 mm (`padBite`), T1, naald 5-0 H13 rond met naaldvoerder, tenzij genoemd. De criteria W3 en W4 gelden bij de
+standaardwaarden van het register; de tests leiden hun verwachting af van het register (welke grens geraakt wordt), niet
+van een vast getal.
+
+| | Criterium | Test | Nu (`ronde-11-3-criteria`) |
+| --- | --- | --- | --- |
+| W1 | **Register en startfouten.** Elk weefsel heeft elk veld van het profiel, als placeholder met bereik en reden ("eigen modelkeuze, geen bron gecontroleerd"); het kussen gebruikt de bestaande ids. Een dikte die de maas niet toelaat (toplaag, houddiepte) of niet dikker is dan `or.min_depth_mm`, E ≤ 0, een kracht ≤ 0 of een terugveer buiten (0, 1] geeft bij de start een fout met het register-id (les 11). De proeven draaien binnen het bereik (les 9); de scan van N12 loopt de nieuwe bestanden af (les 10, 12) | `W1 register`, `W1 startfouten`, `N12 scan` | Eén weefsel |
+| W2 | **Het kussen blijft bitgelijk.** Zonder keuze en met het kussen: alle bestaande OK-tests, de referenties van P7, N11 en die van 11.3, de modelnaam en het exportformaat ongewijzigd. Wat mag veranderen, staat vooraf in dit bestand: niets (les 17, 35) | `W2 kussen bitgelijk`; de bestaande testbestanden | – |
+| W3 | **Hetzelfde handelen, een ander gevolg.** De vijf handelingen van de meting in de vier weefsels geven de uitslag uit de tabel hierboven (scheur, doorgesneden, te diep, dicht of lekt per gat). Daarnaast, voor elk weefsel: een gat scheurt precies als de zijwaartse belasting de scheurkracht van dat weefsel haalt, en een draad snijdt door precies als hij de doorsnijkracht haalt, net onder en net boven (les 16, 26, 40); een goede steek heeft in een stijver weefsel een hogere lekdruk | `W3 zelfde handelen` (tabel van gevallen), `W3 grenzen per weefsel` | – |
+| W4 | **Verklaarbaar.** Elk gevolg in de debrief noemt het weefsel en de grens die het raakte, met het getal uit dezelfde boekhouding als het paneel (les 1, 28): bijvoorbeeld een scheur in de aorta noemt de scheurkracht van de aorta en de belasting die het gat kreeg. Het voorspellingspaneel ("wat het model voorspelt voor deze naald") rekent met het gekozen weefsel | `W4 debrief per weefsel`, `W4 voorspelling` | Alleen het kussen |
+| W5 | **Elke beeldsnelheid, elk weefsel.** De proef van B8 (prik en scheuren) en de piek per gat van Q1 geven per weefsel bij 10, 30, 60, 120, 1000 Hz en de onregelmatige reeks dezelfde uitkomst, bitgelijk (les 2, 37) | `W5 beeldsnelheid` | – |
+| W6 | **Stabiel in elk weefsel.** Een raster van bewegingen (indrukken tot de prik, zijwaarts vegen, diep, doorhalen, een sprong) in elk weefsel geeft geen NaN en geen trillen, en de tekengrens van 11.1 meldt zich zoals in het kussen (les 29, 36). Het pincet pakt en everteert in elk weefsel; glipt het eerder dan in het kussen, dan zegt de melding welke grens (houdkracht, volume, rek) | `W6 stabiel`, `W6 pincet per weefsel` | – |
+| W7 | **De keuze op het scherm.** Vóór T0 en T1 een keuze van het weefsel (niet bij MA); een andere keuze begint de taak opnieuw, zoals een andere naald. Het 3D-beeld toont het weefsel in een eigen kleur en dikte; het paneel noemt het weefsel en zijn grenzen. End-to-end: aorta kiezen, de naam staat in paneel en debrief | `W7 keuze`; e2e `OK ronde 11.4 (W7)` | – |
+| W8 | **Naspelen.** Een export van een poging in een ander weefsel dan het kussen draagt het weefsel en zijn waarden mee (beslispunt 2) en speelt bitgelijk na, met dezelfde uitslag per gat, ook als het register intussen anders is. Een export met een onbekend weefsel of ontbrekende waarden wordt geweigerd met de reden (les 27, 33) | `W8 naspelen`, `W8 register anders`, `W8 weigeren` | – |
+| W9 | **Eerlijk gelabeld.** Paneel en debrief zeggen: het weefsel is een blok van dat materiaal van zoveel mm, geen echte wand; een steek door de volle wanddikte, lagen en bloed zijn niet gemodelleerd; alle waarden zijn placeholders zonder bron. Een prothese verbleekt niet, en het paneel zegt dat er daar geen kleursignaal van te hard drukken is. Een hap door de onderkant van het atrium of de prothese zegt "door het weefsel heen" en dat een steek door de volle wand in deze oefening niet bestaat. "Dicht in deze proef" blijft de tekst van een dicht gat (les 5) | `W9 label`; e2e | – |
+| W10 | **Rekentijd.** Per weefsel: de start van de taak (de maas opbouwen) en de fysicastap uit de meting van P12, in het verslag (geen harde grens in de CI; les 30). De start blijft onder 1 s op de meetmachine | `scripts/dev/r11_fysica_ok.mjs` per weefsel | Eerste steek 450–500 ms in Node |
+
+Lessen nagelopen: 1, 2, 5, 9, 10, 11, 12, 16, 17, 26, 27, 28, 29, 30, 33, 35, 36, 37 en 40 staan hierboven. 3 (grens
+heeft gevolg): elk weefsel gebruikt de bestaande grenzen met hun gevolg. 4 (drempel volgt de maat): de grens "te diep"
+volgt de dikte van het weefsel, en `or.same_hole_mm` en `or.min_depth_mm` worden bij de start getoetst tegen de dikte
+(W1). 6 (rood kunnen worden): elke test eerst rood, plus een mutatie per criterium (bijvoorbeeld: het profiel niet
+doorgeven aan de drukproef moet W3 rood maken). 7 en 8: de referenties van W2 zijn de bestaande. 14 (getallen uit de
+uitvoer): het verslag neemt de tabellen uit de proef. 15 (toestand die eindigt): het weefsel blijft de hele taak
+gelijk. 19 (end-to-end racet niet): W7 kiest het weefsel vóór de start. 25 (melding af als je haar ziet): W7 en W9
+end-to-end. Niet van toepassing: 13 (geen bron), 18, 20–24, 31, 32, 34, 38 en 39.
+
+## Vooraf door experts vast te leggen
+
+Tot dan aannames, placeholder:
+- Per weefsel: hoe de prik-, scheur- en doorsnijkracht, de stijfheid en de dikte zich verhouden tot het oefenkussen (een
+  bankproef met dezelfde naald in elk materiaal zou het beslissen).
+- Lekt een naaldgat in een prothese (Dacron, PTFE) bij een goede steek? (beslispunt 3)
+- Hoe dun is een atriumwand en een aortawand bij een kind, en vraagt een oefening een steek door de volle wand?
+  (beslispunt 1)
+- Mag een prothese verbleken, of heeft ze een ander signaal van te hard drukken?
+- Welke weefsels horen er nog bij (pericard, kleplint, ventrikelwand)?
+
+## Beslispunten 11.4
+
+1. **Wat is een weefsel in 11.4?** Voorstel: een blok van dat materiaal, minstens 2 mm dik, met dezelfde steek als op het
+   kussen (in- en uitsteek aan de bovenkant). Daarmee haalt 11.4 zijn doel met de bestaande fysica; een hap door de
+   onderkant blijft een fout. Een echte dunne wand met een steek door de volle wanddikte, of een prothese als vel op een
+   drager, wordt een eigen subdoel met een meting (criteria eerst), het best bij ronde 13 (de anastomose). Alternatief:
+   dat nu bouwen; dan wordt 11.4 een nieuw mechanisme, met een inzet van de fysica-ontwerper en ongeveer twee keer zoveel
+   werk. Kies je niets: het voorstel.
+2. **De export draagt het weefsel mee.** Voorstel: een poging in een ander weefsel dan het kussen krijgt formaat
+   `dsim-or-poses/7`, met een blok `weefsel` (naam en alle waarden van het profiel, ook E en terugveer); een poging op het
+   kussen houdt haar formaat, byte voor byte, en de modelnaam blijft `ok-11.3`, omdat geen bestaande invoer een andere
+   uitkomst geeft (les 27). De waarden van de wond (A288) blijven voor ronde 12, zoals besloten. Alternatief: alleen de
+   naam van het weefsel in de export; dan hangt het naspelen af van het register. Kies je niets: het voorstel.
+3. **Een goede steek in een prothese lekt.** Met terugveer 0,90 lekt elk naaldgat in een prothese een beetje (1,4 ml/min
+   bij 30 mmHg). Voorstel: zo laten als placeholder; de debrief zegt dat het lek van het materiaal komt en niet van de
+   techniek, zoals bij de omgekeerd snijdende naald in 11.3. Alternatief: terugveer 0,30 zoals het kussen; dan is een
+   goede steek dicht en verschilt de prothese alleen in sterkte en stijfheid. Kies je niets: het voorstel.
+
+## Kleine keuzes, door de bouwer gemaakt (11.4)
+
+| Keuze | Reden |
+| --- | --- |
+| Vier weefsels: kussen, atrium, aorta, prothese | Zoals `docs/tijdpad-R2.md`; meer weefsels zijn een vraag aan experts |
+| Weefselkeuze bij T0 en T1, niet bij MA | MA heeft zijn eigen anatomie en model (ronde 8) |
+| Het kussen blijft het standaardweefsel | Dan blijft alles van vóór 11.4 bitgelijk (W2) |
+| Profielen als eigen ids in `or.json`, niet als rijen | Rijen zijn populaties; een weefseldimensie is een wijziging van het registerschema (buiten dit spoor) |
+| ν, maas, wond en pincet gedeeld door alle weefsels | Minder waarden zonder bron; het pincet hoort bij 10.3 |
+| `indentK1` en `indentK2` schalen met E | Binnen het werkgebied leest de maas de stijfheid al uit E; zo geldt buiten het werkgebied hetzelfde weefsel, zonder nieuwe getallen |
+| Een prothese verbleekt niet | Kleurverandering is een eigenschap van levend weefsel; het scherm zegt dat het signaal er niet is |
+| Dezelfde scoreregels voor elk weefsel | Het weefsel moet het gevolg veranderen, niet de maatstaf; een lek telt nog niet als fout (besluit 11.3) |
+| Een eigen kleur per weefsel in het 3D-beeld | Herkenning; de kleur betekent verder niets, en het paneel zegt het weefsel in woorden |
+| Een andere keuze begint de taak opnieuw | Zoals de naaldkeuze; een weefsel wisselen midden in een steek heeft geen betekenis |
+| Criteria krijgen de letter W | N, P en Q zijn in gebruik door 11.1–11.3 |
+| Bouwen na 11.3, als stapel op de pull request van 11.3 | 11.4 gebruikt de drukproef en de terugveer van 11.3 (regel "Stapelen" in `CLAUDE.md`) |
+| Reviewtype R2 | OK-fysica per weefsel en een nieuw exportformaat; geen nieuw fysisch model (dan R3) |
+| De meting staat in `scripts/dev/r11_4/` | Naspeelbaar, zoals de metingen van 11.1–11.3 |
+
+## Modelwissels 11.4
+
+Geen. De meting liet zien dat de bestaande grenzen met andere waarden het doel halen; een nieuw mechanisme (de dunne
+wand) valt onder beslispunt 1 en krijgt dan een eigen meting.
