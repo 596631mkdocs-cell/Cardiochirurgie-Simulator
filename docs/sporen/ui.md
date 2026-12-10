@@ -23,8 +23,8 @@ Criteria U4: `docs/rondes/ronde-U4.md`; verslag en tegenlezing: `docs/verslag-ui
 
 - **U5 (audit startscherm, 7 december, unslop en Impeccable):** criteria in `docs/rondes/ronde-U5.md`.
   U5a (basis: één definitie per token, P-merkje 12 px, trainingsmelding als landmark) op branch `ui-u5a-basis`, pull
-  request naar `main`. U5b (startscherm: geen lettertegels, live monitorfragment, gewone koppen, smalle schermen) op
-  `ui-u5b-startscherm`, gestapeld op U5a. Takenlijst van de gebruiker: een Sheet "Takenlijst UI startscherm CTC sim".
+  request #78 naar `main`. U5b (startscherm: geen lettertegels, live monitorfragment, gewone koppen, smalle schermen) op
+  `ui-u5b-startscherm`, pull request #79, gestapeld op #78 (samenvoegen na #78). Takenlijst van de gebruiker: een Sheet "Takenlijst UI startscherm CTC sim".
 - **Gevonden in de tegenlezing van U5a (T2), voor de IC-ronde van dit spoor:** op smalle IC-tegels (urine en andere
   met een herkomstknop) wordt het P-merkje afgesneden door `.ntile { overflow: hidden }` en
   `.ntile-head { white-space: nowrap }`; op 800 px valt er één helemaal weg. Bestond al op `main`; U5a maakt het niet
