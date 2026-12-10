@@ -312,7 +312,8 @@ Criteria: `docs/rondes/ronde-17.md`, 17.3a (A1–A15) en N1–N5. Besluiten: het
   Met 60 faalden "de chirurg ... pacen via de epicardiale draden" (ronde 5) en "K6 zonder pacing: geen besluit" (5b).
   Met 66 blijven ronde 2, 3, 4, 5 en 5b groen (190 van 190) en ronde17-3 (72 van 72). 70 leest weer als heel getal
   (0 ms), 72 en hoger laten de patiënt niet meer stilvallen.
-- **De K6-runs in oudere regressietests** (r6bA2 N7, r6bA3 H8, 8c.2 H12, ronde17-1 N1/N3) zijn vrijgesteld met
+- **De K6-runs in oudere regressietests** (r6bA1 M2, r6bA2 N7, r6bA3 H8, 8c.2 H12, ronde17-1 N1/N3, e2e U4.6 de
+  debrieftekst van K6, en `r17_1_referentie.ts --controle`) zijn vrijgesteld met
   dezelfde vooraf vastgelegde regel (`content/test/r17-3-vrij.ts`: alle K6-runs, les 17), elk met een regel uitleg.
 - **A15 meet bij de omslag**, niet 10 s later: daarna trekt de baroreflex de sinus van 138 naar 171/min op, en dan is
   het geen 2:1 meer. De test eist een verloop ≥ 80 ms bij de omslag, voor patiënt 0, 354 en de vaste varianten.
@@ -396,3 +397,12 @@ en T4 waren rood; T5 en T7 zijn tests die er nog niet waren en vangen hun mutati
 38. Live gerekend in de log: niets live; het ECG staat niet in de log, wordt bij het tonen getekend (A513).
 39. Eindvoorwaarden: niet van toepassing.
 40. Grens aan beide kanten: niet van toepassing.
+
+## Controle (17.3a, uitvoer van deze sessie)
+
+- `pnpm check` op `651ba8f`: test 1280/1280 (54 bestanden), zwaar 872/872 (12 bestanden; de stap meldt de bekende
+  Vitest-fout `Timeout calling "onTaskUpdate"` zonder falende test, twee keer), lint, typecheck en build groen, e2e
+  379/379.
+- `r17_3_referentie.ts --controle`: 462 runs, gelijk buiten de vrijgestelde runs, vrijgesteld en veranderd 42 van 42.
+  `r17_1_referentie.ts --controle`: 420 runs gelijk, 42 vrijgesteld.
+- Analyse R6bA4 en `prioriteit.md` opnieuw gemaakt (register `ecg.*`, K6 0.9.0).
