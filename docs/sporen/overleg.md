@@ -4,7 +4,7 @@ De chat waarin de gebruiker de twee bouwsporen aanstuurt. Die chat bouwt geen mo
 begint hier: lees dit bestand, draai `pnpm stand` (skill `stand`) en ga verder. Werk dit bestand bij als er iets
 verandert aan wat op de gebruiker wacht, via een pull request met alleen docs.
 
-Bijgewerkt: 10 december 2026, 20:45 (reviewstrategie).
+Bijgewerkt: 10 december 2026, 21:25 (einde tijdelijk besluit; reviewstrategie).
 
 ## Wat het overleg doet
 
@@ -20,37 +20,20 @@ Bijgewerkt: 10 december 2026, 20:45 (reviewstrategie).
 - Draait op Opus, effort medium. Fable is hier alleen nodig voor het ontwerp van de werkwijze zelf of een lastig
   oordeel over fysica; de gebruiker kiest dat dan voor één vraag.
 
-## Tijdelijk besluit van de gebruiker (3 december, zolang het extra tegoed loopt)
+## Besluit van 10 december: terug naar de gewone regels
 
-De bouwchats kregen op 3 december een afrondprompt. Zolang het extra tegoed loopt, geldt:
+Het extra tegoed is op; de gebruiker zit weer op het gewone Max-abonnement. Het tijdelijke besluit van 3 december
+vervalt:
+- de stapelregel uit `CLAUDE.md` geldt weer (hooguit één subdoel verder, twee open pull requests: alleen criteria);
+- **één tegenlezing** (de subagent `tegenlezer`, Opus); een tweede, blinde lezing met Fable alleen bij R3;
+- beslispunten gaan weer langs de gebruiker, gebundeld.
 
-- **Stapelen mag verder dan de stapelregel.** Wat hieronder per chat staat, telt niet als overtreding. Elk subdoel een
-  eigen branch en pull request, met de vorige als basis. Samenvoegen doet alleen het overleg, van onder naar boven.
-- **Twee tegenlezingen** bij elke inhoudelijke pull request (modelgedrag, fysica, scoring, analyse, formaat): de
-  tegenlezer (Opus) en dezelfde subagent met model Fable, blind voor elkaars bevindingen, met een mutatieproef per
-  criterium. Lukt Fable niet: twee keer de tegenlezer, en dat staat in de pull request.
-- **Beslispunten:** voor wat een chat nu bouwt, geldt het voorstel van de bouwer, vastgelegd als besluit van 3 december.
-- **Per chat:**
-  - **8c (#49):** gaat voor; draait de analyse r6bA4 en `prioriteit.md` opnieuw, zodat `main` weer groen wordt (17
-    registerwaarden van 11.1). Daarna een meting (alleen docs en scripts): waarom de replay op Node 24 anders uitkomt
-    dan op Node 22.
-  - **OK:** bouwt 11.2a en 11.2b, gestapeld op #51, zonder op review R11.1 te wachten (akkoord met de vijf voorstellen).
-    Verschijnt Review R11.1, dan eerst dat herstel vanaf `main`.
-  - **IC 17.1 (#50):** twee kleine herstellingen, daarna de criteria van 17.3 (17.3a–d) met een ECG-prototype van de
-    fysica-ontwerper. 17.3 nog niet bouwen.
-  - **IC 15.1:** bouwt 15.1 gestapeld op #50, vóór ronde 14 (beslispunt 4 van 15.1).
-  - **6b (#53):** doet alsnog beide tegenlezingen, schrijft de criteria van 6b-A.5 en 6b-A.6 en bouwt 6b-A.6 (alleen
-    scripts en docs; model en register blijven gelijk). 6b-A.5 niet bouwen.
-  - **UI:** maakt af wat loopt; U4 begint na #49; van het IC-scherm af tot 15.1 is samengevoegd.
-- **Nummerblokken:**
-  - ronde 17: A470–A479 en A510–A529, V360–V369 en V380–V389;
-  - 6b: A480–A481, daarna A432–A449, en V319–V349;
-  - ronde 15: A490–A509 en V370–V379;
-  - 8c: A570–A579 en V357–V359;
-  - ronde 12: A320–A339 en V270–V279.
-- **Reviews door Astra, per stapel, in deze volgorde:** R11.1 (achteraf, #46) → #50 met 15.1 → #53 → 11.2a met 11.2b.
-- **OK leest mee met 15.1:** zodra de pull request van 15.1 er is, leest het OK-spoor het taakcontract mee (de klok en
-  de taakwachtrij raken straks ook de OK).
+Wat blijft: de **nummerblokken** die toen zijn uitgedeeld, zodat geen nummer dubbel wordt:
+- ronde 17: A470–A479 en A510–A529, V360–V369 en V380–V389;
+- 6b: A480–A481, daarna A432–A449, en V319–V349;
+- ronde 15: A490–A509 en V370–V379;
+- 8c: A570–A579 en V357–V359;
+- ronde 12: A320–A339 en V270–V279.
 
 ## Stand van de sporen (10 december, 00:10)
 
@@ -79,7 +62,7 @@ nu aan de beurt is. Prioriteit: blokkerend, belangrijk, uitstelbaar.
 | | Review | Spoor | PR en commit | Type | Prioriteit | Model | Reasoning | Afhankelijk van | Blokkeert | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | R11.2 (11.2a en 11.2b, achteraf) | OK | #66 en #69, diff `c9a153e`..`f765dfd` | R2, bundel | blokkerend | Astra | High | – | de bouw van 11.3 | 10 dec: prompt gegeven; wacht op Codex |
-| 2 | RH R15.1 (issue #61) | IC | #59, `46ffe1c` | RH | blokkerend | het overleg zelf | – | CI van #59 groen | samenvoegen van #59 | wacht op de IC-chat (CI rood); daarna speelt het overleg B1 na |
+| 2 | RH R15.1 (issue #61), achteraf | IC | #59, in `main` als `4af1913` | RH | belangrijk | het overleg zelf | – | – | – | 10 dec: door de gebruiker samengevoegd vóór de hercontrole; het overleg speelt B1 na op `main` |
 
 Waarom R11.2 R2 High en geen R3: een snede, een greep en de naald op de rand zijn nieuwe mechanismen in het bestaande
 quasi-statische kussen van 11.1, geen nieuw model. Twee gestapelde pull requests in dezelfde module: één bundel. Van
@@ -104,11 +87,6 @@ twee keer (één R1, één R2) dezelfde commit nog eens, blind, één niveau hog
 2. **Fysicachat:** quasi-statisch of XPBD voor ronde 11, en het afstelsubdoel in 6b-A. Tot dan bouwt het OK-spoor niet.
 3. **Codex:** de review die bovenaan de reviewwachtrij staat, met de prompt die het overleg gaf.
 4. **Vragenlijst R6-1**: nog niet uitzetten. **Issue #10**: nog niet doorgenomen.
-5. **Twee tegenlezingen (besluit 3 december).** Elke inhoudelijke pull request krijgt nu een tegenlezing door Opus én
-   door Fable. Fable is het duurste deel van de interne controle, en of de tweede lezing iets vindt wat de eerste en
-   de reviewer missen, is niet gemeten. Voorstel: één tegenlezing (Opus) als standaard; de tweede (Fable) alleen bij
-   R3. De evaluatie hierboven laat zien of dat iets kost. *Kies je niets:* het besluit van 3 december blijft gelden
-   zolang het extra tegoed loopt.
 
 ## Staat open, zonder haast
 
@@ -155,3 +133,4 @@ daarvoor onderweg in dit bestand wat stroef liep (korte regels, met datum), zoda
   komt dan achteraf.
 - 9 dec: de CI van `main` was rood door een Vitest-time-out (alle tests groen). Meer en minder workers (#71, #72)
   losten het niet op; splitsen van de zware tests (#73) is de oplossing. Kostte een halve dag.
+- 10 dec: #59 (15.1) is samengevoegd vóór de hercontrole van B1; vijfde keer. De hercontrole komt achteraf.
