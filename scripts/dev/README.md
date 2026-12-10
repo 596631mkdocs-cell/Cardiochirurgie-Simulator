@@ -70,3 +70,5 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
 - Ronde 11.2a: `r11_fysica_ok.mjs --greep` (P12: rekentijd per fysicastap terwijl het pincet de rand van de wond
   vasthoudt en kantelt, en de duur van het beeld waarin het pincet sluit; stopt met een foutcode als de rand niet
   wordt gepakt, glipt, of een beeld niet twee stappen rekent).
+- Ronde 12 (meting, geen productcode): `r12/` (de draad door het steekkanaal: spandraad tegen een touw van deeltjes,
+  acht proeven; overzicht en commando's in `r12/README.md`).

@@ -84,10 +84,12 @@ function RxRow({ item, runner, onAct, standby }: { item: FormularyItem; runner: 
   const start = fluid ? (w >= 40 ? 500 : Math.round(fp.presetMlKg * w)) : info ? (current > 0 ? current : kept ?? info.usual[0]) : null;
   const [dose, setDose] = useState(start === null ? '' : fluid ? String(start) : doseText(start));
   // Review R17.1 B2: going on stand-by, the field takes the dose the pump keeps (not what was typed or withdrawn before);
-  // a dose typed during stand-by stays.
+  // a dose typed during stand-by stays. Review R17.1 B2 (follow-up): also a dose typed after the stand-by was ordered but
+  // before it took effect (the order waits for the nurse, or the clock is paused); the field takes the dose at the click.
   const wasPaused = useRef(paused);
+  const typed = useRef(false);
   useEffect(() => {
-    if (paused && !wasPaused.current && kept !== null) setDose(doseText(kept));
+    if (paused && !wasPaused.current && kept !== null && !typed.current) setDose(doseText(kept));
     wasPaused.current = paused;
   }, [paused, kept]);
   // Review R17.1 B7: a resume that waits keeps the row, with its dose and lumen.
@@ -172,7 +174,7 @@ function RxRow({ item, runner, onAct, standby }: { item: FormularyItem; runner: 
             type="text"
             inputMode="decimal"
             value={dose}
-            onChange={(e) => { setDose(e.target.value); setArmed(false); setDone(null); }}
+            onChange={(e) => { setDose(e.target.value); typed.current = true; setArmed(false); setDone(null); }}
             aria-label={fluid ? `Volume ${item.label} in mL` : `Dosis ${item.label} in ${item.unit}`}
           />
           <span className="unit">{item.unit}</span>
@@ -205,7 +207,7 @@ function RxRow({ item, runner, onAct, standby }: { item: FormularyItem; runner: 
           <button className="btn ghost" onClick={() => { onAct({ type: 'infusion_set', drug: item.id as InfusionDrugId, dose: 0 }); setDone('Opgedragen: stoppen'); }}>Stop</button>
         )}
         {standby && current > 0 && (
-          <button className="btn ghost" onClick={() => { onAct({ type: 'infusion_set', drug: item.id as InfusionDrugId, dose: 0, standby: true }); setDone('Opgedragen: stand-by'); }}>Stand-by</button>
+          <button className="btn ghost" onClick={() => { onAct({ type: 'infusion_set', drug: item.id as InfusionDrugId, dose: 0, standby: true }); setDose(doseText(current)); typed.current = false; setDone('Opgedragen: stand-by'); }}>Stand-by</button>
         )}
       </td>
     </tr>

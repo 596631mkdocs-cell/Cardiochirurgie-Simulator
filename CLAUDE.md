@@ -22,7 +22,7 @@ bestand aan het begin van elke ronde.
 
 1. Eén ronde heeft één doel. Het rondeplan staat in `docs/rondeplan.md`.
 2. Schrijf de acceptatiecriteria eerst als tests (Vitest of end-to-end), daarna de code.
-3. Een ronde is af als `pnpm check` slaagt. Dat draait `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build` en
+3. Een ronde is af als `pnpm check` slaagt. Dat draait `pnpm test`, `pnpm test:zwaar`, `pnpm lint`, `pnpm typecheck`, `pnpm build` en
    `node e2e/run.mjs` en toont alleen de samenvatting; de volledige uitvoer staat in `.werk/check/`.
 4. Werk op een branch per ronde (`ronde-N-korte-naam`) en push die naar GitHub
    (`596631mkdocs-cell/Cardiochirurgie-Simulator`, privé). Samenvoegen in `main` gaat via een pull request als de CI
@@ -162,7 +162,8 @@ meer dan een kwart van het weekbudget naar Fable, zodat beide sporen de week hal
 
 ```bash
 pnpm install
-pnpm test        # Vitest: register, engine, scenario's, scoring, web-logica
+pnpm test        # Vitest: register, engine, scenario's, scoring, web-logica (zonder de zware bestanden)
+pnpm test:zwaar  # Vitest: de zware analyse- en replaybestanden (lijst in vitest.zwaar.ts); eigen CI-stap
 pnpm lint        # ESLint
 pnpm typecheck   # TypeScript strict
 pnpm build       # dist/dienstsimulator.html (één bestand)

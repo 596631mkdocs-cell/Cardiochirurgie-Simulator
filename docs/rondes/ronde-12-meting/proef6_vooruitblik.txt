@@ -1,0 +1,59 @@
+# 1. Een worp herkennen aan de draaiing om het instrument
+De as van het instrument staat recht boven het veld; de hand met het lange eind draait eromheen (straal, duur en ruis per rij).
+| gemaakte baan | beelden per s | punten per slag | gemeten slagen | herkend als | dichtst bij de as (mm) | klopt |
+| --- | --- | --- | --- | --- | --- | --- |
+| één slag rechtsom, straal 6 mm, 0,6 s, ruis 1 mm | 120 | 72,0 | 1,01 | enkele worp rechtsom | 5,5 | ja |
+| één slag rechtsom, straal 6 mm, 0,6 s, ruis 1 mm | 60 | 36,0 | 1,01 | enkele worp rechtsom | 5,7 | ja |
+| één slag rechtsom, straal 6 mm, 0,6 s, ruis 1 mm | 30 | 18,0 | 0,98 | enkele worp rechtsom | 5,4 | ja |
+| één slag rechtsom, straal 6 mm, 0,6 s, ruis 1 mm | 10 | 6,0 | 0,99 | enkele worp rechtsom | 5,8 | ja |
+| één slag linksom, straal 6 mm, 0,6 s, ruis 1 mm | 120 | 72,0 | -1,00 | enkele worp linksom | 5,3 | ja |
+| één slag linksom, straal 6 mm, 0,6 s, ruis 1 mm | 60 | 36,0 | -1,00 | enkele worp linksom | 5,4 | ja |
+| één slag linksom, straal 6 mm, 0,6 s, ruis 1 mm | 30 | 18,0 | -0,99 | enkele worp linksom | 5,7 | ja |
+| één slag linksom, straal 6 mm, 0,6 s, ruis 1 mm | 10 | 6,0 | -1,00 | enkele worp linksom | 5,5 | ja |
+| twee slagen rechtsom (dubbele worp), 1,0 s, ruis 1 mm | 120 | 60,0 | 2,00 | dubbele worp rechtsom | 5,4 | ja |
+| twee slagen rechtsom (dubbele worp), 1,0 s, ruis 1 mm | 60 | 30,0 | 2,01 | dubbele worp rechtsom | 5,5 | ja |
+| twee slagen rechtsom (dubbele worp), 1,0 s, ruis 1 mm | 30 | 15,0 | 2,00 | dubbele worp rechtsom | 5,5 | ja |
+| twee slagen rechtsom (dubbele worp), 1,0 s, ruis 1 mm | 10 | 5,0 | 2,02 | dubbele worp rechtsom | 5,7 | ja |
+| driekwart slag (niet af), 0,5 s, ruis 1 mm | 120 | 80,0 | 0,74 | geen worp | 5,4 | ja |
+| driekwart slag (niet af), 0,5 s, ruis 1 mm | 60 | 40,0 | 0,76 | geen worp | 5,4 | ja |
+| driekwart slag (niet af), 0,5 s, ruis 1 mm | 30 | 20,0 | 0,76 | geen worp | 5,5 | ja |
+| driekwart slag (niet af), 0,5 s, ruis 1 mm | 10 | 6,7 | 0,75 | geen worp | 5,8 | ja |
+| één slag, straal 2 mm, ruis 1 mm (krap om het instrument) | 120 | 72,0 | 0,96 | enkele worp rechtsom | 1,4 | ja |
+| één slag, straal 2 mm, ruis 1 mm (krap om het instrument) | 60 | 36,0 | 1,01 | enkele worp rechtsom | 1,6 | ja |
+| één slag, straal 2 mm, ruis 1 mm (krap om het instrument) | 30 | 18,0 | 1,01 | enkele worp rechtsom | 1,5 | ja |
+| één slag, straal 2 mm, ruis 1 mm (krap om het instrument) | 10 | 6,0 | 0,98 | enkele worp rechtsom | 1,9 | ja |
+| één snelle slag in 0,15 s, straal 6 mm, ruis 1 mm | 120 | 18,0 | 1,01 | enkele worp rechtsom | 5,4 | ja |
+| één snelle slag in 0,15 s, straal 6 mm, ruis 1 mm | 60 | 9,0 | 0,98 | enkele worp rechtsom | 5,5 | ja |
+| één snelle slag in 0,15 s, straal 6 mm, ruis 1 mm | 30 | 5,0 | 1,01 | enkele worp rechtsom | 5,8 | ja |
+| één snelle slag in 0,15 s, straal 6 mm, ruis 1 mm | 10 | 2,0 | 0,01 | geen worp | 5,7 | NEE |
+
+# 2. De knoop als wrijvingselement (vast kussen, wond gaapt 2 mm)
+De lus wordt 3,5 mm ingekort (de wond is dan dicht), daarna laten de handen los en houdt alleen de knoop de lus.
+
+## Sleep van de draad in het kanaal 0,30 N (de waarde van ronde 7)
+| knoop (houdkracht: verzonnen plaatshouder) | houdkracht (N) | spanning in de lus bij loslaten (N) | draad door de knoop geslipt (mm) | spanning bovenlangs daarna (N) | hoogste spanning in het kanaal daarna (N) | spleet bij de steek daarna (mm) | uitkomst |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| enkele worp | 0,05 | 0,296 | 0,76 | 0,050 | 0,313 | 0,00 | slipt, maar de draad blijft in het kanaal plakken: wond blijft dicht |
+| dubbele eerste worp | 0,20 | 0,296 | 0,09 | 0,198 | 0,261 | 0,00 | slipt, maar de draad blijft in het kanaal plakken: wond blijft dicht |
+| twee gelijke worpen (oudewijvenknoop) | 0,15 | 0,296 | 0,14 | 0,148 | 0,301 | 0,00 | slipt, maar de draad blijft in het kanaal plakken: wond blijft dicht |
+| twee tegengestelde worpen (platte knoop) | 3,92 | 0,296 | 0,00 | 0,296 | 0,217 | 0,00 | houdt, wond blijft dicht |
+
+## Sleep van de draad in het kanaal 0,05 N (lager, om het slippen te laten zien)
+| knoop (houdkracht: verzonnen plaatshouder) | houdkracht (N) | spanning in de lus bij loslaten (N) | draad door de knoop geslipt (mm) | spanning bovenlangs daarna (N) | hoogste spanning in het kanaal daarna (N) | spleet bij de steek daarna (mm) | uitkomst |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| enkele worp | 0,05 | 0,264 | 2,06 | 0,050 | 0,130 | 1,01 | slipt, wond gaat weer open |
+| dubbele eerste worp | 0,20 | 0,264 | 0,06 | 0,198 | 0,238 | 0,00 | slipt, maar de draad blijft in het kanaal plakken: wond blijft dicht |
+| twee gelijke worpen (oudewijvenknoop) | 0,15 | 0,264 | 0,11 | 0,149 | 0,281 | 0,00 | slipt, maar de draad blijft in het kanaal plakken: wond blijft dicht |
+| twee tegengestelde worpen (platte knoop) | 3,92 | 0,264 | 0,00 | 0,264 | 0,194 | 0,00 | houdt, wond blijft dicht |
+
+# 3. Een knoop van deeltjes: kruisen twee draden zonder dat het touw het merkt?
+Twee strakke draden van 0,1245 mm dik kruisen haaks; de ene beweegt door de plek van de andere. Het touw kijkt aan het eind van elke substap of ze elkaar raken (afstand kleiner dan de draaddikte). Het deel van 1000 beginstanden waarin de kruising in geen enkele substap gezien wordt:
+| snelheid (mm/s) | verplaatsing per stap van 1/120 s (mm) | 1 substap | 4 substappen | 20 substappen | 100 substappen |
+| --- | --- | --- | --- | --- | --- |
+| 20 | 0,17 | 0 % | 0 % | 0 % | 0 % |
+| 100 | 0,83 | 70 % | 0 % | 0 % | 0 % |
+| 500 | 4,17 | 94 % | 76 % | 0 % | 0 % |
+
+Een halve slag van de draad om zichzelf is 0,39 mm lang (π × de draaddikte); een stukje touw in proef 2 is 0,5 mm. Om die boog met zes stukjes te volgen moet een stukje 0,065 mm zijn: 2301 deeltjes voor 150 mm draad, tegen 300 nu. (Rekensom, geen meting.)
+
+Alle controles geslaagd

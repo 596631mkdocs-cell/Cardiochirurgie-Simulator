@@ -50,20 +50,24 @@ De bouwchats kregen op 3 december een afrondprompt. Zolang het extra tegoed loop
 - **OK leest mee met 15.1:** zodra de pull request van 15.1 er is, leest het OK-spoor het taakcontract mee (de klok en
   de taakwachtrij raken straks ook de OK).
 
-## Stand van de sporen (9 december, 18:40)
+## Stand van de sporen (10 december, 00:10)
 
-- `main`: #53 (6b-A.4), #65 (6b-A.6, akkoord overleg), #56 (8c), #68 en #66 (OK 11.2a) zijn samengevoegd. #66 is op
-  9 december 17:25 door de gebruiker samengevoegd, vóór een review van Astra; er is geen issue "Review R11.2".
+- `main`: #53 (6b-A.4), #65 (6b-A.6), #56 (8c), #68, #66 (OK 11.2a), #69 (OK 11.2b), #60 (OK 12.1 meting), #71 en #73
+  (testconfiguratie) zijn samengevoegd. #66 en #69 zijn door de gebruiker samengevoegd vóór een review van Astra; de
+  review "Review R11.2" komt achteraf en is nog niet verschenen.
+- **Nieuwe testopzet (#73):** `pnpm test` slaat de zware analyse- en replaybestanden over (lijst in `vitest.zwaar.ts`);
+  `pnpm test:zwaar` draait ze apart, ook als eigen CI-stap. Reden: Vitest meldde `Timeout calling "onTaskUpdate"` bij
+  bestanden van meer dan 60 s. Alle tests slaagden, maar de run faalde. Bouwchats halen `main` binnen voor deze config.
+  Valt de zware stap zelf op die time-out, dan is het voorstel `dangerouslyIgnoreUnhandledErrors` alleen in
+  `vitest.zwaar.config.ts`; dat beslist de gebruiker.
 - Open, met de volgende stap:
-  - #69 OK 11.2b: basis is `main`, CI groen. Wacht op Astra (11.2a en 11.2b samen).
-  - #60 OK: meting draad en criteria 12.1. Heeft een conflict met `main` en is rood op de oude registercontrole;
-    de OK-chat haalt `main` binnen. Daarna samenvoegen bij groene CI.
-  - #50 IC 17.1: conflict met `main`, drie end-to-endcontroles rood (debrief V1 en review B5). Review R17.1 (#58) is
-    beantwoord; het overleg speelt na zodra #50 groen is.
+  - #50 IC 17.1: B2 (getypte 0,09 blijft niet staan na een tweede stand-by) is nog open; de IC-chat repareert dat. Het
+    overleg speelt daarna na in Chromium en zet dan het akkoord.
   - #59 IC 15.1 en #67 IC 17.3 (criteria): gestapeld op #50. Review R15.1 (#61) nog niet verwerkt.
-- Sinds 8 december, 08:35 heeft geen bouwchat meer gepusht.
+  - OK: `/ronde-criteria 11.3`. UI: stap 2 (CSS samenvoegen).
 - Elke pull request die het register uitbreidt, maakt `main` na het samenvoegen weer rood op `r6bA4.test.ts` en
   `prioriteit.test.ts`; de 6b-chat draait die dan opnieuw.
+- Open besluit met standaard: V320 (vragenlijst R6-4 met vast venster). Standaard: nu niets doen.
 
 ## Wat op de gebruiker wacht
 
@@ -115,3 +119,7 @@ daarvoor onderweg in dit bestand wat stroef liep (korte regels, met datum), zoda
 - 2 dec: 6b-A.4 lag een nacht gebouwd zonder pull request.
 - 7–8 dec: #50, #59, #60 en #67 stonden na #53 en #62 een dag in conflict met `main`; de bouwchats pushten niet.
 - 9 dec: #66 (11.2a) is samengevoegd vóór de review van Astra; vierde keer na #25, #26 en #31.
+- 9 dec: #66 en #69 zijn vóór de review van Astra samengevoegd (de vierde keer); de review
+  komt dan achteraf.
+- 9 dec: de CI van `main` was rood door een Vitest-time-out (alle tests groen). Meer en minder workers (#71, #72)
+  losten het niet op; splitsen van de zware tests (#73) is de oplossing. Kostte een halve dag.
