@@ -225,21 +225,41 @@ check('U1: trainingsbalk staat bovenaan, over de volle breedte', u1Banner !== nu
 {
   // UI round U5a: one token set, a legible P mark, the training notice inside a landmark (docs/rondes/ronde-U5.md).
   const u5a = await p.evaluate(() => {
-    const roots = [...document.styleSheets].flatMap((sh) => [...sh.cssRules]).filter((r) => r instanceof CSSStyleRule && r.selectorText === ':root').length;
+    // Every custom property set on :root or html, also inside @media; --banner-h is the one responsive exception.
+    const defs = {};
+    const visit = (rules) => { for (const r of rules) {
+      if (r instanceof CSSStyleRule && /^(:root|html)$/.test(r.selectorText)) for (const k of r.style) if (k.startsWith('--')) defs[k] = (defs[k] ?? 0) + 1;
+      if (r.cssRules) visit(r.cssRules);
+    } };
+    for (const sh of document.styleSheets) visit(sh.cssRules);
+    const twice = Object.entries(defs).filter(([k, n]) => n > 1 && k !== '--banner-h').map(([k]) => k);
     const pm = document.querySelector('.training-banner .pmark');
-    const LANDMARK = 'header, nav, main, aside, footer, [role="dialog"], [role="region"], [role="banner"], [role="navigation"], [role="main"], [role="complementary"], [role="contentinfo"]';
+    // Landmarks as ARIA computes them: a region only with a name, header/footer only outside sectioning content.
+    const isLandmark = (e) => {
+      const role = e.getAttribute('role');
+      const named = e.hasAttribute('aria-label') || e.hasAttribute('aria-labelledby');
+      if (role) return ['banner', 'navigation', 'main', 'complementary', 'contentinfo', 'dialog', 'search', 'form'].includes(role) || (role === 'region' && named);
+      const tag = e.tagName.toLowerCase();
+      if (['nav', 'main', 'aside', 'dialog'].includes(tag)) return true;
+      if (tag === 'section') return named;
+      if (tag === 'header' || tag === 'footer') return !e.parentElement?.closest('article, aside, main, nav, section');
+      return false;
+    };
     const loose = [];
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-      const el = n.parentElement;
-      if (!n.textContent.trim() || !el || el.closest('script, style, template')) continue;
-      if (!el.getClientRects().length) continue;
-      if (!el.closest(LANDMARK)) loose.push(n.textContent.trim().slice(0, 30));
+      if (!n.textContent.trim() || !n.parentElement || n.parentElement.closest('script, style, template, noscript')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      if (!range.getClientRects().length) continue; // the text itself is rendered, also under display: contents
+      let e = n.parentElement;
+      while (e && !isLandmark(e)) e = e.parentElement;
+      if (!e) loose.push(n.textContent.trim().slice(0, 30));
     }
-    return { roots, pmFont: pm ? getComputedStyle(pm).fontSize : null, pmBottom: pm ? pm.getBoundingClientRect().bottom : null, bannerBottom: document.querySelector('.training-banner')?.getBoundingClientRect().bottom, loose };
+    return { roots: twice, pmFont: pm ? getComputedStyle(pm).fontSize : null, pmLine: pm ? getComputedStyle(pm).lineHeight : null, pmWidth: pm ? pm.getBoundingClientRect().width : null, pmBottom: pm ? pm.getBoundingClientRect().bottom : null, bannerBottom: document.querySelector('.training-banner')?.getBoundingClientRect().bottom, loose };
   });
-  check('U5a.1: één :root voor de hele app', u5a.roots === 1, `${u5a.roots} :root-regels`);
-  check('U5a.2: P-merkje in de trainingsbalk is 12 px en past in de balk', u5a.pmFont === '12px' && u5a.pmBottom <= u5a.bannerBottom, `${u5a.pmFont}, onderkant ${u5a.pmBottom} / ${u5a.bannerBottom}`);
+  check('U5a.1: elke token één definitie (behalve --banner-h, die per schermbreedte verschilt)', u5a.roots.length === 0, u5a.roots.join(', '));
+  check('U5a.2: P-merkje is 12 px, regelhoogte 14 px, niet breder dan op main, en past in de balk', u5a.pmFont === '12px' && u5a.pmLine === '14px' && u5a.pmWidth <= 16.5 && u5a.pmBottom <= u5a.bannerBottom, `${u5a.pmFont}/${u5a.pmLine}, breed ${u5a.pmWidth}, onderkant ${u5a.pmBottom} / ${u5a.bannerBottom}`);
   const notice = p.getByRole('complementary', { name: 'Trainingsmelding' });
   check('U5a.3: trainingsmelding is een landmark met naam, en alle tekst op het startscherm staat in een landmark', (await notice.count()) === 1 && (await notice.innerText()).includes('Trainingssimulatie, niet voor klinisch gebruik') && u5a.loose.length === 0, u5a.loose.slice(0, 3).join(' | '));
 }

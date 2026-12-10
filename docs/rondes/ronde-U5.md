@@ -19,11 +19,20 @@ startscherm; in U5a blijft de berekende stijl van elk element gelijk, behalve he
 
 | | Criterium | Controle |
 | --- | --- | --- |
-| U5a.1 | Eén `:root` voor de hele app: elke token heeft één definitie. De oude set bovenaan `styles.css` is weg; de monitorkleuren die alleen daar stonden, staan nu in de basis | e2e "U5a.1" |
-| U5a.2 | Het P-merkje is 12 px (`--fs-xs`, de ondergrens van de basis) in plaats van 10 px, met dezelfde regelhoogte (14 px), zodat geen regel met een P-merkje hoger wordt; het past in de trainingsbalk | e2e "U5a.2"; de bestaande controle dat de balk ≤ 30 px hoog is |
-| U5a.3 | De trainingsmelding is een landmark met naam (`aside`, "Trainingsmelding"), zodat een schermlezer hem vindt bij het springen tussen landmarks; alle tekst op het startscherm staat in een landmark | e2e "U5a.3" |
+| U5a.1 | Elke token heeft één definitie: de oude set bovenaan `styles.css` is weg, en geen eigenschap wordt twee keer op `:root` of `html` gezet, ook niet in `@media` (uitzondering: `--banner-h`, die per schermbreedte verschilt). De monitorkleuren die alleen in de oude set stonden, werden nergens gebruikt en zijn weg; de monitor leest zijn kleuren uit `COLORS` in `icu/Monitor.tsx` (A611) | e2e "U5a.1" |
+| U5a.2 | Het P-merkje is 12 px (`--fs-xs`, de ondergrens van de basis) in plaats van 10 px, met dezelfde regelhoogte (14 px) en niet breder dan op `main` (16,5 px; de binnenruimte gaat van 4 naar 3 px), zodat geen regel hoger wordt en een merkje dat op een smalle tegel al afgesneden werd, niet verder wegvalt; het past in de trainingsbalk | e2e "U5a.2" |
+| U5a.3 | De trainingsmelding is een landmark met naam (`aside`, "Trainingsmelding"), zodat een schermlezer hem vindt bij het springen tussen landmarks; alle zichtbare tekst op het startscherm staat in een landmark zoals ARIA die bepaalt (een `section` of region alleen met naam, `header`/`footer` alleen buiten sectie-inhoud) | e2e "U5a.3" |
 | U5a.4 | Verder geen verschil: op start, IC-lijst, register, lab, review, MDO en OK is de berekende stijl van elk element gelijk aan `main`, behalve `.pmark` | eigen controle (meetscript, uitkomst in de pull request) |
 | U5a.5 | Alle bestaande controles blijven groen | `pnpm check` |
+
+## Tegenlezing U5a
+
+T1 (regelhoogte niet gemeten): U5a.2 meet nu ook regelhoogte en breedte. T2 (P-merkje op de urinetegel van de IC
+valt verder weg): het merkje is niet breder dan op `main`; dat merkjes op smalle IC-tegels al afgesneden werden, staat
+in de werkstand voor de volgende IC-ronde van het UI-spoor. T3 (`:root` in `@media` niet geteld): U5a.1 telt elke
+definitie op `:root` en `html`, ook in `@media`, met `--banner-h` als genoemde uitzondering. T4 (monitortokens
+ongebruikt, `COLORS` is de echte bron): de tokens zijn weg, A611. T5 (landmarkcontrole te ruim): de controle volgt nu
+de ARIA-regels en meet de tekst zelf, ook onder `display: contents`.
 
 ## U5b: startscherm
 

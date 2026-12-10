@@ -33,7 +33,7 @@ select { background: var(--panel-2); border: 1px solid var(--border); border-rad
 
 .disclaimer { flex: none; padding: 5px 14px; background: var(--panel-2); border-radius: 6px; font-size: 13px; color: var(--text-2); display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .disclaimer strong { font-weight: 600; }
-.pmark { display: inline-block; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font-size: var(--fs-xs); font-weight: 600; line-height: 14px; vertical-align: 1px; margin: 0 2px; color: var(--text-2); font-family: var(--font); }
+.pmark { display: inline-block; padding: 0 3px; border: 1px solid currentColor; border-radius: 3px; font-size: var(--fs-xs); font-weight: 600; line-height: 14px; vertical-align: 1px; margin: 0 2px; color: var(--text-2); font-family: var(--font); }
 
 .toolbar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 6px 12px; background: var(--panel); border-radius: 8px; }
 .screen-title { font-size: 16px; font-weight: 600; margin-right: 6px; }
@@ -289,15 +289,7 @@ input[type='range'] { width: 100%; accent-color: #cfd6df; height: 22px; }
   --focus: var(--accent);
   --alarm-mid: var(--al-mid);
   --alarm-high: var(--al-high-text);
-  --ecg: #4fdc8a;
-  --spo2: #4de0e0;
-  --co2: #e9edf2;
-  /* Monitor colours that the base does not redefine (U5a: one :root for the whole app). */
-  --abp: #ff6b6b;
-  --cvp: #6fb3ff;
-  --pap: #f2c744;
-  --temp: #f0a35e;
-  --alarm-low: #4de3e3;
+  /* The monitor's channel colours live in one place, COLORS in icu/Monitor.tsx (U5a, A611); no tokens here. */
   color-scheme: dark;
 }
 

@@ -1083,3 +1083,7 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A610** (UI, U5a) De trainingsmelding is een `aside` met de naam "Trainingsmelding" (een landmark), niet meer een
   `div` met `role="note"`: een notitie is geen landmark, dus een schermlezer die tussen landmarks springt sloeg de
   melding over. Gevonden met axe (regel `region`) in de audit van 7 december 2026.
+- **A611** (UI, U5a, tegenlezing T4) De kleuren van de monitorkanalen staan op één plek, `COLORS` in
+  `apps/web/src/icu/Monitor.tsx` (ook gebruikt door de debrief-tijdlijn en het startscherm). De CSS-tokens `--ecg`,
+  `--abp`, `--cvp`, `--pap`, `--spo2`, `--co2`, `--temp` en `--alarm-low` werden nergens gebruikt en zijn weg; ze
+  weken bovendien af van `COLORS`.
