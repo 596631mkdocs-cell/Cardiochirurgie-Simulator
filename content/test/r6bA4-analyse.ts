@@ -468,7 +468,8 @@ export function trekkingen(s: Scenario, kand: string[], n = N_TREKKINGEN): Inste
   }));
 }
 
-export function samenspel(s: Scenario, kand: string[], gekozen: string[], n = N_TREKKINGEN): Samenspel {
+/** The joint draws of one case, one draw per step (so a long run can give way to the event loop between draws). */
+function* samenspelStappen(s: Scenario, kand: string[], gekozen: string[], n: number): Generator<void, Samenspel> {
   const ranges = new Map(kand.map((id) => [id, bereikVan(s, id).bereik]));
   const xs: number[][] = [];
   const alle: number[][] = [];
@@ -480,6 +481,7 @@ export function samenspel(s: Scenario, kand: string[], gekozen: string[], n = N_
   let geweigerd = 0;
   let nOngeldig = 0;
   for (const inst of trekkingen(s, kand, n)) {
+    yield;
     if (ongeldig(s, inst)) {
       nOngeldig++;
       continue;
@@ -510,6 +512,30 @@ export function samenspel(s: Scenario, kand: string[], gekozen: string[], n = N_
     ids: gekozen, trekkingen: xs.length, geweigerd, ongeldig: nOngeldig, r2_b1, r2_b2, r2_alle_b1: regressieR2(alle, b1), r2_alle_b2: regressieR2(alle, b2),
     r2_t_geen: regressieR2(xs, tGeen), r2_t_goed: regressieR2(xs, tGoed), spreiding_t: { geen: new Set(tGeen).size > 1, goed: new Set(tGoed).size > 1 }, afloop_goed, klein_aantal: Math.min(r2_b1, r2_b2) >= R2_MIN,
   };
+}
+
+export function samenspel(s: Scenario, kand: string[], gekozen: string[], n = N_TREKKINGEN): Samenspel {
+  const g = samenspelStappen(s, kand, gekozen, n);
+  for (let r = g.next(); ; r = g.next()) if (r.done) return r.value;
+}
+
+/** Longest stretch (ms) the async variant computes without giving way: well under the test runner's 60 s RPC limit. */
+const GEEF_RUIMTE_MS = 1000;
+
+/**
+ * The same computation as `samenspel`, giving way to the event loop at least every GEEF_RUIMTE_MS. A single test that
+ * computes for more than 60 s without a pause makes the test runner's worker miss its RPC deadline (CI of #59).
+ */
+export async function samenspelAsync(s: Scenario, kand: string[], gekozen: string[], n = N_TREKKINGEN): Promise<Samenspel> {
+  const g = samenspelStappen(s, kand, gekozen, n);
+  let sinds = performance.now();
+  for (let r = g.next(); ; r = g.next()) {
+    if (r.done) return r.value;
+    if (performance.now() - sinds > GEEF_RUIMTE_MS) {
+      await new Promise((klaar) => setImmediate(klaar));
+      sinds = performance.now();
+    }
+  }
 }
 
 function pct(x: number): string {
