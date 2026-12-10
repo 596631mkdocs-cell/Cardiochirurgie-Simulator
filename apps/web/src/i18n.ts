@@ -178,7 +178,7 @@ const en: Record<Key, string> = {
   'home.icu.body': 'Eleven scenarios (adults and children) with monitor, alarms, pumps, ventilation, rhythm and resuscitation. Untreated, the patient can die. Followed by a debrief and an identical replay.',
   'home.review.body': 'For experts: rate the course blind with a scorecard, mark time points and export the feedback.',
   'home.register.body': 'All {n} register rows with source, range and validation status.',
-  'home.register.meta': '{p} placeholder · {r} reviewed · {v} validated',
+  'home.register.meta': '{p} placeholders · {r} reviewed · {v} validated',
   'home.status': 'Register status',
   'lab.title': 'Physiology lab',
   'lab.profile': 'Profile',

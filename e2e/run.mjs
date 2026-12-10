@@ -274,27 +274,56 @@ check('U1: trainingsbalk staat bovenaan, over de volle breedte', u1Banner !== nu
   });
   check('U5b.1: geen lettertegels op het startscherm', u5b.before.length === 0 && u5b.marks === 0 && u5b.tiles === 0, `${u5b.before.length} ::before, ${u5b.marks} data-mark, ${u5b.tiles} afkortingen buiten een titel`);
   await p.waitForTimeout(1500);
-  const ink = await p.evaluate(() => [...document.querySelectorAll('.start-monitor canvas')].map((c) => {
-    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-    let n = 0;
-    for (let k = 3; k < d.length; k += 4) if (d[k] > 0) n++;
-    return n;
+  // Ink per canvas in the channel's own colour (COLORS in icu/Monitor.tsx), and how much of the height it spans.
+  const inkOf = (pg) => pg.evaluate(() => [...document.querySelectorAll('.start-monitor canvas')].map((c, i) => {
+    const want = i === 0 ? [0x3d, 0xdc, 0x84] : [0xff, 0x6b, 0x6b];
+    const { width: w, height: h } = c;
+    const d = c.getContext('2d').getImageData(0, 0, w, h).data;
+    let n = 0, top = h, bottom = -1;
+    const cols = new Set();
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const k = (y * w + x) * 4;
+      if (d[k + 3] < 200 || Math.abs(d[k] - want[0]) > 40 || Math.abs(d[k + 1] - want[1]) > 40 || Math.abs(d[k + 2] - want[2]) > 40) continue;
+      n++; top = Math.min(top, y); bottom = Math.max(bottom, y); cols.add(x);
+    }
+    return { n, span: (bottom - top) / h, clear: top > 1 && bottom < h - 2, width: cols.size / w };
   }));
+  const ink = await inkOf(p);
   const fragHidden = await p.evaluate(() => document.querySelector('.start-monitor')?.closest('[aria-hidden="true"]') !== null && !!document.querySelector('.start-main .start-monitor'));
-  check('U5b.2: monitorfragment in de IC-tegel tekent twee curves, decoratief', ink.length === 2 && ink.every((n) => n > 100) && fragHidden, `pixels ${ink.join(', ')}; aria-hidden ${fragHidden}`);
-  check('U5b.4: koppen in gewone zinsopbouw', u5b.heads.map((h) => h.text).join('|') === 'Kies je rol|Kies een module|Andere oefeningen|Voor experts' && u5b.heads.every((h) => h.tt === 'none' && (h.ls === 'normal' || h.ls === '0px')), u5b.heads.map((h) => `${h.text}/${h.tt}/${h.ls}`).join(' | '));
+  check('U5b.2: monitorfragment in de IC-tegel: ECG en ABP in hun eigen kleur, binnen de schaal, decoratief', ink.length === 2 && ink.every((c) => c.n > 100 && c.span > 0.25 && c.clear) && fragHidden, `${JSON.stringify(ink.map((c) => ({ n: c.n, span: +c.span.toFixed(2), clear: c.clear })))}; aria-hidden ${fragHidden}`);
+  const icHeads = await (async () => {
+    const ictx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+    const ip = await ictx.newPage();
+    await ip.goto(file + '#/ic');
+    await ip.waitForTimeout(300);
+    const r = await ip.evaluate(() => [...document.querySelectorAll('.start-h')].map((h) => getComputedStyle(h).textTransform));
+    await ictx.close();
+    return r;
+  })();
+  check('U5b.4: koppen in gewone zinsopbouw, alleen op het startscherm (de IC-lijst houdt A601)', icHeads.length > 0 && icHeads.every((t) => t === 'uppercase') && u5b.heads.map((h) => h.text).join('|') === 'Kies je rol|Kies een module|Andere oefeningen|Voor experts' && u5b.heads.every((h) => h.tt === 'none' && (h.ls === 'normal' || h.ls === '0px')), `IC-lijst: ${icHeads.join(',')}; ` + u5b.heads.map((h) => `${h.text}/${h.tt}/${h.ls}`).join(' | '));
   check('U5b.5: geen lege band onder de demolink', u5b.hero && u5b.demo && u5b.hero.bottom - u5b.demo.bottom <= 40 && u5b.demo.height <= 48, `vlak tot ${u5b.hero?.bottom}, demolink ${u5b.demo?.top}–${u5b.demo?.bottom}`);
   check('U5b.7: gewone woorden op het startscherm', /placeholder · \d+ beoordeeld · \d+ gevalideerd/.test(u5b.text) && !/technisch bewijs|taak T0|reviewed|validated/.test(u5b.text));
   // U5b.3: reduced motion draws one sweep, then stands still.
   const rctx = await b.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
   const rp = await rctx.newPage();
   await rp.goto(file + '#/');
-  await rp.waitForTimeout(7500);
-  const m1 = await rp.locator('.start-monitor').screenshot();
-  await rp.waitForTimeout(1000);
-  const m2 = await rp.locator('.start-monitor').screenshot();
-  const drawn = await rp.evaluate(() => [...document.querySelectorAll('.start-monitor canvas')].every((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, k) => k % 4 === 3 && v > 0)));
-  check('U5b.3: bij verminderde beweging één sweep en dan stil', drawn && Buffer.compare(m1, m2) === 0, `getekend ${drawn}, gelijk ${Buffer.compare(m1, m2) === 0}`);
+  const settle = async () => { // wait until two shots 1 s apart are equal (the sweep has stopped), at most 20 s
+    let prev = null;
+    for (let i = 0; i < 20; i++) {
+      await rp.waitForTimeout(1000);
+      const shot = await rp.locator('.start-monitor').screenshot();
+      if (prev && Buffer.compare(prev, shot) === 0) return true;
+      prev = shot;
+    }
+    return false;
+  };
+  const still1 = await settle();
+  const r1 = await inkOf(rp);
+  await rp.setViewportSize({ width: 1100, height: 768 });
+  const still2 = await settle();
+  const r2 = await inkOf(rp);
+  const full = (r) => r.length === 2 && r.every((c) => c.width >= 0.85);
+  check('U5b.3: bij verminderde beweging één volle sweep en dan stil, ook opnieuw na een andere schermbreedte', still1 && still2 && full(r1) && full(r2), `stil ${still1}/${still2}; breedte ${r1.map((c) => c.width.toFixed(2))} → ${r2.map((c) => c.width.toFixed(2))}`);
   await rctx.close();
   // U5b.6: narrow screens.
   const nres = [];
@@ -317,6 +346,19 @@ check('U1: trainingsbalk staat bovenaan, over de volle breedte', u1Banner !== nu
     }, w));
     await nctx.close();
   }
+  const tile = [];
+  for (const w of [901, 960, 1024]) {
+    const tctx = await b.newContext({ viewport: { width: w, height: 800 } });
+    const tp = await tctx.newPage();
+    await tp.goto(file + '#/');
+    await tp.waitForTimeout(300);
+    tile.push(await tp.evaluate((w) => {
+      const m = document.querySelector('.start-main'), go = document.querySelector('.start-main-go').getBoundingClientRect();
+      return { w, over: m.scrollWidth - m.clientWidth, goOut: Math.round(go.right - m.getBoundingClientRect().right), text: Math.round(document.querySelector('.start-main-text').getBoundingClientRect().width) };
+    }, w));
+    await tctx.close();
+  }
+  check('U5b.6b: 901–1024 px: de IC-tegel loopt niet over, de knop staat erin, de tekst houdt ≥ 200 px', tile.every((t) => t.over <= 1 && t.goOut <= 0 && t.text >= 200), JSON.stringify(tile));
   check('U5b.6: smalle schermen: rolkaarten zonder overlap, hele tekst, geen horizontale scroll, één kolom', nres.every((r) => r.overlap === 0 && r.clipped === 0 && r.over <= 0 && r.stacked), JSON.stringify(nres));
 }
 check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder "Voor experts"', (await p.locator('.start-main').count()) === 1 && (await p.locator('.start-main').innerText()).startsWith('IC-dienst') && (await p.getByRole('region', { name: 'Andere oefeningen' }).getByRole('button').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'OK-simulator|MDO|Fysiologie-lab' && (await p.getByRole('region', { name: 'Voor experts' }).getByRole('button').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'Reviewmodus|Parameterregister');

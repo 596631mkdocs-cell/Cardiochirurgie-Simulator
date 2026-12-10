@@ -437,17 +437,13 @@ input[type='range'] { accent-color: var(--accent); }
 .start-row .module-body { font-size: var(--fs-xs); color: var(--text-3); }
 /* UI round U5b (docs/rondes/ronde-U5.md): no letter tiles, labels in sentence case, one live monitor fragment,
  * no empty band under the demo link, and a start screen that stacks on narrow screens. */
-.start-h { text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); color: var(--text-2); }
+.start.home .start-h { text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); color: var(--text-2); }
 .start-demo { min-height: 0; }
-.start-hero > *, .start-block > *, .start-side > *, .start-list > * { flex-shrink: 0; }
-.start-monitor { flex: none; align-self: center; width: 176px; min-height: 76px; height: 104px; display: flex; flex-direction: column; gap: 2px; padding: var(--s1) 6px; background: #000; border: 1px solid var(--line); border-radius: var(--r-sm); }
-@media (max-width: 900px) {
-  .home.start { grid-template-columns: minmax(0, 1fr); }
-  .start-hero { padding: var(--s4); }
-}
+.start-monitor { flex: none; align-self: center; width: 176px; height: 104px; display: flex; flex-direction: column; gap: 2px; padding: var(--s1) 6px; background: #000; border: 1px solid var(--line); border-radius: var(--r-sm); }
+/* The ICU tile wraps instead of squeezing: the button goes under fragment and text when the column is narrow. */
+.module-card.start-main { flex-wrap: wrap; }
+.start-main-text { flex: 1 1 220px; min-width: 0; }
 @media (max-width: 700px) {
-  .level-grid { flex-direction: column; }
-  .level-card { flex: none; }
   .module-card.start-main { flex-direction: column; align-items: stretch; }
   .start-monitor { width: 100%; height: 76px; }
   .start-main-go { justify-content: center; }
