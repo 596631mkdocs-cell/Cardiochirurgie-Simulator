@@ -1,5 +1,8 @@
+import { beatPlan } from '@dsim/physio-engine';
+
 /**
  * Synthetic bedside waveforms (§17.2). Drawn from the computed values, never from recordings.
+ * Which beat when (complex, spikes, P waves) follows beatPlan from the engine, as the printed 12-lead ECG does.
  *
  * The constants in this file shape the drawing (timing of P/QRS/T, notch position, plateau),
  * they are display conventions and do not feed the engine, the alarms or the scoring.
@@ -275,20 +278,18 @@ export class SignalGenerator {
     // In AF a short interval fills the ventricle less: a smaller pulse.
     const fillScale = rhythm === 'af' ? clamp(rr / mean, 0.35, 1.35) : 1;
     const pp = Math.max(1, i.sbp - i.dbp) * (1 + (i.ppv / 200) * resp) * fillScale;
-    const pace = i.paced ? i.pacing ?? 'uit' : 'uit';
-    const atriaPaced = (pace === 'AAI' || pace === 'DDD') && (i.pacedAtria ?? true);
-    const kind: Beat['kind'] =
-      rhythm === 'vt' ? 'vt' : rhythm === 'avb3' || pace === 'VVI' || (pace === 'DDD' && rhythm !== 'sinus' && rhythm !== 'jet') ? 'wide' : rhythm === 'af' || (rhythm === 'jet' && pace !== 'AAI' && pace !== 'DDD') ? 'nop' : 'normal';
+    // Round 17.3a: one set of beat rules for the monitor and the printed 12-lead ECG (engine, beatPlan).
+    const plan = beatPlan(i);
     this.beats.push({
       t0, rr, sbp: i.dbp + pp, dbp: i.dbp, cvp: i.cvp, spap: i.spap, dpap: i.dpap,
       pleth: clamp(i.perfusion, 0.08, 1.6) * (1 + (i.ppv / 200) * resp) * fillScale,
-      kind, ejects: rhythm !== 'pea',
-      spikeA: atriaPaced, spikeV: pace === 'VVI' || (pace === 'DDD' && kind === 'wide'),
+      kind: plan.kind, ejects: rhythm !== 'pea',
+      spikeA: plan.spikeA, spikeV: plan.spikeV,
       // Pacemaker Wenckebach: the P waves run on their own clock (advanceAtria), the followed ones included.
       // Paced at the lower rate in a 2:1 block: no P wave belongs to the beat either (hercontrole R6b-A.2, B2).
-      pSensed: pace === 'DDD' && kind === 'wide' && !atriaPaced && i.pacingBlock !== 'wenckebach' && !i.dddLowerRate,
+      pSensed: plan.pSensed,
       // 2:1: the followed P wave opens the beat, the one that is not followed lies halfway (review B2).
-      ...(pace === 'DDD' && kind === 'wide' && !atriaPaced && i.pacingBlock === '2:1' && !i.dddLowerRate ? { pBlockedAt: rr / 2 } : {}),
+      ...(plan.pBlockedHalf ? { pBlockedAt: rr / 2 } : {}),
     });
     if (this.beats.length > 6) this.beats.shift();
     this.nextBeat = t0 + rr;
@@ -298,17 +299,11 @@ export class SignalGenerator {
   /** Dissociated P waves (complete AV block, JET). */
   private advanceAtria(t: number) {
     const i = this.inputs;
-    const rhythm = i.rhythm ?? 'sinus';
-    if (rhythm !== 'avb3' && rhythm !== 'jet') {
-      this.pTimes = [];
-      this.nextP = t;
-      return;
-    }
     // Atrial pacing captures the atria: no dissociated P waves of their own. DDD that only senses the atria and does
     // not follow every P wave (Wenckebach, 2:1; round 6b-A.2, review B2) shows them all at the atrial rate.
     // At the lower rate in a 2:1 block the P waves are not tied to the paced beats either (hercontrole R6b-A.2, B2).
-    const dddBlock = i.pacing === 'DDD' && i.pacedAtria === false && (i.pacingBlock === 'wenckebach' || (i.pacingBlock === '2:1' && i.dddLowerRate === true));
-    if (i.paced && (i.pacing === 'AAI' || i.pacing === 'DDD') && !dddBlock) {
+    // Round 17.3a: the rule lives in beatPlan, shared with the printed 12-lead ECG.
+    if (!beatPlan(i).ownAtrialClock) {
       this.pTimes = [];
       this.nextP = t;
       return;

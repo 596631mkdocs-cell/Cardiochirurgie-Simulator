@@ -32,7 +32,7 @@ export const TEST_LABEL: Record<LabTest, string> = {
   cxr: 'Thoraxfoto (schematisch beeld)',
   exam: 'Lichamelijk onderzoek',
   coag: 'Stolling (PT/INR, APTT, ACT, fibrinogeen, trombocyten)',
-  ecg: 'ECG-ritmestrook (afleiding II)',
+  ecg: 'ECG (12 afleidingen)',
 };
 
 /** Requests that exist on a real ICU but are not modelled before L4 (shown disabled, honestly). */

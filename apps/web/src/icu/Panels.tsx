@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { herkomst, type ParamInfo, type UnitProfile } from '@dsim/parameters';
-import { echoReferences, optionLabel, WOOD_TO_DYN, type DrugId, type InterpretableTest, type LabResult } from '@dsim/physio-engine';
+import { ecg12Seed, echoReferences, optionLabel, readEcgParams, WOOD_TO_DYN, type DrugId, type EcgParams, type InterpretableTest, type LabResult } from '@dsim/physio-engine';
 import { dossierView, type LogEntry, type ScenarioRunner } from '@dsim/scenario';
 import { pumpRows } from './bedcare';
 import { Sweep } from '../monitor/Sweep';
@@ -8,7 +8,7 @@ import type { MonitorRuntime } from '../monitor/signals';
 import { Prov } from '../prov';
 import { P } from '../ui';
 import { COLORS } from './Monitor';
-import { atrialRateFor, CxrImage, EcgStrip, stripNote } from './Results';
+import { CxrImage, ECG12_NOTE, EcgSheet, stripNote } from './Results';
 import { concText, DEVICE_LABEL, doseText, drugLabel, drugUnit, flag, fmt, FLUID_LABEL, gas, hb, pumpText, TEST_LABEL } from './format';
 
 function Section({ title, children, right, className }: { title: string; children: ReactNode; right?: ReactNode; className?: string }) {
@@ -219,7 +219,7 @@ function labRows(l: LabResult, runner: ScenarioRunner, units: UnitProfile): LabR
 }
 
 const NOTE: Partial<Record<LabResult['test'], string>> = {
-  ecg: 'Ritmestrook getekend uit de modeltoestand, geen echte registratie; QRS-morfologie en de overige afleidingen worden niet gemodelleerd.',
+  ecg: ECG12_NOTE,
   cxr: 'Schematisch beeld uit de modeltoestand, geen echte röntgenfoto.',
   echo: 'Synthetische metingen uit de modeltoestand, geen echt beeld.',
 };
@@ -234,6 +234,14 @@ export function ownInterpretation(runner: ScenarioRunner, l: LabResult): { t: nu
   return { t: last.t, text: [last.action.answers.map((id) => optionLabel(test, id)).join(', '), last.action.note].filter(Boolean).join(' — ') };
 }
 
+/** Round 17.3a: the ECG register values of this patient (case properties included), read once per run. */
+const ecgParamCache = new WeakMap<ScenarioRunner, EcgParams>();
+export function ecgParams(runner: ScenarioRunner): EcgParams {
+  let p = ecgParamCache.get(runner);
+  if (!p) ecgParamCache.set(runner, (p = readEcgParams(runner.params.values)));
+  return p;
+}
+
 export function LabResultCard({ l, runner, units, compact, large, onInterpret }: { l: LabResult; runner: ScenarioRunner; units: UnitProfile; compact?: boolean; large?: boolean; onInterpret?: (l: LabResult) => void }) {
   const rows = labRows(l, runner, units);
   const own = ownInterpretation(runner, l);
@@ -243,7 +251,7 @@ export function LabResultCard({ l, runner, units, compact, large, onInterpret }:
         <strong>{TEST_LABEL[l.test]}</strong>
         <span className="muted small">afgenomen {runner.clock(l.sampledAt)}{l.availableAt > l.sampledAt ? ` · uitslag ${runner.clock(l.availableAt)}` : ''}{l.method ? ` · ${l.method}` : ''}</span>
       </div>
-      {l.ecg && <EcgStrip ecg={l.ecg} atrialRate={atrialRateFor(l.ecg.rhythm, l.ecg.hr, l.ecg.atrialRate)} seed={l.id} large={large} />}
+      {l.ecg && <EcgSheet ecg={l.ecg} params={ecgParams(runner)} seed={ecg12Seed(runner.runlog.seed, l.id)} large={large} />}
       {l.ecg && stripNote(l.ecg) && <p className="muted small">{stripNote(l.ecg)}</p>}
       {l.cxr && <CxrImage scene={l.cxr} uid={`cxr-${l.id}${large ? '-l' : ''}`} large={large} />}
       {rows.length > 0 && (
