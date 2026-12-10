@@ -263,6 +263,62 @@ check('U1: trainingsbalk staat bovenaan, over de volle breedte', u1Banner !== nu
   const notice = p.getByRole('complementary', { name: 'Trainingsmelding' });
   check('U5a.3: trainingsmelding is een landmark met naam, en alle tekst op het startscherm staat in een landmark', (await notice.count()) === 1 && (await notice.innerText()).includes('Trainingssimulatie, niet voor klinisch gebruik') && u5a.loose.length === 0, u5a.loose.slice(0, 3).join(' | '));
 }
+{
+  // UI round U5b: the start screen without letter tiles, with one live monitor fragment (docs/rondes/ronde-U5.md).
+  const u5b = await p.evaluate(() => {
+    const before = [...document.querySelectorAll('.start-row, .start-main')].map((e) => getComputedStyle(e, '::before').content).filter((c) => c && c !== 'none' && c !== 'normal');
+    const heads = [...document.querySelectorAll('main.start h2')].map((h) => ({ text: h.innerText, tt: getComputedStyle(h).textTransform, ls: getComputedStyle(h).letterSpacing }));
+    const box = (sel) => document.querySelector(sel)?.getBoundingClientRect() ?? null;
+    const tiles = [...document.querySelectorAll('main.start *')].filter((e) => !e.children.length && /^(OK|MDO|Lab|Rev|Reg|IC)$/.test(e.textContent.trim()) && !e.classList.contains('module-title')).length;
+    return { before, tiles, marks: document.querySelectorAll('main.start [data-mark]').length, heads, hero: box('.start-hero'), demo: box('.start-demo'), text: document.querySelector('main.start')?.innerText ?? '' };
+  });
+  check('U5b.1: geen lettertegels op het startscherm', u5b.before.length === 0 && u5b.marks === 0 && u5b.tiles === 0, `${u5b.before.length} ::before, ${u5b.marks} data-mark, ${u5b.tiles} afkortingen buiten een titel`);
+  await p.waitForTimeout(1500);
+  const ink = await p.evaluate(() => [...document.querySelectorAll('.start-monitor canvas')].map((c) => {
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let k = 3; k < d.length; k += 4) if (d[k] > 0) n++;
+    return n;
+  }));
+  const fragHidden = await p.evaluate(() => document.querySelector('.start-monitor')?.closest('[aria-hidden="true"]') !== null && !!document.querySelector('.start-main .start-monitor'));
+  check('U5b.2: monitorfragment in de IC-tegel tekent twee curves, decoratief', ink.length === 2 && ink.every((n) => n > 100) && fragHidden, `pixels ${ink.join(', ')}; aria-hidden ${fragHidden}`);
+  check('U5b.4: koppen in gewone zinsopbouw', u5b.heads.map((h) => h.text).join('|') === 'Kies je rol|Kies een module|Andere oefeningen|Voor experts' && u5b.heads.every((h) => h.tt === 'none' && (h.ls === 'normal' || h.ls === '0px')), u5b.heads.map((h) => `${h.text}/${h.tt}/${h.ls}`).join(' | '));
+  check('U5b.5: geen lege band onder de demolink', u5b.hero && u5b.demo && u5b.hero.bottom - u5b.demo.bottom <= 40 && u5b.demo.height <= 48, `vlak tot ${u5b.hero?.bottom}, demolink ${u5b.demo?.top}–${u5b.demo?.bottom}`);
+  check('U5b.7: gewone woorden op het startscherm', /placeholder · \d+ beoordeeld · \d+ gevalideerd/.test(u5b.text) && !/technisch bewijs|taak T0|reviewed|validated/.test(u5b.text));
+  // U5b.3: reduced motion draws one sweep, then stands still.
+  const rctx = await b.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
+  const rp = await rctx.newPage();
+  await rp.goto(file + '#/');
+  await rp.waitForTimeout(7500);
+  const m1 = await rp.locator('.start-monitor').screenshot();
+  await rp.waitForTimeout(1000);
+  const m2 = await rp.locator('.start-monitor').screenshot();
+  const drawn = await rp.evaluate(() => [...document.querySelectorAll('.start-monitor canvas')].every((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, k) => k % 4 === 3 && v > 0)));
+  check('U5b.3: bij verminderde beweging één sweep en dan stil', drawn && Buffer.compare(m1, m2) === 0, `getekend ${drawn}, gelijk ${Buffer.compare(m1, m2) === 0}`);
+  await rctx.close();
+  // U5b.6: narrow screens.
+  const nres = [];
+  for (const [w, h] of [[390, 844], [768, 1024]]) {
+    const nctx = await b.newContext({ viewport: { width: w, height: h } });
+    const np = await nctx.newPage();
+    await np.goto(file + '#/');
+    await np.waitForTimeout(300);
+    nres.push(await np.evaluate((w) => {
+      const cards = [...document.querySelectorAll('.level-card')].map((c) => c.getBoundingClientRect());
+      let overlap = 0;
+      for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) {
+        const a = cards[i], c = cards[j];
+        if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) overlap++;
+      }
+      const clipped = [...document.querySelectorAll('.level-card')].filter((c) => c.scrollHeight > c.clientHeight + 1 || [...c.children].some((k) => k.getBoundingClientRect().bottom > c.getBoundingClientRect().bottom + 1)).length;
+      const hero = document.querySelector('.start-hero').getBoundingClientRect();
+      const side = document.querySelector('.start-side').getBoundingClientRect();
+      return { w, overlap, clipped, over: document.documentElement.scrollWidth - window.innerWidth, stacked: side.top >= hero.bottom - 1 };
+    }, w));
+    await nctx.close();
+  }
+  check('U5b.6: smalle schermen: rolkaarten zonder overlap, hele tekst, geen horizontale scroll, één kolom', nres.every((r) => r.overlap === 0 && r.clipped === 0 && r.over <= 0 && r.stacked), JSON.stringify(nres));
+}
 check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder "Voor experts"', (await p.locator('.start-main').count()) === 1 && (await p.locator('.start-main').innerText()).startsWith('IC-dienst') && (await p.getByRole('region', { name: 'Andere oefeningen' }).getByRole('button').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'OK-simulator|MDO|Fysiologie-lab' && (await p.getByRole('region', { name: 'Voor experts' }).getByRole('button').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'Reviewmodus|Parameterregister');
 {
   // UI round U1, own context so the setting does not leak: night mode dims surfaces, not the alarms, and a tile

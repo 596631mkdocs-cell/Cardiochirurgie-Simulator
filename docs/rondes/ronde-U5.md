@@ -36,4 +36,16 @@ de ARIA-regels en meet de tekst zelf, ook onder `display: contents`.
 
 ## U5b: startscherm
 
-Criteria volgen in de pull request van U5b, vóór de code.
+Alleen `screens/Home.tsx`, de stijlen van het startscherm en de teksten van het startscherm. De kop (navigatie en
+versielabel) hoort bij elk scherm en volgt in een eigen kleine ronde (U5c).
+
+| | Criterium | Controle |
+| --- | --- | --- |
+| U5b.1 | Geen lettertegels: de rijen onder "Andere oefeningen" en "Voor experts" en de IC-tegel tonen geen afgekorte titel als icoon ("OK", "MDO", "Lab", "Rev", "Reg", de grote letters "IC"); geen `data-mark`, geen `::before`-inhoud | e2e "U5b.1" |
+| U5b.2 | Het moment van het scherm: links in de IC-tegel een klein monitorfragment met twee lopende curves (ECG en arteriële druk) uit de eigen `MonitorRuntime`, op zwart zoals de monitor. Na 1,5 s staan er pixels in de kleur van beide curves. Het is decoratief (`aria-hidden`); de trainingsbalk zegt al dat golfvormen synthetisch zijn | e2e "U5b.2" |
+| U5b.3 | Bij verminderde beweging tekent het fragment één sweep en staat dan stil (twee schermafdrukken met 1 s ertussen zijn gelijk) | e2e "U5b.3" |
+| U5b.4 | Labels in gewone zinsopbouw: de koppen lezen "Kies je rol", "Kies een module", "Andere oefeningen", "Voor experts", zonder hoofdletters of letterafstand (A601 blijft voor de andere schermen; beslissing van de gebruiker, 10 december) | e2e "U5b.4" |
+| U5b.5 | Geen lege band: het linkervlak eindigt hooguit 40 px onder de demolink, en de demolink is niet hoger dan twee regels tekst (was 130 px door de minimumhoogte van een modulekaart) | e2e "U5b.5" |
+| U5b.6 | Smalle schermen: bij 390×844 en 768×1024 overlappen de rolkaarten niet, elke rolkaart toont zijn hele tekst, en er is geen horizontale scroll; onder 900 px staan beide kolommen onder elkaar | e2e "U5b.6" |
+| U5b.7 | Gewone woorden: de regel bij het register is Nederlands ("… placeholder · … beoordeeld · … gevalideerd") en "technisch bewijs + taak T0" staat niet meer op het startscherm | e2e "U5b.7" |
+| U5b.8 | Alle bestaande controles blijven groen, ook U1 (één hoofdknop, de twee lijsten) | `pnpm check` |
