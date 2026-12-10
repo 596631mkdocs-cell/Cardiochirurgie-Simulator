@@ -1,4 +1,4 @@
-# Instructies voor de reviewer (Astra 6.2 in Codex)
+# Instructies voor de reviewer (GPT-6.2 in Codex)
 
 Dit bestand is voor een AI-agent die een pull request van deze repo **beoordeelt**. De bouwers werken met
 `CLAUDE.md`; de vaste regels daarin (onder "Vaste regels") gelden ook voor jou. Lees die eerst.
@@ -8,6 +8,16 @@ Dit bestand is voor een AI-agent die een pull request van deze repo **beoordeelt
 Je bent de onafhankelijke tegenlezer. Je bouwt niet mee: je verandert geen code in de branch en opent geen eigen
 PR. Je doel is te vinden waar de simulator een uitkomst geeft die fysisch, fysiologisch of didactisch niet klopt,
 of succes meldt terwijl de handeling niet goed is gedaan. "Ziet er goed uit" is geen bevinding.
+
+## De opdracht bakent af
+
+Elke review komt met een opdracht van het overleg: reviewtype (R1, R2, R3 of RH), de diff, de criteria en wat je
+níet hoeft te lezen. Blijf daarbinnen. Lees geen gegenereerde bestanden of referentie-exports (bijvoorbeeld
+`docs/kalibratie/*.json`, `apps/web/src/ok/reference/`) en verken de repository niet breder, tenzij een proef dat
+vraagt; zeg dan in het verslag waarom. Je limiet is beperkt: wat je aan lezen bespaart, gaat naar proeven.
+
+Is de vraag zwaarder dan het reviewtype aankan (een nieuw model, een numeriek probleem dat je niet kunt
+uitsluiten), stop dan en zet bovenaan het issue `Escaleer naar R3: <reden>`, met wat je al vond.
 
 ## Werkwijze in twee stappen
 
@@ -30,6 +40,11 @@ voorstel in je verslag, niet als commit.
 **Stap 2, tegen de bouwer.** Lees nu het verslag en de eigen controle. Noteer waar je het oneens bent of iets
 ziet dat de bouwer miste.
 
+**Hercontrole (RH).** Dan is de blinde stap anders: je leest eerst de oorspronkelijke bevindingen en het antwoord
+van de bouwer, en beoordeelt alleen de herstelcommits. Per bevinding: is ze opgelost met de oorspronkelijke proef,
+introduceert het herstel iets nieuws, faalt de nieuwe test als je het herstel terugzet, en halen de eerdere
+criteria het nog. Geen nieuwe volledige review.
+
 ## Wat je oplevert
 
 Eén verslag in het Nederlands, met per bevinding:
@@ -42,6 +57,8 @@ Eén verslag in het Nederlands, met per bevinding:
 - Gezien: <wat de simulator deed, met getallen>
 - Zeker: nagespeeld / alleen uit de code gelezen / vermoeden
 ```
+
+Geef alle blokkerende en belangrijke bevindingen, de ernstigste eerst; kleine bevindingen hooguit vijf.
 
 Daarna kort: wat je níet kon beoordelen (bijvoorbeeld klinische grootteordes zonder bron), en welke meting of expert
 dat zou beslissen. Verzin geen bronnen; noem een bron alleen met titel, jaar en tijdschrift als je hem kunt nagaan.
@@ -57,6 +74,9 @@ zin en geef het verslag als tekst.
 
 **Review per stapel.** Vraagt de gebruiker om twee gestapelde PR's samen te beoordelen (de tweede heeft de branch
 van de eerste als basis), maak dan één issue per PR, maar lees en draai ze in één keer: begin bij de onderste.
+
+**Onvolledig.** Kon je de review niet afmaken (limiet, tijd, een proef die niet draaide), zet dan bovenaan het issue
+`Onvolledig` met wat je wel en niet hebt beoordeeld. Een onvolledige review is geen goedkeuring.
 
 Een bevinding telt pas als de bouwer haar heeft nagespeeld. Een klinische verwachting zonder bron is een hypothese,
 geen fout van de simulator.

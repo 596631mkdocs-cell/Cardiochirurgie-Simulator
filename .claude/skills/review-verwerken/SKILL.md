@@ -29,6 +29,7 @@ Review: $ARGUMENTS
    `gh api repos/596631mkdocs-cell/Cardiochirurgie-Simulator/issues/<nr>/comments --input <bestand.json>`
    met `{"body": "..."}`.
 8. **Meld** aan de gebruiker in vijf regels: hoeveel bevindingen verwerkt en afgewezen, wat er aan gedrag
-   veranderde, en of de reviewer opnieuw moet kijken (alleen bij blokkerende bevindingen).
+   veranderde, en of een hercontrole nodig is (alleen bij blokkerende bevindingen). Het overleg doet die
+   hercontrole eerst zelf (skill `review-plannen`, "Hercontrole"); vraag niet om een nieuwe volledige review.
 
-Voeg niets samen; dat doet de gebruiker.
+Voeg niets samen; dat doet het overleg.

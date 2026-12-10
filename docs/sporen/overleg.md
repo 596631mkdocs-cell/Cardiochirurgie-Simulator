@@ -4,7 +4,7 @@ De chat waarin de gebruiker de twee bouwsporen aanstuurt. Die chat bouwt geen mo
 begint hier: lees dit bestand, draai `pnpm stand` (skill `stand`) en ga verder. Werk dit bestand bij als er iets
 verandert aan wat op de gebruiker wacht, via een pull request met alleen docs.
 
-Bijgewerkt: 9 december 2026, 18:40.
+Bijgewerkt: 10 december 2026, 20:45 (reviewstrategie).
 
 ## Wat het overleg doet
 
@@ -13,6 +13,8 @@ Bijgewerkt: 9 december 2026, 18:40.
   `/review-verwerken`.
 - Bouwt voor een speelmoment `dist/dienstsimulator.html` van de branch van de pull request en stuurt het bestand.
 - Voegt pull requests samen met `scripts/werk/samenvoegen.mjs` (CLAUDE.md, "Samenvoegen"), zonder het te melden.
+- Plant de externe reviews (skill `review-plannen`): reviewtype, model en reasoning, de wachtrij hieronder, en de
+  Codex-prompt zodra een review aan de beurt is, zonder dat de gebruiker erom vraagt.
 - Onderhoudt de werkwijze (`CLAUDE.md`, `AGENTS.md`, skills, `scripts/werk/`) in eigen pull requests met alleen docs
   en scripts.
 - Draait op Opus, effort medium. Fable is hier alleen nodig voor het ontwerp van de werkwijze zelf of een lastig
@@ -69,14 +71,44 @@ De bouwchats kregen op 3 december een afrondprompt. Zolang het extra tegoed loop
   `prioriteit.test.ts`; de 6b-chat draait die dan opnieuw.
 - Open besluit met standaard: V320 (vragenlijst R6-4 met vast venster). Standaard: nu niets doen.
 
+## Reviewwachtrij
+
+Eén overzicht van de externe reviews (CLAUDE.md, "Review naar gewicht"; skill `review-plannen`). Bovenaan staat wat
+nu aan de beurt is. Prioriteit: blokkerend, belangrijk, uitstelbaar.
+
+| | Review | Spoor | PR en commit | Type | Prioriteit | Model | Reasoning | Afhankelijk van | Blokkeert | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | R11.2 (11.2a en 11.2b, achteraf) | OK | #66 en #69, diff `c9a153e`..`f765dfd` | R2, bundel | blokkerend | Astra | High | – | de bouw van 11.3 | 10 dec: prompt gegeven; wacht op Codex |
+| 2 | RH R15.1 (issue #61) | IC | #59, `46ffe1c` | RH | blokkerend | het overleg zelf | – | CI van #59 groen | samenvoegen van #59 | wacht op de IC-chat (CI rood); daarna speelt het overleg B1 na |
+
+Waarom R11.2 R2 High en geen R3: een snede, een greep en de naald op de rand zijn nieuwe mechanismen in het bestaande
+quasi-statische kussen van 11.1, geen nieuw model. Twee gestapelde pull requests in dezelfde module: één bundel. Van
+de 23.762 toegevoegde regels van #66 zijn er ruim 20.000 een gegenereerd JSON-bestand; de opdracht sluit dat uit.
+
+Verwerkt en in `main` (de issues mogen dicht): R2.9, R6b-A.1, R6b-A.2, R10.0, R6b-A.3, R8c, R6b-A.4, R8c.3, R11.1,
+R17.1.
+
+## Evaluatie reviewstrategie
+
+Vanaf 10 december, de eerste tien externe reviews. De verdeling over modellen en reasoning is een voorlopige
+hypothese; pas haar pas na tien reviews aan, met de reden. Verzin geen ontbrekende gegevens: "onbekend". Steekproef:
+twee keer (één R1, één R2) dezelfde commit nog eens, blind, één niveau hoger.
+
+| Datum | Review | Type | Model en reasoning | Duur | Verbruik | Bevindingen (blok./bel./klein) | Niet door de tegenlezer gevonden | Escalatie | Herstelwerk | Achteraf ontdekt |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+
 ## Wat op de gebruiker wacht
 
 1. **Speelmoment IC V1 (2 dec):** feedback verwerkt in `docs/speelmomenten/2026-12-02-ic-V1.md`, met een voorstel voor
    ronde 17 (de patiënt aan bed) en drie beslispunten: wat binnen R2, bronnen voor beelden en geluid, het ECG.
 2. **Fysicachat:** quasi-statisch of XPBD voor ronde 11, en het afstelsubdoel in 6b-A. Tot dan bouwt het OK-spoor niet.
-3. **Astra:** reviews R8c (issue #35, 8c.1 en 8c.2 al in `main`) en R6b-A.3 (issue #34) staan klaar om te verwerken
-   zodra ze er zijn.
+3. **Codex:** de review die bovenaan de reviewwachtrij staat, met de prompt die het overleg gaf.
 4. **Vragenlijst R6-1**: nog niet uitzetten. **Issue #10**: nog niet doorgenomen.
+5. **Twee tegenlezingen (besluit 3 december).** Elke inhoudelijke pull request krijgt nu een tegenlezing door Opus én
+   door Fable. Fable is het duurste deel van de interne controle, en of de tweede lezing iets vindt wat de eerste en
+   de reviewer missen, is niet gemeten. Voorstel: één tegenlezing (Opus) als standaard; de tweede (Fable) alleen bij
+   R3. De evaluatie hierboven laat zien of dat iets kost. *Kies je niets:* het besluit van 3 december blijft gelden
+   zolang het extra tegoed loopt.
 
 ## Staat open, zonder haast
 

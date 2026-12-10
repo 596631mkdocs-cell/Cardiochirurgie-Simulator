@@ -33,7 +33,8 @@ Je schrijft alleen het rondebestand. Je bouwt niets en raakt geen code aan.
 5. **Beslispunten.** Alleen wat het oordeel van de gebruiker vraagt: een formaatwijziging, iets buiten je spoor,
    een klinische keuze, een keuze die een eerdere ronde verandert. Per punt: jouw voorstel en wat er gebeurt als hij
    niets kiest. Kleine keuzes maak je zelf; zet ze in een tabel "Kleine keuzes, door de bouwer gemaakt" met één
-   regel reden. Meer dan vijf beslispunten is een teken dat je kleine keuzes doorschuift.
+   regel reden. Meer dan vijf beslispunten is een teken dat je kleine keuzes doorschuift. Het reviewtype (R0–R3,
+   tabel in de skill `review-plannen`) is zo'n kleine keuze; zet het met één regel reden in die tabel.
 6. **Push.** Commit alleen het rondebestand (en de regel in het overzicht van `docs/rondeplan.md`) en push de
    branch.
 7. **Meld** in je antwoord alleen: de branchnaam, de samenvatting van tien regels en de genummerde beslispunten.
