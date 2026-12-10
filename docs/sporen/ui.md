@@ -12,6 +12,12 @@ is gebouwd op branch `claude/happy-brown-r6d3sl` en staat in een pull request (z
 - Alleen de U4-controles draaien: `node e2e/u4-alleen.mjs`. De referentie van de debrieftekst maakt
   `node e2e/u4-debrieftekst.mjs` (op een build van `main` e5ffe7a; zie het verslag).
 
+- **IC 17.1 (bouwspoor, 5a) raakt UI-bestanden** op branch `claude/hopeful-mayer-sw7afz`: `icu/Bedside.tsx` (pomplijnen
+  eindigen bij hun toegang, plek uit `accessPlace`; het vaste rechthoekje in de hals is weg), `icu/Prescribe.tsx`
+  (knop Stand-by werkt nu, Hervatten, lumen per pomp, eerlijk label), `icu/Panels.tsx` (pomp met lumen en stand-by;
+  dossier met voorgeschiedenis, OK-verslag en toegangen), `screens/Icu.tsx` (overdracht, knop Aanwijzing) en
+  `screens/Debrief.tsx` (paneel Aanwijzingen). Deze schermen wachten tot die pull request is samengevoegd.
+
 ## Volgende stap
 
 1. Review van U4: de CI en het speelmoment van de gebruiker (een voorbeeldrun en een eigen run in de debrief lezen).

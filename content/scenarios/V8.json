@@ -97,6 +97,116 @@
       "sternotomy": true
     }
   },
+  "handover": {
+    "form": "aan_bed",
+    "reason": [
+      {
+        "text": "dat ze je de patiënt overdraagt bij je ronde, zes uur na de operatie."
+      },
+      {
+        "text": "De MAP is {map}, de hartfrequentie {hr}."
+      }
+    ],
+    "question": "Wil je zeggen of je nog iets extra wilt laten controleren?"
+  },
+  "history": {
+    "conditions": [
+      "Drievatslijden",
+      "Myocardinfarct (2023)",
+      "Diabetes mellitus type 2, met insuline"
+    ],
+    "medication": [
+      "acetylsalicylzuur",
+      "metoprolol",
+      "atorvastatine",
+      "insuline",
+      "furosemide"
+    ],
+    "allergies": [
+      "geen bekende allergieën"
+    ],
+    "function": "Linkerkamerfunctie matig verminderd na het infarct."
+  },
+  "or_report": {
+    "procedure": "CABG ×3 (LIMA op LAD, veneuze grafts op RCA en circumflexus).",
+    "times": "Pomptijd 110 min, afklemtijd 85 min.",
+    "weaning": "Van de bypass met lage dosis noradrenaline; één keer kort een snel ritme bij het loskomen, vanzelf over.",
+    "blood": "Geen donorbloed. Protamine volledig gegeven.",
+    "echo": "Linkerkamer matig verminderd, zoals vóór de operatie.",
+    "particulars": "Kalium en magnesium aan het eind aan de lage kant, deels aangevuld.",
+    "transfer": "Bij de start van je dienst lopen {dose:noradrenaline} en {dose:propofol}; {vent}. Temperatuur nu {temp} °C, drains {drain} mL/u, onderhoud {maint}. Epicardiale pacedraden atriaal en ventriculair, pacemaker niet aangesloten."
+  },
+  "clues": [
+    {
+      "text": "Kalium en magnesium aan het eind aan de lage kant, deels aangevuld.",
+      "why": "Lage elektrolyten en een litteken van een infarct maken een gevaarlijke kamerritmestoornis waarschijnlijker."
+    },
+    {
+      "text": "Myocardinfarct (2023)",
+      "why": "Een oud infarct is een bron van kamerritmestoornissen."
+    }
+  ],
+  "access": [
+    {
+      "id": "art",
+      "kind": "arterielijn",
+      "site": "a. radialis links",
+      "lumens": []
+    },
+    {
+      "id": "cvc",
+      "kind": "cvc",
+      "site": "v. jugularis interna rechts",
+      "lumens": [
+        "distaal",
+        "mediaal",
+        "proximaal"
+      ]
+    },
+    {
+      "id": "piv1",
+      "kind": "perifeer_infuus",
+      "site": "onderarm links",
+      "lumens": [
+        "enkel"
+      ]
+    },
+    {
+      "id": "pacing",
+      "kind": "pacedraden",
+      "site": "epicardiaal, atriaal en ventriculair",
+      "lumens": []
+    },
+    {
+      "id": "drain_med",
+      "kind": "drain",
+      "site": "mediastinaal",
+      "lumens": []
+    },
+    {
+      "id": "drain_pl",
+      "kind": "drain",
+      "site": "pleura links",
+      "lumens": []
+    },
+    {
+      "id": "tube",
+      "kind": "tube",
+      "site": "oraal",
+      "lumens": []
+    },
+    {
+      "id": "kath",
+      "kind": "katheter",
+      "site": "blaas",
+      "lumens": []
+    }
+  ],
+  "pump_lumens": {
+    "noradrenaline": "cvc/distaal",
+    "propofol": "cvc/mediaal",
+    "onderhoud": "piv1/enkel"
+  },
   "monitor": {
     "channels": [
       "ecg",

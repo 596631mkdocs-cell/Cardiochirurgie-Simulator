@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { Population, ValidationStatus } from '@dsim/parameters';
 import { BOLUS_DRUG_IDS, INFUSION_DRUG_IDS, LAB_TESTS, PERTURB_TARGETS, RHYTHM_KINDS } from '@dsim/physio-engine';
 import { MDO_OPTIONS } from './mdo';
+import { ACCESS_KINDS, accessErrors, templateErrors } from './access';
 
 const tuple = <T extends string>(arr: readonly T[]) => arr as unknown as [T, ...T[]];
 
@@ -57,6 +58,30 @@ export const MdoSchema = z.object({
 export type Mdo = z.infer<typeof MdoSchema>;
 
 export type Condition = z.infer<typeof ConditionSchema>;
+
+/**
+ * Round 17.1 (F1): why the nurse calls, or what she tells at the bed. Each sentence of the reason may carry conditions
+ * on the state at t = 0 (`when`, as for the colleagues' answers): what she says is true when she says it (R5).
+ */
+export const HandoverSchema = z.object({
+  form: z.enum(['telefoon', 'aan_bed']),
+  reason: z.array(z.object({ text: z.string().min(1), when: z.array(ConditionSchema).default([]) })).min(1),
+  question: z.string().min(1),
+});
+/** Round 17.1 (F2): the history as the patient file gives it. */
+export const HistorySchema = z.object({
+  conditions: z.array(z.string().min(1)).min(1),
+  medication: z.array(z.string().min(1)).min(1),
+  allergies: z.array(z.string().min(1)).min(1),
+  function: z.string().min(1),
+});
+/** Round 17.1 (F2): the operation report; values the model knows come in through templates (H3). */
+export const OrReportSchema = z.object({
+  procedure: z.string().min(1), times: z.string().min(1), weaning: z.string().min(1), blood: z.string().min(1),
+  echo: z.string().min(1), particulars: z.string().min(1), transfer: z.string().min(1),
+});
+/** Round 17.1 (F3): one access (line, drain, tube) with its lumens. */
+export const AccessSchema = z.object({ id: z.string().regex(/^[a-z0-9_]+$/), kind: z.enum(ACCESS_KINDS), site: z.string().min(1), lumens: z.array(z.string().regex(/^[a-z0-9_]+$/)).default([]) });
 
 /** Criteria that recognise a learner action (used for expected and harmful actions). */
 export const ActionMatchSchema = z.object({
@@ -208,6 +233,21 @@ export const ScenarioSchema = z
       decision_moments: z.array(z.object({ anchor: z.string(), question: z.string() })).default([]),
     }),
     findings_hints: z.object({ atelectasisSide: z.string().optional() }).default({}),
+    /** Round 17.1 (F1): the nurse's reason and question at the start. */
+    handover: HandoverSchema,
+    /** Round 17.1 (F2): the history. */
+    history: HistorySchema,
+    /** Round 17.1 (F2): the operation report. */
+    or_report: OrReportSchema,
+    /**
+     * Round 17.1 (H6, beslispunt 2a): which sentences of history and report are a clue, and why. Shown in the debrief
+     * after the run; during play only one at a time, on request, when the setting allows it (2d).
+     */
+    clues: z.array(z.object({ text: z.string().min(1), why: z.string().min(1) })).min(1),
+    /** Round 17.1 (F3): lines, drains, tube and catheter; one source for what the patient has. */
+    access: z.array(AccessSchema).min(1),
+    /** Round 17.1 (L3): the lumen of every pump at the start: infusion drug id or "onderhoud" → "access id/lumen". */
+    pump_lumens: z.record(z.string()).default({}),
     /**
      * Words that name what the learner has to recognise (diagnosis, rhythm). They must not appear in anything the
      * learner sees during play before a result or a colleague could tell them (checked in tests).
@@ -229,5 +269,10 @@ export const ScenarioSchema = z
     for (const e of s.expected_actions) {
       if (e.window.late_end_s !== undefined && e.window.late_end_s < e.window.end_s) ctx.addIssue({ code: 'custom', message: `${e.id}: late_end_s < end_s` });
     }
+    // Round 17.1: templates name only what can be seen at the bed (R3, H4); access and model agree (L1, L3); clues
+    // stand in the text (H6).
+    for (const m of [...templateErrors(s), ...accessErrors(s)]) ctx.addIssue({ code: 'custom', message: m });
+    const source = [...s.history.conditions, ...s.history.medication, ...s.history.allergies, s.history.function, ...Object.values(s.or_report)].join('\n');
+    for (const c of s.clues) if (!source.includes(c.text)) ctx.addIssue({ code: 'custom', message: `${s.id}: aanwijzing staat niet in voorgeschiedenis of verslag: "${c.text}"` });
   });
 export type Scenario = z.infer<typeof ScenarioSchema>;
