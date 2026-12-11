@@ -74,5 +74,9 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
 - Ronde 11.2a: `r11_fysica_ok.mjs --greep` (P12: rekentijd per fysicastap terwijl het pincet de rand van de wond
   vasthoudt en kantelt, en de duur van het beeld waarin het pincet sluit; stopt met een foutcode als de rand niet
   wordt gepakt, glipt, of een beeld niet twee stappen rekent).
+- Ronde 11.3 (meting, geen productcode): `r11_3/` (gaten die lekken: prototype van het lekmodel per gat en drie
+  proeven van de fysica-ontwerper; overzicht en commando's in `r11_3/README.md`).
+- Ronde 11.4 (meting, geen productcode): `r11_4/proef0_weefsels.ts` (dezelfde steken in vier kandidaat-weefsels, met
+  de drukproef van `r11_3/`; `pnpm exec vite-node scripts/dev/r11_4/proef0_weefsels.ts`).
 - Ronde 12 (meting, geen productcode): `r12/` (de draad door het steekkanaal: spandraad tegen een touw van deeltjes,
   acht proeven; overzicht en commando's in `r12/README.md`).
