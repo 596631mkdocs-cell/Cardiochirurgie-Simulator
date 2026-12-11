@@ -13,6 +13,7 @@ Criteria: `docs/rondes/ronde-U7.md`. Eén scherm (`screens/Register.tsx`) en de 
   zichtbare tekst in de naam blijft). Met een opmerking erin toont hij het begin ervan, gevolgd door "opmerking bij …";
   het potloodje wordt niet voorgelezen.
 - Alleen de U7-controles draaien: `node e2e/u7-alleen.mjs` (leest het U7-blok uit `e2e/run.mjs`).
+- Schermafdrukken na de ronde: `docs/ui/u7/` (maken met `node docs/ui/u7/maak.mjs`).
 
 ## Wat nog niet klopt
 
@@ -23,3 +24,9 @@ Criteria: `docs/rondes/ronde-U7.md`. Eén scherm (`screens/Register.tsx`) en de 
 ## Tegenlezing
 
 Niet gedaan: R0 (alleen scherm en stijlen), de werkwijze vraagt er dan geen.
+
+## Controle
+
+`pnpm check` lokaal: test, lint, typecheck, build en e2e groen (401/401, ook U7.1–U7.4). `test:zwaar` rood met 888 van
+888 tests geslaagd en één fout van Vitest zelf ("Timeout calling onTaskUpdate"); daar gaat #84 over. U7 raakt geen
+package.
