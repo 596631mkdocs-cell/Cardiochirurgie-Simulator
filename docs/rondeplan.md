@@ -25,7 +25,7 @@ staat in `docs/tijdpad-R2.md`. Nieuwe rondes staan elk in een eigen bestand in
 | 6b-A | IC | Wat van de kalibratie zonder vragenlijst kan | 6b-A.1 t/m 6b-A.4 samengevoegd; herstel R6b-A.4 in PR #53; criteria 6b-A.5 en 6b-A.6 geschreven; 6b-A.6 in bouw | `docs/rondes/ronde-6b-A.md` |
 | 6b-B | IC | Kalibratie met de vragenlijst | wacht op de ingevulde vragenlijst | hieronder (ronde 6b) |
 | 8c | IC | Vrij oefenen in de IC: wat als | 8c.1 en 8c.2 in main; herstel na review R8c in PR #39; 8c.3 gebouwd, gestapeld op #39, wacht op speelmoment | `docs/rondes/ronde-8c.md` |
-| 10 | OK | Twee instrumenten tegelijk: het pincet (desktop; VR ligt stil) | 10.0 en 10.1 in `main`; 10.2–10.4 na ronde 11 | `docs/rondes/ronde-10.md` |
+| 10 | OK | Twee instrumenten tegelijk: het pincet (desktop; VR ligt stil) | 10.0 en 10.1 in `main`; criteria 10.2 herschreven (11 december), wachten op beslissingen; 10.3 en 10.4 daarna | `docs/rondes/ronde-10.md` |
 | 11 | OK | Weefsel dat echt vervormt | 11.1 en 11.2a in `main` (#46, #62, #66); 11.2b in PR #69, wacht op review | `docs/rondes/ronde-11.md` |
 | 12 | OK | Draad en knopen | meting gedaan en criteria 12.1 klaar, wachten op beslissingen; bouwen na 11.2 | `docs/rondes/ronde-12.md` |
 | 13 | OK | Canulatie met tabaksbuidelhechting | wacht op de chirurg | hieronder |

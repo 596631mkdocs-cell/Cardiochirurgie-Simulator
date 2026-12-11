@@ -44,7 +44,7 @@ bouwen van 10.0 en 10.1, en dezelfde dag na het verwerken van de review van R10.
 | --- | --- | --- |
 | 10.0 herstel | M1–M7 | Gebouwd; review R10.0 verwerkt (B1–B7 hersteld, B8 naar ronde 11); pull request #8 wacht op hertoets en samenvoegen |
 | 10.1 pincet | L1–L9 | Gebouwd op de herstelde code van 10.0, groen; samengevoegd in de branch van 10.0 (pull request #8); wacht op review en speelmoment |
-| 10.2 opvangen en overgeven | L10–L17 | Voorlopig, tot na het speelmoment van 10.1 |
+| 10.2 opvangen en overgeven | L10–L17 | Herschreven op 11 december op het weefsel van ronde 11; twee beslispunten open |
 | 10.3 tegendruk | L18–L24 | Voorlopig, tot na het speelmoment van 10.1 |
 | 10.4 hand en richting | volgt na 10.3 | |
 
@@ -348,84 +348,163 @@ export) en schermafdrukken `ok-r10-*` (pincet open, dicht, op het weefsel, naast
 
 # Subdoel 10.2 — De naald opvangen en overgeven
 
-**Voorlopig.** Deze criteria worden na het speelmoment van 10.1 opnieuw bekeken en dan pas voorgelegd.
+Criteria herschreven op 11 december 2026 op de branch `ronde-10-2-criteria` (vanaf `main`, `7ddd718`), op het weefsel
+van ronde 11 (11.1, 11.2a en 11.2b in `main`). Ze vervangen de voorlopige criteria van 29 november; de besluiten van
+toen (beslispunt 18: houdkracht 2 N als placeholder; kleine keuzes 20–27) blijven gelden, tenzij hieronder anders.
+Nog niets gebouwd. Alle getallen zijn modelwaarden met placeholders.
 
-Het pincet vangt de naald op waar de punt uit het weefsel komt, de naaldvoerder laat los, het pincet haalt de naald
-eruit en geeft hem terug aan de naaldvoerder. 10.2 bouwt op 10.0 (de kaken stuiten, M1; een naald die de naaldvoerder
-niet meer kan pakken, M3) en op 10.1 (het pincet met zijn stand en opening in de invoer).
+## Samenvatting
+
+1. Het pincet kan de naald pakken: sluit het met de naald tussen de punten, dan houdt het hem vast. Zo vang je de punt op
+   waar hij uit het weefsel komt, laat de naaldvoerder los, draai je de naald er met het pincet uit en geef je hem terug.
+2. Houden beide instrumenten de naald, dan trekken ze aan elkaar: het verschil tussen je handen belast de gaten in het
+   weefsel en het pincet; boven de houdkracht glipt het pincet, boven de scheurgrens scheurt het gat.
+3. Valt de naald (pincet open of geglipt terwijl niemand anders hem houdt, buiten het weefsel), dan is dat één fout; de
+   simulatie geeft hem terug in de naaldvoerder.
+4. Nieuw ten opzichte van november: alles per vaste rekenstap (ronde 11), de gaten lezen hun belasting uit de maas, en
+   het pincet kan sinds 11.2a ook een wondrand pakken. Sluiten om de naald gaat dan voor de rand.
+5. Gemeten: met de standaardnaald steekt de punt 3,6 mm uit als de bek van de naaldvoerder stuit, genoeg voor het pincet
+   (ongeveer 2 mm). De 7-0 haalt 0,1 mm: daar kan opvangen niet, en de app zegt waarom.
+6. De spatie blijft de snelkoppeling; de debrief telt hoe vaak je hem gebruikte.
+7. Van jou: of sluiten om de naald voorgaat op de wondrand (1), en de volgorde van bouwen (2).
+
+## Wat 10.2 wel en niet is
+
+Wel (taak T1, met naaldvoerder en pincet):
+- Het pincet pakt de naald, houdt hem, stuurt hem, laat hem glippen of vallen, en geeft hem terug aan de naaldvoerder.
+- De dubbele greep met belasting op de gaten (uit de maas) en op het pincet, per vaste stap.
+- Paneel, debrief en export; de proef voor het oefenkussen (L17).
+
+Niet:
+- Tegendruk met het pincet op het weefsel (10.3) en hand en richting (10.4).
+- Instrumenten die elkaar raken, een naald die buigt of in het pincet draait.
+- Opvangen in taak MA: die heeft haar eigen model van de klep; het paneel zegt daar dat het pincet de naald nog niet pakt.
+- Een draad als touw (ronde 12): de draad blijft de sleep van ronde 7.
+- Het pincet de naald laten pakken en tegelijk een wondrand vasthouden: één pincet houdt één ding.
 
 ## Eerst zelf gekeken
 
-Uit de code van R2.9 en het ontwerp van 10.0 en 10.1; de getallen zijn nagerekend met een proef.
+Op `main` (`7ddd718`, met 11.2b), proef `scripts/dev/r10_2/proef0_opvangen.ts`: echte `OrSim`, T1, leerboekhap van 2 mm
+diep, naaldvoerder zo ver mogelijk naar achteren.
 
-- **Wie de naald houdt.** De naald zit in de naaldvoerder of is losgelaten in het weefsel. Loslaten buiten het weefsel
-  wordt geweigerd. De naaldvoerder heeft geen eigen stand: hij zit altijd op de naald, en de hand stuurt de naald.
-- **Na de uitsteek** pakt de naaldvoerder zelf over tussen uitsteek en punt (ronde 9). Na een voltooide steek zet de
-  simulatie een nieuwe, geladen naald boven de volgende markering.
-- **Is opvangen haalbaar als de kaken stuiten?** Met de naaldvoerder zo ver mogelijk naar achteren komt de punt bij
-  een hap van 2 mm zo ver voorbij de uitsteek voordat de kaken op de grens staan: 3,8 mm met de standaardnaald (5-0,
-  halve cirkel 13 mm), 6,7 mm met de 4-0 op 17 mm, 2,6 mm met de 6-0 op 3/8 cirkel, 0,3 mm met de 7-0 op 9,4 mm. Het
-  pincet heeft ongeveer 2 mm nodig (0,5 mm punt vrij en 1,5 mm puntbreedte). Met de standaardnaald kan het dus; met de
-  7-0 alleen bij een kleinere hap, zoals ronde 9 al vond.
-- **De krachten op het kussen zijn klein.** Met de standaardnaald: prikken 0,30 N, uitsteken 0,28 N; de scheurgrens
-  is 3,5 N; de draad sleept 0,3 N plus een snelheidsdeel. Een pincet dat een naald met een paar newton vasthoudt, kan
-  hem op dit kussen dus ook door het weefsel voeren.
+| Naald | Straal, boog | Punt voorbij de uitsteek als de bek stuit | Pincet (~2,0 mm) |
+| --- | --- | --- | --- |
+| 5-0 H13 rond (standaard) | 4,14 mm, 180° | 3,57 mm | kan |
+| 4-0 H17 (rond, snijdend, polyester) | 5,41 mm, 180° | 6,39 mm | kan |
+| 6-0 D13 | 5,52 mm, 135° | 2,31 mm | kan, krap |
+| 7-0 D9 | 4,00 mm, 135° | 0,13 mm | kan niet |
+| 2-0 H19 / H26, 3-0 H17 | 6,0–8,3 mm, 180° | 6,4–13,2 mm | kan |
+
+"~2,0 mm" is de vrije punt (`naald.punt_vrij_mm` 0,5) plus de puntbreedte van het pincet (`pincet.punt_breedte_mm`
+1,5). In november, op de code van R2.9, waren het 3,8, 6,7, 2,6 en 0,3 mm; de verschillen komen van de kaken van 10.0
+en de stap van 0,05° in deze proef.
+
+Wat de code nu doet:
+- **Sluiten om de naald pakt niets.** Na de uitsteek (`driveIdeal` tot 40° voorbij de uitsteek, punt 2,78 mm boven het
+  oppervlak) het pincet om de punt en sluiten: melding "Het pincet sluit zich om de naald, maar pakt de naald nog niet:
+  opvangen en overgeven komen in subdoel 10.2" (`closeCheck` in `sim.ts`; test `ronde10.test.ts`, L4;
+  `PINCET_GRENZEN` in `ronde11-2.test.ts`).
+- **Sluiten vlak bij de wond pakt de rand, ook om de naald heen.** In een eerste poging zat de punt nog in het weefsel
+  (1,48 mm onder het oppervlak) en sloot het pincet daar: het gaf beide meldingen, "sluit zich om de naald, pakt niet" en
+  "pakt de rand van de wond vast (uitsteekkant)". Dat is de botsing van beslispunt 1.
+- **Loslaten (G) kan alleen in het weefsel** (`release`), ook met het pincet om de naald: de naald blijft staan.
+  Daarbuiten weigert de app ("daarbuiten zou hij vallen").
+- **De naaldvoerder heeft geen eigen stand.** De hand stuurt de naald; losgelaten blijft de naald staan tot G hem weer
+  pakt. In de lucht laadt G de naald op een plek en hoek.
+- **De belasting van een gat komt uit de maas** (`holeLoadAt`, `holeLoad`), per vaste stap van 1/120 s, met prik,
+  scheur en uitsteek op hun moment binnen de stap (N13). In november was dat nog `or.lateral_k_n_mm` maal de
+  verschuiving; het ontwerp van de dubbele greep moet die uitlezing gebruiken.
+- **Een rand die aan de naald hangt** (11.2b: losgelaten terwijl de naald in het meegenomen stuk zat) kan het pincet
+  niet opnieuw pakken; de melding zegt waarom (`ronde11-2b.test.ts`, T7 P15).
+- Het pincet houdt een wondrand met `or.greep_houdkracht_n` (1 N). Een houdkracht voor de naald bestaat nog niet
+  (besluit 18: 2 N, placeholder).
 
 ## Ontwerp in het kort
 
-- **Vier toestanden:** alleen de naaldvoerder, beide, alleen het pincet, niemand. Bij niemand houdt het weefsel de
-  naald (ronde 9) of hij valt.
-- **Pakken.** Sluit het pincet zich met de naald tussen de punten, dan stopt de opening op de dikte van de naald en
-  houdt het pincet hem vast op die plek. Voorwaarden, alle meetkundig: het vrije deel van de naald, niet op de punt
-  (`naald.punt_vrij_mm`), niet waar de kaken zitten, en de naald kruist het greepvlak tussen de twee punten over ten
-  minste de helft van de puntbreedte. Pakken is geen nieuwe soort invoer: het volgt uit de stand en de opening.
-- **Sturen.** Wie de naald alleen houdt, stuurt hem. Houdt het pincet hem, dan volgt de naald het pincet star, en
-  draait het wiel het pincet om de as van de naaldboog (aanname, zoals A164 voor de pols).
-- **Dubbele greep.** Twee handen vragen een starre naald op twee plekken te zijn. Het verschil Δ is de afstand tussen
-  waar het pincet zijn greeppunt heeft en waar dat punt op de naald ligt volgens de naaldvoerder. Drie veren delen het:
-  de hand aan de naaldvoerder (k_n), de hand aan het pincet (k_p) en, per gat waar de naald doorheen gaat, het weefsel
-  (k_w, de bestaande zijwaartse stijfheid). De naald verschuift x = k_p·Δ / (k_n + k_p + n·k_w) naar het pincet toe.
-  Het weefsel krijgt de bestaande zijwaartse belasting bij die verschuiving en scheurt boven de scheurgrens. Het
-  pincet draagt k_p·(Δ − x) en glipt boven zijn houdkracht. Alleen het verschil in plaats telt; een verschil in
-  draaiing niet.
+Zoals in november, aangepast aan ronde 11:
+- **Vier toestanden:** alleen de naaldvoerder, beide, alleen het pincet, niemand.
+- **Pakken.** Sluit het pincet zich met de naald tussen de punten, dan stopt de opening op de naalddikte en houdt het
+  hem vast. Voorwaarden, meetkundig: het deel van de naald buiten het weefsel, niet op de punt, niet waar de kaken
+  zitten, en de naald kruist het greepvlak over ten minste de helft van de puntbreedte. Het moment van pakken is het
+  moment binnen de vaste stap waarop de opening de naalddikte haalt (les 24, 37). Ligt er ook een wondrand binnen
+  bereik, dan pakt het de naald (beslispunt 1).
+- **Sturen.** Wie de naald alleen houdt, stuurt hem: met alleen het pincet volgt de naald het pincet star; het wiel
+  draait hem langs zijn eigen boog (kleine keuze 21).
+- **Dubbele greep.** Twee handen willen de starre naald op twee plekken. Het verschil Δ (alleen in plaats, kleine keuze
+  26) wordt per vaste stap verdeeld over drie veren: de hand aan de naaldvoerder (k_n), de hand aan het pincet (k_p) en
+  het weefsel bij de gaten. Voor het weefsel geldt de stijfheid die de maas voor die gaten geeft, met dezelfde
+  uitlezing als de belasting van een gat; de belasting op elk gat en de scheurwet zijn die van ronde 11. Het pincet
+  draagt k_p·(Δ − x) en glipt boven zijn houdkracht.
 - **Glippen en vallen.** Houdt alleen het pincet de naald en is de weerstand aan de naald of de trekkracht van de
-  draad groter dan de houdkracht, dan glipt de naald eruit. In het weefsel blijft hij staan; erbuiten valt hij.
-  Opent het pincet terwijl niemand anders hem houdt, dan valt hij ook.
-- **Terug naar de naaldvoerder.** Terwijl het pincet de naald houdt, kiest de cursist plek en hoek en pakt met G: dat
-  is laden uit het pincet. Daarna opent C het pincet.
+  draad groter dan de houdkracht, dan glipt de naald eruit. In het weefsel blijft hij staan, erbuiten valt hij.
+- **Terug naar de naaldvoerder.** Terwijl het pincet de naald houdt, kiest de cursist plek en hoek (Z, X) en pakt met
+  G: laden uit het pincet. Daarna opent C het pincet.
+- **In een vastgehouden rand (11.2b).** Een naald die in het stelsel van een rand loopt, wordt door het pincet in
+  dezelfde wereldstand gepakt; de rand blijft hangen tot de naald eruit is, zoals nu.
 
-Nieuwe registerwaarden, alle aanname zonder bron, placeholder: houdkracht van het pincet 2 N (bereik 0,5–5),
-handstijfheid aan de naaldvoerder 2 N/mm en aan het pincet 1 N/mm (elk 0,5–5), het deel van de puntbreedte dat de
-naald moet kruisen 0,5.
-
-**Rekenvoorbeeld met die waarden** (een berekening uit de formule, geen run): met de naald door één gat verschuift hij
-Δ/4,5. Het pincet glipt bij een verschil van 2,6 mm; het weefsel krijgt dan 0,9 N en scheurt niet. Een scheur vóór het
-glippen vraagt een houdkracht boven 8,2 N. Met deze placeholders geeft de dubbele greep dus belasting en een pincet
-dat loslaat, geen scheur. Daarom staat de houdkracht bij jouw beslissingen (beslispunt 18).
+Nieuwe registerwaarden in `needles.json`, alle placeholder, eigen modelkeuze zonder bron: houdkracht van het pincet op
+de naald (2 N; 0,5–5; besluit 18), handstijfheid aan de naaldvoerder (2 N/mm; 0,5–5) en aan het pincet (1 N/mm;
+0,5–5), het deel van de puntbreedte dat de naald moet kruisen (0,5; 0,25–1).
 
 ## Acceptatiecriteria 10.2
 
-Unit: `apps/web/src/ok/ronde10-2.test.ts`. End-to-end: `e2e/run.mjs`. De criteria nummeren door vanaf 10.1.
+Unit: `apps/web/src/ok/ronde10-2.test.ts`. End-to-end: `e2e/run.mjs`. De nummers blijven die van november; de inhoud is
+herzien.
 
-| | Acceptatiecriterium | Test |
-| --- | --- | --- |
-| L10 | **Het pincet pakt de naald.** Sluiten met de naald tussen de punten pakt hem: de opening stopt op de naalddikte en het paneel zegt waar hij vastzit. Pakken kan alleen op het vrije deel, niet op de punt, niet waar de kaken zitten, en alleen als de naald het greepvlak over ten minste de helft van de puntbreedte kruist. Lukt het niet, dan zegt de melding waarom. Vóór het sluiten laat het beeld zien of sluiten nu zou pakken en waar; het pincet wordt nergens heen getrokken. Een vrij eind dat de naaldvoerder niet kan pakken (M3), kan het pincet wel pakken als het lang genoeg is | Unit: zes standen rond de naald (ertussen; 0,1 mm ernaast; op de punt; op het deel in het weefsel; op de kaken; de naald evenwijdig aan de lijn tussen de punten) geven pakken of de juiste reden; de opening na het pakken is de naalddikte; de aanwijzing is waar dan en alleen dan als sluiten zou pakken; de stand van het pincet verandert niet door de aanwijzing. De naald van kruisproef K6 met 1,04 mm vrij: niet te pakken met de naaldvoerder, wel met het pincet. E2E: de aanwijzing en het paneel na C |
-| L11 | **Wie de naald houdt, stuurt hem.** Met de naald alleen in het pincet volgt hij het pincet star; het wiel voert hem langs zijn eigen boog. G laat de naaldvoerder los zodra het pincet de naald houdt, ook buiten het weefsel. Terwijl het pincet hem houdt, pakt G de naald op de gekozen plek en hoek (laden uit het pincet), niet op de punt en niet waar het pincet zit. De hele kring naaldvoerder, beide, pincet, beide, naaldvoerder lukt in het weefsel en erboven, zonder sprong van de naald | Unit: de kring in het weefsel en in de lucht; bij elke overgang verandert de stand van de naald minder dan 1e-9 mm en graden; uitdraaien met het wiel in het pincet geeft dezelfde zijwaartse belasting als met de naaldvoerder loodrecht geladen (bijna 0); verschuiven met het pincet belast het weefsel zoals verschuiven met de naaldvoerder. E2E met echte toetsen: de punt steekt uit, pincet eromheen, C, G, wiel tot de naald eruit is, G op een gekozen plek, C, doorhalen, steek klaar |
-| L12 | **Vallen.** Een naald die niemand houdt en die niet in het weefsel zit, valt: het pincet opent of glipt terwijl de naaldvoerder los is. Dat is één fout, met een melding. De simulatie geeft de naald terug in de naaldvoerder op de plek waar hij viel; de draad en de lopende steek blijven zoals ze waren. G buiten het weefsel zonder pincet blijft geweigerd, zoals in ronde 9. De goede volgorde van overgeven geeft nul keer vallen | Unit: de goede volgorde: 0 gevallen. Drie verkeerde volgordes (pincet open vóór de naaldvoerder pakt; glippen in de lucht; pincet open na het loslaten in de doorhaalfase): elk precies 1 gevallen, de stand van de naald vóór en na gelijk, de steek gaat door. In het weefsel opent het pincet zonder vallen: de naald blijft staan |
-| L13 | **Dubbele greep: het mechanisme.** Zolang beide de naald houden, verschuift hij volgens de drie veren hierboven. Het paneel toont de kracht tussen de instrumenten in een eigen regel. Zonder verschil is er geen kracht en is alles bitgelijk aan de naaldvoerder alleen. De kracht en de verschuiving groeien met het verschil; met meer gaten verschuift de naald minder. Boven de houdkracht glipt het pincet; boven de scheurgrens scheurt het gat (het bestaande mechanisme). Welke het eerst komt, volgt uit de getallen, bij elke beeldsnelheid | Unit: verschil 0 geeft bitgelijke steken; x en de kracht volgen de formule binnen 1e-9 voor n = 0, 1 en 2; twee parametersets waarin het pincet eerst glipt en waarin het weefsel eerst scheurt, elk met de juiste eerste gebeurtenis en bij 10, 30, 60 en 120 stappen per seconde dezelfde eerste gebeurtenis en piek binnen 5 %. Met de registerwaarden: de test legt vast wat het model dan geeft, niet wat het zou moeten geven |
-| L14 | **Het pincet houdt minder stevig vast.** Met de naald alleen in het pincet glipt hij eruit als de weerstand aan de naald of de trekkracht van de draad boven de houdkracht komt. In het weefsel blijft de naald staan, erbuiten valt hij (L12). De melding noemt de kracht en de houdkracht | Unit: hard aan de draad trekken met het pincet: glippen bij de houdkracht, bij vijf tijdstappen op dezelfde doorgetrokken lengte binnen 0,5 mm; rustig trekken: de steek komt af. In het weefsel met een verlaagde houdkracht: de naald blijft staan en het pincet is leeg |
-| L15 | **Na de steek.** Is de steek klaar met de naald in de naaldvoerder, dan geldt de laatste lading voor de nieuwe naald (zoals nu). Is hij klaar met de naald nog in het pincet, dan laadt de simulatie de nieuwe naald en zegt de debrief dat het overgeven is overgeslagen. De spatie blijft de snelkoppeling; de debrief telt hoe vaak hij is gebruikt | Unit: beide gevallen, met de lading van de nieuwe naald en de teller; de spatie-teller na twee steken met en één zonder snelkoppeling |
-| L16 | **Naspelen, eerlijk labelen en debrief.** Er komt geen nieuwe soort invoer bij en het formaat blijft 6; de maten en krachten van het pincet staan als getallen in de export. Naspelen, opnieuw vanaf een steek en wat als geven dezelfde toestanden, ook wie de naald hield. De debrief noemt per steek: opgevangen met het pincet, waar gepakt (mm achter de punt), tijd met dubbele greep, grootste kracht tussen de instrumenten (per beeld bijgehouden, M2), gevallen, uit het pincet geglipt, overgegeven of overgeslagen. Het paneel zegt wat niet gemodelleerd is: een naald die buigt of in het pincet draait, instrumenten die elkaar raken. De tests van eerdere subdoelen slagen ongewijzigd, behalve L2 en L4 waar sluiten om de naald nu pakt | Unit: een poging met opvangen, dubbele greep, glippen, vallen en overgeven: `replayAttempt` en de export geven dezelfde JSON; `restoreBefore` zet terug wie de naald hield; de regels van de debrief met hun waarden. E2E: `replaySame()` na de steek van L11 |
-| L17 | **Een proef voor de dubbele greep.** Een protocol voor het oefenkussen met dezelfde naald: hoeveel van een verschil tussen de handen bij het gat aankomt, en bij welke trekkracht een naald uit het pincet glipt. De voorspelling van het model komt uit dezelfde code als de simulatie en staat in het protocol en in de app | Unit: de voorspelling is gelijk aan wat de simulatie bij dezelfde invoer doet. `docs/kalibratie/R10-dubbele-greep.md` |
+| | Criterium | Test | `main` nu |
+| --- | --- | --- | --- |
+| L10 | **Het pincet pakt de naald.** Sluiten met de naald tussen de punten pakt hem: de opening stopt op de naalddikte en het paneel zegt waar hij vastzit (mm achter de punt). Alleen buiten het weefsel, niet op de punt, niet op de kaken, en de naald kruist het greepvlak over ten minste de helft van de puntbreedte; anders zegt de melding waarom. Vóór het sluiten toont het beeld of sluiten zou pakken; het pincet wordt nergens heen getrokken (kleine keuze 20). Met een wondrand binnen bereik pakt het de naald (beslispunt 1) | Unit: zes standen rond de naald (ertussen; 0,1 mm ernaast; op de punt; op het deel in het weefsel; op de kaken; de naald evenwijdig aan de lijn tussen de punten), net binnen en net buiten de helft van de puntbreedte (les 16, 40); de aanwijzing is waar dan en alleen dan als sluiten pakt (les 23); naald en rand tegelijk binnen bereik. De 7-0 bij een hap van 2 mm: geen plek, met de reden. E2E: aanwijzing en paneel na C | Sluiten om de naald pakt niets (melding "nog niet") |
+| L11 | **Wie de naald houdt, stuurt hem, zonder sprong.** Met alleen het pincet volgt de naald het pincet star; het wiel voert hem langs zijn boog. G laat de naaldvoerder los zodra het pincet de naald houdt, ook buiten het weefsel; terwijl het pincet hem houdt, laadt G hem op de gekozen plek en hoek. De kring naaldvoerder, beide, pincet, beide, naaldvoerder lukt in het weefsel, erboven en in een vastgehouden rand (11.2b), en bij elke overgang verspringt de naald minder dan 1e-9 mm en graden | Unit: de kring in drie situaties; uitdraaien met het wiel in het pincet geeft dezelfde belasting op de gaten als met de naaldvoerder loodrecht geladen. E2E met echte toetsen: uitsteek, pincet om de punt, C, G, wiel tot de naald eruit is, G op een gekozen plek, C, doorhalen, steek klaar | Loslaten buiten het weefsel geweigerd; pincet stuurt niets |
+| L12 | **Vallen.** Een naald die niemand houdt en niet in het weefsel zit, valt: één fout met een melding; de simulatie geeft hem terug in de naaldvoerder op de plek waar hij viel, draad en lopende steek blijven. G in de lucht zonder pincet blijft geweigerd (kleine keuze 22). De goede volgorde geeft nul keer vallen | Unit: de goede volgorde: 0. Drie verkeerde volgordes (pincet open vóór de naaldvoerder pakt; glippen in de lucht; pincet open na loslaten in de doorhaalfase): elk precies 1, stand vóór en na gelijk, de steek gaat door. In het weefsel opent het pincet zonder vallen | – |
+| L13 | **Dubbele greep, per vaste stap.** Zolang beide de naald houden, verdeelt elke vaste stap het verschil over de drie veren, met de stijfheid van de gaten uit de maas. Zonder verschil is alles bitgelijk aan de naaldvoerder alleen. Kracht en verschuiving groeien met het verschil; met meer gaten verschuift de naald minder. Boven de houdkracht glipt het pincet, boven de scheurgrens scheurt het gat, elk op zijn moment binnen de stap; welke eerst komt, volgt uit de getallen. Dezelfde beweging geeft bij 10, 30, 60, 120 en 1000 beelden per seconde en de onregelmatige reeks dezelfde eerste gebeurtenis, op hetzelfde moment, bitgelijk (les 2, 37) | Unit: verschil 0 bitgelijk; de verdeling klopt met de formule binnen 1e-9 voor 0, 1 en 2 gaten; twee parametersets binnen het bereik (les 9): eerst glippen, eerst scheuren; beeldsnelheid. Met de registerwaarden: de test legt vast wat het model geeft | – |
+| L14 | **Het pincet houdt minder stevig vast.** Met de naald alleen in het pincet glipt hij eruit als de weerstand aan de naald of de trekkracht van de draad de houdkracht haalt; net onder en net boven (les 16, 26). In het weefsel blijft hij staan, erbuiten valt hij (L12). De melding noemt de kracht en de houdkracht, en zegt dat die een modelgrens zonder bron is (besluit 18) | Unit: hard aan de draad trekken met het pincet: glippen bij de houdkracht, bij vijf beeldsnelheden op dezelfde doorgetrokken lengte; rustig trekken: de steek komt af | – |
+| L15 | **Na de steek.** Klaar met de naald in de naaldvoerder: de laatste lading geldt voor de nieuwe naald. Klaar met de naald nog in het pincet: de simulatie laadt, en de debrief zegt dat het overgeven is overgeslagen (kleine keuze 24). De spatie blijft de snelkoppeling; de debrief telt hoe vaak | Unit: beide gevallen met de lading van de nieuwe naald en de teller | – |
+| L16 | **Naspelen, debrief en labels.** Geen nieuwe soort invoer; het formaat blijft 6 en de nieuwe maten staan als getallen in de export (`setup.forceps`); een export van vóór 10.2 zonder die maten krijgt ze uit het register en de melding over het model (les 27). Naspelen, opnieuw vanaf een steek en wat als geven dezelfde toestanden, ook wie de naald hield. De debrief noemt per steek: opgevangen, waar gepakt, tijd met dubbele greep, grootste kracht tussen de instrumenten (per stap bijgehouden), gevallen, geglipt, overgegeven of overgeslagen, uit dezelfde boekhouding als het paneel (les 1, 28). Het paneel zegt wat niet gemodelleerd is. Wat in eerdere tests mag veranderen, staat vooraf vast: de meldingen van L4 en `PINCET_GRENZEN`, de modelnaam en de lijsten met hashes die hem noemen (les 17) | Unit: een poging met opvangen, dubbele greep, glippen, vallen en overgeven: `replayAttempt` en de export geven dezelfde JSON; een export van 10.1 speelt na met de melding; `restoreBefore` zet terug wie de naald hield. E2E: `replaySame()` na de steek van L11 | – |
+| L17 | **Een proef voor de dubbele greep.** Een protocol voor het oefenkussen: hoeveel van een verschil tussen de handen bij het gat aankomt, en bij welke trekkracht een naald uit het pincet glipt. De voorspelling komt uit dezelfde code als de simulatie | Unit: voorspelling gelijk aan de simulatie. `docs/kalibratie/R10-dubbele-greep.md` | – |
 
-10.2 is af als L10–L17 slagen en de vijf commando's groen zijn, met een volledige blinde review (`Review R10.2`).
+Lessen nagelopen: 1, 2, 9, 16, 17, 23, 24, 26, 27, 28, 37 en 40 staan hierboven. 3 (grens heeft gevolg): glippen en
+scheuren. 5 (benoem de toestand): "gevallen", "geglipt", "overgeslagen". 6: elke test eerst rood, plus een mutatie
+per criterium. 15 (toestand die eindigt): wie de naald houdt, wordt bij elke overgang gezet en gewist (L11). 19:
+de end-to-end pauzeert vóór de controles. 21 en 22 (grens in elk beeld; melding belooft de volgende handeling): L10
+en L11. 29 (elke toestand een uitgang): de kring van L11 en de drie volgordes van L12. 32 (wat samen in één stap
+gebeurt): sluiten en glippen in dezelfde stap krijgen elk hun eigen moment. 33: een gat wordt herkend aan zijn index.
+36 (twee voorwaarden op dezelfde plek): naald en wondrand tegelijk binnen bereik (L10). Niet van toepassing: 4, 7, 8,
+10–14, 18, 20, 25, 30, 31, 34, 35, 38, 39.
 
 ## Vooraf door experts vast te leggen
 
-- Waar je een naald met het pincet mag opvangen en waar je hem daarna met de naaldvoerder vastklemt (V98).
-- Hoe stevig een pincet een naald houdt, en wat er bij jou gebeurt als beide instrumenten de naald houden: glipt het
-  pincet, buigt de naald, of beweegt het weefsel mee (beslispunt 18).
-- Of je na het uithalen de naald uit het pincet laadt, of hem neerlegt en opnieuw pakt.
+- Waar je een naald met het pincet opvangt en waar je hem daarna met de naaldvoerder vastklemt (V98).
+- Hoe stevig een pincet een naald houdt, en wat er gebeurt als beide instrumenten de naald houden: glipt het pincet,
+  buigt de naald, of beweegt het weefsel mee (besluit 18).
+- Of je na het uithalen de naald uit het pincet laadt, of neerlegt en opnieuw pakt.
+- Of een pincet dat om de naald sluit vlak bij de wondrand ook weefsel meepakt (beslispunt 1).
+
+## Beslispunten 10.2
+
+1. **Naald of wondrand.** Sluit het pincet met de naald tussen de punten terwijl ook een wondrand binnen bereik is, dan
+   pakt het nu (11.2a) de rand. Voorstel: dan pakt het de naald, en de melding zegt dat de rand niet is gepakt. Dat
+   verandert wat een sluiting in 11.2a deed, maar alleen als de naald tussen de punten zit. Alternatief: de rand gaat
+   voor, en opvangen kan alleen weg van de wond. Kies je niets: het voorstel.
+2. **Volgorde van bouwen.** 10.2 raakt dezelfde bestanden als 11.3 en 11.4 (`sim.ts`, de export, de debrief).
+   Voorstel: 11.3, dan 11.4, dan 10.2, elk vanaf de vorige; 10.3 (tegendruk) daarna. Alternatief: 10.2 vóór 11.4, als
+   je het overgeven eerder wilt spelen. Kies je niets: het voorstel.
+
+## Kleine keuzes, door de bouwer gemaakt (10.2, 11 december)
+
+De kleine keuzes 20–27 van 29 november gelden nog. Erbij:
+
+| Keuze | Reden |
+| --- | --- |
+| Alleen T1; in MA pakt het pincet de naald nog niet, en het paneel zegt dat | MA heeft zijn eigen klepmodel zonder maas |
+| Het weefsel in de dubbele greep is de stijfheid van de maas bij de gaten, niet `or.lateral_k_n_mm` | Sinds 11.1 komt de belasting van een gat uit de maas; één boekhouding |
+| Pakken op het moment binnen de stap waarop de opening de naalddikte haalt | Vaste stap (ronde 11, les 37); anders hangt pakken van de beeldsnelheid af |
+| Eén pincet houdt één ding: naald of rand | Twee grepen tegelijk is geen handeling die een pincet kan |
+| Houdkracht op de naald los van die op de rand (2 N tegen 1 N) | Staal tegen weefsel; beide modelgrens zonder bron, beide gelabeld |
+| De nieuwe maten in `setup.forceps`, formaat 6 | Zoals de maten van 10.1; geen nieuwe soort invoer, dus geen nieuw formaat |
+| Nieuwe modelnaam `ok-10.2` | Sluiten om de naald pakt nu: dezelfde invoer geeft een andere uitkomst (les 27) |
+| Geen inzet van de fysica-ontwerper bij de criteria | De dubbele greep is drie lineaire veren met de bestaande uitlezing van de maas; blijkt hij bij het bouwen instabiel, dan mag het (CLAUDE.md, Modelkeuze) |
+| Reviewtype R2 | OK-fysica (dubbele greep, glippen) binnen het bestaande stapmodel; geen nieuw fysisch model |
+| De meting staat in `scripts/dev/r10_2/` | Naspeelbaar, zoals de metingen van ronde 11 |
 
 ---
 
@@ -504,7 +583,7 @@ Daarna volgt het speelmoment van de ronde: een steek met twee handen voelt als h
 
 ## Open
 
-Geen. De criteria van 10.2 en 10.3 komen na het speelmoment van 10.1 opnieuw langs.
+De twee beslispunten van 10.2 (onder "Beslispunten 10.2", 11 december). De criteria van 10.3 komen daarna opnieuw langs.
 
 ## Besloten door jou op 29 november 2026
 

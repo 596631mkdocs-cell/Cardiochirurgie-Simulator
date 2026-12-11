@@ -59,6 +59,8 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
 - Ronde 10.1: `ok_r10_referenties.ts` (de referentie-exports zonder pincet van de code van 10.0: vergelijken, of met
   `--schrijf` opnieuw vastleggen); `fps_ok.mjs` (beeldsnelheid van de OK tijdens een steek, meerdere builds om en om);
   `shot10_1.mjs` (het pincet: beginstand, open, dicht, op het weefsel, naast de naald bij de uitsteek).
+- Ronde 10.2 (meting, geen productcode): `r10_2/proef0_opvangen.ts` (hoe ver de punt uitsteekt als de bek stuit, per
+  naald, en wat sluiten om de naald nu doet).
 - Ronde 11 (meting, geen productcode): `r11_kussen/` (het eerste model met XPBD, het quasi-statische voorstel, hun
   proeven en de beeldsnelheid in de browser; overzicht en commando's in `r11_kussen/README.md`).
 - Ronde 11.1: `r11_fysica_ok.mjs` (N8, herzien na review R11.1 B7: rekentijd van een beeld van precies twee
