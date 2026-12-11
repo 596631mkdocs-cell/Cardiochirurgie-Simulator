@@ -364,7 +364,8 @@ check('U1: trainingsbalk staat bovenaan, over de volle breedte', u1Banner !== nu
 {
   // UI round U5c: header and training banner on phone and tablet (docs/rondes/ronde-U5.md).
   const chrome = async (w, h, route = '#/') => {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900 });
+    // Portrait at phone width without touch: a narrow browser window (U6a asks a touch phone held upright to turn).
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900 && w > h });
     const pg = await ctx.newPage();
     await pg.goto(file + route);
     await pg.waitForTimeout(300);
@@ -417,6 +418,95 @@ check('U1: trainingsbalk staat bovenaan, over de volle breedte', u1Banner !== nu
   check('U5c.3: 1024 px: navigatie op één regel, kop niet hoger dan op 1366 px, ook met het niveaulabel (IC-lijst)', [t1024, t1024ic].every((t) => t.navH <= 48 && t.shown === 7 && t.barH <= t1366.barH) && t1024ic.over <= 0, `nav ${t1024.navH}/${t1024ic.navH} px, kop ${t1024.barH}/${t1024ic.barH} / ${t1366.barH} px, overloop ${t1024ic.over}`);
   check('U5c.4: 1366 px: zeven navigatieknoppen zichtbaar, geen menuknop, balk met uitleg op één regel', t1366.shown === 7 && !t1366.menu && t1366.extraShown && !t1366.uitleg && t1366.bannerH <= 30, JSON.stringify({ shown: t1366.shown, menu: t1366.menu, h: t1366.bannerH }));
   check('U5c.5: versie uit één bron die niet veroudert', t1366.release === 'Prototype R2, in ontwikkeling' && !/R1a|ronde 9|R2\.9/.test(t1366.title + t1366.release) && t1366.title.startsWith('Dienstsimulator kinder-cardiothoracale chirurgie'), `${t1366.release} | ${t1366.title}`);
+}
+{
+  // UI round U6a: the app on a phone, installable and offline, landscape (docs/rondes/ronde-U6.md).
+  const { createServer } = await import('node:http');
+  const { readFileSync: rf, existsSync } = await import('node:fs');
+  const appDir = new URL('../dist/app/', import.meta.url);
+  const types = { html: 'text/html', js: 'text/javascript', webmanifest: 'application/manifest+json', png: 'image/png' };
+  const server = createServer((req, res) => {
+    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html';
+    const f = new URL(path, appDir);
+    if (path.includes('..') || !existsSync(f)) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'content-type': types[path.split('.').pop()] ?? 'application/octet-stream' });
+    res.end(rf(f));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const man = existsSync(new URL('manifest.webmanifest', appDir)) ? JSON.parse(rf(new URL('manifest.webmanifest', appDir), 'utf8')) : {};
+  const icons = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'].every((f) => existsSync(new URL(f, appDir)));
+  const actx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+  const ap = await actx.newPage();
+  const apErrors = [];
+  ap.on('pageerror', (e) => apErrors.push(e.message));
+  await ap.goto(base);
+  const links = await ap.evaluate(() => ({ manifest: document.querySelector('link[rel="manifest"]')?.getAttribute('href'), apple: document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href') }));
+  check('U6a.1: dist/app met manifest (standalone, liggend), service worker en iconen; de pagina linkt ze', man.short_name === 'Dienstsimulator' && man.name?.startsWith('Dienstsimulator') && man.start_url === './' && man.scope === './' && man.display === 'standalone' && man.orientation === 'landscape' && !!man.background_color && !!man.theme_color && man.icons?.some((i) => i.purpose === 'maskable') && icons && existsSync(new URL('sw.js', appDir)) && links.manifest === './manifest.webmanifest' && links.apple === './apple-touch-icon.png', JSON.stringify({ display: man.display, orientation: man.orientation, icons, links }));
+  const sw = await ap.evaluate(async () => {
+    const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 8000))]);
+    const keys = await caches.keys();
+    const cached = keys.length ? (await (await caches.open(keys[0])).keys()).map((r) => new URL(r.url).pathname) : [];
+    return { active: !!reg?.active, keys, cached };
+  });
+  await actx.setOffline(true);
+  await ap.reload();
+  await ap.waitForTimeout(500);
+  const offlineOk = await ap.getByRole('heading', { name: 'Waar wil je mee oefenen?' }).isVisible().catch(() => false);
+  await actx.close();
+  const fctx = await b.newContext();
+  const fp = await fctx.newPage();
+  const fErrors = [];
+  fp.on('pageerror', (e) => fErrors.push(e.message));
+  fp.on('console', (m) => { if (m.type() === 'error' && /service ?worker|sw\.js/i.test(m.text())) fErrors.push(m.text()); });
+  await fp.goto(file + '#/');
+  await fp.waitForTimeout(500);
+  const fileSw = await fp.evaluate(async () => ('serviceWorker' in navigator ? (await navigator.serviceWorker.getRegistrations()).length : 0)).catch(() => 0);
+  await fctx.close();
+  check('U6a.2: over http een service worker met de app in de cache, en offline laadt de app; als bestand geen registratie en geen fout', sw.active && sw.keys.length === 1 && /^dienstsimulator-[0-9a-f]{12}$/.test(sw.keys[0]) && ['/', '/index.html', '/manifest.webmanifest'].every((f) => sw.cached.includes(f)) && offlineOk && fileSw === 0 && fErrors.length === 0 && apErrors.length === 0, JSON.stringify({ sw, offlineOk, fileSw, fErrors, apErrors }).slice(0, 300));
+  // U6a.3: portrait phone asks to turn; landscape phone and a narrow desktop window do not.
+  const rot = [];
+  for (const [w, h, mobile] of [[390, 844, true], [844, 390, true], [390, 844, false]]) {
+    const rctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile });
+    const rp = await rctx.newPage();
+    await rp.goto(base);
+    await rp.waitForTimeout(300);
+    rot.push({ w, h, mobile, hint: await rp.getByTestId('rotate-hint').isVisible(), text: await rp.getByTestId('rotate-hint').innerText().catch(() => ''), banner: await rp.getByRole('complementary', { name: 'Trainingsmelding' }).isVisible(), covered: await rp.evaluate(() => { const r = document.querySelector('.training-banner').getBoundingClientRect(); const el = document.elementFromPoint(r.left + 20, r.top + r.height / 2); return !el?.closest('.training-banner'); }) });
+    await rctx.close();
+  }
+  check('U6a.3: telefoon staand: "Draai je telefoon" onder de zichtbare trainingsbalk; liggend en op een smal desktopvenster niet', rot[0].hint && /Draai je telefoon/.test(rot[0].text) && rot[0].banner && !rot[0].covered && !rot[1].hint && !rot[2].hint, JSON.stringify(rot.map((r) => ({ w: r.w, mobile: r.mobile, hint: r.hint, banner: r.banner, covered: r.covered }))));
+  // U6a.4: install control in the settings.
+  const inst = {};
+  {
+    const ictx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+    const ip = await ictx.newPage();
+    await ip.goto(base);
+    await ip.evaluate(() => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = () => { window.__prompted = true; return Promise.resolve(); }; window.dispatchEvent(e); });
+    await ip.getByRole('button', { name: 'Instellingen' }).click();
+    inst.button = await ip.getByRole('button', { name: 'Installeer als app' }).isVisible();
+    await ip.getByRole('button', { name: 'Installeer als app' }).click();
+    inst.prompted = await ip.evaluate(() => window.__prompted === true);
+    await ictx.close();
+  }
+  {
+    const ictx = await b.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
+    const ip = await ictx.newPage();
+    await ip.goto(base);
+    await ip.getByRole('button', { name: 'Instellingen' }).click();
+    inst.ios = await ip.getByTestId('install-state').innerText().catch(() => '');
+    await ictx.close();
+  }
+  {
+    const ictx = await b.newContext({ viewport: { width: 844, height: 390 } });
+    const ip = await ictx.newPage();
+    await ip.addInitScript(() => { const mm = window.matchMedia.bind(window); window.matchMedia = (q) => (q === '(display-mode: standalone)' ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : mm(q)); });
+    await ip.goto(base);
+    await ip.getByRole('button', { name: 'Instellingen' }).click();
+    inst.standalone = await ip.getByTestId('install-state').innerText().catch(() => '');
+    await ictx.close();
+  }
+  check('U6a.4: installeren vanuit Instellingen: knop als de browser het aanbiedt, uitleg op een iPhone, melding in de geïnstalleerde app', inst.button && inst.prompted && /Deel, dan .*Zet op beginscherm|Deel.*Zet op beginscherm/.test(inst.ios) && /Geïnstalleerd als app/.test(inst.standalone), JSON.stringify(inst));
+  server.close();
 }
 check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder "Voor experts"', (await p.locator('.start-main').count()) === 1 && (await p.locator('.start-main').innerText()).startsWith('IC-dienst') && (await p.getByRole('region', { name: 'Andere oefeningen' }).getByRole('button').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'OK-simulator|MDO|Fysiologie-lab' && (await p.getByRole('region', { name: 'Voor experts' }).getByRole('button').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'Reviewmodus|Parameterregister');
 {

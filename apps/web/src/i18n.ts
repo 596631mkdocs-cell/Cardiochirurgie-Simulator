@@ -4,6 +4,11 @@ export type Lang = 'nl' | 'en';
 const nl = {
   'app.title': 'Dienstsimulator kinder-cardiothoracale chirurgie',
   'app.titleShort': 'Dienstsimulator',
+  'app.install': 'Installeer als app',
+  'app.installIos': 'Als app op je iPhone: tik op Deel, dan op Zet op beginscherm.',
+  'app.installed': 'Geïnstalleerd als app.',
+  'app.rotate': 'Draai je telefoon',
+  'app.rotateBody': 'Op de telefoon werkt de dienstsimulator liggend.',
   'app.release': 'Prototype R2, in ontwikkeling',
   'nav.menu': 'Menu',
   'disclaimer.more': 'Uitleg',
@@ -115,6 +120,11 @@ export type Key = keyof typeof nl;
 const en: Record<Key, string> = {
   'app.title': 'Shift simulator paediatric cardiothoracic surgery',
   'app.titleShort': 'Shift simulator',
+  'app.install': 'Install as app',
+  'app.installIos': 'As an app on your iPhone: tap Share, then Add to Home Screen.',
+  'app.installed': 'Installed as app.',
+  'app.rotate': 'Turn your phone',
+  'app.rotateBody': 'On a phone the shift simulator works in landscape.',
   'app.release': 'Prototype R2, in development',
   'nav.menu': 'Menu',
   'disclaimer.more': 'Explain',

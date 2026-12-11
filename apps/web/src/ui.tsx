@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { navigate, useRoute } from './router';
 import { useApp } from './store';
 import { copyText } from './storage';
+import { InstallControl } from './screens/installApp';
 
 /**
  * "Trainingssimulatie, niet voor klinisch gebruik" (§1, §17.5): one fixed banner above every screen and every
@@ -132,6 +133,7 @@ export function AppHeader({ right }: { right?: ReactNode }) {
               <input type="checkbox" checked={settings.rhythmLabels} onChange={(e) => setSettings({ rhythmLabels: e.target.checked })} />
               {t('settings.rhythmLabels')}
             </label>
+            <InstallControl />
             <label className="check">
               <input type="checkbox" checked={settings.cluesOnRequest} onChange={(e) => setSettings({ cluesOnRequest: e.target.checked })} />
               {t('settings.cluesOnRequest')}
