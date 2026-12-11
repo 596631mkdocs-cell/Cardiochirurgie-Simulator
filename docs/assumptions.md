@@ -1092,3 +1092,8 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   balk. De hoofdregel "Trainingssimulatie, niet voor klinisch gebruik" blijft altijd zichtbaar. Het niveaulabel in de
   kop valt op de telefoon weg; het niveau staat op het startscherm en in de casuslijst. De versie in de kop is
   "Prototype R2, in ontwikkeling" (geen rondenummer, dat veroudert).
+- **A613** (UI, U6a) Op de telefoon is de dienstsimulator een installeerbare web-app (PWA) op GitHub Pages, alleen
+  liggend (manifest `orientation: landscape`; staand op een touchscherm de melding "Draai je telefoon"). De
+  service worker laadt de pagina eerst van het netwerk, zodat een nieuwe versie meteen binnenkomt, en valt offline
+  terug op de cache. `dienstsimulator.html` als los bestand blijft werken zoals het was. Een echte app in de App Store
+  en Play Store (Capacitor) is een latere keuze op dezelfde code.
