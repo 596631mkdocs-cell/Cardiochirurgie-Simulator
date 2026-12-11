@@ -31,8 +31,9 @@ Criteria U4: `docs/rondes/ronde-U4.md`; verslag en tegenlezing: `docs/verslag-ui
 
 ## Volgende stap
 
-1. U5c: alleen de CI en het speelmoment op een telefoon. Daarna, na de keuze van de gebruiker (vraag 6), het IC-bed op
-   de telefoon; daarna het register (veld Groep, knop Opmerking) en een nieuwe Impeccable-audit.
+1. U5c: speelmoment gedaan (11 december, "ziet er beter uit"); samenvoegen zodra de CI groen is. De rest later, in
+   deze volgorde: de app op de telefoon (vraag 7), het IC-bed liggend (vraag 6), het register (veld Groep, knop
+   Opmerking) en een nieuwe Impeccable-audit.
 2. Speelmoment U4 (zie hieronder, vraag 4).
 3. Het IC-scherm wacht tot IC 15.1 en 17.1 zijn samengevoegd. Daarna: als IC 17.1 stand-by levert, de knop Stand-by in de
    medicatietab aanzetten; als IC 17.3 het 12-afleidingen-ECG levert, een plek voor het grote ECG (F8).
@@ -53,10 +54,14 @@ Geen.
    werkwijze en tijdlijn)? Zonder antwoord blijft het zo.
 5. Speelmoment U5: leest het startscherm rustig, en klopt het monitorfragment in de IC-tegel? Zonder antwoord blijft het
    zo.
-6. Het IC-bed op de telefoon (monitor, tegels en zijbalk zijn voor een breed scherm gemaakt): (a) liggend als
-   doelvorm, met een compacte monitor en een melding "draai je telefoon" in staande stand; (b) ook staand, met tabs
-   (monitor, handelingen, patiënt); (c) de telefoon is voor het IC-bed geen doel, met een nette melding. Voorstel (a);
-   zonder antwoord (a).
+6. Beslist (11 december): het IC-bed is op de telefoon alleen liggend beschikbaar (optie a), met een compacte monitor
+   en in staande stand een melding "draai je telefoon". Bouwen later; de gebruiker wil de rest nu niet.
+7. Beslist (11 december): op de telefoon moet het een app zijn, niet een pagina in de browser. Nog te kiezen hoe:
+   (a) een installeerbare web-app (PWA: icoon op het beginscherm, volledig scherm, liggend vastgezet op Android; op
+   iPhone zet de browser liggend niet vast, daar blijft de melding "draai je telefoon"; nodig: de build op een vaste
+   https-plek, bijvoorbeeld GitHub Pages, en een manifest en service worker), of (b) een echte app via Capacitor
+   (App Store en Play Store, liggend overal vast; nodig: Xcode, een Apple-ontwikkelaarsaccount en bouwen per platform).
+   Voorstel (a) eerst; (b) kan later op dezelfde code. Zonder antwoord (a).
 
 ## Nummers
 
