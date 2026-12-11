@@ -1097,3 +1097,7 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   service worker laadt de pagina eerst van het netwerk, zodat een nieuwe versie meteen binnenkomt, en valt offline
   terug op de cache. `dienstsimulator.html` als los bestand blijft werken zoals het was. Een echte app in de App Store
   en Play Store (Capacitor) is een latere keuze op dezelfde code.
+- **A614** (UI, U7) In het parameterregister is de keuzelijst Groep hooguit 320 px breed; een lange groepstitel is in
+  de gesloten lijst afgekapt en staat volledig in de tooltip en in de opengeklapte lijst. De titels zelf blijven zoals
+  het register ze geeft. De knop Opmerking heet voor een schermlezer "Opmerking bij <id>, <profiel>"; in beeld blijft
+  het "Opmerking".

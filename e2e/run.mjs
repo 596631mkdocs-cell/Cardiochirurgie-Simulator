@@ -1097,6 +1097,72 @@ await p.getByLabel('Zoeken').fill('ecmo.cvp_drain_fraction');
 await p.waitForTimeout(200);
 const r6bRow = await p.locator('.regtable tbody tr').first().innerText();
 check('ronde 6b-A.1 (M7): registerscherm toont ecmo.cvp_drain_fraction als placeholder, zonder verzonnen bron', (await p.locator('.regtable tbody tr').count()) === 1 && /placeholder/.test(r6bRow) && /geen bron gecontroleerd/.test(r6bRow), r6bRow.replace(/\s+/g, ' ').slice(0, 160));
+{
+  // UI round U7: the register's Groep field fits the toolbar, and each Opmerking button names its row.
+  const rctx = await b.newContext();
+  const rp = await rctx.newPage();
+  const fit = [];
+  for (const [w, h] of [[1920, 1000], [1366, 768], [1024, 768], [844, 390], [390, 844]]) {
+    await rp.setViewportSize({ width: w, height: h });
+    await rp.goto(file + '#/register');
+    await rp.waitForTimeout(300);
+    fit.push(await rp.evaluate(() => {
+      const bar = document.querySelector('.register .toolbar').getBoundingClientRect();
+      const sel = [...document.querySelectorAll('.register .toolbar label')].find((l) => l.textContent.trim().startsWith('Groep')).querySelector('select');
+      const lab = sel.closest('label').getBoundingClientRect();
+      const s = sel.getBoundingClientRect();
+      const inside = (r) => r.left >= bar.left - 0.5 && r.right <= bar.right + 0.5 && r.top >= bar.top - 0.5 && r.bottom <= bar.bottom + 0.5;
+      const out = [...document.querySelectorAll('.register .toolbar > *')].filter((e) => { const r = e.getBoundingClientRect(); return !inside(r) || r.right > innerWidth + 0.5; }).map((e) => e.textContent.slice(0, 20));
+      return { w: innerWidth, selW: Math.round(s.width), groupInside: inside(lab) && inside(s), out, barRight: Math.round(bar.right), pageOverflow: document.documentElement.scrollWidth - innerWidth };
+    }));
+  }
+  check('U7.1: register: veld Groep hooguit 320 px en binnen de werkbalk; niets steekt buiten werkbalk of venster, de pagina scrolt niet opzij', fit.every((f) => f.selW <= 320 && f.groupInside && f.out.length === 0 && f.barRight <= f.w && f.pageOverflow <= 0), JSON.stringify(fit));
+  // U7.2: tooltip with the full title, full option texts, and the filter as before.
+  await rp.setViewportSize({ width: 1366, height: 768 });
+  await rp.goto(file + '#/register');
+  await rp.waitForTimeout(300);
+  const groupSel = rp.getByLabel('Groep');
+  const opts = await groupSel.locator('option').allInnerTexts();
+  const longest = opts.reduce((a, o) => (o.length > a.length ? o : a), '');
+  const all = await rp.locator('.regtable tbody th[scope="row"]').evaluateAll((ths) => ths.map((t) => t.querySelectorAll('div')[1]?.textContent ?? ''));
+  const pick = opts.find((o) => o.startsWith('Kleine circulatie'));
+  await groupSel.selectOption({ label: pick });
+  await rp.waitForTimeout(200);
+  const picked = await rp.locator('.regtable tbody th[scope="row"]').evaluateAll((ths) => ths.map((t) => t.querySelectorAll('div')[1]?.textContent ?? ''));
+  const tipPick = await groupSel.getAttribute('title');
+  await groupSel.selectOption({ label: longest });
+  await rp.waitForTimeout(200);
+  const tipLong = await groupSel.getAttribute('title');
+  const longW = await groupSel.evaluate((e) => e.getBoundingClientRect().width);
+  check('U7.2: register: Groep toont de keuze met de volle titel als tooltip, opties volledig, filter zoals voorheen', longest.length > 150 && tipLong === longest && longW <= 320 && tipPick === pick && picked.length > 0 && picked.every((g) => g === pick) && picked.length === all.filter((g) => g === pick).length, JSON.stringify({ longest: longest.length, tipLong: tipLong?.length, longW, tipPick, picked: picked.length, inAll: all.filter((g) => g === pick).length }));
+  // U7.3 and U7.4: a name per row for the Opmerking button; a quiet button.
+  await groupSel.selectOption({ label: 'alle' });
+  await rp.getByLabel('Zoeken').fill('anthro.age_default_y');
+  await rp.waitForTimeout(200);
+  const names = await rp.locator('.regtable tbody .fbcell button').evaluateAll((bs) => bs.map((x) => ({ text: [...x.childNodes].filter((c) => !c.classList?.contains('sr-only')).map((c) => c.textContent).join('').trim(), row: x.closest('tr').querySelector('code').textContent + ', ' + x.closest('tr').children[1].textContent })));
+  const accNames = [];
+  for (const btn of await rp.locator('.regtable tbody .fbcell button').all()) accNames.push(await btn.evaluate((x) => x.textContent.replace(/\s+/g, ' ').trim()));
+  const uniqueOk = names.length > 1 && new Set(accNames).size === names.length && names.every((x, i) => x.text === 'Opmerking' && accNames[i] === `Opmerking bij ${x.row}`);
+  const firstRow = names[0].row;
+  await rp.getByRole('button', { name: `Opmerking bij ${firstRow}`, exact: true }).click({ timeout: 5000 });
+  await rp.getByLabel('Opmerking anthro.age_default_y').fill('lijkt hoog (test U7)');
+  await rp.getByRole('button', { name: 'Klaar' }).click();
+  const withNote = await rp.locator('.regtable tbody tr').first().locator('.fbcell button');
+  const noteText = (await withNote.innerText()).trim();
+  const noteSnap = await rp.locator('.regtable tbody tr').first().locator('.fbcell').ariaSnapshot();
+  check('U7.3: register: knop Opmerking heet per rij "Opmerking bij <id>, <profiel>"; met opmerking het begin ervan, potlood niet voorgelezen', uniqueOk && /lijkt hoog/.test(noteText) && /lijkt hoog \(test U7\)/.test(noteSnap) && noteSnap.toLowerCase().includes(`opmerking bij ${firstRow}`) && !noteSnap.includes('✎'), JSON.stringify({ n: names.length, acc: accNames.slice(0, 2), noteText, noteSnap }));
+  await rp.mouse.move(0, 0);
+  const look = await rp.evaluate(() => {
+    const row = document.querySelectorAll('.regtable tbody tr')[1];
+    const btn = row.querySelector('.fbcell button'); const code = row.querySelector('code');
+    const bs = getComputedStyle(btn); const cs = getComputedStyle(code);
+    const probe = document.createElement('span'); probe.style.color = 'var(--text-2)'; row.appendChild(probe);
+    const t2 = getComputedStyle(probe).color; probe.remove();
+    return { weight: bs.fontWeight, color: bs.color, text2: t2, codeWeight: cs.fontWeight, h: btn.getBoundingClientRect().height };
+  });
+  check('U7.4: register: knop Opmerking rustig (gewicht 400, tweede tekstkleur, niet vetter dan de id) en 40 px hoog', look.weight === '400' && look.color === look.text2 && Number(look.weight) <= Number(look.codeWeight) && look.h >= 40, JSON.stringify(look));
+  await rctx.close();
+}
 
 // Round 3: results show data and the learner interprets them (C1–C4 in the browser)
 await p.goto(file + '#/ic');
