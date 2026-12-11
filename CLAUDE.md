@@ -60,9 +60,14 @@ Er werken twee bouwsessies tegelijk, elk op een eigen spoor. Zie `docs/werkplan.
 - **Samenvoegen via een pull request**, niet meer rechtstreeks in `main`: push de rondebranch, open een PR met het
   sjabloon, en voeg pas samen als de CI groen is en de review verwerkt is. Haal vóór de PR `main` binnen
   (`git fetch` en rebase; `.gitattributes` voegt aannames en vragen van beide sporen samen) en draai alles opnieuw.
-- **Review naar gewicht.** Een ronde die modelgedrag, fysica, scoring of formaten verandert: volledige blinde review
-  door Astra (`AGENTS.md`). Een PR met alleen docs, scripts of werkwijze: alleen de CI. Zet in de PR welke van de
-  twee het is.
+- **Review naar gewicht.** Elke pull request krijgt een reviewtype; het domein bepaalt het minimum, de omvang de
+  afbakening. **R0**: docs, scripts, werkwijze en het UI-spoor, alleen de CI (UI plus het speelmoment). **R1**: een
+  afgebakende functie, bugfix of registerwaarde binnen een bestaand mechanisme (GPT-6.2 Sol, High). **R2**: engine,
+  scoring, OK-fysica, numeriek werk of formaten (Astra, Medium of High). **R3**: een nieuw fysisch of fysiologisch
+  model of een architectuurwijziging (Astra, High; Extra High alleen met een vastgelegde reden, nooit Max). **RH**:
+  hercontrole van een herstel, eerst door het overleg zelf. Zet in de PR het type dat jij voorstelt, met één regel
+  reden; het overleg beslist en plant de review (skill `review-plannen`, wachtrij in `docs/sporen/overleg.md`). Een
+  afgebroken of onvolledige review is geen goedkeuring.
 - **Review verwerken.** Zegt de gebruiker "verwerk de review van R<ronde>", zoek dan in dezelfde repo het issue
   `Review R<ronde>` en lees het issue met de reacties (`gh api repos/596631mkdocs-cell/Cardiochirurgie-Simulator/issues`).
   Meld daarna in datzelfde issue welke punten zijn verwerkt (B1, B2, ...), in welke commit, wat je hebt getest en welke
@@ -70,13 +75,14 @@ Er werken twee bouwsessies tegelijk, elk op een eigen spoor. Zie `docs/werkplan.
   De stappen staan in de skill `review-verwerken`.
 - **Tegenlezing vóór de pull request.** Laat een gebouwd subdoel eerst lezen door de subagent `tegenlezer` (blind,
   in een eigen werkmap) en verwerk wat hij vindt. De reviewer heeft weinig berichten; wat de tegenlezer vangt, hoeft
-  Astra niet meer te vinden. De tegenlezing vervangt de review niet.
+  de reviewer niet meer te vinden. De tegenlezing vervangt de review niet. Eén tegenlezing (Opus) is genoeg; een
+  tweede, blinde lezing met Fable alleen bij R3. Bij R0 is ze niet nodig.
 - **Stapelen.** Wacht een pull request op review, bouw dan hooguit één subdoel verder: op een branch vanaf die
   pull request, en met die branch als basis van de nieuwe. Staan er twee open pull requests van je spoor, schrijf dan
   alleen criteria of doe metingen. De review mag per stapel; samenvoegen gaat van onder naar boven.
 - **UI-spoor.** Verandert waar en hoe iets op het scherm staat, niet wat de simulator berekent of zegt: geen wijziging
   in engine, model, scoring of de inhoud van meldingen en debrief. Houd `data-testid`'s heel en pas de end-to-endcontroles
-  mee aan. Eén scherm per pull request. Review: de CI plus het speelmoment van de gebruiker, geen review door Astra.
+  mee aan. Eén scherm per pull request. Review: R0, de CI plus het speelmoment van de gebruiker.
   Een scherm waar een bouwspoor nu in werkt (zie `pnpm stand`) wacht tot die pull request is samengevoegd.
 - **`main` is afgesloten voor bouwsessies.** Een hook (`scripts/werk/bewaak-main.mjs`) blokkeert pushen naar `main`
   en elke andere manier van samenvoegen dan het script hieronder. Een bouwsessie voegt nooit samen, ook niet haar eigen
@@ -100,6 +106,7 @@ ze aan met een korte opdracht, en jij gebruikt ze ook zelf als de situatie past.
 | Eén subdoel bouwen | skill `ronde-bouw`, `/ronde-bouw 10.2` | Referentie, tests eerst, code, controle, tegenlezing, pull request |
 | Een review verwerken | skill `review-verwerken`, `/review-verwerken R10.0` | Per bevinding naspelen, test, herstel, antwoord in het issue |
 | Waar staan we | skill `stand`, `pnpm stand` | Open pull requests, CI, reviews, stapels; ook bij het begin van elke sessie |
+| Reviews plannen (overleg) | skill `review-plannen`, `/review-plannen 59` | Reviewtype, model en reasoning, wachtrij, de Codex-prompt |
 | De vijf controles | `pnpm check` (`--snel` zonder build en end-to-end; `--alleen=test,lint` voor losse stappen) | Korte samenvatting; logs in `.werk/check/` |
 | Pull request openen | `node scripts/werk/pr.mjs --base <basis> --title "…" --body <bestand>` | `gh pr create` werkt in de cloudsessies niet |
 | Lessen uit reviews | `docs/lessen-uit-reviews.md` | Controlelijst bij criteria, eigen controle en tegenlezing |

@@ -9,6 +9,7 @@ import { DemoBar } from '../demo/DemoBar';
 import { fmt } from '../icu/format';
 import { navigate } from '../router';
 import { lastRun, newVariant, startScenario, type FinishedRun } from '../sim/session';
+import { dienstNoot } from '../sim/dienst';
 import { download } from '../storage';
 import { useApp } from '../store';
 import { AppHeader, CopyButton, Disclaimer, P, Panel } from '../ui';
@@ -162,6 +163,7 @@ function DebriefView({ run }: { run: FinishedRun }) {
                 </div>
                 <div className="muted small">{score.weightsNote}</div>
                 <RewoundNote run={run} />
+                {dienstNoot(run) && <div className="muted small" data-testid="dienst-noot">{dienstNoot(run)}</div>}
                 {(run.maxSpeed ?? 1) > 1 && <div className="muted small">Deze run liep (deels) op {run.maxSpeed}× snelheid. Tijdsscores zijn dan minder goed vergelijkbaar; oefen tijdkritische stappen op 1×.</div>}
                 {score.criticalMissed.length > 0 && <div className="warn small">Kritieke stap gemist of te laat: {score.criticalMissed.map((e) => `${e.label} (${e.status})`).join('; ')}.</div>}
               </div>

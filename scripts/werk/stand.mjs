@@ -85,7 +85,7 @@ function report() {
   const open = loose.filter((b) => !stale.has(b));
   if (open.length) lines.push('', `Branches zonder pull request: ${open.join(', ')}`);
 
-  lines.push('', 'Samenvoegen doet de gebruiker op GitHub, na een groene CI en een verwerkte review.');
+  lines.push('', 'Samenvoegen doet het overleg (scripts/werk/samenvoegen.mjs), na een groene CI en een verwerkte review; reviews plannen: skill review-plannen.');
   return lines.join('\n');
 }
 

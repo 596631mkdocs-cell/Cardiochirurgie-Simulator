@@ -4,14 +4,15 @@ import { navigate } from '../router';
 import { APP_LEVELS, useApp } from '../store';
 import { AppHeader, Disclaimer } from '../ui';
 import { MDO_CASES } from '../mdo/cases';
+import { StartMonitor } from './StartMonitor';
 
 
-type Module = { id: string; mark: string; title: string; body: string; meta?: string; go: () => void };
+type Module = { id: string; title: string; body: string; meta?: string; go: () => void };
 
 /** One module as a quiet row in the side list (UI round U1, proposal A). */
 function ModuleRow({ m }: { m: Module }) {
   return (
-    <button className="module-card start-row" data-mark={m.mark} onClick={m.go}>
+    <button className="module-card start-row" onClick={m.go}>
       <span className="start-row-text">
         <span className="module-title">{m.title}</span>
         <span className="module-body">{m.body}</span>
@@ -34,13 +35,13 @@ export function Home({ onStartDemo }: { onStartDemo: () => void }) {
   const shown = SCENARIOS.filter((x) => x.levels.includes(level));
   const complex = shown.filter((x) => x.complexity === 'complex').length;
   const practice: Module[] = [
-    { id: 'ok', mark: 'OK', title: t('nav.ok'), body: t('home.ok.body'), meta: 'technisch bewijs + taak T0', go: () => navigate('ok') },
-    { id: 'mdo', mark: 'MDO', title: t('nav.mdo'), body: t('home.mdo.body'), meta: t('home.mdo.meta', { n: MDO_CASES.length }), go: () => navigate('mdo') },
-    { id: 'lab', mark: 'Lab', title: t('nav.lab'), body: t('home.lab.body'), go: () => navigate('lab') },
+    { id: 'ok', title: t('nav.ok'), body: t('home.ok.body'), go: () => navigate('ok') },
+    { id: 'mdo', title: t('nav.mdo'), body: t('home.mdo.body'), meta: t('home.mdo.meta', { n: MDO_CASES.length }), go: () => navigate('mdo') },
+    { id: 'lab', title: t('nav.lab'), body: t('home.lab.body'), go: () => navigate('lab') },
   ];
   const experts: Module[] = [
-    { id: 'review', mark: 'Rev', title: t('nav.review'), body: t('home.review.body'), go: () => navigate('review') },
-    { id: 'register', mark: 'Reg', title: t('nav.register'), body: t('home.register.body', { n: reg.entries.length }), meta: `placeholder ${s.placeholder} · reviewed ${s.reviewed} · validated ${s.validated}`, go: () => navigate('register') },
+    { id: 'review', title: t('nav.review'), body: t('home.review.body'), go: () => navigate('review') },
+    { id: 'register', title: t('nav.register'), body: t('home.register.body', { n: reg.entries.length }), meta: t('home.register.meta', { p: s.placeholder ?? 0, r: s.reviewed ?? 0, v: s.validated ?? 0 }), go: () => navigate('register') },
   ];
   return (
     <div className="screen">
@@ -63,7 +64,8 @@ export function Home({ onStartDemo }: { onStartDemo: () => void }) {
           </section>
           <section aria-labelledby="mod-h" className="start-block">
             <h2 id="mod-h" className="start-h">{t('home.module.title')}</h2>
-            <button className="module-card start-main primary" data-mark="IC" onClick={() => navigate('ic')}>
+            <button className="module-card start-main primary" onClick={() => navigate('ic')}>
+              <StartMonitor />
               <span className="start-main-text">
                 <span className="module-title">{t('nav.icu')}</span>
                 <span className="module-body">{t('home.icu.body')}</span>

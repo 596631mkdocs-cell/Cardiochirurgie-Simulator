@@ -125,7 +125,7 @@ opnieuw rood gemaakt (les 6); de mutatietabel komt in het verslag.
 | D12 | **Geen blinde termen** (ronde 2, B1): geen item in de wachtrij en geen tekst van het dienstscherm noemt een blinde term van de casus | `ronde15.test.ts` "D12 wachtrij zonder blinde termen" | n.v.t. |
 | D13 | **Een preset die niet kan, start niet** (les 11): een onbekende casus, een casus met een MDO aan bed, een MDO-begin buiten de dienstduur of een niet-positieve duur geven bij de start een fout met het id van het veld | "D13 schema van de dienst" | n.v.t. |
 | D14 | **De losse IC verandert niet** (les 17 en 27). Alle bestaande tests en de end-to-endcontrole slagen ongewijzigd; de nulmetingen van 6b-A geven dezelfde hashes; `ENGINE_VERSION` blijft 0.6.0; de IC los zet de klok nog stil met een MDO aan bed | bestaande tests; "D14 nulmeting ongewijzigd" | groen |
-| D15 | **Op het scherm** (les 19, 25 en 30): start D1, sluit de overdracht, ga om 10:50 naar het MDO; het SpO2-alarm verschijnt in de wachtrij terwijl je in het MDO zit; open de IC (het alarm staat op de monitor), ga terug naar het MDO en leg voor; het dienstoverzicht toont beide taken op één tijdlijn met dezelfde stappen als de dienstlog. De controle zet de klok stil voor ze kijkt en spoelt met een testhaak (`dsim.dienst.advance`), niet met wachten; geen drempel op beelden. De tekst "Trainingssimulatie, geen klinisch hulpmiddel" en de zin over 15.2 staan in beeld | `e2e/run.mjs` "15.1 dienst" | n.v.t. |
+| D15 | **Op het scherm** (les 19, 25 en 30): start D1, sluit de overdracht, ga om 10:50 naar het MDO; het SpO2-alarm verschijnt in de wachtrij terwijl je in het MDO zit; open de IC (het alarm staat op de monitor), ga terug naar het MDO en leg voor; het dienstoverzicht toont beide taken op één tijdlijn met dezelfde stappen als de dienstlog. De controle zet de klok stil voor ze kijkt en spoelt met een testhaak (`dsim.dienst.stappen`; bij het bouwen hernoemd), niet met wachten; geen drempel op beelden. De tekst van de trainingsbalk ("Trainingssimulatie, niet voor klinisch gebruik") en de zin over 15.2 staan in beeld | `e2e/run.mjs` "15.1 dienst" | n.v.t. |
 | D16 | **Wat het overzicht toont, komt uit de dienstlog** (les 1 en 28): elk tijdstip in het overzicht en in de wachtrij is de stap uit de log, omgerekend met dezelfde klokfunctie als de IC (`runner.clock`); niets wordt opnieuw uitgerekend. De IC-debrief van een run uit de dienst zegt dat hij in een dienst is gespeeld (les 33: de run houdt zijn eigen herkomst) | `dienst.test.ts` "D16 overzicht uit de log" | n.v.t. |
 
 ## Vooraf door experts vast te leggen
@@ -183,3 +183,18 @@ Tot er antwoord is, zijn het aannames (A490 en verder), placeholder.
 | Je tekst in het MDO blijft staan als je weggaat; in de log komt alleen het voorgelegde besluit | Een concept is schermtoestand, geen handeling |
 | De IC-taak eindigt zoals de casus (gestabiliseerd, overleden, tijd verstreken); de dienst loopt door tot het MDO besloten is, je de dienst beëindigt of de duur om is | Elke taak houdt haar eigen einde; de dienst eindigt pas als alles klaar is |
 | Nummers: A490–A509, V370–V379 | Blok van ronde 15, toegewezen door de gebruiker (3 december) |
+
+## Stand na de bouw (5 december 2026)
+
+Alle criteria D1–D16 zijn gebouwd en getoetst op `ronde-15-1-dienstklok`. Elk criterium kreeg een mutatieproef. Na
+twee blinde tegenlezingen kwamen er tests bij voor D5, D8, D9, D10, D11, D15 en D16 (zie `docs/verslag-ronde-15.md`).
+Bij de bouw vastgelegd:
+- in een dienst bestaat geen MDO aan bed (A499);
+- te late invoer voor een taak wordt geweigerd (A500);
+- een alarmitem krijgt zijn eindstap (A501);
+- niveau, tips en stilstand buiten het dienstscherm (A502);
+- de testhaak heet `dsim.dienst.stappen`, en de balktekst is die van de app;
+- open voor 15.2: vloeiend rekenen van een deeltaak en invoer in de dienstlog (V373).
+
+Na de reactie van het OK-spoor in #59 heeft het taakcontract een optionele `tot(τ, dt)`: rekenen tot de doorlopende
+tijd, zonder dat de uitkomst verandert. De overige punten voor de OK-taak staan in V373, voor 15.2.

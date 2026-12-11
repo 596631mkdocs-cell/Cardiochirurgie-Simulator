@@ -77,6 +77,8 @@ interface DlgProps {
   runner: ScenarioRunner;
   onAct: (a: RunnerAction) => void;
   onClose: () => void;
+  /** Round 15.1: the ICU is a task in a shift (decision 1a: no MDO at the bed there). */
+  inDienst?: boolean;
 }
 
 const FIO2 = [0.21, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0];
@@ -367,7 +369,7 @@ export function PacingDialog({ runner, onAct, onClose }: DlgProps) {
 }
 
 /** Surgical procedures and mechanical support. */
-export function ProcDialog({ runner, onAct, onClose }: DlgProps) {
+export function ProcDialog({ runner, onAct, onClose, inDienst = false }: DlgProps) {
   const a = runner.scenario.available_actions.procedures;
   const sp = runner.snap.support;
   const adv = runner.patient.p.adv;
@@ -444,9 +446,13 @@ export function ProcDialog({ runner, onAct, onClose }: DlgProps) {
           begint aan bed als de supervisor en de chirurg er zijn (ca. {runner.clock(runner.mdoGatherAt())}). Je kiest een besluit en onderbouwt het;
           het team beslist mee op wat het bij de patiënt ziet.
         </p>
-        <button className="btn" disabled={runner.mdoOpen !== null || runner.mdoGathering} onClick={() => { onAct({ type: 'mdo_request' }); setMsg(`Team bijeengeroepen; het overleg begint om ca. ${runner.clock(runner.mdoGatherAt())}.`); }}>
-          {runner.mdoGathering ? 'Het team is onderweg' : 'Team bijeenroepen voor een besluit'}
-        </button>
+        {inDienst ? (
+          <p className="small" data-testid="mdo-bed-niet-in-dienst">In een dienst kan het team in deze versie niet aan bed bijeenkomen; dat komt later. De geplande MDO-bespreking staat bij de taken bovenaan.</p>
+        ) : (
+          <button className="btn" disabled={runner.mdoOpen !== null || runner.mdoGathering} onClick={() => { onAct({ type: 'mdo_request' }); setMsg(`Team bijeengeroepen; het overleg begint om ca. ${runner.clock(runner.mdoGatherAt())}.`); }}>
+            {runner.mdoGathering ? 'Het team is onderweg' : 'Team bijeenroepen voor een besluit'}
+          </button>
+        )}
       </fieldset>
       {msg && <p className="ok small" aria-live="polite">{msg}</p>}
     </Modal>

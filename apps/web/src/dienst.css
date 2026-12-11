@@ -1,0 +1,15 @@
+/* Round 15.1: the shift screen. The shift bar sits on top; the ICU screen inside it fills the rest. Layout only. */
+.screen.dienst { gap: 6px; }
+.screen.dienst > .screen.icu { height: auto; flex: 1 1 auto; min-height: 0; padding: 0; }
+.screen.dienst > main { overflow: auto; }
+.dienst-balk { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 6px 12px; background: var(--panel, var(--surface)); border-radius: 8px; }
+.dienst-titel { display: flex; flex-direction: column; line-height: 1.2; }
+.dienst-klok { display: flex; align-items: center; gap: 8px; }
+.dienst-taken { display: flex; flex-wrap: wrap; gap: 6px; }
+.wachtrij { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; flex: 1 1 360px; min-width: 0; }
+.wachtrij ul { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; padding: 0; list-style: none; }
+.wachtrij li { display: flex; align-items: center; gap: 6px; padding: 2px 6px; border-radius: 6px; background: var(--surface-2, transparent); font-size: 13px; }
+.wachtrij li.pr-high { outline: 2px solid var(--alarm-high, #d33); }
+.wachtrij li.pr-medium { outline: 1px solid var(--alarm-medium, #e9a23b); }
+.dienst-label { flex-basis: 100%; margin: 0; }
+.dienst-start, .dienst-overzicht { max-width: 980px; }

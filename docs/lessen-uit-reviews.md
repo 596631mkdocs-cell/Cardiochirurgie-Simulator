@@ -128,6 +128,17 @@ waar het vandaan komt.
     van `main` na die precies die invoer gebruikt (intrekken, opnieuw voorschrijven, dezelfde stap), niet alleen de
     vaste referentieruns. Pompen die buiten de opdrachten om starten (reïntubatie) horen in dezelfde boekhouding als de
     rest. (Review R17.1, B1 en B3.)
+36. **Een knop opent wat hij noemt, niet "het laatste".** Een knop die een bepaalde run, poging of uitslag opent, geeft
+    dat object expliciet mee en leest geen gedeelde toestand als `lastRun()`. Test met een andere run ertussen.
+    (Review R15.1, B1.)
+37. **Echte tijd tellen gebeurt per toestand.** Telt een klok echte tijd tussen tikken, verdeel die dan op elk moment
+    dat de stilstand wisselt; anders telt een pauze vlak voor een tik mee. Test met nepklokken tussen twee tikken.
+    (Review R15.1, B2.)
+38. **Wat live gerekend is, staat in de log.** Rekent een taak tussen twee stappen al verder, dan moet de log dat
+    moment bewaren, ook bij het einde; anders eindigt een naspeling ergens anders. (Review R15.1, B4.)
+39. **Eindvoorwaarden gaan over alle taken, en de volgorde komt uit de log.** Geen eindvoorwaarde die een vaste lijst
+    taken noemt, en geen overzicht dat soorten regels na elkaar verzamelt als de log ze door elkaar heeft. (Review
+    R15.1, B5 en B8.)
 40. **Een grens aan beide kanten, gemeten in de grootheid zelf.** Bewaak je dat iets niet te klein wordt, kijk dan ook
     of het niet te groot kan worden (een cel die samengedrukt wordt, kan ook oprekken). Meet een grens in wat ze
     belooft (wanden in elkaar, op hun werkelijke plek), niet in een hulpmaat die alleen in rust klopt. En laat de

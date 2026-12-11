@@ -8,7 +8,7 @@ import { ScenarioRunner } from '@dsim/scenario';
 import { SCENARIOS } from '../index';
 import {
   DREMPEL, ERNST, KANTEL_MIN, N_TREKKINGEN, ORDENINGEN, bevestig, bevestigingUit, screenRij, type Paar, casusMet, gemeten, kandidaten, kantenEffect, kies, MAX_GEKOZEN, MEETMOMENTEN_S, R2_MIN,
-  VARIANTEN, effect, kernvoorwaarden, leesResultaat, modelVingerafdruk, ongeldig, rapport, regressieR2, samenspel, screeningIds, soortVan, speel, tekort,
+  VARIANTEN, effect, kernvoorwaarden, leesResultaat, modelVingerafdruk, ongeldig, rapport, regressieR2, samenspel, samenspelAsync, screeningIds, soortVan, speel, tekort,
   trekkingen, type CasusResultaat, type Uitkomst,
 } from './r6bA4-analyse';
 import { exactJson } from '../../packages/physio-engine/test/exact';
@@ -288,6 +288,12 @@ describe('Tegenlezing PR #53: de code van de analyse zelf, niet alleen het besta
       expect(p.vergelijkingen).toBe(1);
     }
   }, 300_000);
+  it('samenspelAsync rekent precies hetzelfde als samenspel (CI van #59: alleen de pauzes verschillen)', async () => {
+    const s = v7();
+    const c = casus('V7');
+    const gekozen = c.gekozen.map((g) => g.id);
+    expect(exactJson(await samenspelAsync(s, c.kandidaten, gekozen, 16))).toBe(exactJson(samenspel(s, c.kandidaten, gekozen, 16)));
+  }, 300_000);
   it('T2 en T3: samenspel slaat ongeldige trekkingen over en de R² van het eindmoment komt uit de goede runs', () => {
     const s = v7();
     const c = casus('V7');
@@ -441,9 +447,10 @@ describe('Review R6b-A.4', () => {
       }
       expect(md).not.toContain('Geen klein aantal waarden bepaalt dit beloop');
     });
-    it('regressie: vijf andere waarden halen in dezelfde trekkingen wel de grens', () => {
+    it('regressie: vijf andere waarden halen in dezelfde trekkingen wel de grens', async () => {
       const v4 = scenario('V4');
-      const r = samenspel(v4, casus('V4').kandidaten, ['drug.dobutamine.contractility.ec50', 'drug.dobutamine.contractility.emax', 'o2.shunt_base', 'o2.vo2_per_kg', ERNST]);
+      // Async: this one computes for about a minute and must give way to the test runner in between (CI of #59).
+      const r = await samenspelAsync(v4, casus('V4').kandidaten, ['drug.dobutamine.contractility.ec50', 'drug.dobutamine.contractility.emax', 'o2.shunt_base', 'o2.vo2_per_kg', ERNST]);
       expect(r.klein_aantal).toBe(true);
       expect(r.r2_b1).toBeGreaterThan(0.98);
     }, 600_000);

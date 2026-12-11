@@ -988,6 +988,25 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   stilstand ontstond tot het begin van de stap waarin de circulatie terugkwam, zoals de meldingen van de engine die
   momenten noemen. De precisie is één tijdstap. Een periode van één stap blijft als band zichtbaar (minstens 3 px). Het eerste verschil in ritme of circulatie
   ("ritme anders vanaf") volgt dezelfde afspraak (tegenlezing R8c.3 T2).
+- **A510** (IC 17.1, review R17.1 B1) Een voorschrift van een middel waarvan een eerdere, nog niet gestarte opdracht is
+  ingetrokken, is een dosiswijziging, met de wachttijd daarvan, zoals op `main`. In het echt hangt er nog geen spuit. Dit
+  blijft zo, zodat runlogs van `main` met dezelfde versies exact naspelen. Het lumen van de ingetrokken start komt wel
+  meteen vrij (B6). Een eerlijker wachttijd komt met een nieuwe modelversie. Gevolg (tegenlezingen A en B, T4): na één
+  intrekking blijft elk later voorschrift van dat middel in de run een wijziging (30 s in plaats van 180 s).
+- **A511** (IC 17.1, tegenlezing na review R17.1, B T5) Komt een lumen vrij, dan gaat het meteen naar een pomp die
+  loopt of gaat lopen zonder lumen, in de volgorde van de middelen in het formularium. Dit vervangt de zin in A474 dat
+  een vrijgekomen lumen niet alsnog naar zo'n middel gaat. Een spuit die niet loopt maar aan bed hangt (stand-by, of
+  wachtend op hervatten, wijzigen of stoppen), houdt haar lumen tot de verpleegkundige stopt.
+- **A503** (IC 15.1, na de merge van R17.1) Een aanwijzing ("Aanwijzingen op verzoek") gaat in een dienst ook door de
+  dienst: ze staat in de dienstlog en wordt meteen gegeven, ook met de klok stil, zoals los (R17.1 B5).
+- **A504** (IC 15.1, review R15.1 B4) Beëindigt de cursist de dienst tussen twee stappen, dan telt het deel van de
+  eindstap dat al gerekend was mee. De interne dienstlog bewaart die eindtijd in seconden (`eind_t`); een naspeling
+  rekent tot daar. Eindigt de dienst door de klok of door "alles klaar", dan is `eind_t` de eindstap maal dt.
+- **A505** (IC 15.1, review R15.1 B3 en B7) Na het einde is de dienst alleen nog terug te lezen: het overzicht en, als
+  er een voorstel was, het MDO met de paneltekst. Dat terugkijken staat niet in de dienstlog en verandert geen
+  "gezien"-tijd. De IC opent na het einde niet meer (daarvoor is de debrief), en de wachtrij heeft dan geen knoppen.
+- **A506** (IC 15.1, review R15.1 B5) "Alles klaar" geldt voor alle taken van de dienst. Een extra taak die nog loopt
+  (straks de OK), houdt de dienst open tot ze zelf eindigt of de tijd om is.
 - **A290** (11.2a, tegenlezing T1) Onder de losse strook naast de wond ligt in dit model geen tafel (A279 noemde al dat
   er geen contact is). Een vastgehouden rand die je aandrukt, zakt daardoor bijna zonder weerstand weg: 0,4 mm omlaag
   kost 0,038 N, tegen 0,400 N voor hetzelfde pincet dat heel weefsel 0,4 mm indrukt. Naar binnen kantelen en over de
@@ -1061,3 +1080,20 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A609** (UI, U4, tegenlezing T6) De laatste onderdelen van de debrief komen niet tot bovenaan de kolom; er staat
   geen leeg vlak onder om dat af te dwingen. Onderaan de kolom is het onderdeel gemarkeerd dat in de inhoudsopgave
   gekozen is, als het in beeld is, en anders het laatste.
+- **A610** (UI, U5a) De trainingsmelding is een `aside` met de naam "Trainingsmelding" (een landmark), niet meer een
+  `div` met `role="note"`: een notitie is geen landmark, dus een schermlezer die tussen landmarks springt sloeg de
+  melding over. Gevonden met axe (regel `region`) in de audit van 7 december 2026.
+- **A611** (UI, U5a, tegenlezing T4) De kleuren van de monitorkanalen staan op één plek, `COLORS` in
+  `apps/web/src/icu/Monitor.tsx` (ook gebruikt door de debrief-tijdlijn en het startscherm). De CSS-tokens `--ecg`,
+  `--abp`, `--cvp`, `--pap`, `--spo2`, `--co2`, `--temp` en `--alarm-low` werden nergens gebruikt en zijn weg; ze
+  weken bovendien af van `COLORS`.
+- **A612** (UI, U5c) Op een telefoon (≤ 900 px breed of ≤ 500 px hoog) staan de bestemmingen achter een knop "Menu"
+  en is de trainingsbalk één regel; de uitleg over synthetische golfvormen en het P-merkje staat achter "Uitleg" in de
+  balk. De hoofdregel "Trainingssimulatie, niet voor klinisch gebruik" blijft altijd zichtbaar. Het niveaulabel in de
+  kop valt op de telefoon weg; het niveau staat op het startscherm en in de casuslijst. De versie in de kop is
+  "Prototype R2, in ontwikkeling" (geen rondenummer, dat veroudert).
+- **A613** (UI, U6a) Op de telefoon is de dienstsimulator een installeerbare web-app (PWA) op GitHub Pages, alleen
+  liggend (manifest `orientation: landscape`; staand op een touchscherm de melding "Draai je telefoon"). De
+  service worker laadt de pagina eerst van het netwerk, zodat een nieuwe versie meteen binnenkomt, en valt offline
+  terug op de cache. `dienstsimulator.html` als los bestand blijft werken zoals het was. Een echte app in de App Store
+  en Play Store (Capacitor) is een latere keuze op dezelfde code.
