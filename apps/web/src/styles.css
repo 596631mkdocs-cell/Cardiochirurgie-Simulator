@@ -419,7 +419,6 @@ input[type='range'] { accent-color: var(--accent); }
 .level-body { font-size: var(--fs-xs); color: var(--text-2); }
 .module-card.start-main { flex-direction: row; align-items: center; gap: var(--s4); min-height: 0; padding: var(--s4); background: #0e141a; border: 1px solid var(--line); border-radius: var(--r); }
 .module-card.start-main:hover { border-color: var(--accent); background: #101820; }
-.start-main::before { content: attr(data-mark) / ''; flex: none; width: 72px; text-align: center; font: 600 32px var(--font-num); color: var(--accent); }
 .start-main-text { flex: 1; display: flex; flex-direction: column; gap: var(--s1); }
 .start-main .module-title { font-size: var(--fs-lg); }
 .start-main .module-body { font-size: var(--fs-sm); color: var(--text-2); }
@@ -433,16 +432,29 @@ input[type='range'] { accent-color: var(--accent); }
 .start-side .start-h.grp { margin-top: var(--s3); }
 .module-card.start-row { flex-direction: row; align-items: center; gap: var(--s3); min-height: 0; padding: var(--s3) var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
 .module-card.start-row:hover { background: var(--surface-2); border-color: var(--line-strong); }
-.start-row::before { content: attr(data-mark) / ''; flex: none; width: 40px; height: 40px; border-radius: var(--r); background: var(--surface-3); display: grid; place-items: center; font-weight: 700; font-size: var(--fs-xs); color: var(--text-2); }
 .start-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .start-row .module-title { font-size: var(--fs); }
 .start-row .module-body { font-size: var(--fs-xs); color: var(--text-3); }
+/* UI round U5b (docs/rondes/ronde-U5.md): no letter tiles, labels in sentence case, one live monitor fragment,
+ * no empty band under the demo link, and a start screen that stacks on narrow screens. */
+.start.home .start-h { text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); color: var(--text-2); }
+.start-demo { min-height: 0; }
+.start-monitor { flex: none; align-self: center; width: 176px; height: 104px; display: flex; flex-direction: column; gap: 2px; padding: var(--s1) 6px; background: #000; border: 1px solid var(--line); border-radius: var(--r-sm); }
+/* The ICU tile wraps instead of squeezing: the button goes under fragment and text when the column is narrow. */
+.module-card.start-main { flex-wrap: wrap; }
+.start-main-text { flex: 1 1 220px; min-width: 0; }
+@media (max-width: 700px) {
+  .module-card.start-main { flex-direction: column; align-items: stretch; }
+  .start-monitor { width: 100%; height: 76px; }
+  .start-main-go { justify-content: center; }
+}
 .start-row .module-meta { font-size: var(--fs-xs); color: var(--text-3); }
 .start-row-go { flex: none; color: var(--text-3); font-size: 20px; }
 @media (max-width: 900px) {
   .home.start { grid-template-columns: 1fr; }
   .start-hero { padding: var(--s4); }
   .level-grid { flex-direction: column; }
+  .level-card { flex: none; }
   .module-card.start-main { flex-wrap: wrap; }
 }
 

@@ -36,4 +36,32 @@ de ARIA-regels en meet de tekst zelf, ook onder `display: contents`.
 
 ## U5b: startscherm
 
-Criteria volgen in de pull request van U5b, vóór de code.
+Alleen `screens/Home.tsx`, de stijlen van het startscherm en de teksten van het startscherm. De kop (navigatie en
+versielabel) hoort bij elk scherm en volgt in een eigen kleine ronde (U5c).
+
+| | Criterium | Controle |
+| --- | --- | --- |
+| U5b.1 | Geen lettertegels: de rijen onder "Andere oefeningen" en "Voor experts" en de IC-tegel tonen geen afgekorte titel als icoon ("OK", "MDO", "Lab", "Rev", "Reg", de grote letters "IC"); geen `data-mark`, geen `::before`-inhoud | e2e "U5b.1" |
+| U5b.2 | Het moment van het scherm: links in de IC-tegel een klein monitorfragment met twee lopende curves (ECG en arteriële druk) uit de eigen `MonitorRuntime`, op zwart, met dezelfde kleuren (`COLORS`) en schalen als de IC-monitor. Elke curve staat in zijn eigen kleur, beslaat meer dan een kwart van de hoogte en raakt de rand niet (dus niet afgekapt). Decoratief (`aria-hidden`); de trainingsbalk zegt dat golfvormen synthetisch zijn | e2e "U5b.2" |
+| U5b.3 | Bij verminderde beweging tekent het fragment één volle sweep, geteld in signaaltijd (ook op een trage machine), en staat dan stil; na een andere schermbreedte tekent het opnieuw één sweep in plaats van leeg te blijven | e2e "U5b.3": stil, en ≥ 85 % van de breedte getekend, voor en na een andere breedte |
+| U5b.4 | Labels in gewone zinsopbouw: de koppen lezen "Kies je rol", "Kies een module", "Andere oefeningen", "Voor experts", zonder hoofdletters of letterafstand (A601 blijft voor de andere schermen; beslissing van de gebruiker, 10 december) ; de koppen van de IC-scenariolijst, die dezelfde klasse gebruiken, blijven in hoofdletters | e2e \"U5b.4\" |
+| U5b.5 | Geen lege band: het linkervlak eindigt hooguit 40 px onder de demolink, en de demolink is niet hoger dan twee regels tekst (was 130 px door de minimumhoogte van een modulekaart) | e2e "U5b.5" |
+| U5b.6 | Smalle schermen: bij 390×844 en 768×1024 overlappen de rolkaarten niet, elke rolkaart toont zijn hele tekst, en er is geen horizontale scroll; onder 900 px staan beide kolommen onder elkaar. Bij 901–1024 px loopt de IC-tegel niet over: de knop staat erin (eronder als het niet naast elkaar past) en de tekst houdt minstens 200 px | e2e "U5b.6" en "U5b.6b" |
+| U5b.7 | Gewone woorden: de regel bij het register is Nederlands ("… placeholder · … beoordeeld · … gevalideerd") en "technisch bewijs + taak T0" staat niet meer op het startscherm | e2e "U5b.7" |
+| U5b.8 | Alle bestaande controles blijven groen, ook U1 (één hoofdknop, de twee lijsten) | `pnpm check` |
+
+## Tegenlezing U5b
+
+- T1 (blokkerend: `.start-h` veranderde ook de koppen van de IC-scenariolijst): de regel geldt alleen binnen het
+  startscherm; U5b.4 controleert dat de IC-lijst in hoofdletters blijft.
+- T2 (bij 901–1009 px viel de knop uit de IC-tegel): de tegel loopt nu door naar een volgende regel; U5b.6b meet 901,
+  960 en 1024 px.
+- T3 (U5b.2 mat geen kleur en schaal): U5b.2 meet de kleur per curve, de hoogte die hij beslaat en of hij de rand raakt.
+- T4 (na een andere schermbreedte bleef het fragment leeg bij verminderde beweging) en T5 (de sweep stopte op de
+  wandklok): het fragment stopt na één sweep in signaaltijd en begint opnieuw na een andere breedte of een andere
+  bewegingsinstelling; U5b.3 meet de getekende breedte voor en na.
+- T6 (dode en dubbele CSS): weg; de regels voor smalle schermen staan één keer.
+- T7 (`div` van `Sweep` binnen de knop): niet verwerkt. Toegankelijkheid en klikken werken (nagespeeld door de
+  tegenlezer); `Sweep` is gedeeld met de IC-monitor en blijft in deze ronde ongemoeid.
+- T8: Engels meervoud "placeholders" verwerkt; een wisseling van de bewegingsinstelling werkt nu tijdens het kijken.
+  Verbruik ongeveer 2 % van één kern zolang het startscherm open staat; geaccepteerd.
