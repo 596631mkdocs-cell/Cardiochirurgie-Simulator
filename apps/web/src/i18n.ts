@@ -3,7 +3,11 @@ export type Lang = 'nl' | 'en';
 
 const nl = {
   'app.title': 'Dienstsimulator kinder-cardiothoracale chirurgie',
-  'app.release': 'Release R2.9 · ronde 9: naald en naaldvoerder',
+  'app.titleShort': 'Dienstsimulator',
+  'app.release': 'Prototype R2, in ontwikkeling',
+  'nav.menu': 'Menu',
+  'disclaimer.more': 'Uitleg',
+  'disclaimer.short': 'Trainingssimulatie',
   'disclaimer.main': 'Trainingssimulatie, niet voor klinisch gebruik',
   'disclaimer.label': 'Trainingsmelding',
   'disclaimer.waves': 'Golfvormen zijn synthetisch.',
@@ -110,7 +114,11 @@ export type Key = keyof typeof nl;
 
 const en: Record<Key, string> = {
   'app.title': 'Shift simulator paediatric cardiothoracic surgery',
-  'app.release': 'Release R2.9 · round 9: needle and needle holder',
+  'app.titleShort': 'Shift simulator',
+  'app.release': 'Prototype R2, in development',
+  'nav.menu': 'Menu',
+  'disclaimer.more': 'Explain',
+  'disclaimer.short': 'Training simulation',
   'disclaimer.main': 'Training simulation, not for clinical use',
   'disclaimer.label': 'Training notice',
   'disclaimer.waves': 'Waveforms are synthetic.',

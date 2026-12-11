@@ -25,6 +25,25 @@ startscherm; in U5a blijft de berekende stijl van elk element gelijk, behalve he
 | U5a.4 | Verder geen verschil: op start, IC-lijst, register, lab, review, MDO en OK is de berekende stijl van elk element gelijk aan `main`, behalve `.pmark` | eigen controle (meetscript, uitkomst in de pull request) |
 | U5a.5 | Alle bestaande controles blijven groen | `pnpm check` |
 
+## U5c: kop en trainingsbalk op telefoon en tablet
+
+Aanleiding: na U5b vond de gebruiker de telefoon nog steeds lelijk (11 december). Op 390×844 nam de kop met zeven
+navigatieknoppen onder elkaar ruim een halve schermhoogte in, en de trainingsbalk liep over drie regels en werd
+afgesneden; liggend (844×390) waren kop en balk samen 170 px van de 390. De kop en de balk staan op elk scherm; deze
+ronde verandert alleen die twee, niet wat eronder staat. Desktop (≥ 1181 px) blijft gelijk.
+
+| | Criterium | Controle |
+| --- | --- | --- |
+| U5c.1 | Telefoon (390×844 staand, 844×390 liggend): de kop is één regel van hooguit 56 px met een korte titel, een knop "Menu" en "Instellingen". De navigatie is verborgen tot "Menu"; dan staan alle zeven bestemmingen in beeld, en een keuze navigeert en sluit het menu. Escape sluit het ook | e2e "U5c.1" |
+| U5c.2 | Telefoon: de trainingsbalk is één regel (28 px) met de volledige hoofdregel "Trainingssimulatie, niet voor klinisch gebruik", niet afgesneden. De uitleg (golfvormen synthetisch, P-merkje) zit achter een knop "Uitleg" in de balk en is met één tik te lezen | e2e "U5c.2" |
+| U5c.3 | Tablet en smalle laptop (1024 px): de navigatie staat op één regel; de kop is niet hoger dan op 1366 px | e2e "U5c.3" |
+| U5c.4 | Desktop (1366 px) blijft gelijk: alle navigatieknoppen zichtbaar, geen knop "Menu", balk en uitleg in één regel zoals in U5a | e2e "U5c.4" |
+| U5c.5 | Eén bron voor de versie, die niet veroudert: de kop zegt "Prototype R2, in ontwikkeling" in plaats van "Release R2.9 · ronde 9", en de tabtitel volgt `app.title` in plaats van "R1a" | e2e "U5c.5" |
+| U5c.6 | Alle bestaande controles blijven groen | `pnpm check` |
+
+Niet in deze ronde: het IC-bed op de telefoon (monitor, tegels en zijbalk zijn voor een breed scherm gemaakt). Dat is
+een eigen ronde, na een keuze van de gebruiker (zie de werkstand).
+
 ## Tegenlezing U5a
 
 T1 (regelhoogte niet gemeten): U5a.2 meet nu ook regelhoogte en breedte. T2 (P-merkje op de urinetegel van de IC

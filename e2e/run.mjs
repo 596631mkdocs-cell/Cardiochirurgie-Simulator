@@ -361,6 +361,63 @@ check('U1: trainingsbalk staat bovenaan, over de volle breedte', u1Banner !== nu
   check('U5b.6b: 901–1024 px: de IC-tegel loopt niet over, de knop staat erin, de tekst houdt ≥ 200 px', tile.every((t) => t.over <= 1 && t.goOut <= 0 && t.text >= 200), JSON.stringify(tile));
   check('U5b.6: smalle schermen: rolkaarten zonder overlap, hele tekst, geen horizontale scroll, één kolom', nres.every((r) => r.overlap === 0 && r.clipped === 0 && r.over <= 0 && r.stacked), JSON.stringify(nres));
 }
+{
+  // UI round U5c: header and training banner on phone and tablet (docs/rondes/ronde-U5.md).
+  const chrome = async (w, h, route = '#/') => {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900 });
+    const pg = await ctx.newPage();
+    await pg.goto(file + route);
+    await pg.waitForTimeout(300);
+    return { ctx, pg };
+  };
+  const navState = (pg) => pg.evaluate(() => {
+    const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+    const inView = (e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; };
+    const bar = document.querySelector('.appbar').getBoundingClientRect();
+    const items = [...document.querySelectorAll('nav[aria-label="Hoofdmenu"] .navbtn')];
+    const nav = document.querySelector('nav[aria-label="Hoofdmenu"]').getBoundingClientRect();
+    const banner = document.querySelector('.training-banner');
+    const main = banner.querySelector('strong');
+    return {
+      barH: Math.round(bar.height), navH: Math.round(nav.height), menu: vis(document.querySelector('.menu-btn')),
+      items: items.length, shown: items.filter(vis).length, allInView: items.every((e) => vis(e) && inView(e)),
+      bannerH: Math.round(banner.getBoundingClientRect().height), mainText: main.innerText, mainCut: main.scrollWidth > main.clientWidth + 1,
+      extraShown: vis(banner.querySelector('.banner-extra')), uitleg: vis(banner.querySelector('.banner-more')),
+      release: document.querySelector('.brand-sub')?.innerText ?? '', title: document.title,
+    };
+  });
+  const phone = [];
+  for (const [w, h] of [[390, 844], [844, 390]]) {
+    const { ctx, pg } = await chrome(w, h);
+    const closed = await navState(pg);
+    await pg.getByRole('button', { name: 'Menu' }).click();
+    const open = await navState(pg);
+    await pg.keyboard.press('Escape');
+    const esc = await navState(pg);
+    await pg.getByRole('button', { name: 'Menu' }).click();
+    await pg.locator('nav[aria-label="Hoofdmenu"]').getByRole('button', { name: 'Fysiologie-lab' }).click();
+    await pg.waitForTimeout(200);
+    const after = { ...(await navState(pg)), hash: await pg.evaluate(() => location.hash) };
+    await pg.getByRole('button', { name: 'Uitleg' }).click();
+    const expl = await pg.evaluate(() => { const e = document.querySelector('.banner-extra'); return { shown: !!e && e.getClientRects().length > 0, text: e?.innerText ?? '' }; });
+    phone.push({ w, h, closed, open, esc, after, expl });
+    await ctx.close();
+  }
+  check('U5c.1: telefoon: kop één regel ≤ 56 px; navigatie achter "Menu", alle zeven in beeld, keuze navigeert en sluit, Escape sluit', phone.every((r) => r.closed.barH <= 56 && r.closed.menu && r.closed.shown === 0 && r.open.items === 7 && r.open.allInView && r.esc.shown === 0 && r.after.shown === 0 && r.after.hash === '#/lab'), JSON.stringify(phone.map((r) => ({ w: r.w, bar: r.closed.barH, shown: [r.closed.shown, r.open.shown, r.esc.shown, r.after.shown], inView: r.open.allInView, hash: r.after.hash }))));
+  check('U5c.2: telefoon: trainingsbalk één regel met de hele hoofdregel; uitleg met één tik', phone.every((r) => r.closed.bannerH <= 30 && r.closed.mainText === 'Trainingssimulatie, niet voor klinisch gebruik' && !r.closed.mainCut && !r.closed.extraShown && r.closed.uitleg && r.expl.shown && /Golfvormen zijn synthetisch/.test(r.expl.text) && /\bP\b/.test(r.expl.text)), JSON.stringify(phone.map((r) => ({ w: r.w, h: r.closed.bannerH, cut: r.closed.mainCut, extra: r.expl.shown }))));
+  const tab = await chrome(1024, 768);
+  const t1024 = await navState(tab.pg);
+  await tab.pg.goto(file + '#/ic');
+  await tab.pg.waitForTimeout(300);
+  const t1024ic = { ...(await navState(tab.pg)), over: await tab.pg.evaluate(() => document.documentElement.scrollWidth - innerWidth) };
+  await tab.ctx.close();
+  const desk = await chrome(1366, 768);
+  const t1366 = await navState(desk.pg);
+  await desk.ctx.close();
+  check('U5c.3: 1024 px: navigatie op één regel, kop niet hoger dan op 1366 px, ook met het niveaulabel (IC-lijst)', [t1024, t1024ic].every((t) => t.navH <= 48 && t.shown === 7 && t.barH <= t1366.barH) && t1024ic.over <= 0, `nav ${t1024.navH}/${t1024ic.navH} px, kop ${t1024.barH}/${t1024ic.barH} / ${t1366.barH} px, overloop ${t1024ic.over}`);
+  check('U5c.4: 1366 px: zeven navigatieknoppen zichtbaar, geen menuknop, balk met uitleg op één regel', t1366.shown === 7 && !t1366.menu && t1366.extraShown && !t1366.uitleg && t1366.bannerH <= 30, JSON.stringify({ shown: t1366.shown, menu: t1366.menu, h: t1366.bannerH }));
+  check('U5c.5: versie uit één bron die niet veroudert', t1366.release === 'Prototype R2, in ontwikkeling' && !/R1a|ronde 9|R2\.9/.test(t1366.title + t1366.release) && t1366.title.startsWith('Dienstsimulator kinder-cardiothoracale chirurgie'), `${t1366.release} | ${t1366.title}`);
+}
 check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder "Voor experts"', (await p.locator('.start-main').count()) === 1 && (await p.locator('.start-main').innerText()).startsWith('IC-dienst') && (await p.getByRole('region', { name: 'Andere oefeningen' }).getByRole('button').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'OK-simulator|MDO|Fysiologie-lab' && (await p.getByRole('region', { name: 'Voor experts' }).getByRole('button').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'Reviewmodus|Parameterregister');
 {
   // UI round U1, own context so the setting does not leak: night mode dims surfaces, not the alarms, and a tile

@@ -471,3 +471,47 @@ input[type='range'] { accent-color: var(--accent); }
 /* Case list: one main action per screen, so the start button of each case card is an ordinary button. */
 .scen-card .btn.primary { background: var(--surface-2); border-color: var(--line-strong); color: var(--text); }
 .scen-card .btn.primary:hover { background: var(--surface-3); border-color: var(--accent); }
+
+/* UI round U5c (docs/rondes/ronde-U5.md): the header and the training banner on tablet and phone.
+ * Desktop stays as it was: long title, the release line, all destinations, the banner with its explanation. */
+.menu-btn, .brand-short, .banner-more { display: none; }
+@media (max-width: 1180px) {
+  /* Tablet and small laptop: a short title and slimmer buttons keep the destinations on one row. */
+  .brand-long, .brand-sub { display: none; }
+  .brand-short { display: inline; }
+  .nav { flex-wrap: nowrap; }
+  .navbtn { padding: 0 10px; white-space: nowrap; }
+  .level-chip { white-space: nowrap; }
+}
+@media (max-width: 900px), (max-height: 500px) {
+  /* Phone: one row of header; the destinations open under "Menu". */
+  .appbar { padding: var(--s1) var(--s3); min-height: 48px; gap: var(--s2); }
+  .menu-btn { display: inline-flex; align-items: center; order: 2; margin-left: auto; }
+  .appbar-right { order: 3; margin-left: 0; }
+  .appbar-right .level-chip { display: none; }
+  .nav { display: none; }
+  .nav.open {
+    display: flex; flex-direction: column; flex-wrap: nowrap; gap: 2px; position: absolute; z-index: 60;
+    top: 100%; left: var(--s2); right: var(--s2); max-height: calc(100vh - var(--banner-h) - 64px); overflow-y: auto;
+    padding: var(--s2); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+  .nav.open .navbtn { justify-content: flex-start; text-align: left; width: 100%; }
+}
+@media (max-width: 700px), (max-height: 500px) {
+  /* Phone: the banner is one line with the whole warning; the explanation opens under it. */
+  :root { --banner-h: 28px; }
+  .training-banner { white-space: nowrap; flex-wrap: nowrap; overflow: visible; gap: var(--s2); }
+  .training-banner strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .banner-more {
+    display: inline-flex; align-items: center; flex: none; margin-left: auto; min-height: 22px; padding: 0 var(--s2);
+    background: transparent; color: var(--banner-ink); border: 1px solid var(--banner-line); border-radius: var(--r-sm);
+    font-size: var(--fs-xs); cursor: pointer;
+  }
+  .training-banner .banner-extra { display: none; }
+  .training-banner.more .banner-extra {
+    display: block; position: absolute; top: 100%; left: 0; right: 0; padding: var(--s2) var(--s3);
+    white-space: normal; overflow: visible; line-height: 1.35; color: var(--banner-ink);
+    background: var(--banner-bg); border-bottom: 1px solid var(--banner-line); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  }
+}

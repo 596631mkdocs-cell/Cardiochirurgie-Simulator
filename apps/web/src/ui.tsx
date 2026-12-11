@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { navigate, useRoute } from './router';
 import { useApp } from './store';
 import { copyText } from './storage';
@@ -9,10 +9,19 @@ import { copyText } from './storage';
  */
 export function TrainingBanner() {
   const { t } = useApp();
+  const [more, setMore] = useState(false);
+  // The browser tab carries the app's own title (UI round U5c), so there is one source for name and version.
+  useEffect(() => {
+    document.title = `${t('app.title')} · ${t('disclaimer.short')}`;
+  }, [t]);
   return (
-    <aside className="training-banner" aria-label={t('disclaimer.label')}>
+    <aside className={more ? 'training-banner more' : 'training-banner'} aria-label={t('disclaimer.label')}>
       <strong>{t('disclaimer.main')}</strong>
-      <span className="banner-extra">
+      {/* On a phone the explanation sits behind this button (U5c); on wider screens it is always shown. */}
+      <button type="button" className="banner-more" aria-expanded={more} aria-controls="banner-extra" onClick={() => setMore((m) => !m)}>
+        {t('disclaimer.more')}
+      </button>
+      <span className="banner-extra" id="banner-extra">
         {t('disclaimer.waves')} <PlaceholderText />
       </span>
     </aside>
@@ -62,15 +71,29 @@ export function AppHeader({ right }: { right?: ReactNode }) {
   const { t, settings, setSettings } = useApp();
   const route = useRoute();
   const [open, setOpen] = useState(false);
+  // On a phone the destinations sit behind "Menu" (UI round U5c); on wider screens the menu button is hidden.
+  const [menu, setMenu] = useState(false);
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menu]);
   return (
     <header className="appbar">
       <div className="brand">
-        <span className="brand-title">{t('app.title')}</span>
+        <span className="brand-title" title={t('app.title')}>
+          <span className="brand-long">{t('app.title')}</span>
+          <span className="brand-short">{t('app.titleShort')}</span>
+        </span>
         <span className="brand-sub">{t('app.release')}</span>
       </div>
-      <nav aria-label="Hoofdmenu" className="nav">
+      <button type="button" className="navbtn menu-btn" aria-expanded={menu} aria-controls="hoofdmenu" onClick={() => setMenu((m) => !m)}>
+        {t('nav.menu')}
+      </button>
+      <nav aria-label="Hoofdmenu" className={menu ? 'nav open' : 'nav'} id="hoofdmenu">
         {NAV.map(([name, key]) => (
-          <button key={name} className={route.name === name ? 'navbtn active' : 'navbtn'} onClick={() => navigate(name)} aria-current={route.name === name ? 'page' : undefined}>
+          <button key={name} className={route.name === name ? 'navbtn active' : 'navbtn'} onClick={() => { setMenu(false); navigate(name); }} aria-current={route.name === name ? 'page' : undefined}>
             {t(key)}
           </button>
         ))}
