@@ -33,6 +33,7 @@ staat in `docs/tijdpad-R2.md`. Nieuwe rondes staan elk in een eigen bestand in
 | 17 | IC | De patiënt aan bed (na het speelmoment van 2 december) | 17.1 in PR #50, review R17.1 (#58) verwerkt; criteria 17.3a–d klaar, beslispunten 1–6 open | `docs/rondes/ronde-17.md` |
 | U3 | UI | IC aan bed (B) en voorschrijven (B), met F6, F7 en F10 uit het speelmoment van 2 december | samengevoegd (#41); aanvulling U3.11–U3.15 uit #38 in review | `docs/rondes/ronde-U3.md` |
 | U4 | UI | Debrief als verslag in lagen (B): inhoudsopgave, één kolom, in het kort en beslismomenten bovenaan | in review | `docs/rondes/ronde-U4.md` |
+| U5 | UI | U5a basis (één :root, P-merkje 12 px, trainingsmelding als landmark); U5b startscherm | U5a in review | `docs/rondes/ronde-U5.md` |
 
 ## Ronde 1 — Eerlijke beoordeling en terugkoppeling (klaar)
 

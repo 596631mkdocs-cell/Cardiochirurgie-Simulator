@@ -92,6 +92,19 @@ Een smalle balk van 28 px bovenaan elk scherm, in een warme, gedempte kleur die 
 placeholders. Hij staat boven de navigatie en boven dialogen en panelen; hij is niet weg te klikken. Nu staat hij als
 tweede regel onder de kop en wordt hij door elke modale dialoog gedimd en deels bedekt (zie [07](huidig/07-voorschrijven.png)).
 
+## Richting (U5)
+
+Vastgelegd na de audit van december 2026 (unslop en Impeccable), voor elk volgend scherm:
+
+- **Karakter:** nuchter, exact, rustig onder druk. Geen versiering die niets zegt.
+- **Wereld:** een IC-box 's nachts: een donkere monitor, de groene ECG-lijn, de blauwe gloed van pompdisplays. De
+  neutrale kleuren blijven het grafiet van deze basis, het accent `--accent`.
+- **Eén moment per scherm.** Op het startscherm een klein, levend monitorfragment uit de eigen engine; op de
+  IC-schermen zijn monitor en trends dat moment al.
+- **Signatuur:** het P-merkje is het enige teken voor "nog niet door een expert beoordeeld", overal dezelfde vorm.
+- **Niet doen:** lettertegels als iconen, labels in hoofdletters met letterafstand op nieuwe schermen, lege
+  opvulling, versielabels die niet kloppen.
+
 ## Wat het kost
 
 De basis is vooral `apps/web/src/styles.css` en `icu.css`: de variabelen vervangen en de alarmklassen herschrijven.
