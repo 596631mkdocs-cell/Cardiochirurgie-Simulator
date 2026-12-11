@@ -37,8 +37,9 @@ Criteria U4: `docs/rondes/ronde-U4.md`; verslag en tegenlezing: `docs/verslag-ui
 
 ## Volgende stap
 
-1. U7 (register): de CI. Daarna de nieuwe Impeccable-audit van alle schermen (`docs/ui/audit-2026-12-11.md`) en de
-   rondes die daaruit volgen; het IC-bed liggend (vraag 6) wacht op het IC-scherm (#80).
+1. U7 (register, #88): de CI. De audit van alle schermen staat in `docs/ui/audit-2026-12-11.md` (14/20, Goed; zwak:
+   de telefoon liggend). Voorstel daaruit: U8 lab en OK op de telefoon liggend, U9 kleine tekst en kleine doelen
+   buiten de IC, en na #80 het IC-bed liggend (vraag 6) met de IC-punten uit de audit. Zie vraag 8.
 2. Speelmoment U4 (zie hieronder, vraag 4).
 3. Het IC-scherm wacht tot IC 15.1 en 17.1 zijn samengevoegd. Daarna: als IC 17.1 stand-by levert, de knop Stand-by in de
    medicatietab aanzetten; als IC 17.3 het 12-afleidingen-ECG levert, een plek voor het grote ECG (F8).
@@ -67,6 +68,11 @@ Geen.
    https-plek, bijvoorbeeld GitHub Pages, en een manifest en service worker), of (b) een echte app via Capacitor
    (App Store en Play Store, liggend overal vast; nodig: Xcode, een Apple-ontwikkelaarsaccount en bouwen per platform).
    Gekozen (11 december): (a) eerst, in U6a; (b) kan later op dezelfde code.
+
+8. Audit 11 december: volgorde van de volgende rondes (U8 lab en OK op de telefoon, U9 kleine tekst en doelen, daarna
+   het IC-bed liggend na #80), en voor de OK op de telefoon: alleen een eerlijke melding "deze oefening vraagt muis en
+   toetsen" (voorstel), of ook een aanraakbediening (een eigen OK-ronde, ander spoor). Zonder antwoord: deze volgorde
+   en alleen de melding.
 
 ## Nummers
 
