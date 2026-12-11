@@ -1087,3 +1087,8 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   `apps/web/src/icu/Monitor.tsx` (ook gebruikt door de debrief-tijdlijn en het startscherm). De CSS-tokens `--ecg`,
   `--abp`, `--cvp`, `--pap`, `--spo2`, `--co2`, `--temp` en `--alarm-low` werden nergens gebruikt en zijn weg; ze
   weken bovendien af van `COLORS`.
+- **A612** (UI, U5c) Op een telefoon (≤ 900 px breed of ≤ 500 px hoog) staan de bestemmingen achter een knop "Menu"
+  en is de trainingsbalk één regel; de uitleg over synthetische golfvormen en het P-merkje staat achter "Uitleg" in de
+  balk. De hoofdregel "Trainingssimulatie, niet voor klinisch gebruik" blijft altijd zichtbaar. Het niveaulabel in de
+  kop valt op de telefoon weg; het niveau staat op het startscherm en in de casuslijst. De versie in de kop is
+  "Prototype R2, in ontwikkeling" (geen rondenummer, dat veroudert).
