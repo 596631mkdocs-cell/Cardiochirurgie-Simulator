@@ -1113,10 +1113,10 @@ check('ronde 6b-A.1 (M7): registerscherm toont ecmo.cvp_drain_fraction als place
       const s = sel.getBoundingClientRect();
       const inside = (r) => r.left >= bar.left - 0.5 && r.right <= bar.right + 0.5 && r.top >= bar.top - 0.5 && r.bottom <= bar.bottom + 0.5;
       const out = [...document.querySelectorAll('.register .toolbar > *')].filter((e) => { const r = e.getBoundingClientRect(); return !inside(r) || r.right > innerWidth + 0.5; }).map((e) => e.textContent.slice(0, 20));
-      return { w: innerWidth, selW: Math.round(s.width), groupInside: inside(lab) && inside(s), out, barRight: Math.round(bar.right) };
+      return { w: innerWidth, selW: Math.round(s.width), groupInside: inside(lab) && inside(s), out, barRight: Math.round(bar.right), pageOverflow: document.documentElement.scrollWidth - innerWidth };
     }));
   }
-  check('U7.1: register: veld Groep hooguit 320 px en binnen de werkbalk; niets steekt buiten werkbalk of venster', fit.every((f) => f.selW <= 320 && f.groupInside && f.out.length === 0 && f.barRight <= f.w), JSON.stringify(fit));
+  check('U7.1: register: veld Groep hooguit 320 px en binnen de werkbalk; niets steekt buiten werkbalk of venster, de pagina scrolt niet opzij', fit.every((f) => f.selW <= 320 && f.groupInside && f.out.length === 0 && f.barRight <= f.w && f.pageOverflow <= 0), JSON.stringify(fit));
   // U7.2: tooltip with the full title, full option texts, and the filter as before.
   await rp.setViewportSize({ width: 1366, height: 768 });
   await rp.goto(file + '#/register');

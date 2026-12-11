@@ -15,6 +15,10 @@ Criteria: `docs/rondes/ronde-U7.md`. Eén scherm (`screens/Register.tsx`) en de 
 - Alleen de U7-controles draaien: `node e2e/u7-alleen.mjs` (leest het U7-blok uit `e2e/run.mjs`).
 - Schermafdrukken na de ronde: `docs/ui/u7/` (maken met `node docs/ui/u7/maak.mjs`).
 
+- **Gevonden in de audit na de pull request:** de verborgen rijnaam (`.sr-only`, `position: absolute`) ontsnapte aan
+  het scrollvak van de tabel, waardoor de hele pagina op 844 px 177 px en op 390 px 631 px opzij scrolde. Het
+  scrollvak is nu hun bevattend blok (`position: relative`); U7.1 controleert ook dat de pagina niet opzij scrolt.
+
 ## Wat nog niet klopt
 
 - De tabel zelf is minstens 1073 px breed; op een tablet of telefoon scrolt hij binnen zijn vak horizontaal. Dat was zo

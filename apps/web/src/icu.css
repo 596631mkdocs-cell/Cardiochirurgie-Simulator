@@ -578,6 +578,9 @@ main.debrief > .dsec:focus-visible { outline: 2px solid var(--focus); outline-of
    for a screen reader. */
 .register .reg-group { min-width: 0; max-width: 100%; }
 .register .reg-group select { flex: 0 1 auto; min-width: 0; max-width: 320px; text-overflow: ellipsis; }
+/* The row names are .sr-only (position: absolute); the table's scroll box is their containing block, so they stay
+   inside it instead of widening the page. */
+.register .reg-wrap { position: relative; }
 .register .fb-btn { font-weight: 400; color: var(--text-2); padding: 0 var(--s2); text-align: left; }
 .register .fb-btn:hover { color: var(--text); }
 .register .fb-btn.has-note { color: var(--text); }

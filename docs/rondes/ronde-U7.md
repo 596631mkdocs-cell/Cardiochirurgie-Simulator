@@ -22,7 +22,7 @@ het register aangevuld.
 
 | | Criterium | Controle |
 | --- | --- | --- |
-| U7.1 | Het veld Groep past: bij 1920×1000, 1366×768, 1024×768, 844×390 en 390×844 is de keuzelijst hooguit 320 px breed, staan label en keuzelijst binnen de werkbalk, en steekt geen element van de werkbalk buiten de werkbalk of het venster uit | e2e "U7.1" |
+| U7.1 | Het veld Groep past: bij 1920×1000, 1366×768, 1024×768, 844×390 en 390×844 is de keuzelijst hooguit 320 px breed, staan label en keuzelijst binnen de werkbalk, en steekt geen element van de werkbalk buiten de werkbalk of het venster uit; de pagina scrolt niet opzij | e2e "U7.1" |
 | U7.2 | De keuzelijst toont de gekozen groep (afgekapt als hij niet past) en de volledige titel als tooltip; de opties houden hun volledige titel, en kiezen filtert zoals voorheen (alle zichtbare rijen horen bij die groep, even veel rijen als het register in die groep heeft) | e2e "U7.2" |
 | U7.3 | De knop Opmerking zegt in beeld nog steeds "Opmerking", maar heeft voor een schermlezer een eigen naam per rij: "Opmerking bij <id>, <profiel>". Met een opmerking erin toont de knop het begin ervan; het potloodje wordt niet voorgelezen | e2e "U7.3" |
 | U7.4 | De knop is rustig: normaal gewicht (400) en de tweede tekstkleur (`--text-2`), niet vetter of helderder dan de parameter-id in dezelfde rij; hij houdt de aanraakhoogte (40 px) | e2e "U7.4" |
