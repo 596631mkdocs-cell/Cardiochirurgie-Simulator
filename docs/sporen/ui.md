@@ -21,6 +21,10 @@ Criteria U4: `docs/rondes/ronde-U4.md`; verslag en tegenlezing: `docs/verslag-ui
   dossier met voorgeschiedenis, OK-verslag en toegangen), `screens/Icu.tsx` (overdracht, knop Aanwijzing) en
   `screens/Debrief.tsx` (paneel Aanwijzingen). Deze schermen wachten tot die pull request is samengevoegd.
 
+- **IC 17.3a (bouwspoor, 4a) raakt UI-bestanden** op branch `claude/elegant-sagan-kz5uas`: `icu/Results.tsx` (de
+  ECG-uitslag toont 3×4 plus ritmestrook II, `EcgSheet`, met eerlijke zin eronder; de oude `EcgStrip` is weg),
+  `icu/Panels.tsx` (de uitslagkaart tekent het ECG) en `icu/format.ts` (label "ECG (12 afleidingen)"). Het grote,
+  inzoombare ECG-scherm (F8) blijft voor het UI-spoor; de gegevens komen uit `ecg12()` in de engine.
 - **U5 (audit startscherm, 7 december, unslop en Impeccable):** criteria in `docs/rondes/ronde-U5.md`.
   U5a (#78), U5b (#79) en U5c (#82, kop en trainingsbalk op telefoon en tablet) zijn samengevoegd.
 - **U6a (de app op de telefoon):** criteria in `docs/rondes/ronde-U6.md`, branch `ui-u6a-app`. Installeerbare web-app

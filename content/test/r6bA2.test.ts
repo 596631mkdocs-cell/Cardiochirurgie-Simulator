@@ -8,6 +8,7 @@ import { SCENARIOS, scenarioById } from '../index';
 import nulmeting from './reference/r6bA1-nulmeting.json';
 import laatste from './reference/r6bA2-nulmeting.json';
 import { baselineRuns, fingerprint, playBaselineRun, runKey, VARIANTS } from './r6bA1-runs';
+import { R17_3_VRIJGESTELD } from './r17-3-vrij';
 
 const yieldToWorker = () => new Promise((r) => setTimeout(r, 0));
 const stored = nulmeting as unknown as { runs: Record<string, { outcome_hash: string | null; fingerprint: string }> };
@@ -57,7 +58,8 @@ describe('ronde 6b-A.2 · N7 alleen de verwachte runs veranderen', () => {
   const MAY_CHANGE = (b: { scenario: string; play: string }) => ['K1', 'K7', 'V7'].includes(b.scenario) || b.play === 'K6-goed' || b.play === 'V5-goed';
   // Round 6b-A.3 changes every V6 run (the hypoxic breathing pattern); its own test (H8) compares V6 with the r6bA2
   // baseline. Here V6 is no longer replayed; the file comparison below still covers 6b-A.2.
-  const LATER = (b: { scenario: string }) => b.scenario === 'V6';
+  // Round 17.3a (beslispunt 5a) gives K6 its own escape rate: every K6 run changes; ronde17-3 N1 checks K6 instead.
+  const LATER = (b: { scenario: string; play: string }) => b.scenario === 'V6' || R17_3_VRIJGESTELD(b);
   for (const s of SCENARIOS) for (const v of VARIANTS) {
     if (baselineRuns().filter((x) => x.scenario === s.id && x.variant === v).every((x) => MAY_CHANGE(x) || LATER(x))) continue;
     it(`alleen de verwachte runs veranderen: ${s.id} nr. ${v}`, async () => {

@@ -1,12 +1,16 @@
 // Hercontrole R6b-A.2 (issue #14), B2: with DDD pacing at its lower rate during a 2:1 block the strip (and the monitor,
 // the same generator) draws the P waves at the real atrial rate, not two per paced complex.
 import { describe, expect, it } from 'vitest';
+import { defaultRegister, resolveParameters } from '@dsim/parameters';
+import { readEcgParams } from '@dsim/physio-engine';
 import type { LabResult } from '@dsim/physio-engine';
 import { stripNote, stripSamples } from './Results';
 
 type Ecg = NonNullable<LabResult['ecg']>;
+/** Round 17.3a: the strip is lead II of the 12-lead ECG; it needs the register values of a population (adult here). */
+const P = readEcgParams(resolveParameters(defaultRegister(), { population: 'volwassene', ageYears: 60, weightKg: 75 }).values);
 const ddd = (hr: number, atrialRate: number, extra: Partial<Ecg> = {}): Ecg => ({ rhythm: 'avb3', hr, paced: true, pacing: 'DDD', cpr: false, ischemia: false, pacedAtria: false, atrialRate, pacingBlock: '2:1', ...extra });
-const strip = (e: Ecg) => stripSamples(e, e.atrialRate, 1);
+const strip = (e: Ecg) => stripSamples(e, P, 1);
 const same = (a: number[], b: number[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 /** P waves on the strip: the difference with ventricular pacing at the same rate without any atrial activity. */

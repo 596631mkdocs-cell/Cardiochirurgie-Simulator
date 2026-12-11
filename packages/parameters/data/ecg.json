@@ -1,0 +1,1101 @@
+{
+ "group": "ecg",
+ "title": "Twaalf-afleidingen-ECG uit het model: vorm, as, geleiding en tekenconventies (ronde 17.3a)",
+ "row_format": [
+  "population",
+  "value",
+  "range_low",
+  "range_high"
+ ],
+ "parameters": [
+  {
+   "id": "ecg.p.dur_ms",
+   "description": "Duur van de P-top",
+   "unit": "ms",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     70,
+     52.5,
+     87.5
+    ],
+    [
+     "zuigeling",
+     70,
+     52.5,
+     87.5
+    ],
+    [
+     "kind",
+     85,
+     63.75,
+     106.25
+    ],
+    [
+     "volwassene",
+     100,
+     75,
+     125
+    ]
+   ],
+   "notes": "Neonaat gelijk aan de zuigeling en kind halverwege zuigeling en volwassene: opvulling zonder eigen onderbouwing, tot een expert per leeftijd oordeelt (V366)."
+  },
+  {
+   "id": "ecg.pr_ms",
+   "description": "PR-interval (begin P tot begin QRS) bij normale AV-geleiding",
+   "unit": "ms",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     100,
+     75,
+     125
+    ],
+    [
+     "zuigeling",
+     100,
+     75,
+     125
+    ],
+    [
+     "kind",
+     130,
+     97.5,
+     162.5
+    ],
+    [
+     "volwassene",
+     160,
+     120,
+     200
+    ]
+   ],
+   "notes": "Neonaat gelijk aan de zuigeling en kind halverwege zuigeling en volwassene: opvulling zonder eigen onderbouwing, tot een expert per leeftijd oordeelt (V366)."
+  },
+  {
+   "id": "ecg.qrs.dur_ms",
+   "description": "QRS-duur bij normale geleiding",
+   "unit": "ms",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     60,
+     45,
+     75
+    ],
+    [
+     "zuigeling",
+     60,
+     45,
+     75
+    ],
+    [
+     "kind",
+     75,
+     56.25,
+     93.75
+    ],
+    [
+     "volwassene",
+     90,
+     67.5,
+     112.5
+    ]
+   ],
+   "notes": "Neonaat gelijk aan de zuigeling en kind halverwege zuigeling en volwassene: opvulling zonder eigen onderbouwing, tot een expert per leeftijd oordeelt (V366)."
+  },
+  {
+   "id": "ecg.qt.draw_coeff",
+   "description": "Tekenconventie: einde T = coëfficiënt × √RR na begin QRS (QT is geen modeluitkomst)",
+   "unit": "s/√s",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.4,
+     0.3,
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "ecg.qrs.axis_frontal_deg",
+   "description": "Frontale as van het netto QRS-oppervlak bij supraventriculaire geleiding",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     65,
+     35,
+     95
+    ],
+    [
+     "zuigeling",
+     65,
+     35,
+     95
+    ],
+    [
+     "kind",
+     57.5,
+     27.5,
+     87.5
+    ],
+    [
+     "volwassene",
+     50,
+     20,
+     80
+    ]
+   ],
+   "notes": "Neonaat gelijk aan de zuigeling en kind halverwege zuigeling en volwassene: opvulling zonder eigen onderbouwing, tot een expert per leeftijd oordeelt (V366)."
+  },
+  {
+   "id": "ecg.qrs.anterior_deg",
+   "description": "Helling van het netto QRS-oppervlak uit het frontale vlak (rechterkamerdominantie bij zuigelingen: naar voren)",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     15,
+     -15,
+     45
+    ],
+    [
+     "zuigeling",
+     15,
+     -15,
+     45
+    ],
+    [
+     "kind",
+     -2.5,
+     -32.5,
+     27.5
+    ],
+    [
+     "volwassene",
+     -20,
+     -50,
+     10
+    ]
+   ],
+   "notes": "Neonaat gelijk aan de zuigeling en kind halverwege zuigeling en volwassene: opvulling zonder eigen onderbouwing, tot een expert per leeftijd oordeelt (V366)."
+  },
+  {
+   "id": "ecg.p.axis_frontal_deg",
+   "description": "Frontale as van de P-top (sinusknoop)",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     55,
+     25,
+     85
+    ]
+   ]
+  },
+  {
+   "id": "ecg.t.axis_frontal_deg",
+   "description": "Frontale as van de T-top",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     45,
+     15,
+     75
+    ]
+   ]
+  },
+  {
+   "id": "ecg.t.anterior_deg",
+   "description": "Helling van de T-vector uit het frontale vlak (zuigeling: negatieve T in V1–V3)",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     -35,
+     -65,
+     -5
+    ],
+    [
+     "zuigeling",
+     -35,
+     -65,
+     -5
+    ],
+    [
+     "kind",
+     -5,
+     -35,
+     25
+    ],
+    [
+     "volwassene",
+     25,
+     -5,
+     55
+    ]
+   ],
+   "notes": "Neonaat gelijk aan de zuigeling en kind halverwege zuigeling en volwassene: opvulling zonder eigen onderbouwing, tot een expert per leeftijd oordeelt (V366)."
+  },
+  {
+   "id": "ecg.qrs.amp_mv",
+   "description": "Top van de hoofdvector van het QRS-complex",
+   "unit": "mV",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     1.5,
+     1.125,
+     1.875
+    ],
+    [
+     "zuigeling",
+     1.5,
+     1.125,
+     1.875
+    ],
+    [
+     "kind",
+     1.35,
+     1.012,
+     1.688
+    ],
+    [
+     "volwassene",
+     1.2,
+     0.9,
+     1.5
+    ]
+   ],
+   "notes": "Neonaat gelijk aan de zuigeling en kind halverwege zuigeling en volwassene: opvulling zonder eigen onderbouwing, tot een expert per leeftijd oordeelt (V366)."
+  },
+  {
+   "id": "ecg.p.amp_mv",
+   "description": "Top van de P-vector",
+   "unit": "mV",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.15,
+     0.112,
+     0.188
+    ]
+   ]
+  },
+  {
+   "id": "ecg.t.amp_rel",
+   "description": "Top van de T-vector als fractie van de QRS-hoofdvector",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.225,
+     0.375
+    ]
+   ]
+  },
+  {
+   "id": "ecg.cond.rbbb",
+   "description": "Rechterbundeltakblok aanwezig (0/1), casuseigenschap",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0,
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "ecg.rbbb.dur_ms",
+   "description": "QRS-duur bij rechterbundeltakblok",
+   "unit": "ms",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     110,
+     82.5,
+     137.5
+    ],
+    [
+     "zuigeling",
+     110,
+     82.5,
+     137.5
+    ],
+    [
+     "kind",
+     125,
+     93.75,
+     156.25
+    ],
+    [
+     "volwassene",
+     140,
+     105,
+     175
+    ]
+   ],
+   "notes": "Neonaat gelijk aan de zuigeling en kind halverwege zuigeling en volwassene: opvulling zonder eigen onderbouwing, tot een expert per leeftijd oordeelt (V366)."
+  },
+  {
+   "id": "ecg.rbbb.terminal_rel",
+   "description": "Top van de late vector naar rechtsvoor bij rechterbundeltakblok, als fractie van de hoofdvector",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.35,
+     0.262,
+     0.438
+    ]
+   ]
+  },
+  {
+   "id": "ecg.infarct.anterior",
+   "description": "Oud voorwandinfarct met Q-golven (0/1), casuseigenschap",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0,
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "ecg.infarct.inferior",
+   "description": "Oud onderwandinfarct met Q-golven (0/1), casuseigenschap",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0,
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "ecg.infarct.q_rel",
+   "description": "Top van de vroege vector weg van het infarct, als fractie van de hoofdvector",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.375,
+     0.625
+    ]
+   ]
+  },
+  {
+   "id": "ecg.infarct.q_ms",
+   "description": "Duur van de vroege vector weg van het infarct",
+   "unit": "ms",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     45,
+     75
+    ]
+   ]
+  },
+  {
+   "id": "ecg.vent.dur_ms",
+   "description": "QRS-duur van een slag met ventriculaire oorsprong",
+   "unit": "ms",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "neonaat",
+     120,
+     90,
+     150
+    ],
+    [
+     "zuigeling",
+     120,
+     90,
+     150
+    ],
+    [
+     "kind",
+     140,
+     105,
+     175
+    ],
+    [
+     "volwassene",
+     160,
+     120,
+     200
+    ]
+   ],
+   "notes": "Neonaat gelijk aan de zuigeling en kind halverwege zuigeling en volwassene: opvulling zonder eigen onderbouwing, tot een expert per leeftijd oordeelt (V366)."
+  },
+  {
+   "id": "ecg.vent.amp_rel",
+   "description": "Top van de hoofdvector van een ventriculaire slag, als fractie van de normale",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.2,
+     0.9,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "ecg.vent.t_rel",
+   "description": "Top van de (discordante) T-vector van een ventriculaire slag, als fractie van zijn hoofdvector",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.35,
+     0.262,
+     0.438
+    ]
+   ]
+  },
+  {
+   "id": "ecg.escape.axis_frontal_deg",
+   "description": "Frontale as van het ventriculaire escaperitme bij compleet AV-blok",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     100,
+     70,
+     130
+    ]
+   ]
+  },
+  {
+   "id": "ecg.escape.anterior_deg",
+   "description": "Helling uit het frontale vlak van het escaperitme",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     30,
+     0,
+     60
+    ]
+   ]
+  },
+  {
+   "id": "ecg.paced.axis_frontal_deg",
+   "description": "Frontale as van de gepacete kamerslag (epicardiale draden op de rechterkamer)",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     -70,
+     -100,
+     -40
+    ]
+   ]
+  },
+  {
+   "id": "ecg.paced.anterior_deg",
+   "description": "Helling uit het frontale vlak van de gepacete kamerslag",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     -45,
+     -75,
+     -15
+    ]
+   ]
+  },
+  {
+   "id": "ecg.vt.axis_frontal_deg",
+   "description": "Frontale as van de monomorfe VT",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     -80,
+     -110,
+     -50
+    ]
+   ]
+  },
+  {
+   "id": "ecg.vt.anterior_deg",
+   "description": "Helling uit het frontale vlak van de VT",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     30,
+     0,
+     60
+    ]
+   ]
+  },
+  {
+   "id": "ecg.st.ischemia_mv",
+   "description": "Grootte van de ST-vector bij ischemie (vervangt ST_ISCHEMIA_MV van de monitor)",
+   "unit": "mV",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.17,
+     0.128,
+     0.213
+    ]
+   ]
+  },
+  {
+   "id": "ecg.st.axis_frontal_deg",
+   "description": "Frontale richting van de ST-vector bij diffuse ischemie (naar aVR)",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     -150,
+     -180,
+     -120
+    ]
+   ]
+  },
+  {
+   "id": "ecg.st.anterior_deg",
+   "description": "Helling uit het frontale vlak van de ST-vector",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0,
+     -30,
+     30
+    ]
+   ]
+  },
+  {
+   "id": "ecg.af.rr_low",
+   "description": "Kortste RR-interval bij AF als fractie van het gemiddelde (monitor: 0,65)",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.65,
+     0.488,
+     0.813
+    ]
+   ]
+  },
+  {
+   "id": "ecg.af.rr_high",
+   "description": "Langste RR-interval bij AF als fractie van het gemiddelde (monitor: 1,35)",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.35,
+     1.013,
+     1.688
+    ]
+   ]
+  },
+  {
+   "id": "ecg.af.f_amp_mv",
+   "description": "Grootte van de fibrillatiegolven",
+   "unit": "mV",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.08,
+     0.06,
+     0.1
+    ]
+   ]
+  },
+  {
+   "id": "ecg.af.f_low_hz",
+   "description": "Laagste frequentie van de fibrillatiegolven",
+   "unit": "Hz",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     5,
+     3.75,
+     6.25
+    ]
+   ]
+  },
+  {
+   "id": "ecg.af.f_high_hz",
+   "description": "Hoogste frequentie van de fibrillatiegolven",
+   "unit": "Hz",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     8,
+     6,
+     10
+    ]
+   ]
+  },
+  {
+   "id": "ecg.vf.amp_mv",
+   "description": "Grootte van grof ventrikelfibrilleren",
+   "unit": "mV",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.375,
+     0.625
+    ]
+   ]
+  },
+  {
+   "id": "ecg.vf.low_hz",
+   "description": "Laagste frequentie van het ventrikelfibrilleren",
+   "unit": "Hz",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     3.9,
+     2.925,
+     4.875
+    ]
+   ]
+  },
+  {
+   "id": "ecg.vf.high_hz",
+   "description": "Hoogste frequentie van het ventrikelfibrilleren",
+   "unit": "Hz",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     6.7,
+     5.025,
+     8.375
+    ]
+   ]
+  },
+  {
+   "id": "ecg.lead.v1_azimuth_deg",
+   "description": "Richting van afleiding V1 in het horizontale vlak",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     120,
+     90,
+     150
+    ]
+   ]
+  },
+  {
+   "id": "ecg.lead.v2_azimuth_deg",
+   "description": "Richting van afleiding V2",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     90,
+     60,
+     120
+    ]
+   ]
+  },
+  {
+   "id": "ecg.lead.v3_azimuth_deg",
+   "description": "Richting van afleiding V3",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     75,
+     45,
+     105
+    ]
+   ]
+  },
+  {
+   "id": "ecg.lead.v4_azimuth_deg",
+   "description": "Richting van afleiding V4",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     30,
+     90
+    ]
+   ]
+  },
+  {
+   "id": "ecg.lead.v5_azimuth_deg",
+   "description": "Richting van afleiding V5",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     30,
+     0,
+     60
+    ]
+   ]
+  },
+  {
+   "id": "ecg.lead.v6_azimuth_deg",
+   "description": "Richting van afleiding V6",
+   "unit": "°",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0,
+     -30,
+     30
+    ]
+   ]
+  },
+  {
+   "id": "ecg.lead.precordial_gain",
+   "description": "Versterking van de borstwandafleidingen ten opzichte van de extremiteitsafleidingen (nabijheid)",
+   "unit": "–",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.5,
+     1.125,
+     1.875
+    ]
+   ]
+  },
+  {
+   "id": "ecg.pace.spike_mv",
+   "description": "Grootte van de pacemakerspike",
+   "unit": "mV",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.2,
+     0.9,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "ecg.pace.spike_ms",
+   "description": "Breedte van de pacemakerspike op het geprinte ECG (500 Hz)",
+   "unit": "ms",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     4,
+     3,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "ecg.pace.av_ms",
+   "description": "AV-tijd tussen boezem- en kamerspike bij sequentieel pacen (monitor: tekenconventie PACE_AV)",
+   "unit": "ms",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     140,
+     105,
+     175
+    ]
+   ]
+  },
+  {
+   "id": "ecg.cpr.rate_min",
+   "description": "Frequentie van de borstcompressies zoals getekend op het ECG (artefact; monitor: 110/min)",
+   "unit": "/min",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     110,
+     82.5,
+     137.5
+    ]
+   ]
+  },
+  {
+   "id": "ecg.cpr.artifact_mv",
+   "description": "Grootte van het compressieartefact op het ECG (monitor: 0,7 in II)",
+   "unit": "mV",
+   "source": "Aanname bouwer ronde 17.3a (eigen modelkeuze, ontwerp scripts/dev/r17_3_ecg; geen bron nagelezen; bereik ±25 % of ±30°, ook een aanname)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.7,
+     0.525,
+     0.875
+    ]
+   ]
+  }
+ ]
+}

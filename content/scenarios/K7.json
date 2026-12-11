@@ -85,7 +85,8 @@
       "hemo.lap0": 8,
       "hemo.mpap0": 18,
       "hemo.spap0": 26,
-      "o2.hb0": 12.5
+      "o2.hb0": 12.5,
+      "ecg.cond.rbbb": 1
     },
     "initial": {
       "infusions": {

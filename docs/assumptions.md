@@ -1080,6 +1080,100 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A609** (UI, U4, tegenlezing T6) De laatste onderdelen van de debrief komen niet tot bovenaan de kolom; er staat
   geen leeg vlak onder om dat af te dwingen. Onderaan de kolom is het onderdeel gemarkeerd dat in de inhoudsopgave
   gekozen is, als het in beeld is, en anders het laatste.
+- **A470** (IC 17.1, F1) Reden en vraag van de verpleegkundige per casus zijn eigen tekst (placeholder). Casussen
+  waarvan de aanleiding pas na 40–45 s komt (V5, V8, K1, K6, K7), beginnen aan bed: de verpleegkundige draagt over bij
+  de ronde. Het script verschuift niet (N1). Elke bewering over de toestand heeft een voorwaarde op t = 0 of noemt
+  alleen een getal van de monitor (R5).
+- **A471** (IC 17.1, F2) Voorgeschiedenis (ziekten, thuismedicatie, allergieën, functie) en OK-verslag (ingreep,
+  tijden, afgaan van de bypass, bloedproducten en protamine, echo, bijzonderheden, overdracht) zijn verdedigbare
+  placeholders in eigen woorden, geen tekst uit een richtlijn of een echt verslag. Pomp- en afklemtijden en
+  bloedproducten zijn getypt: het model kent ze niet. Doses, temperatuur, drains, beademing en onderhoud komen uit
+  het model via sjablonen (H3).
+- **A472** (IC 17.1, H6, 2a) De aanwijzingen per casus (twee per casus) zijn feiten die bij het beloop passen, nooit de
+  diagnose of iets wat per patiënt getrokken is. Het waarom staat alleen in de debrief.
+- **A473** (IC 17.1, F3) Toegangen per casus: volwassenen een arterielijn (a. radialis links), een CVC met drie lumens
+  (v. jugularis interna rechts, of v. subclavia links naast een PA-katheter via de jugularis), één perifeer infuus,
+  epicardiale pacedraden, een mediastinale en een linker pleuradrain, tube en blaaskatheter. Zuigelingen: arterielijn,
+  CVC met drie lumens in de lies (K1, K7) of de hals (K6), K1 een transthoracale PA-lijn, één perifeer infuus. Het
+  onderhoudsinfuus loopt perifeer, de pompen op de CVC. Eén pomp per lumen; geen menging op één lumen.
+- **A474** (IC 17.1, L4) Een middel dat tijdens het spelen start, krijgt het eerste vrije lumen in de volgorde van de
+  lijst. Stoppen geeft het lumen vrij zodra de pomp stilstaat; stand-by houdt het vast. Zonder vrij lumen loopt het
+  middel toch ("geen vrij lumen; in het echt eerst een extra toegang (niet gemodelleerd)"); een later vrijgekomen lumen
+  gaat niet alsnog naar dat middel.
+- **A475** (IC 17.1, F10) Stand-by gebruikt de vertraging van stoppen (`order.delay_infusion_stop_s`), hervatten die
+  van een dosiswijziging (`order.delay_infusion_change_s`). De pomp bewaart de dosis waarop hij liep, of die van een
+  nog niet gestarte opdracht. Geen tijdslimiet aan een stand-by binnen een casus. Een ingetrokken stand-by, hervatting
+  of stop zet de stand-by terug zoals hij was.
+- **A476** (IC 17.1, L5, 5a) De tekening aan bed leidt de plek van een toegang af uit de tekst van de plaats (hals,
+  subclavia, lies, transthoracaal, arm of voet); een vochtbolus loopt in de tekening via de toegang van het onderhoud.
+- **A477** (IC 17.1, tegenlezing T1/T3) De stand-by van een pomp volgt uit de opdrachten voor dat middel die niet zijn
+  ingetrokken, in volgorde, vanaf de dosis op t = 0. Een ingetrokken opdracht telt dus nergens meer mee: niet voor de
+  bewaarde dosis, niet voor "hervat" of "wijzigen", en niet voor de vraag of de pomp al loopt (een ingetrokken nieuw
+  middel is opnieuw opgedragen weer een nieuwe spuit). De overdracht en het OK-verslag noemen waarden uit het model
+  "bij de start van je dienst", nooit "bij aankomst".
+- **A478** (IC 17.1, herstel na de tegenlezingen) Een stand-by wordt geweigerd, met een melding en zonder opdracht, als
+  de pomp na de opdrachten die nog wachten niet loopt (nooit gestart, een stop of stand-by wacht nog, al op stand-by),
+  en altijd op iNO (dat loopt via de ventilator). Wie een start intrekt waar een wachtende stand-by op leunt, trekt de
+  stand-by mee in. Of in het echt een stop of een latere stand-by moet winnen, is niet nagegaan (V363).
+- **A490** (IC 15.1, D4) Elk alarm dat de monitor van de IC-patiënt geeft, komt direct in de wachtrij van de dienst, met
+  zijn prioriteit, ook als je in het MDO zit. Er is geen filter (alleen hoog, alleen wat de verpleegkundige doorbelt) en
+  geen vertraging. Eigen modelkeuze, geen bron gecontroleerd; zie V370.
+- **A491** (IC 15.1, D4) Ook uitslagen en oproepen (telefoon, aankomst en wachten van een collega) van de IC komen in
+  de wachtrij als je elders bent. De tekst van een oproep noemt alleen wat er gebeurt, nooit wat de collega zegt.
+- **A492** (IC 15.1) Met de IC in beeld komt een alarm niet in de wachtrij: je ziet het op de monitor. Het alarmgeluid
+  van de monitor speelt alleen met de IC in beeld; een nieuw item in de wachtrij geeft het geluid van de pieper.
+- **A493** (IC 15.1, D9) De dienstklok loopt met de echte tijd, met hooguit 1 s echte tijd en 40 stappen per beeld
+  (zoals het IC-scherm los). Staat het tabblad langer stil, dan verliest de dienst die tijd in plaats van in één keer
+  vooruit te springen. Structurele keuze, geen klinische waarde.
+- **A494** (IC 15.1, beslispunt 2) In de dienst staat de hele dienst stil bij de overdracht aan het begin, het
+  belvenster (SBAR), een interpretatie en de pauze; het MDO zet de klok niet stil. De snelheid is altijd 1×.
+- **A495** (IC 15.1) Het MDO in de dienst duurt zolang jij nodig hebt; je mag eruit weglopen en terugkomen. Te laat
+  komen of weglopen heeft in 15.1 geen gevolg (15.2); het scherm zegt dat. Zie V371.
+- **A496** (IC 15.1) Dienst D1 (V6 om 10:45 met M2 om 10:50, 30 minuten) is gekozen om de klok te bewijzen: het
+  SpO2-alarm van V6 valt in de tijd van het MDO. Het is geen beeld van een echte dienst (een volwassene op de IC en een
+  zuigeling in het MDO). Zie V372.
+- **A497** (IC 15.1) Overlijdt de IC-patiënt of eindigt de casus vanzelf, dan komt er één item "De casus op de IC is
+  afgelopen" met de uitkomst in de wachtrij, ook met de IC in beeld (het eindvenster van de IC staat alleen op dat
+  scherm). De dienst loopt door tot het MDO besloten is, je de dienst beëindigt of de duur om is. Beëindig je de dienst
+  zelf, dan komt er geen item.
+- **A498** (IC 15.1) Een MDO dat aan het einde van de dienst nog gepland of open is, heet "niet afgerond"; een keuze
+  die je nog niet hebt voorgelegd, telt niet.
+- **A499** (IC 15.1, tegenlezing) Een MDO aan bed (bijeenroepen of besluit) kan in een dienst niet: de dienst weigert
+  het, en het venster "Procedures en besluiten" zegt waarom. Het geplande MDO is de enige bespreking (besluit 1a).
+- **A500** (IC 15.1, taakcontract) Invoer voor een taak met deelstappen draagt de dienstklok van het moment van invoer
+  (`Dienst.nu()`). Een stempel in een deelstap die al gerekend is, of een stempel die geen tijd is, wordt geweigerd in
+  plaats van later toegepast. Structurele keuze.
+- **A501** (IC 15.1) Een alarmitem in de wachtrij krijgt de stap waarop het alarm eindigde en zegt dan "voorbij om …".
+  Het blijft nieuw tot je de IC opent: gezien is gezien, ook als het alarm al voorbij is.
+- **A502** (IC 15.1) De IC-patiënt in een dienst speelt op het niveau uit het startmenu, zoals los; tips die al getoond
+  zijn, komen in dezelfde dienst niet terug. Buiten het dienstscherm staat de klok stil, met die reden.
+- **A479** (IC 17.3a, A9) K7 heeft een rechterbundeltakblok en V8 een oud voorwandinfarct, als casuseigenschap in
+  `patient.baseline` (`ecg.cond.rbbb`, `ecg.infarct.anterior`), zonder schemawijziging. De casustekst zegt het niet; het
+  ECG toont het. Het beloop verandert niet (de vlaggen worden alleen door het ECG gelezen).
+- **A512** (IC 17.3a, beslispunt 5a) K6 krijgt een eigen escapefrequentie van 66/min (override van
+  `rhythm.avb_escape_rate` in de casus, placeholder, binnen het registerbereik). Gekozen uit een scan: 60 laat K6 zonder
+  pacing al na 331 s stilvallen (nu 459 s) en breekt criteria van ronde 5 en 5b; 66 houdt die groen, valt pas na 468 s
+  stil en geeft bij de omslag een verloop van de P tegen het QRS van 95 ms in 10 s. Daarna trekt de baroreflex de
+  sinus op, zodat de verhouding verder van heel af gaat. K6 gaat naar versie 0.9.0 (les 27).
+- **A513** (IC 17.3a) Het 12-afleidingen-ECG wordt bij het tonen berekend uit de bewaarde uitslag (ritme, frequentie,
+  pacing, ischemie), het register en de casus, met een eigen zaad per uitslag. Er komt niets bij in `LabResult.ecg`,
+  runlog of export; de beschrijving (as, geleiding) staat niet in de uitslag maar volgt uit register en casus.
+- **A514** (IC 17.3a) De ECG-registerwaarden (`ecg.*`, 51 stuks) zijn eigen modelkeuzes. Neonaat volgt de zuigeling en
+  kind ligt midden tussen zuigeling en volwassene; adolescent volgt de volwassene. Dat is opvulling zodat elk profiel
+  oplost, geen norm per leeftijd (V366). Bereiken: ±25 % voor tijden en spanningen, ±30° voor assen.
+- **A515** (IC 17.3a, A8) Monitor en 12-afleidingen-ECG gebruiken dezelfde slagregels (`beatPlan` in de engine): welke
+  slag paced is, waar spikes staan, of een P gevoeld of geblokkeerd is. AAI in een totaal AV-blok geeft geen spikes als
+  de engine de boezems niet paced (`pacedAtria` onwaar), zoals op de monitor.
+- **A516** (IC 17.3a, tegenlezing T8) De richtingen van het infarctgebied (voorwand, onderwand), van het
+  rechterbundeltakblok, de septale q, de JT-ondergrens en de 10 ms tussen boezemspike en P staan als benoemde
+  tekenconstanten in `ecg12.ts` (allowlist met reden), niet in het register. Grootte en duur staan wel in het register.
+  Het zijn modelkeuzes; een expert kan ze herzien (V367).
+- **A517** (IC 17.3a, tegenlezing T1–T4) (1) Lopen boezems en kamers los maar varieert de afstand van P tot complex
+  over de strook minder dan één PR-interval, dan zegt het ECG dat de P-top op zijn plek lijkt te blijven. (2) Ischemie
+  verschuift het ST ook na een breed complex (escape, gepacet, VT), op ECG en monitor. (3) De monitor tekent een breed
+  complex met het teken van het QRS in II uit dezelfde hartvector. Bij JET krijgt het ECG de boezemfrequentie van de
+  monitor (de bestaande tekenconventie 0,7 × de frequentie in `atrialRateFor`). (4) Staat de pacemaker aan zonder
+  gepacete slagen in het model, dan tekent het ECG geen spikes en zegt het dat.
 - **A610** (UI, U5a) De trainingsmelding is een `aside` met de naam "Trainingsmelding" (een landmark), niet meer een
   `div` met `role="note"`: een notitie is geen landmark, dus een schermlezer die tussen landmarks springt sloeg de
   melding over. Gevonden met axe (regel `region`) in de audit van 7 december 2026.
