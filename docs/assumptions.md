@@ -1174,3 +1174,20 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   complex met het teken van het QRS in II uit dezelfde hartvector. Bij JET krijgt het ECG de boezemfrequentie van de
   monitor (de bestaande tekenconventie 0,7 × de frequentie in `atrialRateFor`). (4) Staat de pacemaker aan zonder
   gepacete slagen in het model, dan tekent het ECG geen spikes en zegt het dat.
+- **A610** (UI, U5a) De trainingsmelding is een `aside` met de naam "Trainingsmelding" (een landmark), niet meer een
+  `div` met `role="note"`: een notitie is geen landmark, dus een schermlezer die tussen landmarks springt sloeg de
+  melding over. Gevonden met axe (regel `region`) in de audit van 7 december 2026.
+- **A611** (UI, U5a, tegenlezing T4) De kleuren van de monitorkanalen staan op één plek, `COLORS` in
+  `apps/web/src/icu/Monitor.tsx` (ook gebruikt door de debrief-tijdlijn en het startscherm). De CSS-tokens `--ecg`,
+  `--abp`, `--cvp`, `--pap`, `--spo2`, `--co2`, `--temp` en `--alarm-low` werden nergens gebruikt en zijn weg; ze
+  weken bovendien af van `COLORS`.
+- **A612** (UI, U5c) Op een telefoon (≤ 900 px breed of ≤ 500 px hoog) staan de bestemmingen achter een knop "Menu"
+  en is de trainingsbalk één regel; de uitleg over synthetische golfvormen en het P-merkje staat achter "Uitleg" in de
+  balk. De hoofdregel "Trainingssimulatie, niet voor klinisch gebruik" blijft altijd zichtbaar. Het niveaulabel in de
+  kop valt op de telefoon weg; het niveau staat op het startscherm en in de casuslijst. De versie in de kop is
+  "Prototype R2, in ontwikkeling" (geen rondenummer, dat veroudert).
+- **A613** (UI, U6a) Op de telefoon is de dienstsimulator een installeerbare web-app (PWA) op GitHub Pages, alleen
+  liggend (manifest `orientation: landscape`; staand op een touchscherm de melding "Draai je telefoon"). De
+  service worker laadt de pagina eerst van het netwerk, zodat een nieuwe versie meteen binnenkomt, en valt offline
+  terug op de cache. `dienstsimulator.html` als los bestand blijft werken zoals het was. Een echte app in de App Store
+  en Play Store (Capacitor) is een latere keuze op dezelfde code.

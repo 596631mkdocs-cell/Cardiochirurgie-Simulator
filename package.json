@@ -7,7 +7,7 @@
   "packageManager": "pnpm@10.28.0",
   "scripts": {
     "dev": "pnpm --filter @dsim/web dev",
-    "build": "pnpm --filter @dsim/web build && node scripts/copy-dist.mjs",
+    "build": "pnpm --filter @dsim/web build && node scripts/copy-dist.mjs && node scripts/pwa-dist.mjs",
     "test": "vitest run",
     "test:zwaar": "vitest run --config vitest.zwaar.config.ts",
     "test:watch": "vitest",

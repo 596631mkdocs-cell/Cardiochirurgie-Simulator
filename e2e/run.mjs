@@ -222,6 +222,292 @@ check('start: melding “niet voor klinisch gebruik” zichtbaar', await p.getBy
 // UI round U1: the training banner is the first line of the screen; the ICU shift is the one main button.
 const u1Banner = await p.locator('.training-banner').boundingBox();
 check('U1: trainingsbalk staat bovenaan, over de volle breedte', u1Banner !== null && u1Banner.y === 0 && u1Banner.width === 1366 && u1Banner.height <= 30, JSON.stringify(u1Banner));
+{
+  // UI round U5a: one token set, a legible P mark, the training notice inside a landmark (docs/rondes/ronde-U5.md).
+  const u5a = await p.evaluate(() => {
+    // Every custom property set on :root or html, also inside @media; --banner-h is the one responsive exception.
+    const defs = {};
+    const visit = (rules) => { for (const r of rules) {
+      if (r instanceof CSSStyleRule && /^(:root|html)$/.test(r.selectorText)) for (const k of r.style) if (k.startsWith('--')) defs[k] = (defs[k] ?? 0) + 1;
+      if (r.cssRules) visit(r.cssRules);
+    } };
+    for (const sh of document.styleSheets) visit(sh.cssRules);
+    const twice = Object.entries(defs).filter(([k, n]) => n > 1 && k !== '--banner-h').map(([k]) => k);
+    const pm = document.querySelector('.training-banner .pmark');
+    // Landmarks as ARIA computes them: a region only with a name, header/footer only outside sectioning content.
+    const isLandmark = (e) => {
+      const role = e.getAttribute('role');
+      const named = e.hasAttribute('aria-label') || e.hasAttribute('aria-labelledby');
+      if (role) return ['banner', 'navigation', 'main', 'complementary', 'contentinfo', 'dialog', 'search', 'form'].includes(role) || (role === 'region' && named);
+      const tag = e.tagName.toLowerCase();
+      if (['nav', 'main', 'aside', 'dialog'].includes(tag)) return true;
+      if (tag === 'section') return named;
+      if (tag === 'header' || tag === 'footer') return !e.parentElement?.closest('article, aside, main, nav, section');
+      return false;
+    };
+    const loose = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.textContent.trim() || !n.parentElement || n.parentElement.closest('script, style, template, noscript')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      if (!range.getClientRects().length) continue; // the text itself is rendered, also under display: contents
+      let e = n.parentElement;
+      while (e && !isLandmark(e)) e = e.parentElement;
+      if (!e) loose.push(n.textContent.trim().slice(0, 30));
+    }
+    return { roots: twice, pmFont: pm ? getComputedStyle(pm).fontSize : null, pmLine: pm ? getComputedStyle(pm).lineHeight : null, pmWidth: pm ? pm.getBoundingClientRect().width : null, pmBottom: pm ? pm.getBoundingClientRect().bottom : null, bannerBottom: document.querySelector('.training-banner')?.getBoundingClientRect().bottom, loose };
+  });
+  check('U5a.1: elke token één definitie (behalve --banner-h, die per schermbreedte verschilt)', u5a.roots.length === 0, u5a.roots.join(', '));
+  check('U5a.2: P-merkje is 12 px, regelhoogte 14 px, niet breder dan op main, en past in de balk', u5a.pmFont === '12px' && u5a.pmLine === '14px' && u5a.pmWidth <= 16.5 && u5a.pmBottom <= u5a.bannerBottom, `${u5a.pmFont}/${u5a.pmLine}, breed ${u5a.pmWidth}, onderkant ${u5a.pmBottom} / ${u5a.bannerBottom}`);
+  const notice = p.getByRole('complementary', { name: 'Trainingsmelding' });
+  check('U5a.3: trainingsmelding is een landmark met naam, en alle tekst op het startscherm staat in een landmark', (await notice.count()) === 1 && (await notice.innerText()).includes('Trainingssimulatie, niet voor klinisch gebruik') && u5a.loose.length === 0, u5a.loose.slice(0, 3).join(' | '));
+}
+{
+  // UI round U5b: the start screen without letter tiles, with one live monitor fragment (docs/rondes/ronde-U5.md).
+  const u5b = await p.evaluate(() => {
+    const before = [...document.querySelectorAll('.start-row, .start-main')].map((e) => getComputedStyle(e, '::before').content).filter((c) => c && c !== 'none' && c !== 'normal');
+    const heads = [...document.querySelectorAll('main.start h2')].map((h) => ({ text: h.innerText, tt: getComputedStyle(h).textTransform, ls: getComputedStyle(h).letterSpacing }));
+    const box = (sel) => document.querySelector(sel)?.getBoundingClientRect() ?? null;
+    const tiles = [...document.querySelectorAll('main.start *')].filter((e) => !e.children.length && /^(OK|MDO|Lab|Rev|Reg|IC)$/.test(e.textContent.trim()) && !e.classList.contains('module-title')).length;
+    return { before, tiles, marks: document.querySelectorAll('main.start [data-mark]').length, heads, hero: box('.start-hero'), demo: box('.start-demo'), text: document.querySelector('main.start')?.innerText ?? '' };
+  });
+  check('U5b.1: geen lettertegels op het startscherm', u5b.before.length === 0 && u5b.marks === 0 && u5b.tiles === 0, `${u5b.before.length} ::before, ${u5b.marks} data-mark, ${u5b.tiles} afkortingen buiten een titel`);
+  await p.waitForTimeout(1500);
+  // Ink per canvas in the channel's own colour (COLORS in icu/Monitor.tsx), and how much of the height it spans.
+  const inkOf = (pg) => pg.evaluate(() => [...document.querySelectorAll('.start-monitor canvas')].map((c, i) => {
+    const want = i === 0 ? [0x3d, 0xdc, 0x84] : [0xff, 0x6b, 0x6b];
+    const { width: w, height: h } = c;
+    const d = c.getContext('2d').getImageData(0, 0, w, h).data;
+    let n = 0, top = h, bottom = -1;
+    const cols = new Set();
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const k = (y * w + x) * 4;
+      if (d[k + 3] < 200 || Math.abs(d[k] - want[0]) > 40 || Math.abs(d[k + 1] - want[1]) > 40 || Math.abs(d[k + 2] - want[2]) > 40) continue;
+      n++; top = Math.min(top, y); bottom = Math.max(bottom, y); cols.add(x);
+    }
+    return { n, span: (bottom - top) / h, clear: top > 1 && bottom < h - 2, width: cols.size / w };
+  }));
+  const ink = await inkOf(p);
+  const fragHidden = await p.evaluate(() => document.querySelector('.start-monitor')?.closest('[aria-hidden="true"]') !== null && !!document.querySelector('.start-main .start-monitor'));
+  check('U5b.2: monitorfragment in de IC-tegel: ECG en ABP in hun eigen kleur, binnen de schaal, decoratief', ink.length === 2 && ink.every((c) => c.n > 100 && c.span > 0.25 && c.clear) && fragHidden, `${JSON.stringify(ink.map((c) => ({ n: c.n, span: +c.span.toFixed(2), clear: c.clear })))}; aria-hidden ${fragHidden}`);
+  const icHeads = await (async () => {
+    const ictx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+    const ip = await ictx.newPage();
+    await ip.goto(file + '#/ic');
+    await ip.waitForTimeout(300);
+    const r = await ip.evaluate(() => [...document.querySelectorAll('.start-h')].map((h) => getComputedStyle(h).textTransform));
+    await ictx.close();
+    return r;
+  })();
+  check('U5b.4: koppen in gewone zinsopbouw, alleen op het startscherm (de IC-lijst houdt A601)', icHeads.length > 0 && icHeads.every((t) => t === 'uppercase') && u5b.heads.map((h) => h.text).join('|') === 'Kies je rol|Kies een module|Andere oefeningen|Voor experts' && u5b.heads.every((h) => h.tt === 'none' && (h.ls === 'normal' || h.ls === '0px')), `IC-lijst: ${icHeads.join(',')}; ` + u5b.heads.map((h) => `${h.text}/${h.tt}/${h.ls}`).join(' | '));
+  check('U5b.5: geen lege band onder de demolink', u5b.hero && u5b.demo && u5b.hero.bottom - u5b.demo.bottom <= 40 && u5b.demo.height <= 48, `vlak tot ${u5b.hero?.bottom}, demolink ${u5b.demo?.top}–${u5b.demo?.bottom}`);
+  check('U5b.7: gewone woorden op het startscherm', /placeholder · \d+ beoordeeld · \d+ gevalideerd/.test(u5b.text) && !/technisch bewijs|taak T0|reviewed|validated/.test(u5b.text));
+  // U5b.3: reduced motion draws one sweep, then stands still.
+  const rctx = await b.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
+  const rp = await rctx.newPage();
+  await rp.goto(file + '#/');
+  const settle = async () => { // wait until two shots 1 s apart are equal (the sweep has stopped), at most 20 s
+    let prev = null;
+    for (let i = 0; i < 20; i++) {
+      await rp.waitForTimeout(1000);
+      const shot = await rp.locator('.start-monitor').screenshot();
+      if (prev && Buffer.compare(prev, shot) === 0) return true;
+      prev = shot;
+    }
+    return false;
+  };
+  const still1 = await settle();
+  const r1 = await inkOf(rp);
+  await rp.setViewportSize({ width: 1100, height: 768 });
+  const still2 = await settle();
+  const r2 = await inkOf(rp);
+  const full = (r) => r.length === 2 && r.every((c) => c.width >= 0.85);
+  check('U5b.3: bij verminderde beweging één volle sweep en dan stil, ook opnieuw na een andere schermbreedte', still1 && still2 && full(r1) && full(r2), `stil ${still1}/${still2}; breedte ${r1.map((c) => c.width.toFixed(2))} → ${r2.map((c) => c.width.toFixed(2))}`);
+  await rctx.close();
+  // U5b.6: narrow screens.
+  const nres = [];
+  for (const [w, h] of [[390, 844], [768, 1024]]) {
+    const nctx = await b.newContext({ viewport: { width: w, height: h } });
+    const np = await nctx.newPage();
+    await np.goto(file + '#/');
+    await np.waitForTimeout(300);
+    nres.push(await np.evaluate((w) => {
+      const cards = [...document.querySelectorAll('.level-card')].map((c) => c.getBoundingClientRect());
+      let overlap = 0;
+      for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) {
+        const a = cards[i], c = cards[j];
+        if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) overlap++;
+      }
+      const clipped = [...document.querySelectorAll('.level-card')].filter((c) => c.scrollHeight > c.clientHeight + 1 || [...c.children].some((k) => k.getBoundingClientRect().bottom > c.getBoundingClientRect().bottom + 1)).length;
+      const hero = document.querySelector('.start-hero').getBoundingClientRect();
+      const side = document.querySelector('.start-side').getBoundingClientRect();
+      return { w, overlap, clipped, over: document.documentElement.scrollWidth - window.innerWidth, stacked: side.top >= hero.bottom - 1 };
+    }, w));
+    await nctx.close();
+  }
+  const tile = [];
+  for (const w of [901, 960, 1024]) {
+    const tctx = await b.newContext({ viewport: { width: w, height: 800 } });
+    const tp = await tctx.newPage();
+    await tp.goto(file + '#/');
+    await tp.waitForTimeout(300);
+    tile.push(await tp.evaluate((w) => {
+      const m = document.querySelector('.start-main'), go = document.querySelector('.start-main-go').getBoundingClientRect();
+      return { w, over: m.scrollWidth - m.clientWidth, goOut: Math.round(go.right - m.getBoundingClientRect().right), text: Math.round(document.querySelector('.start-main-text').getBoundingClientRect().width) };
+    }, w));
+    await tctx.close();
+  }
+  check('U5b.6b: 901–1024 px: de IC-tegel loopt niet over, de knop staat erin, de tekst houdt ≥ 200 px', tile.every((t) => t.over <= 1 && t.goOut <= 0 && t.text >= 200), JSON.stringify(tile));
+  check('U5b.6: smalle schermen: rolkaarten zonder overlap, hele tekst, geen horizontale scroll, één kolom', nres.every((r) => r.overlap === 0 && r.clipped === 0 && r.over <= 0 && r.stacked), JSON.stringify(nres));
+}
+{
+  // UI round U5c: header and training banner on phone and tablet (docs/rondes/ronde-U5.md).
+  const chrome = async (w, h, route = '#/') => {
+    // Portrait at phone width without touch: a narrow browser window (U6a asks a touch phone held upright to turn).
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900 && w > h });
+    const pg = await ctx.newPage();
+    await pg.goto(file + route);
+    await pg.waitForTimeout(300);
+    return { ctx, pg };
+  };
+  const navState = (pg) => pg.evaluate(() => {
+    const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+    const inView = (e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; };
+    const bar = document.querySelector('.appbar').getBoundingClientRect();
+    const items = [...document.querySelectorAll('nav[aria-label="Hoofdmenu"] .navbtn')];
+    const nav = document.querySelector('nav[aria-label="Hoofdmenu"]').getBoundingClientRect();
+    const banner = document.querySelector('.training-banner');
+    const main = banner.querySelector('strong');
+    return {
+      barH: Math.round(bar.height), navH: Math.round(nav.height), menu: vis(document.querySelector('.menu-btn')),
+      items: items.length, shown: items.filter(vis).length, allInView: items.every((e) => vis(e) && inView(e)),
+      bannerH: Math.round(banner.getBoundingClientRect().height), mainText: main.innerText, mainCut: main.scrollWidth > main.clientWidth + 1,
+      extraShown: vis(banner.querySelector('.banner-extra')), uitleg: vis(banner.querySelector('.banner-more')),
+      release: document.querySelector('.brand-sub')?.innerText ?? '', title: document.title,
+    };
+  });
+  const phone = [];
+  for (const [w, h] of [[390, 844], [844, 390]]) {
+    const { ctx, pg } = await chrome(w, h);
+    const closed = await navState(pg);
+    await pg.getByRole('button', { name: 'Menu' }).click();
+    const open = await navState(pg);
+    await pg.keyboard.press('Escape');
+    const esc = await navState(pg);
+    await pg.getByRole('button', { name: 'Menu' }).click();
+    await pg.locator('nav[aria-label="Hoofdmenu"]').getByRole('button', { name: 'Fysiologie-lab' }).click();
+    await pg.waitForTimeout(200);
+    const after = { ...(await navState(pg)), hash: await pg.evaluate(() => location.hash) };
+    await pg.getByRole('button', { name: 'Uitleg' }).click();
+    const expl = await pg.evaluate(() => { const e = document.querySelector('.banner-extra'); return { shown: !!e && e.getClientRects().length > 0, text: e?.innerText ?? '' }; });
+    phone.push({ w, h, closed, open, esc, after, expl });
+    await ctx.close();
+  }
+  check('U5c.1: telefoon: kop één regel ≤ 56 px; navigatie achter "Menu", alle zeven in beeld, keuze navigeert en sluit, Escape sluit', phone.every((r) => r.closed.barH <= 56 && r.closed.menu && r.closed.shown === 0 && r.open.items === 7 && r.open.allInView && r.esc.shown === 0 && r.after.shown === 0 && r.after.hash === '#/lab'), JSON.stringify(phone.map((r) => ({ w: r.w, bar: r.closed.barH, shown: [r.closed.shown, r.open.shown, r.esc.shown, r.after.shown], inView: r.open.allInView, hash: r.after.hash }))));
+  check('U5c.2: telefoon: trainingsbalk één regel met de hele hoofdregel; uitleg met één tik', phone.every((r) => r.closed.bannerH <= 30 && r.closed.mainText === 'Trainingssimulatie, niet voor klinisch gebruik' && !r.closed.mainCut && !r.closed.extraShown && r.closed.uitleg && r.expl.shown && /Golfvormen zijn synthetisch/.test(r.expl.text) && /\bP\b/.test(r.expl.text)), JSON.stringify(phone.map((r) => ({ w: r.w, h: r.closed.bannerH, cut: r.closed.mainCut, extra: r.expl.shown }))));
+  const tab = await chrome(1024, 768);
+  const t1024 = await navState(tab.pg);
+  await tab.pg.goto(file + '#/ic');
+  await tab.pg.waitForTimeout(300);
+  const t1024ic = { ...(await navState(tab.pg)), over: await tab.pg.evaluate(() => document.documentElement.scrollWidth - innerWidth) };
+  await tab.ctx.close();
+  const desk = await chrome(1366, 768);
+  const t1366 = await navState(desk.pg);
+  await desk.ctx.close();
+  check('U5c.3: 1024 px: navigatie op één regel, kop niet hoger dan op 1366 px, ook met het niveaulabel (IC-lijst)', [t1024, t1024ic].every((t) => t.navH <= 48 && t.shown === 7 && t.barH <= t1366.barH) && t1024ic.over <= 0, `nav ${t1024.navH}/${t1024ic.navH} px, kop ${t1024.barH}/${t1024ic.barH} / ${t1366.barH} px, overloop ${t1024ic.over}`);
+  check('U5c.4: 1366 px: zeven navigatieknoppen zichtbaar, geen menuknop, balk met uitleg op één regel', t1366.shown === 7 && !t1366.menu && t1366.extraShown && !t1366.uitleg && t1366.bannerH <= 30, JSON.stringify({ shown: t1366.shown, menu: t1366.menu, h: t1366.bannerH }));
+  check('U5c.5: versie uit één bron die niet veroudert', t1366.release === 'Prototype R2, in ontwikkeling' && !/R1a|ronde 9|R2\.9/.test(t1366.title + t1366.release) && t1366.title.startsWith('Dienstsimulator kinder-cardiothoracale chirurgie'), `${t1366.release} | ${t1366.title}`);
+}
+{
+  // UI round U6a: the app on a phone, installable and offline, landscape (docs/rondes/ronde-U6.md).
+  const { createServer } = await import('node:http');
+  const { readFileSync: rf, existsSync } = await import('node:fs');
+  const appDir = new URL('../dist/app/', import.meta.url);
+  const types = { html: 'text/html', js: 'text/javascript', webmanifest: 'application/manifest+json', png: 'image/png' };
+  const server = createServer((req, res) => {
+    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html';
+    const f = new URL(path, appDir);
+    if (path.includes('..') || !existsSync(f)) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'content-type': types[path.split('.').pop()] ?? 'application/octet-stream' });
+    res.end(rf(f));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const man = existsSync(new URL('manifest.webmanifest', appDir)) ? JSON.parse(rf(new URL('manifest.webmanifest', appDir), 'utf8')) : {};
+  const icons = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'].every((f) => existsSync(new URL(f, appDir)));
+  const actx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+  const ap = await actx.newPage();
+  const apErrors = [];
+  ap.on('pageerror', (e) => apErrors.push(e.message));
+  await ap.goto(base);
+  const links = await ap.evaluate(() => ({ manifest: document.querySelector('link[rel="manifest"]')?.getAttribute('href'), apple: document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href') }));
+  check('U6a.1: dist/app met manifest (standalone, liggend), service worker en iconen; de pagina linkt ze', man.short_name === 'Dienstsimulator' && man.name?.startsWith('Dienstsimulator') && man.start_url === './' && man.scope === './' && man.display === 'standalone' && man.orientation === 'landscape' && !!man.background_color && !!man.theme_color && man.icons?.some((i) => i.purpose === 'maskable') && icons && existsSync(new URL('sw.js', appDir)) && links.manifest === './manifest.webmanifest' && links.apple === './apple-touch-icon.png', JSON.stringify({ display: man.display, orientation: man.orientation, icons, links }));
+  const sw = await ap.evaluate(async () => {
+    const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 8000))]);
+    const keys = await caches.keys();
+    const cached = keys.length ? (await (await caches.open(keys[0])).keys()).map((r) => new URL(r.url).pathname) : [];
+    return { active: !!reg?.active, keys, cached };
+  });
+  await actx.setOffline(true);
+  await ap.reload();
+  await ap.waitForTimeout(500);
+  const offlineOk = await ap.getByRole('heading', { name: 'Waar wil je mee oefenen?' }).isVisible().catch(() => false);
+  await actx.close();
+  const fctx = await b.newContext();
+  const fp = await fctx.newPage();
+  const fErrors = [];
+  fp.on('pageerror', (e) => fErrors.push(e.message));
+  fp.on('console', (m) => { if (m.type() === 'error' && /service ?worker|sw\.js/i.test(m.text())) fErrors.push(m.text()); });
+  await fp.goto(file + '#/');
+  await fp.waitForTimeout(500);
+  const fileSw = await fp.evaluate(async () => ('serviceWorker' in navigator ? (await navigator.serviceWorker.getRegistrations()).length : 0)).catch(() => 0);
+  await fctx.close();
+  check('U6a.2: over http een service worker met de app in de cache, en offline laadt de app; als bestand geen registratie en geen fout', sw.active && sw.keys.length === 1 && /^dienstsimulator-[0-9a-f]{12}$/.test(sw.keys[0]) && ['/', '/index.html', '/manifest.webmanifest'].every((f) => sw.cached.includes(f)) && offlineOk && fileSw === 0 && fErrors.length === 0 && apErrors.length === 0, JSON.stringify({ sw, offlineOk, fileSw, fErrors, apErrors }).slice(0, 300));
+  // U6a.3: portrait phone asks to turn; landscape phone and a narrow desktop window do not.
+  const rot = [];
+  for (const [w, h, mobile] of [[390, 844, true], [844, 390, true], [390, 844, false]]) {
+    const rctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile });
+    const rp = await rctx.newPage();
+    await rp.goto(base);
+    await rp.waitForTimeout(300);
+    rot.push({ w, h, mobile, hint: await rp.getByTestId('rotate-hint').isVisible(), text: await rp.getByTestId('rotate-hint').innerText().catch(() => ''), banner: await rp.getByRole('complementary', { name: 'Trainingsmelding' }).isVisible(), covered: await rp.evaluate(() => { const r = document.querySelector('.training-banner').getBoundingClientRect(); const el = document.elementFromPoint(r.left + 20, r.top + r.height / 2); return !el?.closest('.training-banner'); }) });
+    await rctx.close();
+  }
+  check('U6a.3: telefoon staand: "Draai je telefoon" onder de zichtbare trainingsbalk; liggend en op een smal desktopvenster niet', rot[0].hint && /Draai je telefoon/.test(rot[0].text) && rot[0].banner && !rot[0].covered && !rot[1].hint && !rot[2].hint, JSON.stringify(rot.map((r) => ({ w: r.w, mobile: r.mobile, hint: r.hint, banner: r.banner, covered: r.covered }))));
+  // U6a.4: install control in the settings.
+  const inst = {};
+  {
+    const ictx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+    const ip = await ictx.newPage();
+    await ip.goto(base);
+    await ip.evaluate(() => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = () => { window.__prompted = true; return Promise.resolve(); }; window.dispatchEvent(e); });
+    await ip.getByRole('button', { name: 'Instellingen' }).click();
+    inst.button = await ip.getByRole('button', { name: 'Installeer als app' }).isVisible();
+    await ip.getByRole('button', { name: 'Installeer als app' }).click();
+    inst.prompted = await ip.evaluate(() => window.__prompted === true);
+    await ictx.close();
+  }
+  {
+    const ictx = await b.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
+    const ip = await ictx.newPage();
+    await ip.goto(base);
+    await ip.getByRole('button', { name: 'Instellingen' }).click();
+    inst.ios = await ip.getByTestId('install-state').innerText().catch(() => '');
+    await ictx.close();
+  }
+  {
+    const ictx = await b.newContext({ viewport: { width: 844, height: 390 } });
+    const ip = await ictx.newPage();
+    await ip.addInitScript(() => { const mm = window.matchMedia.bind(window); window.matchMedia = (q) => (q === '(display-mode: standalone)' ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : mm(q)); });
+    await ip.goto(base);
+    await ip.getByRole('button', { name: 'Instellingen' }).click();
+    inst.standalone = await ip.getByTestId('install-state').innerText().catch(() => '');
+    await ictx.close();
+  }
+  check('U6a.4: installeren vanuit Instellingen: knop als de browser het aanbiedt, uitleg op een iPhone, melding in de geïnstalleerde app', inst.button && inst.prompted && /Deel, dan .*Zet op beginscherm|Deel.*Zet op beginscherm/.test(inst.ios) && /Geïnstalleerd als app/.test(inst.standalone), JSON.stringify(inst));
+  server.close();
+}
 check('U1: startmenu heeft één hoofdknop (IC-dienst), review en register onder "Voor experts"', (await p.locator('.start-main').count()) === 1 && (await p.locator('.start-main').innerText()).startsWith('IC-dienst') && (await p.getByRole('region', { name: 'Andere oefeningen' }).getByRole('button').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'OK-simulator|MDO|Fysiologie-lab' && (await p.getByRole('region', { name: 'Voor experts' }).getByRole('button').allInnerTexts()).map((x) => x.split('\n')[0]).join('|') === 'Reviewmodus|Parameterregister');
 {
   // UI round U1, own context so the setting does not leak: night mode dims surfaces, not the alarms, and a tile

@@ -8,6 +8,7 @@ import '@fontsource/barlow-semi-condensed/latin-600.css';
 import './styles.css';
 import './icu.css';
 import { App } from './App';
+import { registerServiceWorker } from './screens/installApp';
 
 const root = document.getElementById('root');
 if (root) {
@@ -17,3 +18,5 @@ if (root) {
     </StrictMode>,
   );
 }
+
+registerServiceWorker();

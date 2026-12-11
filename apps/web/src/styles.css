@@ -1,27 +1,3 @@
-:root {
-  --bg: #07090c;
-  --panel: #11151b;
-  --panel-2: #1c222b;
-  --line: #262c35;
-  --border: #39424e;
-  --text: #e8ecf1;
-  --text-2: #d5dbe3;
-  --muted: #a8b0ba;
-  --ecg: #3ddc84;
-  --abp: #ff6b6b;
-  --cvp: #6fb3ff;
-  --pap: #f2c744;
-  --spo2: #4de3e3;
-  --co2: #f1f3f5;
-  --temp: #f0a35e;
-  --alarm-high: #ff4d4d;
-  --alarm-mid: #f2c744;
-  --alarm-low: #4de3e3;
-  --focus: #9fc4ff;
-  --font: Inter, system-ui, sans-serif;
-  --font-num: 'Barlow Semi Condensed', Inter, sans-serif;
-  color-scheme: dark;
-}
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.35; }
@@ -57,7 +33,7 @@ select { background: var(--panel-2); border: 1px solid var(--border); border-rad
 
 .disclaimer { flex: none; padding: 5px 14px; background: var(--panel-2); border-radius: 6px; font-size: 13px; color: var(--text-2); display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .disclaimer strong { font-weight: 600; }
-.pmark { display: inline-block; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font-size: 10px; font-weight: 600; line-height: 14px; vertical-align: 1px; margin: 0 2px; color: var(--text-2); font-family: var(--font); }
+.pmark { display: inline-block; padding: 0 3px; border: 1px solid currentColor; border-radius: 3px; font-size: var(--fs-xs); font-weight: 600; line-height: 14px; vertical-align: 1px; margin: 0 2px; color: var(--text-2); font-family: var(--font); }
 
 .toolbar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 6px 12px; background: var(--panel); border-radius: 8px; }
 .screen-title { font-size: 16px; font-weight: 600; margin-right: 6px; }
@@ -247,7 +223,8 @@ input[type='range'] { width: 100%; accent-color: #cfd6df; height: 22px; }
  * Visual base (UI track, round U1): colours, type, space, buttons, alarms, training banner, night mode.
  * Rationale and the contrast checks: docs/ui/basis.md. These are UI values, not clinical ones.
  *
- * Formerly basis.css. It redefines the tokens above (so every screen follows) and restyles the shared components.
+ * Formerly basis.css. Since U5a it holds the only :root, so every token has one definition; it also restyles the
+ * shared components.
  * icu.css comes after this file; the declarations there that the base used to override have been removed.
  */
 :root {
@@ -312,9 +289,8 @@ input[type='range'] { width: 100%; accent-color: #cfd6df; height: 22px; }
   --focus: var(--accent);
   --alarm-mid: var(--al-mid);
   --alarm-high: var(--al-high-text);
-  --ecg: #4fdc8a;
-  --spo2: #4de0e0;
-  --co2: #e9edf2;
+  /* The monitor's channel colours live in one place, COLORS in icu/Monitor.tsx (U5a, A611); no tokens here. */
+  color-scheme: dark;
 }
 
 /* Night mode lowers surfaces and text, not the alarms (no filter over the whole screen any more). */
@@ -443,7 +419,6 @@ input[type='range'] { accent-color: var(--accent); }
 .level-body { font-size: var(--fs-xs); color: var(--text-2); }
 .module-card.start-main { flex-direction: row; align-items: center; gap: var(--s4); min-height: 0; padding: var(--s4); background: #0e141a; border: 1px solid var(--line); border-radius: var(--r); }
 .module-card.start-main:hover { border-color: var(--accent); background: #101820; }
-.start-main::before { content: attr(data-mark) / ''; flex: none; width: 72px; text-align: center; font: 600 32px var(--font-num); color: var(--accent); }
 .start-main-text { flex: 1; display: flex; flex-direction: column; gap: var(--s1); }
 .start-main .module-title { font-size: var(--fs-lg); }
 .start-main .module-body { font-size: var(--fs-sm); color: var(--text-2); }
@@ -457,16 +432,29 @@ input[type='range'] { accent-color: var(--accent); }
 .start-side .start-h.grp { margin-top: var(--s3); }
 .module-card.start-row { flex-direction: row; align-items: center; gap: var(--s3); min-height: 0; padding: var(--s3) var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
 .module-card.start-row:hover { background: var(--surface-2); border-color: var(--line-strong); }
-.start-row::before { content: attr(data-mark) / ''; flex: none; width: 40px; height: 40px; border-radius: var(--r); background: var(--surface-3); display: grid; place-items: center; font-weight: 700; font-size: var(--fs-xs); color: var(--text-2); }
 .start-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .start-row .module-title { font-size: var(--fs); }
 .start-row .module-body { font-size: var(--fs-xs); color: var(--text-3); }
+/* UI round U5b (docs/rondes/ronde-U5.md): no letter tiles, labels in sentence case, one live monitor fragment,
+ * no empty band under the demo link, and a start screen that stacks on narrow screens. */
+.start.home .start-h { text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); color: var(--text-2); }
+.start-demo { min-height: 0; }
+.start-monitor { flex: none; align-self: center; width: 176px; height: 104px; display: flex; flex-direction: column; gap: 2px; padding: var(--s1) 6px; background: #000; border: 1px solid var(--line); border-radius: var(--r-sm); }
+/* The ICU tile wraps instead of squeezing: the button goes under fragment and text when the column is narrow. */
+.module-card.start-main { flex-wrap: wrap; }
+.start-main-text { flex: 1 1 220px; min-width: 0; }
+@media (max-width: 700px) {
+  .module-card.start-main { flex-direction: column; align-items: stretch; }
+  .start-monitor { width: 100%; height: 76px; }
+  .start-main-go { justify-content: center; }
+}
 .start-row .module-meta { font-size: var(--fs-xs); color: var(--text-3); }
 .start-row-go { flex: none; color: var(--text-3); font-size: 20px; }
 @media (max-width: 900px) {
   .home.start { grid-template-columns: 1fr; }
   .start-hero { padding: var(--s4); }
   .level-grid { flex-direction: column; }
+  .level-card { flex: none; }
   .module-card.start-main { flex-wrap: wrap; }
 }
 
@@ -483,3 +471,65 @@ input[type='range'] { accent-color: var(--accent); }
 /* Case list: one main action per screen, so the start button of each case card is an ordinary button. */
 .scen-card .btn.primary { background: var(--surface-2); border-color: var(--line-strong); color: var(--text); }
 .scen-card .btn.primary:hover { background: var(--surface-3); border-color: var(--accent); }
+
+/* UI round U5c (docs/rondes/ronde-U5.md): the header and the training banner on tablet and phone.
+ * Desktop stays as it was: long title, the release line, all destinations, the banner with its explanation. */
+.menu-btn, .brand-short, .banner-more { display: none; }
+@media (max-width: 1180px) {
+  /* Tablet and small laptop: a short title and slimmer buttons keep the destinations on one row. */
+  .brand-long, .brand-sub { display: none; }
+  .brand-short { display: inline; }
+  .nav { flex-wrap: nowrap; }
+  .navbtn { padding: 0 10px; white-space: nowrap; }
+  .level-chip { white-space: nowrap; }
+}
+@media (max-width: 900px), (max-height: 500px) {
+  /* Phone: one row of header; the destinations open under "Menu". */
+  .appbar { padding: var(--s1) var(--s3); min-height: 48px; gap: var(--s2); }
+  .menu-btn { display: inline-flex; align-items: center; order: 2; margin-left: auto; }
+  .appbar-right { order: 3; margin-left: 0; }
+  .appbar-right .level-chip { display: none; }
+  .nav { display: none; }
+  .nav.open {
+    display: flex; flex-direction: column; flex-wrap: nowrap; gap: 2px; position: absolute; z-index: 60;
+    top: 100%; left: var(--s2); right: var(--s2); max-height: calc(100vh - var(--banner-h) - 64px); overflow-y: auto;
+    padding: var(--s2); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+  .nav.open .navbtn { justify-content: flex-start; text-align: left; width: 100%; }
+}
+@media (max-width: 700px), (max-height: 500px) {
+  /* Phone: the banner is one line with the whole warning; the explanation opens under it. */
+  :root { --banner-h: 28px; }
+  .training-banner { white-space: nowrap; flex-wrap: nowrap; overflow: visible; gap: var(--s2); }
+  .training-banner strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .banner-more {
+    display: inline-flex; align-items: center; flex: none; margin-left: auto; min-height: 22px; padding: 0 var(--s2);
+    background: transparent; color: var(--banner-ink); border: 1px solid var(--banner-line); border-radius: var(--r-sm);
+    font-size: var(--fs-xs); cursor: pointer;
+  }
+  .training-banner .banner-extra { display: none; }
+  .training-banner.more .banner-extra {
+    display: block; position: absolute; top: 100%; left: 0; right: 0; padding: var(--s2) var(--s3);
+    white-space: normal; overflow: visible; line-height: 1.35; color: var(--banner-ink);
+    background: var(--banner-bg); border-bottom: 1px solid var(--banner-line); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* UI round U6a (docs/rondes/ronde-U6.md): on a phone the app works in landscape; held upright it asks to turn.
+ * Only for touch screens, so a narrow desktop window keeps the phone-width layout of U5c. */
+.rotate-hint { display: none; }
+@media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  .rotate-hint {
+    display: flex; position: fixed; z-index: 150; inset: var(--banner-h) 0 0 0; align-items: center; justify-content: center;
+    padding: var(--s5); background: var(--bg);
+  }
+  .rotate-card { display: flex; flex-direction: column; align-items: center; gap: var(--s2); text-align: center; max-width: 280px; }
+  .rotate-card strong { font-size: var(--fs-lg, 20px); color: var(--text); }
+  .rotate-card span { color: var(--text-2); }
+  .rotate-card::before {
+    content: ''; width: 44px; height: 72px; margin-bottom: var(--s3); border: 2px solid var(--text-2); border-radius: 8px;
+    transform: rotate(-90deg);
+  }
+}
+.install-note { margin: 0; font-size: var(--fs-xs); color: var(--text-2); max-width: 260px; }

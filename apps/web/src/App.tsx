@@ -11,6 +11,7 @@ import { OkSim } from './screens/Ok';
 import { DienstScherm } from './screens/Dienst';
 import { scenarioById } from '@dsim/content';
 import { TrainingBanner } from './ui';
+import { RotateHint } from './screens/installApp';
 
 function Router() {
   const route = useRoute();
@@ -48,6 +49,7 @@ export function App() {
   return (
     <AppProvider>
       <TrainingBanner />
+      <RotateHint />
       <Router />
     </AppProvider>
   );

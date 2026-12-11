@@ -63,10 +63,16 @@ nu aan de beurt is. Prioriteit: blokkerend, belangrijk, uitstelbaar.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | R11.2 (11.2a en 11.2b, achteraf) | OK | #66 en #69, diff `c9a153e`..`f765dfd` | R2, bundel | blokkerend | Astra | High | – | de bouw van 11.3 | 10 dec: prompt gegeven; wacht op Codex |
 | 2 | RH R15.1 (issue #61), achteraf | IC | #59, in `main` als `4af1913` | RH | belangrijk | het overleg zelf | – | – | – | 10 dec: door de gebruiker samengevoegd vóór de hercontrole; het overleg speelt B1 na op `main` |
+| 3 | R17.3a (twaalf afleidingen uit het model) | IC | #80, `5ccefdf` (basis `aa950ca`) | R3 | blokkerend | Astra | High | CI van #80 groen; R11.2 eerst (Codex-limiet) | samenvoegen van #80 en de bouw van 17.3b | 10 dec: voorgesteld door de bouwer, overgenomen; prompt klaar, wacht op CI en op R11.2 |
 
 Waarom R11.2 R2 High en geen R3: een snede, een greep en de naald op de rand zijn nieuwe mechanismen in het bestaande
 quasi-statische kussen van 11.1, geen nieuw model. Twee gestapelde pull requests in dezelfde module: één bundel. Van
 de 23.762 toegevoegde regels van #66 zijn er ruim 20.000 een gegenereerd JSON-bestand; de opdracht sluit dat uit.
+
+Waarom R17.3a R3 High: een nieuw fysiologisch tekenmodel (`ecg12.ts`, één hartvector voor twaalf afleidingen), de
+slagregels van de monitor (`beatPlan`) verhuizen naar de engine, en K6 verandert van beloop (42 van 42 vrijgestelde
+runs). Dat raakt engine, monitor en content; geen Extra High: er is geen eerdere review die dit onderdeel miste. De
+opdracht sluit `docs/kalibratie/R6bA4-gevoeligheid.json` (177.000 regels, gegenereerd) en de referentie-JSON uit.
 
 Verwerkt en in `main` (de issues mogen dicht): R2.9, R6b-A.1, R6b-A.2, R10.0, R6b-A.3, R8c, R6b-A.4, R8c.3, R11.1,
 R17.1.
