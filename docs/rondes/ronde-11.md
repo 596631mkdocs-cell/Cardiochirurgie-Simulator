@@ -1257,7 +1257,8 @@ end-to-end. Niet van toepassing: 13 (geen bron), 18, 20–24, 31, 32, 34, 38 en 
 Tot dan aannames, placeholder:
 - Per weefsel: hoe de prik-, scheur- en doorsnijkracht, de stijfheid en de dikte zich verhouden tot het oefenkussen (een
   bankproef met dezelfde naald in elk materiaal zou het beslissen).
-- Lekt een naaldgat in een prothese (Dacron, PTFE) bij een goede steek? (beslispunt 3)
+- Lekt een naaldgat in een prothese bij een goede steek, en hoeveel ten opzichte van vaatweefsel? Verschilt dat per
+  materiaal (ePTFE, geweven of gebreid polyester)? Met voorrang: besluit 3 zegt "zoals in het echt".
 - Hoe dun is een atriumwand en een aortawand bij een kind, en vraagt een oefening een steek door de volle wand?
   (beslispunt 1)
 - Mag een prothese verbleken, of heeft ze een ander signaal van te hard drukken?
@@ -1280,6 +1281,26 @@ Tot dan aannames, placeholder:
    bij 30 mmHg). Voorstel: zo laten als placeholder; de debrief zegt dat het lek van het materiaal komt en niet van de
    techniek, zoals bij de omgekeerd snijdende naald in 11.3. Alternatief: terugveer 0,30 zoals het kussen; dan is een
    goede steek dicht en verschilt de prothese alleen in sterkte en stijfheid. Kies je niets: het voorstel.
+
+## Besloten door de gebruiker (11 december 2026): de beslispunten van 11.4
+
+1. Voorstel: een weefsel is een blok van dat materiaal, minstens 2 mm dik, met dezelfde steek als op het kussen. De
+   dunne wand met een steek door de volle wanddikte wordt een eigen subdoel (criteria eerst), het best bij ronde 13.
+2. Voorstel: formaat `dsim-or-poses/7` met een blok `weefsel` voor een ander weefsel dan het kussen; het kussen houdt
+   zijn formaat byte voor byte en de modelnaam blijft `ok-11.3`; de wondwaarden (A288) blijven voor ronde 12.
+3. **Principe: de prothese lekt zoals in het echt.** Is het risico op lekken uit naaldgaten in de praktijk lager, dan
+   lekt het model ook minder. Uitwerking door de bouwer:
+   - Er is nog geen gecontroleerde bron. Een eerste zoektocht (11 december, niet nagelezen, dus geen bron in het
+     register) wees erop dat het verschilt per materiaal: bij ePTFE zou het naaldgat groter blijven dan de draad en
+     uit de naaldgaten lekken; bij geweven polyester (Dacron) zouden de vezels zich om de draad sluiten.
+   - Daarom bouwt 11.4 de prothese met terugveer 0,90 (lekt, het voorstel) als placeholder. De debrief zegt dat het lek
+     van het materiaal komt, dat het om een niet-poreuze prothese gaat zonder dichtingsmiddel, en dat dit nog niet met
+     een bron is nagekeken.
+   - Een expertvraag met voorrang: lekt een goede steek in de prothese die in de kinderhartchirurgie het meest
+     gebruikt wordt, en hoeveel ten opzichte van vaatweefsel? Zegt de expert of een nagelezen bron dat het minder is,
+     dan gaat alleen de registerwaarde omlaag; de code verandert niet.
+   - Het criterium W3 leidt zijn verwachting voor de prothese af van de terugveer in het register, zodat een andere
+     waarde geen test hoeft te herschrijven.
 
 ## Kleine keuzes, door de bouwer gemaakt (11.4)
 

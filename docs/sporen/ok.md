@@ -1,6 +1,6 @@
 # Werkstand OK-spoor
 
-Bijgewerkt: 2026-12-10 (criteria 11.4 geschreven op `ronde-11-4-criteria`, drie beslispunten open; 11.3 wacht op review R11.2), 2026-12-10 (11.2a en 11.2b in `main` via #66 en #69, review R11.2 achteraf; criteria 11.3 geschreven en door de gebruiker besloten), 2026-12-07 (11.2b af: twee tegenlezingen verwerkt, pull request op 11.2a; 11.2a af en pull request #66), 2026-12-06 (pull request van het herstel #62; `main` met #51, #52 en #54 binnengehaald), 2026-12-05 (review R11.1 verwerkt, twee tegenlezingen verwerkt, `main` met #49 binnengehaald), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch).
+Bijgewerkt: 2026-12-11 (beslispunten 11.4 besloten), 2026-12-10 (criteria 11.4 geschreven op `ronde-11-4-criteria`; 11.3 wacht op review R11.2), 2026-12-10 (11.2a en 11.2b in `main` via #66 en #69, review R11.2 achteraf; criteria 11.3 geschreven en door de gebruiker besloten), 2026-12-07 (11.2b af: twee tegenlezingen verwerkt, pull request op 11.2a; 11.2a af en pull request #66), 2026-12-06 (pull request van het herstel #62; `main` met #51, #52 en #54 binnengehaald), 2026-12-05 (review R11.1 verwerkt, twee tegenlezingen verwerkt, `main` met #49 binnengehaald), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch).
 Branch van deze stand: `ronde-11-3-criteria` (vanaf `main`, met #73): criteria van subdoel 11.3, gaten met een grootte
 die lekken (deel D van `docs/rondes/ronde-11.md`, Q1–Q11). Nog geen pull request; nog niet gebouwd.
 
@@ -13,7 +13,7 @@ Branches van dit spoor:
 | `ronde-11-2a-snede-greep` | 11.2a: de snede en de greep van het pincet (P1–P12), twee tegenlezingen verwerkt | #66, samengevoegd in `main`; review R11.2 achteraf |
 | `ronde-11-2b-naald-rand` | 11.2b: de naald op de vastgehouden rand (P13–P17), twee tegenlezingen verwerkt | #69, samengevoegd in `main`; review R11.2 achteraf |
 | `ronde-11-3-criteria` | Criteria 11.3 (Q1–Q11), vier beslispunten besloten op 10 december; prototype in `scripts/dev/r11_3/` | nog geen |
-| `ronde-11-4-criteria` | Criteria 11.4 (W1–W10, deel E), vanaf `ronde-11-3-criteria`; meting in `scripts/dev/r11_4/`; drie beslispunten open | nog geen |
+| `ronde-11-4-criteria` | Criteria 11.4 (W1–W10, deel E), vanaf `ronde-11-3-criteria`; meting in `scripts/dev/r11_4/`; besloten op 11 december | nog geen |
 
 ## Waar we zijn
 
@@ -85,8 +85,9 @@ Branches van dit spoor:
    er is (besluit van de gebruiker, 10 december: 11.3 wacht daarop). Op 10 december stond het issue er nog niet.
 2. **Daarna 11.3 bouwen** (`/ronde-bouw 11.3`): op `ronde-11-3-criteria`, criteria Q1–Q11 en de besluiten van
    10 december in deel D van `docs/rondes/ronde-11.md`. Model `ok-11.3`.
-2b. **Criteria 11.4** staan in deel E (W1–W10) op `ronde-11-4-criteria`; drie beslispunten wachten op de gebruiker
-   (wat een weefsel is, het exportformaat 7, lekt een prothese). Bouwen na 11.3, als stapel op die pull request.
+2b. **Criteria 11.4** staan in deel E (W1–W10) op `ronde-11-4-criteria`; besloten op 11 december (1 en 2 het voorstel;
+   3: de prothese lekt "zoals in het echt", tot een bron of expert placeholder terugveer 0,90 met eerlijk label en een
+   expertvraag met voorrang). Bouwen na 11.3, als stapel op die pull request.
 3. **Speelmoment 11.1** van de gebruiker: T1 en T0 spelen op de laptop; voelt de huid nu echt, en haalt de laptop
    minstens 30 beelden per seconde in T1 (N8)?
 4. **Speelmoment 11.2a**: een rand pakken en everteren; voelt de bediening goed (V251), en is de rekgrens (2) niet te
