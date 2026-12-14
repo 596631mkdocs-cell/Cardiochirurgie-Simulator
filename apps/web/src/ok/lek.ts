@@ -66,7 +66,16 @@ export interface Gat {
   piek: number;
   /** Thickness of the thread in the hole (mm); 0 without a thread. */
   draad: number;
+  /** The limit `piek` is a part of (N): the tear force for the needle, the cut-through force for the thread. Default: the tear force. */
+  grens?: number;
+  /** Why no thread lies in it (null or absent: unknown, or a thread lies in it). */
+  zonder?: Zonder | null;
+  /** The hole comes from a bite the model could not judge (11.2b): no verdict. */
+  nietBeoordeeld?: boolean;
 }
+
+/** Why no thread lies in a hole: the needle was withdrawn, the bite removed, the stitch lost, or the stitch not finished. */
+export type Zonder = 'teruggetrokken' | 'weggehaald' | 'verloren' | 'naald_in';
 
 /** Why a hole leaks: no thread in it, a slit (torn or cut through), stretched, or only the size the needle made. */
 export type Oorzaak = 'geen_draad' | 'spleet' | 'oprekking' | 'naald';
@@ -83,12 +92,15 @@ export interface GatUitslag {
   /** Free area (mm²) and flow (ml/min) at the test pressure. */
   opening: number;
   stroom: number;
-  /** Every opening counts as a leak (a lower limit is a clinical choice, for the experts). */
-  klasse: 'dicht' | 'lekt';
+  /** Every opening counts as a leak (a lower limit is a clinical choice, for the experts); a hole of a bite the model could not judge gets no verdict. */
+  klasse: 'dicht' | 'lekt' | 'niet_beoordeeld';
   /** For a leaking hole, what made it leak; null when it is closed. */
   oorzaak: Oorzaak | null;
-  /** Whether the thread of a completed stitch lies in it. */
+  /** Whether the thread of a completed stitch lies in it, and if not, why. */
   draad: boolean;
+  zonder: Zonder | null;
+  /** Length of the slit (mm). */
+  spleet: number;
 }
 
 export interface Drukproef {
@@ -105,7 +117,7 @@ const LABELS: Record<keyof LekParams, string> = {
   terugveer: 'de terugveer van een gat moet tussen 0 en 1 liggen',
   rekDrempel: 'de rekdrempel moet nul of meer zijn en kleiner dan 1',
   rekBlijvend: 'het blijvende deel van de oprekking moet nul of meer zijn',
-  proefdruk: 'de proefdruk moet nul of meer zijn',
+  proefdruk: 'de proefdruk moet groter dan nul zijn',
   viscositeit: 'de viscositeit van de proefvloeistof moet groter dan nul zijn',
   dichtheid: 'de dichtheid van de proefvloeistof moet groter dan nul zijn',
 };
@@ -117,7 +129,7 @@ export function checkLek(p: LekParams, ids: Record<keyof LekParams, string>) {
     terugveer: p.terugveer > 0 && p.terugveer <= 1,
     rekDrempel: p.rekDrempel >= 0 && p.rekDrempel < 1,
     rekBlijvend: p.rekBlijvend >= 0,
-    proefdruk: p.proefdruk >= 0,
+    proefdruk: p.proefdruk > 0,
     viscositeit: p.viscositeit > 0,
     dichtheid: p.dichtheid > 0,
   };
@@ -158,44 +170,69 @@ function ringStroom(D: number, d: number, lengte: number, p: number, w: Pick<Lek
 /** The verdict on one hole at pressure `druk` (mmHg; the test pressure of the register unless given). */
 export function gatUitslag(g: Gat, t: Weefsel, w: LekParams, druk = w.proefdruk): GatUitslag {
   const p = druk * MMHG;
-  const rek = (w.rekBlijvend * Math.max(0, g.piek - w.rekDrempel) * t.tearForce) / t.lateralK;
+  const rek = (w.rekBlijvend * Math.max(0, g.piek - w.rekDrempel) * (g.grens ?? t.tearForce)) / t.lateralK;
   const rand = Math.PI * w.terugveer * g.w + 2 * (g.spleet + rek);
   const d0 = rand / Math.PI;
   const dProef = d0 * (1 + drukRek(t, p));
   const lekdruk = g.draad > 0 && d0 < g.draad ? ((t.young / (1 + t.nu)) * (g.draad / d0 - 1)) / MMHG : 0;
   const opening = dProef > g.draad ? (Math.PI * (dProef * dProef - g.draad * g.draad)) / 4 : 0;
   const stroom = (ringStroom(dProef, g.draad, t.kanaal, p, w) * S_PER_MIN) / MM3_PER_ML;
-  const klasse = opening > 0 ? 'lekt' : 'dicht';
-  const oorzaak: Oorzaak | null = klasse === 'dicht' ? null : g.draad <= 0 ? 'geen_draad' : g.spleet > 0 ? 'spleet' : rek > 0 ? 'oprekking' : 'naald';
-  return { rek, rand, d0, dProef, lekdruk, opening, stroom, klasse, oorzaak, draad: g.draad > 0 };
+  const klasse = g.nietBeoordeeld ? 'niet_beoordeeld' : opening > 0 ? 'lekt' : 'dicht';
+  // The hole as the needle alone made it, under the same pressure: if that leaks round the thread, the needle made the leak
+  // (tegenlezing T2); only otherwise do a slit or the stretch.
+  const needleOnly = w.terugveer * g.w * (1 + drukRek(t, p));
+  const oorzaak: Oorzaak | null = klasse !== 'lekt' ? null : g.draad <= 0 ? 'geen_draad' : needleOnly > g.draad ? 'naald' : g.spleet > 0 ? 'spleet' : 'oprekking';
+  return { rek, rand, d0, dProef, lekdruk, opening, stroom, klasse, oorzaak, draad: g.draad > 0, zonder: g.draad > 0 ? null : (g.zonder ?? null), spleet: g.spleet };
 }
 
 /** What the test is and is not (Q6): said with every result, in the panel and in the debrief. */
-export const DRUKPROEF_NOTE = 'Alleen de steekgaten zijn getest: de wondlijn tussen de steken telt als dicht tot ronde 12 de draad als touw bouwt. De proefdruk is een lage druk op een oefenkussen, geen bloeddruk. Een schuine insteek of herhaald wrikken lekt in dit model niet op zichzelf, alleen als het het gat zijwaarts belastte. Elke opening telt als lek; terugveer, rekdrempel, blijvende rek en proefdruk zijn placeholders zonder bron. "Dicht in deze proef" zegt niets over een echte naad.';
+export const DRUKPROEF_NOTE = 'Alleen de steekgaten zijn getest: de wondlijn tussen de steken telt als dicht tot ronde 12 de draad als touw bouwt. De proefdruk is een lage druk op een oefenkussen, geen bloeddruk. Een schuine insteek of herhaald wrikken lekt in dit model niet op zichzelf, alleen als het het gat zijwaarts belastte. Een gescheurd of doorgesneden gat telt als rond gat met dezelfde rand: de stroom erdoor is een bovengrens. Elke opening telt als lek; terugveer, rekdrempel, blijvende rek en proefdruk zijn placeholders zonder bron. "Dicht in deze proef" zegt niets over een echte naad.';
 
 /** The pressure test of all holes of an attempt. */
 export function drukproef(gaten: Gat[], t: Weefsel, w: LekParams): Drukproef {
   const uit = gaten.map((g) => gatUitslag(g, t, w));
   const lekken = uit.filter((u) => u.klasse === 'lekt').length;
-  const n = uit.length;
-  const melding = n === 0
-    ? `Drukproef (${nl(w.proefdruk, 0)} mmHg): er zijn geen steekgaten om te testen.`
-    : `Drukproef (${nl(w.proefdruk, 0)} mmHg): ${lekken} van de ${n} ${n === 1 ? 'gat' : 'gaten'} ${lekken === 1 ? 'lekt' : 'lekken'}${lekken === 0 ? '; alle gaten zijn dicht in deze proef' : ''}.`;
+  const open = uit.filter((u) => u.klasse === 'niet_beoordeeld').length;
+  const n = uit.length - open;
+  const telGaten = (k: number) => `${k} ${k === 1 ? 'gat' : 'gaten'}`;
+  const head = `Drukproef (${nl(w.proefdruk, 0)} mmHg): `;
+  const rest = open > 0 ? `${telGaten(open)} niet beoordeeld (een hap die het model niet kon beoordelen)` : '';
+  const melding = uit.length === 0
+    ? `${head}er zijn geen steekgaten om te testen.`
+    : n === 0
+    ? `${head}${rest}; geen uitslag.`
+    : `${head}${lekken} van de ${telGaten(n)} ${lekken === 1 ? 'lekt' : 'lekken'}${lekken === 0 ? `; ${open > 0 ? 'de beoordeelde' : 'alle'} gaten zijn dicht in deze proef` : ''}${rest ? `; ${rest}` : ''}.`;
   return { druk: w.proefdruk, gaten: uit, lekken, melding };
 }
 
 const WHY: Record<Oorzaak, string> = {
-  geen_draad: 'er ligt geen draad in (teruggetrokken naald of weggehaalde hap)',
+  geen_draad: 'er ligt geen draad in',
   spleet: 'het gat is gescheurd of doorgesneden',
   oprekking: 'het gat is blijvend opgerekt doordat de naald of de draad het zijwaarts belastte',
   naald: 'het gat zoals deze naald het maakt is groter dan de draad dicht kan houden: dat komt van de naald, niet van de techniek',
 };
 
+/** Why no thread lies in a hole (tegenlezing T1). */
+const ZONDER: Record<Zonder, string> = {
+  teruggetrokken: 'er ligt geen draad in: de naald werd teruggetrokken',
+  weggehaald: 'er ligt geen draad in: de hap werd weggehaald',
+  verloren: 'er ligt geen draad in: de steek ging verloren (draad doorgesneden of gebroken)',
+  naald_in: 'er ligt nog geen draad in: de steek was niet af toen de taak eindigde',
+};
+
+function why(u: GatUitslag): string {
+  const o = u.oorzaak as Oorzaak;
+  if (o === 'geen_draad') return `${u.zonder ? ZONDER[u.zonder] : WHY.geen_draad}${u.spleet > 0 ? '; het gat is bovendien gescheurd of doorgesneden' : ''}`;
+  if (o === 'naald' && (u.rek > 0 || u.spleet > 0)) return `${WHY.naald}; het gat is daarbij ook opgerekt of gescheurd`;
+  return WHY[o];
+}
+
 /** One line per hole, the same in the panel and in the debrief (Q5). */
 export function drukproefRegels(d: Drukproef): string[] {
   return d.gaten.map((u, i) => {
     const head = `Gat ${i + 1}`;
+    if (u.klasse === 'niet_beoordeeld') return `${head}: niet beoordeeld: deze hap kwam uit een vastgehouden rand ver van het getekende gat uit; of en waar ze de andere rand raakte, kan het model niet zeggen.`;
     if (u.klasse === 'dicht') return `${head}: dicht in deze proef; lekt boven ${nl(u.lekdruk, 0)} mmHg (modelwaarde).`;
-    return `${head}: lekt, ${nl(u.stroom, u.stroom < 1 ? 2 : 1)} ml/min (modelwaarde): ${WHY[u.oorzaak as Oorzaak]}.`;
+    return `${head}: lekt, ${nl(u.stroom, u.stroom < 1 ? 2 : 1)} ml/min (modelwaarde): ${why(u)}.`;
   });
 }

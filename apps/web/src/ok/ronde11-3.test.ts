@@ -677,6 +677,16 @@ describe('Ronde 11.3 tegenlezing', () => {
     o.sim.finish();
     expect(o.sim.drukproef().gaten.every((g) => g.zonder === 'naald_in')).toBe(true);
     expect(regel(o, 0)).toMatch(/steek was niet af/);
+    // A bite whose entry lies too close to the wound is no stitch: pulled through, the simulation removes it (M-Z).
+    const flat = maak();
+    const fb = hap(flat);
+    const off: Vec3 = [fb.c[0], fb.c[1], fb.c[2] + 3];
+    breng(flat, { ...fb, park: [off[0], off[1] + 10, off[2]] });
+    draai(flat, off, fb.from, fb.to);
+    flat.sim.pullThrough();
+    expect(flat.sim.events.some((e) => e.kind === 'verwijderd')).toBe(true);
+    expect(flat.sim.drukproef().gaten.map((g) => g.zonder)).toEqual(['weggehaald', 'weggehaald']);
+    expect(regel(flat, 0)).toMatch(/hap werd weggehaald/);
     // A good stitch has its thread in both holes.
     expect(goed().sim.drukproef().gaten.map((g) => g.zonder)).toEqual([null, null]);
   }, 120_000);

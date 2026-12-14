@@ -65,7 +65,7 @@ import { copyPose, forcepsAxis, forcepsTips, type ForcepsPose, type ForcepsSpec 
 import { angleOnNeedle, BASE_FRAME, cross as cross3, deg, dist, distanceToCircle, dot, inFrame, nearestOnCircle, needleFrame, needlePoint, needleTangent, planar, rad, surfaceAngle, type NeedleFrame, type Vec3 } from './geometry';
 import { armAxis, bestGrasp, graspCheck, jawLowest, risingSide, type Grip, type HolderSpec, type Hoogte, type NeedleGeom, type NeedlePose } from './holder';
 import { KussenFout, KussenToestand, meshFor, meshSpec, type KussenParams } from './kussen';
-import { drukproef, checkLek, DRUKPROEF_NOTE, drukproefRegels, type Drukproef, type Gat, type LekParams } from './lek';
+import { drukproef, checkLek, DRUKPROEF_NOTE, drukproefRegels, type Drukproef, type Gat, type LekParams, type Zonder } from './lek';
 import { uspDiameterId, type NeedleSpec } from './needles';
 import { kanteling, poseNaarMateriaal, poseNaarWereld, puntNaarWereld, type Rand } from './naaldrand';
 import { KUSSEN_IDS, kussenParams, LEK_IDS, lekParams, OR_PARAM_IDS, WOND_IDS, wondParams } from './params';
@@ -850,6 +850,12 @@ export class OrSim {
    */
   private piek: number[] = [];
   private piekLen: number[] = [];
+  /** Round 11.3 (tegenlezing T4): the limit the largest load of each hole is a part of. */
+  private piekGrens: number[] = [];
+  /** Round 11.3 (tegenlezing T1): why no thread lies in a hole, where the sim knows it. */
+  private zonderDraad: (Zonder | undefined)[] = [];
+  /** Round 11.3 (tegenlezing T3): holes of a bite the model could not judge (11.2b). */
+  private gatNietBeoordeeld: boolean[] = [];
   /** Round 11.3: the holes in which the thread of a completed stitch lies. */
   private draadIn: boolean[] = [];
   /** Round 11.3: the values of the pressure test. */
@@ -1807,7 +1813,11 @@ export class OrSim {
     if (!hole) return;
     if ((this.piekLen[idx] ?? 1) !== hole.length) this.piek[idx] = 0;
     this.piekLen[idx] = hole.length;
-    this.piek[idx] = Math.max(this.piek[idx] ?? 0, Math.min(1, load / limit));
+    const u = Math.min(1, load / limit);
+    if (u > (this.piek[idx] ?? 0)) {
+      this.piek[idx] = u;
+      this.piekGrens[idx] = limit;
+    }
   }
 
   /** Round 11.3: per hole the largest lateral load since it was made or last tore, as a part of its limit (0 to 1). */
@@ -1828,11 +1838,15 @@ export class OrSim {
     const piek = this.gatPiek;
     const draad = this.gatDraad;
     const suture = this.opts.needle ? this.opts.needle.suture : 0;
+    const busy = this.phase !== 'vrij';
     const gaten: Gat[] = this.holes.map((h, i) => ({
       w: this.holeD[i] ?? 0,
       spleet: h.slice(1).reduce((a, q, k) => a + dist(h[k] as Vec3, q), 0),
       piek: piek[i] ?? 0,
+      grens: (piek[i] ?? 0) > 0 ? this.piekGrens[i] : undefined,
       draad: draad[i] ? suture : 0,
+      zonder: draad[i] ? null : busy && (i === this.entryIdx || i === this.exitIdx) ? 'naald_in' : (this.zonderDraad[i] ?? 'teruggetrokken'),
+      nietBeoordeeld: this.gatNietBeoordeeld[i] === true,
     }));
     return drukproef(gaten, { young: this.kp.young, nu: this.kp.poisson, lateralK: this.p.lateralK, tearForce: this.p.tearForce, kanaal: this.p.thickness }, this.lp);
   }
@@ -2642,6 +2656,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
       if (this.overkantInStelsel(at, when)) {
         if (before !== NIET_BEOORDEELD) this.nietBeoordeeld++;
         s.fault = NIET_BEOORDEELD;
+        for (const i of [this.entryIdx, idx]) if (i >= 0) this.gatNietBeoordeeld[i] = true;
         return;
       }
       this.log('uitsteek', f !== null
@@ -2687,6 +2702,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
         // tissue again, and the spacebar has no exit to complete until the tip comes out again.
         s.exit = null;
         const load = Math.min(this.holeLoadAt(this.exitIdx, x0.pose).load, p.tearForce);
+        for (const i of [this.entryIdx, this.exitIdx]) if (i >= 0) this.gatNietBeoordeeld[i] = false;
         this.exitIdx = -1;
         this.phase = 'in';
         this.note('zijwaarts', load);
@@ -2808,6 +2824,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
         show();
         this.threadBreaks++;
         if (!this.lastDamage) this.lastDamage = { kind: 'draadbreuk', tension, bridge, pulled };
+        this.markZonder('verloren');
         this.log('draadbreuk', `De draad breekt (${nl(tension, 1)} N trekkracht, sterkte ${nl(strength as number, 1)} N voor ${this.opts.needle?.usp}): de steek is verloren. Trek rustiger en in de richting van het steekkanaal.`);
         this.discard(null);
         return;
@@ -2825,6 +2842,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
           this.cutMarks.push({ from: [...exit], to: [exit[0], 0, 0] });
           this.holes[this.exitIdx]?.push([exit[0], 0, 0]);
           this.errors.doorgesneden++;
+          this.markZonder('verloren');
           this.log('doorgesneden', `De draad snijdt door de wondrand (${nl(bridge, 1)} N op de weefselbrug, grens ${nl(p.cutThroughForce, 1)} N): de steek is verloren. Trek rustig en in de richting van het steekkanaal.`);
           this.discard(null);
           return;
@@ -3049,7 +3067,13 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     this.resetAt.push(this.input.length);
   }
 
+  /** Round 11.3 (tegenlezing T1): why the holes of the current bite will hold no thread (the first reason stays). */
+  private markZonder(why: Zonder) {
+    for (const i of [this.entryIdx, this.exitIdx]) if (i >= 0 && !this.zonderDraad[i]) this.zonderDraad[i] = why;
+  }
+
   private discard(text: string | null) {
+    this.markZonder('weggehaald');
     if (text) this.log('verwijderd', text);
     this.entryIdx = -1;
     this.exitIdx = -1;
