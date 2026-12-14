@@ -10,8 +10,8 @@ import type { ForcepsPose } from './forceps';
 import { surfaceAngle } from './geometry';
 import { forcepsSpec, holderSpec, needleSpec, withNeedle } from './needles';
 import { kanteling, poseNaarWereld, puntNaarWereld, type Rand } from './naaldrand';
-import { orParams, wondParams } from './params';
-import { OrSim, punctureThreshold, wondNote, type OrOptions, type OrParams, type Vec3 } from './sim';
+import { kussenParams, orParams, wondParams } from './params';
+import { NIET_BEOORDEELD, OrSim, punctureThreshold, wondNote, type OrOptions, type OrParams, type Vec3 } from './sim';
 import { FRAME } from './test-helpers';
 import type { Zijde } from './wond';
 
@@ -267,7 +267,7 @@ function inEdge(turn: number, release: number | null, opts: Partial<OrOptions> =
     const opening = release !== null && i >= release;
     if (opening && released < 0) released = e.sim.events.length;
     e.sim.update(1 / 45, q.c, q.theta, q.yaw, q.roll, opening ? open : e.at);
-    if (exitFrame < 0 && e.sim.events.some((ev) => ev.kind === 'uitsteek')) exitFrame = i;
+    if (exitFrame < 0 && (e.sim.current?.exit || e.sim.events.some((ev) => ev.kind === 'uitsteek'))) exitFrame = i;
   }
   return { ...e, r, c, th, released, exitFrame };
 }
@@ -637,17 +637,18 @@ describe('Ronde 11.2b: tweede tegenlezing', () => {
 
   it('T4 uitsteek in de andere rand vanuit het stelsel: de app zegt dat dat deel niet is nagebootst en hoe ver de naald van het gat is', () => {
     const e = inEdge(150, null);
-    expect(kinds(e.sim)).toContain('uitsteek');
+    // Review R11.2 (B8): this far from the hole the bite is not judged (no 'uitsteek', no fault).
+    expect(e.sim.current?.fault).toBe(NIET_BEOORDEELD);
     const exit = e.sim.current?.exit as Vec3;
     expect(exit[2]).toBeGreaterThan(0);
-    const warn = e.sim.events.find((ev) => ev.kind === 'pincet' && /modelgrens \(11\.2b\)/.test(ev.text));
+    const warn = e.sim.events.find((ev) => ev.kind === 'pincet' && /modelgrens \(11\.2b\)/i.test(ev.text));
     expect(warn, 'melding').toBeTruthy();
     const d = Math.hypot(...(puntNaarWereld(e.r, exit).map((v, k) => v - (exit[k] as number)) as [number, number, number]));
     expect(d).toBeGreaterThan(1);
     expect(warn?.text).toContain(`${d.toFixed(1).replace('.', ',')} mm`);
     // Not on the flat pad, and not for a bite that comes out in the held edge itself.
     const flat = attempt({ holder: undefined });
-    expect(flat.sim.events.some((ev) => /modelgrens \(11\.2b\)/.test(ev.text))).toBe(false);
+    expect(flat.sim.events.some((ev) => /modelgrens \(11\.2b\)/i.test(ev.text))).toBe(false);
   }, 60_000);
 
   it('T5 vrije lengte en greep na loslaten: op de gekantelde rand zoals op het vlakke kussen (30° en 60°)', () => {
@@ -820,4 +821,71 @@ describe('Ronde 11.2b: tweede tegenlezing', () => {
     expect(slip?.text).toMatch(/hangt aan de naald/);
     expect(slip?.text).not.toMatch(/open en sluit het pincet om opnieuw te pakken/);
   }, 60_000);
+});
+
+describe('Review R11.2: herstel', () => {
+  it('B6 vorm bij overdracht: glipt de rand terwijl de naald erin zit, dan houdt hij de vorm van het moment van de eerste grens, en blijft die geldig', () => {
+    const min = kussenParams().minVolume;
+    const w = wondParams();
+    for (const up of [8, 4]) {
+      const a = inEdge(30, null);
+      const q = a.sim.pose();
+      const f: ForcepsPose = { ...a.at, p: [a.at.p[0], a.at.p[1] + up, a.at.p[2]] };
+      a.sim.update(1 / 120, q.c, q.theta, q.yaw, q.roll, f);
+      const wd = a.sim.wond as NonNullable<OrSim['wond']>;
+      expect(a.sim.greep, `${up}`).toBeNull();
+      expect(wd.vast, `${up}: de rand hangt aan de naald`).toBe('A');
+      expect(a.sim.events.filter((ev) => ev.kind === 'pincet' && /glipt/.test(ev.text)).length, `${up}`).toBe(1);
+      const check = (when: string) => {
+        const v = wd.kleinsteVolume();
+        const m = wd.gemeten();
+        expect(v.min, `${up} ${when}`).toBeGreaterThanOrEqual(min);
+        expect(v.max, `${up} ${when}`).toBeLessThanOrEqual(w.maxVolume);
+        expect(m.kracht, `${up} ${when}`).toBeLessThan(w.holdForce);
+        expect(m.onderTafel, `${up} ${when}`).toBeLessThanOrEqual(w.tableSlack);
+      };
+      check('bij het glippen');
+      // At the limit: what slipped it is just reached (the shape is the last one within every limit, within 2⁻²⁴ of the step).
+      expect(wd.kleinsteVolume().max, `${up}`).toBeGreaterThan(w.maxVolume * (1 - 1e-3));
+      // Hanging on the needle, the shape stays as it is while the needle goes on and the forceps moves away.
+      const at0 = Float64Array.from(wd.knopen());
+      for (let i = 1; i <= 10; i++) {
+        const p = poseNaarWereld(a.r, { c: a.c, theta: a.th + i, yaw: 0, roll: 0 });
+        a.sim.update(FRAME, p.c, p.theta, p.yaw, p.roll, { ...f, open: 4, p: [f.p[0], f.p[1] + i, f.p[2]] });
+        expect(wd.vast, `${up} ${i}`).toBe('A');
+        check(`hangend ${i}`);
+      }
+      let moved = 0;
+      wd.knopen().forEach((v, k) => { moved = Math.max(moved, Math.abs(v - (at0[k] as number))); });
+      expect(moved, `${up}`).toBe(0);
+    }
+  }, 120_000);
+
+  it('B8 overkant: komt de naald in beeld ver van het getekende gat uit, dan telt de hap niet als steek en niet als fout, met of zonder greep; dichtbij telt ze', () => {
+    const far = wondParams().overkant;
+    for (const release of [null, 25]) {
+      const a = inEdge(150, release, {}, 60);
+      expect(a.exitFrame, `${release}`).toBeGreaterThan(0);
+      if (release !== null) expect(a.sim.events.slice(a.released).some((ev) => ev.kind === 'pincet' && /hangt aan de naald/.test(ev.text)), `${release}`).toBe(true);
+      const note = a.sim.events.filter((ev) => ev.kind === 'pincet' && /Modelgrens \(11\.2b\)/.test(ev.text));
+      expect(note.length, `${release}`).toBe(1);
+      const text = (note[0] as { text: string }).text;
+      const d = Number(((text.match(/naald ([\d,]+) mm van/) ?? [])[1] ?? '').replace(',', '.'));
+      expect(d, `${release}`).toBeGreaterThan(far);
+      expect(text).toMatch(/telt niet als steek en niet als fout/);
+      // Only advice that works in this state: letting go now does not help, letting go before the prick does.
+      expect(text).not.toMatch(/los vóór de uitsteek/);
+      expect(text).toMatch(/vóór je prikt/);
+      expect(a.sim.current?.fault, `${release}`).toBe(NIET_BEOORDEELD);
+      expect(a.sim.events.some((ev) => ev.kind === 'uitsteek'), `${release}`).toBe(false);
+      expect(a.sim.events.some((ev) => ev.kind === 'fout'), `${release}`).toBe(false);
+      expect(Object.values(a.sim.errors).reduce((x, y) => x + y, 0), `${release}`).toBe(0);
+    }
+    // Close to the hole (a little everted): the stitch counts, and the note says how far.
+    const near = inEdge(150, null, {}, 5);
+    expect(near.sim.current?.fault).toBeNull();
+    expect(near.sim.events.some((ev) => ev.kind === 'uitsteek')).toBe(true);
+    const n = near.sim.events.find((ev) => ev.kind === 'pincet' && /modelgrens \(11\.2b\)/.test(ev.text));
+    expect(n?.text).toMatch(/de steek telt/);
+  }, 240_000);
 });

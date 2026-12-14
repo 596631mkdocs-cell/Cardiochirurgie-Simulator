@@ -1125,6 +1125,24 @@
    ]
   },
   {
+   "id": "or.wond_overkant_mm",
+   "description": "Hoe ver de naald in beeld naast het getekende uitsteekgat in de andere wondrand mag uitkomen bij een steek vanuit de vastgehouden rand; verder ernaast kan het model de steek niet beoordelen",
+   "unit": "mm",
+   "source": "Eigen modelkeuze bouwer, herstel review R11.2 (B8, 14 december 2026), geen bron: de helft van de streefhap van 2 mm; geen weefseleigenschap (A304).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     0.25,
+     2
+    ]
+   ]
+  },
+  {
    "id": "or.greep_sigma_mm",
    "description": "Het vlekje van een greep: breedte (σ) langs de wond van het weefsel dat het pincet vasthoudt",
    "unit": "mm",
