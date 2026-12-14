@@ -172,6 +172,13 @@ Niet zelf samenvoegen.
 15. **Een uitsteek in een rand die het model in een ander stelsel rekent** (B8, A305, V256) telt niet. Voorstel: zo
     tot het subdoel van punt 12 (één stelsel per gat). Kies je niets: zo blijft het.
 
+16. **De versheid van de IC-analyse** (`content/test/r6bA4.test.ts`, "tegenlezing T1", in `pnpm test:zwaar`). De
+    vingerafdruk van die analyse hasht alle registerbestanden, ook `or.json`. Het herstel van R11.2 verandert `or.json`
+    (minimum van `or.wond_terug_rondes`, nieuwe `or.wond_uitsteek_afwijking_mm`), dus die ene test wordt rood; met de
+    `or.json` van `main` slaagt hij. De oplossing ligt in het IC-spoor: de analyse opnieuw draaien (ongeveer 40 min), of
+    `or.json` uit de vingerafdruk laten (zoals punt 6 al voorstelde). Voorstel: `or.json` uit de vingerafdruk. Kies je
+    niets: de CI van dit herstel blijft op die ene test rood tot het IC-spoor de analyse opnieuw draait.
+
 Punt 9 is voor het contact opgelost (B1, A306); de tafel en het rooster blijven open. Punt 10 is opgelost met
 `ok-11.2.1` (B11). Punt 12 wordt nu zonder beoordeling gemeld (B8).
 

@@ -423,7 +423,7 @@ describe('Ronde 11.2b: eerlijk gelabeld en geen klinisch getal', () => {
     expect(note).toMatch(/gemiddeld over 1,0 mm/);
     expect(note).toMatch(/Bij het doorhalen rekent het model met een vlakke rand/);
     expect(note).toMatch(/lijf en kaken voelen het weefsel waar ze zijn/);
-    expect(note).toMatch(/De app meldt dat bij de uitsteek/);
+    expect(note).toMatch(/de app zegt waarom en wat wel kan/);
   });
 
   it('N12 scan: naaldrand.ts heeft geen getallen buiten 0, 1 en 2', () => {
