@@ -1180,7 +1180,6 @@ export class OrSim {
       roll = this.roll;
     }
     // Round 11.2b: on the held edge the needle is read in the rest coordinates of the tissue there (P13).
-    const tipW = needlePoint(c, this.p.needleRadius, theta, needleFrame(yaw, roll));
     const lastW = this.rand ? this.randTipW : this.lastTip;
     const rand = this.randVoor({ c, theta, yaw, roll });
     this.actief = rand ? { r: rand.r, side: rand.side } : null;
@@ -1212,10 +1211,13 @@ export class OrSim {
     this.c = [c[0], c[1], c[2]];
     this.theta = theta;
     const tip = this.tip();
-    // The path and the speed of the tip are those in the world (round 11.2b: also on a held edge).
-    const seen = rand ? tipW : tip;
-    if (lastW) this.speeds.push(dist(seen, lastW) / Math.max(SPEED_DT_MIN, h));
-    this.tipPath.push(seen);
+    // The path and the speed of the tip are those in the world (round 11.2b: also on a held edge, where they are
+    // recorded below, from the pose that was carried out: review R11.2, B9).
+    const record = (seen: Vec3) => {
+      if (lastW) this.speeds.push(dist(seen, lastW) / Math.max(SPEED_DT_MIN, h));
+      this.tipPath.push(seen);
+    };
+    if (!rand) record(tip);
     // Tweede tegenlezing T7: an entry is a new pass (also a second pass of the same stitch after backing out).
     const passesBefore = this.ingangen;
     this.force = { tissue: 0, needle: 0, kind: 'geen' };
@@ -1243,6 +1245,7 @@ export class OrSim {
       this.roll = w.roll;
       this.frame = needleFrame(w.yaw, w.roll);
       this.randTipW = this.tip();
+      record(this.randTipW);
     }
     this.rand = rand;
     this.actief = null;

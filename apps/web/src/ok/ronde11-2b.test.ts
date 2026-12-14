@@ -888,4 +888,24 @@ describe('Review R11.2: herstel', () => {
     const n = near.sim.events.find((ev) => ev.kind === 'pincet' && /modelgrens \(11\.2b\)/.test(ev.text));
     expect(n?.text).toMatch(/de steek telt/);
   }, 240_000);
+
+  it('B9 kaakstop op de rand: houden de kaken de naald tegen, dan staan pad, snelheid en weglengte stil met de getekende punt', () => {
+    const a = biteWithHolder(60, 150);
+    const inner = a.sim as unknown as { tipPath: Vec3[]; speeds: number[] };
+    const way = () => a.sim.metrics().find((m) => m.id === 'weglengte')?.value as number;
+    expect(a.sim.jawFaults).toBe(1);
+    for (let i = 0; i < 4; i++) {
+      const before = a.sim.tip();
+      const w0 = way();
+      const q = a.pose(a.c, a.th + 10);
+      a.sim.update(1 / 120, q.c, q.theta, q.yaw, q.roll, a.at);
+      const tip = a.sim.tip();
+      // The jaws hold the needle: it does not move, and neither do the path, the speed and the way.
+      expect(Math.hypot(tip[0] - before[0], tip[1] - before[1], tip[2] - before[2]), `${i}`).toBeLessThan(1e-9);
+      const last = inner.tipPath[inner.tipPath.length - 1] as Vec3;
+      expect(Math.hypot(last[0] - tip[0], last[1] - tip[1], last[2] - tip[2]), `${i}`).toBeLessThan(1e-9);
+      expect(inner.speeds[inner.speeds.length - 1], `${i}`).toBeLessThan(1e-6);
+      expect(way() - w0, `${i}`).toBeLessThan(1e-9);
+    }
+  }, 120_000);
 });
