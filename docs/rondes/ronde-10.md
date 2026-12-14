@@ -44,7 +44,7 @@ bouwen van 10.0 en 10.1, en dezelfde dag na het verwerken van de review van R10.
 | --- | --- | --- |
 | 10.0 herstel | M1–M7 | Gebouwd; review R10.0 verwerkt (B1–B7 hersteld, B8 naar ronde 11); pull request #8 wacht op hertoets en samenvoegen |
 | 10.1 pincet | L1–L9 | Gebouwd op de herstelde code van 10.0, groen; samengevoegd in de branch van 10.0 (pull request #8); wacht op review en speelmoment |
-| 10.2 opvangen en overgeven | L10–L17 | Herschreven op 11 december op het weefsel van ronde 11; twee beslispunten open |
+| 10.2 opvangen en overgeven | L10–L17 | Herschreven op 11 december op het weefsel van ronde 11; besloten op 14 december; bouwen na 11.4 |
 | 10.3 tegendruk | L18–L24 | Voorlopig, tot na het speelmoment van 10.1 |
 | 10.4 hand en richting | volgt na 10.3 | |
 
@@ -489,6 +489,13 @@ gebeurt): sluiten en glippen in dezelfde stap krijgen elk hun eigen moment. 33: 
    Voorstel: 11.3, dan 11.4, dan 10.2, elk vanaf de vorige; 10.3 (tegendruk) daarna. Alternatief: 10.2 vóór 11.4, als
    je het overgeven eerder wilt spelen. Kies je niets: het voorstel.
 
+## Besloten door de gebruiker (14 december 2026): de beslispunten van 10.2
+
+"Akkoord": beide voorstellen.
+1. Sluit het pincet met de naald tussen de punten terwijl ook een wondrand binnen bereik is, dan pakt het de naald; de
+   melding zegt dat de rand niet is gepakt.
+2. Volgorde van bouwen: 11.3, dan 11.4, dan 10.2, elk vanaf de vorige; 10.3 daarna.
+
 ## Kleine keuzes, door de bouwer gemaakt (10.2, 11 december)
 
 De kleine keuzes 20–27 van 29 november gelden nog. Erbij:
@@ -583,7 +590,7 @@ Daarna volgt het speelmoment van de ronde: een steek met twee handen voelt als h
 
 ## Open
 
-De twee beslispunten van 10.2 (onder "Beslispunten 10.2", 11 december). De criteria van 10.3 komen daarna opnieuw langs.
+Geen. De beslispunten van 10.2 zijn op 14 december besloten; de criteria van 10.3 komen na 10.2 opnieuw langs.
 
 ## Besloten door jou op 29 november 2026
 
