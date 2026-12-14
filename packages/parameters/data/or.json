@@ -1125,6 +1125,24 @@
    ]
   },
   {
+   "id": "or.wond_uitsteek_afwijking_mm",
+   "description": "Tot welke afstand tussen de naald en het getekende gat een uitsteek nog wordt beoordeeld, als de steek in een ander stelsel wordt gerekend dan de rand waar hij uitkomt (een steek uit de vastgehouden rand die in de andere rand uitsteekt, of omgekeerd); verder weg telt de hap niet als steek en niet als fout",
+   "unit": "mm",
+   "source": "Eigen modelkeuze bouwer, review R11.2 (B8, 14 december 2026), geen bron: een numerieke grens van het model (een stelsel per steek, A298), geen weefseleigenschap (A305).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0,
+     2
+    ]
+   ]
+  },
+  {
    "id": "or.greep_sigma_mm",
    "description": "Het vlekje van een greep: breedte (σ) langs de wond van het weefsel dat het pincet vasthoudt",
    "unit": "mm",

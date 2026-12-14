@@ -16,8 +16,9 @@
  *   system per coordinate with a fixed factorisation, with the weighted centre of the patch held where the forceps
  *   holds it. No iterations and no memory: the shape is a function of the pose of the forceps since it closed. Only a
  *   strip round the grasp is rebuilt; the nodes outside it keep their linear place.
- * - The walls of the wound cannot pass through each other: every doubled pair of nodes near the grasp has a one-sided
- *   coupling on its gap, with its solution made once per mesh.
+ * - The walls of the wound cannot pass through each other (review R11.2, B1): every node of a wall near the grasp has a
+ *   one-sided coupling on its distance across the wound to the other wall as it is drawn (the point of the other wall's
+ *   triangles straight across from it), with the solution of each node made once per mesh.
  * - The force of the grasp is the multiplier of its three translation rows (N), its moment that of the rotation rows
  *   (N·mm): model values, whose scale hangs on E of the pad.
  *
@@ -60,6 +61,11 @@ export interface WondParams {
   terugRondes: number;
   /** Round 11.2b: the width of rest surface over which the slope the needle reads is averaged (mm). */
   helling: number;
+  /**
+   * Review R11.2 (B8): an exit reckoned in another frame than the edge it comes out in is judged only while the needle is
+   * this close to the hole as it is drawn (mm).
+   */
+  uitsteekAfwijking: number;
 }
 
 export type WondIds = Record<keyof WondParams, string>;
@@ -99,10 +105,29 @@ const GRID_EPS = 1e-9;
 const GRASP_REACH = 2;
 /** Active-set rounds for the pairs of the walls (a pair that would pull lets go, one that overlaps joins). */
 const CONTACT_ROUNDS = 30;
-/** Passes in which the pairs are coupled and the shape is rebuilt, once walls overlap in the rebuilt shape. */
-const CONTACT_PASSES = 1;
+/**
+ * Passes in which the nodes of the walls are coupled to the other wall and the shape is rebuilt, once walls overlap in the
+ * rebuilt shape (review R11.2, B1: the points across are found anew in each).
+ */
+const CONTACT_PASSES = 5;
+/** Review R11.2 (B1): the point across from a node is looked for this many columns of the wall beyond the coupled ones. */
+const TRI_WINDOW = 2;
+/** Structural: a point this close outside a triangle (in its barycentric weights) still lies on it (rounding). */
+const BARY_EPS = 1e-12;
+/**
+ * Structural (review R11.2, B1): the relative give of a contact coupling. Points of both walls at one place measure nearly
+ * the same distance; a little give lets them share the push instead of fighting with large opposite forces.
+ */
+const CONTACT_GIVE = 1e-3;
 /** Structural: a gap smaller than this (mm) is closed, not overlapping (rounding). */
 const GAP_EPS = 1e-9;
+/** Structural: the margin (mm) around the span of a column of quads within which its triangles are still tested. */
+const BARY_SPAN = 1e-9;
+/**
+ * Structural (review R11.2, B1): no further pass once the walls overlap by no more than this (mm), a fifth of the 0.05 mm
+ * the checks allow; each pass costs a rebuild of the shape.
+ */
+const CONTACT_TOL = 0.02;
 /** Below this angle (rad) the rotation formulas use their series (rounding). */
 const SMALL_ANGLE = 1e-4;
 /** Terms of those series: 1/2 − θ²/24, 1/6 − θ²/120 and 1 − θ²/6. */
@@ -137,6 +162,7 @@ export function wondSpec(mesh: MeshSpec, p: WondParams, thickness: number, ids: 
   if (!(p.stripAcross >= 0)) throw new KussenFout(`De strook van de herbouw over de wond (${p.stripAcross} mm) moet nul of meer zijn: ${ids.stripAcross}.`);
   if (!(p.maxVolume > 1)) throw new KussenFout(`Het grootste volume van een cel bij een greep (${p.maxVolume} keer het rustvolume) moet groter zijn dan één: ${ids.maxVolume}.`);
   if (!(Number.isInteger(p.terugRondes) && p.terugRondes >= 1)) throw new KussenFout(`Het aantal rondes van de weg terug (${p.terugRondes}) moet een geheel getal van minstens één zijn: ${ids.terugRondes}.`);
+  if (!(p.uitsteekAfwijking >= 0)) throw new KussenFout(`De afstand tot het getekende gat waarbinnen een uitsteek in een ander stelsel nog wordt beoordeeld (${p.uitsteekAfwijking} mm) moet nul of meer zijn: ${ids.uitsteekAfwijking}.`);
   if (!(p.helling > 0)) throw new KussenFout(`De breedte waarover de helling van de rand wordt gemiddeld (${p.helling} mm) moet groter zijn dan nul: ${ids.helling}.`);
   if (!(p.tableSlack >= 0)) throw new KussenFout(`De speling onder de losse bodem (${p.tableSlack} mm) moet nul of meer zijn: ${ids.tableSlack}.`);
   if (!mesh.zs.some((z) => Math.abs(z) < GRID_EPS)) throw new KussenFout(`Het rooster van het kussen heeft geen knopenvlak op de wond (z = 0): ${gridId}.`);
@@ -213,6 +239,42 @@ function solveDense(A0: number[][], b0: number[]): number[] {
     let s = b[i] as number;
     for (let c = i + 1; c < m; c++) s -= ((A[i] as number[])[c] as number) * (b[c] as number);
     b[i] = s / ((A[i] as number[])[i] as number);
+  }
+  return b;
+}
+
+/**
+ * The same elimination as `solveDense`, in place on a flat n × n matrix (row-major) and right-hand side: the contact
+ * system of review R11.2 (B1) is solved many times a step.
+ */
+function solveFlat(A: Float64Array, n: number, b: Float64Array): Float64Array {
+  const row = new Int32Array(n);
+  for (let i = 0; i < n; i++) row[i] = i;
+  for (let i = 0; i < n; i++) {
+    let p = i;
+    for (let k = i + 1; k < n; k++) if (Math.abs(A[(row[k] as number) * n + i] as number) > Math.abs(A[(row[p] as number) * n + i] as number)) p = k;
+    if (p !== i) {
+      const r = row[i] as number;
+      row[i] = row[p] as number;
+      row[p] = r;
+      const v = b[i] as number;
+      b[i] = b[p] as number;
+      b[p] = v;
+    }
+    const oi = (row[i] as number) * n;
+    for (let k = i + 1; k < n; k++) {
+      const ok = (row[k] as number) * n;
+      const f = (A[ok + i] as number) / (A[oi + i] as number);
+      if (f === 0) continue;
+      for (let c = i; c < n; c++) A[ok + c] = (A[ok + c] as number) - f * (A[oi + c] as number);
+      b[k] = (b[k] as number) - f * (b[i] as number);
+    }
+  }
+  for (let i = n - 1; i >= 0; i--) {
+    const oi = (row[i] as number) * n;
+    let s = b[i] as number;
+    for (let c = i + 1; c < n; c++) s -= (A[oi + c] as number) * (b[c] as number);
+    b[i] = s / (A[oi + i] as number);
   }
   return b;
 }
@@ -305,8 +367,10 @@ export class WondMaas {
   readonly loose: Int32Array;
   private readonly L: Float64Array;
   private readonly invD: Float64Array;
-  /** The gap couplings of the doubled pairs, made when first asked for (by grid node). */
-  private readonly pairs = new Map<number, Rij>();
+  /** Review R11.2 (B1): K⁻¹ e_z of the nodes of the walls, made when first asked for (by node). */
+  private readonly zSols = new Map<number, Float64Array>();
+  /** The columns of the walls: the grid columns whose x lies on the wound, its ends included (as `wand` draws them). */
+  readonly wandI: number[];
 
   constructor(readonly spec: WondSpec) {
     const { xs, ys, zs } = spec;
@@ -380,6 +444,8 @@ export class WondMaas {
     this.L = new Float64Array(nd * (bw + 1));
     this.assemble();
     this.invD = factorBand(this.L, nd, bw);
+    this.wandI = [];
+    for (let i = 0; i <= this.nx; i++) if ((xs[i] as number) >= spec.x0 - GRID_EPS && (xs[i] as number) <= spec.x1 + GRID_EPS) this.wandI.push(i);
   }
 
   node(i: number, j: number, k: number): number {
@@ -477,42 +543,39 @@ export class WondMaas {
     return { dofs, wt, v };
   }
 
-  /** The gap coupling of the doubled pair at grid node g: u_z of side B minus u_z of side A. */
-  paar(g: number): Rij {
-    let r = this.pairs.get(g);
-    if (!r) {
-      r = this.rij([[g, 2, 1], [this.copyA[g] as number, 2, -1]]);
-      this.pairs.set(g, r);
+  /**
+   * Review R11.2 (B1): K⁻¹ e_z of node a, the displacement of the mesh under a unit push across the wound at a (zero for a
+   * node glued to the table).
+   */
+  zOplossing(a: number): Float64Array {
+    let v = this.zSols.get(a);
+    if (!v) {
+      v = new Float64Array(this.nd);
+      const d = this.dof[a] as number;
+      if (d >= 0) {
+        v[d + 2] = 1;
+        solveBand(this.L, this.invD, this.nd, this.bw, v, d + 2);
+      }
+      this.zSols.set(a, v);
     }
-    return r;
+    return v;
   }
 
   /**
-   * Make at most `max` of the gap couplings that are not there yet, so that a first grasp does not have to (each takes
-   * one substitution). Returns whether all are made. The result of a grasp does not depend on it.
+   * Make at most `max` of the solutions of the nodes of the walls that are not there yet, so that a first grasp does not
+   * have to (each takes one substitution). Returns whether all are made. The result of a grasp does not depend on it.
    */
   voorbereiden(max: number): boolean {
     let made = 0;
-    for (let g = 0; g < this.n0; g++) {
-      const a = this.copyA[g] as number;
-      if (a < 0 || this.pairs.has(g) || ((this.dof[a] as number) < 0 && (this.dof[g] as number) < 0)) continue;
+    for (const i of this.wandI) for (let j = 0; j <= this.ny; j++) for (const side of ['A', 'B'] as const) {
+      if ((this.copyA[this.node(i, j, this.kc)] as number) < 0) continue;
+      const a = this.nodeOn(i, j, this.kc, side);
+      if (this.zSols.has(a) || (this.dof[a] as number) < 0) continue;
       if (made >= max) return false;
-      this.paar(g);
+      this.zOplossing(a);
       made++;
     }
     return true;
-  }
-
-  /** The grid nodes of the doubled pairs within `reach` of x along the wound that can move. */
-  parenBij(x: number, reach: number): number[] {
-    const out: number[] = [];
-    for (let g = 0; g < this.n0; g++) {
-      const a = this.copyA[g] as number;
-      if (a < 0 || Math.abs((this.X[DIM * g] as number) - x) > reach) continue;
-      if ((this.dof[a] as number) < 0 && (this.dof[g] as number) < 0) continue;
-      out.push(g);
-    }
-    return out;
   }
 
   /** Volume of tetrahedron t at the node positions x, as a fraction of its rest volume (negative: turned inside out). */
@@ -562,6 +625,16 @@ interface Greep {
   /** S = Cᵀ K⁻¹ C of the six rows. */
   S: number[][];
 }
+
+/**
+ * Review R11.2 (B1): a node of a wall and the point straight across the wound from it on the other wall: the distance
+ * across (z of side B minus z of side A; below zero they overlap) and its weights on the z of the nodes.
+ */
+/**
+ * A coupling of the walls: the gap (mm) straight across along z, as weights on the z of nodes, and the slope (sx, sy) of the
+ * other wall's triangle there. When the walls slide along each other the gap changes by −s·(δx, δy) of those nodes as well.
+ */
+interface Kruis { nodes: number[]; wt: number[]; gap: number; key: string; sx: number; sy: number }
 
 /** The value of a coupling in a solution on the free dofs. */
 const valueOf = (row: Rij, v: Float64Array): number => {
@@ -810,9 +883,24 @@ const unit = (a: V3): V3 => {
 export class WondToestand {
   private greep: Greep | null = null;
   private herbouw: Herbouw | null = null;
-  private paren: number[] = [];
-  private SGc: number[][] = [];
-  private Scc: number[][] = [];
+  /** Review R11.2 (B1): the columns of the walls whose nodes are kept out of the other wall (within reach of the grasp). */
+  private wandI: number[] = [];
+  /**
+   * Review R11.2 (B1): the nodes of the walls a coupling can use (those columns and TRI_WINDOW more on each side, both
+   * sides), their index, and M[i·n + j]: the z of node i under a unit push across the wound at node j (K⁻¹, made once
+   * per grasp).
+   */
+  private wk: number[] = [];
+  private wkIdx = new Map<number, number>();
+  private M = new Float64Array(0);
+  /** As M, the x and the y of the node of the walls i under a unit push along z at j (review R11.2, B1: sliding). */
+  private MX = new Float64Array(0);
+  private MY = new Float64Array(0);
+  /** The points that pushed in the last pass of this step (`zet`), by key. */
+  private wasActive: string[] = [];
+  /** The dofs of the nodes of the rebuilt region and of the walls in reach (`need`), and all others (`rest`). */
+  private need = new Int32Array(0);
+  private rest = new Int32Array(0);
   private energy = 0;
   private readonly u: Float64Array;
   private readonly x: Float64Array;
@@ -863,10 +951,38 @@ export class WondToestand {
     const g = maakGreep(m, x, side, p);
     const sgn = side === 'A' ? -1 : 1;
     this.herbouw = new Herbouw(m, (c) => Math.abs(c[0] - x) <= p.stripAlong && sgn * c[2] >= -p.stripAcross && sgn * c[2] <= p.stripInto, g.nodes, g.wt);
-    this.paren = m.parenBij(x, p.contactReach);
-    const rows = this.paren.map((gi) => m.paar(gi));
-    this.SGc = g.rows.map((r) => rows.map((c) => valueOf(c, r.v)));
-    this.Scc = rows.map((a) => rows.map((b) => valueOf(a, b.v)));
+    this.wandI = m.wandI.filter((i) => Math.abs((m.spec.xs[i] as number) - x) <= p.contactReach + GRID_EPS);
+    const [lo, hi] = this.venster(this.wandI);
+    this.wk = [];
+    this.wkIdx = new Map();
+    for (let ci = lo; ci <= hi && this.wandI.length; ci++) for (let j = 0; j <= m.ny; j++) for (const side of ['A', 'B'] as const) {
+      const a = m.nodeOn(m.wandI[ci] as number, j, m.kc, side);
+      if (this.wkIdx.has(a)) continue;
+      this.wkIdx.set(a, this.wk.length);
+      this.wk.push(a);
+    }
+    const nk = this.wk.length;
+    this.M = new Float64Array(nk * nk);
+    this.MX = new Float64Array(nk * nk);
+    this.MY = new Float64Array(nk * nk);
+    this.wk.forEach((b, jj) => {
+      const v = m.zOplossing(b);
+      this.wk.forEach((a, ii) => {
+        const d = m.dof[a] as number;
+        if (d < 0) return;
+        this.MX[ii * nk + jj] = v[d] as number;
+        this.MY[ii * nk + jj] = v[d + 1] as number;
+        this.M[ii * nk + jj] = v[d + 2] as number;
+      });
+    });
+    const used = new Uint8Array(m.n);
+    for (const t of this.herbouw.list) for (let a = 0; a < TET; a++) used[m.tets[TET * t + a] as number] = 1;
+    for (const a of this.wk) used[a] = 1;
+    const need: number[] = [];
+    const rest: number[] = [];
+    for (let d = 0; d < m.nd; d++) (used[Math.floor((m.slot[d] as number) / DIM)] ? need : rest).push(d);
+    this.need = Int32Array.from(need);
+    this.rest = Int32Array.from(rest);
     this.greep = g;
     this.zet([0, 0, 0], [0, 0, 0]);
   }
@@ -875,7 +991,14 @@ export class WondToestand {
   los() {
     this.greep = null;
     this.herbouw = null;
-    this.paren = [];
+    this.wandI = [];
+    this.wk = [];
+    this.wkIdx = new Map();
+    this.M = new Float64Array(0);
+    this.need = new Int32Array(0);
+    this.rest = new Int32Array(0);
+    this.MX = new Float64Array(0);
+    this.MY = new Float64Array(0);
     this.energy = 0;
     this.u.fill(0);
     this.x.set(this.mesh.X);
@@ -886,10 +1009,12 @@ export class WondToestand {
    * The forceps has moved the centre of the patch by t and turned it by the rotation vector w since it closed (world
    * axes, mm and radians): solve, rebuild the strip and measure.
    *
-   * The walls: the gap of a pair is read in the rebuilt shape, but a coupling acts on the linear field, where a turned
-   * wall sweeps much further than it really does. So the grasp is first solved alone and rebuilt. Only if walls overlap
-   * in that shape are the pairs coupled, each with the difference between its rebuilt and its linear gap as an offset,
-   * and the shape rebuilt again: a fixed number of passes, so that the same pose always gives the same shape.
+   * The walls (review R11.2, B1): the distance of a node of a wall to the other wall is read in the rebuilt shape, straight
+   * across the wound from the node, on the other wall's triangles as they are drawn; but a coupling acts on the linear
+   * field, where a turned wall sweeps much further than it really does. So the grasp is first solved alone and rebuilt.
+   * Only where walls overlap in that shape is every node of the walls within reach coupled to the point across from it,
+   * with the difference between its rebuilt and its linear distance as an offset, and the shape rebuilt again. The points
+   * across are found anew in every pass: a fixed number of passes, so that the same pose always gives the same shape.
    */
   zet(t: V3, w: V3): GreepMeting {
     const g = this.greep;
@@ -901,65 +1026,182 @@ export class WondToestand {
     const tl = mul3(inv3([cols[0][0], cols[1][0], cols[2][0], cols[0][1], cols[1][1], cols[2][1], cols[0][2], cols[1][2], cols[2][2]]), t);
     const target = [tl[0], tl[1], tl[2], w[0], w[1], w[2]];
     const at: V3 = [g.c[0] + t[0], g.c[1] + t[1], g.c[2] + t[2]];
-    const nc = this.paren.length;
     const u = this.u;
     const x = this.x;
     const slot = m.slot;
     let lamG = solveDense(g.S, target);
-    let lamC = new Array<number>(nc).fill(0);
+    let rows: Kruis[] = [];
+    /** For every coupling: the index of each of its nodes among the nodes of the walls (`wk`), and its column of S. */
+    let ki: Int32Array[] = [];
+    let colS: (Float64Array | null)[] = [];
+    let lamC: number[] = [];
     let active: number[] = [];
+    /** Per coupling of the grasp: the z it gives the nodes of each wall coupling (SGc), and its gap with sliding (SGn). */
+    let SGc: number[][] = [];
+    let SGn: number[][] = [];
+    const nk = this.wk.length;
+    const M = this.M;
+    const Mx = this.MX;
+    const My = this.MY;
+    const col = (a: number): Float64Array => {
+      let c = colS[a];
+      if (!c) {
+        const ra = rows[a] as Kruis;
+        const ka = ki[a] as Int32Array;
+        // The z of every node of the walls under the push of coupling a, then the gap of every coupling under it.
+        const zs = new Float64Array(nk);
+        const xs = new Float64Array(nk);
+        const ys = new Float64Array(nk);
+        for (let i = 0; i < nk; i++) {
+          const o = i * nk;
+          let sz = 0;
+          let sx = 0;
+          let sy = 0;
+          for (let l = 0; l < ka.length; l++) {
+            const wl = ra.wt[l] as number;
+            const q = o + (ka[l] as number);
+            sz += wl * (M[q] as number);
+            sx += wl * (Mx[q] as number);
+            sy += wl * (My[q] as number);
+          }
+          zs[i] = sz;
+          xs[i] = sx;
+          ys[i] = sy;
+        }
+        c = new Float64Array(rows.length);
+        for (let b = 0; b < rows.length; b++) {
+          const rb = rows[b] as Kruis;
+          const kb = ki[b] as Int32Array;
+          let sum = 0;
+          for (let k = 0; k < kb.length; k++) {
+            const i = kb[k] as number;
+            sum += (rb.wt[k] as number) * ((zs[i] as number) - rb.sx * (xs[i] as number) - rb.sy * (ys[i] as number));
+          }
+          c[b] = sum;
+        }
+        colS[a] = c;
+      }
+      return c;
+    };
     const linearGap = (c: number): number => {
       let gap = 0;
-      for (let q = 0; q < GRASP_ROWS; q++) gap += (lamG[q] as number) * ((this.SGc[q] as number[])[c] as number);
-      for (const a of active) gap += (lamC[a] as number) * ((this.Scc[c] as number[])[a] as number);
+      for (let q = 0; q < GRASP_ROWS; q++) gap += (lamG[q] as number) * ((SGn[q] as number[])[c] as number);
+      for (const a of active) gap += (lamC[a] as number) * (col(a)[c] as number);
       return gap;
     };
+    // The passes need the field only where the shape is rebuilt and the walls are read (`need`); the rest of the mesh
+    // follows once, from the terms of the last pass.
+    const need = this.need;
+    let terms: [Float64Array, number][] = [];
+    /** u at the dofs `ds`, from the terms of the pass. */
+    const acc = new Float64Array(m.nd);
+    const gather = (ds: Int32Array) => {
+      const n = ds.length;
+      acc.fill(0, 0, n);
+      for (const [v, l] of terms) for (let k = 0; k < n; k++) acc[k] = (acc[k] as number) + l * (v[ds[k] as number] as number);
+      for (let k = 0; k < n; k++) {
+        const i = slot[ds[k] as number] as number;
+        u[i] = (u[i] as number) + (acc[k] as number);
+      }
+    };
     const rebuild = () => {
-      u.fill(0);
+      terms = [];
       const add = (v: Float64Array, l: number) => {
-        if (l === 0) return;
-        for (let d = 0; d < m.nd; d++) u[slot[d] as number] = (u[slot[d] as number] as number) + l * (v[d] as number);
+        if (l !== 0) terms.push([v, l]);
       };
       g.rows.forEach((r, q) => add(r.v, lamG[q] as number));
-      active.forEach((a) => add(m.paar(this.paren[a] as number).v, lamC[a] as number));
+      // The pushes of the active couplings, gathered per node of the walls.
+      const push = new Float64Array(nk);
+      for (const a of active) {
+        const r = rows[a] as Kruis;
+        const ka = ki[a] as Int32Array;
+        for (let k = 0; k < ka.length; k++) push[ka[k] as number] = (push[ka[k] as number] as number) + (lamC[a] as number) * (r.wt[k] as number);
+      }
+      this.wk.forEach((node, k) => add(m.zOplossing(node), push[k] as number));
+      u.fill(0);
+      gather(need);
       hb.vorm(u, x, at);
     };
-    const rebuiltGap = (c: number): number => {
-      const b = this.paren[c] as number;
-      return (x[DIM * b + 2] as number) - (x[DIM * (m.copyA[b] as number) + 2] as number);
-    };
     rebuild();
-    let overlap = false;
-    for (let c = 0; c < nc; c++) if (rebuiltGap(c) < -GAP_EPS) overlap = true;
-    for (let pass = 0; overlap && pass < CONTACT_PASSES; pass++) {
-      const off = this.paren.map((_, c) => rebuiltGap(c) - linearGap(c));
+    for (let pass = 0; pass < CONTACT_PASSES; pass++) {
+      const found = this.kruisen(x, this.wandI);
+      if (!found.some((r) => r.gap < -CONTACT_TOL)) break;
+      // The linear distance of each new coupling in the field that gave this shape, and the offset to its rebuilt one.
+      const off = found.map((r) => r.gap - r.nodes.reduce((sum, node, k) => sum + (r.wt[k] as number) * ((u[DIM * node + 2] as number) - r.sx * (u[DIM * node] as number) - r.sy * (u[DIM * node + 1] as number)), 0));
+      rows = found;
+      ki = rows.map((r) => Int32Array.from(r.nodes, (node) => this.wkIdx.get(node) as number));
+      colS = rows.map(() => null);
+      SGc = g.rows.map((gr) => rows.map((r) => {
+        let sum = 0;
+        r.nodes.forEach((node, k) => {
+          const d = m.dof[node] as number;
+          if (d >= 0) sum += (r.wt[k] as number) * (gr.v[d + 2] as number);
+        });
+        return sum;
+      }));
+      SGn = g.rows.map((gr) => rows.map((r) => {
+        let sum = 0;
+        r.nodes.forEach((node, k) => {
+          const d = m.dof[node] as number;
+          if (d >= 0) sum += (r.wt[k] as number) * ((gr.v[d + 2] as number) - r.sx * (gr.v[d] as number) - r.sy * (gr.v[d + 1] as number));
+        });
+        return sum;
+      }));
+      // The points that pushed in the last pass push first in this one (within this step only: no memory between steps).
+      const was = new Set(this.wasActive);
       lamG = solveDense(g.S, target);
-      lamC = new Array<number>(nc).fill(0);
+      lamC = new Array<number>(rows.length).fill(0);
       active = [];
+      let start = rows.map((r, c) => (was.has(r.key) ? c : -1)).filter((c) => c >= 0);
       for (let round = 0; round < CONTACT_ROUNDS; round++) {
-        const join: number[] = [];
-        for (let c = 0; c < nc; c++) if (!active.includes(c) && linearGap(c) + (off[c] as number) < -GAP_EPS) join.push(c);
-        const drop = active.filter((a) => (lamC[a] as number) < 0);
-        if (!join.length && !drop.length) break;
-        active = drop.length ? active.filter((a) => !drop.includes(a)) : active.concat(join);
-        const size = GRASP_ROWS + active.length;
-        const A: number[][] = [];
-        for (let i = 0; i < size; i++) {
-          const row: number[] = [];
-          for (let j = 0; j < size; j++) {
-            if (i < GRASP_ROWS && j < GRASP_ROWS) row.push((g.S[i] as number[])[j] as number);
-            else if (i < GRASP_ROWS) row.push((this.SGc[i] as number[])[active[j - GRASP_ROWS] as number] as number);
-            else if (j < GRASP_ROWS) row.push((this.SGc[j] as number[])[active[i - GRASP_ROWS] as number] as number);
-            else row.push((this.Scc[active[i - GRASP_ROWS] as number] as number[])[active[j - GRASP_ROWS] as number] as number);
+        // Primal-dual active set: a coupling that pushes stays, one that would pull lets go, and every other that overlaps in
+        // the linear prediction joins, all in the same round.
+        let next: number[];
+        if (start.length) {
+          next = start;
+          start = [];
+        } else {
+          next = [];
+          const on = new Uint8Array(rows.length);
+          for (const a of active) on[a] = 1;
+          for (let c = 0; c < rows.length; c++) {
+            if (on[c] ? (lamC[c] as number) > 0 : linearGap(c) + (off[c] as number) < -GAP_EPS) next.push(c);
           }
-          A.push(row);
         }
-        const sol = solveDense(A, [...target, ...active.map((a) => -(off[a] as number))]);
-        lamG = sol.slice(0, GRASP_ROWS);
-        lamC = new Array<number>(nc).fill(0);
+        if (next.length === active.length && next.every((c, k) => c === active[k])) break;
+        active = next;
+        const size = GRASP_ROWS + active.length;
+        const A = new Float64Array(size * size);
+        for (let i = 0; i < GRASP_ROWS; i++) {
+          const Si = g.S[i] as number[];
+          const Gi = SGc[i] as number[];
+          for (let j = 0; j < GRASP_ROWS; j++) A[i * size + j] = Si[j] as number;
+          const Ni = SGn[i] as number[];
+          for (let j = GRASP_ROWS; j < size; j++) {
+            // The grasp holds against the push along z of a coupling; a coupling's gap, with sliding, under the grasp.
+            A[i * size + j] = Gi[active[j - GRASP_ROWS] as number] as number;
+            A[j * size + i] = Ni[active[j - GRASP_ROWS] as number] as number;
+          }
+        }
+        for (let j = GRASP_ROWS; j < size; j++) {
+          const cj = col(active[j - GRASP_ROWS] as number);
+          for (let i = GRASP_ROWS; i < size; i++) A[i * size + j] = (cj[active[i - GRASP_ROWS] as number] as number) * (i === j ? 1 + CONTACT_GIVE : 1);
+        }
+        const sol = solveFlat(A, size, Float64Array.from([...target, ...active.map((a) => -(off[a] as number))]));
+        lamG = Array.from(sol.subarray(0, GRASP_ROWS));
+        lamC = new Array<number>(rows.length).fill(0);
         active.forEach((a, k) => { lamC[a] = sol[GRASP_ROWS + k] as number; });
       }
+      this.wasActive = active.map((a) => (rows[a] as Kruis).key);
       rebuild();
+    }
+    this.wasActive = [];
+    // The rest of the mesh, outside the rebuilt region: its linear place.
+    const rest = this.rest;
+    gather(rest);
+    for (let k = 0; k < rest.length; k++) {
+      const i = slot[rest[k] as number] as number;
+      x[i] = (m.X[i] as number) + (u[i] as number);
     }
     // Every cell of the mesh, not only the rebuilt strip: no cell may pass the limit unseen.
     let volume = Infinity;
@@ -1017,15 +1259,121 @@ export class WondToestand {
     return c;
   }
 
-  /** Deepest overlap of wall A into wall B over the doubled pairs (mm; 0 = none). */
+  /**
+   * Deepest overlap of the walls into each other over the whole wound (mm; 0 = none): from every node of a wall straight
+   * across to the other wall as it is drawn (review R11.2, B1; before, only between nodes that lay opposite at rest).
+   */
   overlap(): number {
-    const m = this.mesh;
     let worst = 0;
-    for (let g = 0; g < m.n0; g++) {
-      const a = m.copyA[g] as number;
-      if (a >= 0) worst = Math.max(worst, (this.x[DIM * a + 2] as number) - (this.x[DIM * g + 2] as number));
-    }
+    for (const r of this.kruisen(this.x, this.mesh.wandI)) worst = Math.max(worst, -r.gap);
     return worst;
+  }
+
+  /**
+   * Review R11.2 (B1): for every node of the walls in the columns `cols` (both sides, the ends of the wound excepted) and the
+   * middle of every triangle between them, the point straight across the wound (along z) on the other wall, in the shape
+   * x: on the triangles the view draws (each
+   * quad of the wall split as in `OrView.drawWalls`). Where the other wall has several sheets across, the nearest; where it
+   * has none (above its top, or a wall seen edge-on), no coupling.
+   */
+  private kruisen(x: Float64Array, cols: number[]): Kruis[] {
+    const m = this.mesh;
+    const out: Kruis[] = [];
+    if (!cols.length) return out;
+    const [lo, hi] = this.venster(cols);
+    // Per side, the span along the wound (x) of each column of quads as it is now: a point only meets the quads whose span
+    // holds it.
+    const spans = { A: this.spans(x, 'A', lo, hi), B: this.spans(x, 'B', lo, hi) };
+    for (const side of ['A', 'B'] as const) {
+      const other: Zijde = side === 'A' ? 'B' : 'A';
+      // A point of this wall (weights on its nodes) against the other wall.
+      const point = (own: number[], ow: number[]) => {
+        let px = 0; let py = 0; let pz = 0;
+        own.forEach((a, k) => {
+          px += (ow[k] as number) * (x[DIM * a] as number);
+          py += (ow[k] as number) * (x[DIM * a + 1] as number);
+          pz += (ow[k] as number) * (x[DIM * a + 2] as number);
+        });
+        const hit = this.overkant(x, px, py, pz, other, lo, hi, spans[other]);
+        if (!hit) return;
+        const key = `${side}${own.join(',')}`;
+        out.push(side === 'A'
+          ? { nodes: [...hit.nodes, ...own], wt: [...hit.w, ...ow.map((v) => -v)], gap: hit.z - pz, key, sx: hit.sx, sy: hit.sy }
+          : { nodes: [...own, ...hit.nodes], wt: [...ow, ...hit.w.map((v) => -v)], gap: pz - hit.z, key, sx: hit.sx, sy: hit.sy });
+      };
+      // Its nodes, the ends of the wound excepted.
+      for (const i of cols) for (let j = 0; j <= m.ny; j++) {
+        if ((m.copyA[m.node(i, j, m.kc)] as number) < 0) continue;
+        point([m.nodeOn(i, j, m.kc, side)], [1]);
+      }
+    }
+    return out;
+  }
+
+  /** The columns of `wandI` (first and last index) where the points across from the columns `cols` are looked for. */
+  private venster(cols: number[]): [number, number] {
+    const all = this.mesh.wandI;
+    if (!cols.length) return [0, -1];
+    return [Math.max(0, all.indexOf(cols[0] as number) - TRI_WINDOW), Math.min(all.length - 1, all.indexOf(cols[cols.length - 1] as number) + TRI_WINDOW)];
+  }
+
+  /** For each column of quads ci (lo to hi − 1 of `wandI`) on the wall of `side`: the smallest and largest x of its nodes in x. */
+  private spans(x: Float64Array, side: Zijde, lo: number, hi: number): Float64Array {
+    const m = this.mesh;
+    const all = m.wandI;
+    const out = new Float64Array(2 * Math.max(0, hi - lo));
+    for (let ci = lo; ci < hi; ci++) {
+      let min = Infinity;
+      let max = -Infinity;
+      for (const i of [all[ci] as number, all[ci + 1] as number]) for (let j = 0; j <= m.ny; j++) {
+        const v = x[DIM * m.nodeOn(i, j, m.kc, side)] as number;
+        if (v < min) min = v;
+        if (v > max) max = v;
+      }
+      out[2 * (ci - lo)] = min;
+      out[2 * (ci - lo) + 1] = max;
+    }
+    return out;
+  }
+
+  /** The point of the wall of `side` (columns lo to hi of `wandI`) straight across from (px, py, pz), or null. */
+  private overkant(x: Float64Array, px: number, py: number, pz: number, side: Zijde, lo: number, hi: number, span: Float64Array): { nodes: number[]; w: number[]; z: number; sx: number; sy: number } | null {
+    const m = this.mesh;
+    const all = m.wandI;
+    let best: { nodes: number[]; w: number[]; z: number; sx: number; sy: number } | null = null;
+    const tri = (n0: number, n1: number, n2: number) => {
+      const ax = x[DIM * n0] as number; const ay = x[DIM * n0 + 1] as number;
+      const bx = x[DIM * n1] as number; const by = x[DIM * n1 + 1] as number;
+      const cx = x[DIM * n2] as number; const cy = x[DIM * n2 + 1] as number;
+      const d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+      if (d === 0) return;
+      const l0 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / d;
+      const l1 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / d;
+      const l2 = 1 - l0 - l1;
+      if (l0 < -BARY_EPS || l1 < -BARY_EPS || l2 < -BARY_EPS) return;
+      const az = x[DIM * n0 + 2] as number; const bz = x[DIM * n1 + 2] as number; const cz = x[DIM * n2 + 2] as number;
+      const z = l0 * az + l1 * bz + l2 * cz;
+      if (best && Math.abs(z - pz) >= Math.abs(best.z - pz)) return;
+      // The slope of the triangle: how z across changes with the place (x, y) of the point.
+      const sx = (az * (by - cy) + bz * (cy - ay) + cz * (ay - by)) / d;
+      const sy = (az * (cx - bx) + bz * (ax - cx) + cz * (bx - ax)) / d;
+      best = { nodes: [n0, n1, n2], w: [l0, l1, l2], z, sx, sy };
+    };
+    // Rows from the surface down, as the view draws them: a quad (a, a + 1 over c, c + 1) is split into (a, c, a + 1) and
+    // (a + 1, c, c + 1).
+    for (let j = m.ny; j > 0; j--) for (let ci = lo; ci < hi; ci++) {
+      // A quad whose span along the wound does not hold the point cannot hold it (the same test as the triangles, sooner).
+      if (px < (span[2 * (ci - lo)] as number) - BARY_SPAN || px > (span[2 * (ci - lo) + 1] as number) + BARY_SPAN) continue;
+      const i = all[ci] as number;
+      const k = all[ci + 1] as number;
+      const a = m.nodeOn(i, j, m.kc, side);
+      const a1 = m.nodeOn(k, j, m.kc, side);
+      const c = m.nodeOn(i, j - 1, m.kc, side);
+      const c1 = m.nodeOn(k, j - 1, m.kc, side);
+      tri(a, c, a1);
+      tri(a1, c, c1);
+    }
+    return best;
   }
 
   /**

@@ -13,7 +13,9 @@ import { forcepsSpec, holderSpec, needleSpec, withNeedle } from './needles';
 import { KussenFout } from './kussen';
 import { KUSSEN_IDS, kussenParams, orParams, WOND_IDS, wondParams } from './params';
 import { OK_MODEL, OrSim, PINCET_GRENZEN, wondNote, type OrOptions, type OrParams, type Vec3 } from './sim';
+import * as THREE from 'three';
 import { FRAME } from './test-helpers';
+import { joinNormals } from './wondnormalen';
 import type { WondParams, Zijde } from './wond';
 
 /** A T1 attempt with the forceps, past the noise floor, needle parked high (as in ronde11.test.ts). */
@@ -145,14 +147,16 @@ describe('Ronde 11.2a P7: zonder greep verandert niets', () => {
  * P7, the list: the test files of rounds 7 to 11.1 change only in the lines of the list in docs/rondes/ronde-11.md
  * ("Bij het bouwen besloten", point 6), each marked `// P7 M<n>`. Without those lines every file is what it was on the
  * base (11.1 with the fixes of review R11.1, commit 9b07314) without the same lines; the hash of the rest is fixed here.
+ * Review R11.2 (B11): the model is ok-11.2.1 (M1); in ronde11.test.ts the line of N5 with the hash of the marked lines
+ * of ronde10-review.test.ts is marked M1 too (its rest is otherwise the same as before).
  */
 const P7_LIST: Record<string, { rows: string[]; hash: string; marked: string }> = {
   'annulus.test.ts': { rows: [], hash: '8782bee27e9223b0bd6eadbeecb1ca15f185e22fcc1a38f175fb804112ce0827', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde10-herstel.test.ts': { rows: ['M1'], hash: '72a00e8d1b53a6719344c90ccb4477516e50f6c001e27287175d9a084d195af2', marked: '9543fa8a6b8a6b89aae5308435721bb95886de5669320254fb4281474bb60eb9' },
-  'ronde10-review.test.ts': { rows: ['M1'], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: '66d5ada00c2cca8c244f100658996f1f2804c9cdd38bba3b5a896d913d28919c' },
+  'ronde10-review.test.ts': { rows: ['M1'], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: '95a3ee2a9552fa9eaa746f04228dcd21a406fd3ab749a0bde00548f3729829e1' },
   'ronde10.test.ts': { rows: ['M2', 'M4'], hash: '7ca31e673d887a59d04ae57246ab8674aa941964faec6d4be47cb48047051dd4', marked: 'f5ca3af6b4a7b674b3c558026505212d87cd10127486de933ccab3d93cb72a39' },
-  'ronde11-review.test.ts': { rows: ['M1'], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: '8c6b01b65521da270c08567c7bd4c46e0036d896d2617f31d26b1551cbbbe3f7' },
-  'ronde11.test.ts': { rows: ['M1', 'M3'], hash: '7e1f863f1e50cde6aeb76dc4833d6a0f1cfbf185f9fcb9af645d92632651e3c1', marked: 'cebd988beed4ba63d01424575916595424cb7d274c29164471d8dbd2366ef412' },
+  'ronde11-review.test.ts': { rows: ['M1'], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: 'd109a3a958dadf503cdb3aaca7c29e80cbaaa0867c497a24de69e41ee03360ab' },
+  'ronde11.test.ts': { rows: ['M1', 'M3'], hash: 'c3537caa90d394e6e37222681e8355fe5c1f95739de63268570daa08cc0607fb', marked: '72b5c6150e98ad056a1666c0af6d7c3beb0396ed4b1cdf3104584d3f48638e0f' },
   'ronde7.test.ts': { rows: [], hash: '51a7274cd98f5800ad2b631093dccfe31ee01322ac16d1c65f8910c056feaaab', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde8b.test.ts': { rows: [], hash: '15a0a7715d087cb32d5239e5a660c2c1a7efc1cf15d8209b35e8606b446ee4df', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde9.test.ts': { rows: [], hash: '75c825630d0729670d84d73a1b1c732937d90d5db1041bcb308b946cd77dba8a', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
@@ -404,9 +408,16 @@ describe('Ronde 11.2a P2: vastpakken en loslaten', () => {
 
 /** P3: the corotational reference (scripts/dev/r11_2/referentie.ts). */
 const P3_FILE = new URL('./reference/r11-2-corot.json', import.meta.url);
-const P3_HASH = '6ec2b3e36caa14bf0a28a639e825673d49b078e74a2db0a10d80ea5556fac64e';
-/** Largest distance to the reference at 30°, 60° and 90° (mm); 0,35 was 0,3 (docs/rondes/ronde-11.md, built decision 1). */
-const P3_NEAR = [0.1, 0.35, 0.8];
+const P3_HASH = 'c7a154c9704a2fa020fe0f00f596d6c6d3c69c4f9c2d9ee0bb01518468d5fb64';
+/**
+ * Largest distance to the reference at 30°, 60° and 90° (mm); 0,35 was 0,3 (docs/rondes/ronde-11.md, built decision 1).
+ * Review R11.2 (B1): 0,15 was 0,1. The reference now lets the walls slide along each other (contact on the drawn wall
+ * triangles, not between nodes that lay opposite at rest); against it the product before B1 lay 0,190 mm off at 30°, after
+ * B1 0,125 mm, at the bottom of the cut, and that does not change with a stricter contact (tolerance 0,0001 mm, 30
+ * passes) or with contact in one direction: it is the corotational approximation of the product, not the contact.
+ * A decision for the overleg (docs/sporen/ok.md).
+ */
+const P3_NEAR = [0.15, 0.35, 0.8];
 interface Corot { angles: number[]; hinge: number; grasp: { x: number; side: Zijde }; centre: Vec3; nodes: number[][] }
 
 describe('Ronde 11.2a P3: everteren tot 90°', () => {
@@ -503,11 +514,24 @@ describe('Ronde 11.2a P3: everteren tot 90°', () => {
 describe('Ronde 11.2a P4: te ver heeft een gevolg', () => {
   /** What the grasp measures at 30° on the hinge path, with the limits of the register. */
   const measured = () => {
-    const g = grasped('A');
+    // Review R11.2 (B1): the depth into the table is not largest at the end of the way; the deepest of any step counts.
+    let tafel = 0;
+    let tafelT = 0;
+    const box: { sim: OrSim | null; t0: number } = { sim: null, t0: 0 };
+    const g = grasped('A', 0, 0, {
+      afterStep: () => {
+        const sim = box.sim;
+        if (!sim?.greep || !(wondOf(sim).gemeten().onderTafel > tafel)) return;
+        tafel = wondOf(sim).gemeten().onderTafel;
+        tafelT = sim.t - box.t0;
+      },
+    });
+    box.sim = g.sim;
+    box.t0 = g.sim.t;
     go(g.sim, g.at, hingePose(g, 30));
     expect(g.sim.greep).not.toBeNull();
     const m = wondOf(g.sim).gemeten();
-    return { kracht: m.kracht, volume: m.volume, tafel: m.onderTafel, draai: g.sim.greep?.hoek as number };
+    return { kracht: m.kracht, volume: m.volume, tafel, tafelT, draai: g.sim.greep?.hoek as number };
   };
   const LIMITS: { name: string; text: RegExp; opts: (v: ReturnType<typeof measured>, f: number) => Partial<OrOptions> }[] = [
     { name: 'houdkracht', text: /de kracht van de greep haalde de houdkracht/, opts: (v, f) => ({ wond: { holdForce: v.kracht * f } }) },
@@ -521,7 +545,9 @@ describe('Ronde 11.2a P4: te ver heeft een gevolg', () => {
     const v = measured();
     expect(v.kracht).toBeGreaterThan(0.05);
     expect(v.volume).toBeLessThan(0.95);
-    expect(v.tafel).toBeGreaterThan(0.05);
+    // Review R11.2 (B1): with the walls meeting on their faces the loose bottom goes 0.009 mm into the table at 30° (with
+    // the pairs of nodes before, more than 0.05 mm); the limit is still reached, and tested on both sides below.
+    expect(v.tafel).toBeGreaterThan(0.005);
     for (const lim of LIMITS) {
       const keep = grasped('A', 0, 0, lim.opts(v, 1 + 1e-6));
       go(keep.sim, keep.at, hingePose(keep, 30));
@@ -538,9 +564,10 @@ describe('Ronde 11.2a P4: te ver heeft een gevolg', () => {
       expect(told.length, lim.name).toBe(1);
       expect((told[0] as { text: string }).text, lim.name).toMatch(lim.text);
       for (const other of LIMITS) if (other !== lim) expect((told[0] as { text: string }).text, lim.name).not.toMatch(other.text);
-      // In the last step of the way, just before its end.
-      expect((told[0] as { t: number }).t, lim.name).toBeGreaterThan(before + 0.2 - 1 / 120);
-      expect((told[0] as { t: number }).t, lim.name).toBeLessThanOrEqual(before + 0.2 + 1e-9);
+      // In the last step of the way, just before its end; the table in the step where the bottom went deepest.
+      const end = lim.name === 'tafel' ? v.tafelT : 0.2;
+      expect((told[0] as { t: number }).t, lim.name).toBeGreaterThan(before + end - 1 / 120);
+      expect((told[0] as { t: number }).t, lim.name).toBeLessThanOrEqual(before + end + 1e-9);
       // The forceps is still closed: nothing is grasped again until it opens and closes.
       still(slip.sim, hingePose(slip, 30), 3);
       expect([slip.sim.grepen, slip.sim.geglipt, slip.sim.greep], lim.name).toEqual([1, 1, null]);
@@ -659,7 +686,8 @@ describe('Ronde 11.2a P4: te ver heeft een gevolg', () => {
 });
 /** P4: held, slipped and the limits that were reached in the grid of 120 stands (measured; a change of the model shows here). */
 // Before the stretch limit (tegenlezing 11.2a, L2 T1): 79 held, 41 slipped (hold force 17, volume 23, table 1).
-const P4_GRID: [number, number, Record<string, number>] = [61, 59, { opgerekt: 53, volumegrens: 5, tafel: 1 }];
+// Before the walls met on their faces (review R11.2, B1): 61 held, 59 slipped (stretched 53, volume 5, table 1).
+const P4_GRID: [number, number, Record<string, number>] = [60, 60, { tafel: 1, opgerekt: 54, volumegrens: 5 }];
 
 /** P5: one motion of the forceps: to the edge, close, lift and tilt, and on until the edge slips. Every part linear. */
 function p5(rate: Frames, opts: Partial<OrOptions> = {}) {
@@ -917,6 +945,7 @@ describe('Ronde 11.2a P11: register en startfouten', () => {
     const bad: [keyof WondParams, number][] = [
       ['length', 0], ['length', 60], ['depth', 0], ['free', -1], ['free', 20], ['graspSigma', 0], ['graspSigma', 0.2], ['graspBite', 0], ['graspBite', 0.5], ['graspDepth', 0], ['graspDepth', 5],
       ['holdForce', 0], ['holdForce', -1], ['maxAngle', 0], ['maxAngle', 180], ['contactReach', -1], ['stripAlong', 0], ['stripInto', 2], ['stripAcross', -1], ['tableSlack', -0.1],
+      ['uitsteekAfwijking', -0.1],
     ];
     const spec = needleSpec('pp5_h13_rond');
     const p: OrParams = { ...withNeedle(orParams(), spec), noiseFloorS: 1 };
@@ -1004,8 +1033,8 @@ describe('Ronde 11.2a P12: naspelen', () => {
     writeFileSync(P12_FILE, JSON.stringify(exportAttempt(attemptOf(p12Attempt()))));
   });
 
-  it('P12 replay: een poging met een hap van de naald en grepen (everteren, glippen, opnieuw pakken, loslaten) speelt uit haar export exact na; formaat 6, model ok-11.2', () => {
-    expect(OK_MODEL).toBe('ok-11.2');
+  it('P12 replay: een poging met een hap van de naald en grepen (everteren, glippen, opnieuw pakken, loslaten) speelt uit haar export exact na; formaat 6, model ok-11.2.1', () => {
+    expect(OK_MODEL).toBe('ok-11.2.1');
     const f = forcepsAttempt();
     const { sim } = f;
     const plan = padBite(f.p, sim.marker(0).entry[0], 2);
@@ -1040,7 +1069,7 @@ describe('Ronde 11.2a P12: naspelen', () => {
     sim.finish();
     const json = exportAttempt(attemptOf(sim));
     expect(json.format).toBe('dsim-or-poses/6');
-    expect(json.model).toBe('ok-11.2');
+    expect(json.model).toBe('ok-11.2.1');
     // Grasping follows from open and closed: the inputs carry nothing new.
     expect([...new Set(json.input.flatMap((e) => Object.keys(e)))].sort()).toEqual(['c', 'dt', 'f', 'k', 'roll', 'theta', 'yaw']);
     const r = readExport(JSON.stringify(json));
@@ -1064,7 +1093,7 @@ describe('Ronde 11.2a P12: naspelen', () => {
     expect([old.model, old.format]).toEqual(['ok-11.1.1', 'dsim-or-poses/6']);
     expect(old.events.filter((e) => e.kind === 'pincet').map((e) => e.text)).toEqual(['Het pincet sluit op het weefsel, maar pakt het weefsel nog niet vast: vastpakken en everteren komen in ronde 11.']);
     const r = readExport(file);
-    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-11\.1\.1; dit is ok-11\.2\)/);
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-11\.1\.1; dit is ok-11\.2\.1\)/);
     expect(r.note).toMatch(/kan verschillen van de oorspronkelijke poging/);
     // Now the same inputs grasp the edge, evert it and let it go.
     expect(r.same).toBe(false);
@@ -1164,7 +1193,9 @@ describe('Ronde 11.2a: tweede tegenlezing', () => {
     expect(lastText(far.sim)).not.toMatch(/houdkracht|onder de volumegrens/);
     // The note names the limit, and what the contact of the walls and the mesh do not do (L2 T2, T5).
     expect(wondNote(w)).toMatch(/meer dan 2 keer haar rustvolume opgerekt/);
-    expect(wondNote(w)).toMatch(/bij kantelen kunnen de wanden daardoor tot bijna een millimeter in elkaar schuiven/);
+    // Review R11.2 (B1): the contact on the drawn walls, sliding included.
+    expect(wondNote(w)).toMatch(/aan zijn kant van de andere wand zoals die getekend is[^]*langs elkaar glijden/);
+    expect(wondNote(w)).not.toMatch(/tegenover elkaar lagen|een millimeter in elkaar/);
     expect(wondNote(w)).toMatch(/hangt ook af van waar langs de wond je pakt/);
     // And the controls: far eversion needs lifting and tilting together (L2 T3).
     expect(PINCET_GRENZEN).toMatch(/Ver everteren lukt alleen als je tegelijk tilt en kantelt/);
@@ -1258,4 +1289,77 @@ describe('Review R11.2 (issue #85): snede en greep', () => {
     expect(air.sim.forcepsClosures).toBe(1);
     expect(pincet(air.sim)).toEqual([]);
   }, 60_000);
+
+  it('B3 korte puls: een puls van 1 ms over de grens en terug, verschoven over een hele stap, glipt telkens één keer, om dezelfde grens, en de rand staat terug', () => {
+    const why = new Set<string>();
+    for (let wait = 0; wait <= 8; wait++) {
+      const g = grasped('A');
+      const top: ForcepsPose = { ...g.at, p: [0, 3.75, -1] };
+      const at = go(g.sim, g.at, top, 0.2);
+      expect(g.sim.greep, `wacht ${wait} ms`).not.toBeNull();
+      expect(g.sim.geglipt).toBe(0);
+      if (wait) g.sim.update(wait / 1000, PARK, 200, 0, 0, at);
+      g.sim.update(0.001, PARK, 200, 0, 0, { ...at, p: [0, 4.25, -1] });
+      g.sim.update(0.001, PARK, 200, 0, 0, at);
+      g.sim.update(FRAME, PARK, 200, 0, 0, at);
+      expect(g.sim.geglipt, `wacht ${wait} ms`).toBe(1);
+      expect(g.sim.greep, `wacht ${wait} ms`).toBeNull();
+      expect(atRest(g.sim), `wacht ${wait} ms`).toBe(0);
+      why.add((/houdkracht|volumegrens|opgerekt|draaide|tafel/.exec(lastText(g.sim)) as RegExpExecArray)[0]);
+    }
+    expect([...why]).toEqual(['opgerekt']);
+  }, 120_000);
+
+  it('B5 normalen: zonder open wond krijgen beide kopieën van de wondrij bitgelijk de normaal van 11.1, ook onder een scheve belasting', () => {
+    // A grid like the pad: COLS × ROWS vertices, the row WOUND on the wound; split, that row is there twice.
+    const COLS = 9;
+    const ROWS = 7;
+    const WOUND = 3;
+    const height = (x: number, z: number) => 0.4 * Math.exp(-((x - 1.3) ** 2 + (z + 0.6) ** 2)) - 0.15 * x * z + 0.05 * z;
+    const grid = (split: boolean) => {
+      const rows = split ? ROWS + 1 : ROWS;
+      const pos = new Float32Array(rows * COLS * 3);
+      for (let r = 0; r < rows; r++) {
+        const k = split && r > WOUND ? r - 1 : r;
+        for (let i = 0; i < COLS; i++) {
+          const x = -4 + i;
+          const z = -3 + k;
+          pos.set([x, height(x, z), z], (r * COLS + i) * 3);
+        }
+      }
+      const index: number[] = [];
+      for (let r = 0; r < rows - 1; r++) {
+        if (split && r === WOUND) continue;
+        for (let i = 0; i < COLS - 1; i++) {
+          const a = r * COLS + i;
+          const c = a + COLS;
+          index.push(a, c, a + 1, a + 1, c, c + 1);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setIndex(index);
+      geo.computeVertexNormals();
+      return geo;
+    };
+    const whole = grid(false);
+    const split = grid(true);
+    const pairs: [number, number][] = Array.from({ length: COLS }, (_, i) => [WOUND * COLS + i, (WOUND + 1) * COLS + i]);
+    // Before the repair: the mean of the two copies' normals is not the normal of 11.1.
+    const n = split.attributes.normal as THREE.BufferAttribute;
+    const w = whole.attributes.normal as THREE.BufferAttribute;
+    let before = 0;
+    for (const [a, b] of pairs) {
+      const m = new THREE.Vector3(n.getX(a) + n.getX(b), n.getY(a) + n.getY(b), n.getZ(a) + n.getZ(b)).normalize();
+      const o = new THREE.Vector3(w.getX(a), w.getY(a), w.getZ(a));
+      before = Math.max(before, m.angleTo(o));
+    }
+    expect(before, 'het gemiddelde wijkt af').toBeGreaterThan(1e-4);
+    joinNormals(split, pairs);
+    for (let r = 0; r <= ROWS; r++) for (let i = 0; i < COLS; i++) {
+      const v = r * COLS + i;
+      const o = (r > WOUND ? r - 1 : r) * COLS + i;
+      expect([n.getX(v), n.getY(v), n.getZ(v)], `rij ${r}, kolom ${i}`).toEqual([w.getX(o), w.getY(o), w.getZ(o)]);
+    }
+  });
 });

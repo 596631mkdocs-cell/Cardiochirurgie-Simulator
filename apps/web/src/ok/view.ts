@@ -17,6 +17,7 @@ import { forcepsAxis, forcepsTips } from './forceps';
 import { cross, dot, scale, sub, unit } from './geometry';
 import { holderAxis, type Grip } from './holder';
 import { drawSizes, type DrawSizes } from './scale';
+import { joinNormals } from './wondnormalen';
 import { indentForce, needlePoint, type OrSim, type Vec3 } from './sim';
 
 const TISSUE = new THREE.Color('#b8524f');
@@ -735,12 +736,13 @@ export class OrView {
 
   /**
    * Round 11.2a: the two copies of the pad's row on the wound share their normal wherever they are drawn at the same
-   * place (the wound is closed there), so that the closed wound shows no crease in the light. Also measures how far the
-   * wound is drawn open (`woundGap`).
+   * place (the wound is closed there), so that the closed wound shows no crease in the light. Review R11.2 (B5): that
+   * normal is the one of round 11.1 (`joinNormals`), not the mean of the two. Also measures how far the wound is drawn
+   * open (`woundGap`).
    */
   private joinWoundNormals() {
     const pos = this.pad.geometry.attributes.position as THREE.BufferAttribute;
-    const nor = this.pad.geometry.attributes.normal as THREE.BufferAttribute;
+    const pairs: [number, number][] = [];
     let gap = 0;
     const lift = { A: -Infinity, B: -Infinity };
     for (let i = 0; i < PAD_COLS; i++) {
@@ -751,11 +753,9 @@ export class OrView {
       const d = Math.hypot(pos.getX(a) - pos.getX(b), pos.getY(a) - pos.getY(b), pos.getZ(a) - pos.getZ(b));
       gap = Math.max(gap, d);
       if (d > WOUND_CLOSED) continue;
-      const n = new THREE.Vector3(nor.getX(a) + nor.getX(b), nor.getY(a) + nor.getY(b), nor.getZ(a) + nor.getZ(b)).normalize();
-      nor.setXYZ(a, n.x, n.y, n.z);
-      nor.setXYZ(b, n.x, n.y, n.z);
+      pairs.push([a, b]);
     }
-    nor.needsUpdate = true;
+    joinNormals(this.pad.geometry, pairs);
     this.woundGap = gap;
     this.woundLift = lift;
   }

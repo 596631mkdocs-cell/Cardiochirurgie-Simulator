@@ -57,18 +57,131 @@ function greepRijen(angle: number): { rows: [number, number, number][][]; d: num
 }
 const NC = 6;
 /**
- * The wound walls cannot pass through each other, as in the product: for every doubled node within CONTACT mm of the
- * grasp along the wound the gap z_B − z_A stays ≥ 0 (one-sided; a pair that would pull lets go).
+ * The wound walls cannot pass through each other (review R11.2, B1): every node of the grasped wall (A) within CONTACT
+ * mm of the grasp along the wound stays on its side of the other wall, read straight across along z on that wall's
+ * triangles as they are drawn (each quad split into (a, c, a + 1) and (a + 1, c, c + 1), rows from the surface down).
+ * The gap z_B − z_A ≥ 0 is one-sided (a coupling that would pull lets go); its row is the gradient of the gap, slope of
+ * the triangle included, so that Newton sees the walls slide. One direction only: two piecewise flat walls with their
+ * own nodes cannot also hold every node of B on A's triangles exactly (the product couples both directions with a
+ * little give and a tolerance); how far B's nodes reach into A stays in the log. Before review R11.2 the reference
+ * coupled the pairs of nodes that lay opposite at rest, which do not stay opposite when the walls slide (B1).
  */
 const CONTACT = 6;
-const pairs: [number, number, number][][] = [];
-for (let gi = 0; gi < mesh.n0; gi++) {
-  const a = mesh.copyA[gi] as number;
-  if (a < 0 || Math.abs((mesh.X[DIM * gi] as number) - GREEP.x) > CONTACT) continue;
-  if ((mesh.dof[a] as number) < 0 && (mesh.dof[gi] as number) < 0) continue;
-  pairs.push([[gi, 2, 1], [a, 2, -1]]);
+/** Structural: a point this close outside a triangle (in its barycentric weights) still lies on it (rounding). */
+const BARY_EPS = 1e-12;
+/**
+ * Structural: a coupling in contact keeps its triangle of the other wall (its plane, extended) until the point lies this
+ * far outside it (in barycentric weights). Without it, Newton steps back and forth between two triangles at their edge.
+ */
+const STICK = 0.05;
+/** Structural: the overlap (mm) the converged shape may keep where a coupling read the extended plane of its triangle. */
+const OVERLAP_TOL = 1e-6;
+/** Structural: how often a converged shape gives nodes on a fold of the wall a second coupling before it stops. */
+const MAX_RESETS = 5;
+const cutCols: number[] = [];
+const cutRows = new Set<number>();
+for (let i = 0; i <= mesh.nx; i++) for (let j = 0; j <= mesh.ny; j++) if ((mesh.copyA[mesh.node(i, j, mesh.kc)] as number) >= 0) {
+  if (!cutCols.includes(i)) cutCols.push(i);
+  cutRows.add(j);
 }
-let active: number[] = [];
+cutCols.sort((p, q) => p - q);
+// The walls reach one column beyond the doubled nodes, where the two sides meet, and one row below them if the cut
+// does not go through the whole layer (here it does: its rows are 0 to ny; before review R11.2 a row −1 was read,
+// which lies in the next layer of the mesh).
+const wallCols = [(cutCols[0] as number) - 1, ...cutCols, (cutCols[cutCols.length - 1] as number) + 1];
+const rowsCut = [...cutRows].sort((p, q) => p - q);
+const wallRows = (rowsCut[0] as number) > 0 ? [(rowsCut[0] as number) - 1, ...rowsCut] : rowsCut;
+/** The triangles of the wall of `side` as the view draws them. */
+function wallTris(side: 'A' | 'B'): [number, number, number][] {
+  const out: [number, number, number][] = [];
+  for (let r = wallRows.length - 1; r > 0; r--) for (let ci = 0; ci + 1 < wallCols.length; ci++) {
+    const jj = wallRows[r] as number; const jd = wallRows[r - 1] as number;
+    const a = mesh.nodeOn(wallCols[ci] as number, jj, mesh.kc, side);
+    const a1 = mesh.nodeOn(wallCols[ci + 1] as number, jj, mesh.kc, side);
+    const c = mesh.nodeOn(wallCols[ci] as number, jd, mesh.kc, side);
+    const c1 = mesh.nodeOn(wallCols[ci + 1] as number, jd, mesh.kc, side);
+    out.push([a, c, a1], [a1, c, c1]);
+  }
+  return out;
+}
+interface Koppel { key: string; row: [number, number, number][]; gap: number; tri: [number, number, number] }
+/**
+ * The couplings of the walls in the shape x: every doubled node in reach, on both sides, against the other wall; a
+ * coupling in `stick` against its own triangle while it lies near it.
+ */
+function koppels(x: Float64Array, stick: Map<string, [number, number, number]> = new Map(), sides: ('A' | 'B')[] = ['A']): Koppel[] {
+  const out: Koppel[] = [];
+  for (const side of sides) {
+    const other = side === 'A' ? 'B' : 'A';
+    for (const i of cutCols) for (const j of cutRows) {
+      const g0 = mesh.node(i, j, mesh.kc);
+      if ((mesh.copyA[g0] as number) < 0 || Math.abs((mesh.X[DIM * g0] as number) - GREEP.x) > CONTACT) continue;
+      const p = mesh.nodeOn(i, j, mesh.kc, side);
+      if ((mesh.dof[p] as number) < 0) continue;
+      const px = x[DIM * p] as number; const py = x[DIM * p + 1] as number; const pz = x[DIM * p + 2] as number;
+      let best: { n: number[]; l: number[]; z: number; sx: number; sy: number } | null = null;
+      const own = stick.get(`${side}${p}`);
+      // A coupling in contact first against its own triangle; one whose point left it looks again among all, and one
+      // that slid off the wall (past its top or end) keeps the plane of its last triangle until it pulls.
+      const tries: { tris: [number, number, number][]; lim: number }[] = own ? [{ tris: [own], lim: STICK }, { tris: wallTris(other), lim: BARY_EPS }, { tris: [own], lim: Infinity }] : [{ tris: wallTris(other), lim: BARY_EPS }];
+      for (const { tris, lim } of tries) {
+        if (best) break;
+        for (const [n0, n1, n2] of tris) {
+          const ax = x[DIM * n0] as number; const ay = x[DIM * n0 + 1] as number; const az = x[DIM * n0 + 2] as number;
+          const bx = x[DIM * n1] as number; const by = x[DIM * n1 + 1] as number; const bz = x[DIM * n1 + 2] as number;
+          const cx = x[DIM * n2] as number; const cy = x[DIM * n2 + 1] as number; const cz = x[DIM * n2 + 2] as number;
+          const d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+          if (d === 0) continue;
+          const l0 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / d;
+          const l1 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / d;
+          const l2 = 1 - l0 - l1;
+          if (l0 < -lim || l1 < -lim || l2 < -lim) continue;
+          const z = l0 * az + l1 * bz + l2 * cz;
+          if (best && Math.abs(z - pz) >= Math.abs(best.z - pz)) continue;
+          best = { n: [n0, n1, n2], l: [l0, l1, l2], z, sx: (az * (by - cy) + bz * (cy - ay) + cz * (ay - by)) / d, sy: (az * (cx - bx) + bz * (ax - cx) + cz * (bx - ax)) / d };
+        }
+      }
+      const hit = best as { n: number[]; l: number[]; z: number; sx: number; sy: number } | null;
+      if (!hit) continue;
+      // gap = z_B − z_A: the other wall minus the node on side A, the node minus the other wall on side B.
+      const sg = side === 'A' ? 1 : -1;
+      const row: [number, number, number][] = [];
+      const put = (node: number, w: number) => { row.push([node, 2, w], [node, 0, -hit.sx * w], [node, 1, -hit.sy * w]); };
+      hit.n.forEach((node, q) => put(node, sg * (hit.l[q] as number)));
+      put(p, -sg);
+      out.push({ key: `${side}${p}`, row, gap: sg * (hit.z - pz), tri: hit.n as [number, number, number] });
+    }
+  }
+  return out;
+}
+/**
+ * A second coupling of a node of A in contact, against a triangle of B other than the one it holds (`key` is the
+ * coupling's own, `node#triangle`): where B's wall folds, a node on the fold must stay on the right side of both
+ * triangles. Read on the extended plane of that triangle.
+ */
+function koppelTegen(x: Float64Array, key: string, tri: [number, number, number]): Koppel {
+  const p = Number(key.slice(1, key.indexOf('#')));
+  const [n0, n1, n2] = tri;
+  const px = x[DIM * p] as number; const py = x[DIM * p + 1] as number; const pz = x[DIM * p + 2] as number;
+  const ax = x[DIM * n0] as number; const ay = x[DIM * n0 + 1] as number; const az = x[DIM * n0 + 2] as number;
+  const bx = x[DIM * n1] as number; const by = x[DIM * n1 + 1] as number; const bz = x[DIM * n1 + 2] as number;
+  const cx = x[DIM * n2] as number; const cy = x[DIM * n2 + 1] as number; const cz = x[DIM * n2 + 2] as number;
+  const d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+  const l0 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / d;
+  const l1 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / d;
+  const l = [l0, l1, 1 - l0 - l1];
+  const z = l0 * az + l1 * bz + (1 - l0 - l1) * cz;
+  const sx = (az * (by - cy) + bz * (cy - ay) + cz * (ay - by)) / d;
+  const sy = (az * (cx - bx) + bz * (ax - cx) + cz * (bx - ax)) / d;
+  const row: [number, number, number][] = [];
+  const put = (node: number, w: number) => { row.push([node, 2, w], [node, 0, -sx * w], [node, 1, -sy * w]); };
+  tri.forEach((node, q) => put(node, l[q] as number));
+  put(p, -1);
+  return { key, row, gap: z - pz, tri };
+}
+let active: string[] = [];
+let extra = new Map<string, [number, number, number]>();
+let stick = new Map<string, [number, number, number]>();
 const apply = (row: [number, number, number][], x: Float64Array) => row.reduce((s, [a, k, w]) => s + w * (x[DIM * a + k] as number), 0);
 
 const xc = Float64Array.from(mesh.X);
@@ -89,23 +202,34 @@ for (const angle of ANGLES) {
     let gap = Infinity;
     let iters = 0;
     let overlap = 0;
+    let resets = 0;
     const t0 = performance.now();
     for (let it = 0; it < 200; it++) {
-      // The walls: pairs that overlap join, pairs that pull let go (after the multipliers of the last iteration).
-      const pulling = active.filter((_, e) => (mu[NC + e] as number) > 0);
-      const joining = pairs.map((row, q) => (apply(row, xc) < -1e-10 && !active.includes(q) ? q : -1)).filter((q) => q >= 0);
+      // The walls, found anew in this shape: couplings that overlap join, couplings that pull let go (after the
+      // multipliers of the last iteration); one that no longer finds the other wall leaves.
+      const found = [...koppels(xc, stick), ...[...extra].map(([key, tri]) => koppelTegen(xc, key, tri))];
+      const byKey = new Map(found.map((k) => [k.key, k]));
+      // A second coupling whose node has come to hold that same triangle itself is no longer needed (and would make the
+      // system singular).
+      const same = (key: string) => { const own = byKey.get(key.slice(0, key.indexOf('#'))); return !!own && own.tri.join('-') === key.slice(key.indexOf('#') + 1); };
+      const pulling = active.filter((key, e) => (mu[NC + e] as number) > 0 || !byKey.has(key) || (key.includes('#') && same(key)));
+      const joining = found.filter((k) => k.gap < -1e-10 && !active.includes(k.key)).map((k) => k.key);
       const changed = pulling.length > 0 || joining.length > 0;
       if (changed) {
-        const keep = active.filter((q) => !pulling.includes(q));
-        const muKeep = active.map((q, e) => [q, mu[NC + e] as number] as const).filter(([q]) => !pulling.includes(q)).map(([, v]) => v);
+        const keep = active.filter((key) => !pulling.includes(key));
+        const muKeep = active.map((key, e) => [key, mu[NC + e] as number] as const).filter(([key]) => !pulling.includes(key)).map(([, v]) => v);
         active = [...keep, ...(pulling.length ? [] : joining)];
         mu = [...mu.slice(0, NC), ...muKeep, ...(pulling.length ? [] : joining.map(() => 0))];
+        extra = new Map([...extra].filter(([key]) => active.includes(key)));
       }
-      const rows = [...grasp.rows, ...active.map((q) => pairs[q] as [number, number, number][])];
-      const d = [...grasp.d, ...active.map(() => 0)];
+      const walls = active.map((key) => byKey.get(key) as Koppel);
+      stick = new Map(walls.map((k) => [k.key, k.tri]));
+      const rows = [...grasp.rows, ...walls.map((k) => k.row)];
+      // A wall's row is the gradient of its gap at this shape: its target is where the gap is zero.
+      const d = [...grasp.d, ...walls.map((k) => apply(k.row, xc) - k.gap)];
       const Ct = rows.map(dense);
       const M = rows.length;
-      overlap = Math.max(0, ...pairs.map((row) => -apply(row, xc)));
+      overlap = Math.max(0, ...koppels(xc).map((k) => -k.gap));
       mesh.corotForce(xc, f, rot);
       const fint = new Float64Array(mesh.nd);
       for (let q = 0; q < mesh.nd; q++) fint[q] = f[DIM * (mesh.nodeOf[Math.floor(q / DIM)] as number) + (q % DIM)] as number;
@@ -113,7 +237,21 @@ for (const angle of ANGLES) {
       for (let q = 0; q < mesh.nd; q++) { let v = fint[q] as number; for (let e = 0; e < M; e++) v += (mu[e] as number) * ((Ct[e] as Float64Array)[q] as number); res = Math.max(res, Math.abs(v)); }
       const viol = rows.map((row, e) => (d[e] as number) - apply(row, xc));
       gap = Math.max(...viol.map(Math.abs));
-      if (res < 1e-10 && gap < 1e-11 && !changed) break;
+      if (res < 1e-10 && gap < 1e-11 && !changed) {
+        // Converged, but a node in contact may lie on a fold of B's wall, held by one triangle and through the other:
+        // it gets a second coupling against that one, and the iteration goes on (a few times at most).
+        const through = koppels(xc).filter((k) => k.gap < -OVERLAP_TOL && active.includes(k.key));
+        if (!through.length || resets >= MAX_RESETS) break;
+        for (const k of through) {
+          const key = `${k.key}#${k.tri.join('-')}`;
+          if (extra.has(key)) continue;
+          extra.set(key, k.tri);
+          active.push(key);
+          mu.push(0);
+        }
+        resets++;
+        continue;
+      }
       Lt.fill(0);
       mesh.assemble(Lt, rot);
       const invD = factorBand(Lt, mesh.nd, mesh.bw);
@@ -136,8 +274,9 @@ for (const angle of ANGLES) {
       iters++;
     }
     const v = mesh.volumes(xc);
-    say(`${at.toFixed(1)}°: ${iters} Newton-stappen, rest ${res.toExponential(2)} N, greep ${gap.toExponential(2)} mm, kracht ${Math.hypot(mu[0] as number, mu[1] as number, mu[2] as number).toFixed(4)} N, kleinste volume ${v.min.toFixed(3)}, grootste ${v.max.toFixed(3)}, ${active.length} paren in contact, overlap ${overlap.toExponential(1)} mm, ${((performance.now() - t0) / 1000).toFixed(1)} s`);
-    if (!(res < 1e-8) || !(gap < 1e-9) || overlap > 1e-9) throw new Error(`niet geconvergeerd bij ${at}° (rest ${res}, greep ${gap})`);
+    const back = Math.max(0, ...koppels(xc, new Map(), ['B']).map((k) => -k.gap));
+    say(`${at.toFixed(1)}°: ${iters} Newton-stappen, rest ${res.toExponential(2)} N, greep ${gap.toExponential(2)} mm, kracht ${Math.hypot(mu[0] as number, mu[1] as number, mu[2] as number).toFixed(4)} N, kleinste volume ${v.min.toFixed(3)}, grootste ${v.max.toFixed(3)}, ${active.length} knopen in contact, overlap ${overlap.toExponential(1)} mm (B in A ${back.toExponential(1)} mm), ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+    if (!(res < 1e-8) || !(gap < 1e-9) || overlap > OVERLAP_TOL) throw new Error(`niet geconvergeerd bij ${at}° (rest ${res}, greep ${gap})`);
     if (s === STEPS_PER_ANGLE) { rests.push(res); forces.push(Math.hypot(mu[0] as number, mu[1] as number, mu[2] as number)); }
   }
   shapes.push(Float64Array.from(xc));
