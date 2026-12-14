@@ -517,6 +517,18 @@ const forcepsApart = (a: ForcepsPose, q: ForcepsPose): number[] => [
   (q.yaw - a.yaw) / JAW_PATH_DEG, (q.pitch - a.pitch) / JAW_PATH_DEG, (q.turn - a.turn) / JAW_PATH_DEG, (q.open - a.open) / JAW_PATH_MM,
 ];
 /**
+ * Review R11.2 (B3): whether the forceps' way bends at q, between `before` and `after`: q off the straight line between
+ * them, or on it but outside the stretch between them (in the units of `forcepsApart`, beyond rounding).
+ */
+function bends(before: ForcepsPose, q: ForcepsPose, after: ForcepsPose): boolean {
+  const a = forcepsApart(before, q);
+  const b = forcepsApart(before, after);
+  const bb = b.reduce((x, v) => x + v * v, 0);
+  const k = bb > 0 ? a.reduce((x, v, i) => x + v * (b[i] as number), 0) / bb : 0;
+  // Off the line, or on it but not between the two (the way turns back along itself).
+  return Math.hypot(...a.map((v, i) => v - k * (b[i] as number))) > POSE_EPS || (bb > 0 && (k < -POSE_EPS || k > 1 + POSE_EPS));
+}
+/**
  * Review R11.1 (B5): the way of the hand over one physics step, from the pose of the last step (`trail[0]`) by the frame
  * ends since then to the pose of this step: each with its moment and how far along the straight way from the first to
  * the last pose it lies (0 at the first and 1 at the last; in between it can go back or overshoot). Poses are compared in the
@@ -1505,10 +1517,36 @@ export class OrSim {
    * moment within the step at which the first limit was reached (the measured values run linearly over the step).
    */
   private beweegGreep(f: ForcepsPose) {
+    const g = this.held;
+    if (!g) return;
+    // Review R11.2 (B3): where the forceps' way bends within this step (a short pulse between two step ends), the grasp is
+    // measured at the bend as well: whether a limit is passed must not depend on where the step ends fall. A straight way
+    // is measured at its end only, as before (the values run linearly along it).
+    const trail = this.fTrail;
+    let tPrev = g.t;
+    for (let i = 1; i < trail.length; i++) {
+      const q = trail[i] as { t: number; pose: ForcepsPose };
+      if (!(q.t > g.t)) continue;
+      const before = (trail[i - 1] as { pose: ForcepsPose }).pose;
+      const after = i + 1 < trail.length ? (trail[i + 1] as { pose: ForcepsPose }).pose : f;
+      if (!bends(before, q.pose, after)) continue;
+      const t0 = tPrev;
+      if (this.greepNaar(q.pose, 0, (x) => t0 + (q.t - t0) * x)) return;
+      tPrev = q.t;
+    }
+    const from = this.forcepsWayAt(tPrev);
+    this.greepNaar(f, from, tPrev > g.t ? (x) => tPrev + (this.t - tPrev) * ((x - from) / (1 - from || 1)) : (x) => this.withinForceps(x));
+  }
+
+  /**
+   * Round 11.2a: the grasp carried to forceps pose f, from where it was at fraction `from` of this part of the way; `when`
+   * gives the moment of a fraction. True when the edge slipped (and the grasp ended).
+   */
+  private greepNaar(f: ForcepsPose, from: number, when: (a: number) => number): boolean {
     const w = this.wond;
     const g = this.held;
     const at = w?.plek;
-    if (!w || !g || !at) return;
+    if (!w || !g || !at) return true;
     const { a, o } = forcepsAxis(f);
     const now: [Vec3, Vec3, Vec3] = [a, o, cross3(a, o)];
     // R takes the axes at closing to the axes now.
@@ -1522,8 +1560,6 @@ export class OrSim {
     const side = w.vast as Zijde;
     const val = { kracht: m.kracht, volume: m.volume, grootste: m.grootste, draai: draaiHoek(turn), tafel: m.onderTafel, hoek: eversieHoek(turn, side), til: move[1] };
     const prev = g.prev;
-    // A grasp that began within this step (at the end of a frame, between two steps) has moved only since then.
-    const from = this.forcepsWayAt(g.t);
     const p = w.p;
     let first: { grens: Glipgrens; a: number } | null = null;
     const reach = (grens: Glipgrens, past: boolean, was: number, is: number, limit: number) => {
@@ -1551,7 +1587,7 @@ export class OrSim {
       g.prev = val;
       g.was = { move, turn };
       this.greep = { zijde: side, hoek: val.hoek, til: val.til, kracht: val.kracht, moment: m.moment };
-      return;
+      return false;
     }
     const why: Record<Glipgrens, string> = {
       houdkracht: `de kracht van de greep haalde de houdkracht van ${nl(p.holdForce, 1)} N`,
@@ -1570,7 +1606,8 @@ export class OrSim {
     const hangs = this.hangOp(heldSide);
     if (hangs) this.greepTotGrens(w, g.was, move, turn);
     else w.los();
-    this.log('pincet', `De wondrand glipt uit het pincet: ${why[slip.grens]} (modelgrens, placeholder). ${hangs ? 'De naald zit erin: de rand hangt aan de naald tot de naald hem verlaat; pas daarna kan het pincet hem opnieuw pakken.' : 'De rand staat direct terug; open en sluit het pincet om opnieuw te pakken.'}`, this.withinForceps(slip.a));
+    this.log('pincet', `De wondrand glipt uit het pincet: ${why[slip.grens]} (modelgrens, placeholder). ${hangs ? 'De naald zit erin: de rand hangt aan de naald tot de naald hem verlaat; pas daarna kan het pincet hem opnieuw pakken.' : 'De rand staat direct terug; open en sluit het pincet om opnieuw te pakken.'}`, when(slip.a));
+    return true;
   }
 
   /**

@@ -1252,4 +1252,24 @@ describe('Review R11.2: herstel', () => {
       expect([air.sim.forcepsClosures, air.sim.grepen, pincet(air.sim).length], side).toEqual([1, 0, 0]);
     }
   }, 60_000);
+
+  it('B3 korte puls: dezelfde puls van het pincet binnen één stap glipt bij elke ligging ten opzichte van de stap, met dezelfde oorzaak en ruststand', () => {
+    const seen = new Set<string>();
+    for (let wait = 0; wait <= 8; wait++) {
+      const g = grasped();
+      const p = (y: number): ForcepsPose => ({ ...g.at, p: [0, y, -1] });
+      go(g.sim, g.at, p(3.75));
+      expect(g.sim.greep, `${wait}`).not.toBeNull();
+      if (wait) g.sim.update(wait / 1000, PARK, 200, 0, 0, p(3.75));
+      g.sim.update(0.001, PARK, 200, 0, 0, p(4.25));
+      g.sim.update(0.001, PARK, 200, 0, 0, p(3.75));
+      g.sim.update(FRAME, PARK, 200, 0, 0, p(3.75));
+      expect([g.sim.geglipt, g.sim.greep], `${wait} ms`).toEqual([1, null]);
+      expect(atRest(g.sim), `${wait} ms`).toBe(0);
+      const told = pincet(g.sim).filter((e) => /glipt uit het pincet/.test(e.text));
+      expect(told.length, `${wait} ms`).toBe(1);
+      seen.add((told[0] as { text: string }).text);
+    }
+    expect(seen.size).toBe(1);
+  }, 120_000);
 });
