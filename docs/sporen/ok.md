@@ -84,7 +84,7 @@ Branches van dit spoor:
 
 ## Volgende stap
 
-1. **Review R11.2 is verwerkt** (14 december) op `ronde-11-2-herstel-r11-2`, pull request naar `main`. Hercontrole
+1. **Review R11.2 is verwerkt** (14 december) op `ronde-11-2-herstel-r11-2`, pull request #92 naar `main`, antwoord in issue #85. Hercontrole
    door het overleg (B1, B6 en B8 waren blokkerend). Voor de gebruiker: P3 bij 30° heeft een ruimere drempel
    (0,15 mm, was 0,1) en P15 is aangescherpt (B7); zie "Review R11.2 verwerkt" in `docs/rondes/ronde-11.md`. De
    tegenlezer las het herstel (T1–T7, verslag onder "Tegenlezing van het herstel"): het contact rekent nu ook waar
