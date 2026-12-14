@@ -733,7 +733,7 @@ Unit: `apps/web/src/ok/ronde11-2.test.ts`. End-to-end: `e2e/run.mjs`. Criteria P
 | --- | --- | --- | --- |
 | P1 | **Een snede.** Een rand die het pincet 1 mm optilt, laat de overkant liggen; de rand zelf gaat mee. Beide kanten toetsen (les 26) | `P1 snede`: overkant op z = +0,6 minder dan 0,01 mm, de getilde kant minstens 0,9 mm | Overkant +1,45 mm |
 | P2 | **Vastpakken en loslaten.** Een pincet dat sluit met zijn werkpunt binnen de hap van een rand (afstand uit het register, gemeten vanaf de rand en de breedte van een pincetpunt, les 4), op of onder het oppervlak, pakt die rand: melding "pakt de rand", de toestand, het paneel en de telling samen (les 22). Openen laat los: het weefsel staat in dezelfde stap terug en de regels in het paneel verdwijnen (les 15). Sluiten naast de hap pakt niets, met de bestaande melding. De tekening verspringt bij sluiten en openen niet | `P2 pakken`: net binnen en net buiten de hap; sluiten en openen in één beeld en in twee (les 32); verplaatsing na openen 0 in dezelfde stap; grootste sprong in de tekening bij sluiten kleiner dan 1e-9 mm | Sluiten pakt niets; melding "pakt het weefsel nog niet vast" |
-| P3 | **Everteren tot 90°.** Langs de scharnierbaan (tillen en kantelen samen) tot 30°, 60° en 90°: geen omgeklapte cel, kleinste volume minstens 0,3 en grootste hoogstens 2 keer de rust; het midden van de greep volgt het pincet op 1e-9 mm; de vorm ligt binnen 0,1, 0,35 en 0,8 mm van een vastgelegde corotationele referentie (de 0,35 was 0,3: zie "Bij het bouwen besloten", punt 1). De referentie staat als exacte getallen in een bestand met hash (les 7) en een controle die bij één gewijzigde waarde faalt (les 8) | `P3 eversie`, `P3 referentie` | Kantelen kan niet; tillen tot 3 mm geeft kleinste volume 0,10 |
+| P3 | **Everteren tot 90°.** Langs de scharnierbaan (tillen en kantelen samen) tot 30°, 60° en 90°: geen omgeklapte cel, kleinste volume minstens 0,3 en grootste hoogstens 2 keer de rust; het midden van de greep volgt het pincet op 1e-9 mm; de vorm ligt binnen 0,15, 0,35 en 0,8 mm van een vastgelegde corotationele referentie (de 0,35 was 0,3: zie "Bij het bouwen besloten", punt 1; de 0,15 was 0,1: zie "Review R11.2 verwerkt"). De referentie staat als exacte getallen in een bestand met hash (les 7) en een controle die bij één gewijzigde waarde faalt (les 8) | `P3 eversie`, `P3 referentie` | Kantelen kan niet; tillen tot 3 mm geeft kleinste volume 0,10 |
 | P4 | **Te ver heeft een gevolg.** Komt een cel in de strook onder `or.kussen_min_volume`, of haalt de kracht van de greep de houdkracht (nieuw, placeholder), dan glipt de rand uit het pincet: één melding die zegt welke van de twee (les 5, 20), een telling, en het weefsel staat terug. Nooit gaat de greep stil door voorbij de grens (les 3). Beide grenzen net onder en net boven, en in beide volgordes (les 16) | `P4 glippen`: het rooster van 120 standen eindigt in elke stand heel of geglipt, nooit met een cel onder de grens (les 29); net onder en boven de houdkracht en de volumegrens; de melding noemt de grens die het werd | Geen greep, dus geen grens |
 | P5 | **Dezelfde beweging, dezelfde uitkomst.** Dezelfde pincetbeweging (pakken, tillen, kantelen, te ver) bij 10, 30, 60, 120 en 1000 Hz en de onregelmatige reeks: het moment van pakken en glippen binnen 1e-6 s, de vorm aan het eind binnen 1e-9 mm, het moment binnen de stap geïnterpoleerd (les 2, 24). Sluiten en glippen in één stap: de volgorde langs de beweging | `P5 beeldsnelheid`; mutatie: zonder interpolatie van het pincet faalt de vergelijking (les 6) | – |
 | P6 | **Stabiel.** Een stilstaande greep: geen knoop beweegt in 100 stappen en de energie neemt niet toe; na loslaten in rust in dezelfde stap; geen omgeklapte cel na één beeld van 100 ms | `P6 stabiel` | – |
@@ -745,7 +745,7 @@ Unit: `apps/web/src/ok/ronde11-2.test.ts`. End-to-end: `e2e/run.mjs`. Criteria P
 | P12 | **Naspelen en rekentijd.** Een poging met grepen speelt uit haar export exact na; het formaat blijft 6 (pakken volgt uit open en dicht); het model heet `ok-11.2` en een export van 11.1 met een pincet dat op het weefsel sloot, speelt af met de melding dat de uitkomst kan verschillen (les 27). Fysica tijdens een greep gemiddeld hoogstens 4 ms per stap op de meetmachine (`scripts/dev/r11_fysica_ok.mjs` met een greep); de wondmaas één keer per taak ontbonden in hoogstens 1,5 s; de laptop van de gebruiker haalt 30 beelden per seconde in T1 tijdens een greep (speelmoment) | `P12 replay`, `P12 oude export`; meting in het verslag | 11.1: 1,49 ms per stap |
 | P13 | **11.2b: de naald op de vastgehouden rand.** Een naald die star meedraait met de rand (60° gekanteld) prikt met dezelfde diepte en kracht als dezelfde steek op het vlakke kussen (1e-9); een naald recht omlaag door die rand prikt onder de plaatselijke hoek (ongeveer 32°) met de prikkracht × 1/sin; bij 90° glijdt hij weg. Zonder greep bitgelijk (P7) | `P13 plaatselijk stelsel` | De naald merkt de greep niet |
 | P14 | **11.2b: eversiehoek bij de insteek.** De debrief noemt de hoek van het oppervlak bij de insteek op het moment van prikken, apart van de hoek van het pincet, en zegt welke het is | `P14 twee hoeken`: pincet 60°, oppervlak bij de greep ongeveer 76° (los kussen); beide in de debrief | – |
-| P15 | **11.2b: loslaten met de naald in de rand.** Laat het pincet los terwijl de naald in de vastgehouden rand zit, dan blijft de rand aan de naald hangen tot de naald hem verlaat; de rand scheurt dan niet uit door de wet van ronde 7 op een losse rand. Loslaten vóór en na de uitsteek, en loslaten en uitsteken in één stap (les 22, 32) | `P15 overdracht` | – |
+| P15 | **11.2b: loslaten met de naald in de rand.** Laat het pincet los terwijl de naald in de vastgehouden rand zit, dan blijft de rand aan de naald hangen tot de naald hem verlaat; de rand scheurt dan niet uit door de wet van ronde 7 op een losse rand. Aangescherpt na review R11.2 (B7): dat geldt voor het loslaten zelf; beweegt de naald daarna zijwaarts, dan scheurt de hangende rand zoals een vastgehouden rand (A306). Loslaten vóór en na de uitsteek, en loslaten en uitsteken in één stap (les 22, 32) | `P15 overdracht` | – |
 | P16 | **11.2b: dezelfde steek bij elke beeldsnelheid**, met een greep erbij: dezelfde prik, uitsteek en scheuren als bij 1000 Hz (B8 uit 11.1, met pincet) | `P16 B8 met greep` | – |
 | P17 | **11.2b: de weg terug is vast.** Van een punt in de ruimte naar het rustkussen in een vast aantal rondes (register); bij 90° binnen 1e-3 mm; naspelen geeft bitgelijk hetzelfde | `P17 weg terug` | – |
 
@@ -1325,3 +1325,27 @@ Tot dan aannames, placeholder:
 
 Geen. De meting liet zien dat de bestaande grenzen met andere waarden het doel halen; een nieuw mechanisme (de dunne
 wand) valt onder beslispunt 1 en krijgt dan een eigen meting.
+
+## Review R11.2 verwerkt (14 december 2026): wat er aan de criteria veranderde
+
+Issue #85. Per punt de bevinding, wat er veranderde en waarom. De gebruiker kan elk punt terugdraaien.
+
+1. **P8 en P1 meten de overlap op de getekende wandvlakken** (B1), op een rooster van 0,05 mm over 6 mm langs de wond,
+   niet meer met `overlap()` over de paren die in rust tegenover elkaar lagen (die maat zei 0,005 mm waar de vlakken
+   0,34 mm in elkaar lagen). Het contact zelf geldt nu over de vlakken (A305).
+2. **P3, de drempel bij 30°: 0,15 mm in plaats van 0,1 mm** (B1). De referentie had dezelfde fout als het product (bij
+   30° lagen haar wanden 0,17 mm in elkaar) en rekent nu met hetzelfde contact over de vlakken. Daartegen meet het
+   product 0,131 mm (30°), 0,307 mm (60°) en 0,643 mm (90°); 60° en 90° zijn onveranderd. Het verschil bij 30° zit in
+   de diepste rij van de snede, waar de wanden tegen elkaar drukken: het product rekent het contact op het lineaire
+   veld, de referentie corotationeel.
+3. **P4 glippen: de tafelgrens wordt getoetst op de weg naar 12°** (B1). Met het nieuwe contact zakt de losse bodem op
+   de scharnierbaan het diepst rond 15° (0,076 mm) en komt hij bij 30° weer omhoog (0,022 mm); de proef vraagt dat het
+   diepste punt aan het eind van de weg ligt. De andere drie grenzen blijven op 30°. Het rooster van P4 telt nu 60
+   heel en 60 geglipt (54 rek, 5 volume, 1 tafel; was 61 en 59).
+4. **P15 aangescherpt** (B7): zie de regel van P15 en A306.
+5. **P17 (de weg terug)** rekent met Newton-stappen (B10) en stopt zodra het voetpunt gevonden is; getoetst op een
+   rooster van punten bij 90°, niet op één punt.
+6. **P8 ook in één stap en bij een gedraaide greep** (tegenlezing van het herstel, T1 en T2): een duw van 1,5 mm in
+   één stap van 1/120 s (kanteling 90°, draaiing ±45°) en een gedraaide greep (60°, ±35°, 0,75 mm) aan beide kanten;
+   de getekende wanden overlappen hoogstens 0,05 mm (test `B1 na de tegenlezing`). Met één ronde van het contact of
+   zonder de contacten op kruisende ribben faalt die test.
