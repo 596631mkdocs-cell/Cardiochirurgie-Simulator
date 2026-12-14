@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { attemptOf, exportAttempt, readExport } from './attempt';
 import type { ForcepsPose } from './forceps';
-import { surfaceAngle } from './geometry';
+import { dist, surfaceAngle } from './geometry';
 import { forcepsSpec, holderSpec, needleSpec, withNeedle } from './needles';
 import { kanteling, poseNaarWereld, puntNaarWereld, type Rand } from './naaldrand';
 import { orParams, wondParams } from './params';
@@ -820,4 +820,63 @@ describe('Ronde 11.2b: tweede tegenlezing', () => {
     expect(slip?.text).toMatch(/hangt aan de naald/);
     expect(slip?.text).not.toMatch(/open en sluit het pincet om opnieuw te pakken/);
   }, 60_000);
+});
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+
+describe('Review R11.2 (issue #85): naald op de vastgehouden rand', () => {
+  it('B9 kaakstop: houdt de kaakstop de naald tegen, dan zijn padmonster, snelheid en weglengte die van de getekende punt', () => {
+    const a = biteWithHolder(60, 150);
+    const sim = a.sim as unknown as OrSim & { tipPath: Vec3[]; speeds: number[] };
+    const weg = () => sim.metrics().find((m) => m.id === 'weglengte')?.value as number;
+    let stopped = 0;
+    for (let i = 0; i < 4; i++) {
+      const before = sim.tip();
+      const w0 = weg();
+      const n = sim.tipPath.length;
+      const q = a.pose(a.c, a.th + 10);
+      sim.update(1 / 120, q.c, q.theta, q.yaw, q.roll, a.at);
+      expect(sim.tipPath.length, `stap ${i}`).toBe(n + 1);
+      const tip = sim.tip();
+      if (dist(tip, before) < 1e-9) stopped++;
+      // The sample of the path is the tip that is drawn, and the way and the speed follow it.
+      expect(dist(sim.tipPath[sim.tipPath.length - 1] as Vec3, tip), `stap ${i}`).toBeLessThan(1e-9);
+      expect(sim.speeds[sim.speeds.length - 1] as number, `stap ${i}`).toBeLessThan(dist(tip, before) * 120 + 1e-9);
+      expect(weg() - w0, `stap ${i}`).toBeLessThan(dist(tip, before) + 1e-9);
+    }
+    // The jaws held the needle (the reviewer's run: theta stays at 347,07° where 411,37° was asked).
+    expect(stopped).toBe(4);
+    expect(sim.theta).toBeLessThan(a.th);
+  }, 120_000);
+
+  it('B10 weg terug: op een rooster bij 30°, 60° en 90°, op het oppervlak en 0,1 mm erboven, een geldig voetpunt binnen 1e-3 mm; met het minimum en de standaardwaarde', () => {
+    const reg = JSON.parse(readFileSync(new URL('../../../../packages/parameters/data/or.json', import.meta.url), 'utf8')) as { parameters: { id: string; rows: [string, number, number, number][] }[] };
+    const row = (reg.parameters.find((x) => x.id === 'or.wond_terug_rondes') as { rows: [string, number, number, number][] }).rows[0] as [string, number, number, number];
+    for (const theta of [30, 60, 90]) {
+      const w = everted(theta).sim.wond;
+      if (!w) throw new Error('geen wond');
+      for (const rondes of [row[2], row[1]]) {
+        const bad: string[] = [];
+        for (let x = -2.9; x <= 2.9; x += 0.7) for (let z = -3.9; z <= -0.1; z += 0.6) for (const h of [0, 0.1]) for (const [sx, sz] of [[0.1, 0.1], [-0.1, -0.1]] as const) {
+          const s = w.naaldStelsel(x, z, 'A');
+          const p: Vec3 = [s.at[0] + h * s.ey[0], s.at[1] + h * s.ey[1], s.at[2] + h * s.ey[2]];
+          const b = w.terug(p, 'A', rondes, [x + sx, Math.min(0, z + sz)]);
+          if (!b.geldig || Math.hypot(b.x - x, b.z - z) > 1e-3 || Math.abs(b.h - h) > 1e-3) bad.push(`${x.toFixed(2)},${z.toFixed(2)},${h}`);
+        }
+        expect(bad, `${theta}° ${rondes} rondes`).toEqual([]);
+      }
+    }
+    // The reviewer's two inputs at 90°: a point exactly on the surface, and one 0,1 mm above it.
+    const w = everted(90).sim.wond;
+    if (!w) throw new Error('geen wond');
+    const s1 = w.naaldStelsel(-1.25, -0.25, 'A');
+    const b1 = w.terug(s1.at, 'A', 20, [-1.15, -0.35]);
+    expect(b1.geldig).toBe(true);
+    expect(Math.hypot(b1.x + 1.25, b1.z + 0.25)).toBeLessThan(1e-3);
+    const s2 = w.naaldStelsel(-0.5, -2.75, 'A');
+    const b2 = w.terug([s2.at[0] + 0.1 * s2.ey[0], s2.at[1] + 0.1 * s2.ey[1], s2.at[2] + 0.1 * s2.ey[2]], 'A', 20, [-0.4, -2.85]);
+    expect(b2.geldig).toBe(true);
+    expect(Math.hypot(b2.x + 0.5, b2.z + 2.75)).toBeLessThan(1e-3);
+    expect(b2.h).toBeCloseTo(0.1, 3);
+  }, 180_000);
 });

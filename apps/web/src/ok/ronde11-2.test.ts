@@ -1204,3 +1204,58 @@ describe('Ronde 11.2a: tweede tegenlezing', () => {
     expect(lastText(end.sim)).not.toMatch(/uiteinden/);
   }, 60_000);
 });
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+
+/** The drawn surface over world (x, z): its height, with one correction for the sideways displacement (review R11.2). */
+function drawnHeight(sim: OrSim, x: number, z: number): number {
+  const side: Zijde = z > 0 ? 'B' : 'A';
+  const u = sim.tekenpunt(x, z, side);
+  return sim.tekenpunt(x - u[0], z - u[2], side)[1];
+}
+
+describe('Review R11.2 (issue #85): snede en greep', () => {
+  it('B2 ingedrukt oppervlak: boven het door de naald ingedrukte oppervlak sluit het pincet in de lucht; erop en eronder pakt het', () => {
+    // The needle presses the surface down at (0,8; −1) (the reviewer's input); the forceps waits open high above it.
+    const setup = () => {
+      const f = forcepsAttempt();
+      const high = upright('A', [0.8, 2, -1], 4);
+      for (let i = 1; i <= 30; i++) f.sim.update(FRAME, [0, 3 - (3.2 * i) / 30, -1 + f.p.needleRadius], 180, 0, 0, high);
+      return { ...f, high };
+    };
+    const s0 = setup();
+    const surface = drawnHeight(s0.sim, 0.8, -1);
+    expect(surface).toBeLessThan(-0.25);
+    // The reviewer's proef: closing on the rest height (y = 0), 0,3 mm above the pressed surface.
+    const cases: [string, number, number][] = [['rusthoogte', 0, 0], ['vlak boven', surface + 0.005, 0], ['op', surface, 1], ['vlak onder', surface - 0.005, 1]];
+    for (const [name, y, n] of cases) {
+      const s = setup();
+      const before = pincet(s.sim).length;
+      // Down and closed in one frame: the closing step reads the surface of the step before, with the forceps high.
+      s.sim.update(FRAME, [0, 3 - 3.2, -1 + s.p.needleRadius], 180, 0, 0, upright('A', [0.8, y, -1], 0));
+      expect(s.sim.forcepsClosures, name).toBe(1);
+      expect(s.sim.grepen, name).toBe(n);
+      expect(s.sim.greep?.zijde ?? null, name).toBe(n ? 'A' : null);
+      expect(wondOf(s.sim).vast, name).toBe(n ? 'A' : null);
+      const said = pincet(s.sim).slice(before).map((e) => e.text);
+      if (n) expect(said, name).toEqual([expect.stringMatching(/pakt de rand van de wond vast/)]);
+      else expect(said, name).toEqual([]);
+    }
+    // The flat pad is unchanged: on the surface it grasps, a hundredth above it closes in the air (P2).
+    expect(grasped('A', 0, 0).sim.grepen).toBe(1);
+    expect(grasped('A', 0, 0.01).sim.grepen).toBe(0);
+  }, 120_000);
+
+  it('B4 naast de hap: ook sluiten op het oppervlak zelf (y = 0) zegt waarom het pincet niets pakt; in de lucht geen melding', () => {
+    const reach = wondParams().graspBite + forcepsSpec('T1').tipWidth / 2;
+    for (const y of [0, -0.001]) {
+      const g = grasped('A', 0, y, {}, 3);
+      expect(g.sim.forcepsClosures, `${y}`).toBe(1);
+      expect(g.sim.grepen, `${y}`).toBe(0);
+      expect(pincet(g.sim).map((e) => e.text), `${y}`).toEqual([`Het pincet sluit op het weefsel, maar pakt niets vast: het pakt een wondrand als het sluit binnen ${reach.toFixed(2).replace('.', ',')} mm van de wond.`]);
+    }
+    const air = grasped('A', 0, 0.001, {}, 3);
+    expect(air.sim.forcepsClosures).toBe(1);
+    expect(pincet(air.sim)).toEqual([]);
+  }, 60_000);
+});

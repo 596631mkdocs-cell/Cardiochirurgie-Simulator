@@ -795,6 +795,8 @@ export interface GreepMeting {
  * foot to count; well below anything drawn, well above rounding.
  */
 const TERUG_REST = 1e-6;
+/** Structural (review R11.2, B10): the step over which the way back reads the turn of the normal (mm of rest surface). */
+const CURVE_STEP = 1e-4;
 
 export interface Stelsel { at: V3; ex: V3; ey: V3; ez: V3 }
 
@@ -843,8 +845,9 @@ export class WondToestand {
     return [Math.max(s.x0, s.fine.x0) + reach, Math.min(s.x1, s.fine.x1) - reach];
   }
 
-  kanPakken(q: V3, tipWidth: number): Zijde | 'boven' | 'naast' | 'buiten' {
-    if (q[1] > 0) return 'boven';
+  kanPakken(q: V3, tipWidth: number, touches: boolean): Zijde | 'boven' | 'naast' | 'buiten' {
+    // Review R11.2 (B2): whether the working point touches the tissue is read on the drawn surface by the caller.
+    if (!touches) return 'boven';
     if (Math.abs(q[2]) > this.p.graspBite + tipWidth / 2) return 'naast';
     const reach = GRASP_REACH * this.p.graspSigma;
     const s = this.mesh.spec;
@@ -1085,11 +1088,35 @@ export class WondToestand {
     let x = keep(start ? start[0] : p[0], x0, x1);
     let z = keep(start ? start[1] : p[2], z0, z1);
     let clamped = false;
+    // Review R11.2 (B10): Newton steps on the two tangent components f of p − at(x, z), which vanish at the foot. The
+    // slope matrix J says how far f falls per mm of rest surface along x and z: the slopes of the surface, plus, for a
+    // point at height h above it, the turn of the normal (its change per mm, read over CURVE_STEP where the way starts). The old step took one
+    // mm of rest surface per mm and went round in circles where the edge is stretched or bent.
+    let turn: { gx: V3; gz: V3 } | null = null;
     for (let k = 0; k < rounds; k++) {
-      const s = this.naaldStelsel(x, z, side);
+      const { s, tx, tz } = this.naaldRaam(x, z, side);
       const d: V3 = [p[0] - s.at[0], p[1] - s.at[1], p[2] - s.at[2]];
-      const nx = x + s.ex[0] * d[0] + s.ex[1] * d[1] + s.ex[2] * d[2];
-      const nz = z + s.ez[0] * d[0] + s.ez[1] * d[1] + s.ez[2] * d[2];
+      const dot = (u: V3, v: V3) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+      const fx = dot(s.ex, d);
+      const fz = dot(s.ez, d);
+      const h = dot(s.ey, d);
+      // The change of the normal along x and z, one-sided towards the inside of the rest surface; read in the first round
+      // only (it costs two frames), and kept.
+      if (!turn) {
+        const ux = x + CURVE_STEP <= x1 ? CURVE_STEP : -CURVE_STEP;
+        const uz = z + CURVE_STEP <= z1 ? CURVE_STEP : -CURVE_STEP;
+        const nX = this.naaldRaam(x + ux, z, side).s.ey;
+        const nZ = this.naaldRaam(x, z + uz, side).s.ey;
+        turn = { gx: [(nX[0] - s.ey[0]) / ux, (nX[1] - s.ey[1]) / ux, (nX[2] - s.ey[2]) / ux], gz: [(nZ[0] - s.ey[0]) / uz, (nZ[1] - s.ey[1]) / uz, (nZ[2] - s.ey[2]) / uz] };
+      }
+      const { gx, gz } = turn;
+      const j00 = dot(s.ex, tx) + h * dot(s.ex, gx);
+      const j01 = dot(s.ex, tz) + h * dot(s.ex, gz);
+      const j10 = dot(s.ez, tx) + h * dot(s.ez, gx);
+      const j11 = dot(s.ez, tz) + h * dot(s.ez, gz);
+      const det = j00 * j11 - j01 * j10;
+      const nx = x + (j11 * fx - j01 * fz) / det;
+      const nz = z + (j00 * fz - j10 * fx) / det;
       x = keep(nx, x0, x1);
       z = keep(nz, z0, z1);
       clamped = nx !== x || nz !== z;
@@ -1117,6 +1144,11 @@ export class WondToestand {
    * at the cut and the ends), so that the slope does not jump where the mesh has a fold between two cells.
    */
   naaldStelsel(x: number, z: number, side: Zijde): Stelsel {
+    return this.naaldRaam(x, z, side).s;
+  }
+
+  /** The frame of `naaldStelsel` with the averaged slopes it is made from (mm of surface per mm of rest surface). */
+  private naaldRaam(x: number, z: number, side: Zijde): { s: Stelsel; tx: V3; tz: V3 } {
     const [x0, x1, z0, z1] = this.zijdeBereik(side);
     const a = this.p.helling / 2;
     const xa = Math.max(x0, x - a);
@@ -1132,7 +1164,7 @@ export class WondToestand {
     const tz: V3 = [(pzb[0] - pza[0]) / (zb - za), (pzb[1] - pza[1]) / (zb - za), (pzb[2] - pza[2]) / (zb - za)];
     const ex = unit(tx);
     const ey = unit(cross3(tz, tx));
-    return { at: at(x, z), ex, ey, ez: cross3(ex, ey) };
+    return { s: { at: at(x, z), ex, ey, ez: cross3(ex, ey) }, tx, tz };
   }
 
   /** Where along the wound (x at rest) the columns of `wand` are. */

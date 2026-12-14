@@ -888,10 +888,22 @@ export class KussenToestand {
     if (this.u) return this.u;
     const all: Entry[] = [];
     for (const g of this.groups.values()) for (const c of g.values()) all.push({ ...c });
+    const r = this.drawn(all);
+    this.conditie = r.conditie;
+    this.strijd = r.strijd;
+    this.meegeving = r.give;
+    this.joint = all;
+    this.scale = r.scale;
+    this.u = r.u;
+    return r.u;
+  }
+
+  /** The drawn state of a set of couplings (copies: they take the multipliers of the solution). */
+  private drawn(all: Entry[]): { u: Float64Array; conditie: number; strijd: number; give: number; scale: number } {
     // Exactly dependent couplings (two instruments on one patch) have no single hard solution: a very small give picks
     // the one that shares the load.
-    this.conditie = this.solve(all);
-    let give = this.conditie === 0 ? SOFT_EPS : 0;
+    const conditie = this.solve(all);
+    let give = conditie === 0 ? SOFT_EPS : 0;
     if (give > 0) this.solve(all, give);
     // Couplings that fight give way, more as they fight harder (see `FIGHT_FROM`).
     let ask = 0;
@@ -900,14 +912,12 @@ export class KussenToestand {
       ask = Math.max(ask, Math.abs(c.target));
       if (c.active) push = Math.max(push, Math.abs(c.lam) * dotFrom(c.b.w, c.b.w, c.b.first, this.mesh.nd));
     }
-    this.strijd = ask > 0 ? push / ask : 0;
-    const part = Math.max(0, Math.min(1, (this.strijd - FIGHT_FROM) / (FIGHT_FULL - FIGHT_FROM)));
+    const strijd = ask > 0 ? push / ask : 0;
+    const part = Math.max(0, Math.min(1, (strijd - FIGHT_FROM) / (FIGHT_FULL - FIGHT_FROM)));
     if (part > 0) {
       give = Math.max(give, NEAR_GIVE * part * part);
       this.solve(all, give);
     }
-    this.meegeving = give;
-    this.joint = all;
     const u = this.mesh.displacement(all.map((c) => ({ b: c.b, lam: c.lam })));
     // The linear pad cannot show a displacement of the order of its own thickness: a cell would pass through itself. What
     // is drawn is then the same load scaled down to where the worst cell keeps `minVolume`: still an exact equilibrium (the
@@ -918,9 +928,21 @@ export class KussenToestand {
       for (let f = 0; f < u.length; f++) u[f] = (u[f] as number) * s;
       for (const c of all) { c.lam *= s; c.target *= s; }
     }
-    this.scale = s;
-    this.u = u;
-    return u;
+    return { u, conditie, strijd, give, scale: s };
+  }
+
+  /**
+   * Review R11.2 (B2): the drawn surface over the world point (x, z), as it is under every coupling but those of the groups
+   * that `skip` names, solved apart (the drawn state is not touched): its height, with one correction for the sideways
+   * displacement. 0 without such couplings.
+   */
+  hoogteZonder(skip: (group: string) => boolean, x: number, z: number): number {
+    const all: Entry[] = [];
+    for (const [name, g] of this.groups) if (!skip(name)) for (const c of g.values()) all.push({ ...c });
+    if (!all.length) return 0;
+    const u = this.drawn(all).u;
+    const at = this.surfaceOf(u, x, z);
+    return this.surfaceOf(u, x - at[0], z - at[2])[1];
   }
 
   /** The fraction of the instruments' displacement that is drawn: 1, or less where the linear pad cannot show all of it. */
@@ -954,6 +976,10 @@ export class KussenToestand {
 
   /** Displacement of the surface at (x, z), bilinear between the surface nodes (for drawing; 0 outside the pad). */
   oppervlak(x: number, z: number): [number, number, number] {
+    return this.surfaceOf(this.state(), x, z);
+  }
+
+  private surfaceOf(u: Float64Array, x: number, z: number): [number, number, number] {
     const { xs, zs } = this.mesh.spec;
     const find = (a: number[], v: number) => {
       let lo = 0;
@@ -969,10 +995,14 @@ export class KussenToestand {
     const k = find(zs, z);
     const fx = Math.max(0, Math.min(1, (x - (xs[i] as number)) / ((xs[i + 1] as number) - (xs[i] as number))));
     const fz = Math.max(0, Math.min(1, (z - (zs[k] as number)) / ((zs[k + 1] as number) - (zs[k] as number))));
-    const a = this.surfaceAt(i, k);
-    const b = this.surfaceAt(i + 1, k);
-    const c = this.surfaceAt(i, k + 1);
-    const d = this.surfaceAt(i + 1, k + 1);
+    const at = (a: number, b: number): [number, number, number] => {
+      const f = this.mesh.dof[this.mesh.node(a, this.mesh.ny, b)] as number;
+      return [u[f] as number, u[f + 1] as number, u[f + 2] as number];
+    };
+    const a = at(i, k);
+    const b = at(i + 1, k);
+    const c = at(i, k + 1);
+    const d = at(i + 1, k + 1);
     const mix = (n: number) => (1 - fx) * (1 - fz) * (a[n] as number) + fx * (1 - fz) * (b[n] as number) + (1 - fx) * fz * (c[n] as number) + fx * fz * (d[n] as number);
     return [mix(0), mix(1), mix(2)];
   }

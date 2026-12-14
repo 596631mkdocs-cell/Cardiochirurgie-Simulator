@@ -1092,7 +1092,7 @@
    "id": "or.wond_terug_rondes",
    "description": "Aantal rondes van de weg terug: van een punt in de ruimte naar het rustkussen van de vastgehouden wondrand, waar de naald gelezen wordt (vast aantal, zodat naspelen hetzelfde geeft)",
    "unit": "n",
-   "source": "Eigen modelkeuze bouwer ronde 11.2b (7 december 2026), geen bron: numerieke keuze uit de meting van de fysica-ontwerper (scripts/dev/r11_2/proef6_naald.ts: na 10 rondes 3e-4 mm bij 90 graden; in de wond van 11.2a, met de helling gemiddeld over 1 mm, bij 90 graden 0,1 mm boven het oppervlak na 15 rondes 4e-4 mm en na 20 rondes 7e-5 mm; daarom 20, ondergrens 15); geen weefseleigenschap (A296).",
+   "source": "Eigen modelkeuze bouwer ronde 11.2b (7 december 2026), geen bron: numerieke keuze uit de meting van de fysica-ontwerper (scripts/dev/r11_2/proef6_naald.ts: na 10 rondes 3e-4 mm bij 90 graden; in de wond van 11.2a, met de helling gemiddeld over 1 mm, bij 90 graden 0,1 mm boven het oppervlak na 15 rondes 4e-4 mm en na 20 rondes 7e-5 mm; daarom 20, ondergrens 15); geen weefseleigenschap (A296). Review R11.2 (B10, 14 december 2026): de weg terug zet nu Newtonstappen met de hellingen en de draai van de normaal; met 20 rondes haalt hij bij 30, 60 en 90 graden op een rooster van 1768 proeven (op het oppervlak en 0,1 mm erboven, start 0,14 mm ernaast) elk voetpunt binnen 1e-3 mm en geldig, met 15 rondes bij 90 graden 4 punten op een roosterlijn niet; daarom ondergrens 20 (A304).",
    "confidence": "low",
    "reviewed_by": null,
    "reviewed_on": null,
@@ -1101,7 +1101,7 @@
     [
      "alle",
      20,
-     15,
+     20,
      40
     ]
    ]

@@ -339,6 +339,10 @@ const POSE_EPS = 1e-9;
 const START_CLEAR = 1e-9;
 /** Round 11.1, structural: a step falls on a frame boundary within this fraction of a step (rounding of the frame times). */
 const STEP_EPS = 1e-6;
+/** Structural (review R11.2, B2): a working point this close above the surface (mm) is on it (rounding). */
+const SURFACE_EPS = 1e-9;
+/** The groups of couplings of the forceps in the pad start with this (one per point: `pincet0`, `pincet1`). */
+const FORCEPS_GROUP = 'pincet';
 /**
  * Structural: the most times a hole tears again within one fixed step (review tegenlezing T2). Each tear moves the hole's
  * end by at least the tear length of the register, so this covers a drag of that many tear lengths in 1/120 s.
@@ -1088,8 +1092,7 @@ export class OrSim {
     if (withForceps && fTo && this.opts.forceps && this.forceps) {
       const end = { ...copyPose(fTo), open: Math.max(0, Math.min(this.opts.forceps.maxOpening, fTo.open)) };
       if (this.started) this.forcepsPath += dist(this.forceps.p, end.p);
-      const tips = end.open > 0 ? forcepsTips(end) : [end.p];
-      this.closeCheck(this.forceps, end, Math.max(0, ...tips.map((q) => -q[1])));
+      this.closeCheck(this.forceps, end, null);
       this.forceps = end;
     }
     const tip = this.tip();
@@ -1102,6 +1105,7 @@ export class OrSim {
    */
   private beforeTask(dt: number, c: Vec3, theta: number, yaw: number, roll: number, f: ForcepsPose | undefined) {
     this.t += dt;
+    this.closeSurface = this.sluitHoogte(f);
     this.kussen?.begin();
     this.wond?.mesh.voorbereiden(WOND_PREP);
     const dents = this.stepForceps(f);
@@ -1161,6 +1165,7 @@ export class OrSim {
   /** Round 11.1: one fixed step of the physics, with the pose of the hand (and of the forceps) at its moment. */
   private step(h: number, q: NeedlePose, f: ForcepsPose | undefined) {
     let { c, theta, yaw, roll } = q;
+    this.closeSurface = this.sluitHoogte(f);
     this.kussen?.begin();
     this.hangAf();
     // The forceps first, and apart: nothing below reads what it does.
@@ -1173,7 +1178,6 @@ export class OrSim {
       roll = this.roll;
     }
     // Round 11.2b: on the held edge the needle is read in the rest coordinates of the tissue there (P13).
-    const tipW = needlePoint(c, this.p.needleRadius, theta, needleFrame(yaw, roll));
     const lastW = this.rand ? this.randTipW : this.lastTip;
     const rand = this.randVoor({ c, theta, yaw, roll });
     this.actief = rand ? { r: rand.r, side: rand.side } : null;
@@ -1205,8 +1209,9 @@ export class OrSim {
     this.c = [c[0], c[1], c[2]];
     this.theta = theta;
     const tip = this.tip();
-    // The path and the speed of the tip are those in the world (round 11.2b: also on a held edge).
-    const seen = rand ? tipW : tip;
+    // The path and the speed of the tip are those in the world (round 11.2b: also on a held edge). Review R11.2 (B9): of
+    // the pose the needle took, after the jaws stopped it, not of the pose the hand asked for.
+    const seen = rand ? puntNaarWereld(rand.r, tip) : tip;
     if (lastW) this.speeds.push(dist(seen, lastW) / Math.max(SPEED_DT_MIN, h));
     this.tipPath.push(seen);
     // Tweede tegenlezing T7: an entry is a new pass (also a second pass of the same stitch after backing out).
@@ -1395,8 +1400,31 @@ export class OrSim {
     }
     this.forcepsForce = indentForce(this.p, deepest);
     if (this.forcepsForce > this.forcepsPeak) this.forcepsPeak = this.forcepsForce;
-    this.closeCheck(prev, next, deepest);
+    this.closeCheck(prev, next, this.closeSurface);
+    this.closeSurface = null;
     return dents;
+  }
+
+  /**
+   * Review R11.2 (B2): the height of the drawn surface under a closing forceps, read before this step clears the loads of
+   * the last one (`begin`), or null when the forceps does not close in this step. The needle may have pressed the surface
+   * down (or lifted it) there; a forceps above it closes in the air.
+   */
+  private closeSurface: number | null = null;
+
+  private sluitHoogte(f: ForcepsPose | undefined): number | null {
+    const spec = this.opts.forceps;
+    const prev = this.forceps;
+    if (!spec || !prev || !f || !(prev.open > 0) || Math.max(0, Math.min(spec.maxOpening, f.open)) !== 0) return null;
+    return this.oppervlakHoogte(f.p);
+  }
+
+  /**
+   * Review R11.2 (B2): the height of the drawn surface of the pad over the world point q (y; 0 at rest) as the other
+   * instruments leave it: the forceps' own dents do not count (where the forceps presses, it touches).
+   */
+  private oppervlakHoogte(q: Vec3): number {
+    return this.kussen ? this.kussen.hoogteZonder((g) => g.startsWith(FORCEPS_GROUP), q[0], q[2]) : 0;
   }
 
   /**
@@ -1404,18 +1432,22 @@ export class OrSim {
    * of T1 (the working point on or below the surface, within the bite of an edge) it grasps that edge; on tissue
    * elsewhere it grasps nothing, and the simulation says why.
    */
-  private closeCheck(prev: ForcepsPose, next: ForcepsPose, deepest: number) {
+  private closeCheck(prev: ForcepsPose, next: ForcepsPose, surface: number | null) {
     const spec = this.opts.forceps;
     if (!spec) return;
     if (prev.open > 0 && next.open === 0) {
       this.forcepsClosures++;
+      // Review R11.2 (B2, B4): the working point touches the tissue when it is on or below the drawn surface there, as the
+      // other instruments leave it (where the forceps presses in, its point lies below that surface).
+      const height = surface ?? this.oppervlakHoogte(next.p);
+      const touches = next.p[1] <= height + SURFACE_EPS;
       // Round the needle: the working point within half a point's width of the needle.
       if (this.forcepsToNeedle(next.p) <= spec.tipWidth / 2) this.log('pincet', 'Het pincet sluit zich om de naald, maar pakt de naald nog niet: opvangen en overgeven komen in subdoel 10.2.');
       const w = this.wond;
-      const can = w && this.started ? w.kanPakken(next.p, spec.tipWidth) : null;
+      const can = w && this.started ? w.kanPakken(next.p, spec.tipWidth, touches) : null;
       if (w && this.hangt && (can === 'A' || can === 'B')) this.log('pincet', 'Het pincet sluit op de wond, maar pakt niets: de rand hangt nog aan de naald (opnieuw pakken terwijl de naald erin zit, is niet gemodelleerd).');
       else if (w && (can === 'A' || can === 'B')) this.pak(w, next, can);
-      else if (deepest > 0) {
+      else if (touches) {
         const why = !w ? 'in deze taak is er geen wondrand om te pakken'
           : !this.started ? 'de taak is nog niet begonnen (de ruisvloer wordt gemeten)'
             : can === 'buiten' ? `het model kan de rand alleen vastpakken in het middelste stuk van de wond, tot ${nl(w.pakBereik()[1], 1)} mm van het midden`
