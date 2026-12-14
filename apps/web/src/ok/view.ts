@@ -16,6 +16,7 @@ import { RISK_ORDER, type AnnulusTask, type RiskId } from './annulus';
 import { forcepsAxis, forcepsTips } from './forceps';
 import { cross, dot, scale, sub, unit } from './geometry';
 import { holderAxis, type Grip } from './holder';
+import { joinWoundNormals, PAD_D, PAD_W, padGeometry, padSide } from './padvlak';
 import { drawSizes, type DrawSizes } from './scale';
 import { indentForce, needlePoint, type OrSim, type Vec3 } from './sim';
 
@@ -23,48 +24,8 @@ const TISSUE = new THREE.Color('#b8524f');
 const PALE = new THREE.Color('#f2d9d2');
 const HOLE = new THREE.Color('#4a0d12');
 const TORN = new THREE.Color('#2a0508');
-const PAD_W = 60;
-const PAD_D = 40;
-/** Pad mesh resolution: 0,5 mm between vertices, finer than the tented area. */
-const PAD_SEG_W = 120;
-const PAD_SEG_D = 80;
 /** Round 11.2a: the cut face of a wound edge (the tissue under the surface). */
 const CUT_FACE = new THREE.Color('#7a2f2f');
-/** Round 11.2a: the row of the pad's vertices on the wound (z = 0); it is there twice, once for each wound edge. */
-const PAD_ROW_WOUND = PAD_SEG_D / 2;
-/** Vertices per row of the pad. */
-const PAD_COLS = PAD_SEG_W + 1;
-
-/**
- * The surface of the pad as a grid in the plane y = 0: x from −PAD_W/2 to +PAD_W/2 in each row, rows from z = −PAD_D/2
- * to +PAD_D/2. Round 11.2a: the row on the wound (z = 0) is there twice, the first copy belonging to edge A (z < 0) and
- * the second to edge B (z > 0), with no triangles between the two: where the wound opens the edges part; elsewhere the
- * two copies are drawn at the same place.
- */
-function padGeometry(): THREE.BufferGeometry {
-  const rows = PAD_SEG_D + 2;
-  const pos = new Float32Array(rows * PAD_COLS * 3);
-  for (let r = 0; r < rows; r++) {
-    const k = r <= PAD_ROW_WOUND ? r : r - 1;
-    for (let i = 0; i < PAD_COLS; i++) pos.set([-PAD_W / 2 + (PAD_W * i) / PAD_SEG_W, 0, -PAD_D / 2 + (PAD_D * k) / PAD_SEG_D], (r * PAD_COLS + i) * 3);
-  }
-  const index: number[] = [];
-  for (let r = 0; r < rows - 1; r++) {
-    if (r === PAD_ROW_WOUND) continue;
-    for (let i = 0; i < PAD_SEG_W; i++) {
-      const a = r * PAD_COLS + i;
-      const c = a + PAD_COLS;
-      index.push(a, c, a + 1, a + 1, c, c + 1);
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setIndex(index);
-  geo.computeVertexNormals();
-  return geo;
-}
-/** The wound edge a vertex of the pad belongs to (by its row; it matters on the wound itself). */
-const padSide = (i: number): 'A' | 'B' => (i < (PAD_ROW_WOUND + 1) * PAD_COLS ? 'A' : 'B');
 /** Visual caps: how far a dragged hole or the thread visibly pulls the surface (mm). */
 const DRAG_MAX = 3;
 const BRIDGE_MAX = 1.5;
@@ -739,23 +700,7 @@ export class OrView {
    * wound is drawn open (`woundGap`).
    */
   private joinWoundNormals() {
-    const pos = this.pad.geometry.attributes.position as THREE.BufferAttribute;
-    const nor = this.pad.geometry.attributes.normal as THREE.BufferAttribute;
-    let gap = 0;
-    const lift = { A: -Infinity, B: -Infinity };
-    for (let i = 0; i < PAD_COLS; i++) {
-      const a = PAD_ROW_WOUND * PAD_COLS + i;
-      const b = a + PAD_COLS;
-      lift.A = Math.max(lift.A, pos.getY(a));
-      lift.B = Math.max(lift.B, pos.getY(b));
-      const d = Math.hypot(pos.getX(a) - pos.getX(b), pos.getY(a) - pos.getY(b), pos.getZ(a) - pos.getZ(b));
-      gap = Math.max(gap, d);
-      if (d > WOUND_CLOSED) continue;
-      const n = new THREE.Vector3(nor.getX(a) + nor.getX(b), nor.getY(a) + nor.getY(b), nor.getZ(a) + nor.getZ(b)).normalize();
-      nor.setXYZ(a, n.x, n.y, n.z);
-      nor.setXYZ(b, n.x, n.y, n.z);
-    }
-    nor.needsUpdate = true;
+    const { gap, lift } = joinWoundNormals(this.pad.geometry, WOUND_CLOSED);
     this.woundGap = gap;
     this.woundLift = lift;
   }

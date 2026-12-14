@@ -152,3 +152,16 @@ waar het vandaan komt.
     Neem de waarde over bij de handeling van de gebruiker (de klik), niet pas als het model de toestand bereikt, en laat
     een getypte waarde daarna staan. Test ook de volgorde "handeling, typen, toestand gaat in", niet alleen "toestand
     gaat in, typen". (Review R17.1 B2, vervolg.)
+41. **Een maat die het model zelf definieert, bewijst het model niet.** Meet een criterium op wat getekend wordt (de
+    vlakken, niet de knopen die het model paart) en met een onafhankelijke proef; geldt hetzelfde voor de referentie,
+    controleer die dan ook. (Review R11.2, B1.)
+42. **Registreer wat werkelijk gebeurde, niet wat gevraagd werd.** Na een aanslag, een grens of een korte puls binnen
+    een stap: pad, snelheid, vorm en gebeurtenissen volgen de uitgevoerde stand, en een beweging tussen twee stappen telt
+    mee. Test met de hand tegen de aanslag en met een puls korter dan een stap. (Review R11.2, B3, B6, B9.)
+43. **Een uitkomst die het model niet kan beoordelen, is geen goedkeuring.** Label haar als niet beoordeeld en geef
+    alleen bedieningsadvies dat in die toestand werkt. Verandert een uitkomst, verhoog dan de modelversie. (Review
+    R11.2, B8, B11.)
+44. **Contact tussen twee vlakken van driehoeken: knopen én kruisende ribben.** Twee stuksgewijs vlakke oppervlakken
+    gaan het diepst door elkaar op een knoop boven een vlak van de ander of op een kruising van twee ribben; met alleen
+    knopen (of middens) kunnen ze ertussen door elkaar. Toets met een gedraaide stand en een stap in één keer, en draai
+    een mutatie per soort contactpunt. (Review R11.2, B1; tegenlezing T1 en T2.)

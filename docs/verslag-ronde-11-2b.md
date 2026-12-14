@@ -159,3 +159,57 @@ greep in zat, 8 mm verderop. Opgelost met de regel dat alleen een insteek in de 
 38. Test en meting: de meting van de kanteling rekent uit het stelsel, onafhankelijk van de debrief.
 39. Een herstel is zelf een wijziging: de nieuwe zin in het label is getoetst; de oude is weg.
 40. Een grens aan beide kanten: de prikkracht recht omlaag is getoetst tegen de prikkracht op het vlakke kussen.
+
+## Review R11.2 verwerkt (14 december 2026)
+
+Issue #85, op branch `ronde-11-2-herstel-r11-2` (vanaf `main` `c0b2ef6`). De review gold voor 11.2a en 11.2b samen.
+Elf bevindingen, alle elf verwerkt; geen afgewezen. Elk punt heeft een test in `describe('Review R11.2: herstel')`
+(in `ronde11-2.test.ts` of `ronde11-2b.test.ts`) die op `main` faalt, behalve B7 (een aanscherping van P15: het
+gedrag blijft, de melding en de uitleg zijn nieuw).
+
+| B | Bevinding | Herstel | Commit |
+| --- | --- | --- | --- |
+| B1 (blokkerend) | De P8-duw gaat 0,34 mm door de andere wand; `overlap()` zei 0,005 mm | Contact over de vlakken: knopen tegen het vlak van de andere wand en kruisingen van ribben (A305; na de tegenlezing, T1). P1 en P8 meten op de getekende vlakken. De P3-referentie had dezelfde fout (0,17 mm bij 30°), rekent nu met hetzelfde contact en is opnieuw gemaakt; P3 bij 30° 0,131 mm, drempel 0,15 (was 0,1). P4: tafelgrens op de weg naar 12°, rooster 60/60 | `5662c83` |
+| B2 | Het pincet pakt boven een ingedrukte rand | Boven wordt gelezen tegen het getekende oppervlak, zonder de indruk van het pincet zelf (A308) | `1936780` |
+| B3 | Een korte puls glipt alleen bij de juiste timing | De greep wordt ook gemeten op de knikken van de pincetweg binnen een stap | `7547d8f` |
+| B4 | Sluiten op het oppervlak naast de hap: geen uitleg | Uitleg ook als de punten het oppervlak net raken (A308) | `1936780` |
+| B5 | Normalen van de wondrij zonder greep niet bitgelijk aan 11.1 | `padvlak.ts`: de normalen van de wondrij als van het hele vlak, beide kanten opgeteld | `9bc034d` |
+| B6 (blokkerend) | Bij glippen met de naald erin bevriest de vorm voorbij de grens | De rand blijft hangen in de laatste stand binnen alle grenzen (halveren langs de stap, A307); de melding noemt de grens die net daarna overschreden is (T3) | `a189702` |
+| B7 | Een hangende rand scheurt zoals een vastgeklemde | P15 aangescherpt: het loslaten zelf scheurt niet, zijwaarts bewegen wel, net als geklemd (A306, V255); melding en uitleg zeggen het | `a4153e6` |
+| B8 (blokkerend) | Uitsteek 7,9 mm naast het gat goedgekeurd; het advies hielp niet | Verder dan de helft van de streefhap (1 mm) van het gat: niet beoordeeld, geen steek en geen fout; een advies dat in die toestand werkt (A304, V256) | `a189702` |
+| B9 | Na een kaakstop telt de debrief de gevraagde naaldpunt | Pad en snelheid uit de uitgevoerde pose | `150b553` |
+| B10 | De weg terug haalt 0,001 mm niet overal | Newton-stap op de voetpuntvoorwaarde; getoetst op een rooster bij 90° met 15 en 20 rondes. Stopt zodra het voetpunt gevonden is (in `5662c83`, om de rekentijd) | `5b8a0ce` |
+| B11 | Een 11.2a-export krijgt geen modelversiemelding | `OK_MODEL` `ok-11.2.1`; exports van 11.2a en 11.2b als vaste bestanden in `reference/` | `9bc034d` |
+
+**Rekentijd.** Gemeten in de cloudomgeving (onrustige machine, alleen als orde): een stap met de greep langs de
+scharnierbaan 4,7 ms (was 2,3), de P8-duw 5,5 ms (was 2,6). De eerste versie van het contact kostte 16 ms per stap;
+warm starten, kolommen op aanvraag en één contactzoektocht per stap brachten dat terug. Een stilstaand pincet rekent
+niet opnieuw. Na de tegenlezing is het contact sneller (zonder de middens van driehoeken en ribben): zie T6 hieronder,
+per beeld gemeten.
+
+**Referenties opnieuw gemaakt.** `reference/r11-2-corot.json` (P3), met `scripts/dev/r11_2/referentie.ts --schrijf`:
+per Newton-stap een complementariteitsprobleem op de corotationele stijfheid; bij een punt vlak bij een ribbe tussen
+twee driehoeken telt het vlak van beide (anders sprong Newton over de knik heen en weer), en vlak voorbij de rand van
+de wand het dichtstbijzijnde vlak. Alle 18 tussenstanden convergeren (rest onder 1e-10 N, overlap onder 4e-10 mm).
+
+**Modelwissels.** Voor B1 is de fysica-ontwerper ingezet; die stopte op de limiet van het account zonder antwoord. Het
+contactmodel en de referentie zijn daarom door de bouwer zelf ontworpen (open escalatie in de werkstand).
+
+**Wat nog niet klopt.** Het product rekent het contact op het lineaire veld; bij 30° ligt de diepste rij van de snede
+daardoor 0,13 mm van de corotationele referentie. Het contact duwt alleen langs z en kent geen wrijving. Een punt dat
+over de bovenrand van de andere wand schuift, verliest daar zijn contact (de referentie houdt het 1 % van een
+driehoek langer vast). Een hangende rand volgt de naald niet (A306).
+
+### Tegenlezing van het herstel
+
+Blind gelezen door de subagent `tegenlezer` (Opus, high) in een eigen werkmap. Zeven punten:
+
+| T | Gevonden | Gedaan |
+| --- | --- | --- |
+| T1 | Bij een gedraaide greep gaan de wanden tot 0,06 mm door elkaar, tussen de punten van het contact | Waar twee ribben van de wanden elkaar kruisen, is dat een contact van zichzelf (A305). Twee wanden van vlakke driehoeken gaan het diepst door elkaar op een knoop of op zo'n kruising; de middens van driehoeken en ribben voegden daarna niets toe en zijn weg. Rooster van 144 gedraaide grepen binnen 6 mm: hoogstens 0,033 mm (was 0,086). Buiten het contactbereik (6 mm) blijft 0,06 mm op 7,4 mm: genoteerd in A305 |
+| T2 | Een verzwakt contact (één ronde, geen middens) bleef groen | Nieuwe test met een duw in één stap van 1/120 s en een gedraaide greep aan beide kanten; met één ronde faalt hij (0,23 mm), zonder ribkruisingen ook (0,059 en 0,086 mm). Zonder middens blijft hij groen, en dat klopt nu (zie T1) |
+| T3 | B6: bij een ruk dwars op de wond ligt geen maat vlak bij haar grens, terwijl de melding "opgerekt" noemt | De vorm springt daar (het contact verandert); de rek gaat in de laatste 2⁻²⁴ van de stap van 1,92 naar boven 2. De melding noemt nu de grens die net voorbij de hangende vorm echt overschreden is, en de test controleert dat. Daarbij gevonden: trekt die ruk het insteekgat zo ver mee dat de naald in dezelfde stap terug uit het gat is, dan stond "teruggetrokken" vóór "de rand hangt aan de naald, de naald zit erin". Het pincet wordt in een stap vóór de naald gerekend; de terugtrekking krijgt nu op zijn vroegst het moment van het glippen |
+| T4 | De uitleg zei nog "de steek telt" bij een uitsteek ver van het gat; de debrief telt de niet beoordeelde happen niet | Uitleg bijgewerkt (B8); de debrief telt de happen die het model niet kon beoordelen. Vanaf ongeveer 8° eversie is elke steek vanuit de vastgehouden rand de wond over niet beoordeeld (vraag aan de gebruiker in de werkstand) |
+| T5 | De vorm hangt een beetje af van de weg ernaartoe (tot 0,008 mm), niet van de beeldsnelheid alleen | Genoteerd: het contact begint waar het in de vorige stap hield; per beeldsnelheid deterministisch |
+| T6 | De rekentijd is ongeveer twee keer die van `main` | Zonder de middens: mediaan per beeld bij 60 Hz 9,4 ms (duw), 6,7 ms (kantelen tot 40°) en 7,8 ms (gedraaid), was 11,8, 13,6 en 14,0 ms; `main` ongeveer 5 ms. Het eerste beeld van een greep is trager (opwarmen, ook op `main`) |
+| T7 | B10: in 10 van de 2376 gevallen bij 90° vindt de weg terug een tweede voetpunt | Genoteerd bij A297: bij 90° heeft de rand een scherpe bocht, en vanuit een punt 0,3 mm erboven met een start 0,4 mm naast het antwoord kan de weg terug een ander geldig voetpunt vinden (in het voorbeeld 1,07 mm verderop). Bij 30° en 60° geen afwijkingen |

@@ -68,7 +68,7 @@ import { KussenFout, KussenToestand, meshFor, meshSpec, type KussenParams } from
 import type { NeedleSpec } from './needles';
 import { kanteling, poseNaarMateriaal, poseNaarWereld, puntNaarWereld, type Rand } from './naaldrand';
 import { KUSSEN_IDS, kussenParams, WOND_IDS, wondParams } from './params';
-import { draaiHoek, eversieHoek, rotVec, wondMaasFor, wondSpec, WondToestand, type WondParams, type Zijde } from './wond';
+import { draaiHoek, eversieHoek, rotVec, wondMaasFor, wondSpec, WondToestand, type WondParams, type WondStand, type Zijde } from './wond';
 
 export { BASE_FRAME, distanceToCircle, nearestOnCircle, needleFrame, needlePoint, needleTangent, surfaceAngle };
 export type { NeedleFrame, Vec3 };
@@ -135,13 +135,16 @@ export interface OrParams {
  * pad as a quasi-static mesh and the whole physics in fixed steps (prick and tear at their moment within a step).
  * 'ok-11.1.1': the repairs after review R11.1 (T0 judges the first touch, the risk structures per step and along the way,
  * the moment within a step from the recorded motion): the same inputs can give another outcome.
- * 'ok-11.2': round 11.2a, a forceps that closes on a wound edge grasps it (in 11.1 it only pressed).
+ * 'ok-11.2': round 11.2a, a forceps that closes on a wound edge grasps it (in 11.1 it only pressed); round 11.2b (the
+ * needle on the held edge) wrote the same name, so an export named 'ok-11.2' can come from either.
+ * 'ok-11.2.1': the repairs after review R11.2 (the walls in contact over their faces, the shape kept at a slip, the grasp
+ * read where the way bends and only with contact, the way back by Newton, the exit far from the drawn hole not judged).
  */
-export const OK_MODEL = 'ok-11.2';
+export const OK_MODEL = 'ok-11.2.1';
 /** Round 11.1: what the debrief says about the tissue model (N12). */
 export const WEEFSEL_NOTE = 'Het kussen is quasi-statisch en lineair elastisch gerekend: een maas van tetraëders waarin elke rekenstap een evenwicht is, zonder massa en zonder naveren (losgelaten staat het direct terug). Krachten en drempels zijn modelwaarden uit het register (placeholder). De kracht onder de naaldpunt en op de gaten wordt via de maas uitgelezen, elke last alsof hij alleen op het kussen staat; de bek, de schacht en het pincet houden de wet van ronde 7 bij hun diepte. Buiten het werkgebied is de maas grof; daar gelden voor de punt en de gaten ook de krachten van ronde 7 bij hun eigen indrukking. Een tweede instrument verandert de krachten op de naald niet. Grote vervormingen (meer dan enkele millimeters) zijn met een lineair model niet betrouwbaar: wordt een cel van de maas te plat, dan tekent het scherm een kleinere vervorming dan de belasting zou geven; de krachten in het paneel blijven die van de volle belasting. Waar twee instrumenten elkaar vlak naast elkaar tegenwerken (het ene tilt, het andere drukt), is het getekende kussen een benadering: het komt ertussenin uit en volgt de instrumenten daar niet precies; wat weefsel doet dat tussen twee instrumenten klem zit, is niet gemodelleerd.';
 /** Round 11.2a: what the panel and the debrief say about the wound and the grasp (P10). */
-export const wondNote = (w: Pick<WondParams, 'holdForce' | 'maxAngle' | 'tableSlack' | 'maxVolume' | 'helling'>): string => `De wond is een snede in een eigen maas van het kussen, waar alleen het pincet aan trekt. Ook die is quasi-statisch gerekend: losgelaten staat de rand direct terug, zonder naveren. De rand glipt uit het pincet bij een modelgrens zonder bron: de houdkracht (${nl(w.holdForce, 1)} N), een cel van de maas die te ver wordt samengedrukt of meer dan ${nl(w.maxVolume, 0)} keer haar rustvolume opgerekt, meer dan ${nl(w.maxAngle, 0)}° draaien sinds het sluiten, of de losse bodem meer dan ${nl(w.tableSlack, 1)} mm in de tafel. Onder de losse strook naast de wond ligt in dit model geen tafel: een vastgehouden rand die je aandrukt of naar binnen kantelt, zakt bijna zonder weerstand weg, tot hij bij die grens uit het pincet glipt. Het contact tussen de wanden houdt alleen punten uit elkaar die in rust tegenover elkaar lagen: bij kantelen kunnen de wanden daardoor tot bijna een millimeter in elkaar schuiven. Hoe ver een rand meegaat voordat hij glipt, hangt ook af van waar langs de wond je pakt (het rooster van de maas). Het weefsel scheurt niet onder het pincet. De naald voelt de vastgehouden rand: een steek wordt gerekend in het plaatselijke stelsel van het weefsel waar de punt drukte (plek en helling van de rand op dat moment), en daar gelden de prik- en scheurwet van ronde 7. Alleen de punt wordt zo star gelezen; lijf en kaken voelen het weefsel waar ze zijn. De greep maakt het weefsel onder de naald niet stijver. Een steek die in de vastgehouden rand begint, wordt helemaal in dat stelsel gerekend, ook het stuk dat de wond over gaat naar de andere rand; een steek die in de andere rand begint, ziet de vastgehouden rand niet. Laat het pincet los terwijl de naald, met een insteek die je in de vastgehouden rand maakte, in het stuk van de rand zit dat het pincet meenam, dan blijft de rand staan zoals het pincet hem liet tot de naald eruit is: hij volgt de naald niet, en opnieuw pakken kan dan niet. Gaat zo'n steek de wond over, dan komt de naald op het scherm niet uit waar het uitsteekgat op de overkant getekend wordt: bij een ver gekantelde rand komt de punt in de lucht uit. De app meldt dat bij de uitsteek; de steek telt. Boven een ver gekantelde rand ziet de naald de rand pas vlak erboven; onder een opgetilde rand ziet ze geen weefsel van die rand. De helling die de naald leest, is gemiddeld over ${nl(w.helling, 1)} mm. Bij het doorhalen rekent het model met een vlakke rand. De naald merkt de snede niet: hij gaat eronder door als door heel weefsel. Eversiehoek, til en kracht van de greep zijn modelwaarden (placeholder); de krachtschaal hangt aan de stijfheid van het kussen, waarvoor geen meting is.`;
+export const wondNote = (w: Pick<WondParams, 'holdForce' | 'maxAngle' | 'tableSlack' | 'maxVolume' | 'helling'>): string => `De wond is een snede in een eigen maas van het kussen, waar alleen het pincet aan trekt. Ook die is quasi-statisch gerekend: losgelaten staat de rand direct terug, zonder naveren. De rand glipt uit het pincet bij een modelgrens zonder bron: de houdkracht (${nl(w.holdForce, 1)} N), een cel van de maas die te ver wordt samengedrukt of meer dan ${nl(w.maxVolume, 0)} keer haar rustvolume opgerekt, meer dan ${nl(w.maxAngle, 0)}° draaien sinds het sluiten, of de losse bodem meer dan ${nl(w.tableSlack, 1)} mm in de tafel. Onder de losse strook naast de wond ligt in dit model geen tafel: een vastgehouden rand die je aandrukt of naar binnen kantelt, zakt bijna zonder weerstand weg, tot hij bij die grens uit het pincet glipt. De wanden van de wond gaan niet door elkaar: elk punt van een wand bij de greep blijft aan zijn kant van het vlak van de andere wand, gemeten dwars op de wond; het contact duwt alleen dwars op de wond en kent geen wrijving. Hoe ver een rand meegaat voordat hij glipt, hangt ook af van waar langs de wond je pakt (het rooster van de maas). Het weefsel scheurt niet onder het pincet. De naald voelt de vastgehouden rand: een steek wordt gerekend in het plaatselijke stelsel van het weefsel waar de punt drukte (plek en helling van de rand op dat moment), en daar gelden de prik- en scheurwet van ronde 7. Alleen de punt wordt zo star gelezen; lijf en kaken voelen het weefsel waar ze zijn. De greep maakt het weefsel onder de naald niet stijver. Een steek die in de vastgehouden rand begint, wordt helemaal in dat stelsel gerekend, ook het stuk dat de wond over gaat naar de andere rand; een steek die in de andere rand begint, ziet de vastgehouden rand niet. Laat het pincet los terwijl de naald, met een insteek die je in de vastgehouden rand maakte, in het stuk van de rand zit dat het pincet meenam, dan blijft de rand staan zoals het pincet hem liet tot de naald eruit is: hij volgt de naald niet, en opnieuw pakken kan dan niet. Het loslaten zelf scheurt de rand niet; beweegt de naald daarna zijwaarts, dan scheurt de hangende rand volgens dezelfde wet als een vastgehouden rand (hoe een losse rand met de naald meegeeft, zit niet in het model). Gaat zo'n steek de wond over, dan komt de naald op het scherm niet uit waar het uitsteekgat op de overkant getekend wordt: bij een ver gekantelde rand komt de punt in de lucht uit. De app meldt dat bij de uitsteek. Komt de naald binnen de helft van de streefhap van dat gat uit, dan telt de steek; verder weg kan het model niet beoordelen of de naald de andere rand vatte, en dan telt de hap niet als steek en niet als fout. Boven een ver gekantelde rand ziet de naald de rand pas vlak erboven; onder een opgetilde rand ziet ze geen weefsel van die rand. De helling die de naald leest, is gemiddeld over ${nl(w.helling, 1)} mm. Bij het doorhalen rekent het model met een vlakke rand. De naald merkt de snede niet: hij gaat eronder door als door heel weefsel. Eversiehoek, til en kracht van de greep zijn modelwaarden (placeholder); de krachtschaal hangt aan de stijfheid van het kussen, waarvoor geen meting is.`;
 /** Round 11.2a: what the forceps does and does not do yet, for the panel (P10). */
 export const PINCET_GRENZEN = 'Het pincet beweegt, opent en sluit (C) en drukt het weefsel in. Sluit het in taak T1 op een wondrand, dan pakt het die vast: tillen en kantelen (Shift en het wiel, Q en E) everteert de rand, openen laat los. Ver everteren lukt alleen als je tegelijk tilt en kantelt, alsof de rand om een scharnier naast de wond draait; alleen kantelen of alleen tillen laat de rand eerder glippen. Het pakt de naald nog niet (subdoel 10.2) en verandert de prikkracht nog niet (subdoel 10.3). De instrumenten raken elkaar nog niet: ze gaan door elkaar heen. De grens voor te hard drukken komt in subdoel 10.3; tot dan telt drukken niet als fout.';
 /** T0: the targets are spread over this field around the middle of the pad (mm). */
@@ -220,6 +223,16 @@ export const PHASE_NL: Record<Phase, string> = {
 
 /** Why a bite that went in and out is not a stitch. */
 export type Fault = 'zijde' | 'oppervlakkig';
+/** Review R11.2 (B8): the mark of a bite the model cannot judge (an exit reckoned in the held edge's frame, far from the hole drawn); no fault. */
+export const NIET_BEOORDEELD = 'niet_beoordeeld';
+/**
+ * Review R11.2 (B8), structural: a stitch from the held edge across the wound is judged only if the needle comes out
+ * within this fraction of the target bite (`or.bite_target_mm`) of the hole drawn on the other edge (A304). Half the
+ * target bite: no tissue property, a limit of what the model can tell.
+ */
+const OVERKANT_DEEL = 1 / 2;
+/** How far from the drawn hole on the other edge the needle may come out for the stitch to be judged (mm). */
+export const overkantBereik = (p: Pick<OrParams, 'biteTarget'>): number => p.biteTarget * OVERKANT_DEEL;
 
 export interface Stitch {
   entry: Vec3;
@@ -335,6 +348,11 @@ const SLIT_SAMPLES = 12;
 const TOUCH_MM = 0.2;
 /** Two poses are the same when their coordinates (mm and degrees) differ less than this in sum (rounding). */
 const POSE_EPS = 1e-9;
+/**
+ * Review R11.2 (B6), structural: how often the change of one step is halved to find where a grasp reached its first
+ * limit (2⁻²⁴ of the step), for the shape an edge keeps when it slips while the needle holds it.
+ */
+const LIMIT_HALVINGS = 24;
 /** Structural: how far above the surface a needle rests that was held in the pad before the task started (mm; rounding). */
 const START_CLEAR = 1e-9;
 /** Round 11.1, structural: a step falls on a frame boundary within this fraction of a step (rounding of the frame times). */
@@ -509,6 +527,18 @@ const forcepsApart = (a: ForcepsPose, q: ForcepsPose): number[] => [
   (q.p[0] - a.p[0]) / JAW_PATH_MM, (q.p[1] - a.p[1]) / JAW_PATH_MM, (q.p[2] - a.p[2]) / JAW_PATH_MM,
   (q.yaw - a.yaw) / JAW_PATH_DEG, (q.pitch - a.pitch) / JAW_PATH_DEG, (q.turn - a.turn) / JAW_PATH_DEG, (q.open - a.open) / JAW_PATH_MM,
 ];
+/**
+ * Review R11.2 (B3): whether the forceps' way bends at q, between `before` and `after`: q off the straight line between
+ * them, or on it but outside the stretch between them (in the units of `forcepsApart`, beyond rounding).
+ */
+function bends(before: ForcepsPose, q: ForcepsPose, after: ForcepsPose): boolean {
+  const a = forcepsApart(before, q);
+  const b = forcepsApart(before, after);
+  const bb = b.reduce((x, v) => x + v * v, 0);
+  const k = bb > 0 ? a.reduce((x, v, i) => x + v * (b[i] as number), 0) / bb : 0;
+  // Off the line, or on it but not between the two (the way turns back along itself).
+  return Math.hypot(...a.map((v, i) => v - k * (b[i] as number))) > POSE_EPS || (bb > 0 && (k < -POSE_EPS || k > 1 + POSE_EPS));
+}
 /**
  * Review R11.1 (B5): the way of the hand over one physics step, from the pose of the last step (`trail[0]`) by the frame
  * ends since then to the pose of this step: each with its moment and how far along the straight way from the first to
@@ -710,6 +740,11 @@ export class OrSim {
   private rand: { side: Zijde; r: Rand; xz: [number, number]; pose: NeedlePose } | null = null;
   /** Round 11.2b: the forceps let go while the needle was in the held edge: the edge hangs on the needle, on this side. */
   private hangt: Zijde | null = null;
+  /**
+   * Tegenlezing of the repair (T3): the moment the edge began to hang on the needle. The forceps is judged before the
+   * needle in a step, so a withdrawal the needle makes later in that step is not told before it.
+   */
+  private hangSinds = -Infinity;
   /** Round 11.2b: the stitch whose entry was made in a held edge (only that one can hold the edge up; P15). */
   private randSteek: Stitch | null = null;
   /** Round 11.2b: how many passes began (each entry into the tissue, also a second pass of the same stitch). */
@@ -720,11 +755,18 @@ export class OrSim {
    */
   private actief: { r: Rand; side: Zijde } | null = null;
   geglipt = 0;
+  /** Review R11.2 (B8, tegenlezing T4): bites from the held edge across the wound that the model could not judge. */
+  nietBeoordeeld = 0;
+  /**
+   * Tegenlezing of the repair (T3): for the last slip with the needle in the edge, the limit the message names and how
+   * far along the step (0 to 1) the shape was past every limit in `over` (for the checks).
+   */
+  glipGrens: { grens: Glipgrens; voorbij: number; over: Glipgrens[] } | null = null;
   /**
    * Round 11.2a: the grasp as the physics holds it: the working point and the axes of the forceps when it closed, the
    * moment it closed, the dent it had then, and what the grasp measured at the end of the last step.
    */
-  private held: { p: Vec3; axes: [Vec3, Vec3, Vec3]; t: number; dent: { p: Vec3; depth: number } | null; prev: { kracht: number; volume: number; grootste: number; draai: number; tafel: number; hoek: number; til: number } } | null = null;
+  private held: { p: Vec3; axes: [Vec3, Vec3, Vec3]; t: number; dent: { p: Vec3; depth: number } | null; prev: { kracht: number; volume: number; grootste: number; draai: number; tafel: number; hoek: number; til: number }; was: { move: Vec3; turn: Vec3 } } | null = null;
   /** Faults of a task's own rule (round 8), by name. */
   faults: Record<string, number> = {};
   /** Counts the times the simulation itself moved the needle (a fresh needle); the input must follow. */
@@ -1161,6 +1203,15 @@ export class OrSim {
   /** Round 11.1: one fixed step of the physics, with the pose of the hand (and of the forceps) at its moment. */
   private step(h: number, q: NeedlePose, f: ForcepsPose | undefined) {
     let { c, theta, yaw, roll } = q;
+    // Review R11.2 (B2): a forceps that closes in this step meets the surface as the other instruments left it in the last
+    // step (the needle may hold it down); its own points, rigid, cannot leave air under its working point.
+    this.sluitOppervlak = 0;
+    const k = this.kussen;
+    if (k && f && this.forceps && this.forceps.open > 0 && f.open <= 0) {
+      k.clear('pincet0');
+      k.clear('pincet1');
+      this.sluitOppervlak = k.verplaatsingOnder(f.p[0], f.p[2]);
+    }
     this.kussen?.begin();
     this.hangAf();
     // The forceps first, and apart: nothing below reads what it does.
@@ -1173,7 +1224,6 @@ export class OrSim {
       roll = this.roll;
     }
     // Round 11.2b: on the held edge the needle is read in the rest coordinates of the tissue there (P13).
-    const tipW = needlePoint(c, this.p.needleRadius, theta, needleFrame(yaw, roll));
     const lastW = this.rand ? this.randTipW : this.lastTip;
     const rand = this.randVoor({ c, theta, yaw, roll });
     this.actief = rand ? { r: rand.r, side: rand.side } : null;
@@ -1205,10 +1255,13 @@ export class OrSim {
     this.c = [c[0], c[1], c[2]];
     this.theta = theta;
     const tip = this.tip();
-    // The path and the speed of the tip are those in the world (round 11.2b: also on a held edge).
-    const seen = rand ? tipW : tip;
-    if (lastW) this.speeds.push(dist(seen, lastW) / Math.max(SPEED_DT_MIN, h));
-    this.tipPath.push(seen);
+    // The path and the speed of the tip are those in the world (round 11.2b: also on a held edge, where they are
+    // recorded below, from the pose that was carried out: review R11.2, B9).
+    const record = (seen: Vec3) => {
+      if (lastW) this.speeds.push(dist(seen, lastW) / Math.max(SPEED_DT_MIN, h));
+      this.tipPath.push(seen);
+    };
+    if (!rand) record(tip);
     // Tweede tegenlezing T7: an entry is a new pass (also a second pass of the same stitch after backing out).
     const passesBefore = this.ingangen;
     this.force = { tissue: 0, needle: 0, kind: 'geen' };
@@ -1236,6 +1289,7 @@ export class OrSim {
       this.roll = w.roll;
       this.frame = needleFrame(w.yaw, w.roll);
       this.randTipW = this.tip();
+      record(this.randTipW);
     }
     this.rand = rand;
     this.actief = null;
@@ -1292,6 +1346,8 @@ export class OrSim {
 
   /** Round 11.2b: the tip in the world at the end of the last step read on a held edge. */
   private randTipW: Vec3 | null = null;
+  /** Review R11.2 (B2): the height of the drawn surface under a forceps that closes in this step (mm; 0 otherwise). */
+  private sluitOppervlak = 0;
 
   /**
    * Round 11.2b: the frame of the held edge for this step, or null. While the needle is free its rest point follows the
@@ -1412,10 +1468,11 @@ export class OrSim {
       // Round the needle: the working point within half a point's width of the needle.
       if (this.forcepsToNeedle(next.p) <= spec.tipWidth / 2) this.log('pincet', 'Het pincet sluit zich om de naald, maar pakt de naald nog niet: opvangen en overgeven komen in subdoel 10.2.');
       const w = this.wond;
-      const can = w && this.started ? w.kanPakken(next.p, spec.tipWidth) : null;
+      const can = w && this.started ? w.kanPakken(next.p, spec.tipWidth, this.sluitOppervlak) : null;
       if (w && this.hangt && (can === 'A' || can === 'B')) this.log('pincet', 'Het pincet sluit op de wond, maar pakt niets: de rand hangt nog aan de naald (opnieuw pakken terwijl de naald erin zit, is niet gemodelleerd).');
       else if (w && (can === 'A' || can === 'B')) this.pak(w, next, can);
-      else if (deepest > 0) {
+      // Review R11.2 (B4): also when the working point closes right on the surface (no depth, but contact).
+      else if (deepest > 0 || can === 'naast' || can === 'buiten') {
         const why = !w ? 'in deze taak is er geen wondrand om te pakken'
           : !this.started ? 'de taak is nog niet begonnen (de ruisvloer wordt gemeten)'
             : can === 'buiten' ? `het model kan de rand alleen vastpakken in het middelste stuk van de wond, tot ${nl(w.pakBereik()[1], 1)} mm van het midden`
@@ -1433,6 +1490,7 @@ export class OrSim {
       p: [f.p[0], f.p[1], f.p[2]], axes: [a, o, cross3(a, o)], t: this.t,
       dent: f.p[1] < 0 ? { p: [f.p[0], 0, f.p[2]], depth: -f.p[1] } : null,
       prev: { kracht: 0, volume: 1, grootste: 1, draai: 0, tafel: 0, hoek: 0, til: 0 },
+      was: { move: [0, 0, 0], turn: [0, 0, 0] },
     };
     this.grepen++;
     this.greep = { zijde: side, hoek: 0, til: 0, kracht: 0, moment: 0 };
@@ -1445,7 +1503,8 @@ export class OrSim {
     this.held = null;
     this.greep = null;
     if (this.hangOp(side)) {
-      this.log('pincet', 'Het pincet laat de wondrand los, maar de naald zit erin: de rand hangt aan de naald tot de naald hem verlaat (hij staat zo stil als het pincet hem liet).', t);
+      this.hangSinds = t;
+      this.log('pincet', 'Het pincet laat de wondrand los, maar de naald zit erin: de rand hangt aan de naald tot de naald hem verlaat (hij staat zo stil als het pincet hem liet). Beweeg je de naald zijwaarts, dan volgt de rand niet en scheurt hij uit zoals een vastgehouden rand.', t);
       return;
     }
     this.wond?.los();
@@ -1482,10 +1541,36 @@ export class OrSim {
    * moment within the step at which the first limit was reached (the measured values run linearly over the step).
    */
   private beweegGreep(f: ForcepsPose) {
+    const g = this.held;
+    if (!g) return;
+    // Review R11.2 (B3): where the forceps' way bends within this step (a short pulse between two step ends), the grasp is
+    // measured at the bend as well: whether a limit is passed must not depend on where the step ends fall. A straight way
+    // is measured at its end only, as before (the values run linearly along it).
+    const trail = this.fTrail;
+    let tPrev = g.t;
+    for (let i = 1; i < trail.length; i++) {
+      const q = trail[i] as { t: number; pose: ForcepsPose };
+      if (!(q.t > g.t)) continue;
+      const before = (trail[i - 1] as { pose: ForcepsPose }).pose;
+      const after = i + 1 < trail.length ? (trail[i + 1] as { pose: ForcepsPose }).pose : f;
+      if (!bends(before, q.pose, after)) continue;
+      const t0 = tPrev;
+      if (this.greepNaar(q.pose, 0, (x) => t0 + (q.t - t0) * x)) return;
+      tPrev = q.t;
+    }
+    const from = this.forcepsWayAt(tPrev);
+    this.greepNaar(f, from, tPrev > g.t ? (x) => tPrev + (this.t - tPrev) * ((x - from) / (1 - from || 1)) : (x) => this.withinForceps(x));
+  }
+
+  /**
+   * Round 11.2a: the grasp carried to forceps pose f, from where it was at fraction `from` of this part of the way; `when`
+   * gives the moment of a fraction. True when the edge slipped (and the grasp ended).
+   */
+  private greepNaar(f: ForcepsPose, from: number, when: (a: number) => number): boolean {
     const w = this.wond;
     const g = this.held;
     const at = w?.plek;
-    if (!w || !g || !at) return;
+    if (!w || !g || !at) return true;
     const { a, o } = forcepsAxis(f);
     const now: [Vec3, Vec3, Vec3] = [a, o, cross3(a, o)];
     // R takes the axes at closing to the axes now.
@@ -1495,12 +1580,13 @@ export class OrSim {
     const arm: Vec3 = [at.c[0] - g.p[0], at.c[1] - g.p[1], at.c[2] - g.p[2]];
     const move: Vec3 = [0, 0, 0];
     for (let i = 0; i < 3; i++) move[i] = f.p[i as 0 | 1 | 2] - g.p[i as 0 | 1 | 2] + (R[3 * i] as number) * arm[0] + (R[3 * i + 1] as number) * arm[1] + (R[3 * i + 2] as number) * arm[2] - (arm[i] as number);
+    // Tegenlezing of the repair (T3): the state this step starts from, so that a slip with the needle in the edge can find
+    // the last shape within the limits from the same start as this step.
+    const start = w.bewaar();
     const m = w.zet(move, turn);
     const side = w.vast as Zijde;
     const val = { kracht: m.kracht, volume: m.volume, grootste: m.grootste, draai: draaiHoek(turn), tafel: m.onderTafel, hoek: eversieHoek(turn, side), til: move[1] };
     const prev = g.prev;
-    // A grasp that began within this step (at the end of a frame, between two steps) has moved only since then.
-    const from = this.forcepsWayAt(g.t);
     const p = w.p;
     let first: { grens: Glipgrens; a: number } | null = null;
     const reach = (grens: Glipgrens, past: boolean, was: number, is: number, limit: number) => {
@@ -1526,8 +1612,9 @@ export class OrSim {
     if (kracht > this.greepPiek.kracht) this.greepPiek.kracht = kracht;
     if (!slip) {
       g.prev = val;
+      g.was = { move, turn };
       this.greep = { zijde: side, hoek: val.hoek, til: val.til, kracht: val.kracht, moment: m.moment };
-      return;
+      return false;
     }
     const why: Record<Glipgrens, string> = {
       houdkracht: `de kracht van de greep haalde de houdkracht van ${nl(p.holdForce, 1)} N`,
@@ -1540,10 +1627,59 @@ export class OrSim {
     this.held = null;
     this.greep = null;
     this.geglipt++;
+    // Review R11.2 (B6): an edge that stays on the needle keeps the shape it had when the first limit was reached, not the
+    // shape past it at the end of the step: along this step's change of the forceps (from where it was), the last place
+    // within every limit.
     const hangs = this.hangOp(heldSide);
+    const grens = hangs ? this.greepTotGrens(w, start, g.was, move, turn, slip.grens) : slip.grens;
     if (!hangs) w.los();
-    this.log('pincet', `De wondrand glipt uit het pincet: ${why[slip.grens]} (modelgrens, placeholder). ${hangs ? 'De naald zit erin: de rand hangt aan de naald tot de naald hem verlaat; pas daarna kan het pincet hem opnieuw pakken.' : 'De rand staat direct terug; open en sluit het pincet om opnieuw te pakken.'}`, this.withinForceps(slip.a));
+    else this.hangSinds = when(slip.a);
+    this.log('pincet', `De wondrand glipt uit het pincet: ${why[grens]} (modelgrens, placeholder). ${hangs ? 'De naald zit erin: de rand hangt aan de naald tot de naald hem verlaat; pas daarna kan het pincet hem opnieuw pakken. Beweeg je de naald zijwaarts, dan volgt de rand niet en scheurt hij uit zoals een vastgehouden rand.' : 'De rand staat direct terug; open en sluit het pincet om opnieuw te pakken.'}`, when(slip.a));
+    return true;
   }
+
+  /**
+   * Review R11.2 (B6): sets the grasp at the last place along the change from `was` to (move, turn) at which the tissue
+   * is within every limit of the grasp (by halving; the start of the change was within them).
+   */
+  private greepTotGrens(w: WondToestand, start: WondStand, was: { move: Vec3; turn: Vec3 }, move: Vec3, turn: Vec3, named: Glipgrens): Glipgrens {
+    const p = w.p;
+    const at = (s: number): [Vec3, Vec3] => [
+      [was.move[0] + (move[0] - was.move[0]) * s, was.move[1] + (move[1] - was.move[1]) * s, was.move[2] + (move[2] - was.move[2]) * s],
+      [was.turn[0] + (turn[0] - was.turn[0]) * s, was.turn[1] + (turn[1] - was.turn[1]) * s, was.turn[2] + (turn[2] - was.turn[2]) * s],
+    ];
+    // The limits the tissue is past at s, in the order of the messages.
+    const past = (s: number): Glipgrens[] => {
+      const [mv, tv] = at(s);
+      // Every trial from the state the step started from: the shape of a pose depends a little on the start (the
+      // contacts of the walls start where they held), so the shape that hangs is the one that was checked.
+      w.herstel(start);
+      const m = w.zet(mv, tv);
+      const out: Glipgrens[] = [];
+      if (!(m.kracht < p.holdForce)) out.push('houdkracht');
+      if (!(m.volume >= this.kp.minVolume)) out.push('volume');
+      if (!(m.grootste <= p.maxVolume)) out.push('rek');
+      if (!(draaiHoek(tv) <= p.maxAngle)) out.push('hoek');
+      if (!(m.onderTafel <= p.tableSlack)) out.push('tafel');
+      return out;
+    };
+    let lo = 0;
+    let hi = 1;
+    for (let k = 0; k < LIMIT_HALVINGS; k++) {
+      const mid = (lo + hi) / 2;
+      if (past(mid).length === 0) lo = mid;
+      else hi = mid;
+    }
+    // Tegenlezing of the repair (T3): where the shape jumps (the contacts of the walls change), the limit just past the
+    // last shape within them can be another than the one the end of the step suggested; the message names that one.
+    const beyond = past(hi);
+    this.glipGrens = { grens: beyond.includes(named) ? named : (beyond[0] ?? named), voorbij: hi, over: beyond };
+    const [mv, tv] = at(lo);
+    w.herstel(start);
+    w.zet(mv, tv);
+    return this.glipGrens.grens;
+  }
+
 
   /**
    * Round 11.2a: where the surface of the pad is drawn. The displacement of the point that lies at (x, 0, z) at rest, on a
@@ -1612,6 +1748,7 @@ export class OrSim {
     return [
       { id: 'pincet_grepen', label: 'Keren dat het pincet een wondrand vastpakte', value: this.grepen, unit: 'n', target: info },
       { id: 'pincet_geglipt', label: 'Keren dat de rand uit het pincet glipte (modelgrens bereikt)', value: this.geglipt, unit: 'n', target: `${info}; telt niet als fout zolang er geen bron voor de grens is` },
+      { id: 'pincet_niet_beoordeeld', label: 'Happen vanuit een vastgehouden rand die het model niet kon beoordelen', value: this.nietBeoordeeld, unit: 'n', target: `${info}; geen steek en geen fout`, note: `de naald kwam verder dan de helft van de streefhap (${nl(overkantBereik(this.p), 1)} mm) van het getekende uitsteekgat uit; of ze de andere rand vatte, kan het model niet zeggen. Laat de rand zakken of los vóór je prikt om beide randen in één steek te vatten` },
       { id: 'pincet_greep_hoek', label: 'Grootste eversiehoek bij het pincet (modelwaarde, per rekenstap bijgehouden)', value: this.grepen ? this.greepPiek.hoek : null, unit: '°', target: info, note: 'hoe ver het vastgehouden vlakje sinds het sluiten uit het vlak is gekanteld, naar buiten positief; niet de hoek van het weefsel bij de insteek' },
       { id: 'pincet_greep_binnen', label: 'Grootste kanteling naar binnen bij het pincet (modelwaarde, per rekenstap bijgehouden)', value: this.grepen ? this.greepPiek.binnen : null, unit: '°', target: info, note: 'hoe ver het vastgehouden vlakje sinds het sluiten naar de wond toe is gekanteld (inversie); het paneel toont dat als een negatieve eversiehoek' },
       { id: 'pincet_greep_til', label: 'Grootste til van de vastgehouden rand (modelwaarde)', value: this.grepen ? this.greepPiek.til : null, unit: 'mm', target: info },
@@ -2150,8 +2287,9 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
    * lateral load of that moment is recorded like every load that is shown, and above the tear force the hole tears out to
    * where the needle left (`to`, by default where the needle passes the surface nearest to the hole).
    */
-  private leaveByEntry(pose: NeedlePose, to?: Vec3, when = this.t) {
+  private leaveByEntry(pose: NeedlePose, to?: Vec3, at = this.t) {
     const p = this.p;
+    const when = this.hangt ? Math.max(at, this.hangSinds) : at;
     const s = this.current as Stitch;
     const { load: read, h } = this.holeLoadAt(this.entryIdx, pose);
     const dragged = h ? h.d : 0;
@@ -2429,7 +2567,6 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
         this.faults[verdict.fault] = (this.faults[verdict.fault] ?? 0) + 1;
         this.log('fout', `${verdict.text} Draai de naald terug of eruit; spatie haalt de misplaatste hap weg.`);
       } else if (!verdict) this.log('uitsteek', f !== null ? `Uitsteek na ${nl(up, 1)} mm optillen bij ${nl(f, 2)} N.` : 'Uitsteek door een bestaand gat.', when);
-      this.overkantInStelsel(at, when);
       return;
     }
     const across = Math.sign(s.entry[2]) !== Math.sign(at[2]) && Math.abs(s.entry[2]) >= p.minBite && Math.abs(at[2]) >= p.minBite;
@@ -2440,11 +2577,16 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
         ? `Geen steek: in- en uitsteek moeten aan weerszijden van de wond liggen, elk minstens ${nl(p.minBite, 1)} mm van de rand (insteek ${nl(s.entry[2], 1)} mm, uitsteek ${nl(at[2], 1)} mm).`
         : `Geen steek: te oppervlakkig (${nl(s.depth, 1)} mm, minstens ${nl(p.minDepth, 1)} mm).`) + ' Draai de naald terug of eruit; spatie haalt de misplaatste hap weg.', when);
     } else if (!s.fault) {
+      // Review R11.2 (B8): an exit the model cannot judge is no stitch and no fault.
+      if (this.overkantInStelsel(at, when)) {
+        if (before !== NIET_BEOORDEELD) this.nietBeoordeeld++;
+        s.fault = NIET_BEOORDEELD;
+        return;
+      }
       this.log('uitsteek', f !== null
         ? `Uitsteek op ${nl(Math.abs(at[2]), 1)} mm van de wondrand, na ${nl(up, 1)} mm optillen bij ${nl(f, 2)} N.`
         : `Uitsteek door een bestaand gat op ${nl(Math.abs(at[2]), 1)} mm van de wondrand.`, when);
     }
-    this.overkantInStelsel(at, when);
   }
 
   /**
@@ -2452,11 +2594,21 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
    * needle is in the world: the other edge is not turned with it. The model does not reckon that (one frame per stitch,
    * A298); it says so, with how far the needle is from the hole that is drawn.
    */
-  private overkantInStelsel(at: Vec3, when: number) {
+  private overkantInStelsel(at: Vec3, when: number): boolean {
     const a = this.actief;
-    if (!a || (a.side === 'A' ? at[2] <= 0 : at[2] >= 0)) return;
+    const w = this.wond;
+    if (!a || !w || (a.side === 'A' ? at[2] <= 0 : at[2] >= 0)) return false;
     const d = dist(puntNaarWereld(a.r, at), this.wereldpunt(at));
-    this.log('pincet', `Let op, modelgrens (11.2b): deze uitsteek in de andere wondrand is gerekend alsof die rand met de vastgehouden rand meedraait. In beeld komt de naald ${nl(d, 1)} mm van het getekende gat uit; de steek telt, maar dit deel is niet nagebootst. Laat de rand los vóór de uitsteek, of steek per rand.`, when);
+    const how = 'deze uitsteek in de andere wondrand is gerekend alsof die rand met de vastgehouden rand meedraait';
+    const reach = overkantBereik(this.p);
+    if (d <= reach) {
+      this.log('pincet', `Let op, modelgrens (11.2b): ${how}. In beeld komt de naald ${nl(d, 1)} mm van het getekende gat uit, binnen ${nl(reach, 1)} mm: de steek telt.`, when);
+      return false;
+    }
+    // Review R11.2 (B8): far from the drawn hole the model does not know whether the needle took the other edge. Letting
+    // go now does not help (the stitch stays in the frame it began in); letting go before the prick does.
+    this.log('pincet', `Modelgrens (11.2b): ${how}. In beeld komt de naald ${nl(d, 1)} mm van het getekende gat uit, verder dan ${nl(reach, 1)} mm: het model kan niet beoordelen of de naald de andere rand vatte. Deze hap telt niet als steek en niet als fout. Een steek die in de vastgehouden rand begint, blijft in dat stelsel, ook als je daarna loslaat. Wil je beide randen in één steek vatten, laat de rand dan zakken of los vóór je prikt.`, when);
+    return true;
   }
 
   /** Tip out, needle still through the tissue: rotate it out along its curve. */
@@ -2491,7 +2643,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     }
     if (!this.needleOut()) return;
     if (s.fault) {
-      this.discard('De misplaatste hap is uit het weefsel; de simulatie haalt de draad weg. Nieuwe naald.');
+      this.discard(s.fault === NIET_BEOORDEELD ? 'De hap die het model niet kon beoordelen, is uit het weefsel; de simulatie haalt de draad weg (geen fout). Nieuwe naald.' : 'De misplaatste hap is uit het weefsel; de simulatie haalt de draad weg. Nieuwe naald.');
       return;
     }
     const exit = s.exit as Vec3;
@@ -2892,7 +3044,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     }
     if (this.task === 'T0' || !s || !s.exit || !this.exited) return false;
     if (s.fault) {
-      this.discard('De misplaatste hap is weggehaald: geen steek. Nieuwe naald.');
+      this.discard(s.fault === NIET_BEOORDEELD ? 'De hap die het model niet kon beoordelen, is weggehaald: geen steek en geen fout. Nieuwe naald.' : 'De misplaatste hap is weggehaald: geen steek. Nieuwe naald.');
       return false;
     }
     this.completeStitch();
