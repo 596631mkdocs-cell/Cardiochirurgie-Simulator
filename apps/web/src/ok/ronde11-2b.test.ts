@@ -861,10 +861,11 @@ describe('Review R11.2: herstel', () => {
   it('B6 vorm bij overdracht: glipt de rand terwijl de naald erin zit, dan houdt hij de vorm van het moment van de eerste grens, en blijft die geldig', () => {
     const min = kussenParams().minVolume;
     const w = wondParams();
-    for (const up of [8, 4]) {
+    // Up 8 and 4 mm (the reviewer's probe), and 3 mm across the wound (tegenlezing of the repair, T3).
+    for (const [up, across] of [[8, 0], [4, 0], [0, 3]] as const) {
       const a = inEdge(30, null);
       const q = a.sim.pose();
-      const f: ForcepsPose = { ...a.at, p: [a.at.p[0], a.at.p[1] + up, a.at.p[2]] };
+      const f: ForcepsPose = { ...a.at, p: [a.at.p[0], a.at.p[1] + up, a.at.p[2] + across] };
       a.sim.update(1 / 120, q.c, q.theta, q.yaw, q.roll, f);
       const wd = a.sim.wond as NonNullable<OrSim['wond']>;
       expect(a.sim.greep, `${up}`).toBeNull();
@@ -879,8 +880,35 @@ describe('Review R11.2: herstel', () => {
         expect(m.onderTafel, `${up} ${when}`).toBeLessThanOrEqual(w.tableSlack);
       };
       check('bij het glippen');
-      // At the limit: what slipped it is just reached (the shape is the last one within every limit, within 2⁻²⁴ of the step).
-      expect(wd.kleinsteVolume().max, `${up}`).toBeGreaterThan(w.maxVolume * (1 - 1e-3));
+      // At the limit: the shape is the last one within every limit (within 2⁻²⁴ of the step); where the shape jumps (the
+      // contacts of the walls change, T3), no measure need be near its limit, so the message names the limit the tissue
+      // is past just after it, not the one the end of the step suggested.
+      const told = (a.sim.events.filter((ev) => ev.kind === 'pincet' && /glipt/.test(ev.text))[0] as { text: string }).text;
+      const gg = a.sim.glipGrens;
+      expect(gg, `${up} ${across}`).not.toBeNull();
+      const words: Record<string, RegExp> = { houdkracht: /houdkracht/, volume: /volumegrens/, rek: /opgerekt/, hoek: /draaide/, tafel: /tafel/ };
+      expect(told, `${up} ${across}`).toMatch(words[(gg as { grens: string }).grens] as RegExp);
+      expect((gg as { voorbij: number }).voorbij, `${up} ${across}`).toBeLessThanOrEqual(1);
+      expect((gg as { over: string[] }).over, `${up} ${across}: de genoemde grens is net voorbij de vorm overschreden`).toContain((gg as { grens: string }).grens);
+      // Where the measures run smoothly up to the limit (the up cases), the named limit is the one at hand.
+      if (across === 0) {
+        const near: [boolean, RegExp][] = [
+          [wd.kleinsteVolume().max > w.maxVolume * (1 - 1e-3), /opgerekt/],
+          [wd.kleinsteVolume().min < min * (1 + 1e-3), /volumegrens/],
+          [wd.gemeten().kracht > w.holdForce * (1 - 1e-3), /houdkracht/],
+        ];
+        expect(near.some(([at]) => at), `${up}`).toBe(true);
+        for (const [at, text] of near) if (at) expect(told, `${up}`).toMatch(text);
+      }
+      // Across the wound the jerk takes the entry hole along the needle so far that the needle is out by it in the same
+      // step: the log tells the slip (the needle still in) before the withdrawal, and the edge is free after it.
+      if (!a.sim.inTissue) {
+        const kinds = a.sim.events.map((ev) => (ev.kind === 'pincet' && /glipt/.test(ev.text) ? 'glipt' : ev.kind));
+        expect(kinds.indexOf('glipt'), `${up} ${across}`).toBeLessThan(kinds.lastIndexOf('terug'));
+        a.sim.update(FRAME, q.c, q.theta, q.yaw, q.roll, { ...f, open: 4 });
+        expect(wd.vast, `${up} ${across}`).toBeNull();
+        continue;
+      }
       // Hanging on the needle, the shape stays as it is while the needle goes on and the forceps moves away.
       const at0 = Float64Array.from(wd.knopen());
       for (let i = 1; i <= 10; i++) {
@@ -914,6 +942,10 @@ describe('Review R11.2: herstel', () => {
       expect(a.sim.events.some((ev) => ev.kind === 'uitsteek'), `${release}`).toBe(false);
       expect(a.sim.events.some((ev) => ev.kind === 'fout'), `${release}`).toBe(false);
       expect(Object.values(a.sim.errors).reduce((x, y) => x + y, 0), `${release}`).toBe(0);
+      // Tegenlezing of the repair (T4): the debrief counts the bites the model could not judge, as information.
+      const counted = a.sim.metrics().find((m) => m.id === 'pincet_niet_beoordeeld');
+      expect(counted?.value, `${release}`).toBe(1);
+      expect(counted?.target, `${release}`).toMatch(/ter informatie; geen steek en geen fout/);
     }
     // Close to the hole (a little everted): the stitch counts, and the note says how far.
     const near = inEdge(150, null, {}, 5);
@@ -921,6 +953,7 @@ describe('Review R11.2: herstel', () => {
     expect(near.sim.events.some((ev) => ev.kind === 'uitsteek')).toBe(true);
     const n = near.sim.events.find((ev) => ev.kind === 'pincet' && /modelgrens \(11\.2b\)/.test(ev.text));
     expect(n?.text).toMatch(/de steek telt/);
+    expect(near.sim.metrics().find((m) => m.id === 'pincet_niet_beoordeeld')?.value).toBe(0);
   }, 240_000);
 
   it('B9 kaakstop op de rand: houden de kaken de naald tegen, dan staan pad, snelheid en weglengte stil met de getekende punt', () => {
