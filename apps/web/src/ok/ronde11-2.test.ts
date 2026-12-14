@@ -10,7 +10,9 @@ import { attemptOf, exportAttempt, readExport } from './attempt';
 import type { ForcepsPose } from './forceps';
 import { padBite } from './holder';
 import { forcepsSpec, holderSpec, needleSpec, withNeedle } from './needles';
+import * as THREE from 'three';
 import { KussenFout } from './kussen';
+import { joinWoundNormals, PAD_COLS, PAD_D, PAD_ROW_WOUND, PAD_SEG_D, PAD_SEG_W, PAD_W, padGeometry } from './padvlak';
 import { KUSSEN_IDS, kussenParams, orParams, WOND_IDS, wondParams } from './params';
 import { OK_MODEL, OrSim, PINCET_GRENZEN, wondNote, type OrOptions, type OrParams, type Vec3 } from './sim';
 import { FRAME } from './test-helpers';
@@ -149,10 +151,10 @@ describe('Ronde 11.2a P7: zonder greep verandert niets', () => {
 const P7_LIST: Record<string, { rows: string[]; hash: string; marked: string }> = {
   'annulus.test.ts': { rows: [], hash: '8782bee27e9223b0bd6eadbeecb1ca15f185e22fcc1a38f175fb804112ce0827', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde10-herstel.test.ts': { rows: ['M1'], hash: '72a00e8d1b53a6719344c90ccb4477516e50f6c001e27287175d9a084d195af2', marked: '9543fa8a6b8a6b89aae5308435721bb95886de5669320254fb4281474bb60eb9' },
-  'ronde10-review.test.ts': { rows: ['M1'], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: '66d5ada00c2cca8c244f100658996f1f2804c9cdd38bba3b5a896d913d28919c' },
+  'ronde10-review.test.ts': { rows: ['M1'], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: '95a3ee2a9552fa9eaa746f04228dcd21a406fd3ab749a0bde00548f3729829e1' },
   'ronde10.test.ts': { rows: ['M2', 'M4'], hash: '7ca31e673d887a59d04ae57246ab8674aa941964faec6d4be47cb48047051dd4', marked: 'f5ca3af6b4a7b674b3c558026505212d87cd10127486de933ccab3d93cb72a39' },
-  'ronde11-review.test.ts': { rows: ['M1'], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: '8c6b01b65521da270c08567c7bd4c46e0036d896d2617f31d26b1551cbbbe3f7' },
-  'ronde11.test.ts': { rows: ['M1', 'M3'], hash: '7e1f863f1e50cde6aeb76dc4833d6a0f1cfbf185f9fcb9af645d92632651e3c1', marked: 'cebd988beed4ba63d01424575916595424cb7d274c29164471d8dbd2366ef412' },
+  'ronde11-review.test.ts': { rows: ['M1'], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: 'd109a3a958dadf503cdb3aaca7c29e80cbaaa0867c497a24de69e41ee03360ab' },
+  'ronde11.test.ts': { rows: ['M1', 'M3'], hash: 'f9b063905b7f9a0bd851a04920a98fa325d9994f06b11212f944fc24d36ba459', marked: 'cf40e03d9e1f0bc16172217a12b0a4ccc4eb4c95ebfc61e22f2e03076f08b834' },
   'ronde7.test.ts': { rows: [], hash: '51a7274cd98f5800ad2b631093dccfe31ee01322ac16d1c65f8910c056feaaab', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde8b.test.ts': { rows: [], hash: '15a0a7715d087cb32d5239e5a660c2c1a7efc1cf15d8209b35e8606b446ee4df', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde9.test.ts': { rows: [], hash: '75c825630d0729670d84d73a1b1c732937d90d5db1041bcb308b946cd77dba8a', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
@@ -1004,8 +1006,8 @@ describe('Ronde 11.2a P12: naspelen', () => {
     writeFileSync(P12_FILE, JSON.stringify(exportAttempt(attemptOf(p12Attempt()))));
   });
 
-  it('P12 replay: een poging met een hap van de naald en grepen (everteren, glippen, opnieuw pakken, loslaten) speelt uit haar export exact na; formaat 6, model ok-11.2', () => {
-    expect(OK_MODEL).toBe('ok-11.2');
+  it('P12 replay: een poging met een hap van de naald en grepen (everteren, glippen, opnieuw pakken, loslaten) speelt uit haar export exact na; formaat 6, model ok-11.2.1', () => {
+    expect(OK_MODEL).toBe('ok-11.2.1');
     const f = forcepsAttempt();
     const { sim } = f;
     const plan = padBite(f.p, sim.marker(0).entry[0], 2);
@@ -1040,7 +1042,7 @@ describe('Ronde 11.2a P12: naspelen', () => {
     sim.finish();
     const json = exportAttempt(attemptOf(sim));
     expect(json.format).toBe('dsim-or-poses/6');
-    expect(json.model).toBe('ok-11.2');
+    expect(json.model).toBe('ok-11.2.1');
     // Grasping follows from open and closed: the inputs carry nothing new.
     expect([...new Set(json.input.flatMap((e) => Object.keys(e)))].sort()).toEqual(['c', 'dt', 'f', 'k', 'roll', 'theta', 'yaw']);
     const r = readExport(JSON.stringify(json));
@@ -1064,7 +1066,7 @@ describe('Ronde 11.2a P12: naspelen', () => {
     expect([old.model, old.format]).toEqual(['ok-11.1.1', 'dsim-or-poses/6']);
     expect(old.events.filter((e) => e.kind === 'pincet').map((e) => e.text)).toEqual(['Het pincet sluit op het weefsel, maar pakt het weefsel nog niet vast: vastpakken en everteren komen in ronde 11.']);
     const r = readExport(file);
-    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-11\.1\.1; dit is ok-11\.2\)/);
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-11\.1\.1; dit is ok-11\.2\.1\)/);
     expect(r.note).toMatch(/kan verschillen van de oorspronkelijke poging/);
     // Now the same inputs grasp the edge, evert it and let it go.
     expect(r.same).toBe(false);
@@ -1272,4 +1274,57 @@ describe('Review R11.2: herstel', () => {
     }
     expect(seen.size).toBe(1);
   }, 120_000);
+
+  it('B5 normalen: op de gesloten wond krijgt de getekende wondrij de normaal van het hele vlak, zoals in 11.1, ook onder asymmetrische belasting', () => {
+    // The pad of 11.1 (one row on the wound) next to the pad of 11.2a (that row twice), with the same asymmetric load.
+    const split = padGeometry();
+    const rows = PAD_SEG_D + 1;
+    const pos = new Float32Array(rows * PAD_COLS * 3);
+    const index: number[] = [];
+    for (let r = 0; r < rows; r++) for (let i = 0; i < PAD_COLS; i++) pos.set([-PAD_W / 2 + (PAD_W * i) / PAD_SEG_W, 0, -PAD_D / 2 + (PAD_D * r) / PAD_SEG_D], (r * PAD_COLS + i) * 3);
+    for (let r = 0; r < rows - 1; r++) for (let i = 0; i < PAD_SEG_W; i++) { const a = r * PAD_COLS + i; const c = a + PAD_COLS; index.push(a, c, a + 1, a + 1, c, c + 1); }
+    const whole = new THREE.BufferGeometry();
+    whole.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    whole.setIndex(index);
+    const load = (x: number, z: number): Vec3 => [0.2 * Math.exp(-((x - 0.5) ** 2 + (z + 0.8) ** 2) / 3), -0.6 * Math.exp(-((x - 0.5) ** 2 + (z + 1) ** 2) / 2) + 0.05 * x, 0.15 * Math.exp(-((x + 1) ** 2 + (z - 0.6) ** 2) / 4)];
+    for (const g of [whole, split]) {
+      const p = g.attributes.position as THREE.BufferAttribute;
+      for (let v = 0; v < p.count; v++) {
+        const [dx, dy, dz] = load(p.getX(v), p.getZ(v));
+        p.setXYZ(v, p.getX(v) + dx, dy, p.getZ(v) + dz);
+      }
+      g.computeVertexNormals();
+    }
+    const ns = split.attributes.normal as THREE.BufferAttribute;
+    const nw = whole.attributes.normal as THREE.BufferAttribute;
+    const angle = (a: THREE.BufferAttribute, i: number, b: THREE.BufferAttribute, j: number) => {
+      const d = a.getX(i) * b.getX(j) + a.getY(i) * b.getY(j) + a.getZ(i) * b.getZ(j);
+      return Math.acos(Math.min(1, d / Math.hypot(a.getX(i), a.getY(i), a.getZ(i)) / Math.hypot(b.getX(j), b.getY(j), b.getZ(j))));
+    };
+    // The earlier join (the mean of the two one-sided normals) is off on this load: the check has teeth.
+    let before = 0;
+    for (let i = 0; i < PAD_COLS; i++) {
+      const a = PAD_ROW_WOUND * PAD_COLS + i;
+      const m = new THREE.Vector3(ns.getX(a) + ns.getX(a + PAD_COLS), ns.getY(a) + ns.getY(a + PAD_COLS), ns.getZ(a) + ns.getZ(a + PAD_COLS)).normalize();
+      const w = new THREE.BufferAttribute(new Float32Array([m.x, m.y, m.z]), 3);
+      before = Math.max(before, angle(w, 0, nw, PAD_ROW_WOUND * PAD_COLS + i));
+    }
+    expect(before).toBeGreaterThan(1e-3);
+    joinWoundNormals(split, 1e-4);
+    // Every vertex of the drawn pad: the position bit for bit, the normal within the rounding of the drawing (float32).
+    let worst = 0;
+    const ps = split.attributes.position as THREE.BufferAttribute;
+    const pw = whole.attributes.position as THREE.BufferAttribute;
+    for (let r = 0; r < rows; r++) {
+      for (const copy of r === PAD_ROW_WOUND ? [r, r + 1] : [r <= PAD_ROW_WOUND ? r : r + 1]) {
+        for (let i = 0; i < PAD_COLS; i++) {
+          const v = copy * PAD_COLS + i;
+          const u = r * PAD_COLS + i;
+          expect([ps.getX(v), ps.getY(v), ps.getZ(v)]).toEqual([pw.getX(u), pw.getY(u), pw.getZ(u)]);
+          worst = Math.max(worst, angle(ns, v, nw, u));
+        }
+      }
+    }
+    expect(worst).toBeLessThan(1e-6);
+  });
 });

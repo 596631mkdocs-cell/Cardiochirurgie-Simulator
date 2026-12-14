@@ -3,7 +3,8 @@
  * of the needle is read in the local frame of the held edge: the needle's pose goes rigidly into the rest coordinates of
  * the tissue at its point of pressing (naaldrand.ts), and the law of round 7 is read there.
  */
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { attemptOf, exportAttempt, readExport } from './attempt';
 import type { ForcepsPose } from './forceps';
@@ -11,7 +12,7 @@ import { surfaceAngle } from './geometry';
 import { forcepsSpec, holderSpec, needleSpec, withNeedle } from './needles';
 import { kanteling, poseNaarWereld, puntNaarWereld, type Rand } from './naaldrand';
 import { kussenParams, orParams, wondParams } from './params';
-import { NIET_BEOORDEELD, OrSim, punctureThreshold, wondNote, type OrOptions, type OrParams, type Vec3 } from './sim';
+import { NIET_BEOORDEELD, OK_MODEL, OrSim, punctureThreshold, wondNote, type OrOptions, type OrParams, type Vec3 } from './sim';
 import { FRAME } from './test-helpers';
 import type { Zijde } from './wond';
 
@@ -824,6 +825,13 @@ describe('Ronde 11.2b: tweede tegenlezing', () => {
 });
 
 describe('Review R11.2: herstel', () => {
+  it('schrijft de invoer voor B11 (alleen met R11_2_SCHRIJF=b11 en R11_2_B11_UIT=<pad>)', () => {
+    if (process.env.R11_2_SCHRIJF !== 'b11' || !process.env.R11_2_B11_UIT) return;
+    const a = biteWithHolder(60, 40);
+    a.sim.finish();
+    writeFileSync(process.env.R11_2_B11_UIT, JSON.stringify(exportAttempt(attemptOf(a.sim))));
+  });
+
   it('B6 vorm bij overdracht: glipt de rand terwijl de naald erin zit, dan houdt hij de vorm van het moment van de eerste grens, en blijft die geldig', () => {
     const min = kussenParams().minVolume;
     const w = wondParams();
@@ -934,4 +942,29 @@ describe('Review R11.2: herstel', () => {
       expect(worst).toBeLessThan(1e-3);
     }
   }, 120_000);
+
+  it('B11 modelversie: een export van 11.2a en een van 11.2b (beide ok-11.2) krijgen bij inlezen de melding over een ander model, met hun eigen uitkomst', () => {
+    expect(OK_MODEL).toBe('ok-11.2.1');
+    const files = [
+      // The same input (biteWithHolder(60, 40), then finish) played on the merges of #66 (06219c1) and of #69 (f765dfd).
+      { name: 'r11-2a-hap-op-rand.json', hash: '4d2c93f1b4558bf43aff479069a067918bd4e5a1c6a8a596488816f5bb0bda7a', holes: 0, kinds: ['ruisvloer', 'pincet', 'klaar'] },
+      { name: 'r11-2b-hap-op-rand.json', hash: 'f07120e23c1809735e8aadf0218e03380f328de69097c8c71a4728473428404c', holes: 1, kinds: ['ruisvloer', 'pincet', 'insteek', 'klaar'] },
+    ];
+    for (const f of files) {
+      const text = readFileSync(new URL(`./reference/${f.name}`, import.meta.url), 'utf8');
+      expect(createHash('sha256').update(text).digest('hex'), f.name).toBe(f.hash);
+      const old = JSON.parse(text) as { model: string; format: string; events: { kind: string }[]; holes?: unknown[] };
+      expect([old.model, old.format], f.name).toEqual(['ok-11.2', 'dsim-or-poses/6']);
+      expect(old.events.map((e) => e.kind), f.name).toEqual(f.kinds);
+      const r = readExport(text);
+      expect(r.note, f.name).toMatch(/ander model van de OK-fysica \(ok-11\.2; dit is ok-11\.2\.1\)/);
+      expect(r.note, f.name).toMatch(/kan verschillen van de oorspronkelijke poging/);
+      // Played now, the bite goes in (as on 11.2b); against the export of 11.2a that is another outcome, and it says so.
+      expect(r.attempt.sim.events.map((e) => e.kind)).toEqual(['ruisvloer', 'pincet', 'insteek', 'klaar']);
+      if (f.holes === 0) {
+        expect(r.same, f.name).toBe(false);
+        expect(r.difference, f.name).toMatch(/andere uitkomst dan in de export staat/);
+      }
+    }
+  }, 60_000);
 });
