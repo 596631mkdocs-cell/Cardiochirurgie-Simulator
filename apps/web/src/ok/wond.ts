@@ -838,7 +838,8 @@ export class WondToestand {
   }
 
   /**
-   * Whether a forceps that closes with its working point at q can take an edge, and which. 'boven': above the surface;
+   * Whether a forceps that closes with its working point at q can take an edge, and which. 'boven': above the surface
+   * (`surface`: the height of the drawn surface under q, mm);
    * 'naast': not within the bite of an edge (the bite from the edge, plus half the width of a point); 'buiten': at the
    * wound, but beyond its ends or where the mesh is too coarse to hold a patch.
    */
@@ -849,8 +850,9 @@ export class WondToestand {
     return [Math.max(s.x0, s.fine.x0) + reach, Math.min(s.x1, s.fine.x1) - reach];
   }
 
-  kanPakken(q: V3, tipWidth: number): Zijde | 'boven' | 'naast' | 'buiten' {
-    if (q[1] > 0) return 'boven';
+  kanPakken(q: V3, tipWidth: number, surface = 0): Zijde | 'boven' | 'naast' | 'buiten' {
+    // Review R11.2 (B2): above the surface as it is drawn (pressed down by the needle, say), not only above the rest surface.
+    if (q[1] > 0 || q[1] > surface + GRID_EPS) return 'boven';
     if (Math.abs(q[2]) > this.p.graspBite + tipWidth / 2) return 'naast';
     const reach = GRASP_REACH * this.p.graspSigma;
     const s = this.mesh.spec;

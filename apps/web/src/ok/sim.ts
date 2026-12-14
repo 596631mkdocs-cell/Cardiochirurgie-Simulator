@@ -1168,6 +1168,15 @@ export class OrSim {
   /** Round 11.1: one fixed step of the physics, with the pose of the hand (and of the forceps) at its moment. */
   private step(h: number, q: NeedlePose, f: ForcepsPose | undefined) {
     let { c, theta, yaw, roll } = q;
+    // Review R11.2 (B2): a forceps that closes in this step meets the surface as the other instruments left it in the last
+    // step (the needle may hold it down); its own points, rigid, cannot leave air under its working point.
+    this.sluitOppervlak = 0;
+    const k = this.kussen;
+    if (k && f && this.forceps && this.forceps.open > 0 && f.open <= 0) {
+      k.clear('pincet0');
+      k.clear('pincet1');
+      this.sluitOppervlak = k.verplaatsingOnder(f.p[0], f.p[2]);
+    }
     this.kussen?.begin();
     this.hangAf();
     // The forceps first, and apart: nothing below reads what it does.
@@ -1302,6 +1311,8 @@ export class OrSim {
 
   /** Round 11.2b: the tip in the world at the end of the last step read on a held edge. */
   private randTipW: Vec3 | null = null;
+  /** Review R11.2 (B2): the height of the drawn surface under a forceps that closes in this step (mm; 0 otherwise). */
+  private sluitOppervlak = 0;
 
   /**
    * Round 11.2b: the frame of the held edge for this step, or null. While the needle is free its rest point follows the
@@ -1422,10 +1433,11 @@ export class OrSim {
       // Round the needle: the working point within half a point's width of the needle.
       if (this.forcepsToNeedle(next.p) <= spec.tipWidth / 2) this.log('pincet', 'Het pincet sluit zich om de naald, maar pakt de naald nog niet: opvangen en overgeven komen in subdoel 10.2.');
       const w = this.wond;
-      const can = w && this.started ? w.kanPakken(next.p, spec.tipWidth) : null;
+      const can = w && this.started ? w.kanPakken(next.p, spec.tipWidth, this.sluitOppervlak) : null;
       if (w && this.hangt && (can === 'A' || can === 'B')) this.log('pincet', 'Het pincet sluit op de wond, maar pakt niets: de rand hangt nog aan de naald (opnieuw pakken terwijl de naald erin zit, is niet gemodelleerd).');
       else if (w && (can === 'A' || can === 'B')) this.pak(w, next, can);
-      else if (deepest > 0) {
+      // Review R11.2 (B4): also when the working point closes right on the surface (no depth, but contact).
+      else if (deepest > 0 || can === 'naast' || can === 'buiten') {
         const why = !w ? 'in deze taak is er geen wondrand om te pakken'
           : !this.started ? 'de taak is nog niet begonnen (de ruisvloer wordt gemeten)'
             : can === 'buiten' ? `het model kan de rand alleen vastpakken in het middelste stuk van de wond, tot ${nl(w.pakBereik()[1], 1)} mm van het midden`

@@ -1204,3 +1204,52 @@ describe('Ronde 11.2a: tweede tegenlezing', () => {
     expect(lastText(end.sim)).not.toMatch(/uiteinden/);
   }, 60_000);
 });
+
+describe('Review R11.2: herstel', () => {
+  /** The reviewer's B2: the needle presses the pad down next to the open forceps at (0,8, y, −1); then the forceps closes at height y. */
+  const overDent = (y: (surface: number) => number) => {
+    const f = forcepsAttempt();
+    const R = f.p.needleRadius;
+    const at = upright('A', [0.8, 0, -1], 4);
+    go(f.sim, f.base, at);
+    let c: Vec3 = [0, 3, -1 + R];
+    for (let i = 1; i <= 30; i++) {
+      c = [0, 3 - (3.2 * i) / 30, -1 + R];
+      f.sim.update(FRAME, c, 180, 0, 0, at);
+    }
+    const surface = (f.sim.kussen as NonNullable<OrSim['kussen']>).verplaatsingOnder(0.8, -1);
+    const shut = { ...at, p: [0.8, y(surface), -1] as Vec3, open: 0 };
+    f.sim.update(FRAME, c, 180, 0, 0, shut);
+    return { sim: f.sim, surface };
+  };
+
+  it('B2 ingedrukt oppervlak: boven het vervormde oppervlak pakt het pincet niets, erop en eronder wel', () => {
+    const rest = overDent(() => 0);
+    // The needle holds the surface there down (the reviewer: −0,305 mm); closing at the rest height is closing in the air.
+    expect(rest.surface).toBeLessThan(-0.1);
+    expect([rest.sim.grepen, rest.sim.greep, wondOf(rest.sim).vast, rest.sim.forcepsClosures]).toEqual([0, null, null, 1]);
+    expect(pincet(rest.sim).some((e) => /pakt de rand/.test(e.text))).toBe(false);
+    const above = overDent((s) => s + 0.01);
+    expect([above.sim.grepen, above.sim.greep]).toEqual([0, null]);
+    for (const [name, dy] of [['op', 0], ['eronder', -0.01]] as const) {
+      const on = overDent((s) => s + dy);
+      expect([on.sim.grepen, on.sim.greep?.zijde, wondOf(on.sim).vast], name).toEqual([1, 'A', 'A']);
+      expect(lastText(on.sim), name).toMatch(/pakt de rand van de wond vast/);
+    }
+  }, 60_000);
+
+  it('B4 naast de hap: sluiten op het oppervlak geeft dezelfde uitleg als er net onder, aan beide kanten; in de lucht geen', () => {
+    const reach = wondParams().graspBite + forcepsSpec('T1').tipWidth / 2;
+    for (const side of ['A', 'B'] as const) {
+      for (const y of [0, -0.001]) {
+        const g = grasped(side, 0, y, {}, reach + 0.25);
+        expect([g.sim.forcepsClosures, g.sim.grepen], `${side} ${y}`).toEqual([1, 0]);
+        expect(pincet(g.sim).length, `${side} ${y}`).toBe(1);
+        expect(lastText(g.sim), `${side} ${y}`).toMatch(/sluit op het weefsel, maar pakt niets vast/);
+        expect(lastText(g.sim), `${side} ${y}`).toContain(`binnen ${reach.toFixed(2).replace('.', ',')} mm van de wond`);
+      }
+      const air = grasped(side, 0, 0.01, {}, reach + 0.25);
+      expect([air.sim.forcepsClosures, air.sim.grepen, pincet(air.sim).length], side).toEqual([1, 0, 0]);
+    }
+  }, 60_000);
+});
