@@ -230,6 +230,19 @@ describe('Ronde 11.3 Q1: de piek per gat', () => {
     }
   }, 120_000);
 
+  it('Q1 bij het uittrekken: de belasting op het moment dat de naald het insteekgat verlaat, telt mee (mutatieproef M1)', () => {
+    // In one frame 10 mm up and 0,6 mm along: after the step the needle is out, so only the reading as it leaves sees the load.
+    const o = maak();
+    const b = hap(o);
+    breng(o, b);
+    const th = b.phiE + IN;
+    draai(o, b.c, b.from, th);
+    o.sim.update(FRAME, [b.c[0] + 0.6, b.c[1] + 10, b.c[2]], th);
+    expect(o.sim.events.some((e) => e.kind === 'terug')).toBe(true);
+    expect(o.sim.gatPiek[0]).toBe(o.mee[0]);
+    expect(o.sim.gatPiek[0]).toBeGreaterThan(0.3);
+  }, 60_000);
+
   it('Q1 na een scheur: een gat dat scheurt, begint opnieuw; een gat dat de draad doorsnijdt ook', () => {
     const o = uitDeBoog([3, 0, 0], 'blijft');
     expect(o.sim.events.some((e) => e.kind === 'scheur')).toBe(true);

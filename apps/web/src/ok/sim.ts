@@ -68,7 +68,7 @@ import { KussenFout, KussenToestand, meshFor, meshSpec, type KussenParams } from
 import { drukproef, checkLek, DRUKPROEF_NOTE, drukproefRegels, type Drukproef, type Gat, type LekParams } from './lek';
 import { uspDiameterId, type NeedleSpec } from './needles';
 import { kanteling, poseNaarMateriaal, poseNaarWereld, puntNaarWereld, type Rand } from './naaldrand';
-import { KUSSEN_IDS, kussenParams, LEK_IDS, lekParams, WOND_IDS, wondParams } from './params';
+import { KUSSEN_IDS, kussenParams, LEK_IDS, lekParams, OR_PARAM_IDS, WOND_IDS, wondParams } from './params';
 import { draaiHoek, eversieHoek, rotVec, wondMaasFor, wondSpec, WondToestand, type WondParams, type WondStand, type Zijde } from './wond';
 
 export { BASE_FRAME, distanceToCircle, nearestOnCircle, needleFrame, needlePoint, needleTangent, surfaceAngle };
@@ -884,6 +884,8 @@ export class OrSim {
     this.lp = { ...lekParams(), ...opts.lek };
     checkLek(this.lp, LEK_IDS);
     if (opts.needle && !(opts.needle.suture > 0 && Number.isFinite(opts.needle.suture))) throw new KussenFout(`De draad moet een dikte groter dan nul hebben (${opts.needle.suture} mm): ${uspDiameterId(opts.needle.usp)}.`);
+    // Round 11.3 (les 11): the holes' load is read as a part of these limits, and the stretch divides by the stiffness.
+    for (const key of ['lateralK', 'tearForce', 'cutThroughForce'] as const) if (!(p[key] > 0)) throw new KussenFout(`De waarde ${p[key]} moet groter dan nul zijn: ${OR_PARAM_IDS[key]}.`);
     if (task !== 'MA') {
       this.work = this.workArea();
       const spec = meshSpec(this.kp, task, this.work, p.tentSigma, p.thickness, KUSSEN_IDS);
