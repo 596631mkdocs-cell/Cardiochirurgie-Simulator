@@ -462,3 +462,12 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   juist goed als waarschuwing?
 - **V256** (review R11.2, B8) Hoe ver mag een naald naast het beoogde uitsteekpunt op de overkant uitkomen om nog als
   goede steek door beide randen te tellen? Het model neemt de helft van de streefhap (nu 1 mm, A304).
+- **V257** (ronde 11.3) Hoeveel van de breedte van een naaldgat blijft open nadat de naald eruit is, per weefsel en per
+  naald (nu 0,30 voor elk weefsel, A309)? Lekt een goede steek met een omgekeerd snijdende naald in vaatweefsel of een
+  prothese?
+- **V258** (ronde 11.3) Vanaf welke zijwaartse belasting rekt een steekgat blijvend op, en hoeveel (nu 0,15 × de
+  scheurkracht en de helft van de verplaatsing daarboven, A310)?
+- **V259** (ronde 11.3) Welke proefdruk past bij een oefening op een kussen, en vanaf welke lekstroom is een lek
+  klinisch van belang (nu 30 mmHg en elke opening, A311)?
+- **V260** (ronde 11.3) Moeten een schuine insteek en herhaald wrikken op zichzelf lekken, ook als ze het gat niet
+  zijwaarts belasten (A312)?

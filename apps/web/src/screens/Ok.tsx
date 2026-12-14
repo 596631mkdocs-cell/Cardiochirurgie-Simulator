@@ -4,6 +4,7 @@ import { exportAttempt, newAttempt, readExport, replayAttempt, restoreBefore, ty
 import { ForcepsHand, forcepsTips, type ForcepsPose } from '../ok/forceps';
 import { angleOnNeedle } from '../ok/geometry';
 import { bestGrasp, driveIdeal, jawLowest, padBite, pronate } from '../ok/holder';
+import { DRUKPROEF_NOTE, drukproefRegels } from '../ok/lek';
 import { needleSpec, TASK_NEEDLES, type NeedleId } from '../ok/needles';
 import { SKID_TEXT } from '../ok/pad';
 import type { DrawSizes } from '../ok/scale';
@@ -200,6 +201,22 @@ function ForcepsPanel({ sim }: { sim: OrSim }) {
         </p>
       )}
       {sim.wond && <p className="small muted" data-testid="ok-wondmodel">{wondNote(sim.wp)}</p>}
+    </Panel>
+  );
+}
+
+/**
+ * Round 11.3: the pressure test after T1. Per hole closed or leaking, with its leak pressure or flow, from the same
+ * function as the debrief (Q5), and what the test is and is not (Q6).
+ */
+function DrukproefPanel({ sim }: { sim: OrSim }) {
+  if (sim.task !== 'T1' || !sim.done || !sim.opts.needle) return null;
+  const d = sim.drukproef();
+  return (
+    <Panel title="Drukproef">
+      <p className="small" role="status" data-testid="ok-drukproef">{d.melding}</p>
+      {d.gaten.length > 0 && <ul className="small" data-testid="ok-drukproef-gaten">{drukproefRegels(d).map((r) => <li key={r}>{r}</li>)}</ul>}
+      <p className="small muted" data-testid="ok-drukproef-model">{DRUKPROEF_NOTE}</p>
     </Panel>
   );
 }
@@ -743,6 +760,7 @@ export function OkSim() {
           )}
           <NeedlePanel sim={sim} task={task} needle={needles[task]} onChoose={chooseNeedle} onLoad={loadNeedle} preview={graspAt.current} sizes={sizes} />
           <ForcepsPanel sim={sim} />
+          <DrukproefPanel sim={sim} />
           {ma && ma.stage === 'landmarks' && (
             <Panel title="Landmarks">
               <MaLandmarks ma={ma} onSkip={() => { ma.skipLandmarks(); setTick((x) => x + 1); }} />

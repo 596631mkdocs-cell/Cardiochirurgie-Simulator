@@ -1228,3 +1228,18 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A308** (review R11.2, B2 en B4) Of het pincet boven de rand sluit, wordt gelezen tegen het oppervlak zoals het
   getekend is (ingedrukt door de naald), zonder de indruk van het pincet zelf. Sluit het pincet op het oppervlak naast
   of buiten de hap, dan zegt de app waarom het niets pakt, ook als de punten het oppervlak net raken.
+- **A309** (ronde 11.3) Na het uittrekken van de naald blijft een deel van de breedte van het naaldgat open
+  (terugveer 0,30, `or.gat_terugveer`, placeholder zonder bron). Daarmee is een goede steek met een ronde naald dicht
+  in de drukproef en lekt een gat dat duidelijk zijwaarts belast is; een goede steek met een omgekeerd snijdende naald
+  lekt ook (besluit 3), en de debrief zegt dat dat van de naald komt. Een bankproef met kussen, naald, draad en
+  waterkolom zou de waarde beslissen (V257).
+- **A310** (ronde 11.3) Een gat rekt blijvend op als het zijwaarts meer droeg dan 0,15 × zijn grens (de scheurkracht
+  voor de naald, de doorsnijkracht voor de draad), met de helft van de verplaatsing boven die drempel als blijvende
+  rek (`or.gat_rek_drempel`, `or.gat_rek_blijvend`). Een gat dat scheurt of doorgesneden wordt, begint opnieuw te tellen.
+  De drempel blijft tot het speelmoment, waar hij net boven de piek van gewone steken wordt gelegd (besluit 4, V258).
+- **A311** (ronde 11.3) De drukproef gebruikt een lage, vaste druk op een oefenkussen (30 mmHg, `or.drukproef_druk_mmhg`)
+  met water als proefvloeistof; geen bloeddruk. Elk gat telt als rond gat met dezelfde randlengte (een spleet gaat
+  onder druk open tot rond: de stroom door een spleet is daardoor een bovengrens). Alleen de steekgaten worden
+  getest; de wondlijn tussen de steken telt als dicht tot ronde 12. Elke opening telt als lek (V259).
+- **A312** (ronde 11.3) Een schuine insteek en herhaald wrikken lekken in dit model niet op zichzelf: alleen als ze het
+  gat zijwaarts belastten boven de rekdrempel (V260). Het paneel en de debrief zeggen het.

@@ -1,0 +1,201 @@
+/**
+ * Round 11.3: the pressure test after task T1, as pure functions (docs/rondes/ronde-11.md, part D; the measurement of
+ * the physics designer in scripts/dev/r11_3/lek.ts). Units: mm, N, s (pressure in N/mm², viscosity in N·s/mm², density
+ * in tonne/mm³, flow in mm³/s), shown in mmHg and ml/min. Every value comes from the register (`lekParams`), placeholder.
+ *
+ * Per hole, from what the sim kept (its width, the length of its slit, the largest load it carried, the thread in it):
+ * 1. Permanent stretch below the tear limit: e = rekBlijvend · max(0, u − rekDrempel) · F_tear / k_lateral (mm), with u the
+ *    largest load the hole carried since it was made or last tore, as a part of the limit of that load.
+ * 2. Length of the edge at rest: P = π · terugveer · w + 2 · (s + e), with w the width the needle made and s the slit.
+ * 3. Under the test pressure p the hole counts as a round hole with the same edge, stretched elastically:
+ *    D(p) = (P / π) · (1 + (1 + ν) · p / E). With the thread in it (thickness d) it is closed while D(p) ≤ d; its leak
+ *    pressure is p_open = E / (1 + ν) · (π·d / P − 1). Open, the fluid flows through the ring between thread and wall
+ *    (laminar over the thickness of the pad), in series with the loss at the outflow.
+ * The test reads; it changes nothing in the attempt.
+ */
+import { KussenFout } from './kussen';
+
+/** Dutch decimal comma (as the sim writes its numbers). */
+const nl = (x: number, d = 1) => x.toFixed(d).replace('.', ',');
+
+/** Pressure of 1 mmHg in N/mm² (a unit conversion, not a model value). */
+export const MMHG = 133.322e-6;
+/** Seconds per minute, and mm³ per ml: mm³/s to ml/min (unit conversions). */
+const S_PER_MIN = 60;
+const MM3_PER_ML = 1000;
+/** Half of a diameter (geometry). */
+const HALF = 0.5;
+/** Poiseuille's factor for a tube (8 μ ℓ / π R⁴) and its counterpart for the exit loss (ρ Q² / 2 A²): geometry. */
+const POISEUILLE = 8;
+const EXIT = 2;
+
+/** The values of the pressure test, from the register (round 11.3). */
+export interface LekParams {
+  /** Part of the needle's width that stays open after the needle is out (0 to 1). */
+  terugveer: number;
+  /** Load on a hole, as a part of its limit, below which it does not stretch (0 to 1). */
+  rekDrempel: number;
+  /** Part of the drag beyond the threshold that stays as a longer hole. */
+  rekBlijvend: number;
+  /** Pressure of the test (mmHg). */
+  proefdruk: number;
+  /** Viscosity (N·s/mm²) and density (tonne/mm³) of the test fluid. */
+  viscositeit: number;
+  dichtheid: number;
+}
+
+/** The tissue as the pressure test sees it: register values that are there already. */
+export interface Weefsel {
+  /** Young's modulus (N/mm²) and Poisson's ratio of the pad. */
+  young: number;
+  nu: number;
+  /** Lateral stiffness of a hole (N/mm) and its tear force with this needle (N). */
+  lateralK: number;
+  tearForce: number;
+  /** Length of the channel behind a hole (mm): the thickness of the pad. */
+  kanaal: number;
+}
+
+/** What the pressure test needs of one hole. */
+export interface Gat {
+  /** Width the needle made (mm). */
+  w: number;
+  /** Length of the slit (mm): the polyline of a torn or cut-through hole; 0 for a point. */
+  spleet: number;
+  /** Largest load the hole carried since it was made or last tore, as a part of the limit of that load (0 to 1). */
+  piek: number;
+  /** Thickness of the thread in the hole (mm); 0 without a thread. */
+  draad: number;
+}
+
+/** Why a hole leaks: no thread in it, a slit (torn or cut through), stretched, or only the size the needle made. */
+export type Oorzaak = 'geen_draad' | 'spleet' | 'oprekking' | 'naald';
+
+export interface GatUitslag {
+  /** Permanent stretch (mm) and length of the edge at rest (mm). */
+  rek: number;
+  rand: number;
+  /** Equivalent diameter at rest and under the test pressure (mm). */
+  d0: number;
+  dProef: number;
+  /** Pressure above which the hole opens round the thread (mmHg); 0 when it is open at rest. */
+  lekdruk: number;
+  /** Free area (mm²) and flow (ml/min) at the test pressure. */
+  opening: number;
+  stroom: number;
+  /** Every opening counts as a leak (a lower limit is a clinical choice, for the experts). */
+  klasse: 'dicht' | 'lekt';
+  /** For a leaking hole, what made it leak; null when it is closed. */
+  oorzaak: Oorzaak | null;
+  /** Whether the thread of a completed stitch lies in it. */
+  draad: boolean;
+}
+
+export interface Drukproef {
+  /** The test pressure (mmHg). */
+  druk: number;
+  gaten: GatUitslag[];
+  /** How many holes leak. */
+  lekken: number;
+  /** The message of the test: how many holes leak, and what the test is and is not. */
+  melding: string;
+}
+
+const LABELS: Record<keyof LekParams, string> = {
+  terugveer: 'de terugveer van een gat moet tussen 0 en 1 liggen',
+  rekDrempel: 'de rekdrempel moet nul of meer zijn en kleiner dan 1',
+  rekBlijvend: 'het blijvende deel van de oprekking moet nul of meer zijn',
+  proefdruk: 'de proefdruk moet nul of meer zijn',
+  viscositeit: 'de viscositeit van de proefvloeistof moet groter dan nul zijn',
+  dichtheid: 'de dichtheid van de proefvloeistof moet groter dan nul zijn',
+};
+
+/** Start errors (round 11.3, Q9): a value outside what the model can use names its register id. */
+export function checkLek(p: LekParams, ids: Record<keyof LekParams, string>) {
+  for (const key of Object.keys(LABELS) as (keyof LekParams)[]) if (!Number.isFinite(p[key])) throw new KussenFout(`De waarde ${p[key]} is geen eindig getal: ${ids[key]}.`);
+  const ok: Record<keyof LekParams, boolean> = {
+    terugveer: p.terugveer > 0 && p.terugveer <= 1,
+    rekDrempel: p.rekDrempel >= 0 && p.rekDrempel < 1,
+    rekBlijvend: p.rekBlijvend >= 0,
+    proefdruk: p.proefdruk >= 0,
+    viscositeit: p.viscositeit > 0,
+    dichtheid: p.dichtheid > 0,
+  };
+  for (const key of Object.keys(LABELS) as (keyof LekParams)[]) if (!ok[key]) throw new KussenFout(`${LABELS[key][0]?.toUpperCase()}${LABELS[key].slice(1)} (${p[key]}): ${ids[key]}.`);
+}
+
+/** Hoop strain of a round hole in a large elastic body under pressure p on its wall (Lamé, plane strain). */
+const drukRek = (t: Weefsel, p: number) => ((1 + t.nu) * p) / t.young;
+
+/** Below this u the shape factor of a ring is taken from its series: the closed form loses all digits to cancellation. */
+const SERIES_BELOW = 0.01;
+/** Denominators of the series of f(u) = eᵘ + 1 − 2(eᵘ − 1)/u from u² on: u²/6 + u³/12 + u⁴/40 + u⁵/180 (analysis). */
+const SERIES = [6, 12, 40, 180];
+
+/**
+ * Shape factor of the ring between a wall of radius R and a thread of radius r, over r⁴: with u = 2 ln(R / r),
+ * (R⁴ − r⁴ − (R² − r²)² / ln(R / r)) / r⁴ = (eᵘ − 1) · f(u). For a narrow ring the closed form cancels; the series does not.
+ */
+function annulus(u: number): number {
+  const f = u < SERIES_BELOW ? SERIES.reduce((a, den, k) => a + u ** (k + 2) / den, 0) : Math.exp(u) + 1 - (2 * Math.expm1(u)) / u;
+  return Math.expm1(u) * f;
+}
+
+/** Laminar flow (mm³/s) through the ring between a wall of diameter D and a thread of diameter d, in series with the exit loss. */
+function ringStroom(D: number, d: number, lengte: number, p: number, w: Pick<LekParams, 'viscositeit' | 'dichtheid'>): number {
+  if (D <= d || p <= 0) return 0;
+  const R = D * HALF;
+  const r = d * HALF;
+  const a2 = (R - r) * (R + r);
+  const shape = r > 0 ? r ** 4 * annulus(Math.log1p((R - r) / r) * 2) : R ** 4;
+  const area = Math.PI * a2;
+  const viscous = (POISEUILLE * w.viscositeit * lengte) / (Math.PI * Math.max(shape, 0));
+  if (!Number.isFinite(viscous)) return 0;
+  // p = viscous · Q + ρ · Q² / (2 A²), solved for Q in the form that does not cancel.
+  return (EXIT * p) / (viscous + Math.sqrt(viscous * viscous + (EXIT * w.dichtheid * p) / (area * area)));
+}
+
+/** The verdict on one hole at pressure `druk` (mmHg; the test pressure of the register unless given). */
+export function gatUitslag(g: Gat, t: Weefsel, w: LekParams, druk = w.proefdruk): GatUitslag {
+  const p = druk * MMHG;
+  const rek = (w.rekBlijvend * Math.max(0, g.piek - w.rekDrempel) * t.tearForce) / t.lateralK;
+  const rand = Math.PI * w.terugveer * g.w + 2 * (g.spleet + rek);
+  const d0 = rand / Math.PI;
+  const dProef = d0 * (1 + drukRek(t, p));
+  const lekdruk = g.draad > 0 && d0 < g.draad ? ((t.young / (1 + t.nu)) * (g.draad / d0 - 1)) / MMHG : 0;
+  const opening = dProef > g.draad ? (Math.PI * (dProef * dProef - g.draad * g.draad)) / 4 : 0;
+  const stroom = (ringStroom(dProef, g.draad, t.kanaal, p, w) * S_PER_MIN) / MM3_PER_ML;
+  const klasse = opening > 0 ? 'lekt' : 'dicht';
+  const oorzaak: Oorzaak | null = klasse === 'dicht' ? null : g.draad <= 0 ? 'geen_draad' : g.spleet > 0 ? 'spleet' : rek > 0 ? 'oprekking' : 'naald';
+  return { rek, rand, d0, dProef, lekdruk, opening, stroom, klasse, oorzaak, draad: g.draad > 0 };
+}
+
+/** What the test is and is not (Q6): said with every result, in the panel and in the debrief. */
+export const DRUKPROEF_NOTE = 'Alleen de steekgaten zijn getest: de wondlijn tussen de steken telt als dicht tot ronde 12 de draad als touw bouwt. De proefdruk is een lage druk op een oefenkussen, geen bloeddruk. Een schuine insteek of herhaald wrikken lekt in dit model niet op zichzelf, alleen als het het gat zijwaarts belastte. Elke opening telt als lek; terugveer, rekdrempel, blijvende rek en proefdruk zijn placeholders zonder bron. "Dicht in deze proef" zegt niets over een echte naad.';
+
+/** The pressure test of all holes of an attempt. */
+export function drukproef(gaten: Gat[], t: Weefsel, w: LekParams): Drukproef {
+  const uit = gaten.map((g) => gatUitslag(g, t, w));
+  const lekken = uit.filter((u) => u.klasse === 'lekt').length;
+  const n = uit.length;
+  const melding = n === 0
+    ? `Drukproef (${nl(w.proefdruk, 0)} mmHg): er zijn geen steekgaten om te testen.`
+    : `Drukproef (${nl(w.proefdruk, 0)} mmHg): ${lekken} van de ${n} ${n === 1 ? 'gat' : 'gaten'} ${lekken === 1 ? 'lekt' : 'lekken'}${lekken === 0 ? '; alle gaten zijn dicht in deze proef' : ''}.`;
+  return { druk: w.proefdruk, gaten: uit, lekken, melding };
+}
+
+const WHY: Record<Oorzaak, string> = {
+  geen_draad: 'er ligt geen draad in (teruggetrokken naald of weggehaalde hap)',
+  spleet: 'het gat is gescheurd of doorgesneden',
+  oprekking: 'het gat is blijvend opgerekt doordat de naald of de draad het zijwaarts belastte',
+  naald: 'het gat zoals deze naald het maakt is groter dan de draad dicht kan houden: dat komt van de naald, niet van de techniek',
+};
+
+/** One line per hole, the same in the panel and in the debrief (Q5). */
+export function drukproefRegels(d: Drukproef): string[] {
+  return d.gaten.map((u, i) => {
+    const head = `Gat ${i + 1}`;
+    if (u.klasse === 'dicht') return `${head}: dicht in deze proef; lekt boven ${nl(u.lekdruk, 0)} mmHg (modelwaarde).`;
+    return `${head}: lekt, ${nl(u.stroom, u.stroom < 1 ? 2 : 1)} ml/min (modelwaarde): ${WHY[u.oorzaak as Oorzaak]}.`;
+  });
+}

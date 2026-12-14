@@ -1123,9 +1123,10 @@ Verandert de basis nog (review van #92), dan wordt deze lijst bij het rebasen op
 
 | Rij | Wat | Waar (regel op de basis) | Waarom |
 | --- | --- | --- | --- |
-| R1 | De modelnaam `ok-11.2.1` wordt `ok-11.3` | `ronde10-review.test.ts` 876; `ronde11-review.test.ts` 723, 725; `ronde11.test.ts` 691, 692, 700, 718; `ronde11-2.test.ts` 1067, 1068, 1103, 1127; `ronde11-2b.test.ts` 1006, 1019 | Besluit 2: dezelfde export geeft na 11.3 een uitslag die er eerst niet was |
+| R1 | De modelnaam `ok-11.2.1` wordt `ok-11.3` | `ronde10-herstel.test.ts` 431 (bij het bouwen toegevoegd: daar staat de naam als `/^ok-11\.2/`); `ronde10-review.test.ts` 876; `ronde11-review.test.ts` 723, 725; `ronde11.test.ts` 691, 692, 700, 718; `ronde11-2.test.ts` 1067, 1068, 1103, 1127; `ronde11-2b.test.ts` 1006, 1019 | Besluit 2: dezelfde export geeft na 11.3 een uitslag die er eerst niet was |
 | R2 | Het nieuwe testbestand `ronde11-3.test.ts` is bekend | `ronde11.test.ts` 367 (`N5_LATER`); `ronde11-2.test.ts` 167 (de bestanden van P7) | Anders valt het op als onbekend testbestand (N5, P7) |
-| R3 | De hashes die door R1 en R2 veranderen | `ronde11.test.ts` 361 (N5: `ronde10-review.test.ts`); `ronde11-2.test.ts` 154, 156, 157 (P7: `ronde10-review`, `ronde11-review`, `ronde11`) | Een gemerkte regel van N5 of P7 is veranderd; de hash van de rest blijft |
+| R3 | De hashes die door R1, R2 en R4 veranderen | `ronde11.test.ts` 360, 361, 362 (N5: `ronde10-herstel`, `ronde10-review`, `ronde10`); `ronde11-2.test.ts` 153–157 (P7: `ronde10-herstel`, `ronde10-review`, `ronde10`, `ronde11-review`, `ronde11`) | Een gemerkte regel van N5 of P7 is veranderd, of (P7, `ronde10`) een regel buiten de merken van P7 |
+| R4 | Bij het bouwen toegevoegd: de twee nieuwe maten van de debrief (`drukproef`, `drukproef_model`) staan niet in de referenties van 10.0 en 11.1 en vallen daar buiten de vergelijking, zoals `weefselmodel` | `ronde10.test.ts` 425 (L7, de referenties van 10.0); `ronde11-2.test.ts` 114 (P7) | Nieuwe informatie na de taak, geen verandering van de steek |
 
 Buiten de testbestanden van `apps/web/src/ok/`: `e2e/run.mjs` noemt de modelnaam op vier plekken (de OK-controles van
 ronde 10.0, 10.1 en review R10.0) en krijgt de end-to-endcontrole `OK ronde 11.3 (Q5)`. In `sim.ts` verandert

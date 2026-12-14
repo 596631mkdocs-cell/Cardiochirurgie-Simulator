@@ -1213,6 +1213,114 @@
      120
     ]
    ]
+  },
+  {
+   "id": "or.gat_terugveer",
+   "description": "Deel van de breedte van het naaldgat dat open blijft als de naald eruit is (terugveren van de gatrand); bepaalt of de draad het gat dicht houdt",
+   "unit": "–",
+   "source": "Eigen modelkeuze bouwer ronde 11.3 (meting fysica-ontwerper, scripts/dev/r11_3/), geen bron gecontroleerd: gekozen tussen 0,204 en 0,407, waarbinnen een goede steek met een ronde naald dicht is en een duidelijk zijwaarts belast gat lekt (A309). Een bankproef met kussen, naald, draad en waterkolom zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.2,
+     0.45
+    ]
+   ]
+  },
+  {
+   "id": "or.gat_rek_drempel",
+   "description": "Belasting van een gat, als deel van zijn grens (scheurkracht voor de naald, doorsnijkracht voor de draad), waaronder het gat niet blijvend oprekt",
+   "unit": "–",
+   "source": "Eigen modelkeuze bouwer ronde 11.3 (meting fysica-ontwerper, scripts/dev/r11_3/), geen bron gecontroleerd: besluit 4 van 10 december 2026, tot het speelmoment; daar wordt de drempel net boven de piek van gewone steken gelegd (A310).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.15,
+     0.05,
+     0.3
+    ]
+   ]
+  },
+  {
+   "id": "or.gat_rek_blijvend",
+   "description": "Deel van de verplaatsing boven de drempel dat als langer gat blijft",
+   "unit": "–",
+   "source": "Eigen modelkeuze bouwer ronde 11.3 (meting fysica-ontwerper, scripts/dev/r11_3/), geen bron gecontroleerd (A310).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.25,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "or.drukproef_druk_mmhg",
+   "description": "Druk van de proefvloeistof bij de drukproef na de taak; een lage proefdruk op een oefenkussen, geen bloeddruk",
+   "unit": "mmHg",
+   "source": "Eigen modelkeuze bouwer ronde 11.3 (meting fysica-ontwerper, scripts/dev/r11_3/), geen bron gecontroleerd: geen klinische druk (A311).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     30,
+     10,
+     100
+    ]
+   ]
+  },
+  {
+   "id": "or.drukproef_viscositeit",
+   "description": "Viscositeit van de proefvloeistof (water bij kamertemperatuur, in de eenheden van het model)",
+   "unit": "N·s/mm²",
+   "source": "Eigen modelkeuze bouwer ronde 11.3: water bij kamertemperatuur, orde van grootte 1 mPa·s; geen bron gecontroleerd (A311).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1e-09,
+     5e-10,
+     2e-09
+    ]
+   ]
+  },
+  {
+   "id": "or.drukproef_dichtheid",
+   "description": "Dichtheid van de proefvloeistof (water, in de eenheden van het model)",
+   "unit": "t/mm³",
+   "source": "Eigen modelkeuze bouwer ronde 11.3: water, orde van grootte 1000 kg/m³; geen bron gecontroleerd (A311).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1e-09,
+     9e-10,
+     1.1e-09
+    ]
+   ]
   }
  ]
 }

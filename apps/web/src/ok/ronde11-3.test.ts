@@ -377,13 +377,13 @@ describe('Ronde 11.3 Q5 en Q6: paneel, debrief en label', () => {
  */
 const Q7_LIST: Record<string, { rows: string[]; old: number[]; hash: string; marked: string }> = {
   'annulus.test.ts': { rows: [], old: [], hash: '8782bee27e9223b0bd6eadbeecb1ca15f185e22fcc1a38f175fb804112ce0827', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
-  'ronde10-herstel.test.ts': { rows: [], old: [], hash: '505776d51e23940c4294d9372ee5e6403318e678d4212de683419215775e216e', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
-  'ronde10-review.test.ts': { rows: ['R1'], old: [876], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
-  'ronde10.test.ts': { rows: [], old: [], hash: 'f02199772a5a0dbe7786f260487c605bda558dac0100861738478a1b393f46a9', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
-  'ronde11-2.test.ts': { rows: ['R1', 'R2', 'R3'], old: [154, 156, 157, 167, 1067, 1068, 1103, 1127], hash: '09cd4e0653c8dc3a8c43aa1f518739448e500908e0748fb15e113efdc7568841', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
-  'ronde11-2b.test.ts': { rows: ['R1'], old: [1006, 1019], hash: '78fd0e12f9497b6fa22d3928bf90c6e7475b732980067bdac4a06d025a823d9f', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
-  'ronde11-review.test.ts': { rows: ['R1'], old: [723, 725], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
-  'ronde11.test.ts': { rows: ['R1', 'R2', 'R3'], old: [361, 367, 691, 692, 700, 718], hash: '8cec3b2222209f9685435121ff8ef00b3bc54ab52072ac2f06d916e18e5f6f38', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
+  'ronde10-herstel.test.ts': { rows: ['R1'], old: [431], hash: '72a00e8d1b53a6719344c90ccb4477516e50f6c001e27287175d9a084d195af2', marked: 'a3d7801ed4f71f0272d909e5dd6989f04753434e2cb723f6a50d17b5a30b91cb' },
+  'ronde10-review.test.ts': { rows: ['R1'], old: [876], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: '1e3d3d8113650f8eccd535c59cf0bb2a4c4d2a67be1553f1705fd7842cd4bea0' },
+  'ronde10.test.ts': { rows: ['R4'], old: [425], hash: '122d8df2f2d03635b599f6d54c653f185de5dcad60e154fd8c9e585ba50d8164', marked: '27b8d59af538654f1f190184c6219b246fed4c63819d8ceea9097a3365c2613c' },
+  'ronde11-2.test.ts': { rows: ['R1', 'R2', 'R3', 'R4'], old: [114, 153, 154, 155, 156, 157, 167, 1067, 1068, 1103, 1127], hash: '2da9287c5062ff44dbb287da9767d9c176179b2efe0f2cb7a819525b09368e0b', marked: 'e446528db46afa07bfdbdd30a10825c215aa1736982e9fc403bdd2a262d4ace9' },
+  'ronde11-2b.test.ts': { rows: ['R1'], old: [1006, 1019], hash: '78fd0e12f9497b6fa22d3928bf90c6e7475b732980067bdac4a06d025a823d9f', marked: '94e389132e3cc89f330aec2b21beda3557b0f786206b417bf8259e4e2bb18672' },
+  'ronde11-review.test.ts': { rows: ['R1'], old: [723, 725], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: 'eaba82dfb4e3499019ccc2b60b2e54f66538af4584617d18a4b06795981f84a1' },
+  'ronde11.test.ts': { rows: ['R1', 'R2', 'R3'], old: [360, 361, 362, 367, 691, 692, 700, 718], hash: '14626342ac496fc1df5989f8d1ffb8024860f57efb2e16ced74b407a31a651e7', marked: '594e078f12bc887b5ea8e2230700d87914f8c48a5c4846b0cb1fb652703fc8b7' },
   'ronde7.test.ts': { rows: [], old: [], hash: '51a7274cd98f5800ad2b631093dccfe31ee01322ac16d1c65f8910c056feaaab', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde8b.test.ts': { rows: [], old: [], hash: '15a0a7715d087cb32d5239e5a660c2c1a7efc1cf15d8209b35e8606b446ee4df', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde9.test.ts': { rows: [], old: [], hash: '75c825630d0729670d84d73a1b1c732937d90d5db1041bcb308b946cd77dba8a', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
@@ -444,12 +444,12 @@ describe('Ronde 11.3 Q9: register en startfouten', () => {
       expect(e?.validation_status, id).toBe('placeholder');
       expect(e?.confidence, id).toBe('low');
       expect(e?.source, id).toMatch(/Eigen modelkeuze|geen bron/);
-      expect(e?.min, id).not.toBeNull();
-      expect(e?.max, id).not.toBeNull();
+      expect(typeof e?.range_low, id).toBe('number');
+      expect(typeof e?.range_high, id).toBe('number');
       const v = lp[key as keyof typeof lp];
       expect(v, id).toBe(e?.value);
-      expect(v, id).toBeGreaterThanOrEqual(e?.min as number);
-      expect(v, id).toBeLessThanOrEqual(e?.max as number);
+      expect(v, id).toBeGreaterThanOrEqual(e?.range_low as number);
+      expect(v, id).toBeLessThanOrEqual(e?.range_high as number);
     }
     // The values of the measurement (scripts/dev/r11_3/opzet.ts).
     expect([lp.terugveer, lp.rekDrempel, lp.rekBlijvend, lp.proefdruk]).toEqual([0.3, 0.15, 0.5, 30]);
@@ -557,12 +557,19 @@ describe('Ronde 11.3 Q10: ook in de vastgehouden rand', () => {
     expect(held.sim.greep?.zijde, 'de rand glipte niet').toBe('A');
     expect(held.sim.holes.length).toBe(flat.sim.holes.length);
     expect(held.sim.stitches.length, 'de steek telt').toBe(1);
-    held.sim.holes.forEach((_, i) => {
-      expect(Math.abs((held.sim.gatPiek[i] as number) - (flat.sim.gatPiek[i] as number)), `gat ${i}`).toBeLessThan(1e-9);
+    // The held edge is elastic and read in its frame per point (11.2b), not rigid: the exit in the other edge lands about
+    // 1 µm from where the rigid stitch puts it, and the loads differ by as much (measured: piek 1,6e-4 and flow 9e-4 relative).
+    held.sim.holes.forEach((h, i) => {
+      const q = flat.sim.holes[i]?.[0] as Vec3;
+      expect(Math.hypot((h[0] as Vec3)[0] - q[0], (h[0] as Vec3)[2] - q[2]), `gat ${i}`).toBeLessThan(0.01);
+      expect(Math.abs((held.sim.gatPiek[i] as number) - (flat.sim.gatPiek[i] as number)), `gat ${i}`).toBeLessThan(1e-3);
     });
     expect(held.sim.gatPiek[0]).toBeGreaterThan(0.15);
     expect(held.sim.drukproef().gaten.map((g) => g.klasse)).toEqual(flat.sim.drukproef().gaten.map((g) => g.klasse));
-    held.sim.drukproef().gaten.forEach((g, i) => expect(Math.abs(g.stroom - (flat.sim.drukproef().gaten[i]?.stroom as number)), `gat ${i}`).toBeLessThan(1e-6));
+    held.sim.drukproef().gaten.forEach((g, i) => {
+      const f = flat.sim.drukproef().gaten[i]?.stroom as number;
+      expect(Math.abs(g.stroom - f), `gat ${i}`).toBeLessThanOrEqual(1e-2 * f);
+    });
   }, 120_000);
 });
 

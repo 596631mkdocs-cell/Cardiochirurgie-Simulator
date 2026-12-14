@@ -1,5 +1,6 @@
 import { defaultRegister } from '@dsim/parameters';
 import type { KussenParams } from './kussen';
+import type { LekParams } from './lek';
 import type { OrParams } from './sim';
 import type { WondIds, WondParams } from './wond';
 
@@ -111,6 +112,28 @@ export function wondParams(): WondParams {
   const reg = defaultRegister();
   const out = {} as WondParams;
   for (const [key, id] of Object.entries(WOND_IDS) as [keyof WondParams, string][]) {
+    const e = reg.byId.get(id)?.[0];
+    if (!e) throw new Error(`Parameter ontbreekt in het register: ${id}`);
+    out[key] = e.value;
+  }
+  return out;
+}
+
+/** Round 11.3: register id per value of the pressure test (all placeholders, own model choices). */
+export const LEK_IDS: Record<keyof LekParams, string> = {
+  terugveer: 'or.gat_terugveer',
+  rekDrempel: 'or.gat_rek_drempel',
+  rekBlijvend: 'or.gat_rek_blijvend',
+  proefdruk: 'or.drukproef_druk_mmhg',
+  viscositeit: 'or.drukproef_viscositeit',
+  dichtheid: 'or.drukproef_dichtheid',
+};
+
+/** Round 11.3: the pressure test from the register. */
+export function lekParams(): LekParams {
+  const reg = defaultRegister();
+  const out = {} as LekParams;
+  for (const [key, id] of Object.entries(LEK_IDS) as [keyof LekParams, string][]) {
     const e = reg.byId.get(id)?.[0];
     if (!e) throw new Error(`Parameter ontbreekt in het register: ${id}`);
     out[key] = e.value;

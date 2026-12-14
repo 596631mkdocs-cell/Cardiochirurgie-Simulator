@@ -65,9 +65,10 @@ import { copyPose, forcepsAxis, forcepsTips, type ForcepsPose, type ForcepsSpec 
 import { angleOnNeedle, BASE_FRAME, cross as cross3, deg, dist, distanceToCircle, dot, inFrame, nearestOnCircle, needleFrame, needlePoint, needleTangent, planar, rad, surfaceAngle, type NeedleFrame, type Vec3 } from './geometry';
 import { armAxis, bestGrasp, graspCheck, jawLowest, risingSide, type Grip, type HolderSpec, type Hoogte, type NeedleGeom, type NeedlePose } from './holder';
 import { KussenFout, KussenToestand, meshFor, meshSpec, type KussenParams } from './kussen';
-import type { NeedleSpec } from './needles';
+import { drukproef, checkLek, DRUKPROEF_NOTE, drukproefRegels, type Drukproef, type Gat, type LekParams } from './lek';
+import { uspDiameterId, type NeedleSpec } from './needles';
 import { kanteling, poseNaarMateriaal, poseNaarWereld, puntNaarWereld, type Rand } from './naaldrand';
-import { KUSSEN_IDS, kussenParams, WOND_IDS, wondParams } from './params';
+import { KUSSEN_IDS, kussenParams, LEK_IDS, lekParams, WOND_IDS, wondParams } from './params';
 import { draaiHoek, eversieHoek, rotVec, wondMaasFor, wondSpec, WondToestand, type WondParams, type WondStand, type Zijde } from './wond';
 
 export { BASE_FRAME, distanceToCircle, nearestOnCircle, needleFrame, needlePoint, needleTangent, surfaceAngle };
@@ -139,8 +140,10 @@ export interface OrParams {
  * needle on the held edge) wrote the same name, so an export named 'ok-11.2' can come from either.
  * 'ok-11.2.1': the repairs after review R11.2 (the walls in contact over their faces, the shape kept at a slip, the grasp
  * read where the way bends and only with contact, the way back by Newton, the exit far from the drawn hole not judged).
+ * 'ok-11.3': round 11.3, every hole keeps the largest lateral load it carried and whether the thread lies in it, and a
+ * pressure test after T1 says per hole whether it leaks (lek.ts); the stitch itself is computed as in 'ok-11.2.1'.
  */
-export const OK_MODEL = 'ok-11.2.1';
+export const OK_MODEL = 'ok-11.3';
 /** Round 11.1: what the debrief says about the tissue model (N12). */
 export const WEEFSEL_NOTE = 'Het kussen is quasi-statisch en lineair elastisch gerekend: een maas van tetraëders waarin elke rekenstap een evenwicht is, zonder massa en zonder naveren (losgelaten staat het direct terug). Krachten en drempels zijn modelwaarden uit het register (placeholder). De kracht onder de naaldpunt en op de gaten wordt via de maas uitgelezen, elke last alsof hij alleen op het kussen staat; de bek, de schacht en het pincet houden de wet van ronde 7 bij hun diepte. Buiten het werkgebied is de maas grof; daar gelden voor de punt en de gaten ook de krachten van ronde 7 bij hun eigen indrukking. Een tweede instrument verandert de krachten op de naald niet. Grote vervormingen (meer dan enkele millimeters) zijn met een lineair model niet betrouwbaar: wordt een cel van de maas te plat, dan tekent het scherm een kleinere vervorming dan de belasting zou geven; de krachten in het paneel blijven die van de volle belasting. Waar twee instrumenten elkaar vlak naast elkaar tegenwerken (het ene tilt, het andere drukt), is het getekende kussen een benadering: het komt ertussenin uit en volgt de instrumenten daar niet precies; wat weefsel doet dat tussen twee instrumenten klem zit, is niet gemodelleerd.';
 /** Round 11.2a: what the panel and the debrief say about the wound and the grasp (P10). */
@@ -208,6 +211,8 @@ export interface OrOptions {
   kussen?: Partial<KussenParams>;
   /** Round 11.2a: values of the wound and the grasp that differ from the register (tests). */
   wond?: Partial<WondParams>;
+  /** Round 11.3: values of the pressure test that differ from the register (tests). */
+  lek?: Partial<LekParams>;
 }
 
 /** Where the needle is in a stitch. */
@@ -838,6 +843,17 @@ export class OrSim {
   private liftFrom = 0;
   private latPrev = new Map<number, number>();
   private holeLoad = new Map<number, number>();
+  /**
+   * Round 11.3: per hole the largest lateral load it carried, as a part of the limit of that load (the tear force for
+   * the needle, the cut-through force for the thread), and the length of its polyline when that was read: a hole whose
+   * polyline grew (torn, cut through) starts again from nothing. Read only; nothing in the stitch depends on it.
+   */
+  private piek: number[] = [];
+  private piekLen: number[] = [];
+  /** Round 11.3: the holes in which the thread of a completed stitch lies. */
+  private draadIn: boolean[] = [];
+  /** Round 11.3: the values of the pressure test. */
+  readonly lp: LekParams;
 
   constructor(p: OrParams, task: TaskId, seed = 4242, opts: OrOptions = {}) {
     this.p = p;
@@ -865,6 +881,9 @@ export class OrSim {
     if (this.kp.stepsPerS <= 0 || !Number.isFinite(this.kp.stepsPerS)) throw new KussenFout(`De vaste stap moet een positief aantal per seconde zijn (${this.kp.stepsPerS}): ${KUSSEN_IDS.stepsPerS}.`);
     if (!Number.isInteger(this.kp.maxSteps) || this.kp.maxSteps < 1) throw new KussenFout(`Het plafond van stappen per beeld moet een geheel getal van minstens één zijn (${this.kp.maxSteps}): ${KUSSEN_IDS.maxSteps}.`);
     this.wp = { ...wondParams(), ...opts.wond };
+    this.lp = { ...lekParams(), ...opts.lek };
+    checkLek(this.lp, LEK_IDS);
+    if (opts.needle && !(opts.needle.suture > 0 && Number.isFinite(opts.needle.suture))) throw new KussenFout(`De draad moet een dikte groter dan nul hebben (${opts.needle.suture} mm): ${uspDiameterId(opts.needle.usp)}.`);
     if (task !== 'MA') {
       this.work = this.workArea();
       const spec = meshSpec(this.kp, task, this.work, p.tentSigma, p.thickness, KUSSEN_IDS);
@@ -1109,6 +1128,7 @@ export class OrSim {
       this.trail = [{ t: ts, pose: q }];
       this.fTrail = fq ? [{ t: ts, pose: fq }] : [];
       this.stepsTaken++;
+      for (const [idx, load] of this.holeLoad) this.carry(idx, load, this.p.tearForce);
       this.opts.afterStep?.();
       if (!shown || this.force.tissue > shown.tissue) shown = { ...this.force };
       // The simulation moved the needle itself (a fresh needle, or back onto its track): the hand must follow first.
@@ -1775,7 +1795,44 @@ export class OrSim {
 
   /** Record a load on the tissue in the maximum of its source (round 10.0), where the load arises. */
   private note(source: LoadSource, f: number) {
+    if (source === 'draad' && this.exitIdx >= 0) this.carry(this.exitIdx, f, this.p.cutThroughForce);
     if (f > this.loadPeaks[source]) this.loadPeaks[source] = f;
+  }
+
+  /** Round 11.3: hole `idx` carried `load` against `limit`; a hole whose polyline grew since it was last read starts again. */
+  private carry(idx: number, load: number, limit: number) {
+    const hole = this.holes[idx];
+    if (!hole) return;
+    if ((this.piekLen[idx] ?? 1) !== hole.length) this.piek[idx] = 0;
+    this.piekLen[idx] = hole.length;
+    this.piek[idx] = Math.max(this.piek[idx] ?? 0, Math.min(1, load / limit));
+  }
+
+  /** Round 11.3: per hole the largest lateral load since it was made or last tore, as a part of its limit (0 to 1). */
+  get gatPiek(): number[] {
+    return this.holes.map((h, i) => ((this.piekLen[i] ?? 1) === h.length ? (this.piek[i] ?? 0) : 0));
+  }
+
+  /** Round 11.3: per hole whether the thread of a completed stitch lies in it. */
+  get gatDraad(): boolean[] {
+    return this.holes.map((_, i) => this.draadIn[i] === true);
+  }
+
+  /**
+   * Round 11.3: the pressure test of the holes of this attempt (lek.ts), from the pad's stiffness, the lateral stiffness
+   * and tear force of the holes and the thickness of the thread. It only reads: the attempt does not change.
+   */
+  drukproef(): Drukproef {
+    const piek = this.gatPiek;
+    const draad = this.gatDraad;
+    const suture = this.opts.needle ? this.opts.needle.suture : 0;
+    const gaten: Gat[] = this.holes.map((h, i) => ({
+      w: this.holeD[i] ?? 0,
+      spleet: h.slice(1).reduce((a, q, k) => a + dist(h[k] as Vec3, q), 0),
+      piek: piek[i] ?? 0,
+      draad: draad[i] ? suture : 0,
+    }));
+    return drukproef(gaten, { young: this.kp.young, nu: this.kp.poisson, lateralK: this.p.lateralK, tearForce: this.p.tearForce, kanaal: this.p.thickness }, this.lp);
   }
 
   /** How deep the jaws would press into the tissue at a pose (mm; negative: above it). */
@@ -2335,7 +2392,9 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
   /** Round 11.1: the lateral load on hole `idx` as the needle holds it at a pose, read through the pad (not kept coupled). */
   private holeLoadAt(idx: number, pose: NeedlePose): { load: number; h: ReturnType<OrSim['holeOnNeedle']> } {
     const h = this.holeOnNeedle(idx, pose);
-    return { load: h ? this.p.lateralK * this.holeDrag(idx, h.q, h.on, false) : 0, h };
+    const load = h ? this.p.lateralK * this.holeDrag(idx, h.q, h.on, false) : 0;
+    this.carry(idx, load, this.p.tearForce);
+    return { load, h };
   }
 
   /**
@@ -3003,6 +3062,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
 
   private completeStitch() {
     const s = this.current as Stitch;
+    for (const idx of [this.entryIdx, this.exitIdx]) if (idx >= 0) this.draadIn[idx] = true;
     this.entryIdx = -1;
     this.exitIdx = -1;
     s.tEnd = this.t;
@@ -3152,6 +3212,11 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
       out.push({ id: 'piekkracht', label: 'Grootste zijwaartse belasting en draadbelasting van het weefsel (modelwaarde)', value: this.peakForce, unit: 'N', target: `< ${nl(p.tearForce, 1)} N (scheurgrens)` });
       out.push(this.loadMetric());
       out.push(...this.needleMetrics());
+      if (this.task === 'T1' && this.opts.needle && this.done) {
+        const d = this.drukproef();
+        out.push({ id: 'drukproef', label: `Drukproef van de steekgaten bij ${nl(d.druk, 0)} mmHg (modelwaarde)`, value: d.lekken, unit: 'n', target: 'ter informatie; een lekkend gat telt niet als fout', note: [d.melding, ...drukproefRegels(d)].join(' · ') });
+        out.push({ id: 'drukproef_model', label: 'Wat de drukproef test', value: null, unit: '–', target: 'ter informatie', note: DRUKPROEF_NOTE });
+      }
       const e = this.errors;
       const r9 = !!this.opts.holder;
       out.push({
