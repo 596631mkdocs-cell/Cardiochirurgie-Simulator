@@ -1,9 +1,9 @@
 # Werkstand OK-spoor
 
-Bijgewerkt: 2026-12-14 (review R11.2 verwerkt op `ronde-11-2-herstel-r11-2`, B1–B11), 2026-12-11 (pull request voor de criteria van 11.3 en 11.4, R0; criteria 10.2 herschreven op `ronde-10-2-criteria`, twee beslispunten open), 2026-12-11 (beslispunten 11.4 besloten), 2026-12-10 (criteria 11.4 geschreven op `ronde-11-4-criteria`; 11.3 wacht op review R11.2), 2026-12-10 (11.2a en 11.2b in `main` via #66 en #69, review R11.2 achteraf; criteria 11.3 geschreven en door de gebruiker besloten), 2026-12-07 (11.2b af: twee tegenlezingen verwerkt, pull request op 11.2a; 11.2a af en pull request #66), 2026-12-06 (pull request van het herstel #62; `main` met #51, #52 en #54 binnengehaald), 2026-12-05 (review R11.1 verwerkt, twee tegenlezingen verwerkt, `main` met #49 binnengehaald), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch).
-Branch van deze stand: `ronde-11-2-herstel-r11-2` (vanaf `main` `c0b2ef6`): herstel van review R11.2 (issue #85),
-alle elf bevindingen verwerkt; verslag onderaan `docs/verslag-ronde-11-2b.md`, criteria-wijzigingen onderaan
-`docs/rondes/ronde-11.md`.
+Bijgewerkt: 2026-12-14 (11.3 gebouwd op `ronde-11-3-gaten`, gestapeld op #92; tegenlezing T1–T7 verwerkt), 2026-12-14 (review R11.2 verwerkt op `ronde-11-2-herstel-r11-2`, B1–B11), 2026-12-11 (pull request voor de criteria van 11.3 en 11.4, R0; criteria 10.2 herschreven op `ronde-10-2-criteria`, twee beslispunten open), 2026-12-11 (beslispunten 11.4 besloten), 2026-12-10 (criteria 11.4 geschreven op `ronde-11-4-criteria`; 11.3 wacht op review R11.2), 2026-12-10 (11.2a en 11.2b in `main` via #66 en #69, review R11.2 achteraf; criteria 11.3 geschreven en door de gebruiker besloten), 2026-12-07 (11.2b af: twee tegenlezingen verwerkt, pull request op 11.2a; 11.2a af en pull request #66), 2026-12-06 (pull request van het herstel #62; `main` met #51, #52 en #54 binnengehaald), 2026-12-05 (review R11.1 verwerkt, twee tegenlezingen verwerkt, `main` met #49 binnengehaald), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch).
+Branch van deze stand: `ronde-11-3-gaten` (vanaf `ronde-11-2-herstel-r11-2` `6f0c9b7`): subdoel 11.3, de drukproef
+(Q1–Q11); verslag in `docs/verslag-ronde-11-3.md`, wat bij het bouwen besloten is in deel D van
+`docs/rondes/ronde-11.md` ("Bij het bouwen van 11.3").
 
 Branches van dit spoor:
 
@@ -14,7 +14,8 @@ Branches van dit spoor:
 | `ronde-11-2a-snede-greep` | 11.2a: de snede en de greep van het pincet (P1–P12), twee tegenlezingen verwerkt | #66, samengevoegd in `main`; review R11.2 achteraf |
 | `ronde-11-2b-naald-rand` | 11.2b: de naald op de vastgehouden rand (P13–P17), twee tegenlezingen verwerkt | #69, samengevoegd in `main`; review R11.2 achteraf |
 | `ronde-11-2-herstel-r11-2` | Review R11.2 verwerkt (B1–B11): contact over de wandvlakken, P3-referentie opnieuw, B6/B8 blokkerend hersteld; tegenlezing T1–T7 verwerkt | #92 naar `main`, voorgesteld RH (anders R2); antwoord in issue #85 |
-| `ronde-11-3-criteria` | Criteria 11.3 (Q1–Q11), vier beslispunten besloten op 10 december; prototype in `scripts/dev/r11_3/` | nog geen |
+| `ronde-11-3-criteria` | Criteria 11.3 (Q1–Q11), vier beslispunten besloten op 10 december; prototype in `scripts/dev/r11_3/` | nog geen (zit in `ronde-11-3-gaten`) |
+| `ronde-11-3-gaten` | 11.3 gebouwd: de drukproef na T1 (Q1–Q11), tegenlezing T1–T7 verwerkt; model `ok-11.3` | PRNR naar `ronde-11-2-herstel-r11-2` (stapel op #92), voorgesteld R2 |
 | `ronde-11-4-criteria` | Criteria 11.4 (W1–W10, deel E), vanaf `ronde-11-3-criteria` (brengt dus ook de criteria van 11.3 mee); meting in `scripts/dev/r11_4/`; besloten op 11 december | pull request naar `main`, R0 (alleen criteria) |
 | `ronde-10-2-criteria` | Criteria 10.2 herschreven op het weefsel van ronde 11 (L10–L17), vanaf `main`; meting in `scripts/dev/r10_2/`; beslispunten 1 (naald gaat voor de wondrand) en 2 (volgorde 11.3, 11.4, 10.2) open | nog geen |
 
@@ -90,8 +91,12 @@ Branches van dit spoor:
    tegenlezer las het herstel (T1–T7, verslag onder "Tegenlezing van het herstel"): het contact rekent nu ook waar
    ribben van de wanden elkaar kruisen (en is daardoor sneller: 7–9 ms per beeld, `main` ongeveer 5), de melding bij
    glippen met de naald erin noemt de grens die echt net voorbij is, en de debrief telt de niet beoordeelde happen.
-2. **Daarna 11.3 bouwen** (`/ronde-bouw 11.3`), gestapeld op de pull request van het herstel: op `ronde-11-3-criteria`, criteria Q1–Q11 en de besluiten van
-   10 december in deel D van `docs/rondes/ronde-11.md`. Model `ok-11.3`.
+2. **11.3 is gebouwd** (14 december) op `ronde-11-3-gaten`, pull request PRNR op #92 (stapel; samenvoegen van onder naar
+   boven). Na de taak T1 krijgt elk steekgat "dicht in deze proef" of "lekt", met lekdruk of stroom en de oorzaak;
+   paneel en debrief uit dezelfde functie, een lek telt niet als fout. De tegenlezer vond zeven punten (drie
+   belangrijk), alle verwerkt. Open: de IC-versheidstest (te beslissen, punt 14) en een ontbrekende test in 11.2b
+   (verslag, "Wat nog niet klopt"). Speelmoment 11.3: een paar steken zetten en de drukproef lezen; is de rekdrempel
+   (besluit 4) goed gelegd?
 2b. **Criteria 11.4** staan in deel E (W1–W10) op `ronde-11-4-criteria`; besloten op 11 december (1 en 2 het voorstel;
    3: de prothese lekt "zoals in het echt", tot een bron of expert placeholder terugveer 0,90 met eerlijk label en een
    expertvraag met voorrang). Bouwen na 11.3, als stapel op die pull request.
@@ -151,6 +156,13 @@ Niet zelf samenvoegen.
     naald de andere rand vatte. De debrief telt ze nu. Voorstel: zo laten tot "één stelsel per gat" (punt 12) gebouwd
     is. Kies je niets: zo blijft het.
 
+14. **De IC-versheidstest is rood door de registerwaarden van 11.3.** De zes nieuwe `or.*`-waarden veranderen de
+    vingerafdruk van het register; daardoor faalt `expect(VERS).toBe(true)` in `content/test/r6bA4.test.ts` (de
+    andere versheidscontroles waarschuwen alleen). Het opnieuw maken van de analyse (`r6bA4_gevoeligheid.ts`, ongeveer
+    40 minuten, daarna `prioriteit.ts`) is werk van het IC-spoor. Voorstel: ik draai het op `ronde-11-3-gaten`, zoals bij
+    11.2b (`a8fb677`), en commit alleen de drie bestanden in `docs/kalibratie/`. Kies je niets: de CI van PRNR blijft
+    op die ene test rood tot het IC-spoor zijn bestanden opnieuw maakt.
+
 ## Voor de planner
 
 - 10.0 en 10.4 staan nog niet in `docs/tijdpad-R2.md`.
@@ -184,7 +196,7 @@ Niet zelf samenvoegen.
 Aannames A200–A399, vragen V200–V299. Uitgedeeld: A200–A221 en V200–V208 (rondes 9 en 10), A260–A265 en V240–V243
 (de meting voor ronde 11), A266–A274 en V244–V246 (11.1), A275–A280 en V247–V249 (11.2a, op zijn eigen branch),
 A286–A288 en A290–A295, V251–V252 (11.2a, na het herstel en de tegenlezingen), A281–A285, A289 en V250 (review
-R11.1), A296–A303 en V253–V254 (11.2b); 11.3 heeft in de criteria nog geen nummers uitgedeeld. A304–A308 en V255–V256 (review R11.2). Volgende vrije nummers: **A309 en V257**;
+R11.1), A296–A303 en V253–V254 (11.2b), A304–A308 en V255–V256 (review R11.2), A309–A312 en V257–V260 (11.3). Volgende vrije nummers: **A313 en V261**;
 A222–A259 en V209–V239 blijven ongebruikt, zodat de volgorde niet terugspringt. De lessen van het OK-spoor: 21–29
-(review R10.0), 36–39 (review R11.1) en 41–44 (review R11.2) in `docs/lessen-uit-reviews.md`; 34 en 35 zijn van het IC-spoor (pull
+(review R10.0), 36–39 (review R11.1), 41–44 (review R11.2) en 45 (tegenlezing 11.3) in `docs/lessen-uit-reviews.md`; 34 en 35 zijn van het IC-spoor (pull
 requests #49 en #53).

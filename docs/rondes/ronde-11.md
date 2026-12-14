@@ -1133,6 +1133,30 @@ ronde 10.0, 10.1 en review R10.0) en krijgt de end-to-endcontrole `OK ronde 11.3
 `OK_MODEL`. Wat niet in de lijst staat en dus gelijk moet blijven: alle gebeurtenissen, steken, gaten en de tekening van
 een poging (de drukproef leest alleen), de referenties van P3, P7, N11 en B11, en de export (geen nieuw veld).
 
+## Bij het bouwen van 11.3 (14 december 2026)
+
+Gebouwd op `ronde-11-3-gaten`; verslag in `docs/verslag-ronde-11-3.md`.
+
+1. **De lijst van Q7 aangevuld** (R1 in `ronde10-herstel.test.ts`, R4, en de hashes onder R3), zie de tabel hierboven.
+2. **Twee tests na de tests-eerst-commit verbeterd.** Q9 las `min`/`max` in plaats van `range_low`/`range_high`, en
+   toetste het bereik daardoor niet. Q10 eiste 1e-9; de vastgehouden rand is elastisch en wordt per punt gelezen
+   (11.2b), gemeten 1,6e-4 (piek) en 9e-4 (stroom). Nu 1e-3 voor de piek en 1 % voor de stroom, met dezelfde uitslag.
+3. **De debriefmaten van de drukproef verschijnen alleen als de taak klaar is** ("na de taak", Q5). Daardoor blijven de
+   referenties van P7 voor een onaf poging gelijk; voor afgeronde pogingen vallen de twee maten buiten de vergelijking
+   (R4).
+4. **Uit de tegenlezing (T1–T7)**, met de besluiten van de bouwer:
+   - een gat zonder draad noemt waarom: teruggetrokken, weggehaald, steek verloren, of de steek was niet af; een
+     spleet wordt ook dan genoemd;
+   - de oorzaak "naald" gaat vóór spleet en oprekking als hetzelfde gat zonder die twee ook lekt (besluit 3 blijft zo
+     zichtbaar);
+   - gaten van een hap die 11.2b niet kon beoordelen, krijgen "niet beoordeeld" en tellen niet mee (les 43);
+   - de piek van een gat rekent terug met de grens waarmee ze gemeten is;
+   - de piek van de draad is gelijk binnen 1e-5 tussen beeldsnelheden (gemeten 6e-7), niet bitgelijk;
+   - de stroom door een spleet heet een bovengrens;
+   - een proefdruk van 0 is een startfout.
+5. **Startfouten voor de delers** (les 11): zijwaartse stijfheid, scheurkracht en doorsnijkracht moeten groter dan
+   nul zijn.
+
 ---
 
 # Deel E — Subdoel 11.4: verschillende weefsels

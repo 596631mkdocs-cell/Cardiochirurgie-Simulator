@@ -165,3 +165,7 @@ waar het vandaan komt.
     gaan het diepst door elkaar op een knoop boven een vlak van de ander of op een kruising van twee ribben; met alleen
     knopen (of middens) kunnen ze ertussen door elkaar. Toets met een gedraaide stand en een stap in één keer, en draai
     een mutatie per soort contactpunt. (Review R11.2, B1; tegenlezing T1 en T2.)
+45. **Een oorzaak in de debrief volgt een tegenproef.** Noem een oorzaak alleen als de uitkomst zonder haar anders was
+    (een gat dat ook zonder oprekking lekt, lekt van de naald), en zeg bij iets dat ontbreekt waarom het ontbreekt
+    (teruggetrokken, verloren, niet af). Toets met een geval op de grens tussen twee oorzaken. (Tegenlezing 11.3, T1
+    en T2.)
