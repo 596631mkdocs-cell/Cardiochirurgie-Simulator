@@ -61,9 +61,9 @@ nu aan de beurt is. Prioriteit: blokkerend, belangrijk, uitstelbaar.
 
 | | Review | Spoor | PR en commit | Type | Prioriteit | Model | Reasoning | Afhankelijk van | Blokkeert | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | R11.2 (11.2a en 11.2b, achteraf) | OK | #66 en #69, diff `c9a153e`..`f765dfd` | R2, bundel | blokkerend | Astra | High | – | de bouw van 11.3 | 11 dec: klaar, issue #85 (11 bevindingen: 3 blokkerend B1, B6, B8); de OK-chat verwerkt met `/review-verwerken R11.2`, het overleg speelt de blokkerende proeven na |
+| 1 | R11.2 (11.2a en 11.2b, achteraf) | OK | #66 en #69; herstel in #92, `main` `c7220cc` | R2, bundel | afgehandeld | Astra | High | – | – | 14 dec: de OK-chat verwerkte alle elf bevindingen (issue #85), de gebruiker voegde #92 samen om 15:10 UTC, vóór mijn akkoord. Hercontrole door het overleg op `main` (14 dec): de herstel-tests B1, B3, B6, B7, B8, B9, B10, B11 slagen. B6 faalt zonder herstel op `c0b2ef6` met een echte uitkomst (−0,115 mm waar ≥ 0,1 verwacht); B1 en B8 zijn alleen door de tests van de bouwer gedekt (op `c0b2ef6` ontbreken hun helpers, dus geen eigen falende proef). Een tweede OK-chat verwerkte dezelfde review op `claude/dazzling-johnson-j9c1nk` zonder PR: dubbel werk, niet gebruiken |
 | 3 | RH R15.1 (issue #61), achteraf | IC | #59, in `main` als `4af1913` | RH | belangrijk | het overleg zelf | – | – | – | 10 dec: door de gebruiker samengevoegd vóór de hercontrole; het overleg speelt B1 na op `main` |
-| 2 | R17.3a (twaalf afleidingen uit het model), achteraf | IC | #80, samengevoegd als `f2a570e` (kop `5a72aec`, basis `c071a6b`) | R3 | belangrijk, blokkerend voor 17.3b | Astra | High | – | de bouw van 17.3b | 11 dec 22:00: door de gebruiker samengevoegd vóór de review (21:46); prompt klaar, wacht op Codex |
+| 2 | R17.3a (twaalf afleidingen uit het model), achteraf | IC | #80, samengevoegd als `f2a570e` (kop `5a72aec`, basis `c071a6b`) | R3 | belangrijk, blokkerend voor 17.3b | Astra 6.3 | High | – | de bouw van 17.3b | 14 dec 11:52 UTC: klaar, issue #91 (7 bevindingen B1–B7, geen blokkerende; advies eerst herstellen en hercontroleren); de IC-chat verwerkt met `/review-verwerken R17.3a` |
 
 Waarom R11.2 R2 High en geen R3: een snede, een greep en de naald op de rand zijn nieuwe mechanismen in het bestaande
 quasi-statische kussen van 11.1, geen nieuw model. Twee gestapelde pull requests in dezelfde module: één bundel. Van
@@ -85,7 +85,8 @@ twee keer (één R1, één R2) dezelfde commit nog eens, blind, één niveau hog
 
 | Datum | Review | Type | Model en reasoning | Duur | Verbruik | Bevindingen (blok./bel./klein) | Niet door de tegenlezer gevonden | Escalatie | Herstelwerk | Achteraf ontdekt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 dec | R11.2 | R2, bundel | Astra High | onbekend | onbekend | 3 blokkerend, 6 belangrijk, 2 klein | onbekend (de bouwer noemt in de PR geen tegenlezing met aantallen) | geen | volgt (OK-chat) | – |
+| 11 dec | R11.2 | R2, bundel | Astra High | onbekend | onbekend | 3 blokkerend, 6 belangrijk, 2 klein | onbekend (de bouwer noemt in de PR geen tegenlezing met aantallen) | geen | alle 11 verwerkt in #92 (14 dec) | – |
+| 14 dec | R17.3a | R3 | Astra 6.3 High | onbekend | onbekend | 0 blokkerend, 6 belangrijk, 1 klein | onbekend | geen | volgt (IC-chat) | – |
 
 ## Wat op de gebruiker wacht
 
