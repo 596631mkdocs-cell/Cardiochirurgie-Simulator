@@ -1846,7 +1846,7 @@ const importFile = p.locator('[data-testid="ok-import-file"]');
 await importFile.setInputFiles({ name: 'poging-r2-9.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(r10Old)) });
 await p.locator('[data-testid="ok-import"]').waitFor({ timeout: 5000 });
 const importOld = await p.locator('[data-testid="ok-import"]').innerText();
-check('OK review R10.0: een export zonder modelversie inlezen toont de melding over een ouder model, en speelt dezelfde poging na', /poging-r2-9\.json/.test(importOld) && /ouder model van de OK-fysica \(vóór ok-11\.2, zonder versie\)/.test(importOld) && /kan verschillen van de oorspronkelijke poging/.test(importOld) && /uitkomst van het naspelen is gelijk aan die in de export/.test(importOld) && (await r10Key()) === r10Before && r10Model === 'ok-11.2.1' && (await p.getByRole('dialog', { name: 'Resultaat' }).count()) === 1, importOld);
+check('OK review R10.0: een export zonder modelversie inlezen toont de melding over een ouder model, en speelt dezelfde poging na', /poging-r2-9\.json/.test(importOld) && /ouder model van de OK-fysica \(vóór ok-11\.2\.1, zonder versie\)/.test(importOld) && /kan verschillen van de oorspronkelijke poging/.test(importOld) && /uitkomst van het naspelen is gelijk aan die in de export/.test(importOld) && (await r10Key()) === r10Before && r10Model === 'ok-11.2.1' && (await p.getByRole('dialog', { name: 'Resultaat' }).count()) === 1, importOld);
 await importFile.setInputFiles({ name: 'poging-nu.json', mimeType: 'application/json', buffer: Buffer.from(r10Json) });
 await p.getByText(/poging-nu\.json/).waitFor({ timeout: 5000 });
 const importNow = await p.locator('[data-testid="ok-import"]').innerText();
@@ -1859,7 +1859,7 @@ check('OK review R10.0: een bestand dat geen OK-export is, wordt geweigerd met d
 await importFile.setInputFiles({ name: 'beoordeelde-bouw.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...JSON.parse(r10Json), model: 'ok-10.0' })) });
 await p.getByText(/beoordeelde-bouw\.json/).waitFor({ timeout: 5000 });
 const importReviewed = await p.locator('[data-testid="ok-import"]').innerText();
-check('OK review R10.0: een export van de beoordeelde bouw (ok-10.0) krijgt de melding over een ander model', /ander model van de OK-fysica \(ok-10\.0; dit is ok-11\.2\)/.test(importReviewed), importReviewed);
+check('OK review R10.0: een export van de beoordeelde bouw (ok-10.0) krijgt de melding over een ander model', /ander model van de OK-fysica \(ok-10\.0; dit is ok-11\.2\.1\)/.test(importReviewed), importReviewed);
 const { setup: r10Setup, ...r10Four } = JSON.parse(r10Json);
 await importFile.setInputFiles({ name: 'formaat-4.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...r10Four, format: 'dsim-or-poses/4' })) });
 await p.getByText(/formaat-4\.json/).waitFor({ timeout: 5000 });
