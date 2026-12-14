@@ -1,8 +1,12 @@
 # Werkstand OK-spoor
 
-Bijgewerkt: 2026-12-11 (pull request voor de criteria van 11.3 en 11.4, R0; criteria 10.2 herschreven op `ronde-10-2-criteria`, twee beslispunten open), 2026-12-11 (beslispunten 11.4 besloten), 2026-12-10 (criteria 11.4 geschreven op `ronde-11-4-criteria`; 11.3 wacht op review R11.2), 2026-12-10 (11.2a en 11.2b in `main` via #66 en #69, review R11.2 achteraf; criteria 11.3 geschreven en door de gebruiker besloten), 2026-12-07 (11.2b af: twee tegenlezingen verwerkt, pull request op 11.2a; 11.2a af en pull request #66), 2026-12-06 (pull request van het herstel #62; `main` met #51, #52 en #54 binnengehaald), 2026-12-05 (review R11.1 verwerkt, twee tegenlezingen verwerkt, `main` met #49 binnengehaald), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch).
+Bijgewerkt: 2026-12-14 (review R11.2 verwerkt, B1–B11, op `claude/dazzling-johnson-j9c1nk`), 2026-12-11 (pull request voor de criteria van 11.3 en 11.4, R0; criteria 10.2 herschreven op `ronde-10-2-criteria`, twee beslispunten open), 2026-12-11 (beslispunten 11.4 besloten), 2026-12-10 (criteria 11.4 geschreven op `ronde-11-4-criteria`; 11.3 wacht op review R11.2), 2026-12-10 (11.2a en 11.2b in `main` via #66 en #69, review R11.2 achteraf; criteria 11.3 geschreven en door de gebruiker besloten), 2026-12-07 (11.2b af: twee tegenlezingen verwerkt, pull request op 11.2a; 11.2a af en pull request #66), 2026-12-06 (pull request van het herstel #62; `main` met #51, #52 en #54 binnengehaald), 2026-12-05 (review R11.1 verwerkt, twee tegenlezingen verwerkt, `main` met #49 binnengehaald), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch).
 Branch van deze stand: `ronde-11-3-criteria` (vanaf `main`, met #73): criteria van subdoel 11.3, gaten met een grootte
 die lekken (deel D van `docs/rondes/ronde-11.md`, Q1–Q11). Nog geen pull request; nog niet gebouwd.
+
+**Review R11.2 (issue #85) is verwerkt** op `claude/dazzling-johnson-j9c1nk` (vanaf `main` `c0b2ef6`; nog geen pull
+request, het overleg beslist). Alle elf bevindingen zijn verwerkt, geen enkele afgewezen. De blokkerende B1, B6 en B8
+vragen een hercontrole. Model `ok-11.2.1`.
 
 Branches van dit spoor:
 
@@ -14,6 +18,7 @@ Branches van dit spoor:
 | `ronde-11-2b-naald-rand` | 11.2b: de naald op de vastgehouden rand (P13–P17), twee tegenlezingen verwerkt | #69, samengevoegd in `main`; review R11.2 achteraf |
 | `ronde-11-3-criteria` | Criteria 11.3 (Q1–Q11), vier beslispunten besloten op 10 december; prototype in `scripts/dev/r11_3/` | nog geen |
 | `ronde-11-4-criteria` | Criteria 11.4 (W1–W10, deel E), vanaf `ronde-11-3-criteria` (brengt dus ook de criteria van 11.3 mee); meting in `scripts/dev/r11_4/`; besloten op 11 december | pull request naar `main`, R0 (alleen criteria) |
+| `claude/dazzling-johnson-j9c1nk` | Review R11.2 verwerkt (B1–B11) op 11.2a en 11.2b | nog geen; het overleg beslist |
 | `ronde-10-2-criteria` | Criteria 10.2 herschreven op het weefsel van ronde 11 (L10–L17), vanaf `main`; meting in `scripts/dev/r10_2/`; beslispunten 1 (naald gaat voor de wondrand) en 2 (volgorde 11.3, 11.4, 10.2) open | nog geen |
 
 ## Waar we zijn
@@ -59,6 +64,18 @@ Branches van dit spoor:
   (kaakstop, contact in de lucht); verwerkt met tests die zonder herstel rood zijn, op drie na: de modelnaam
   (beslispunt 10), één stelsel per gat (beslispunt 12, gelabeld en gemeld) en de getallen in het criterium van P13
   (rondebestand 12k). Aannames A296–A303, vragen V253–V254.
+- **Review R11.2 verwerkt** (issue #85; `docs/verslag-ronde-11-2a.md` en `-2b.md`, onder "Review R11.2 verwerkt"):
+  - B1: contact op de getekende wanden, in beide richtingen en glijdend. De referentie van P3 is opnieuw gemaakt. De
+    rekentijd tijdens een greep is 3,84 ms per stap (grens 4).
+  - B2–B4: de greep en de meldingen. B3: de greep volgt de weg binnen een stap.
+  - B5: de normalen zijn bitgelijk aan 11.1.
+  - B6: bij glippen hangt de rand in de vorm van de grens.
+  - B7: een hangende rand wordt niet op scheuren beoordeeld, met een melding.
+  - B8: een uitsteek in een rand die in een ander stelsel gerekend wordt, telt niet, met een melding.
+  - B9–B10: de kaakstop en de weg terug.
+  - B11: het model heet `ok-11.2.1`.
+
+  Aannames A304–A311, vragen V255–V257, les 41.
 - **Ronde 10.2 tot en met 10.4** wachten tot 11.1 in `main` staat; de criteria van 10.2 en 10.3 worden dan opnieuw
   voorgelegd, op het nieuwe weefsel.
 
@@ -82,8 +99,9 @@ Branches van dit spoor:
 
 ## Volgende stap
 
-1. **Eerst review R11.2** (Astra, achteraf, issue "Review R11.2") verwerken met `/review-verwerken R11.2` zodra die
-   er is (besluit van de gebruiker, 10 december: 11.3 wacht daarop). Op 10 december stond het issue er nog niet.
+1. **Review R11.2 is verwerkt** (14 december). Het overleg doet de hercontrole van B1, B6 en B8 en beslist over een
+   pull request van `claude/dazzling-johnson-j9c1nk` (voorstel: R2, hercontrole RH). Daarna gaan `ronde-11-3-criteria`
+   en de stapel daarboven op `main` met dit herstel.
 2. **Daarna 11.3 bouwen** (`/ronde-bouw 11.3`): op `ronde-11-3-criteria`, criteria Q1–Q11 en de besluiten van
    10 december in deel D van `docs/rondes/ronde-11.md`. Model `ok-11.3`.
 2b. **Criteria 11.4** staan in deel E (W1–W10) op `ronde-11-4-criteria`; besloten op 11 december (1 en 2 het voorstel;
@@ -140,6 +158,23 @@ Niet zelf samenvoegen.
     scherm niet uit bij het getekende gat; de app meldt het. Voorstel: een eigen subdoel (11.2c), criteria eerst. Kies
     je niets: alleen gemeld en gelabeld.
 
+13. **De grens van P3 bij 30° is 0,15 mm (was 0,1)**, na review R11.2 B1. De nieuwe referentie laat de wanden langs
+    elkaar glijden. Het product ligt er 0,125 mm naast; vóór B1 was dat 0,190. Strenger contact verandert dat niet; het
+    is de corotationele benadering. Voorstel: zo vastleggen. Kies je niets: de 0,15 blijft staan, en het overleg kan
+    de grens bij de hercontrole terugzetten.
+14. **De hangende rand en scheuren** (B7, A309, V255). Het insteekgat in een rand die aan de naald hangt, wordt niet op
+    scheuren beoordeeld; de app meldt dat. Er zijn drie mogelijkheden:
+    - (a) zo laten (voorstel);
+    - (b) wel scheuren tellen en P15 aanscherpen;
+    - (c) een subdoel waarin de rand met de naald meegaat.
+
+    Kies je niets: (a).
+15. **Een uitsteek in een rand die het model in een ander stelsel rekent** (B8, A305, V256) telt niet. Voorstel: zo
+    tot het subdoel van punt 12 (één stelsel per gat). Kies je niets: zo blijft het.
+
+Punt 9 is voor het contact opgelost (B1, A306); de tafel en het rooster blijven open. Punt 10 is opgelost met
+`ok-11.2.1` (B11). Punt 12 wordt nu zonder beoordeling gemeld (B8).
+
 ## Voor de planner
 
 - 10.0 en 10.4 staan nog niet in `docs/tijdpad-R2.md`.
@@ -163,13 +198,17 @@ Niet zelf samenvoegen.
   hervat).
 - `fysica-ontwerper` is voor 11.1 één keer ingezet (de omgeklapte tekening bij N6); voor 11.2b niet.
 - 11.2b: beide tegenlezingen liepen, de tweede op het tweede model.
+- Review R11.2: `fysica-ontwerper` (Fable) één keer ingezet voor de rekentijd van het nieuwe contact (B1). Hij stopte op
+  de weeklimiet van Fable (die gaat op 15 december om 22.00 UTC weer open) en liet niets achter; de versnelling is
+  zonder hem gebouwd. Geen tegenlezing van het herstel gedraaid; de hercontrole doet het overleg.
 
 ## Nummers
 
 Aannames A200–A399, vragen V200–V299. Uitgedeeld: A200–A221 en V200–V208 (rondes 9 en 10), A260–A265 en V240–V243
 (de meting voor ronde 11), A266–A274 en V244–V246 (11.1), A275–A280 en V247–V249 (11.2a, op zijn eigen branch),
 A286–A288 en A290–A295, V251–V252 (11.2a, na het herstel en de tegenlezingen), A281–A285, A289 en V250 (review
-R11.1), A296–A303 en V253–V254 (11.2b); 11.3 heeft in de criteria nog geen nummers uitgedeeld. Volgende vrije nummers: **A304 en V255**;
+R11.1), A296–A303 en V253–V254 (11.2b), A304–A311 en V255–V257 (review R11.2); 11.3 heeft in de criteria nog geen
+nummers uitgedeeld. Volgende vrije nummers: **A312 en V258**;
 A222–A259 en V209–V239 blijven ongebruikt, zodat de volgorde niet terugspringt. De lessen van het OK-spoor: 21–29
-(review R10.0) en 36–39 (review R11.1) in `docs/lessen-uit-reviews.md`; 34 en 35 zijn van het IC-spoor (pull
+(review R10.0), 36–39 (review R11.1) en 41 (review R11.2) in `docs/lessen-uit-reviews.md`; 34 en 35 zijn van het IC-spoor (pull
 requests #49 en #53).

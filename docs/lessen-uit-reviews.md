@@ -152,3 +152,8 @@ waar het vandaan komt.
     Neem de waarde over bij de handeling van de gebruiker (de klik), niet pas als het model de toestand bereikt, en laat
     een getypte waarde daarna staan. Test ook de volgorde "handeling, typen, toestand gaat in", niet alleen "toestand
     gaat in, typen". (Review R17.1 B2, vervolg.)
+41. **Een referentie die dezelfde vereenvoudiging maakt als het product, bewijst niets over die vereenvoudiging.**
+    Laat de referentie het mechanisme dat je test (hier het glijden van de wanden) zelf exact rekenen, en speel een
+    proef die er buiten valt (een knoop die naast zijn rustpartner terechtkomt). Toets bij een stelsel dat de
+    ene rand anders rekent dan de andere ook de overgang naar de andere rand. (Review R11.2, B1 en B8.)
+

@@ -202,3 +202,30 @@ herstel `71fc26a`).
 - Twee tegenlezingen, blind voor elkaar (besluit van 3 december, punt 3): de eerste met de subagent `tegenlezer`
   zoals hij is, de tweede met dezelfde subagent op het tweede model. Beide braken af op een verbruiksgrens en zijn na
   het herstel van die grens hervat, met hun eigen eerdere werk.
+
+## Review R11.2 verwerkt (issue #85, B1–B5)
+
+Op branch `claude/dazzling-johnson-j9c1nk`. Elke bevinding is eerst nagespeeld met de proef van de reviewer.
+
+- **B1, blokkerend, verwerkt.** Het contact tussen de wanden werkt nu op de getekende wanden, in beide richtingen: de
+  knopen van de ene wand tegen de driehoeken van de andere, en ze glijden zonder wrijving langs elkaar (A306; A293
+  vervalt). Tests `B1 ...` in `ronde11-2.test.ts`. De overlap is hoogstens 0,037 mm bij duwen van 1 en 1,5 mm op vier
+  plekken aan beide kanten, en 0,004 mm bij 30° scharnieren. Het punt van de reviewer (1,05; −2,05) heeft geen overlap
+  meer. De referentie van P3 is opnieuw gemaakt met hetzelfde contact in één richting (`scripts/dev/r11_2/referentie.ts`;
+  er werd een niet-bestaande rij −1 gelezen, en een knoop op een knik krijgt een tweede koppeling). De grens van P3 bij
+  30° gaat van 0,1 naar 0,15 mm: het product ligt er 0,125 mm naast (vóór B1 0,190). Strenger contact of contact in
+  één richting verandert dat niet. Dit is een beslispunt voor het overleg. P4: de tafelproef volgt de diepste stap
+  (0,009 mm, A311); het rooster telt 60/60.
+- **B2, verwerkt** (commit 292459e). Een pincet pakt alleen als het werkpunt op of onder het getekende oppervlak ligt.
+- **B3, verwerkt.** Binnen een fysicastap volgt de greep de weg langs de beeldeindes (A307); test `B3 korte puls`.
+- **B4, verwerkt** (292459e). Sluiten op het oppervlak zelf naast de hap geeft dezelfde uitleg.
+- **B5, verwerkt.** De normalen van de wondrij worden berekend zoals in de maas van 11.1 (`wondnormalen.ts`, A310).
+  Test `B5 normalen`: bitgelijk onder een scheve belasting. Het oude gemiddelde week af.
+
+Rekentijd na B1, met `scripts/dev/r11_fysica_ok.mjs --greep --rondes=5` op de meetmachine:
+- tijdens een greep gemiddeld 3,84 ms per stap (grens 4; vóór B1 1,72), p95 5,60 ms;
+- hard duwen 5 tot 8,6 ms per stap;
+- van de klik op T1 tot en met de wondmaas 2318 ms (eerder 2413–2679).
+
+Modelwissel: de fysica-ontwerper (Fable) is één keer ingezet voor de rekentijd van het contact. Hij stopte op de
+weeklimiet zonder resultaat. De versnelling (PDAS, de helling, opbouw van het veld alleen waar nodig) is eigen werk.

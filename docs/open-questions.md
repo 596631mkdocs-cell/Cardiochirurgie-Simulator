@@ -456,3 +456,10 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   adolescent, en na een Fallot- of VSD-correctie? Nu zijn neonaat en kind opgevuld uit zuigeling en volwassene (A514).
 - **V367** (IC 17.3a, tegenlezing T8) Kloppen de richtingen van het voorwand- en onderwandgebied, het beeld van het
   rechterbundeltakblok (late R in V1, late S in I) en de septale q zoals het model ze tekent (A516)?
+- **V255** (review R11.2, B7) Scheurt een wondrand die aan de naald hangt (het pincet heeft losgelaten) als de naald
+  zijwaarts beweegt, en bij welke beweging? Het model beoordeelt dat niet (A309); de rand gaat niet met de naald mee.
+- **V256** (review R11.2, B8) Hoe vat een chirurg met één hap beide randen als hij de ene rand met een pincet geëverteerd
+  houdt: steekt hij door beide in één beweging, of per rand? Het model beoordeelt een uitsteek in een rand die het in
+  een ander stelsel rekent niet (A305).
+- **V257** (review R11.2, B1) Glijden de wondwanden zonder wrijving langs elkaar als een rand geëverteerd wordt, of
+  houden ze elkaar enigszins vast (vocht, weefselvezels)? Het model rekent zonder wrijving (A306).

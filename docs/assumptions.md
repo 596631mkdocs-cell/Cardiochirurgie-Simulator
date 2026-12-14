@@ -1025,7 +1025,8 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A293** (11.2a, tweede tegenlezing T2) Het contact tussen de wondwanden (A278) houdt alleen knopen uit elkaar die in
   rust tegenover elkaar lagen. Kantelt een rand, dan schuiven de wanden langs elkaar en komen andere punten tegenover
   elkaar te liggen: bij 60° kantelen ligt de ene wand tot 0,85 mm in de andere (het eigen maatgetal `overlap()` zegt
-  0,14 mm). Paneel en debrief zeggen dit; een contact op de werkelijke afstand is niet gebouwd.
+  0,14 mm). Paneel en debrief zeggen dit; een contact op de werkelijke afstand is niet gebouwd. (Vervallen na review
+  R11.2, B1: zie A306.)
 - **A294** (11.2a, tweede tegenlezing T5) Hoe ver een rand mee kantelt voordat hij glipt, hangt af van waar langs de
   wond het pincet sluit: op de plaats kantelen glipt bij 62° tot 80° binnen 1 mm, met de kolommen van het rooster
   (0,5 mm). Langs de scharnierbaan tot 90° is de kleinste cel 0,33 op x = 0 en 0,28 op x = 8,4. Paneel en debrief zeggen
@@ -1033,7 +1034,8 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A295** (11.2a, tweede tegenlezing T7 en T8) Opent het pincet tussen twee fysicastappen, dan telt de beweging van de
   hand sinds de laatste stap niet meer mee voor de greep (hoogstens één stap van 1/120 s): de rand wordt losgelaten op
   zijn stand van die stap. De normalen van de getekende wondrij volgen zonder greep niet bitgelijk die van 11.1 (tot
-  0,3°, onzichtbaar); de posities wel. P7 toetst de posities.
+  0,3°, onzichtbaar); de posities wel. P7 toetst de posities. (Review R11.2, B5: de normalen zijn sindsdien wel gelijk
+  aan die van 11.1; zie A310.)
 - **A296** (11.2b) De naald leest de vastgehouden rand in één plaatselijk stelsel per steek: plek en assen van het
   herbouwde oppervlak op één rustpunt, waar de punt drukte (voorstel §3.4). De naaldstand gaat daar star heen; de
   prik-, scheur- en uitsteekwet van ronde 7 en de uitlezing op de maas van 11.1 gelden er ongewijzigd. Zolang de naald
@@ -1195,3 +1197,42 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   de gesloten lijst afgekapt en staat volledig in de tooltip en in de opengeklapte lijst. De titels zelf blijven zoals
   het register ze geeft. De knop Opmerking heet voor een schermlezer "Opmerking bij <id>, <profiel>"; in beeld blijft
   het "Opmerking".
+- **A304** (review R11.2, B10) De weg terug van de naald naar het rustkussen zet Newtonstappen met de hellingen en de
+  draai van de normaal. Het aantal rondes staat in het register met bereik 20–40 (was 15–40); bij 15 haalt hij op een
+  rooster over de rand bij 90° de 0,001 mm niet overal.
+- **A305** (review R11.2, B8) Een uitsteek die in een ander stelsel gerekend wordt dan de rand waar hij uitkomt, en
+  verder dan `or.wond_uitsteek_afwijking_mm` (0,5 mm, eigen modelkeuze) van het getekende gat ligt, beoordeelt het model
+  niet: geen steek, geen fout, wel een eigen melding met de afstand en wat wel kan (de rand loslaten vóór de insteek, of
+  per rand steken). Dat geldt voor een steek uit de vastgehouden rand naar de overkant (die in het stelsel van de rand
+  gerekend wordt, A298) en omgekeerd voor een steek die buiten de vastgehouden rand begint en erin uitkomt (die de rand
+  niet ziet). Het gat blijft getekend, de draad gaat weg bij het uittrekken.
+- **A306** (review R11.2, B1) Het contact tussen de wondwanden houdt elke knoop van de ene wand aan zijn kant van de
+  andere wand zoals die getekend is (driehoeken van boven naar beneden), recht over de wond gemeten (langs z), in beide
+  richtingen. De wanden glijden zonder wrijving langs elkaar: de spleet wordt gelineariseerd met de helling van de
+  driehoek, en het glijden van de wand onder een duw zit in de oplossing. Actieve verzameling zonder geheugen tussen
+  stappen, hoogstens 5 rondes, stopgrens 0,02 mm, een kleine toegeving (1e-3) tegen overbepaling waar beide richtingen
+  tegelijk drukken. Gemeten: hoogstens 0,037 mm in elkaar bij de proeven van B1 (duw 1 en 1,5 mm, vier plekken, beide
+  kanten), 0,004 mm bij 30° scharnieren. Vervangt A293. De referentie van P3 rekent hetzelfde contact in één richting
+  (knopen van A tegen de driehoeken van B, met een tweede koppeling op een knik van wand B) met Newton tot convergentie;
+  het product ligt daar bij 30° 0,125 mm naast (vóór B1 0,190 mm), aan de bodem van de snede, door de corotationele
+  benadering van het product en niet door het contact. Rekentijd tijdens een greep gemiddeld 3,84 ms per stap (was 1,72).
+- **A307** (review R11.2, B3) Binnen één fysicastap volgt de greep de weg van het pincet langs de standen aan het eind
+  van de beelden in die stap, maar alleen op de knikken van de weg van de hand (beoordeeld vanaf de stand van de hand
+  aan het begin van de stap). Een korte puls die binnen één stap heen en terug gaat, wordt zo bij elke timing even ver
+  gevoeld, en dezelfde gebroken weg geeft bij elke beeldsnelheid dezelfde stukken (P5). Een puls korter dan één beeld
+  blijft onzichtbaar.
+- **A308** (review R11.2, B6) Glipt de rand terwijl de naald erin zit, dan blijft hij hangen in de vorm van de laatste
+  stand op de weg van die stap waarin alle grenzen nog golden (16 keer halveren), niet in de vorm voorbij de grens.
+- **A309** (review R11.2, B7) Hangt de rand aan de naald (A299), dan beoordeelt het model het insteekgat in die rand
+  niet op scheuren: de rand volgt de naald niet, dus de zijwaartse belasting die het model rekent, is niet die van een
+  echte hangende rand. De app meldt één keer per hangende rand dat de belasting boven de scheurgrens ligt maar niet is
+  beoordeeld. Een vastgeklemde rand scheurt zoals in ronde 7.
+- **A310** (review R11.2, B5) Waar de twee kopieën van de wondrij op dezelfde plek getekend worden, krijgen ze de normaal
+  die één punt in de maas van 11.1 krijgt: de vlaknormalen van alle driehoeken aan beide kopieën, in de volgorde van de
+  index in enkele precisie opgeteld zoals Three.js dat doet. Daarmee is de tekening zonder open wond bitgelijk aan 11.1,
+  posities en normalen.
+- **A311** (review R11.2, P4 na B1) In de proef van P4 (glippen tegen de tafel) zakt de losse bodem met het nieuwe
+  contact nog 0,009 mm in de tafel (was meer); de proef eist nu meer dan 0,005 mm en volgt de diepste stap. Het rooster
+  van P4 (120 standen) telt nu 60 keer vastgehouden en 60 keer geglipt: 54 keer opgerekt, 5 keer volumegrens, 1 keer
+  tafel (vóór B1: 61 en 59, met 53 keer opgerekt).
+

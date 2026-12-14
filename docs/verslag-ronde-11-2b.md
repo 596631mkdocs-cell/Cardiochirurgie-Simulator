@@ -159,3 +159,21 @@ greep in zat, 8 mm verderop. Opgelost met de regel dat alleen een insteek in de 
 38. Test en meting: de meting van de kanteling rekent uit het stelsel, onafhankelijk van de debrief.
 39. Een herstel is zelf een wijziging: de nieuwe zin in het label is getoetst; de oude is weg.
 40. Een grens aan beide kanten: de prikkracht recht omlaag is getoetst tegen de prikkracht op het vlakke kussen.
+
+## Review R11.2 verwerkt (issue #85, B6–B11)
+
+- **B6, blokkerend, verwerkt.** Glipt de rand met de naald erin, dan blijft hij hangen in de vorm van de laatste stand
+  binnen alle grenzen (A308). Test `B6 hangen op de grens`: +8 en +4 mm in één stap; volumes, kracht en tafel blijven
+  binnen de grenzen, ook in de tien stappen daarna.
+- **B7, verwerkt.** Hangt de rand aan de naald, dan wordt het insteekgat niet op scheuren beoordeeld, en de app meldt
+  dat één keer (A309, V255). Een vastgeklemde rand scheurt nog zoals in ronde 7. Test `B7 hangende rand`. Beslispunt:
+  zo laten, of de rand laten meegaan met de naald (nieuw subdoel).
+- **B8, blokkerend, verwerkt.** Een uitsteek die in een ander stelsel gerekend wordt dan de rand waar hij uitkomt, en
+  verder dan 0,5 mm (`or.wond_uitsteek_afwijking_mm`) van het getekende gat ligt, telt niet als steek en niet als fout.
+  Daarbij hoort een eigen melding met de afstand en met wat wel kan; dat geldt ook omgekeerd (A305, V256). Test `B8`
+  met en zonder pincet en omgekeerd. T4 is bijgewerkt.
+- **B9, verwerkt** (292459e). Na een kaakstop rekent de debrief met de getekende punt.
+- **B10, verwerkt** (292459e). De weg terug gebruikt Newtonstappen; het minimum is 20 rondes (A304).
+- **B11, verwerkt.** Het model heet nu `ok-11.2.1`. Twee referentie-exports met het model `ok-11.2`, één van 11.2a
+  (06219c1) en één van 11.2b (c0b2ef6), krijgen bij het inlezen de melding dat het een ander model is. Ze spelen na met
+  de uitkomst die de test vastlegt. Regels met de markering `// P7 M1` zijn aangepast, en ook de end-to-end.
