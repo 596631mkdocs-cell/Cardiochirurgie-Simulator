@@ -825,6 +825,32 @@ describe('Ronde 11.2b: tweede tegenlezing', () => {
 });
 
 describe('Review R11.2: herstel', () => {
+  it('B7 hangende rand: openen alleen scheurt niet; zijwaarts bewegen scheurt de hangende rand zoals de vastgeklemde (P15 aangescherpt)', () => {
+    // The reviewer's probe: the needle in the edge at 30°, the forceps open from frame 25 (hanging) or closed (clamped);
+    // then the centre of the needle moves 5 mm along x in the frame of the edge, in 36 steps of 1/120 s.
+    const tears: Record<string, number[]> = {};
+    for (const [name, release] of [['hangend', 25], ['geklemd', null]] as const) {
+      const a = inEdge(30, release);
+      expect(a.sim.inTissue, name).toBe(true);
+      expect(a.sim.wond?.vast, name).toBe('A');
+      expect(a.sim.greep === null, name).toBe(release !== null);
+      // Opening alone: no tear (the transfer itself, P15).
+      expect(a.sim.events.some((ev) => ev.kind === 'scheur'), name).toBe(false);
+      if (release !== null) expect(a.sim.events.slice(a.released).some((ev) => ev.kind === 'pincet' && /volgt de rand niet en scheurt hij uit/.test(ev.text)), name).toBe(true);
+      const forceps: ForcepsPose = release !== null ? { ...a.at, open: 4 } : a.at;
+      for (let i = 1; i <= 36; i++) {
+        const q = poseNaarWereld(a.r, { c: [a.c[0] + (5 * i) / 36, a.c[1], a.c[2]], theta: a.th, yaw: 0, roll: 0 });
+        a.sim.update(1 / 120, q.c, q.theta, q.yaw, q.roll, forceps);
+      }
+      tears[name] = a.sim.events.filter((ev) => ev.kind === 'scheur').map((ev) => ev.t);
+    }
+    // Both tear, by the same law and at the same moments: the hanging edge stands where the forceps left it.
+    expect((tears.geklemd as number[]).length).toBeGreaterThan(0);
+    expect(tears.hangend).toEqual(tears.geklemd);
+    // And the note says so.
+    expect(wondNote(wondParams())).toMatch(/Het loslaten zelf scheurt de rand niet; beweegt de naald daarna zijwaarts, dan scheurt de hangende rand/);
+  }, 120_000);
+
   it('schrijft de invoer voor B11 (alleen met R11_2_SCHRIJF=b11 en R11_2_B11_UIT=<pad>)', () => {
     if (process.env.R11_2_SCHRIJF !== 'b11' || !process.env.R11_2_B11_UIT) return;
     const a = biteWithHolder(60, 40);
