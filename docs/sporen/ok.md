@@ -13,7 +13,7 @@ Branches van dit spoor:
 | `ronde-11-2-randen` | Criteria 11.2 (alleen docs) | #51, samengevoegd in `main` (`73f7f05`) |
 | `ronde-11-2a-snede-greep` | 11.2a: de snede en de greep van het pincet (P1–P12), twee tegenlezingen verwerkt | #66, samengevoegd in `main`; review R11.2 achteraf |
 | `ronde-11-2b-naald-rand` | 11.2b: de naald op de vastgehouden rand (P13–P17), twee tegenlezingen verwerkt | #69, samengevoegd in `main`; review R11.2 achteraf |
-| `ronde-11-2-herstel-r11-2` | Review R11.2 verwerkt (B1–B11): contact over de wandvlakken, P3-referentie opnieuw, B6/B8 blokkerend hersteld | pull request naar `main`, voorgesteld R2 |
+| `ronde-11-2-herstel-r11-2` | Review R11.2 verwerkt (B1–B11): contact over de wandvlakken, P3-referentie opnieuw, B6/B8 blokkerend hersteld; tegenlezing T1–T7 verwerkt | #92 naar `main`, voorgesteld RH (anders R2); antwoord in issue #85 |
 | `ronde-11-3-criteria` | Criteria 11.3 (Q1–Q11), vier beslispunten besloten op 10 december; prototype in `scripts/dev/r11_3/` | nog geen |
 | `ronde-11-4-criteria` | Criteria 11.4 (W1–W10, deel E), vanaf `ronde-11-3-criteria` (brengt dus ook de criteria van 11.3 mee); meting in `scripts/dev/r11_4/`; besloten op 11 december | pull request naar `main`, R0 (alleen criteria) |
 | `ronde-10-2-criteria` | Criteria 10.2 herschreven op het weefsel van ronde 11 (L10–L17), vanaf `main`; meting in `scripts/dev/r10_2/`; beslispunten 1 (naald gaat voor de wondrand) en 2 (volgorde 11.3, 11.4, 10.2) open | nog geen |
