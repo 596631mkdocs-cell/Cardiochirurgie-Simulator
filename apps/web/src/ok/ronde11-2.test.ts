@@ -1299,6 +1299,23 @@ describe('Review R11.2: herstel', () => {
     }
   }, 120_000);
 
+  it('B1 na de tegenlezing: een duw in één stap van 1/120 s en een gedraaide greep laten de getekende wanden aan beide kanten niet door elkaar gaan', () => {
+    // Tegenlezing of the repair (T2): the contact must hold the walls apart in one step (no passes to spread over), and
+    // where the walls cross along their edges, not at a node or a face (T1: a twisted grasp, side B).
+    const cases = [
+      { side: 'A', pitch: 90, turn: -45, push: 1.5, span: 1 / 120 },
+      { side: 'B', pitch: 90, turn: 45, push: 1.5, span: 1 / 120 },
+      { side: 'A', pitch: 60, turn: -35, push: 0.75, span: 0.1 },
+      { side: 'B', pitch: 60, turn: 35, push: 0.75, span: 0.1 },
+    ] as const;
+    for (const c of cases) {
+      const g = grasped(c.side);
+      go(g.sim, g.at, { ...g.at, p: [0, 0, g.p0[2] - sign(c.side) * c.push], pitch: c.pitch, turn: c.turn }, c.span);
+      const o = wallOverlap(g.sim, 0, 6);
+      expect(o.worst, JSON.stringify(c)).toBeLessThanOrEqual(0.05);
+    }
+  }, 120_000);
+
   /** The reviewer's B2: the needle presses the pad down next to the open forceps at (0,8, y, −1); then the forceps closes at height y. */
   const overDent = (y: (surface: number) => number) => {
     const f = forcepsAttempt();

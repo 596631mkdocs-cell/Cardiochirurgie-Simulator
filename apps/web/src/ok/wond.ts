@@ -163,7 +163,7 @@ export function wondSpec(mesh: MeshSpec, p: WondParams, thickness: number, ids: 
 /** One coupling on the wound mesh: its sparse row and its full solution K⁻¹c on the free dofs. */
 export interface Rij { dofs: Int32Array; wt: Float64Array; v: Float64Array }
 /** Review R11.2 (B1): a contact between the walls, as the (node, weight) terms of its gap along z. */
-interface Contact {
+export interface Contact {
   /** Which point of which wall: the same key in the next pass or step is the same contact. */
   key: number;
   terms: [number, number][];
@@ -958,6 +958,17 @@ function hitFace(f: Faces, x: Float64Array, pt: [number, number][]): [number, nu
   return best;
 }
 
+/** Tegenlezing of the repair (T3): what `WondToestand.zet` starts from, kept to solve from again. */
+export interface WondStand {
+  u: Float64Array;
+  x: Float64Array;
+  actief: Set<number>;
+  gezien: Contact[] | null;
+  pose: number[] | null;
+  meting: GreepMeting;
+  energy: number;
+}
+
 /** The wound of one attempt: at rest, or with one edge in the forceps. */
 export class WondToestand {
   private greep: Greep | null = null;
@@ -973,6 +984,8 @@ export class WondToestand {
   private pose: number[] | null = null;
   /** Review R11.2 (B1): the points of the walls held against the other wall in this grasp. */
   private punten: { side: Zijde; pt: [number, number][] }[] = [];
+  /** Review R11.2 (tegenlezing T1): the edges of each wall near the grasp, whose crossings are contacts too. */
+  private ribben: Record<Zijde, [number, number][]> = { A: [], B: [] };
   private energy = 0;
   private readonly u: Float64Array;
   private readonly x: Float64Array;
@@ -1027,6 +1040,7 @@ export class WondToestand {
     this.paren = m.parenBij(x, p.contactReach);
     this.wandKnopen = { A: m.wandKnopen('A', x, p.contactReach), B: m.wandKnopen('B', x, p.contactReach) };
     this.punten = this.wandPunten();
+    this.ribben = { A: this.wandRibben('A'), B: this.wandRibben('B') };
     this.actief = new Set();
     this.gezien = null;
     this.pose = null;
@@ -1041,6 +1055,7 @@ export class WondToestand {
     this.paren = [];
     this.wandKnopen = { A: [], B: [] };
     this.punten = [];
+    this.ribben = { A: [], B: [] };
     this.actief = new Set();
     this.gezien = null;
     this.pose = null;
@@ -1161,7 +1176,6 @@ export class WondToestand {
     const seen = warm ? this.gezien : null;
     this.gezien = null;
     for (let pass = 0; pass < CONTACT_PASSES; pass++) {
-
       // The contacts of the shape as it is now; the linear gap of each in the field that made this shape. At the start
       // of a step the shape is the one the last step ended with, whose contacts that step's check already found.
       const next = pass === 0 && seen ? seen : this.contacten(x).filter((c) => gapOf(c, x) < CONTACT_MARGIN);
@@ -1259,6 +1273,22 @@ export class WondToestand {
     return this.meting;
   }
 
+  /** Tegenlezing of the repair (T3): the state of the grasp as it is now, to solve from again (`herstel`). */
+  bewaar(): WondStand {
+    return { u: Float64Array.from(this.u), x: Float64Array.from(this.x), actief: new Set(this.actief), gezien: this.gezien, pose: this.pose, meting: this.meting, energy: this.energy };
+  }
+
+  /** Back to a state that `bewaar` kept, in the same grasp. */
+  herstel(s: WondStand) {
+    this.u.set(s.u);
+    this.x.set(s.x);
+    this.actief = new Set(s.actief);
+    this.gezien = s.gezien;
+    this.pose = s.pose;
+    this.meting = s.meting;
+    this.energy = s.energy;
+  }
+
   /** What the grasp measured in its last step. */
   gemeten(): GreepMeting {
     return this.meting;
@@ -1312,14 +1342,84 @@ export class WondToestand {
       for (const [n, w] of side === 'A' ? pt : hit) terms.push([n, -w]);
       out.push({ key, terms });
     });
+    // Where an edge of one wall crosses an edge of the other (seen along z), the walls can pass through each other
+    // between the points above, deepest at the crossing (tegenlezing of the repair, T1): the crossing is a contact too.
+    const base = this.punten.length;
+    const eB = this.ribben.B;
+    const bins = new Map<number, number[]>();
+    eB.forEach(([p, q], id) => {
+      const [i0, i1] = [Math.floor(Math.min(x[DIM * p] as number, x[DIM * q] as number) / FACE_BIN), Math.floor(Math.max(x[DIM * p] as number, x[DIM * q] as number) / FACE_BIN)];
+      const [j0, j1] = [Math.floor(Math.min(x[DIM * p + 1] as number, x[DIM * q + 1] as number) / FACE_BIN), Math.floor(Math.max(x[DIM * p + 1] as number, x[DIM * q + 1] as number) / FACE_BIN)];
+      for (let a = i0; a <= i1; a++) {
+        for (let b = j0; b <= j1; b++) {
+          const k = binKey(a, b);
+          const list = bins.get(k);
+          if (list) list.push(id);
+          else bins.set(k, [id]);
+        }
+      }
+    });
+    this.ribben.A.forEach(([a1, a2], ia) => {
+      const ax = x[DIM * a1] as number; const ay = x[DIM * a1 + 1] as number;
+      const dx = (x[DIM * a2] as number) - ax; const dy = (x[DIM * a2 + 1] as number) - ay;
+      const seen = new Set<number>();
+      const [i0, i1] = [Math.floor(Math.min(ax, ax + dx) / FACE_BIN), Math.floor(Math.max(ax, ax + dx) / FACE_BIN)];
+      const [j0, j1] = [Math.floor(Math.min(ay, ay + dy) / FACE_BIN), Math.floor(Math.max(ay, ay + dy) / FACE_BIN)];
+      for (let bi = i0; bi <= i1; bi++) {
+        for (let bj = j0; bj <= j1; bj++) {
+          for (const ib of bins.get(binKey(bi, bj)) ?? []) {
+            if (seen.has(ib)) continue;
+            seen.add(ib);
+            const [b1, b2] = eB[ib] as [number, number];
+            if (b1 === a1 || b1 === a2 || b2 === a1 || b2 === a2) continue;
+            const bx = x[DIM * b1] as number; const by = x[DIM * b1 + 1] as number;
+            const ex = (x[DIM * b2] as number) - bx; const ey = (x[DIM * b2 + 1] as number) - by;
+            const det = dx * ey - dy * ex;
+            if (!(Math.abs(det) > GRID_EPS * GRID_EPS)) continue;
+            const s = ((bx - ax) * ey - (by - ay) * ex) / det;
+            const t = ((bx - ax) * dy - (by - ay) * dx) / det;
+            if (s < 0 || s > 1 || t < 0 || t > 1) continue;
+            out.push({ key: base + ia * eB.length + ib, terms: [[b1, 1 - t], [b2, t], [a1, -(1 - s)], [a2, -s]] });
+          }
+        }
+      }
+    });
+    return out;
+  }
+
+  /** Review R11.2 (tegenlezing T1): the drawn edges of a wall near the grasp (of its triangles; none between two shared nodes). */
+  private wandRibben(side: Zijde): [number, number][] {
+    const m = this.mesh;
+    const shared = (n: number) => n < m.n0 && (m.copyA[n] as number) < 0;
+    const rows = this.wandKnopen[side];
+    const out: [number, number][] = [];
+    const seen = new Set<number>();
+    const edge = (p: number, q: number) => {
+      const key = Math.min(p, q) * m.n + Math.max(p, q);
+      if (seen.has(key) || (shared(p) && shared(q))) return;
+      seen.add(key);
+      out.push([p, q]);
+    };
+    for (let r = 0; r + 1 < rows.length; r++) {
+      const row = rows[r] as number[];
+      const next = rows[r + 1] as number[];
+      for (let i = 0; i + 1 < row.length; i++) {
+        for (const tri of [[row[i], next[i], row[i + 1]], [row[i + 1], next[i], next[i + 1]]] as [number, number, number][]) {
+          edge(tri[0], tri[1]);
+          edge(tri[1], tri[2]);
+          edge(tri[0], tri[2]);
+        }
+      }
+    }
     return out;
   }
 
   /**
    * Review R11.2 (B1): the points of the walls near the grasp that are held against the other wall, fixed for a grasp (its
-   * place in the list is its key). Each node of a wall; and, since between the nodes the faces can still cross (the rows
-   * of a wall lie up to 2 mm apart, and a fold of one wall can reach into a triangle of the other), the middle of each
-   * drawn triangle and of each of its edges. Points of nodes that both walls share (below the cut) cannot overlap.
+   * place in the list is its key): each node of a wall. Two walls of flat triangles come nearest (or overlap deepest) at a
+   * corner of the pieces they cut each other into, seen along z: a node of one wall over a face of the other, or a
+   * crossing of two edges. The crossings are contacts of their own (`contacten`); with both, no other point of a face can
+   * be deeper (tegenlezing of the repair, T1 and T6: the middles of the faces and edges, held before, added nothing).
    */
   private wandPunten(): { side: Zijde; pt: [number, number][] }[] {
     const m = this.mesh;
@@ -1327,30 +1427,6 @@ export class WondToestand {
     for (const g of this.paren) {
       out.push({ side: 'A', pt: [[m.copyA[g] as number, 1]] });
       out.push({ side: 'B', pt: [[g, 1]] });
-    }
-    const shared = (n: number) => n < m.n0 && (m.copyA[n] as number) < 0;
-    for (const side of ['A', 'B'] as const) {
-      const rows = this.wandKnopen[side];
-      const edges = new Set<number>();
-      const edge = (p: number, q: number) => {
-        const key = Math.min(p, q) * m.n + Math.max(p, q);
-        if (edges.has(key) || (shared(p) && shared(q))) return;
-        edges.add(key);
-        out.push({ side, pt: [[p, 1 / 2], [q, 1 / 2]] });
-      };
-      for (let r = 0; r + 1 < rows.length; r++) {
-        const row = rows[r] as number[];
-        const next = rows[r + 1] as number[];
-        for (let i = 0; i + 1 < row.length; i++) {
-          for (const tri of [[row[i], next[i], row[i + 1]], [row[i + 1], next[i], next[i + 1]]] as [number, number, number][]) {
-            if (tri.every(shared)) continue;
-            out.push({ side, pt: tri.map((n) => [n, 1 / TRI] as [number, number]) });
-            edge(tri[0], tri[1]);
-            edge(tri[1], tri[2]);
-            edge(tri[0], tri[2]);
-          }
-        }
-      }
     }
     return out;
   }
