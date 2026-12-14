@@ -908,4 +908,30 @@ describe('Review R11.2: herstel', () => {
       expect(way() - w0, `${i}`).toBeLessThan(1e-9);
     }
   }, 120_000);
+
+  it('B10 weg terug op een rooster: bij 90° vindt de weg terug elk rustpunt van de rand binnen 1e-3 mm en geldig, op het oppervlak en 0,1 mm erboven, met het minimum en de standaardwaarde van het register', () => {
+    const reg = JSON.parse(readFileSync(new URL('../../../../packages/parameters/data/or.json', import.meta.url), 'utf8')) as { parameters: { id: string; rows: [string, number, number, number][] }[] };
+    const row = (reg.parameters.find((x) => x.id === 'or.wond_terug_rondes') as { rows: [string, number, number, number][] }).rows[0] as [string, number, number, number];
+    const w = everted(90).sim.wond;
+    if (!w) throw new Error('geen wond');
+    // The reviewer's two points first, then a grid over the part of the edge the grasp turned.
+    const points: [number, number][] = [[-1.25, -0.25], [-0.5, -2.75]];
+    for (let x = -2; x <= 2 + 1e-9; x += 0.5) for (let z = -3; z <= -0.25 + 1e-9; z += 0.25) points.push([x, z]);
+    for (const rondes of [row[2], row[1]]) {
+      let worst = 0;
+      for (const [x, z] of points) {
+        const s = w.naaldStelsel(x, z, 'A');
+        for (const h of [0, 0.1]) {
+          const p: Vec3 = [s.at[0] + h * s.ey[0], s.at[1] + h * s.ey[1], s.at[2] + h * s.ey[2]];
+          const back = w.terug(p, 'A', rondes, [x + 0.1, z - 0.1]);
+          const err = Math.hypot(back.x - x, back.z - z);
+          worst = Math.max(worst, err);
+          expect(err, `${rondes} rondes (${x}, ${z}) ${h}`).toBeLessThan(1e-3);
+          expect(back.geldig, `${rondes} rondes (${x}, ${z}) ${h}`).toBe(true);
+          expect(Math.abs(back.h - h), `${rondes} rondes (${x}, ${z}) ${h}`).toBeLessThan(1e-3);
+        }
+      }
+      expect(worst).toBeLessThan(1e-3);
+    }
+  }, 120_000);
 });

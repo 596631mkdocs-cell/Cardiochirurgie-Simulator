@@ -801,6 +801,10 @@ export interface GreepMeting {
  * foot to count; well below anything drawn, well above rounding.
  */
 const TERUG_REST = 1e-6;
+/** Review R11.2 (B10), structural: the step of the differences for the derivatives in the way back (mm; well inside a cell). */
+const TERUG_STAP = 1e-4;
+/** Review R11.2 (B10), structural: below this the derivatives of the way back give no step (the normals there are parallel). */
+const TERUG_DET = 1e-9;
 
 export interface Stelsel { at: V3; ex: V3; ey: V3; ez: V3 }
 
@@ -1083,8 +1087,8 @@ export class WondToestand {
 
   /**
    * Round 11.2b (P17): the way back from a point p in space to the rest surface of a side: the rest point (x, z) whose
-   * frame has p on its normal, and the height h of p above the surface along that normal (below it negative). A fixed
-   * point iteration with a fixed number of rounds, from `start` (or from p's own x and z), so that the same question
+   * frame has p on its normal, and the height h of p above the surface along that normal (below it negative). Newton
+   * rounds (review R11.2, B10), a fixed number of them, from `start` (or from p's own x and z), so that the same question
    * always gives the same answer. The rest point stays on its side of the wound and within the mesh.
    */
   terug(p: V3, side: Zijde, rounds: number, start?: [number, number]): { x: number; z: number; h: number; geldig: boolean } {
@@ -1093,11 +1097,29 @@ export class WondToestand {
     let x = keep(start ? start[0] : p[0], x0, x1);
     let z = keep(start ? start[1] : p[2], z0, z1);
     let clamped = false;
-    for (let k = 0; k < rounds; k++) {
-      const s = this.naaldStelsel(x, z, side);
+    // How far p lies off the normal at (u, v), along the two tangents of the frame there: zero at the foot.
+    const off = (u: number, v: number): [number, number] => {
+      const s = this.naaldStelsel(u, v, side);
       const d: V3 = [p[0] - s.at[0], p[1] - s.at[1], p[2] - s.at[2]];
-      const nx = x + s.ex[0] * d[0] + s.ex[1] * d[1] + s.ex[2] * d[2];
-      const nz = z + s.ez[0] * d[0] + s.ez[1] * d[1] + s.ez[2] * d[2];
+      return [s.ex[0] * d[0] + s.ex[1] * d[1] + s.ex[2] * d[2], s.ez[0] * d[0] + s.ez[1] * d[1] + s.ez[2] * d[2]];
+    };
+    for (let k = 0; k < rounds; k++) {
+      // Review R11.2 (B10): a Newton step on that condition (its derivatives by a small difference), where the earlier
+      // step moved (x, z) by the offset itself and so crept where the edge is stretched or turned. Where the derivatives
+      // give no step, the earlier step.
+      const [f1, f2] = off(x, z);
+      const hx = x + TERUG_STAP <= x1 ? TERUG_STAP : -TERUG_STAP;
+      const hz = z + TERUG_STAP <= z1 ? TERUG_STAP : -TERUG_STAP;
+      const [a1, a2] = off(x + hx, z);
+      const [b1, b2] = off(x, z + hz);
+      const j11 = (a1 - f1) / hx;
+      const j12 = (b1 - f1) / hz;
+      const j21 = (a2 - f2) / hx;
+      const j22 = (b2 - f2) / hz;
+      const det = j11 * j22 - j12 * j21;
+      const newton = Number.isFinite(det) && Math.abs(det) > TERUG_DET;
+      const nx = x + (newton ? (-f1 * j22 + f2 * j12) / det : f1);
+      const nz = z + (newton ? (-f2 * j11 + f1 * j21) / det : f2);
       x = keep(nx, x0, x1);
       z = keep(nz, z0, z1);
       clamped = nx !== x || nz !== z;
