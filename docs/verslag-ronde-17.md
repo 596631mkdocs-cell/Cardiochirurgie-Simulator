@@ -267,3 +267,142 @@ Uitvoer van deze sessie:
   (136 s) de verwerking van de tegenlezing.
 - Na de tegenlezing faalden eerst twee end-to-endcontroles. De controle van K1 verwachtte nog de oude vraag. De controle
   op "Hervatten" racete met het hertekenen na de stap: ze wacht nu tot de knop weg is (les 19). Daarna 332 van 332.
+
+# Verslag ronde 17.3a — twaalf afleidingen uit het model (IC-spoor)
+
+Criteria: `docs/rondes/ronde-17.md`, 17.3a (A1–A15) en N1–N5. Besluiten: het voorstel voor beslispunten 1–6 en B1
+(opdracht van 10 december). Basis: `main` `4af1913`.
+
+## Wat er veranderde
+
+- **Engine, `ecg12.ts` (nieuw).** Eén hartvector per slag, opgebouwd uit golfjes (P, QRS, ST, T), geprojecteerd op
+  I, II, III, aVR, aVL, aVF en V1–V6. As, geleiding (normaal, RBTB, ventriculair, gepacet), oud voorwandinfarct,
+  ischemie (ST), AF-golven, VF, asystolie en het artefact van borstcompressies. Het slagenrooster komt uit
+  `beatPlan`, dezelfde regels als de monitor (`monitor/signals.ts` gebruikt die functie nu ook; een eenmalige proef over
+  3456 invoercombinaties gaf bit voor bit dezelfde monitorsignalen als de basis).
+- **Register `ecg.json` (nieuw, 51 waarden).** Alle placeholder, bron "Aanname bouwer ronde 17.3a", per populatie
+  (A514). De twee waarden voor reanimatie (`ecg.cpr.rate_min`, `ecg.cpr.artifact_mv`) kwamen erbij bij de bouw.
+- **Casussen.** K7 een RBTB, V8 een oud voorwandinfarct (A479, alleen het ECG leest ze); K6 een eigen
+  escapefrequentie van 66/min en versie 0.9.0 (beslispunt 5a, A512).
+- **Uitslag ECG.** `Results.tsx` toont 3×4 plus ritmestrook II met ijkpulsen en "25 mm/s · 10 mm/mV"; de oude strook
+  uit de monitor is weg, de strook is nu II van hetzelfde ECG (A12). Het label heet "ECG (12 afleidingen)". Onder het
+  ECG staat wat niet gemodelleerd is, en waar de P in de T valt, dat de koppeling niet te zien is (A14).
+- **Niets in de uitslag, runlog of export erbij** (A513). Het ECG wordt bij het tonen getekend met zaad
+  `deriveSeed(run-zaad, 'ecg12:' + id)`.
+
+## Afwijkingen van de criteria
+
+- **Kleine keuze "het ECG bewaart een beschrijving in `ecg`" niet uitgevoerd.** As en geleiding komen uit register en
+  casus. Zo blijven `LabResult.ecg`, de uitkomsthash en N1 voor alle andere casussen gelijk.
+- **Neonaat en kind** hebben ECG-waarden gekregen (opvulling, A514): de registertest eist dat elk profiel oplost.
+- **K6 escape 66 in plaats van "een" waarde.** De scan over de escapefrequentie (K6 zonder pacing, patiënt 0):
+
+  | escape/min | stilstand (s) | verloop P–QRS in 10 s bij de omslag (ms) |
+  | --- | --- | --- |
+  | 55 | 274 | – |
+  | 58 | 302 | – |
+  | 60 | 331 | – |
+  | 62 | 376 | 79 |
+  | 65 (basis) | 459 | 0 |
+  | 66 | 468 | 95 |
+  | 70 | 499 | 0 |
+  | 72 | geen | 27 |
+  | 74 | geen | 284 |
+
+  Met 60 faalden "de chirurg ... pacen via de epicardiale draden" (ronde 5) en "K6 zonder pacing: geen besluit" (5b).
+  Met 66 blijven ronde 2, 3, 4, 5 en 5b groen (190 van 190) en ronde17-3 (72 van 72). 70 leest weer als heel getal
+  (0 ms), 72 en hoger laten de patiënt niet meer stilvallen.
+- **De K6-runs in oudere regressietests** (r6bA1 M2, r6bA2 N7, r6bA3 H8, 8c.2 H12, ronde17-1 N1/N3, e2e U4.6 de
+  debrieftekst van K6, en `r17_1_referentie.ts --controle`) zijn vrijgesteld met
+  dezelfde vooraf vastgelegde regel (`content/test/r17-3-vrij.ts`: alle K6-runs, les 17), elk met een regel uitleg.
+- **A15 meet bij de omslag**, niet 10 s later: daarna trekt de baroreflex de sinus van 138 naar 171/min op, en dan is
+  het geen 2:1 meer. De test eist een verloop ≥ 80 ms bij de omslag, voor patiënt 0, 354 en de vaste varianten.
+
+## Referentie N1
+
+`scripts/dev/r17_3_referentie.ts` legde op de basis (`4af1913`, eigen commit `4331065`) 462 runs vast in 101 s. Op de
+code van 17.3a: `--controle` geeft alle runs buiten K6 gelijk; van de 42 vrijgestelde K6-runs zijn er veranderd (zie
+Controle).
+
+## Wat nog niet klopt
+
+- **QT, elektrolyten, voltages per lichaamsbouw en regionale ischemie** zijn niet gemodelleerd; het scherm zegt dat.
+  ST is één getal voor het hele hart (beslispunt 6a).
+- **ECG-normen per leeftijd** zijn modelkeuzes (V366); neonaat en kind zijn opgevuld.
+- **K6** leest nu als dissociatie bij de omslag, maar of 66 een gangbare escape is, is V365.
+- **De aannames A470–A478, A490–A502 en vragen V360–V364, V370–V373** waren bij een merge (`46ffe1c`, 15.1) uit
+  `docs/assumptions.md` en `docs/open-questions.md` weggevallen. Ze staan weer onderaan, letterlijk uit `20576eb`.
+- **Het grote ECG-scherm** (inzoomen, meten) is voor het UI-spoor (F8); de regel staat in `docs/sporen/ui.md`.
+- **Monitor tegen ECG (T3, deels):** de monitor tekent geen RBTB-breedte bij K7 en houdt zijn eigen compressieartefact
+  (60/110 en 0,7 in de code van de monitor, nu ook als `ecg.cpr.*` in het register). Samentrekken is een volgende stap.
+- **AAI in een totaal AV-blok** paced de boezems niet in de engine; ECG en monitor tekenen dan geen spikes, het ECG zegt
+  dat (T4).
+
+## Tegenlezing (17.3a, blind, Opus)
+
+Acht bevindingen op `2336715`. Tests eerst in `45b799c`, herstel in `c86277c`: T1, T2, T3
+en T4 waren rood; T5 en T7 zijn tests die er nog niet waren en vangen hun mutatie (zaad `Math.random` in `Panels.tsx`;
+`ST_ISCHEMIA_MV` op −0,4), beide nagespeeld.
+
+| | Bevinding | Wat ermee gedaan is |
+| --- | --- | --- |
+| T1 (blokkerend) | K6 leest bij 17 van 100 patiëntnummers op het moment van de omslag nog als 2:1 | Proef over 100 nummers: bij de omslag 17 onder 80 ms, 5 s later 0. Het rooster kent nu `pLocked` (afstand P–complex varieert minder dan één PR, rond gemeten over één P-P), en de uitslag zegt dan dat de P-top op zijn plek lijkt te blijven (A517). Test over 100 nummers: ≥ 80 ms of de zin, en 5 s later altijd ≥ 80 ms. Escape 66 blijft |
+| T2 | Bij brede complexen geen ST terwijl de sleutel ST-afwijkingen noemt | ST ook na escape, gepacet en VT, op ECG en monitor; test op de projectie in II (± 0,03 mV) |
+| T3 | Monitor en II spreken elkaar tegen (teken breed complex, boezemfrequentie bij JET) | Monitor tekent het brede complex met het teken uit de hartvector (`ecgQrsSignII`); ECG krijgt bij JET de boezemfrequentie van de monitor. RBTB-breedte en het compressieartefact op de monitor blijven zoals ze waren (in "Wat nog niet klopt") |
+| T4 | Pacemaker aan, geen gepacete slagen: geen spikes, geen label | Zin op de uitslag; test aan beide kanten. De oorzaak (AAI in totaal AV-blok niet gemodelleerd in de engine) blijft |
+| T5 | Zaad van de tekening in de kaart niet getoetst | Test op `LabResultCard` met het zaad van de run en een ander zaad |
+| T6 | `r17_1_referentie.ts --controle` faalt op K6 | Script laat de vooraf vrijgestelde K6-runs weg en zegt hoeveel: 420 runs gelijk, 42 vrijgesteld |
+| T7 | A7 vergelijkt met een vast getal | Test vergelijkt de ST in II met `ST_ISCHEMIA_MV` van de monitor |
+| T8 (klein) | Richtingen (infarct, RBTB, septale q) als tekenconstante in code | Niet verplaatst: richting is meetkunde van het model, grootte en duur staan in het register. Vastgelegd als A516 en V367 |
+
+## Eigen controle tegen `docs/lessen-uit-reviews.md` (17.3a)
+
+1. Scherm en debrief: strook en 3×4 komen uit één `ecg12`-aanroep; II van de 3×4 is het begin van de strook (A12). De debrief vat het ECG niet samen buiten wat de uitslag al deed. Gedaan.
+2. Tijdstap: het ECG wordt per uitslag getekend op 500 Hz, los van de engine-stap; de uitslag zelf is ongewijzigd. Niet van toepassing.
+3. Grens met gevolg: niet van toepassing, geen beweging.
+4. Drempel volgt de maat: de meetfunctie zoekt QRS-pieken relatief aan de grootste uitslag per afleiding (testconventie). Gedaan.
+5. Benoem de toestand: het label zegt "getekend uit de modeltoestand, geen echte registratie". Gedaan.
+6. Een test moet rood kunnen worden: A10 maakt van elke mutatie uit de proef een test (`MUTATIONS`), elk rood. Op de basis laden beide testbestanden niet (geen `readEcgParams`); met de code maar zonder casusinhoud 8 rood (A9, RBTB en infarct in A10, A15 ×2, N1 nr. 0 en 354, N3). Gedaan.
+7. Exacte referenties: de referentie gebruikt `exactJson`/`sha256Exact` zoals 17.1. Gedaan.
+8. Controle die kan falen: `r17_3_referentie.ts --controle` stopt met code 1 bij een verschil buiten de vrijstelling. Gedaan.
+9. Proeven binnen het bereik: de K6-override 66 ligt binnen het bereik van `rhythm.avb_escape_rate` (test). Gedaan.
+10. Scanners: M4 loopt de hele engine af; 76 structurele getallen van `ecg12.ts` staan met reden in `structural-numbers.ts`. Gedaan.
+11. Deler positief: `readEcgParams` weigert nul of negatief voor elke deler (frequenties, duur, breedtes). Gedaan.
+12. Structureel of modelkeuze: de vormgetallen van de golfjes staan in het register; alleen meetkunde (graden, 500 Hz, 10 s, papierconventie) staat als benoemde constante. Gedaan.
+13. Geen bron zonder nalezen: geen bron; alles "Aanname bouwer" en placeholder.
+14. Getallen uit de uitvoer: de getallen hier komen uit de uitvoer van deze sessie.
+15. Toestand die eindigt: niet van toepassing, het ECG is per uitslag.
+16. Twee grenzen: A2 telt II alleen bij een QRS ≥ 0,25 mV; getoetst met de gepacete as (klein QRS) en gewone slagen. Gedaan.
+17. Vrijstelling vooraf: alle K6-runs, vastgelegd vóór de code in `r17-3-vrij.ts`; de test eist ook dat K6 echt verandert. Gedaan.
+18. Verschillen onafgerond: niet van toepassing.
+19. End-to-end zonder race: het blok "R17.3" opent een bestaande uitslag; geen klok. Gedaan.
+20. Tekst volgt de toestand: de zin over de P in de T verschijnt alleen als het rooster dat zegt (`pInT`), getoetst aan beide kanten (DDD 140 bij een zuigeling, sinus 80). Gedaan.
+21. Grens in elk beeld: niet van toepassing.
+22. Melding en volgende handeling: niet van toepassing.
+23. Zoeker en instrument: niet van toepassing.
+24. Gebeurtenis langs de beweging: niet van toepassing.
+25. Melding zichtbaar: e2e "R17.3 eerlijke labels" leest de zin op het scherm. Gedaan.
+26. Beide kanten: A7 toetst met en zonder ischemie, A9 RBTB in K7 en niet elders, het infarct in zijn gebied en niet daarbuiten. Gedaan.
+27. Andere uitkomst, andere modelversie: K6 gaat naar 0.9.0; de engine blijft 0.6.0 (geen engine-uitkomst verandert). Gedaan.
+28. Getal in melding: de frequentie op het ECG is die van de uitslag (A2). Gedaan.
+29. Elke toestand een uitgang: niet van toepassing.
+30. Drempel op de machine: niet van toepassing.
+31. Terugkoppeling na omschakeling: K6 is na de omslag lang genoeg gespeeld (ronde 5 en 5b, 400–500 s) met de nieuwe escape. Gedaan.
+32. Twee handelingen in één stap: niet van toepassing.
+33. Kenmerk en identiteit: A11 vergelijkt de signalen zelf bit voor bit, niet een hash. Gedaan.
+34. Eindmomenten: niet van toepassing.
+35. Herstel binnen dezelfde versie: niet van toepassing; K6 krijgt een nieuwe versie.
+36. Knop opent wat hij noemt: niet van toepassing.
+37. Echte tijd per toestand: niet van toepassing.
+38. Live gerekend in de log: niets live; het ECG staat niet in de log, wordt bij het tonen getekend (A513).
+39. Eindvoorwaarden: niet van toepassing.
+40. Grens aan beide kanten: niet van toepassing.
+
+## Controle (17.3a, uitvoer van deze sessie)
+
+- `pnpm check` op `651ba8f`: test 1280/1280 (54 bestanden), zwaar 872/872 (12 bestanden; de stap meldt de bekende
+  Vitest-fout `Timeout calling "onTaskUpdate"` zonder falende test, twee keer), lint, typecheck en build groen, e2e
+  379/379.
+- `r17_3_referentie.ts --controle`: 462 runs, gelijk buiten de vrijgestelde runs, vrijgesteld en veranderd 42 van 42.
+  `r17_1_referentie.ts --controle`: 420 runs gelijk, 42 vrijgesteld.
+- Analyse R6bA4 en `prioriteit.md` opnieuw gemaakt (register `ecg.*`, K6 0.9.0).

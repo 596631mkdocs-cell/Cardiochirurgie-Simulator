@@ -13,3 +13,4 @@ export * from './numerics';
 export * from './measurement';
 export * from './exam';
 export * from './interpretation';
+export * from './ecg12';

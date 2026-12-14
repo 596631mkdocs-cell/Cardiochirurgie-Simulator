@@ -2,7 +2,7 @@
 
 Gegenereerd door `npx vite-node scripts/dev/r6bA4_gevoeligheid.ts` uit `R6bA4-gevoeligheid.json`; niet met de hand bewerken.
 
-Model: engine 0.6.0, commit `8248104`.
+Model: engine 0.6.0, commit `bd08b40`.
 
 **Wat dit is.** Dit rapport toont de gevoeligheid van het model binnen de bereiken van het register. Alle waarden en bereiken zijn placeholder; het is geen klinische waarheid. Het zegt welke waarden het beloop van een casus in het model bepalen, en dus waar het oordeel van een clinicus het meeste uitmaakt.
 
@@ -20,17 +20,17 @@ Meetmaten, uit de stabilisatievoorwaarden van de casus zelf: **B1** de eerste ke
 
 | Casus | Gescreend | Exact geen effect | Kandidaten | Bepalend | Gekozen | R² B1 / B2 (gekozen) | R² B1 / B2 (alle kandidaten) | R² eindmoment zonder / met goed spel (gekozen) | De gekozen waarden verklaren B1 en B2 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| V1 | 841 | 735 | 19 | 14 | 6 | 0,882 / 0,718 | 0,945 / 0,831 | 0,284 / 0,592 | ja |
-| V2 | 841 | 725 | 11 | 10 | 6 | 0,643 / 0,663 | 0,704 / 0,673 | 0,102 / 0,569 | nee |
-| V3 | 841 | 729 | 20 | 19 | 6 | 0,737 / 0,382 | 0,832 / 0,537 | 0,288 / 0,414 | nee |
-| V4 | 841 | 729 | 17 | 15 | 6 | 0,0221 / 0,709 | 0,989 / 0,796 | 0,0216 / 0,576 | nee |
-| V5 | 841 | 750 | 10 | 6 | 6 | 0,594 / 0,351 | 0,61 / 0,38 | 0,614 / 0,266 | nee |
-| V6 | 841 | 746 | 15 | 10 | 6 | 0,868 / 0,861 | 0,876 / 0,908 | 0,0413 / 0,611 | ja |
-| V7 | 841 | 710 | 15 | 11 | 6 | 0,614 / 0,25 | 0,894 / 0,334 | 0,181 / 0,516 | nee |
-| V8 | 840 | 765 | 7 | 6 | 6 | 0,985 / 0,306 | 0,985 / 0,318 | 1 / geen spreiding | nee |
-| K1 | 841 | 717 | 22 | 17 | 6 | 0,173 / 0,463 | 0,733 / 0,635 | 0,553 / 0,532 | nee |
-| K6 | 840 | 733 | 17 | 14 | 6 | 0,65 / 0,928 | 0,762 / 0,987 | 0,649 / geen spreiding | nee |
-| K7 | 841 | 707 | 14 | 10 | 6 | 0,379 / 0,0922 | 0,445 / 0,125 | 0,27 / 0,151 | nee |
+| V1 | 892 | 786 | 19 | 14 | 6 | 0,882 / 0,718 | 0,945 / 0,831 | 0,284 / 0,592 | ja |
+| V2 | 892 | 776 | 11 | 10 | 6 | 0,643 / 0,663 | 0,704 / 0,673 | 0,102 / 0,569 | nee |
+| V3 | 892 | 780 | 20 | 19 | 6 | 0,737 / 0,382 | 0,832 / 0,537 | 0,288 / 0,414 | nee |
+| V4 | 892 | 780 | 17 | 15 | 6 | 0,0221 / 0,709 | 0,989 / 0,796 | 0,0216 / 0,576 | nee |
+| V5 | 892 | 801 | 10 | 6 | 6 | 0,594 / 0,351 | 0,61 / 0,38 | 0,614 / 0,266 | nee |
+| V6 | 892 | 797 | 15 | 10 | 6 | 0,868 / 0,861 | 0,876 / 0,908 | 0,0413 / 0,611 | ja |
+| V7 | 892 | 761 | 15 | 11 | 6 | 0,614 / 0,25 | 0,894 / 0,334 | 0,181 / 0,516 | nee |
+| V8 | 891 | 816 | 7 | 6 | 6 | 0,985 / 0,306 | 0,985 / 0,318 | 1 / geen spreiding | nee |
+| K1 | 892 | 768 | 22 | 17 | 6 | 0,173 / 0,463 | 0,733 / 0,635 | 0,553 / 0,532 | nee |
+| K6 | 891 | 786 | 10 | 9 | 6 | 0,63 / 0,975 | 0,708 / 0,997 | 0,67 / geen spreiding | nee |
+| K7 | 892 | 758 | 14 | 10 | 6 | 0,379 / 0,0922 | 0,445 / 0,125 | 0,27 / 0,151 | nee |
 
 ## V1: Hypovolemie na CABG
 
@@ -183,20 +183,20 @@ Samenspel: 178 trekkingen met een uitkomst, 22 door het model geweigerd, 0 ongel
 
 ## K6: Totaal AV-blok na VSD-sluiting
 
-Kernvoorwaarden: map >= 50, hr >= 110. Standaardpatiënt zonder behandeling: overleden op 1059 s, B1 = 23,1; met goed spel: gestabiliseerd op 431 s, B2 = 0,0121.
+Kernvoorwaarden: map >= 50, hr >= 110. Standaardpatiënt zonder behandeling: overleden op 1068 s, B1 = 23,5; met goed spel: gestabiliseerd op 431 s, B2 = 0,0117.
 
-**De gekozen waarden verklaren dit beloop niet lineair**: ze verklaren 65 % (B1) en 92,8 % (B2) van de variantie; alle 17 kandidaten samen 76,2 % en 98,7 %. Met alle kandidaten samen wel. Dit geldt voor deze gekozen waarden: andere combinaties van kandidaten zijn niet gezocht, en een andere keuze van evenveel of minder waarden kan meer verklaren.
+**De gekozen waarden verklaren dit beloop niet lineair**: ze verklaren 63 % (B1) en 97,5 % (B2) van de variantie; alle 10 kandidaten samen 70,8 % en 99,7 %. Met alle kandidaten samen wel. Dit geldt voor deze gekozen waarden: andere combinaties van kandidaten zijn niet gezocht, en een andere keuze van evenveel of minder waarden kan meer verklaren.
 
 | Waarde | Soort | Bereik | Mediaan effect | Kantelt bij | Ondergrens (standaardpatiënt) | Bovengrens (standaardpatiënt) |
 | --- | --- | --- | --- | --- | --- | --- |
-| `rhythm.avb_escape_rate` | modelwaarde | 50–85 | 109 % | 11 van 13 | map zonder behandeling −37 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 849 s in plaats van 1059 s | map zonder behandeling +111 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1200 s in plaats van 1059 s; zonder behandeling: tijd verstreken in plaats van overleden |
-| `baro.a_svr` | modelwaarde | 0,2–0,6 | 92 % | 6 van 13 | map zonder behandeling −25 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 901 s in plaats van 1059 s | map zonder behandeling +97 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1200 s in plaats van 1059 s; zonder behandeling: tijd verstreken in plaats van overleden |
-| `baro.gain` | modelwaarde | 1–6 | 45 % | 4 van 13 | map zonder behandeling −44 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 883 s in plaats van 1059 s | map zonder behandeling +6 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1092 s in plaats van 1059 s |
-| `isch.tau_on` | modelwaarde | 45–240 | 41 % | 0 van 13 | map zonder behandeling −37 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 866 s in plaats van 1059 s | map zonder behandeling +19 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1372 s in plaats van 1059 s |
-| `isch.cpp_rel_crit` | modelwaarde | 0,45–0,75 | 32 % | 1 van 13 | map zonder behandeling +6 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1163 s in plaats van 1059 s | map zonder behandeling −23 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 905 s in plaats van 1059 s |
-| `arrest.noflow_death_s` | modelwaarde | 300–900 | 28 % | 0 van 13 | map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 759 s in plaats van 1059 s | map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 1359 s in plaats van 1059 s |
+| `rhythm.avb_escape_rate` | modelwaarde | 50–85 | 106 % | 13 van 13 | map zonder behandeling −38 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 849 s in plaats van 1068 s | map zonder behandeling +107 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1200 s in plaats van 1068 s; zonder behandeling: tijd verstreken in plaats van overleden |
+| `baro.a_svr` | modelwaarde | 0,2–0,6 | 93 % | 10 van 13 | map zonder behandeling −25 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 911 s in plaats van 1068 s | map zonder behandeling +95 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1200 s in plaats van 1068 s; zonder behandeling: tijd verstreken in plaats van overleden |
+| `baro.gain` | modelwaarde | 1–6 | 63 % | 7 van 13 | map zonder behandeling −45 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 890 s in plaats van 1068 s | map zonder behandeling +5 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1101 s in plaats van 1068 s |
+| `isch.cpp_rel_crit` | modelwaarde | 0,45–0,75 | 54 % | 6 van 13 | map zonder behandeling +5 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1164 s in plaats van 1068 s | map zonder behandeling −24 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 913 s in plaats van 1068 s |
+| `isch.tau_on` | modelwaarde | 45–240 | 35 % | 1 van 13 | map zonder behandeling −23 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 925 s in plaats van 1068 s | map zonder behandeling +18 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1382 s in plaats van 1068 s |
+| `arrest.noflow_death_s` | modelwaarde | 300–900 | 28 % | 0 van 13 | map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 768 s in plaats van 1068 s | map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 1368 s in plaats van 1068 s |
 
-Samenspel: 200 trekkingen met een uitkomst, 0 door het model geweigerd, 0 ongeldige combinaties (niet gedraaid; elke run heeft al bij de registerwaarden `coag.fib_crit` = `coag.fib_adequate`, zie "Bevindingen aan de rand"). R² op de gekozen waarden: B1 0,65, B2 0,928, eindmoment zonder behandeling 0,649, eindmoment met goed spel geen spreiding. Afloop met goed spel: 200 gestabiliseerd.
+Samenspel: 182 trekkingen met een uitkomst, 18 door het model geweigerd, 0 ongeldige combinaties (niet gedraaid; elke run heeft al bij de registerwaarden `coag.fib_crit` = `coag.fib_adequate`, zie "Bevindingen aan de rand"). R² op de gekozen waarden: B1 0,63, B2 0,975, eindmoment zonder behandeling 0,67, eindmoment met goed spel geen spreiding. Afloop met goed spel: 182 gestabiliseerd.
 
 ## K7: JET na correctie van Fallot
 
@@ -295,12 +295,12 @@ Wat een clinicus per gekozen waarde kan inschatten: de richting en grootteorde v
 - K1, `pvr.stress_gain` (modelwaarde): bij de ondergrens pap_map_ratio zonder behandeling −7 %; afstand tot stabiel bij goed spel −5 % (van de afstand zonder behandeling); einde zonder behandeling 1710 s in plaats van 1132 s; einde met goed spel 419 s in plaats van 488 s; bij de bovengrens pap_map_ratio zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling).
 - K1, `co2.vd_alv_lowflow` (modelwaarde): bij de ondergrens pap_map_ratio zonder behandeling +1 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); einde zonder behandeling 1150 s in plaats van 1132 s; einde met goed spel 447 s in plaats van 488 s; bij de bovengrens pap_map_ratio zonder behandeling −1 %; afstand tot stabiel bij goed spel +3 % (van de afstand zonder behandeling); einde zonder behandeling 895 s in plaats van 1132 s; einde met goed spel 594 s in plaats van 488 s.
 - K1, `arrest.noflow_death_s` (modelwaarde): bij de ondergrens pap_map_ratio zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 832 s in plaats van 1132 s; bij de bovengrens pap_map_ratio zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 1432 s in plaats van 1132 s.
-- K6, `rhythm.avb_escape_rate` (modelwaarde): bij de ondergrens map zonder behandeling −37 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 849 s in plaats van 1059 s; bij de bovengrens map zonder behandeling +111 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1200 s in plaats van 1059 s; zonder behandeling: tijd verstreken in plaats van overleden.
-- K6, `baro.a_svr` (modelwaarde): bij de ondergrens map zonder behandeling −25 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 901 s in plaats van 1059 s; bij de bovengrens map zonder behandeling +97 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1200 s in plaats van 1059 s; zonder behandeling: tijd verstreken in plaats van overleden.
-- K6, `baro.gain` (modelwaarde): bij de ondergrens map zonder behandeling −44 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 883 s in plaats van 1059 s; bij de bovengrens map zonder behandeling +6 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1092 s in plaats van 1059 s.
-- K6, `isch.tau_on` (modelwaarde): bij de ondergrens map zonder behandeling −37 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 866 s in plaats van 1059 s; bij de bovengrens map zonder behandeling +19 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1372 s in plaats van 1059 s.
-- K6, `isch.cpp_rel_crit` (modelwaarde): bij de ondergrens map zonder behandeling +6 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1163 s in plaats van 1059 s; bij de bovengrens map zonder behandeling −23 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 905 s in plaats van 1059 s.
-- K6, `arrest.noflow_death_s` (modelwaarde): bij de ondergrens map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 759 s in plaats van 1059 s; bij de bovengrens map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 1359 s in plaats van 1059 s.
+- K6, `rhythm.avb_escape_rate` (modelwaarde): bij de ondergrens map zonder behandeling −38 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 849 s in plaats van 1068 s; bij de bovengrens map zonder behandeling +107 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1200 s in plaats van 1068 s; zonder behandeling: tijd verstreken in plaats van overleden.
+- K6, `baro.a_svr` (modelwaarde): bij de ondergrens map zonder behandeling −25 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 911 s in plaats van 1068 s; bij de bovengrens map zonder behandeling +95 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1200 s in plaats van 1068 s; zonder behandeling: tijd verstreken in plaats van overleden.
+- K6, `baro.gain` (modelwaarde): bij de ondergrens map zonder behandeling −45 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 890 s in plaats van 1068 s; bij de bovengrens map zonder behandeling +5 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1101 s in plaats van 1068 s.
+- K6, `isch.cpp_rel_crit` (modelwaarde): bij de ondergrens map zonder behandeling +5 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1164 s in plaats van 1068 s; bij de bovengrens map zonder behandeling −24 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 913 s in plaats van 1068 s.
+- K6, `isch.tau_on` (modelwaarde): bij de ondergrens map zonder behandeling −23 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 925 s in plaats van 1068 s; bij de bovengrens map zonder behandeling +18 %; afstand tot stabiel bij goed spel −0 % (van de afstand zonder behandeling); einde zonder behandeling 1382 s in plaats van 1068 s.
+- K6, `arrest.noflow_death_s` (modelwaarde): bij de ondergrens map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 768 s in plaats van 1068 s; bij de bovengrens map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 1368 s in plaats van 1068 s.
 - K7, `hemo.t_sys0` (modelwaarde): bij de ondergrens map zonder behandeling +2 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); einde zonder behandeling 2100 s in plaats van 2360 s; zonder behandeling: tijd verstreken in plaats van overleden; bij de bovengrens map zonder behandeling −12 %; afstand tot stabiel bij goed spel +4 % (van de afstand zonder behandeling); einde zonder behandeling 1638 s in plaats van 2360 s.
 - K7, `hemo.tsys_hr_exponent` (modelwaarde): bij de ondergrens map zonder behandeling −3 %; afstand tot stabiel bij goed spel +1 % (van de afstand zonder behandeling); einde zonder behandeling 1960 s in plaats van 2360 s; bij de bovengrens map zonder behandeling +2 %; afstand tot stabiel bij goed spel −1 % (van de afstand zonder behandeling); einde zonder behandeling 2100 s in plaats van 2360 s; zonder behandeling: tijd verstreken in plaats van overleden.
 - K7, `isch.cpp_rel_crit` (modelwaarde): bij de ondergrens map zonder behandeling +0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 2100 s in plaats van 2360 s; zonder behandeling: tijd verstreken in plaats van overleden; bij de bovengrens map zonder behandeling −0 %; afstand tot stabiel bij goed spel +0 % (van de afstand zonder behandeling); einde zonder behandeling 2069 s in plaats van 2360 s.
@@ -323,7 +323,7 @@ Ronde 6 trekt per patiëntnummer de waarden van de variatielijst. Vergelijking m
 | V7 | `bleed.med_max_ml_kg_h` | `baro.gain`, `coag.temp_loss_per_c`, `hemo.stressed_fraction` | `coag.plt_adequate`, `coag.fib_rise_per_mg_kg`, `coag.w_fib`, `order.delay_blood_plt_s`, `coag.fib_adequate` |
 | V8 | `baro.gain`, `rhythm.vf_shock_p0` | `rhythm.vf_shock_decay_min` | `hemo.msfp0`, `arrest.noflow_death_s`, `baro.a_v`, `hemo.stressed_fraction` |
 | K1 | `baro.gain`, `pvr.stress_gain`, `pvr.ph_sensitivity`, `drug.ino.pvr.ec50` | – | `drug.ino.pvr.emax`, `sed.stress_block`, `co2.vd_alv_lowflow`, `arrest.noflow_death_s` |
-| K6 | `baro.gain`, `rhythm.avb_escape_rate` | `hemo.k_lv` | `baro.a_svr`, `isch.tau_on`, `isch.cpp_rel_crit`, `arrest.noflow_death_s` |
+| K6 | `baro.gain`, `rhythm.avb_escape_rate` | `hemo.k_lv` | `baro.a_svr`, `isch.cpp_rel_crit`, `isch.tau_on`, `arrest.noflow_death_s` |
 | K7 | `baro.gain`, `rhythm.atrial_kick` | `rhythm.jet_cooling_per_c`, `rhythm.amio_rate_reduction` | `hemo.t_sys0`, `hemo.tsys_hr_exponent`, `isch.cpp_rel_crit`, `hemo.beta_lv` |
 
 ## Bevindingen aan de rand (voor 6b-A.5)

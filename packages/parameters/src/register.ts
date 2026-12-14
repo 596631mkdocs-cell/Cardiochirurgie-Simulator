@@ -21,6 +21,7 @@ import exam from '../data/exam.json';
 import results from '../data/results.json';
 import orders from '../data/orders.json';
 import team from '../data/team.json';
+import ecg from '../data/ecg.json';
 import labels from '../data/labels.json';
 
 /** Raw register files in a fixed order (order matters only for display). */
@@ -47,6 +48,7 @@ export const REGISTER_FILES: unknown[] = [
   results,
   orders,
   team,
+  ecg,
 ];
 
 export interface Register {

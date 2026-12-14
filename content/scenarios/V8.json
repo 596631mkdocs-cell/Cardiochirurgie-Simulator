@@ -74,7 +74,8 @@
       "hemo.spap0": 30,
       "o2.hb0": 10.2,
       "o2.shunt_base": 0.12,
-      "o2.vo2_per_kg": 3.2
+      "o2.vo2_per_kg": 3.2,
+      "ecg.infarct.anterior": 1
     },
     "initial": {
       "infusions": {

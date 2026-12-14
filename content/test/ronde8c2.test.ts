@@ -14,6 +14,7 @@ import { RUN_SCRIPTS, scenarioById } from '../index';
 import { bitDiff, RUNNER_SKIP, stateOf } from './bitdiff';
 import nulmeting from './reference/r6bA3-nulmeting.json';
 import { baselineRuns, fingerprint, playBaselineRun, runKey } from './r6bA1-runs';
+import { R17_3_VRIJGESTELD } from './r17-3-vrij';
 
 type Script = { t: number; action: RunnerAction }[];
 const sc = (id: string) => scenarioById(id) as Scenario;
@@ -534,7 +535,8 @@ describe('ronde 8c.2 · H9 los en herhaalbaar', () => {
 describe('ronde 8c.2 · H12 gewone run ongewijzigd', () => {
   const stored = nulmeting as unknown as { runs: Record<string, { fingerprint: string }> };
   it('alle voorbeeldruns en onbehandelde runs van de standaardpatiënt en patiënt 1 zijn gelijk aan de nulmeting r6bA3', async () => {
-    const runs = baselineRuns().filter((b) => b.variant === 0 || b.variant === 1);
+    // Round 17.3a (beslispunt 5a) changes every K6 run (own escape rate); ronde17-3 N1 checks K6 instead.
+    const runs = baselineRuns().filter((b) => (b.variant === 0 || b.variant === 1) && !R17_3_VRIJGESTELD(b));
     expect(runs.length).toBeGreaterThan(40);
     for (const b of runs) {
       expect(fingerprint(playBaselineRun(b)), runKey(b)).toBe(stored.runs[runKey(b)]?.fingerprint);

@@ -45,7 +45,7 @@ export function Register() {
           <span className="tb-item tab">{reg.entries.length} regels · placeholder {summary.placeholder ?? 0} · beoordeeld {summary.reviewed ?? 0} · gevalideerd {summary.validated ?? 0}</span>
           <label className="tb-item">Zoeken<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="id, omschrijving of bron" /></label>
           <label className="tb-item">Profiel<select value={pop} onChange={(e) => setPop(e.target.value)}><option>alle profielen</option><option value="alle">alle (één waarde)</option>{POPULATIONS.map((p) => <option key={p}>{p}</option>)}</select></label>
-          <label className="tb-item">Groep<select value={group} onChange={(e) => setGroup(e.target.value)}><option value="alle">alle</option>{reg.groups.map((g) => <option key={g.group} value={g.group}>{g.title}</option>)}</select></label>
+          <label className="tb-item reg-group">Groep<select value={group} title={group === 'alle' ? 'alle' : groupTitle.get(group) ?? group} onChange={(e) => setGroup(e.target.value)}><option value="alle">alle</option>{reg.groups.map((g) => <option key={g.group} value={g.group}>{g.title}</option>)}</select></label>
           <label className="tb-item">Status<select value={status} onChange={(e) => setStatus(e.target.value)}><option value="alle">alle</option><option value="placeholder">placeholder</option><option value="reviewed">reviewed</option><option value="validated">validated</option></select></label>
           <button className="btn" onClick={() => download(`register-feedback-${Date.now()}.json`, JSON.stringify({ format: 'dsim-register-feedback/1', created: new Date().toISOString(), feedback: fb }, null, 2))} disabled={!fbCount}>Feedback exporteren ({fbCount})</button>
           {fbCount > 0 && <CopyButton label="Kopieer feedback" text={() => JSON.stringify({ format: 'dsim-register-feedback/1', created: new Date().toISOString(), feedback: fb }, null, 2)} />}
@@ -77,8 +77,10 @@ export function Register() {
                           <input placeholder="Voorgestelde waarde" value={f?.proposed ?? ''} onChange={(ev) => setFeedback(key, { proposed: ev.target.value })} aria-label={`Voorgestelde waarde ${e.id}`} />
                           <button className="btn" onClick={() => setEditing(null)}>Klaar</button>
                         </div>
+                      ) : f && (f.comment || f.proposed) ? (
+                        <button className="btn ghost fb-btn has-note" onClick={() => setEditing(key)}><span aria-hidden="true">✎ </span>{f.comment.slice(0, 24) || f.proposed}<span className="sr-only">, opmerking bij {e.id}, {e.population}</span></button>
                       ) : (
-                        <button className="btn ghost" onClick={() => setEditing(key)}>{f && (f.comment || f.proposed) ? `✎ ${f.comment.slice(0, 24) || f.proposed}` : 'Opmerking'}</button>
+                        <button className="btn ghost fb-btn" onClick={() => setEditing(key)}>Opmerking<span className="sr-only"> bij {e.id}, {e.population}</span></button>
                       )}
                     </td>
                   </tr>

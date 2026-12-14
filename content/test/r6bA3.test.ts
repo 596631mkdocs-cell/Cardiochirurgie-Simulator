@@ -10,6 +10,7 @@ import { SCENARIOS, scenarioById } from '../index';
 import nulmeting from './reference/r6bA2-nulmeting.json';
 import { baselineRuns, fingerprint, playBaselineRun, runKey, VARIANTS } from './r6bA1-runs';
 import { V6_BEFORE } from './r6bA3-v6-before';
+import { R17_3_VRIJGESTELD } from './r17-3-vrij';
 
 const yieldToWorker = () => new Promise((r) => setTimeout(r, 0));
 const V6_EVENTS = ['atelectase', 'sputum', 'uitputting', 'sputumretentie_opiaat'];
@@ -79,7 +80,8 @@ describe('ronde 6b-A.3 · H8 alleen V6 verandert', () => {
   for (const s of SCENARIOS.filter((x) => x.id !== 'V6')) for (const v of VARIANTS) {
     it(`alleen V6 verandert: ${s.id} nr. ${v}`, async () => {
       await yieldToWorker();
-      for (const b of baselineRuns().filter((x) => x.scenario === s.id && x.variant === v)) {
+      // Round 17.3a (beslispunt 5a) changes every K6 run (own escape rate); ronde17-3 N1 checks K6 instead.
+      for (const b of baselineRuns().filter((x) => x.scenario === s.id && x.variant === v && !R17_3_VRIJGESTELD(x))) {
         expect(fingerprint(playBaselineRun(b)), runKey(b)).toBe(stored.runs[runKey(b)]?.fingerprint);
       }
     });

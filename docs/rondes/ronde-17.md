@@ -232,7 +232,7 @@ Tot dan schrijft de bouwer verdedigbare placeholders, als zodanig gemarkeerd (aa
 
 ---
 
-# 17.3 — Onderzoeken op niveau (criteria, nog niet gebouwd)
+# 17.3 — Onderzoeken op niveau (17.3a gebouwd; b–d nog niet)
 
 Branch `ronde-17-3-criteria`, vanaf `claude/hopeful-mayer-sw7afz` (#50, 17.1). Uit het speelmoment van 2 december:
 F8 (een 12-afleidingen-ECG), F9 (thoraxfoto), F11 (echo) en F16 (veneus bloedgas). Opgeknipt in vier subdoelen, elk
@@ -464,6 +464,21 @@ Eerst gezien:
    - b) Een nieuw veld in de uitslag; dat raakt de hash van de runs met een ECG (V5-, K6- en K7-goed).
    - Zonder keuze: a.
 
+## Besluiten van de gebruiker (17.3, 10 december 2026)
+
+De gebruiker gaf de opdracht 17.3a te bouwen met het voorstel voor beslispunten 1–6 en voor B1 van 17.1, tot hij
+anders kiest:
+
+1. a — elektrolyten als toestand, engine 0.7.0 (geldt voor 17.3c).
+2. a — kalium niet aan ECG en ritme.
+3. a — geen magnesium.
+4. a — eenvoudige 3×4 plus ritmestrook in de ECG-uitslag; regel in `docs/sporen/ui.md`.
+5. a — K6 een eigen escapefrequentie (override in de casus), alle K6-runs in de vrijgestelde lijst van N1, V365 open.
+   Gebouwd met **66/min** (zie het verslag: 60 laat K6 zonder pacing al na 331 s stilvallen en breekt twee bestaande
+   criteria van ronde 5 en 5b; 66 houdt beide groen en geeft een verloop van 95 ms in 10 s).
+6. a — ST blijft ja/nee, geen formaatwijziging.
+- B1 (17.1): zo laten (opnieuw voorgeschreven middel na een ingetrokken opdracht is een wijziging, 30 s).
+
 ## Kleine keuzes, door de bouwer gemaakt (17.3)
 
 | Keuze | Reden |
@@ -476,4 +491,5 @@ Eerst gezien:
 | Thoraxfoto blijft schematisch; geen beeldbank in R2 | Besluit speelmoment (licenties); beeldbank na R2 |
 | ECG als één dipool met twaalf projecties | De afleidingen kunnen elkaar niet tegenspreken (A1); de as is exact de registeras |
 | De bestaande ritmestrook gaat in 17.3a op dit model over (A12) | Anders staan er twee verschillende II's van één uitslag op het scherm |
-| Alleen populaties volwassene en zuigeling in `ecg.*` | Zoals de casussen nu; neonaat, kind en adolescent na het expertoordeel |
+| Alleen populaties volwassene en zuigeling in `ecg.*` | Zoals de casussen nu; neonaat, kind en adolescent na het expertoordeel. **Bij de bouw herzien:** de registertest eist dat elk profiel zonder terugval oplost, dus neonaat = zuigeling en kind = midden van zuigeling en volwassene, met een verwijzing naar V366 |
+| Het ECG bewaart **geen** beschrijving in `ecg` (bij de bouw herzien) | As en geleiding komen uit het register en de casus, niet uit de uitslag; zo blijven `LabResult.ecg`, de hash en N1 gelijk |

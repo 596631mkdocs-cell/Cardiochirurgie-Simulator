@@ -1,12 +1,16 @@
 // Review R6b-A.2 (B2): the rhythm strip shows the DDD block. A 2:1 block or pacemaker Wenckebach draws the P waves that
 // the pacemaker does not follow; 1:1 tracking stays as it was.
 import { describe, expect, it } from 'vitest';
+import { defaultRegister, resolveParameters } from '@dsim/parameters';
+import { readEcgParams } from '@dsim/physio-engine';
 import type { LabResult } from '@dsim/physio-engine';
 import { stripNote, stripSamples } from './Results';
 
 type Ecg = NonNullable<LabResult['ecg']>;
+/** Round 17.3a: the strip is lead II of the 12-lead ECG; it needs the register values of a population (adult here). */
+const P = readEcgParams(resolveParameters(defaultRegister(), { population: 'volwassene', ageYears: 60, weightKg: 75 }).values);
 const ddd = (hr: number, atrialRate: number, extra: Partial<Ecg> = {}): Ecg => ({ rhythm: 'avb3', hr, paced: true, pacing: 'DDD', cpr: false, ischemia: false, pacedAtria: false, atrialRate, ...extra });
-const strip = (e: Ecg) => stripSamples(e, e.atrialRate, 1).v;
+const strip = (e: Ecg) => stripSamples(e, P, 1).v;
 const same = (a: number[], b: number[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 describe('review R6b-A.2 · B2 de ritmestrook toont het DDD-blok', () => {
@@ -24,7 +28,7 @@ describe('review R6b-A.2 · B2 de ritmestrook toont het DDD-blok', () => {
   });
 
   it('bij 2:1 staat er per complex één extra P-top, halverwege het interval', () => {
-    const dt = stripSamples(ddd(120, 120), 120, 1).dt;
+    const dt = stripSamples(ddd(120, 120), P, 1).dt;
     const one = strip(ddd(120, 120));
     const two = strip(ddd(120, 240, { pacingBlock: '2:1' }));
     const diff = two.map((x, i) => x - (one[i] as number));

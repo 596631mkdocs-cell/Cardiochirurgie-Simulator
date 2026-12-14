@@ -1,83 +1,129 @@
 import { useMemo } from 'react';
 import type { CxrScene, LabResult } from '@dsim/physio-engine';
-import { dddPacesAtLowerRate } from '@dsim/physio-engine';
-import { DEFAULT_INPUTS, SignalGenerator, ST_ISCHEMIA_MV, type Rhythm } from '../monitor/signals';
+import { dddPacesAtLowerRate, ecg12, ECG12_FS_HZ, ECG12_STRIP_S, type Ecg12, type EcgLead, type EcgParams } from '@dsim/physio-engine';
+import type { Rhythm } from '../monitor/signals';
 
 /*
- * Round 3: results as data. The ECG strip is drawn with the monitor's own waveform generator from what the result
- * stored (rhythm, rate, pacing, compressions, ST shift); the chest X-ray is a schematic picture of the stored scene.
- * Neither image carries a caption that names a finding: reading them is the learner's job.
+ * Round 3: results as data. Round 17.3a: the ECG result is a 12-lead ECG drawn from what the result stored (rhythm,
+ * rate, pacing, compressions, ischaemia) and the register (`ecg.*`, case properties included), by the engine's 12-lead
+ * model (ecg12). The rhythm strip is lead II of that same ECG. The chest X-ray is a schematic picture of the stored
+ * scene. Neither image carries a caption that names a finding: reading them is the learner's job.
  */
 
-// Paper conventions of a printed rhythm strip (display only).
+// Paper conventions of a printed ECG (display only).
 const MM_PER_S = 25;
 const MM_PER_MV = 10;
-const STRIP_S = 10;
 const CAL_MM = 8;
 const STRIP_H = 30;
 const BASE_MM = 19;
-const STRIP_W = CAL_MM + STRIP_S * MM_PER_S;
-const DT = 0.004;
-/** The strip starts mid-rhythm: the generator runs this long before drawing. */
-const WARM_S = 3;
+const STRIP_W = CAL_MM + ECG12_STRIP_S * MM_PER_S;
+/** 3×4 layout: four columns of 2.5 s, three rows; each row this high, its baseline this far from the top (mm). */
+const SHEET_COLS: EcgLead[][] = [['I', 'II', 'III'], ['aVR', 'aVL', 'aVF'], ['V1', 'V2', 'V3'], ['V4', 'V5', 'V6']];
+const COL_S = ECG12_STRIP_S / SHEET_COLS.length;
+const ROW_H = 24;
+const ROW_BASE = 14;
+const SHEET_H = SHEET_COLS[0]!.length * ROW_H + STRIP_H;
+/** Draw every second sample: 250 points per second is finer than the line width at 25 mm/s. */
+const DRAW_STEP = 2;
 
 /**
- * Atrial rate for dissociated P waves, the same on the monitor and the strip. In complete AV block the sinus node rate
- * from the engine (baroreflex and drugs included); in JET a drawing convention (the junction outpaces the sinus node).
+ * Atrial rate for dissociated P waves on the monitor. In complete AV block the sinus node rate from the engine
+ * (baroreflex and drugs included); in JET a drawing convention (the junction outpaces the sinus node).
  */
 export function atrialRateFor(rhythm: Rhythm, hr: number, sinusRate: number): number {
   return rhythm === 'jet' ? 0.7 * hr : sinusRate;
 }
 
-function gridPath(step: number): string {
+function gridPath(step: number, w: number, h: number): string {
   const d: string[] = [];
-  for (let x = 0; x <= STRIP_W + 0.01; x += step) d.push(`M${x.toFixed(1)} 0V${STRIP_H}`);
-  for (let y = 0; y <= STRIP_H + 0.01; y += step) d.push(`M0 ${y.toFixed(1)}H${STRIP_W}`);
+  for (let x = 0; x <= w + 0.01; x += step) d.push(`M${x.toFixed(1)} 0V${h}`);
+  for (let y = 0; y <= h + 0.01; y += step) d.push(`M0 ${y.toFixed(1)}H${w}`);
   return d.join('');
 }
-const GRID_MINOR = gridPath(1);
-const GRID_MAJOR = gridPath(5);
-const CAL_PATH = `M0 ${BASE_MM}H2V${BASE_MM - MM_PER_MV}H7V${BASE_MM}H${CAL_MM}`;
+const GRID_MINOR = gridPath(1, STRIP_W, SHEET_H);
+const GRID_MAJOR = gridPath(5, STRIP_W, SHEET_H);
+const calPath = (base: number) => `M0 ${base}H2V${base - MM_PER_MV}H7V${base}H${CAL_MM}`;
 
-/** The strip as samples (mV-like units, every DT seconds over STRIP_S), from the stored result. */
-export function stripSamples(ecg: NonNullable<LabResult['ecg']>, atrialRate: number, seed: number): { dt: number; v: number[] } {
-  const g = new SignalGenerator(0x2f6b + seed * 7919);
-  g.inputs = {
-    ...DEFAULT_INPUTS,
-    hr: ecg.hr, rhythm: ecg.rhythm, paced: ecg.paced, pacing: ecg.paced ? ecg.pacing : 'uit', pacedAtria: ecg.pacedAtria, pacingBlock: ecg.pacingBlock, dddLowerRate: dddPacesAtLowerRate(ecg.pacingBlock, ecg.hr, ecg.atrialRate), cpr: ecg.cpr, atrialRate,
-    st: ecg.ischemia ? ST_ISCHEMIA_MV : 0,
-  };
-  for (let t = 0; t < WARM_S; t += DT) g.advance(t);
-  const v: number[] = [];
-  const n = Math.round(STRIP_S / DT);
-  for (let i = 0; i <= n; i++) {
-    const t = WARM_S + i * DT;
-    g.advance(t);
-    v.push(g.sample('ecg', t));
-  }
-  return { dt: DT, v };
+/**
+ * Tegenlezing 17.3a (T3): the ECG gets the atrial rate the monitor draws (in JET the drawing convention of
+ * atrialRateFor), so that the monitor and the printed ECG show the same P waves.
+ */
+export function ecgEngineInput(ecg: NonNullable<LabResult['ecg']>): NonNullable<LabResult['ecg']> {
+  return { ...ecg, atrialRate: atrialRateFor(ecg.rhythm, ecg.hr, ecg.atrialRate) };
 }
 
-export function stripPath(ecg: NonNullable<LabResult['ecg']>, atrialRate: number, seed: number): string {
-  const { v } = stripSamples(ecg, atrialRate, seed);
-  return `M${v.map((x, i) => `${(CAL_MM + i * DT * MM_PER_S).toFixed(2)} ${Math.min(STRIP_H, Math.max(0, BASE_MM - x * MM_PER_MV)).toFixed(2)}`).join('L')}`;
+/** The 12-lead ECG of a stored result (signals computed when shown, never stored). */
+export function ecgSheetData(ecg: NonNullable<LabResult['ecg']>, params: EcgParams, seed: number): Ecg12 & { pInT: boolean; pLocked?: boolean } {
+  const e = ecg12(ecgEngineInput(ecg), params, seed);
+  return { fs: e.fs, leads: e.leads, pInT: e.schedule.pInT, pLocked: e.schedule.pLocked };
 }
 
-/** A printed lead II rhythm strip: 10 s, 25 mm/s, 10 mm/mV, with a calibration pulse. */
-export function EcgStrip({ ecg, atrialRate, seed, large }: { ecg: NonNullable<LabResult['ecg']>; atrialRate: number; seed: number; large?: boolean }) {
-  const d = useMemo(() => stripPath(ecg, atrialRate, seed), [ecg, atrialRate, seed]);
+/** The rhythm strip: lead II of the 12-lead ECG, 10 s, as samples (mV every dt seconds). */
+export function stripSamples(ecg: NonNullable<LabResult['ecg']>, params: EcgParams, seed: number): { dt: number; v: number[] } {
+  return { dt: 1 / ECG12_FS_HZ, v: Array.from(ecgSheetData(ecg, params, seed).leads.II) };
+}
+
+function tracePath(v: Float64Array, i0: number, i1: number, x0: number, base: number, lo: number, hi: number): string {
+  const pts: string[] = [];
+  for (let i = i0; i < i1; i += DRAW_STEP) pts.push(`${(x0 + ((i - i0) / ECG12_FS_HZ) * MM_PER_S).toFixed(2)} ${Math.min(hi, Math.max(lo, base - (v[i] as number) * MM_PER_MV)).toFixed(2)}`);
+  return `M${pts.join('L')}`;
+}
+
+/** What the sheet draws, as paths: per lead of the 3×4 layout (2.5 s each) and the 10 s rhythm strip II. */
+export function sheetPaths(e: Ecg12): { leads: { lead: EcgLead; x: number; y: number; d: string }[]; strip: string } {
+  const per = Math.round(COL_S * ECG12_FS_HZ);
+  const leads = SHEET_COLS.flatMap((col, c) => col.map((lead, r) => {
+    const base = r * ROW_H + ROW_BASE;
+    return { lead, x: CAL_MM + c * COL_S * MM_PER_S, y: base, d: tracePath(e.leads[lead], c * per, (c + 1) * per, CAL_MM + c * COL_S * MM_PER_S, base, r * ROW_H, (r + 1) * ROW_H) };
+  }));
+  const sb = SHEET_COLS[0]!.length * ROW_H + BASE_MM;
+  return { leads, strip: tracePath(e.leads.II, 0, e.leads.II.length, CAL_MM, sb, sb - BASE_MM, sb - BASE_MM + STRIP_H) };
+}
+
+/**
+ * The printed 12-lead ECG: 3×4 (I–III, aVR–aVF, V1–V3, V4–V6, 2.5 s each) and a 10 s rhythm strip of lead II,
+ * 25 mm/s, 10 mm/mV, with a calibration pulse on every row.
+ */
+export function EcgSheet({ ecg, params, seed, large }: { ecg: NonNullable<LabResult['ecg']>; params: EcgParams; seed: number; large?: boolean }) {
+  const { paths: p, pInT, pLocked } = useMemo(() => {
+    const e = ecgSheetData(ecg, params, seed);
+    return { paths: sheetPaths(e), pInT: e.pInT, pLocked: e.pLocked === true };
+  }, [ecg, params, seed]);
+  // Tegenlezing 17.3a (T4): pacing switched on without paced beats in the model draws no spikes; say so.
+  const pacingSilent = ecg.pacing !== 'uit' && !ecg.paced;
+  const rows = SHEET_COLS[0]!.length;
   return (
-    <svg className={`ecg-strip${large ? ' large' : ''}`} viewBox={`0 0 ${STRIP_W} ${STRIP_H}`} role="img" aria-label="Ritmestrook afleiding II, 10 seconden, 25 mm per seconde, 10 mm per millivolt">
-      <rect width={STRIP_W} height={STRIP_H} className="paper" />
+    <>
+    <svg className={`ecg-strip ecg12${large ? ' large' : ''}`} data-testid="ecg12" viewBox={`0 0 ${STRIP_W} ${SHEET_H}`} role="img" aria-label="Twaalfkanaals-ECG: 3 × 4 afleidingen van 2,5 seconden en een ritmestrook afleiding II van 10 seconden, 25 mm per seconde, 10 mm per millivolt">
+      <rect width={STRIP_W} height={SHEET_H} className="paper" />
       {large && <path d={GRID_MINOR} className="grid-minor" />}
       <path d={GRID_MAJOR} className="grid-major" />
-      <path d={CAL_PATH} className="trace" />
-      <path d={d} className="trace" />
-      <text x={CAL_MM + 1} y={4} className="lead">II</text>
-      <text x={STRIP_W - 2} y={STRIP_H - 1.5} className="scale" textAnchor="end">25 mm/s · 10 mm/mV</text>
+      {Array.from({ length: rows }, (_, r) => <path key={r} d={calPath(r * ROW_H + ROW_BASE)} className="trace" />)}
+      <path d={calPath(rows * ROW_H + BASE_MM)} className="trace" />
+      {p.leads.map((l) => (
+        <g key={l.lead} data-lead={l.lead}>
+          <path d={l.d} className="trace" />
+          <text x={l.x + 1} y={l.y - ROW_BASE + 4} className="lead">{l.lead}</text>
+        </g>
+      ))}
+      <g data-lead="II-ritme">
+        <path d={p.strip} className="trace" />
+        <text x={CAL_MM + 1} y={rows * ROW_H + 4} className="lead">II</text>
+      </g>
+      <text x={STRIP_W - 2} y={SHEET_H - 1.5} className="scale" textAnchor="end">25 mm/s · 10 mm/mV</text>
     </svg>
+    {pInT && <p className="muted small" data-testid="ecg12-p-in-t">{ECG12_P_IN_T_NOTE}</p>}
+    {pLocked && <p className="muted small" data-testid="ecg12-p-locked">{ECG12_LOCKED_NOTE}</p>}
+    {pacingSilent && <p className="muted small" data-testid="ecg12-pacing">{ECG12_PACING_NOTE}</p>}
+    </>
   );
 }
+
+/** Round 17.3a (A14): what the 12-lead ECG does not model, and a coupling the drawing cannot show. */
+export const ECG12_NOTE = 'Twaalf afleidingen getekend uit de modeltoestand (één hartvector), geen echte registratie. Niet gemodelleerd: het QT-interval (alleen een tekenconventie), elektrolyten, voltages en lichaamsbouw, en regionale ischemie (ST volgt één ischemiegetal, overal hetzelfde patroon).';
+export const ECG12_LOCKED_NOTE = 'Boezems en kamers lopen hier los van elkaar, maar hun frequenties staan nu bijna in een vaste verhouding: op deze strook lijkt de P-top op zijn plek te blijven. Een later ECG of een langere strook laat de dissociatie zien.';
+export const ECG12_PACING_NOTE = 'De pacemaker staat aan, maar het model heeft nu geen gepacete slagen: er zijn geen spikes getekend. Of de pacemaker hier geremd wordt of niet vangt, laat dit ECG niet zien.';
+export const ECG12_P_IN_T_NOTE = 'Bij deze frequentie valt de P-top in de T-top: hoe P-top en complex op elkaar volgen, is op dit ECG niet te zien.';
 
 /**
  * Round 6b-A.2 (review B2): what the strip of a DDD block does not show by itself; the learner reads it from the report.

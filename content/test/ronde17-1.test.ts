@@ -11,6 +11,7 @@ import {
 import { buildDebrief, scoreRun } from '@dsim/scoring';
 import { SCENARIOS, scenarioById } from '../index';
 import referentie from './reference/r17-1-referentie.json';
+import { R17_3_VRIJGESTELD } from './r17-3-vrij';
 import { r17Baseline, r17Entry, r17Runs, R17_VARIANTS } from './r17-1-runs';
 import { runKey } from './r6bA1-runs';
 
@@ -738,7 +739,9 @@ describe('N1–N4 wat niet mag veranderen', () => {
   for (const v of [0, 354]) {
     it(`N1: voorbeeldruns bit voor bit gelijk aan de referentie: nr. ${v}`, async () => {
       await yieldToWorker();
-      for (const { key, run } of r17Runs((b) => b.variant === v)) expect(r17Entry(run), key).toEqual(ref.runs[key]);
+      // IC 17.3a (beslispunt 5a): K6 has its own escape rate since then; its runs follow the reference of 17.3
+      // (ronde17-3.test.ts, N1), which exempts exactly K6. Every other run still equals the reference of 17.1.
+      for (const { key, b, run } of r17Runs((x) => x.variant === v && !R17_3_VRIJGESTELD(x))) expect(r17Entry(run), `${key} (${b.play})`).toEqual(ref.runs[key]);
     });
   }
   it('N1: een runlog zonder stand-by heeft geen nieuw veld', () => {
@@ -750,7 +753,8 @@ describe('N1–N4 wat niet mag veranderen', () => {
     expect(ENGINE_VERSION).toBe('0.6.0');
   });
   it('N3 (4a): de scenarioversies blijven gelijk', () => {
-    expect(Object.fromEntries(SCENARIOS.map((s) => [s.id, s.version]))).toEqual({ V1: '0.8.0', V2: '0.8.0', V3: '0.8.0', V4: '0.8.0', V5: '0.8.0', V6: '0.8.0', V7: '0.9.0', V8: '0.8.0', K1: '0.8.0', K6: '0.8.0', K7: '0.8.0' });
+    // IC 17.3a (les 27): K6 went to 0.9.0 with its own escape rate; 17.1 itself changed no version.
+    expect(Object.fromEntries(SCENARIOS.map((s) => [s.id, s.version]))).toEqual({ V1: '0.8.0', V2: '0.8.0', V3: '0.8.0', V4: '0.8.0', V5: '0.8.0', V6: '0.8.0', V7: '0.9.0', V8: '0.8.0', K1: '0.8.0', K6: '0.9.0', K7: '0.8.0' });
   });
   it('N4: de nieuwe inhoud is placeholder, en de vertragingen komen uit het register', () => {
     for (const s of SCENARIOS) expect(s.clinical_review.validation_status, s.id).toBe('placeholder');
