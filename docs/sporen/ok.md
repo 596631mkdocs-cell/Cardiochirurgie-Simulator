@@ -15,7 +15,7 @@ Branches van dit spoor:
 | `ronde-11-2b-naald-rand` | 11.2b: de naald op de vastgehouden rand (P13–P17), twee tegenlezingen verwerkt | #69, samengevoegd in `main`; review R11.2 achteraf |
 | `ronde-11-2-herstel-r11-2` | Review R11.2 verwerkt (B1–B11): contact over de wandvlakken, P3-referentie opnieuw, B6/B8 blokkerend hersteld; tegenlezing T1–T7 verwerkt | #92 naar `main`, voorgesteld RH (anders R2); antwoord in issue #85 |
 | `ronde-11-3-criteria` | Criteria 11.3 (Q1–Q11), vier beslispunten besloten op 10 december; prototype in `scripts/dev/r11_3/` | nog geen (zit in `ronde-11-3-gaten`) |
-| `ronde-11-3-gaten` | 11.3 gebouwd: de drukproef na T1 (Q1–Q11), tegenlezing T1–T7 verwerkt; model `ok-11.3` | PRNR naar `ronde-11-2-herstel-r11-2` (stapel op #92), voorgesteld R2 |
+| `ronde-11-3-gaten` | 11.3 gebouwd: de drukproef na T1 (Q1–Q11), tegenlezing T1–T7 verwerkt; model `ok-11.3` | 93 naar `ronde-11-2-herstel-r11-2` (stapel op #92), voorgesteld R2 |
 | `ronde-11-4-criteria` | Criteria 11.4 (W1–W10, deel E), vanaf `ronde-11-3-criteria` (brengt dus ook de criteria van 11.3 mee); meting in `scripts/dev/r11_4/`; besloten op 11 december | pull request naar `main`, R0 (alleen criteria) |
 | `ronde-10-2-criteria` | Criteria 10.2 herschreven op het weefsel van ronde 11 (L10–L17), vanaf `main`; meting in `scripts/dev/r10_2/`; beslispunten 1 (naald gaat voor de wondrand) en 2 (volgorde 11.3, 11.4, 10.2) open | nog geen |
 
@@ -91,7 +91,7 @@ Branches van dit spoor:
    tegenlezer las het herstel (T1–T7, verslag onder "Tegenlezing van het herstel"): het contact rekent nu ook waar
    ribben van de wanden elkaar kruisen (en is daardoor sneller: 7–9 ms per beeld, `main` ongeveer 5), de melding bij
    glippen met de naald erin noemt de grens die echt net voorbij is, en de debrief telt de niet beoordeelde happen.
-2. **11.3 is gebouwd** (14 december) op `ronde-11-3-gaten`, pull request PRNR op #92 (stapel; samenvoegen van onder naar
+2. **11.3 is gebouwd** (14 december) op `ronde-11-3-gaten`, pull request 93 op #92 (stapel; samenvoegen van onder naar
    boven). Na de taak T1 krijgt elk steekgat "dicht in deze proef" of "lekt", met lekdruk of stroom en de oorzaak;
    paneel en debrief uit dezelfde functie, een lek telt niet als fout. De tegenlezer vond zeven punten (drie
    belangrijk), alle verwerkt. Open: de IC-versheidstest (te beslissen, punt 14) en een ontbrekende test in 11.2b
@@ -160,7 +160,7 @@ Niet zelf samenvoegen.
     vingerafdruk van het register; daardoor faalt `expect(VERS).toBe(true)` in `content/test/r6bA4.test.ts` (de
     andere versheidscontroles waarschuwen alleen). Het opnieuw maken van de analyse (`r6bA4_gevoeligheid.ts`, ongeveer
     40 minuten, daarna `prioriteit.ts`) is werk van het IC-spoor. Voorstel: ik draai het op `ronde-11-3-gaten`, zoals bij
-    11.2b (`a8fb677`), en commit alleen de drie bestanden in `docs/kalibratie/`. Kies je niets: de CI van PRNR blijft
+    11.2b (`a8fb677`), en commit alleen de drie bestanden in `docs/kalibratie/`. Kies je niets: de CI van 93 blijft
     op die ene test rood tot het IC-spoor zijn bestanden opnieuw maakt.
 
 ## Voor de planner
