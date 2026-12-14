@@ -91,6 +91,8 @@ const SPLIT_EVEN = [[0, 1, 2, 4], [1, 3, 2, 7], [1, 4, 5, 7], [2, 4, 6, 7], [1, 
 const SPLIT_ODD = [[1, 0, 3, 5], [0, 2, 3, 6], [0, 5, 4, 6], [3, 5, 7, 6], [0, 3, 5, 6]] as const;
 /** Three components per node. */
 const DIM = 3;
+/** Corners of a triangle. */
+const TRI = 3;
 /** Four nodes per tetrahedron; 3 × 3 entries in its inverse edge matrix. */
 const TET = 4;
 const MAT = 9;
@@ -105,7 +107,22 @@ const GRASP_REACH = 2;
 /** Active-set rounds for the pairs of the walls (a pair that would pull lets go, one that overlaps joins). */
 const CONTACT_ROUNDS = 30;
 /** Passes in which the pairs are coupled and the shape is rebuilt, once walls overlap in the rebuilt shape. */
-const CONTACT_PASSES = 1;
+const CONTACT_PASSES = 8;
+/**
+ * Review R11.2 (B1), structural: two contacts can be almost the same condition (a node on a face whose node faces it);
+ * each contact's own coefficient is raised by this fraction so that the small system stays solvable. Not a stiffness.
+ */
+const CONTACT_COMPLIANCE = 1e-9;
+/**
+ * Review R11.2 (B1), structural: a contact enters the solve only where its gap is below this (mm); a wall far from the
+ * other cannot push it. A later pass takes up a contact that the push of others closed. Not a tissue property.
+ */
+const CONTACT_MARGIN = 0.05;
+/**
+ * Review R11.2 (B1), structural: the passes stop when no point of a wall lies deeper than this in the other (mm); far
+ * below the overlap the drawing may show (P8: 0,05 mm).
+ */
+const CONTACT_TOL = 0.002;
 /** Structural: a gap smaller than this (mm) is closed, not overlapping (rounding). */
 const GAP_EPS = 1e-9;
 /** Below this angle (rad) the rotation formulas use their series (rounding). */
@@ -151,6 +168,12 @@ export function wondSpec(mesh: MeshSpec, p: WondParams, thickness: number, ids: 
 
 /** One coupling on the wound mesh: its sparse row and its full solution K⁻¹c on the free dofs. */
 export interface Rij { dofs: Int32Array; wt: Float64Array; v: Float64Array }
+/** Review R11.2 (B1): a contact between the walls, as the (node, weight) terms of its gap along z. */
+interface Contact {
+  /** Which point of which wall: the same key in the next pass or step is the same contact. */
+  key: number;
+  terms: [number, number][];
+}
 
 /** In-place banded Cholesky of the lower band `L` (row r, column s at L[r·(bw+1) + bw − r + s]); returns 1/diag. */
 function factorBand(L: Float64Array, nd: number, bw: number): Float64Array {
@@ -313,6 +336,7 @@ export class WondMaas {
   private readonly invD: Float64Array;
   /** The gap couplings of the doubled pairs, made when first asked for (by grid node). */
   private readonly pairs = new Map<number, Rij>();
+  private readonly nodesZ = new Map<number, Rij>();
 
   constructor(readonly spec: WondSpec) {
     const { xs, ys, zs } = spec;
@@ -483,6 +507,19 @@ export class WondMaas {
     return { dofs, wt, v };
   }
 
+  /**
+   * Review R11.2 (B1): the response to a unit force along z at node n (K⁻¹·e), made once per node. A contact between a
+   * node of one wall and the face of the other is a combination of these, whatever the place on the face.
+   */
+  knoopZ(n: number): Rij {
+    let r = this.nodesZ.get(n);
+    if (!r) {
+      r = this.rij([[n, 2, 1]]);
+      this.nodesZ.set(n, r);
+    }
+    return r;
+  }
+
   /** The gap coupling of the doubled pair at grid node g: u_z of side B minus u_z of side A. */
   paar(g: number): Rij {
     let r = this.pairs.get(g);
@@ -501,12 +538,37 @@ export class WondMaas {
     let made = 0;
     for (let g = 0; g < this.n0; g++) {
       const a = this.copyA[g] as number;
-      if (a < 0 || this.pairs.has(g) || ((this.dof[a] as number) < 0 && (this.dof[g] as number) < 0)) continue;
-      if (made >= max) return false;
-      this.paar(g);
-      made++;
+      if (a < 0) continue;
+      for (const n of [g, a]) {
+        if (this.nodesZ.has(n) || (this.dof[n] as number) < 0) continue;
+        if (made >= max) return false;
+        this.knoopZ(n);
+        made++;
+      }
     }
     return true;
+  }
+
+  /**
+   * Review R11.2 (B1): the nodes of a wall's cut face (k on the wound), rows from the surface down, along the wound, for
+   * the columns within `reach` of x and one more on either side (the faces a node of the other wall can meet).
+   */
+  wandKnopen(side: Zijde, x: number, reach: number): number[][] {
+    const xs = this.spec.xs;
+    const cols: number[] = [];
+    for (let i = 0; i <= this.nx; i++) {
+      const xi = xs[i] as number;
+      if (xi < this.spec.x0 - GRID_EPS || xi > this.spec.x1 + GRID_EPS) continue;
+      if (Math.abs(xi - x) <= reach + GRID_EPS) cols.push(i);
+    }
+    if (!cols.length) return [];
+    const first = cols[0] as number;
+    const last = cols[cols.length - 1] as number;
+    if (first > 0 && (xs[first - 1] as number) >= this.spec.x0 - GRID_EPS) cols.unshift(first - 1);
+    if (last < this.nx && (xs[last + 1] as number) <= this.spec.x1 + GRID_EPS) cols.push(last + 1);
+    const out: number[][] = [];
+    for (let j = this.ny; j >= 0; j--) out.push(cols.map((i) => this.nodeOn(i, j, this.kc, side)));
+    return out;
   }
 
   /** The grid nodes of the doubled pairs within `reach` of x along the wound that can move. */
@@ -805,6 +867,8 @@ const TERUG_REST = 1e-6;
 const TERUG_STAP = 1e-4;
 /** Review R11.2 (B10), structural: below this the derivatives of the way back give no step (the normals there are parallel). */
 const TERUG_DET = 1e-9;
+/** Review R11.2 (B10), structural: the way back stops before its last round once p lies this close to the normal (mm). */
+const TERUG_KLAAR = 1e-10;
 
 export interface Stelsel { at: V3; ex: V3; ey: V3; ez: V3 }
 
@@ -814,13 +878,107 @@ const unit = (a: V3): V3 => {
   return [a[0] / n, a[1] / n, a[2] / n];
 };
 
+/** Review R11.2 (B1): the drawn triangles of a wall where they are now, binned over (x, y) to find the one a point faces. */
+interface Faces {
+  tri: number[];
+  bins: Map<number, number[]>;
+}
+
+/** Review R11.2 (B1), structural: the size of a bin of `Faces` (mm); about a cell of the fine mesh along the wound. */
+const FACE_BIN = 0.5;
+/** Structural: bins per row of the key of `Faces` (more than any wall is wide, in bins). */
+const BIN_ROW = 1 << 16;
+
+function binKey(i: number, j: number): number {
+  return i * BIN_ROW + j;
+}
+
+/** The drawn triangles of a wall (its quads split a, c, a+1 and a+1, c, c+1, as the view draws them). */
+function facesOf(rows: number[][], x: Float64Array): Faces {
+  const tri: number[] = [];
+  const bins = new Map<number, number[]>();
+  for (let r = 0; r + 1 < rows.length; r++) {
+    const row = rows[r] as number[];
+    const next = rows[r + 1] as number[];
+    for (let i = 0; i + 1 < row.length; i++) {
+      for (const t of [[row[i], next[i], row[i + 1]], [row[i + 1], next[i], next[i + 1]]] as [number, number, number][]) {
+        const id = tri.length / TRI;
+        tri.push(...t);
+        const xs = t.map((n) => x[DIM * n] as number);
+        const ys = t.map((n) => x[DIM * n + 1] as number);
+        const i0 = Math.floor(Math.min(...xs) / FACE_BIN);
+        const i1 = Math.floor(Math.max(...xs) / FACE_BIN);
+        const j0 = Math.floor(Math.min(...ys) / FACE_BIN);
+        const j1 = Math.floor(Math.max(...ys) / FACE_BIN);
+        for (let a = i0; a <= i1; a++) {
+          for (let b = j0; b <= j1; b++) {
+            const key = binKey(a, b);
+            const list = bins.get(key);
+            if (list) list.push(id);
+            else bins.set(key, [id]);
+          }
+        }
+      }
+    }
+  }
+  return { tri, bins };
+}
+
+/**
+ * Review R11.2 (B1): the triangle of a wall that the point Σ w·x[n] of `pt` faces along z (the nearest in z where the line
+ * parallel to z through the point meets the wall; a triangle with a node of `pt` itself does not count), with the
+ * barycentric weights of the meeting point; null where the line misses the wall.
+ */
+function hitFace(f: Faces, x: Float64Array, pt: [number, number][]): [number, number][] | null {
+  let px = 0;
+  let py = 0;
+  let pz = 0;
+  for (const [n, w] of pt) {
+    px += w * (x[DIM * n] as number);
+    py += w * (x[DIM * n + 1] as number);
+    pz += w * (x[DIM * n + 2] as number);
+  }
+  let best: [number, number][] | null = null;
+  let bestD = Infinity;
+  for (const id of f.bins.get(binKey(Math.floor(px / FACE_BIN), Math.floor(py / FACE_BIN))) ?? []) {
+    const a = f.tri[TRI * id] as number;
+    const b = f.tri[TRI * id + 1] as number;
+    const c = f.tri[TRI * id + 2] as number;
+    if (pt.some(([n]) => n === a || n === b || n === c)) continue;
+    const ax = x[DIM * a] as number; const ay = x[DIM * a + 1] as number;
+    const bx = x[DIM * b] as number; const by = x[DIM * b + 1] as number;
+    const cx = x[DIM * c] as number; const cy = x[DIM * c + 1] as number;
+    const d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+    if (!(Math.abs(d) > GRID_EPS * GRID_EPS)) continue;
+    const l1 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / d;
+    const l2 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / d;
+    const l3 = 1 - l1 - l2;
+    if (l1 < -GRID_EPS || l2 < -GRID_EPS || l3 < -GRID_EPS) continue;
+    const z = l1 * (x[DIM * a + 2] as number) + l2 * (x[DIM * b + 2] as number) + l3 * (x[DIM * c + 2] as number);
+    // The nearest in z; on a tie the first (the triangles in their fixed order, for the same answer every time).
+    if (Math.abs(z - pz) < bestD) {
+      bestD = Math.abs(z - pz);
+      best = [[a, l1], [b, l2], [c, l3]];
+    }
+  }
+  return best;
+}
+
 /** The wound of one attempt: at rest, or with one edge in the forceps. */
 export class WondToestand {
   private greep: Greep | null = null;
   private herbouw: Herbouw | null = null;
   private paren: number[] = [];
-  private SGc: number[][] = [];
-  private Scc: number[][] = [];
+  /** Review R11.2 (B1): the nodes of each wall near the grasp, rows from the surface down, along the wound. */
+  private wandKnopen: Record<Zijde, number[][]> = { A: [], B: [] };
+  /** The contacts that held in the last pass (keys), where the next solve starts. */
+  private actief = new Set<number>();
+  /** The contacts the last check found in the shape this grasp now has (null where the last solve did not end on a check). */
+  private gezien: Contact[] | null = null;
+  /** The pose of the last solve (t and w). */
+  private pose: number[] | null = null;
+  /** Review R11.2 (B1): the points of the walls held against the other wall in this grasp. */
+  private punten: { side: Zijde; pt: [number, number][] }[] = [];
   private energy = 0;
   private readonly u: Float64Array;
   private readonly x: Float64Array;
@@ -873,9 +1031,11 @@ export class WondToestand {
     const sgn = side === 'A' ? -1 : 1;
     this.herbouw = new Herbouw(m, (c) => Math.abs(c[0] - x) <= p.stripAlong && sgn * c[2] >= -p.stripAcross && sgn * c[2] <= p.stripInto, g.nodes, g.wt);
     this.paren = m.parenBij(x, p.contactReach);
-    const rows = this.paren.map((gi) => m.paar(gi));
-    this.SGc = g.rows.map((r) => rows.map((c) => valueOf(c, r.v)));
-    this.Scc = rows.map((a) => rows.map((b) => valueOf(a, b.v)));
+    this.wandKnopen = { A: m.wandKnopen('A', x, p.contactReach), B: m.wandKnopen('B', x, p.contactReach) };
+    this.punten = this.wandPunten();
+    this.actief = new Set();
+    this.gezien = null;
+    this.pose = null;
     this.greep = g;
     this.zet([0, 0, 0], [0, 0, 0]);
   }
@@ -885,6 +1045,11 @@ export class WondToestand {
     this.greep = null;
     this.herbouw = null;
     this.paren = [];
+    this.wandKnopen = { A: [], B: [] };
+    this.punten = [];
+    this.actief = new Set();
+    this.gezien = null;
+    this.pose = null;
     this.energy = 0;
     this.u.fill(0);
     this.x.set(this.mesh.X);
@@ -904,23 +1069,74 @@ export class WondToestand {
     const g = this.greep;
     const hb = this.herbouw;
     if (!g || !hb) return this.meting;
+    // The same pose as the last step, which ended on a check that every contact holds: that shape is the answer, and
+    // solving again would only repeat it (or move it by rounding).
+    const pose = [...t, ...w];
+    if (this.gezien && this.pose && pose.every((v, i) => v === this.pose?.[i])) return this.meting;
+    this.pose = pose;
     const m = this.mesh;
     // The target of the linear model: turned by w, its patch must end where the forceps holds it (u = R̃(w)⁻¹·t).
     const cols: [V3, V3, V3] = [warpVec(w, [1, 0, 0]), warpVec(w, [0, 1, 0]), warpVec(w, [0, 0, 1])];
     const tl = mul3(inv3([cols[0][0], cols[1][0], cols[2][0], cols[0][1], cols[1][1], cols[2][1], cols[0][2], cols[1][2], cols[2][2]]), t);
     const target = [tl[0], tl[1], tl[2], w[0], w[1], w[2]];
     const at: V3 = [g.c[0] + t[0], g.c[1] + t[1], g.c[2] + t[2]];
-    const nc = this.paren.length;
     const u = this.u;
     const x = this.x;
     const slot = m.slot;
     let lamG = solveDense(g.S, target);
-    let lamC = new Array<number>(nc).fill(0);
+    // Review R11.2 (B1): a contact is a node of one wall against the face of the other where it is now (not the node
+    // that lay opposite it at rest, which the walls slide past). Its gap is a sum of z's: the face's z at the node's
+    // (x, y) minus the node's z, side B always the larger. `terms` hold (node, weight) of that sum.
+    let contacts: Contact[] = [];
+    let lamC: number[] = [];
     let active: number[] = [];
+    let SGc: number[][] = [];
+    const dz = (n: number): number => {
+      const d = m.dof[n] as number;
+      return d < 0 ? -1 : d + 2;
+    };
+    const rowDot = (c: Contact, v: Float64Array): number => {
+      let sum = 0;
+      for (const [n, w] of c.terms) {
+        const d = dz(n);
+        if (d >= 0) sum += w * (v[d] as number);
+      }
+      return sum;
+    };
+    // The z-dofs and weights of each contact's terms (the nodes that move).
+    let cz: number[][] = [];
+    let cw: number[][] = [];
+    // Columns of Scc = W·K⁻¹·Wᵀ, the response of every contact's gap to a unit push of contact j, made when the solve
+    // needs them (only the contacts that push are ever asked for).
+    let sccCols = new Map<number, Float64Array>();
+    const sccCol = (j: number): Float64Array => {
+      let col = sccCols.get(j);
+      if (col) return col;
+      col = new Float64Array(contacts.length);
+      for (const [n, w] of (contacts[j] as Contact).terms) {
+        if (dz(n) < 0) continue;
+        const v = m.knoopZ(n).v;
+        for (let i = 0; i < contacts.length; i++) {
+          const ii = cz[i] as number[];
+          const wi = cw[i] as number[];
+          let sum = 0;
+          for (let t = 0; t < ii.length; t++) sum += (wi[t] as number) * (v[ii[t] as number] as number);
+          col[i] = (col[i] as number) + w * sum;
+        }
+      }
+      sccCols.set(j, col);
+      return col;
+    };
+    const couple = () => {
+      SGc = g.rows.map((r) => contacts.map((c) => rowDot(c, r.v)));
+      cz = contacts.map((c) => c.terms.filter(([n]) => dz(n) >= 0).map(([n]) => dz(n)));
+      cw = contacts.map((c) => c.terms.filter(([n]) => dz(n) >= 0).map(([, w]) => w));
+      sccCols = new Map();
+    };
     const linearGap = (c: number): number => {
       let gap = 0;
-      for (let q = 0; q < GRASP_ROWS; q++) gap += (lamG[q] as number) * ((this.SGc[q] as number[])[c] as number);
-      for (const a of active) gap += (lamC[a] as number) * ((this.Scc[c] as number[])[a] as number);
+      for (let q = 0; q < GRASP_ROWS; q++) gap += (lamG[q] as number) * ((SGc[q] as number[])[c] as number);
+      for (const a of active) gap += (lamC[a] as number) * (sccCol(a)[c] as number);
       return gap;
     };
     const rebuild = () => {
@@ -930,44 +1146,103 @@ export class WondToestand {
         for (let d = 0; d < m.nd; d++) u[slot[d] as number] = (u[slot[d] as number] as number) + l * (v[d] as number);
       };
       g.rows.forEach((r, q) => add(r.v, lamG[q] as number));
-      active.forEach((a) => add(m.paar(this.paren[a] as number).v, lamC[a] as number));
+      // One column per node, with the pushes of all contacts on it summed.
+      const push = new Map<number, number>();
+      for (const a of active) {
+        for (const [n, w] of (contacts[a] as Contact).terms) if (dz(n) >= 0) push.set(n, (push.get(n) ?? 0) + (lamC[a] as number) * w);
+      }
+      for (const [n, l] of push) add(m.knoopZ(n).v, l);
       hb.vorm(u, x, at);
     };
-    const rebuiltGap = (c: number): number => {
-      const b = this.paren[c] as number;
-      return (x[DIM * b + 2] as number) - (x[DIM * (m.copyA[b] as number) + 2] as number);
+    // The gap of a contact in the drawn positions (x), or in the linear field that made them (u).
+    const gapOf = (c: Contact, field: Float64Array): number => {
+      let gap = 0;
+      for (const [n, w] of c.terms) gap += w * (field[DIM * n + 2] as number);
+      return gap;
     };
-    rebuild();
-    let overlap = false;
-    for (let c = 0; c < nc; c++) if (rebuiltGap(c) < -GAP_EPS) overlap = true;
-    for (let pass = 0; overlap && pass < CONTACT_PASSES; pass++) {
-      const off = this.paren.map((_, c) => rebuiltGap(c) - linearGap(c));
-      lamG = solveDense(g.S, target);
-      lamC = new Array<number>(nc).fill(0);
-      active = [];
-      for (let round = 0; round < CONTACT_ROUNDS; round++) {
-        const join: number[] = [];
-        for (let c = 0; c < nc; c++) if (!active.includes(c) && linearGap(c) + (off[c] as number) < -GAP_EPS) join.push(c);
-        const drop = active.filter((a) => (lamC[a] as number) < 0);
-        if (!join.length && !drop.length) break;
-        active = drop.length ? active.filter((a) => !drop.includes(a)) : active.concat(join);
-        const size = GRASP_ROWS + active.length;
-        const A: number[][] = [];
-        for (let i = 0; i < size; i++) {
-          const row: number[] = [];
-          for (let j = 0; j < size; j++) {
-            if (i < GRASP_ROWS && j < GRASP_ROWS) row.push((g.S[i] as number[])[j] as number);
-            else if (i < GRASP_ROWS) row.push((this.SGc[i] as number[])[active[j - GRASP_ROWS] as number] as number);
-            else if (j < GRASP_ROWS) row.push((this.SGc[j] as number[])[active[i - GRASP_ROWS] as number] as number);
-            else row.push((this.Scc[active[i - GRASP_ROWS] as number] as number[])[active[j - GRASP_ROWS] as number] as number);
-          }
-          A.push(row);
-        }
-        const sol = solveDense(A, [...target, ...active.map((a) => -(off[a] as number))]);
-        lamG = sol.slice(0, GRASP_ROWS);
-        lamC = new Array<number>(nc).fill(0);
-        active.forEach((a, k) => { lamC[a] = sol[GRASP_ROWS + k] as number; });
+    // Contacts that held in the last step: start from the shape of that step (its contacts and their gaps), so that a
+    // small change of the forceps needs one solve and one check. Without them, from the grasp alone.
+    const warm = this.actief.size > 0;
+    if (!warm) rebuild();
+    const seen = warm ? this.gezien : null;
+    this.gezien = null;
+    for (let pass = 0; pass < CONTACT_PASSES; pass++) {
+
+      // The contacts of the shape as it is now; the linear gap of each in the field that made this shape. At the start
+      // of a step the shape is the one the last step ended with, whose contacts that step's check already found.
+      const next = pass === 0 && seen ? seen : this.contacten(x).filter((c) => gapOf(c, x) < CONTACT_MARGIN);
+      if (!(warm && pass === 0) && !next.some((c) => gapOf(c, x) < -CONTACT_TOL)) {
+        this.gezien = next;
+        break;
       }
+      const off = next.map((c) => gapOf(c, x) - gapOf(c, u));
+      contacts = next;
+      couple();
+      // The grasp holds its target exactly; the contacts push apart where needed and never pull (a linear
+      // complementarity problem on the compliance of the contacts with the grasp held, solved by the least-index rule).
+      const nc = contacts.length;
+      // M = Scc − SGcᵀ·S⁻¹·SGc (the grasp held), column by column as the solve asks for them.
+      const free = solveDense(g.S, target);
+      const sinvG = new Map<number, number[]>();
+      const SinvG = (c: number): number[] => {
+        let v = sinvG.get(c);
+        if (!v) {
+          v = solveDense(g.S, SGc.map((r) => r[c] as number));
+          sinvG.set(c, v);
+        }
+        return v;
+      };
+      const mCols = new Map<number, Float64Array>();
+      const mCol = (j: number): Float64Array => {
+        let col = mCols.get(j);
+        if (col) return col;
+        const sj = SinvG(j);
+        col = Float64Array.from(sccCol(j));
+        for (let i = 0; i < nc; i++) {
+          let v = col[i] as number;
+          for (let q = 0; q < GRASP_ROWS; q++) v -= ((SGc[q] as number[])[i] as number) * (sj[q] as number);
+          col[i] = v;
+        }
+        col[j] = (col[j] as number) * (1 + CONTACT_COMPLIANCE);
+        mCols.set(j, col);
+        return col;
+      };
+      const qv = contacts.map((_, i) => {
+        let v = off[i] as number;
+        for (let q = 0; q < GRASP_ROWS; q++) v += ((SGc[q] as number[])[i] as number) * (free[q] as number);
+        return v;
+      });
+      // Start from the contacts that held in the last pass or step (the least-index rule ends from any start).
+      const inSet = contacts.map((c) => this.actief.has(c.key));
+      let lam = new Array<number>(nc).fill(0);
+      const w = new Float64Array(nc);
+      for (let it = 0; it < CONTACT_ROUNDS * nc; it++) {
+        const idx = inSet.map((v, k) => (v ? k : -1)).filter((k) => k >= 0);
+        const cols = idx.map(mCol);
+        const sol = idx.length ? solveDense(idx.map((i) => cols.map((col) => col[i] as number)), idx.map((i) => -(qv[i] as number))) : [];
+        lam = new Array<number>(nc).fill(0);
+        idx.forEach((i, k) => { lam[i] = sol[k] as number; });
+        // The gaps all contacts would have with these pushes.
+        for (let i = 0; i < nc; i++) w[i] = qv[i] as number;
+        cols.forEach((col, k) => {
+          const l = sol[k] as number;
+          for (let i = 0; i < nc; i++) w[i] = (w[i] as number) + (col[i] as number) * l;
+        });
+        let flip = -1;
+        for (let i = 0; i < nc && flip < 0; i++) {
+          if (inSet[i] ? (lam[i] as number) < 0 : (w[i] as number) < -GAP_EPS) flip = i;
+        }
+        if (flip < 0) break;
+        inSet[flip] = !inSet[flip];
+      }
+      lamC = lam;
+      active = inSet.map((v, k) => (v ? k : -1)).filter((k) => k >= 0);
+      this.actief = new Set(active.map((c) => (contacts[c] as Contact).key));
+      lamG = free.map((f, q) => {
+        let v = f;
+        for (const c of active) v -= (SinvG(c)[q] as number) * (lamC[c] as number);
+        return v;
+      });
       rebuild();
     }
     // Every cell of the mesh, not only the rebuilt strip: no cell may pass the limit unseen.
@@ -1026,15 +1301,64 @@ export class WondToestand {
     return c;
   }
 
-  /** Deepest overlap of wall A into wall B over the doubled pairs (mm; 0 = none). */
-  overlap(): number {
+  /**
+   * Review R11.2 (B1): the contacts between the walls in the shape x. Each node of a wall near the grasp against the face
+   * of the other wall that the line along z through it meets (of the triangles the view draws, the one nearest in z). A
+   * node of side B whose face on side A carries its own twin is left to that twin's contact (the same condition).
+   */
+  private contacten(x: Float64Array): Contact[] {
+    const out: Contact[] = [];
+    const faces = { A: facesOf(this.wandKnopen.A, x), B: facesOf(this.wandKnopen.B, x) };
+    // Each point against the face of the other wall that it faces; side B always the larger z.
+    this.punten.forEach(({ side, pt }, key) => {
+      const hit = hitFace(faces[side === 'A' ? 'B' : 'A'], x, pt);
+      if (!hit) return;
+      const terms: [number, number][] = [];
+      for (const [n, w] of side === 'A' ? hit : pt) terms.push([n, w]);
+      for (const [n, w] of side === 'A' ? pt : hit) terms.push([n, -w]);
+      out.push({ key, terms });
+    });
+    return out;
+  }
+
+  /**
+   * Review R11.2 (B1): the points of the walls near the grasp that are held against the other wall, fixed for a grasp (its
+   * place in the list is its key). Each node of a wall; and, since between the nodes the faces can still cross (the rows
+   * of a wall lie up to 2 mm apart, and a fold of one wall can reach into a triangle of the other), the middle of each
+   * drawn triangle and of each of its edges. Points of nodes that both walls share (below the cut) cannot overlap.
+   */
+  private wandPunten(): { side: Zijde; pt: [number, number][] }[] {
     const m = this.mesh;
-    let worst = 0;
-    for (let g = 0; g < m.n0; g++) {
-      const a = m.copyA[g] as number;
-      if (a >= 0) worst = Math.max(worst, (this.x[DIM * a + 2] as number) - (this.x[DIM * g + 2] as number));
+    const out: { side: Zijde; pt: [number, number][] }[] = [];
+    for (const g of this.paren) {
+      out.push({ side: 'A', pt: [[m.copyA[g] as number, 1]] });
+      out.push({ side: 'B', pt: [[g, 1]] });
     }
-    return worst;
+    const shared = (n: number) => n < m.n0 && (m.copyA[n] as number) < 0;
+    for (const side of ['A', 'B'] as const) {
+      const rows = this.wandKnopen[side];
+      const edges = new Set<number>();
+      const edge = (p: number, q: number) => {
+        const key = Math.min(p, q) * m.n + Math.max(p, q);
+        if (edges.has(key) || (shared(p) && shared(q))) return;
+        edges.add(key);
+        out.push({ side, pt: [[p, 1 / 2], [q, 1 / 2]] });
+      };
+      for (let r = 0; r + 1 < rows.length; r++) {
+        const row = rows[r] as number[];
+        const next = rows[r + 1] as number[];
+        for (let i = 0; i + 1 < row.length; i++) {
+          for (const tri of [[row[i], next[i], row[i + 1]], [row[i + 1], next[i], next[i + 1]]] as [number, number, number][]) {
+            if (tri.every(shared)) continue;
+            out.push({ side, pt: tri.map((n) => [n, 1 / TRI] as [number, number]) });
+            edge(tri[0], tri[1]);
+            edge(tri[1], tri[2]);
+            edge(tri[0], tri[2]);
+          }
+        }
+      }
+    }
+    return out;
   }
 
   /**
@@ -1108,6 +1432,8 @@ export class WondToestand {
       // step moved (x, z) by the offset itself and so crept where the edge is stretched or turned. Where the derivatives
       // give no step, the earlier step.
       const [f1, f2] = off(x, z);
+      // Found: Newton ends in a few rounds, the rest would only repeat it (the same question still gives the same answer).
+      if (Math.hypot(f1, f2) <= TERUG_KLAAR) break;
       const hx = x + TERUG_STAP <= x1 ? TERUG_STAP : -TERUG_STAP;
       const hz = z + TERUG_STAP <= z1 ? TERUG_STAP : -TERUG_STAP;
       const [a1, a2] = off(x + hx, z);

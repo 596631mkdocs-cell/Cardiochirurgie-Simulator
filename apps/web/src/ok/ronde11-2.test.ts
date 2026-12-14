@@ -270,6 +270,55 @@ const atRest = (sim: OrSim) => {
 };
 const sha = (a: ArrayLike<number>) => createHash('sha256').update(bytes(a)).digest('hex');
 const metric = (sim: OrSim, id: string) => sim.metrics().find((m) => m.id === id);
+/**
+ * Review R11.2 (B1): the z of a drawn wall (rows of points, as the view draws them) at (x, y): the largest where the line
+ * along z meets it; null where it misses.
+ */
+function wallZ(rows: Vec3[][], x: number, y: number): number | null {
+  let best: number | null = null;
+  for (let r = 0; r + 1 < rows.length; r++) {
+    const row = rows[r] as Vec3[];
+    const next = rows[r + 1] as Vec3[];
+    for (let i = 0; i + 1 < row.length; i++) {
+      for (const tri of [[row[i], next[i], row[i + 1]], [row[i + 1], next[i], next[i + 1]]] as Vec3[][]) {
+        const [a, b, c] = tri as [Vec3, Vec3, Vec3];
+        const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
+        if (Math.abs(d) < 1e-15) continue;
+        const l1 = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / d;
+        const l2 = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / d;
+        const l3 = 1 - l1 - l2;
+        if (l1 < -1e-12 || l2 < -1e-12 || l3 < -1e-12) continue;
+        const z = l1 * a[2] + l2 * b[2] + l3 * c[2];
+        best = best === null ? z : Math.max(best, z);
+      }
+    }
+  }
+  return best;
+}
+/**
+ * Review R11.2 (B1): the deepest overlap of the two drawn walls (mm), wall A (z < 0 at rest) reaching past wall B, on a
+ * 0,05 mm grid of (x, y) within `half` of x0. Read from the drawn faces, not from the model's own contacts.
+ */
+function wallOverlap(sim: OrSim, x0: number, half: number): { worst: number; at: [number, number] } {
+  const A = sim.wondwand('A');
+  const B = sim.wondwand('B');
+  let worst = 0;
+  let at: [number, number] = [NaN, NaN];
+  if (!A || !B) return { worst, at };
+  const lo = Math.min(...A.concat(B).map((r) => (r[0] as Vec3)[1]));
+  for (let x = x0 - half; x <= x0 + half + 1e-9; x += 0.05) {
+    for (let y = lo; y <= 0.5; y += 0.05) {
+      const za = wallZ(A, x, y);
+      const zb = wallZ(B, x, y);
+      if (za === null || zb === null) continue;
+      if (za - zb > worst) {
+        worst = za - zb;
+        at = [x, y];
+      }
+    }
+  }
+  return { worst, at };
+}
 
 describe('Ronde 11.2a P1: een snede', () => {
   it('P1 snede: een rand die het pincet 1 mm optilt gaat mee en laat de overkant liggen, aan beide kanten', () => {
@@ -292,7 +341,7 @@ describe('Ronde 11.2a P1: een snede', () => {
         }
       }
       expect(wondOf(g.sim).gemeten().contact, side).toBeGreaterThan(0);
-      expect(wondOf(g.sim).overlap(), side).toBeLessThanOrEqual(0.05);
+      expect(wallOverlap(g.sim, 0, 6).worst, side).toBeLessThanOrEqual(0.05);
     }
   }, 60_000);
 });
@@ -406,9 +455,13 @@ describe('Ronde 11.2a P2: vastpakken en loslaten', () => {
 
 /** P3: the corotational reference (scripts/dev/r11_2/referentie.ts). */
 const P3_FILE = new URL('./reference/r11-2-corot.json', import.meta.url);
-const P3_HASH = '6ec2b3e36caa14bf0a28a639e825673d49b078e74a2db0a10d80ea5556fac64e';
-/** Largest distance to the reference at 30°, 60° and 90° (mm); 0,35 was 0,3 (docs/rondes/ronde-11.md, built decision 1). */
-const P3_NEAR = [0.1, 0.35, 0.8];
+const P3_HASH = 'd1eb7e2c04fd21d55a5385e8d243f8eec6d2db4b826f6558db4783029b0f23f4';
+/**
+ * Largest distance to the reference at 30°, 60° and 90° (mm); 0,35 was 0,3 (docs/rondes/ronde-11.md, built decision 1).
+ * Review R11.2 (B1): 0,15 was 0,1. With the walls held apart over their faces, in the product and in the reference, the
+ * product lies 0,131 mm from the reference at 30° (the deepest row of the cut, where the walls press); 0,096 before.
+ */
+const P3_NEAR = [0.15, 0.35, 0.8];
 interface Corot { angles: number[]; hinge: number; grasp: { x: number; side: Zijde }; centre: Vec3; nodes: number[][] }
 
 describe('Ronde 11.2a P3: everteren tot 90°', () => {
@@ -503,35 +556,39 @@ describe('Ronde 11.2a P3: everteren tot 90°', () => {
 });
 
 describe('Ronde 11.2a P4: te ver heeft een gevolg', () => {
-  /** What the grasp measures at 30° on the hinge path, with the limits of the register. */
-  const measured = () => {
+  /** What the grasp measures at θ (30°) on the hinge path, with the limits of the register. */
+  const measured = (theta = 30) => {
     const g = grasped('A');
-    go(g.sim, g.at, hingePose(g, 30));
+    go(g.sim, g.at, hingePose(g, theta));
     expect(g.sim.greep).not.toBeNull();
     const m = wondOf(g.sim).gemeten();
     return { kracht: m.kracht, volume: m.volume, tafel: m.onderTafel, draai: g.sim.greep?.hoek as number };
   };
-  const LIMITS: { name: string; text: RegExp; opts: (v: ReturnType<typeof measured>, f: number) => Partial<OrOptions> }[] = [
-    { name: 'houdkracht', text: /de kracht van de greep haalde de houdkracht/, opts: (v, f) => ({ wond: { holdForce: v.kracht * f } }) },
+  const LIMITS: { name: string; text: RegExp; angle: number; opts: (v: ReturnType<typeof measured>, f: number) => Partial<OrOptions> }[] = [
+    { name: 'houdkracht', text: /de kracht van de greep haalde de houdkracht/, angle: 30, opts: (v, f) => ({ wond: { holdForce: v.kracht * f } }) },
     // The volume falls: the limit just above what is reached lets the edge slip.
-    { name: 'volume', text: /een cel van de maas onder de volumegrens/, opts: (v, f) => ({ kussen: { minVolume: v.volume / f } }) },
-    { name: 'hoek', text: /het pincet draaide meer dan/, opts: (v, f) => ({ wond: { maxAngle: v.draai * f } }) },
-    { name: 'tafel', text: /in de tafel geduwd/, opts: (v, f) => ({ wond: { tableSlack: v.tafel * f } }) },
+    { name: 'volume', text: /een cel van de maas onder de volumegrens/, angle: 30, opts: (v, f) => ({ kussen: { minVolume: v.volume / f } }) },
+    { name: 'hoek', text: /het pincet draaide meer dan/, angle: 30, opts: (v, f) => ({ wond: { maxAngle: v.draai * f } }) },
+    // Review R11.2 (B1): with the walls held apart over their faces the bottom goes deepest into the table near 15° on
+    // this path and rises again towards 30° (0,076 mm at 15°, 0,022 mm at 30°). The test needs the deepest point at the
+    // end of the way, so the table is tested on the way to 12°, where it still only goes deeper.
+    { name: 'tafel', text: /in de tafel geduwd/, angle: 12, opts: (v, f) => ({ wond: { tableSlack: v.tafel * f } }) },
   ];
 
   it('P4 glippen: elke grens net boven wat de greep bereikt houdt, net eronder glipt de rand met de melding van die grens', () => {
     const v = measured();
     expect(v.kracht).toBeGreaterThan(0.05);
     expect(v.volume).toBeLessThan(0.95);
-    expect(v.tafel).toBeGreaterThan(0.05);
+    expect(measured(12).tafel).toBeGreaterThan(0.05);
     for (const lim of LIMITS) {
+      const v = measured(lim.angle);
       const keep = grasped('A', 0, 0, lim.opts(v, 1 + 1e-6));
-      go(keep.sim, keep.at, hingePose(keep, 30));
+      go(keep.sim, keep.at, hingePose(keep, lim.angle));
       expect(keep.sim.greep, lim.name).not.toBeNull();
       expect(keep.sim.geglipt, lim.name).toBe(0);
       const slip = grasped('A', 0, 0, lim.opts(v, 1 - 1e-6));
       const before = slip.sim.t;
-      go(slip.sim, slip.at, hingePose(slip, 30));
+      go(slip.sim, slip.at, hingePose(slip, lim.angle));
       expect(slip.sim.greep, lim.name).toBeNull();
       expect(wondOf(slip.sim).vast, lim.name).toBeNull();
       expect(slip.sim.geglipt, lim.name).toBe(1);
@@ -544,7 +601,7 @@ describe('Ronde 11.2a P4: te ver heeft een gevolg', () => {
       expect((told[0] as { t: number }).t, lim.name).toBeGreaterThan(before + 0.2 - 1 / 120);
       expect((told[0] as { t: number }).t, lim.name).toBeLessThanOrEqual(before + 0.2 + 1e-9);
       // The forceps is still closed: nothing is grasped again until it opens and closes.
-      still(slip.sim, hingePose(slip, 30), 3);
+      still(slip.sim, hingePose(slip, lim.angle), 3);
       expect([slip.sim.grepen, slip.sim.geglipt, slip.sim.greep], lim.name).toEqual([1, 1, null]);
     }
   }, 120_000);
@@ -661,7 +718,8 @@ describe('Ronde 11.2a P4: te ver heeft een gevolg', () => {
 });
 /** P4: held, slipped and the limits that were reached in the grid of 120 stands (measured; a change of the model shows here). */
 // Before the stretch limit (tegenlezing 11.2a, L2 T1): 79 held, 41 slipped (hold force 17, volume 23, table 1).
-const P4_GRID: [number, number, Record<string, number>] = [61, 59, { opgerekt: 53, volumegrens: 5, tafel: 1 }];
+// Before the contact over the faces of the walls (review R11.2, B1): 61 held, 59 slipped (stretch 53, volume 5, table 1).
+const P4_GRID: [number, number, Record<string, number>] = [60, 60, { opgerekt: 54, volumegrens: 5, tafel: 1 }];
 
 /** P5: one motion of the forceps: to the edge, close, lift and tilt, and on until the edge slips. Every part linear. */
 function p5(rate: Frames, opts: Partial<OrOptions> = {}) {
@@ -787,12 +845,12 @@ describe('Ronde 11.2a P8: de wanden gaan niet door elkaar', () => {
       go(g.sim, g.at, { ...g.at, p: [0, 0, g.p0[2] - sign(side) * 1.5] });
       expect(g.sim.greep, side).not.toBeNull();
       expect(wondOf(g.sim).gemeten().contact, side).toBeGreaterThan(0);
-      expect(wondOf(g.sim).overlap(), side).toBeLessThanOrEqual(0.05);
+      expect(wallOverlap(g.sim, 0, 6).worst, side).toBeLessThanOrEqual(0.05);
       // The mutation: no reach for the contact, and the walls pass through each other.
       const none = grasped(side, 0, 0, { wond: { contactReach: 0, holdForce: 3 } });
       go(none.sim, none.at, { ...none.at, p: [0, 0, none.p0[2] - sign(side) * 1.5] });
       expect(none.sim.greep, side).not.toBeNull();
-      expect(wondOf(none.sim).overlap(), side).toBeGreaterThan(0.5);
+      expect(wallOverlap(none.sim, 0, 6).worst, side).toBeGreaterThan(0.5);
     }
   }, 60_000);
 });
@@ -1164,9 +1222,12 @@ describe('Ronde 11.2a: tweede tegenlezing', () => {
     expect(far.sim.geglipt).toBe(1);
     expect(lastText(far.sim)).toMatch(/een cel van de maas werd meer dan 2 keer haar rustvolume opgerekt/);
     expect(lastText(far.sim)).not.toMatch(/houdkracht|onder de volumegrens/);
-    // The note names the limit, and what the contact of the walls and the mesh do not do (L2 T2, T5).
+    // The note names the limit, and what the contact of the walls and the mesh do and do not do (L2 T2, T5; review
+    // R11.2, B1: the walls no longer slide into each other).
     expect(wondNote(w)).toMatch(/meer dan 2 keer haar rustvolume opgerekt/);
-    expect(wondNote(w)).toMatch(/bij kantelen kunnen de wanden daardoor tot bijna een millimeter in elkaar schuiven/);
+    expect(wondNote(w)).toMatch(/De wanden van de wond gaan niet door elkaar/);
+    expect(wondNote(w)).toMatch(/kent geen wrijving/);
+    expect(wondNote(w)).not.toMatch(/in elkaar schuiven/);
     expect(wondNote(w)).toMatch(/hangt ook af van waar langs de wond je pakt/);
     // And the controls: far eversion needs lifting and tilting together (L2 T3).
     expect(PINCET_GRENZEN).toMatch(/Ver everteren lukt alleen als je tegelijk tilt en kantelt/);
@@ -1208,6 +1269,36 @@ describe('Ronde 11.2a: tweede tegenlezing', () => {
 });
 
 describe('Review R11.2: herstel', () => {
+  it('B1 probe: na de duw van P8 ligt wand A op (x, y) = (1,05, −2,05) mm niet meer voorbij wand B, aan beide kanten', () => {
+    // The reviewer's point: before the repair wall A lay 0,34 mm past wall B there in this push, while the old pair
+    // metric (the doubled nodes only) read below 0,05.
+    for (const side of ['A', 'B'] as const) {
+      const g = grasped(side);
+      go(g.sim, g.at, { ...g.at, p: [0, 0, g.p0[2] - sign(side) * 1.5] });
+      expect(g.sim.greep, side).not.toBeNull();
+      const za = wallZ(g.sim.wondwand('A') as Vec3[][], 1.05, -2.05);
+      const zb = wallZ(g.sim.wondwand('B') as Vec3[][], 1.05, -2.05);
+      expect(za, side).not.toBeNull();
+      expect(zb, side).not.toBeNull();
+      expect((za as number) - (zb as number), side).toBeLessThanOrEqual(0.05);
+    }
+  }, 60_000);
+
+  it('B1 onderweg: halverwege de duw en langs de kantelweg tot 40° overlappen de getekende wanden nergens meer dan 0,05 mm', () => {
+    for (const side of ['A', 'B'] as const) {
+      const g = grasped(side);
+      go(g.sim, g.at, { ...g.at, p: [0, 0, g.p0[2] - sign(side) * 0.75] });
+      expect(wallOverlap(g.sim, 0, 6).worst, `${side} halverwege`).toBeLessThanOrEqual(0.05);
+      const h = grasped(side);
+      let at = h.at;
+      for (const theta of [10, 20, 30, 40]) {
+        at = go(h.sim, at, hingePose(h, theta));
+        expect(h.sim.greep, `${side} ${theta}°`).not.toBeNull();
+        expect(wallOverlap(h.sim, 0, 6).worst, `${side} ${theta}°`).toBeLessThanOrEqual(0.05);
+      }
+    }
+  }, 120_000);
+
   /** The reviewer's B2: the needle presses the pad down next to the open forceps at (0,8, y, −1); then the forceps closes at height y. */
   const overDent = (y: (surface: number) => number) => {
     const f = forcepsAttempt();
