@@ -16,7 +16,7 @@ import { KussenFout } from './kussen';
 import { drukproef, drukproefRegels, gatUitslag, MMHG, type Gat, type Weefsel } from './lek';
 import { poseNaarWereld, type Rand } from './naaldrand';
 import { forcepsSpec, holderSpec, needleSpec, uspDiameterId, withNeedle, type NeedleId } from './needles';
-import { KUSSEN_IDS, kussenParams, LEK_IDS, lekParams, orParams } from './params';
+import { KUSSEN_IDS, kussenParams, LEK_IDS, lekParams, OR_PARAM_IDS, orParams } from './params';
 import { OK_MODEL, OrSim, type OrOptions, type OrParams, type Vec3 } from './sim';
 import { FRAME } from './test-helpers';
 
@@ -43,7 +43,6 @@ function maak(id: NeedleId = 'pp5_h13_rond', opts: Partial<OrOptions> = {}): Pog
   const p: OrParams = { ...withNeedle(orParams(), spec), noiseFloorS: 1, t1Stitches: 1 };
   const mee: number[] = [];
   const len: number[] = [];
-  let sim: OrSim;
   const carry = (idx: number, load: number, limit: number) => {
     const hole = sim.holes[idx];
     if (!hole) return;
@@ -60,7 +59,7 @@ function maak(id: NeedleId = 'pp5_h13_rond', opts: Partial<OrOptions> = {}): Pog
   const afterStep = () => {
     for (const [idx, load] of (sim as unknown as Inside).holeLoad) carry(idx, load, p.tearForce);
   };
-  sim = new OrSim(p, 'T1', 4242, { needle: spec, holder: holderSpec(), ...opts, afterStep });
+  const sim = new OrSim(p, 'T1', 4242, { needle: spec, holder: holderSpec(), ...opts, afterStep });
   const inside = sim as unknown as Inside;
   const loadAt = inside.holeLoadAt.bind(sim);
   inside.holeLoadAt = (idx, pose) => {
@@ -478,6 +477,16 @@ describe('Ronde 11.3 Q9: register en startfouten', () => {
     expect(start({ kussen: { poisson: 0.5 } })).toThrow(new RegExp(KUSSEN_IDS.poisson.replace(/\./g, '\\.')));
     expect(start({})).not.toThrow();
     expect(p.t1Stitches).toBeGreaterThan(0);
+  });
+
+  it('Q9 delers (les 11): een zijwaartse stijfheid, scheurkracht of doorsnijkracht van nul of minder geeft bij de start een fout met het id', () => {
+    const spec = needleSpec('pp5_h13_rond');
+    for (const key of ['lateralK', 'tearForce', 'cutThroughForce'] as const) {
+      for (const value of [0, -1, Number.NaN]) {
+        const p: OrParams = { ...withNeedle(orParams(), spec), noiseFloorS: 1, [key]: value };
+        expect(() => new OrSim(p, 'T1', 4242, { needle: spec, holder: holderSpec() }), `${key} ${value}`).toThrow(new RegExp(OR_PARAM_IDS[key].replace(/\./g, '\\.')));
+      }
+    }
   });
 
   it('N12 scan: geen klinisch getal in lek.ts, ook niet als rekenuitdrukking', () => {

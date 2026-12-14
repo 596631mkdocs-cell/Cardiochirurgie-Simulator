@@ -1128,7 +1128,7 @@ export class OrSim {
       this.trail = [{ t: ts, pose: q }];
       this.fTrail = fq ? [{ t: ts, pose: fq }] : [];
       this.stepsTaken++;
-      for (const [idx, load] of this.holeLoad) this.carry(idx, load, this.p.tearForce);
+      for (const [idx, load] of this.holeLoad) this.notePiek(idx, load, this.p.tearForce);
       this.opts.afterStep?.();
       if (!shown || this.force.tissue > shown.tissue) shown = { ...this.force };
       // The simulation moved the needle itself (a fresh needle, or back onto its track): the hand must follow first.
@@ -1795,12 +1795,12 @@ export class OrSim {
 
   /** Record a load on the tissue in the maximum of its source (round 10.0), where the load arises. */
   private note(source: LoadSource, f: number) {
-    if (source === 'draad' && this.exitIdx >= 0) this.carry(this.exitIdx, f, this.p.cutThroughForce);
+    if (source === 'draad' && this.exitIdx >= 0) this.notePiek(this.exitIdx, f, this.p.cutThroughForce);
     if (f > this.loadPeaks[source]) this.loadPeaks[source] = f;
   }
 
   /** Round 11.3: hole `idx` carried `load` against `limit`; a hole whose polyline grew since it was last read starts again. */
-  private carry(idx: number, load: number, limit: number) {
+  private notePiek(idx: number, load: number, limit: number) {
     const hole = this.holes[idx];
     if (!hole) return;
     if ((this.piekLen[idx] ?? 1) !== hole.length) this.piek[idx] = 0;
@@ -2393,7 +2393,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
   private holeLoadAt(idx: number, pose: NeedlePose): { load: number; h: ReturnType<OrSim['holeOnNeedle']> } {
     const h = this.holeOnNeedle(idx, pose);
     const load = h ? this.p.lateralK * this.holeDrag(idx, h.q, h.on, false) : 0;
-    this.carry(idx, load, this.p.tearForce);
+    this.notePiek(idx, load, this.p.tearForce);
     return { load, h };
   }
 
