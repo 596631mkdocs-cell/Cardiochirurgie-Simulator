@@ -60,11 +60,6 @@ export interface WondParams {
   terugRondes: number;
   /** Round 11.2b: the width of rest surface over which the slope the needle reads is averaged (mm). */
   helling: number;
-  /**
-   * Review R11.2 (B8): how far from the hole drawn on the other edge the needle may come out in the world, for a stitch
-   * from the held edge across the wound to be judged (mm).
-   */
-  overkant: number;
 }
 
 export type WondIds = Record<keyof WondParams, string>;
@@ -159,7 +154,6 @@ export function wondSpec(mesh: MeshSpec, p: WondParams, thickness: number, ids: 
   if (!(p.stripAcross >= 0)) throw new KussenFout(`De strook van de herbouw over de wond (${p.stripAcross} mm) moet nul of meer zijn: ${ids.stripAcross}.`);
   if (!(p.maxVolume > 1)) throw new KussenFout(`Het grootste volume van een cel bij een greep (${p.maxVolume} keer het rustvolume) moet groter zijn dan één: ${ids.maxVolume}.`);
   if (!(Number.isInteger(p.terugRondes) && p.terugRondes >= 1)) throw new KussenFout(`Het aantal rondes van de weg terug (${p.terugRondes}) moet een geheel getal van minstens één zijn: ${ids.terugRondes}.`);
-  if (!(p.overkant > 0)) throw new KussenFout(`Hoe ver de uitsteek naast het getekende gat mag liggen (${p.overkant} mm), moet groter zijn dan nul: ${ids.overkant}.`);
   if (!(p.helling > 0)) throw new KussenFout(`De breedte waarover de helling van de rand wordt gemiddeld (${p.helling} mm) moet groter zijn dan nul: ${ids.helling}.`);
   if (!(p.tableSlack >= 0)) throw new KussenFout(`De speling onder de losse bodem (${p.tableSlack} mm) moet nul of meer zijn: ${ids.tableSlack}.`);
   if (!mesh.zs.some((z) => Math.abs(z) < GRID_EPS)) throw new KussenFout(`Het rooster van het kussen heeft geen knopenvlak op de wond (z = 0): ${gridId}.`);

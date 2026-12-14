@@ -12,7 +12,7 @@ import { surfaceAngle } from './geometry';
 import { forcepsSpec, holderSpec, needleSpec, withNeedle } from './needles';
 import { kanteling, poseNaarWereld, puntNaarWereld, type Rand } from './naaldrand';
 import { kussenParams, orParams, wondParams } from './params';
-import { NIET_BEOORDEELD, OK_MODEL, OrSim, punctureThreshold, wondNote, type OrOptions, type OrParams, type Vec3 } from './sim';
+import { NIET_BEOORDEELD, OK_MODEL, OrSim, overkantBereik, punctureThreshold, wondNote, type OrOptions, type OrParams, type Vec3 } from './sim';
 import { FRAME } from './test-helpers';
 import type { Zijde } from './wond';
 
@@ -896,7 +896,7 @@ describe('Review R11.2: herstel', () => {
   }, 120_000);
 
   it('B8 overkant: komt de naald in beeld ver van het getekende gat uit, dan telt de hap niet als steek en niet als fout, met of zonder greep; dichtbij telt ze', () => {
-    const far = wondParams().overkant;
+    const far = overkantBereik(orParams());
     for (const release of [null, 25]) {
       const a = inEdge(150, release, {}, 60);
       expect(a.exitFrame, `${release}`).toBeGreaterThan(0);

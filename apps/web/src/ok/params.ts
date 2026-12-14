@@ -104,7 +104,6 @@ export const WOND_IDS: WondIds = {
   maxVolume: 'or.greep_max_volume',
   terugRondes: 'or.wond_terug_rondes',
   helling: 'or.wond_helling_mm',
-  overkant: 'or.wond_overkant_mm',
 };
 
 /** Round 11.2a: the wound and the grasp from the register. */
