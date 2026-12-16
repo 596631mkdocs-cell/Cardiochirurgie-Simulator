@@ -192,3 +192,27 @@ Geen bij het bouwen. De meting bij de criteria gebruikte de `fysica-ontwerper` �
 42. Niet van toepassing: niets begrensd of uitgevoerd anders dan gevraagd.
 43. Een uitkomst die het model niet kan beoordelen, krijgt "niet beoordeeld" (T3).
 44. Niet van toepassing: geen contact.
+
+## Review R11.3 verwerkt (issue #104, branch `ronde-11-3-herstel-r11-3`)
+
+Alle zes bevindingen zijn nagespeeld met de invoer van de reviewer en daarna hersteld; elke test faalde eerst.
+
+- **B1** (rek daalde bij harder doorhalen): `Gat.bronnen` houdt per bron de grootste fractie en de eigen grens; de rek is
+  de grootste van de bronnen (`sim.ts` `piekBron`, `lek.ts`). Bij 3 en 4 mm/s is de rek nu gelijk of hoger en lekken beide.
+- **B2** (twee lekkende gaten buiten de telling): een voltooide steek wist "niet beoordeeld" op haar twee gaten; een
+  latere weggehaalde hap markeert een gat met draad niet meer. De teller van de eerste hap blijft staan.
+- **B3** (uitslag wisselde met de beeldsnelheid): het aantal deelstappen van de trekstap rondt een quotiënt tot 1e-6
+  boven een geheel getal naar dat getal (`SUB_TOL`). Zes beeldsnelheden geven bij 10,464 en 150 mm/s dezelfde klasse en
+  een piek binnen 1e-5.
+- **B4** (kleine lekken en lekdruk verborgen): de regel toont lekdruk en stroom van elk beoordeeld gat, "< 0,01" voor een
+  kleine positieve waarde, en het label noemt alle zes placeholders.
+- **B5** (afrondingsrest telde als lek): één vergelijking voor klasse, lekdruk, opening en stroom; op de lekdruk dicht,
+  een haar erboven lekt; precies passend is dicht in rust.
+- **B6** (oneindige krachtgrenzen): `Number.isFinite` bij de startcontrole van de drie delers.
+
+Gedrag dat verandert: de blijvende rek bij twee bronnen, de uitslag van gaten na een niet beoordeelde hap, de tekst van
+de regels, en een uitslag op de exacte grens. De stappen van de steek veranderen niet (Q7 en N11 groen); het model blijft
+`ok-11.3` omdat geen steek, gat of kracht van een export verandert, alleen wat de drukproef ervan leest. Aannames A340–A343,
+les 50. `pnpm check` volledig groen (test 1365, zwaar 879, lint, typecheck, build, e2e 405/405). Niet gedaan: de
+Q11-meting in Chromium (P12 en rekentijd per stap op de doelmachine), dat vraagt de gebruiker op zijn machine.
+

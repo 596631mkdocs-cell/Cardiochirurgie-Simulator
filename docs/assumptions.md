@@ -1243,6 +1243,19 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   getest; de wondlijn tussen de steken telt als dicht tot ronde 12. Elke opening telt als lek (V259).
 - **A312** (ronde 11.3) Een schuine insteek en herhaald wrikken lekken in dit model niet op zichzelf: alleen als ze het
   gat zijwaarts belastten boven de rekdrempel (V260). Het paneel en de debrief zeggen het.
+- **A340** (review R11.3, B1) Een gat houdt per bron (naald met de scheurkracht, draad met de doorsnijkracht) de grootste
+  belasting bij als deel van de eigen grens; de blijvende rek is de grootste van de bronnen. Meer belasting maakt de rek
+  dus nooit kleiner. Een scheur of doorsnijding begint alle bronnen opnieuw.
+- **A341** (review R11.3, B2) Een gat van een hap die het model niet kon beoordelen (11.2b) blijft "niet beoordeeld"
+  tot er een geldige steek doorheen is gelegd; daarna telt het mee. Een gat waar al een draad in ligt, wordt door een
+  latere weggehaalde hap niet meer "niet beoordeeld". De eerste hap blijft geteld en gemeld.
+- **A342** (review R11.3, B3 en B5) De draadbeweging wordt in een geheel aantal deelstappen verdeeld waarbij een
+  quotiënt tot 1e-6 boven een geheel getal dat getal is (afrondingsruis van opgetelde beeldtijden). Voor de klasse, de
+  lekdruk, de opening en de stroom geldt één vergelijking: dicht tot en met de eigen lekdruk, lekt erboven; een gat dat
+  tot op 1e-14 relatief even lang is als de draad dik is, is in rust dicht (de afronding van een cirkel is geen spleet).
+- **A343** (review R11.3, B4 en B6) Paneel en debrief tonen van elk beoordeeld gat de lekdruk én de stroom; een positieve
+  waarde die op twee decimalen nul zou worden, staat als "< 0,01". Een niet-eindige zijwaartse stijfheid, scheurkracht
+  of doorsnijkracht is een startfout met het register-id.
 - **A518** (review R17.3a, B1–B6) (1) Monitor en afgedrukt ECG tekenen bij JET beide de boezemfrequentie van het model;
   de oude tekenconventie (0,7 × de kamerfrequentie) is vervallen. (2) Het ECG-blad groeit mee met de monsters: 10 mm
   per mV blijft, de rijhoogte volgt de grootste uitslag naar boven en naar beneden; er wordt niets afgekapt en elk

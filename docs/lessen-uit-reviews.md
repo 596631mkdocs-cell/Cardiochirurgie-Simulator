@@ -184,3 +184,8 @@ waar het vandaan komt.
     snelheid waarboven het venster overlapt; markeer dat expliciet, toets de meting buiten dat gebied tegen het model, en
     toets dat het uitzonderingsgebied geen mutatie verbergt. Controleer ook afleidingen van afleidingen op elk monster, niet
     alleen hun som. (Review R17.3a, B6 en B7.)
+50. **Houdt een bijgehouden maximum alle bronnen apart?** Bewaar je van meerdere bronnen met elk een eigen grens één
+    "grootste fractie", dan kan een andere bron het resultaat verkleinen. Houd per bron het maximum bij of de grootste
+    afgeleide grootheid, en toets dat meer belasting nooit minder geeft. Toets ook dat een oordeel (klasse, lekdruk,
+    opening, stroom) uit één vergelijking komt, op de grens zelf en een haar eronder en erboven; en dat een vlag als
+    "niet beoordeeld" weer verdwijnt als de oorzaak vervalt. (Review R11.3, B1, B2 en B5.)
