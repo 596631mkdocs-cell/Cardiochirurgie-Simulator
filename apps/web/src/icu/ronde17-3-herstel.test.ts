@@ -1,12 +1,15 @@
 // Herstel van review R17.3a (issue #91): B1 en B5 (monitor), B2, B3 en B4 (de afgedrukte uitslag).
 import { describe, expect, it } from 'vitest';
 import { defaultRegister, resolveParameters } from '@dsim/parameters';
-import { ECG12_FS_HZ, ecg12, ecg12Seed, readEcgParams, type Ecg12, type EcgLead, type LabResult } from '@dsim/physio-engine';
+import { angleDiffDeg, ecgParamsProblem, ECG12_FS_HZ, ecg12, ecg12Seed, readEcgParams, type Ecg12, type EcgLead, type LabResult } from '@dsim/physio-engine';
 import { ScenarioRunner } from '@dsim/scenario';
 import { scenarioById } from '@dsim/content';
 import { check } from '../../../../content/test/ecg-controle';
 import { measure } from '../../../../content/test/ecg-meten';
-import { ecgSheetData, sheetPaths } from './Results';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { EcgSheet, ecgSheetData, sheetPaths } from './Results';
+import { LabResultCard } from './Panels';
 import { DEFAULT_INPUTS, SignalGenerator, type SignalInputs } from '../monitor/signals';
 import { inputsFrom, qrsSignFor } from './monitor-inputs';
 
@@ -168,4 +171,58 @@ describe('B3: kamerspikes blijven in het getekende pad, ook bij 3 ms', () => {
     }
   }
   it('sampling: 500 Hz, elk punt getekend', () => { expect(ECG12_FS_HZ).toBe(500); });
+});
+
+// --- B4: allowed register values that cannot be drawn together --------------------------------------------------------
+describe('B4: een onverenigbare combinatie van toegestane RBTB-waarden geeft een melding, geen foutmelding', () => {
+  const labMet = (over: Record<string, number>) => {
+    const sc = structuredClone(scenarioById('K7')!);
+    Object.assign(sc.patient.baseline, over);
+    const r = new ScenarioRunner(sc, { variant: 0 });
+    r.runFor(0);
+    r.act({ type: 'lab_request', test: 'ecg' });
+    r.runFor(100);
+    const l = r.labs.find((x) => x.ecg)!;
+    return { runner: r, l, p: readEcgParams(r.params!.values), seed: ecg12Seed(r.runlog.seed, l.id) };
+  };
+  it('de standaardwaarden van K7 hebben geen probleem', () => {
+    expect(ecgParamsProblem(labMet({}).p)).toBeNull();
+  });
+  it('de proef van de reviewer (137,5 ms en 0,438 samen, QRS 60 ms): de combinatie wordt vooraf herkend', () => {
+    const { p } = labMet({ 'ecg.rbbb.dur_ms': 137.5, 'ecg.rbbb.terminal_rel': 0.438, 'ecg.qrs.dur_ms': 60 });
+    expect(ecgParamsProblem(p)).toMatch(/niet te tekenen/i);
+  });
+  it('alle hoeken van het toegestane bereik van QRS-duur, RBTB-duur en terminale vector (zuigeling): een melding, of een eindig signaal met de registeras', () => {
+    for (const q of [45, 75]) for (const dur of [82.5, 137.5]) for (const rel of [0.262, 0.438]) {
+      const naam = `QRS ${q}, RBTB ${dur}, rel ${rel}`;
+      const { l, p, seed } = labMet({ 'ecg.qrs.dur_ms': q, 'ecg.rbbb.dur_ms': dur, 'ecg.rbbb.terminal_rel': rel });
+      expect(() => renderToStaticMarkup(createElement(EcgSheet, { ecg: l.ecg!, params: p, seed })), naam).not.toThrow();
+      if (ecgParamsProblem(p)) continue;
+      const e = ecg12(l.ecg!, p, seed);
+      for (const lead of Object.keys(e.leads) as EcgLead[]) expect(e.leads[lead].every(Number.isFinite), `${naam} ${lead}`).toBe(true);
+      // Axis of the drawn complex: the net area over the whole complex (the measuring function stops early on a slow
+      // terminal wave, so it is not the judge here).
+      const b = e.schedule.beats.find((x) => x.tq > 2 && x.tq < 6)!;
+      let aI = 0;
+      let aF = 0;
+      for (let j = Math.round(b.tq * ECG12_FS_HZ); j <= Math.round((b.tq + p.rbbbDurMs / 1000) * ECG12_FS_HZ); j++) { aI += e.leads.I[j]! / ECG12_FS_HZ; aF += e.leads.aVF[j]! / ECG12_FS_HZ; }
+      const axis = (Math.atan2((aF * 2) / Math.sqrt(3), aI) * 180) / Math.PI;
+      expect(Math.abs(angleDiffDeg(axis, p.qrsAxisDeg)), `${naam}: as`).toBeLessThanOrEqual(8);
+    }
+  });
+  it('de uitslagkaart blijft bruikbaar: geen uitzondering, een melding in plaats van de tekening, en de rest van de kaart', () => {
+    const { runner, l } = labMet({ 'ecg.rbbb.dur_ms': 137.5, 'ecg.rbbb.terminal_rel': 0.438, 'ecg.qrs.dur_ms': 60 });
+    let html = '';
+    expect(() => { html = renderToStaticMarkup(createElement(LabResultCard, { l, runner, units: 'nl' })); }).not.toThrow();
+    expect(html).toContain('data-testid="ecg12-onverenigbaar"');
+    expect(html).not.toContain('data-testid="ecg12"');
+    expect(html).toContain('data-lab-id');
+    expect(html).toMatch(/ECG/);
+  });
+  it('met alleen één van de twee grenswaarden tekent de uitslag gewoon', () => {
+    const { runner, l } = labMet({ 'ecg.rbbb.dur_ms': 137.5, 'ecg.qrs.dur_ms': 60 });
+    const html = renderToStaticMarkup(createElement(LabResultCard, { l, runner, units: 'nl' }));
+    expect(html).toContain('data-testid="ecg12"');
+    expect(html).not.toContain('ecg12-onverenigbaar');
+  });
 });

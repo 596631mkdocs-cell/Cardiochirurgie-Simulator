@@ -289,6 +289,21 @@ function qrsSupra(p: EcgParams): { wavelets: Wavelet[]; dur: number } {
   return { wavelets, dur };
 }
 
+/**
+ * Review R17.3a (B4): register values that are each within their range can still not be drawn together (with right
+ * bundle branch block the extra vectors can outweigh the main vector, so the register axis cannot be reached). Returns
+ * a message for the learner-facing sheet, or null when the beat can be built. The sheet shows the message instead of
+ * a drawing; it never reports a finding as a normal result.
+ */
+export function ecgParamsProblem(p: EcgParams): string | null {
+  try {
+    qrsSupra(p);
+    return null;
+  } catch {
+    return 'Dit ECG is met deze combinatie van registerwaarden niet te tekenen: de bijkomende vectoren van het rechterbundeltakblok zijn groter dan de hoofdvector, zodat de ingestelde as niet te halen is. Dit is een beperking van het model, geen bevinding bij de patiënt.';
+  }
+}
+
 /** Target direction of the net QRS area of a beat of this origin. */
 /** Sign of the net QRS of a ventricular origin in lead II (+1 or −1): the monitor draws its wide complex the same way. */
 export function ecgQrsSignII(origin: EcgOrigin, p: EcgParams): number {

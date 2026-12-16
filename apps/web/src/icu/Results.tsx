@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { CxrScene, LabResult } from '@dsim/physio-engine';
-import { dddPacesAtLowerRate, ECG_LEADS, ecg12, ECG12_FS_HZ, ECG12_STRIP_S, type Ecg12, type EcgLead, type EcgParams } from '@dsim/physio-engine';
+import { dddPacesAtLowerRate, ECG_LEADS, ecg12, ecgParamsProblem, ECG12_FS_HZ, ECG12_STRIP_S, type Ecg12, type EcgLead, type EcgParams } from '@dsim/physio-engine';
 import type { Rhythm } from '../monitor/signals';
 
 /*
@@ -95,16 +95,23 @@ export function sheetPaths(e: Ecg12): { leads: { lead: EcgLead; x: number; y: nu
  * 25 mm/s, 10 mm/mV, with a calibration pulse on every row.
  */
 export function EcgSheet({ ecg, params, seed, large }: { ecg: NonNullable<LabResult['ecg']>; params: EcgParams; seed: number; large?: boolean }) {
-  const { paths: p, pInT, pLocked } = useMemo(() => {
-    const e = ecgSheetData(ecg, params, seed);
-    return { paths: sheetPaths(e), pInT: e.pInT, pLocked: e.pLocked === true };
+  const { paths: p, pInT, pLocked, problem } = useMemo(() => {
+    // Review R17.3a (B4): a combination of register values that cannot be drawn gives a message, not an exception.
+    try {
+      const e = ecgSheetData(ecg, params, seed);
+      return { paths: sheetPaths(e), pInT: e.pInT, pLocked: e.pLocked === true, problem: null as string | null };
+    } catch (err) {
+      return { paths: null, pInT: false, pLocked: false, problem: ecgParamsProblem(params) ?? `Dit ECG kon niet getekend worden (${err instanceof Error ? err.message : 'onbekende fout'}).` };
+    }
   }, [ecg, params, seed]);
   // Tegenlezing 17.3a (T4): pacing switched on without paced beats in the model draws no spikes; say so.
   const pacingSilent = ecg.pacing !== 'uit' && !ecg.paced;
   const rows = SHEET_COLS[0]!.length;
-  const { up, rowH, stripBase, height } = p.layout;
+  const height = p?.layout.height ?? 0;
   const gridMinor = useMemo(() => gridPath(1, STRIP_W, height), [height]);
   const gridMajor = useMemo(() => gridPath(5, STRIP_W, height), [height]);
+  if (!p) return <p className="muted small" role="note" data-testid="ecg12-onverenigbaar">{problem}</p>;
+  const { up, rowH, stripBase } = p.layout;
   return (
     <>
     <svg className={`ecg-strip ecg12${large ? ' large' : ''}`} data-testid="ecg12" viewBox={`0 0 ${STRIP_W} ${height}`} role="img" aria-label="Twaalfkanaals-ECG: 3 × 4 afleidingen van 2,5 seconden en een ritmestrook afleiding II van 10 seconden, 25 mm per seconde, 10 mm per millivolt">
