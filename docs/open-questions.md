@@ -471,6 +471,9 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   klinisch van belang (nu 30 mmHg en elke opening, A311)?
 - **V260** (ronde 11.3) Moeten een schuine insteek en herhaald wrikken op zichzelf lekken, ook als ze het gat niet
   zijwaarts belasten (A312)?
+- **V261** (review R11.3, B1) Tellen de zijwaartse belasting van de naald en die van de draad op hetzelfde gat bij elkaar
+  op voor de blijvende rek, of telt de grootste (nu de grootste, A313)? En blijft een gat dat de draad al
+  doorsneed of scheurde zijn eerdere rek houden?
 - **V275** (ronde 11.4) Hoe verhouden dikte, stijfheid, prik-, scheur- en doorsnijkracht van een dun atrium, een
   kwetsbare aorta en een prothese zich tot het oefenkussen (nu 2,5/3/2,5 mm tegen 4 mm, A330, A338)? Een bankproef met dezelfde
   naald in elk materiaal zou het beslissen. Welke weefsels horen er nog bij (pericard, kleplint, ventrikelwand)?

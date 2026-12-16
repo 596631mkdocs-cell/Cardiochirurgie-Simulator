@@ -192,3 +192,36 @@ Geen bij het bouwen. De meting bij de criteria gebruikte de `fysica-ontwerper` �
 42. Niet van toepassing: niets begrensd of uitgevoerd anders dan gevraagd.
 43. Een uitkomst die het model niet kan beoordelen, krijgt "niet beoordeeld" (T3).
 44. Niet van toepassing: geen contact.
+
+## Review R11.3 verwerkt (16 december 2026)
+
+Issue #104 (Astra, High, over `ec85a48`). Branch `ronde-11-3-herstel`, gestapeld op #93. Zes bevindingen, alle zes
+nagespeeld zoals beschreven en alle zes verwerkt, elk met een test in `ronde11-3.test.ts` (blok "review R11.3") die
+vóór het herstel faalde. Aannames A313–A316, vraag V261, lessen 50–53.
+
+| Nr | Nagespeeld | Herstel | Wat de test zag |
+| --- | --- | --- | --- |
+| B1 | Ja: 3 mm/s lekt met rek 0,051128 mm, 4 mm/s daalt naar 0,035840 mm | `sim.ts` bewaart per gat de piek per bron (naald, draad); `lek.ts` neemt de grootste rek | Rek daalt nooit en beide pogingen lekken |
+| B2 | Ja: twee gaten, `gatDraad=[true,true]`, klasse `niet_beoordeeld`, geen uitslag | Een gat met draad van een voltooide steek is niet "niet beoordeeld"; de vlag gaat uit bij `completeStitch` | `lekt, lekt`, melding "2 van de 2 gaten lekken", de teller van de eerdere hap blijft 1; omgekeerde volgorde ook |
+| B3 | Ja: 10 Hz piek 0,189571970 tegenover 1000 Hz 0,189565917 | `Math.ceil(dt / PULL_SUB_S - PULL_SUB_ROUND)` met 1e-6 | Spreiding 1,7e-13 bij 10,464 mm/s en 9,3e-8 bij 150 mm/s, over alle zes reeksen |
+| B4 | Ja: "lekt, 0,00 ml/min" bij 0,0003 ml/min, lekdruk ontbreekt | Elke regel noemt proefdruk, lekdruk en stroom; positief onder 0,01 staat als "< 0,01"; de placeholdertekst noemt alle zes | Beide eenheden in beide klassen, geen nul bij een positieve waarde |
+| B5 | Ja: dicht, lekt, lekt op de eigen lekdruk; "lekt" bij nul druk door afrondingsruis | Eén vergelijking in mmHg (`druk > lekdruk`), gelijk binnen 1e-12 relatief | dicht, dicht, lekt voor p−1e-8, p, p+1e-8; precies passend is dicht bij 0 en lekt erboven |
+| B6 | Ja: oneindig startte | `Number.isFinite` bij de delers, id in de fout | Fout met id voor alle drie |
+
+**Steek zelf (Q7).** Alle OK-testbestanden van de basis (hashes van `Q7 lijst`) en de referenties van P7 en N11 slagen
+ongewijzigd; geen referentie opnieuw gemaakt. De enige verandering aan de steek is B3 (een deelstap minder in een
+haarlijngeval van de beeldtijd). Elders bleef het bitgelijk. Gemeld in de PR.
+
+**Niet verwerkt, wel gezien.** De reviewer merkte op dat de constructor voor rekdrempel en blijvend deel nul accepteert en
+dat registergrenzen geen harde startgrenzen zijn (110 mmHg, blijvend deel 1,1 starten). Dat is ontwerp (Q9 vraagt de
+fout bij ongeldige waarden, niet bij het bereik); niet gewijzigd. Rekentijd (Q11): niet opnieuw gemeten in de browser;
+het herstel verandert de drukproef met een `max` over twee getallen per gat.
+
+**Tegenlezing van het herstel (T1–T3).** T1 (belangrijk): het terugzetten van de piek per bron na een scheur was niet
+getoetst; test toegevoegd (rek 0,976 mm zonder reset tegenover 0,166 mm). T3 (klein): een gat een ulp boven zijn lekdruk
+"lekt" met stroom 0 en toonde `0 ml/min`; de regel toont nu "< 0,01", en "open bij elke druk" bij lekdruk 0. T2 (klein,
+niet gebouwd, gelabeld): na een doorsnijstap van 1 mm kan de berekende stroom lager zijn dan vlak ervoor (de spleet
+telt de rek niet mee), met `tearForce` 4,5 en `cutThroughForce` 3 van de B1-test; bij de standaardwaarden klopt de
+volgorde net. Dit is een verschil in modelkeuze (V261), geen fout in B1. De tolerantie `PULL_SUB_ROUND` is aan de
+bovenkant niet vastgelegd door een test; een echt geval dat erdoor verstopt raakt is niet gevonden.
+

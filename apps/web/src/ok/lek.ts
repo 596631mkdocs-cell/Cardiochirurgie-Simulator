@@ -26,6 +26,12 @@ const S_PER_MIN = 60;
 const MM3_PER_ML = 1000;
 /** Half of a diameter (geometry). */
 const HALF = 0.5;
+/**
+ * Relative size below which a ring counts as exactly the size of the thread (review R11.3, B5): the rest of a sum and a
+ * product in floating point is rounding noise, not a gap. A numerical tolerance, not a clinical lower limit: every real
+ * opening still counts as a leak.
+ */
+const FIT_REL = 1e-12;
 /** Poiseuille's factor for a tube (8 μ ℓ / π R⁴) and its counterpart for the exit loss (ρ Q² / 2 A²): geometry. */
 const POISEUILLE = 8;
 const EXIT = 2;
@@ -69,6 +75,12 @@ export interface Gat {
   draad: number;
   /** The limit `piek` is a part of (N): the tear force for the needle, the cut-through force for the thread. Default: the tear force. */
   grens?: number;
+  /**
+   * Review R11.3 (B1): the largest load per source as a part of that source's own limit. When given, the stretch is the
+   * largest of the stretches of the sources (it never drops when a source with another limit takes over); `piek` and `grens`
+   * are then only what is shown.
+   */
+  bronnen?: { piek: number; grens: number }[];
   /** Why no thread lies in it (null or absent: unknown, or a thread lies in it). */
   zonder?: Zonder | null;
   /** The hole comes from a bite the model could not judge (11.2b): no verdict. */
@@ -173,14 +185,20 @@ function ringStroom(D: number, d: number, lengte: number, p: number, w: Pick<Lek
 /** The verdict on one hole at pressure `druk` (mmHg; the test pressure of the register unless given). */
 export function gatUitslag(g: Gat, t: Weefsel, w: LekParams, druk = w.proefdruk): GatUitslag {
   const p = druk * MMHG;
-  const rek = (w.rekBlijvend * Math.max(0, g.piek - w.rekDrempel) * (g.grens ?? t.tearForce)) / t.lateralK;
+  const rekVan = (piek: number, grens: number) => (w.rekBlijvend * Math.max(0, piek - w.rekDrempel) * grens) / t.lateralK;
+  const rek = g.bronnen ? Math.max(0, ...g.bronnen.map((b) => rekVan(b.piek, b.grens))) : rekVan(g.piek, g.grens ?? t.tearForce);
   const rand = Math.PI * w.terugveer * g.w + 2 * (g.spleet + rek);
   const d0 = rand / Math.PI;
   const dProef = d0 * (1 + drukRek(t, p));
-  const lekdruk = g.draad > 0 && d0 < g.draad ? ((t.young / (1 + t.nu)) * (g.draad / d0 - 1)) / MMHG : 0;
-  const opening = dProef > g.draad ? (Math.PI * (dProef * dProef - g.draad * g.draad)) / 4 : 0;
-  const stroom = (ringStroom(dProef, g.draad, t.kanaal, p, w) * S_PER_MIN) / MM3_PER_ML;
-  const klasse = g.nietBeoordeeld ? 'niet_beoordeeld' : opening > 0 ? 'lekt' : 'dicht';
+  const naarDraad = g.draad > 0 ? d0 / g.draad - 1 : 0;
+  const lekdruk = g.draad > 0 && naarDraad < -FIT_REL ? ((t.young / (1 + t.nu)) * (g.draad / d0 - 1)) / MMHG : 0;
+  // Review R11.3 (B5): one comparison for class, opening and flow, made in the unit the leak pressure is given in: at its
+  // own leak pressure the hole is closed, above it open. A ring of exactly the thread's size is closed at zero pressure and
+  // opens under any pressure above it; one wider than the thread is open at rest. A hole without a thread is always open.
+  const open = g.draad <= 0 || naarDraad > FIT_REL || druk > lekdruk;
+  const opening = open && dProef > g.draad ? (Math.PI * (dProef * dProef - g.draad * g.draad)) / 4 : 0;
+  const stroom = open ? (ringStroom(dProef, g.draad, t.kanaal, p, w) * S_PER_MIN) / MM3_PER_ML : 0;
+  const klasse = g.nietBeoordeeld ? 'niet_beoordeeld' : open ? 'lekt' : 'dicht';
   // The hole as the needle alone made it, under the same pressure: if that leaks round the thread, the needle made the leak
   // (tegenlezing T2); only otherwise do a slit or the stretch.
   const needleOnly = w.terugveer * g.w * (1 + drukRek(t, p));
@@ -189,7 +207,7 @@ export function gatUitslag(g: Gat, t: Weefsel, w: LekParams, druk = w.proefdruk)
 }
 
 /** What the test is and is not (Q6): said with every result, in the panel and in the debrief. */
-export const DRUKPROEF_NOTE = 'Alleen de steekgaten zijn getest: de wondlijn tussen de steken telt als dicht tot ronde 12 de draad als touw bouwt. De proefdruk is een lage druk op een oefenkussen, geen bloeddruk. Een schuine insteek of herhaald wrikken lekt in dit model niet op zichzelf, alleen als het het gat zijwaarts belastte. Een gescheurd of doorgesneden gat telt als rond gat met dezelfde rand: de stroom erdoor is een bovengrens. Elke opening telt als lek; terugveer, rekdrempel, blijvende rek en proefdruk zijn placeholders zonder bron. "Dicht in deze proef" zegt niets over een echte naad.';
+export const DRUKPROEF_NOTE = 'Alleen de steekgaten zijn getest: de wondlijn tussen de steken telt als dicht tot ronde 12 de draad als touw bouwt. De proefdruk is een lage druk op een oefenkussen, geen bloeddruk. Een schuine insteek of herhaald wrikken lekt in dit model niet op zichzelf, alleen als het het gat zijwaarts belastte. Een gescheurd of doorgesneden gat telt als rond gat met dezelfde rand: de stroom erdoor is een bovengrens. Elke opening telt als lek; terugveer, rekdrempel, blijvende rek, proefdruk, viscositeit en dichtheid van de proefvloeistof zijn placeholders zonder bron. "Dicht in deze proef" zegt niets over een echte naad.';
 
 /** The pressure test of all holes of an attempt. */
 export function drukproef(gaten: Gat[], t: Weefsel, w: LekParams, materiaal?: 'prothese'): Drukproef {
@@ -232,12 +250,28 @@ function why(u: GatUitslag, materiaal?: 'prothese'): string {
   return WHY[o];
 }
 
-/** One line per hole, the same in the panel and in the debrief (Q5). */
+/**
+ * Smallest value that is shown as a number (review R11.3, B4): a positive pressure or flow below it is shown as "< 0,01", never
+ * as zero. A display resolution, not a model value.
+ */
+const SHOWN_MIN = 0.01;
+
+/** A pressure (mmHg) or a flow (ml/min) as text: zero only when it is zero. */
+function maat(x: number, eenheid: string): string {
+  if (x <= 0) return `0 ${eenheid}`;
+  if (x < SHOWN_MIN) return `< ${nl(SHOWN_MIN, 2)} ${eenheid}`;
+  return `${nl(x, x < 1 ? 2 : 1)} ${eenheid}`;
+}
+
+/** One line per hole, the same in the panel and in the debrief (Q5): both measures, the leak pressure and the flow, for every judged hole (review R11.3, B4). */
 export function drukproefRegels(d: Drukproef): string[] {
+  const bij = nl(d.druk, 0);
   return d.gaten.map((u, i) => {
     const head = `Gat ${i + 1}`;
     if (u.klasse === 'niet_beoordeeld') return `${head}: niet beoordeeld: deze hap kwam uit een vastgehouden rand ver van het getekende gat uit; of en waar ze de andere rand raakte, kan het model niet zeggen.`;
-    if (u.klasse === 'dicht') return `${head}: dicht in deze proef; lekt boven ${nl(u.lekdruk, 0)} mmHg (modelwaarde).`;
-    return `${head}: lekt, ${nl(u.stroom, u.stroom < 1 ? 2 : 1)} ml/min (modelwaarde): ${why(u, d.materiaal)}.`;
+    const druk = u.lekdruk > 0 ? `lekdruk ${maat(u.lekdruk, 'mmHg')}` : 'lekdruk 0 mmHg (open bij elke druk)';
+    if (u.klasse === 'dicht') return `${head}: dicht in deze proef bij ${bij} mmHg · ${druk} · ${maat(u.stroom, 'ml/min')} (modelwaarde).`;
+    // A hole that is open leaks: a flow that rounds to zero at the edge of floating point is shown as below the resolution, not as zero (tegenlezing T3).
+    return `${head}: lekt bij ${bij} mmHg · ${druk} · ${maat(u.stroom > 0 ? u.stroom : SHOWN_MIN / 2, 'ml/min')} (modelwaarde): ${why(u, d.materiaal)}.`;
   });
 }
