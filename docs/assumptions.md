@@ -1263,6 +1263,44 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A316** (review R11.3, B4) Elke regel van de drukproef noemt voor elk beoordeeld gat de proefdruk, de lekdruk en
   de stroom. Een positieve waarde onder 0,01 staat als "< 0,01", nooit als nul (`SHOWN_MIN`, weergave, geen
   modelwaarde). De tekst over de placeholders noemt nu ook viscositeit en dichtheid van de proefvloeistof.
+- **A330** (ronde 11.4) Een weefsel is een blok van dat materiaal, minstens 2 mm dik, met dezelfde steek als op het
+  kussen (insteek en uitsteek aan de bovenkant); een hap door de onderkant blijft een fout en heet in een weefsel "door
+  het weefsel heen". Een echte dunne wand, een steek door de volle wanddikte en lagen (een prothese op weefsel) zijn niet
+  gemodelleerd (besluit 1 van 11 december; ronde 13). Alle waarden van de vier weefsels (`or.weefsel_<weefsel>_<veld>`,
+  het kussen met zijn bestaande ids) zijn placeholders, eigen modelkeuze zonder bron (V275).
+- **A331** (ronde 11.4) De snijkracht, de wrijving per mm en de verbleekkracht van atrium, aorta en prothese zijn die van
+  het kussen: de meting (`scripts/dev/r11_4/proef0_weefsels.ts`) verschoof alleen dikte, E, prik-, scheur- en
+  doorsnijkracht, zijwaartse stijfheid en terugveer, en haalt daarmee het doel van 11.4. De verbleekkracht van de
+  prothese is een waarde zonder betekenis: een prothese verbleekt niet (A334).
+- **A332** (ronde 11.4) De stijfheid buiten het werkgebied (`or.indent_k1_n_mm`, `or.indent_k2_n_mm2`) schaalt met E van
+  het weefsel ten opzichte van het kussen, zodat binnen en buiten het werkgebied hetzelfde weefsel geldt. Voor het kussen
+  is de factor 1 en verandert niets.
+- **A333** (ronde 11.4) De prothese lekt zoals in het echt (besluit 3 van 11 december), tot een bron of expert anders zegt:
+  placeholder terugveer 0,90, waardoor elk naaldgat een beetje lekt (1,4 ml/min bij 30 mmHg bij een goede steek). De
+  debrief zegt dat het lek van het materiaal komt, dat het om een niet-poreuze prothese zonder dichtingsmiddel gaat en
+  dat dit niet met een bron is nagekeken. Een eerste zoektocht (11 december, niet nagelezen) wees op verschil per
+  materiaal (ePTFE tegenover geweven polyester): zonder gecontroleerde bron staat het niet in het register (V276).
+- **A334** (ronde 11.4) Een prothese verbleekt niet: kleurverandering is een eigenschap van levend weefsel. Het scherm toont
+  er geen en het paneel zegt dat er geen kleursignaal van te hard drukken is. `verbleekt` is een eigenschap van het
+  materiaal in de code (`VERBLEEKT` in `weefsel.ts`), geen modelwaarde.
+- **A335** (ronde 11.4) De export van een poging in een ander weefsel dan het kussen heeft formaat `dsim-or-poses/7` met een
+  blok `weefsel` (naam, alle waarden van het profiel en `verbleekt`); het naspelen hangt niet van het register af. Een
+  poging op het kussen houdt haar formaat, byte voor byte, en het model heet nog `ok-11.3` omdat geen bestaande invoer een
+  andere uitkomst geeft. De waarden van de wond (A288) blijven voor ronde 12.
+- **A336** (ronde 11.4) De berichten van het kussen blijven zoals ze waren (bitgelijk, W2). In een ander weefsel noemt elk
+  gevolg het weefsel ("in de kwetsbare aorta") en de grens met het getal; de melding dat de draad het uitsteekgat
+  uitscheurt noemt de doorsnijgrens alleen in een ander weefsel dan het kussen.
+- **A337** (ronde 11.4) Na een scheur verschilt de rest van de belasting per beeldsnelheid in de laatste cijfers (orde
+  1e-15, ook in het kussen van 11.3). W5 eist daarom bitgelijk alleen waar niets scheurt; na een scheur zijn de
+  gebeurtenissen, de volgorde en de aantallen gelijk en de plaats en de belasting gelijk binnen 1e-9.
+- **A338** (ronde 11.4, tegenlezing T4) De prothese is 2,5 mm dik (de meting had 2 mm): de leerboekhap is 2 mm diep en lag
+  in 2 mm precies op de grens van "te diep" (een goede steek haalde zijn eigen doel niet, en ongeveer de helft van de
+  handen viel door de bodem). Met 2,5 mm is de marge van de leerboekhap 0,5 mm, zoals in het atrium; een hap van 2,6 mm
+  is nog steeds te diep. Eigen modelkeuze, zonder bron (V275).
+- **A339** (ronde 11.4, tegenlezing T1) Het profiel van een weefsel gaat over de registerwaarden heen vóórdat de naald zijn
+  schaling toepast (`withNeedle(weefselParams(orParams(), weefsel), naald)`); de prik-, scheur- en doorsnijkracht van
+  een weefsel zijn dus de basis voor de standaardnaald, en een andere naald of draad schaalt ze in elk weefsel op dezelfde
+  manier als in het kussen. Bij het naspelen controleert de sim of de parameters die combinatie van profiel en naald zijn.
 - **A518** (review R17.3a, B1–B6) (1) Monitor en afgedrukt ECG tekenen bij JET beide de boezemfrequentie van het model;
   de oude tekenconventie (0,7 × de kamerfrequentie) is vervallen. (2) Het ECG-blad groeit mee met de monsters: 10 mm
   per mV blijft, de rijhoogte volgt de grootste uitslag naar boven en naar beneden; er wordt niets afgekapt en elk

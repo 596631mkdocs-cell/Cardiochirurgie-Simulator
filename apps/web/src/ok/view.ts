@@ -19,9 +19,14 @@ import { holderAxis, type Grip } from './holder';
 import { joinWoundNormals, PAD_D, PAD_W, padGeometry, padSide } from './padvlak';
 import { drawSizes, type DrawSizes } from './scale';
 import { indentForce, needlePoint, type OrSim, type Vec3 } from './sim';
+import { verbleekt, WEEFSEL_KLEUR } from './weefsel';
 
 const TISSUE = new THREE.Color('#b8524f');
 const PALE = new THREE.Color('#f2d9d2');
+/** Round 11.4: the side of the block is the colour of the tissue, darker (the pad's side stays the colour it had). */
+const SIDE_SHADE = 0.78;
+/** The height of the box of the pad's side as it is built (mm); another thickness scales it. */
+const SIDE_H = 4;
 const HOLE = new THREE.Color('#4a0d12');
 const TORN = new THREE.Color('#2a0508');
 /** Round 11.2a: the cut face of a wound edge (the tissue under the surface). */
@@ -154,6 +159,8 @@ export class OrView {
   private well = new THREE.Group();
   private risks = new THREE.Group();
   private baseCol: Float32Array;
+  private side: THREE.Mesh;
+  private sideMat: THREE.MeshStandardMaterial;
   private ma: AnnulusTask | null = null;
   private anatomy = false;
   private basis = new THREE.Matrix4();
@@ -204,6 +211,8 @@ export class OrView {
     const open = new THREE.MeshBasicMaterial({ visible: false });
     const side = new THREE.Mesh(new THREE.BoxGeometry(PAD_W, 4, PAD_D), [sideMat, sideMat, open, sideMat, sideMat, sideMat]);
     side.position.y = -2.02;
+    this.side = side;
+    this.sideMat = sideMat;
     this.scene.add(side);
     this.padBox.push(side);
     const wallMat = () => new THREE.MeshStandardMaterial({ color: CUT_FACE, roughness: 0.6, side: THREE.DoubleSide });
@@ -283,11 +292,13 @@ export class OrView {
     const n = base.length / 3;
     const an = ma?.annulus;
     const c = new THREE.Color();
+    // Round 11.4: the colour of the tissue of this attempt (the pad's colour for the pad and for task MA).
+    const tissue = ma ? TISSUE : new THREE.Color(WEEFSEL_KLEUR[this.sim?.weefselNaam ?? 'kussen']);
     const leaf = new THREE.Color();
     // Blend weight from 1 (well inside) to 0 (outside) across an edge at distance d (positive outside).
     const inside = (d: number) => Math.max(0, Math.min(1, 0.5 - d / EDGE_BLEND));
     for (let i = 0; i < n; i++) {
-      c.copy(TISSUE);
+      c.copy(tissue);
       if (an) {
         const x = base[i * 3] as number;
         const z = base[i * 3 + 2] as number;
@@ -341,6 +352,12 @@ export class OrView {
     this.ma = ma;
     this.padKey = '';
     this.paint(ma);
+    // Round 11.4: the block is as thick as its tissue and has its colour at the side (the pad: as it was).
+    const dikte = sim.p.thickness;
+    this.side.scale.y = dikte / SIDE_H;
+    this.side.position.y = -dikte / 2 - 0.02;
+    if (sim.weefselNaam === 'kussen') this.sideMat.color.set('#8f3f3d');
+    else this.sideMat.color.set(WEEFSEL_KLEUR[sim.weefselNaam]).multiplyScalar(SIDE_SHADE);
     this.wound.visible = !ma;
     for (const o of this.padBox) o.visible = !ma;
     this.drape.position.y = ma ? DRAPE_Y_DEEP : DRAPE_Y;
@@ -673,7 +690,8 @@ export class OrView {
       }
       pos.setXYZ(i, x + dx, dy, z + dz);
       c.setRGB(this.baseCol[i * 3] as number, this.baseCol[i * 3 + 1] as number, this.baseCol[i * 3 + 2] as number);
-      for (const l of loads) {
+      // Round 11.4: a prosthesis does not blanch (the panel says so); the other tissues do.
+      for (const l of verbleekt(sim.opts.weefsel) ? loads : []) {
         const w = Math.exp(-((x - l.x) ** 2 + (z - l.z) ** 2) / b2) * Math.max(0, Math.min(1, (l.f - BLANCH_FROM * p.blanchForce) / p.blanchForce));
         if (w > 0) c.lerp(PALE, Math.min(BLANCH_MAX, w));
       }

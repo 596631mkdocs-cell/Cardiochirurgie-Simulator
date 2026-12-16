@@ -474,6 +474,16 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
 - **V261** (review R11.3, B1) Tellen de zijwaartse belasting van de naald en die van de draad op hetzelfde gat bij elkaar
   op voor de blijvende rek, of telt de grootste (nu de grootste, A313)? En blijft een gat dat de draad al
   doorsneed of scheurde zijn eerdere rek houden?
+- **V275** (ronde 11.4) Hoe verhouden dikte, stijfheid, prik-, scheur- en doorsnijkracht van een dun atrium, een
+  kwetsbare aorta en een prothese zich tot het oefenkussen (nu 2,5/3/2,5 mm tegen 4 mm, A330, A338)? Een bankproef met dezelfde
+  naald in elk materiaal zou het beslissen. Welke weefsels horen er nog bij (pericard, kleplint, ventrikelwand)?
+- **V276** (ronde 11.4, met voorrang) Lekt een goede steek in de prothese die in de kinderhartchirurgie het meest gebruikt
+  wordt, en hoeveel ten opzichte van vaatweefsel (nu elk gat een beetje, terugveer 0,90, A333)? Verschilt het per
+  materiaal (ePTFE, geweven of gebreid polyester)? Zegt een expert of een nagelezen bron dat het minder is, dan gaat alleen
+  `or.weefsel_prothese_terugveer` omlaag; de code verandert niet.
+- **V277** (ronde 11.4) Hoe dun is een atriumwand en een aortawand bij een kind, en vraagt een oefening een steek door de
+  volle wand (A330; besluit 1 van 11 december, ronde 13)?
+- **V278** (ronde 11.4) Mag een prothese verbleken, of heeft ze een ander signaal van te hard drukken (A334)?
 - **V380** (review R17.3a, B1 en B6) Welke boezemfrequentie ziet een clinicus op het ECG bij JET na een correctie bij een
   zuigeling (de sinusfrequentie, die dan trager is dan de junctionele, of niet te zien) en vanaf welke kamerfrequentie
   is een breed gepacet complex op een 12-afleidingen-ECG niet meer af te lezen? Het model toont nu de sinusfrequentie
