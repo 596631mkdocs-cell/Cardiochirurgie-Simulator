@@ -4,7 +4,7 @@
 import { defaultRegister, type RegisterEntry } from '@dsim/parameters';
 import { KALIBRATIE_R6_3 } from '../kalibratie';
 import { SCENARIOS } from '../index';
-import { ERNST, noemt, soortVan, type Resultaat } from './r6bA4-analyse';
+import { ERNST, OK_REGISTER_GROEPEN, noemt, soortVan, type Resultaat } from './r6bA4-analyse';
 
 interface Rij {
   id: string;
@@ -52,6 +52,8 @@ function vragenVoor(id: string): string[] {
 
 export function prioriteitRapport(doc: Resultaat): string {
   const reg = defaultRegister();
+  // OK-track values do not change this list, so they stay out of the count (same rule as the model fingerprint).
+  const icWaarden = new Set(reg.entries.filter((e) => !OK_REGISTER_GROEPEN.includes(e.group)).map((e) => e.id)).size;
   const L: string[] = [];
   L.push('# Prioriteit voor de expertbeoordeling van het register', '');
   L.push('Gegenereerd door `npx vite-node scripts/dev/prioriteit.ts` uit de gevoeligheidsanalyse van ronde 6b-A.4 (`docs/kalibratie/R6bA4-gevoeligheid.json`) en het register; niet met de hand bewerken. Draai het script opnieuw als de analyse of het register verandert; een test eist dat dit bestand bij beide past.', '');
@@ -68,7 +70,7 @@ export function prioriteitRapport(doc: Resultaat): string {
     const vr = vragenVoor(r.id);
     L.push(`| ${i + 1} | \`${r.id}\` | ${soortVan(r.id)} | ${gek} | ${r.bepalend.join(', ')} | ${getal(r.gewicht)} | ${vr.length ? vr.join(', ') : '–'} | ${t.beschrijving}${t.eenheid && t.eenheid !== '–' ? ` (${t.eenheid})` : ''} | ${t.waarden} | ${t.bron} | ${t.vertrouwen} | ${t.status} |`);
   });
-  L.push('', `${rijen.length} waarden zijn in ten minste één casus bepalend. Het register telt ${reg.byId.size} waarden.`, '');
+  L.push('', `${rijen.length} waarden zijn in ten minste één casus bepalend. Het IC-register telt ${icWaarden} waarden (de OK-registers tellen niet mee).`, '');
   L.push('## Per casus', '');
   L.push('Per casus de bepalende waarden, sterkste eerst; de eerste zes (of minder) zijn de gekozen waarden uit het rapport van 6b-A.4.', '');
   for (const s of SCENARIOS) {
