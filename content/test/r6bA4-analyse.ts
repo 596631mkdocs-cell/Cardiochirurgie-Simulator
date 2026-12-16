@@ -309,6 +309,12 @@ function paar(s: Scenario, variant: number, inst: Instelling[], vast = false): P
   return { geen: speel(s, 'geen', variant, inst, vast), goed: speel(s, 'goed', variant, inst, vast) };
 }
 
+/** True for a value from an OK-track register (or, mv, naald): the IC analysis may contain them, but must not depend on them. */
+export function isOkWaarde(s: Scenario, id: string): boolean {
+  const g = new ScenarioRunner(s).params.info[id]?.group;
+  return g !== undefined && OK_REGISTER_GROEPEN.includes(g);
+}
+
 /** The values the screening shifts: every resolved register value with a range, and the severity of the course. */
 export function screeningIds(s: Scenario): string[] {
   const info = new ScenarioRunner(s).params.info;
