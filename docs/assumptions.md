@@ -1045,7 +1045,9 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   van de vastgehouden rand ligt (niet geklemd op de snede of het einde van de maas, binnen 1e-6 mm); anders ziet de
   naald het kussen zoals het is (tegenlezing T1). Een stelsel begint niet met de punt al onder het oppervlak. Bij 90°
   heeft de rand een scherpe bocht: een punt 0,3 mm of meer erboven heeft veel meer rondes nodig of een tweede
-  voetpunt; daar ziet de naald de rand pas als hij dichterbij komt.
+  voetpunt; daar ziet de naald de rand pas als hij dichterbij komt. Na review R11.2 (B10, tegenlezing T7): bij 90° vindt
+  de weg terug in 10 van 2376 proeven (punt tot 0,3 mm erboven, start tot 0,42 mm naast het antwoord) een ander geldig
+  voetpunt, tot ongeveer 1 mm verderop; bij 30° en 60° niet.
 - **A298** (11.2b) Een steek die in de vastgehouden rand begint, wordt helemaal in het stelsel van zijn insteek
   gerekend, ook het stuk dat de wond over gaat naar de andere rand. Een steek die in de andere rand begint, ziet de
   vastgehouden rand niet. De naald in beide randen tegelijk, elk in zijn eigen stelsel, is niet gebouwd.
@@ -1195,3 +1197,34 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   de gesloten lijst afgekapt en staat volledig in de tooltip en in de opengeklapte lijst. De titels zelf blijven zoals
   het register ze geeft. De knop Opmerking heet voor een schermlezer "Opmerking bij <id>, <profiel>"; in beeld blijft
   het "Opmerking".
+- **A304** (review R11.2, B8) Een steek die in de vastgehouden rand begint en de wond over gaat, telt alleen als
+  steek als de naald binnen de helft van de streefhap (`or.bite_target_mm`, nu 2 mm, dus 1 mm; de helft is een structurele keuze, geen bron) uitkomt
+  van waar het uitsteekgat op de overkant getekend wordt. Ligt ze verder weg (bij een ver gekantelde rand), dan kan het
+  model niet beoordelen of de naald de andere rand vatte: de hap telt dan niet als steek en niet als fout
+  (`niet_beoordeeld`), en de app zegt dat en hoe je beide randen wel in één steek vat (de rand laten zakken of loslaten
+  vóór je prikt). Eerder telde zo'n uitsteek gewoon, ook 7,9 mm naast het gat.
+- **A305** (review R11.2, B1; vervangt de beperking van A293) Het contact tussen de wondwanden geldt nu over de vlakken:
+  elke knoop van een wand bij de greep blijft aan zijn kant van het vlak van de andere wand, gemeten langs z (dwars op
+  de wond), en waar twee getekende ribben van de twee wanden elkaar kruisen (langs z gezien), blijft de ene ribbe aan
+  haar kant van de andere. Twee wanden van vlakke driehoeken gaan het diepst door elkaar op zo'n knoop of kruising;
+  met beide is er geen dieper punt (tegenlezing van het herstel, T1; de middens van driehoeken en ribben uit de eerste
+  versie voegden niets toe en zijn weg). Het contact duwt alleen langs z en
+  kent geen wrijving. Per stap lossen de duwkrachten een complementariteitsprobleem op (duwen waar de spleet sluit,
+  nooit trekken), met een vast aantal rondes en een tolerantie van 0,002 mm (structureel). Gemeten: bij de P8-duw
+  0,01 mm overlap (was 0,34 mm), langs de scharnierbaan tot 40° hoogstens 0,05 mm, en in een rooster van gedraaide
+  grepen (kanteling 30–90°, draaiing ±20–45°, duw 0,75 en 1,5 mm, ook in één stap van 1/120 s) binnen 6 mm van de greep
+  nergens meer dan 0,04 mm (het meest bij een duw van 1,5 mm in één stap; in stappen van 0,1 s of langer 0,02 mm). Verder dan het bereik van het contact (`or.wond_contact_mm`, 6 mm) kunnen de wanden
+  bij een gedraaide greep tot 0,06 mm door elkaar gaan (gemeten op 7,4 mm); dat ligt buiten het stuk dat het pincet
+  meeneemt. Gevolgen: de rekentijd van een stap met contact is ongeveer anderhalf tot twee keer die van 11.2a; in het rooster van P4 eindigen 60 van de 120 standen heel (was
+  61); bij 30° op de scharnierbaan zakt de losse bodem 0,022 mm in de tafel (was meer dan 0,05 mm), het diepst rond
+  15° (0,076 mm). Een stilstaand pincet laat de vorm staan (geen nieuwe oplossing bij dezelfde stand).
+- **A306** (review R11.2, B7; P15 aangescherpt) Een rand die na loslaten aan de naald hangt, staat stil zoals het
+  pincet hem liet. Het loslaten zelf scheurt hem niet; beweegt de naald daarna zijwaarts, dan scheurt hij volgens de
+  wet van ronde 7 net als een vastgehouden rand, op dezelfde momenten. In werkelijkheid geeft een losse rand mee met de
+  naald; dat zit niet in het model (V255). De melding bij loslaten en de uitleg zeggen het.
+- **A307** (review R11.2, B6) Glipt een rand met de naald erin, dan blijft hij hangen in de laatste stand binnen alle
+  grenzen (gezocht door halveren langs de weg van die stap, 24 keer, structureel), niet in de stand na de
+  grensoverschrijding.
+- **A308** (review R11.2, B2 en B4) Of het pincet boven de rand sluit, wordt gelezen tegen het oppervlak zoals het
+  getekend is (ingedrukt door de naald), zonder de indruk van het pincet zelf. Sluit het pincet op het oppervlak naast
+  of buiten de hap, dan zegt de app waarom het niets pakt, ook als de punten het oppervlak net raken.

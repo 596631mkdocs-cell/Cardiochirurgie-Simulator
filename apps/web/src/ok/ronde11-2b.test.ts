@@ -3,15 +3,16 @@
  * of the needle is read in the local frame of the held edge: the needle's pose goes rigidly into the rest coordinates of
  * the tissue at its point of pressing (naaldrand.ts), and the law of round 7 is read there.
  */
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { attemptOf, exportAttempt, readExport } from './attempt';
 import type { ForcepsPose } from './forceps';
 import { surfaceAngle } from './geometry';
 import { forcepsSpec, holderSpec, needleSpec, withNeedle } from './needles';
 import { kanteling, poseNaarWereld, puntNaarWereld, type Rand } from './naaldrand';
-import { orParams, wondParams } from './params';
-import { OrSim, punctureThreshold, wondNote, type OrOptions, type OrParams, type Vec3 } from './sim';
+import { kussenParams, orParams, wondParams } from './params';
+import { NIET_BEOORDEELD, OK_MODEL, OrSim, overkantBereik, punctureThreshold, wondNote, type OrOptions, type OrParams, type Vec3 } from './sim';
 import { FRAME } from './test-helpers';
 import type { Zijde } from './wond';
 
@@ -267,7 +268,7 @@ function inEdge(turn: number, release: number | null, opts: Partial<OrOptions> =
     const opening = release !== null && i >= release;
     if (opening && released < 0) released = e.sim.events.length;
     e.sim.update(1 / 45, q.c, q.theta, q.yaw, q.roll, opening ? open : e.at);
-    if (exitFrame < 0 && e.sim.events.some((ev) => ev.kind === 'uitsteek')) exitFrame = i;
+    if (exitFrame < 0 && (e.sim.current?.exit || e.sim.events.some((ev) => ev.kind === 'uitsteek'))) exitFrame = i;
   }
   return { ...e, r, c, th, released, exitFrame };
 }
@@ -637,17 +638,18 @@ describe('Ronde 11.2b: tweede tegenlezing', () => {
 
   it('T4 uitsteek in de andere rand vanuit het stelsel: de app zegt dat dat deel niet is nagebootst en hoe ver de naald van het gat is', () => {
     const e = inEdge(150, null);
-    expect(kinds(e.sim)).toContain('uitsteek');
+    // Review R11.2 (B8): this far from the hole the bite is not judged (no 'uitsteek', no fault).
+    expect(e.sim.current?.fault).toBe(NIET_BEOORDEELD);
     const exit = e.sim.current?.exit as Vec3;
     expect(exit[2]).toBeGreaterThan(0);
-    const warn = e.sim.events.find((ev) => ev.kind === 'pincet' && /modelgrens \(11\.2b\)/.test(ev.text));
+    const warn = e.sim.events.find((ev) => ev.kind === 'pincet' && /modelgrens \(11\.2b\)/i.test(ev.text));
     expect(warn, 'melding').toBeTruthy();
     const d = Math.hypot(...(puntNaarWereld(e.r, exit).map((v, k) => v - (exit[k] as number)) as [number, number, number]));
     expect(d).toBeGreaterThan(1);
     expect(warn?.text).toContain(`${d.toFixed(1).replace('.', ',')} mm`);
     // Not on the flat pad, and not for a bite that comes out in the held edge itself.
     const flat = attempt({ holder: undefined });
-    expect(flat.sim.events.some((ev) => /modelgrens \(11\.2b\)/.test(ev.text))).toBe(false);
+    expect(flat.sim.events.some((ev) => /modelgrens \(11\.2b\)/i.test(ev.text))).toBe(false);
   }, 60_000);
 
   it('T5 vrije lengte en greep na loslaten: op de gekantelde rand zoals op het vlakke kussen (30° en 60°)', () => {
@@ -819,5 +821,209 @@ describe('Ronde 11.2b: tweede tegenlezing', () => {
     const slip = a.sim.events.find((ev) => ev.kind === 'pincet' && /glipt/.test(ev.text));
     expect(slip?.text).toMatch(/hangt aan de naald/);
     expect(slip?.text).not.toMatch(/open en sluit het pincet om opnieuw te pakken/);
+  }, 60_000);
+});
+
+describe('Review R11.2: herstel', () => {
+  it('B7 hangende rand: openen alleen scheurt niet; zijwaarts bewegen scheurt de hangende rand zoals de vastgeklemde (P15 aangescherpt)', () => {
+    // The reviewer's probe: the needle in the edge at 30°, the forceps open from frame 25 (hanging) or closed (clamped);
+    // then the centre of the needle moves 5 mm along x in the frame of the edge, in 36 steps of 1/120 s.
+    const tears: Record<string, number[]> = {};
+    for (const [name, release] of [['hangend', 25], ['geklemd', null]] as const) {
+      const a = inEdge(30, release);
+      expect(a.sim.inTissue, name).toBe(true);
+      expect(a.sim.wond?.vast, name).toBe('A');
+      expect(a.sim.greep === null, name).toBe(release !== null);
+      // Opening alone: no tear (the transfer itself, P15).
+      expect(a.sim.events.some((ev) => ev.kind === 'scheur'), name).toBe(false);
+      if (release !== null) expect(a.sim.events.slice(a.released).some((ev) => ev.kind === 'pincet' && /volgt de rand niet en scheurt hij uit/.test(ev.text)), name).toBe(true);
+      const forceps: ForcepsPose = release !== null ? { ...a.at, open: 4 } : a.at;
+      for (let i = 1; i <= 36; i++) {
+        const q = poseNaarWereld(a.r, { c: [a.c[0] + (5 * i) / 36, a.c[1], a.c[2]], theta: a.th, yaw: 0, roll: 0 });
+        a.sim.update(1 / 120, q.c, q.theta, q.yaw, q.roll, forceps);
+      }
+      tears[name] = a.sim.events.filter((ev) => ev.kind === 'scheur').map((ev) => ev.t);
+    }
+    // Both tear, by the same law and at the same moments: the hanging edge stands where the forceps left it.
+    expect((tears.geklemd as number[]).length).toBeGreaterThan(0);
+    expect(tears.hangend).toEqual(tears.geklemd);
+    // And the note says so.
+    expect(wondNote(wondParams())).toMatch(/Het loslaten zelf scheurt de rand niet; beweegt de naald daarna zijwaarts, dan scheurt de hangende rand/);
+  }, 120_000);
+
+  it('schrijft de invoer voor B11 (alleen met R11_2_SCHRIJF=b11 en R11_2_B11_UIT=<pad>)', () => {
+    if (process.env.R11_2_SCHRIJF !== 'b11' || !process.env.R11_2_B11_UIT) return;
+    const a = biteWithHolder(60, 40);
+    a.sim.finish();
+    writeFileSync(process.env.R11_2_B11_UIT, JSON.stringify(exportAttempt(attemptOf(a.sim))));
+  });
+
+  it('B6 vorm bij overdracht: glipt de rand terwijl de naald erin zit, dan houdt hij de vorm van het moment van de eerste grens, en blijft die geldig', () => {
+    const min = kussenParams().minVolume;
+    const w = wondParams();
+    // Up 8 and 4 mm (the reviewer's probe), and 3 mm across the wound (tegenlezing of the repair, T3).
+    for (const [up, across] of [[8, 0], [4, 0], [0, 3]] as const) {
+      const a = inEdge(30, null);
+      const q = a.sim.pose();
+      const f: ForcepsPose = { ...a.at, p: [a.at.p[0], a.at.p[1] + up, a.at.p[2] + across] };
+      a.sim.update(1 / 120, q.c, q.theta, q.yaw, q.roll, f);
+      const wd = a.sim.wond as NonNullable<OrSim['wond']>;
+      expect(a.sim.greep, `${up}`).toBeNull();
+      expect(wd.vast, `${up}: de rand hangt aan de naald`).toBe('A');
+      expect(a.sim.events.filter((ev) => ev.kind === 'pincet' && /glipt/.test(ev.text)).length, `${up}`).toBe(1);
+      const check = (when: string) => {
+        const v = wd.kleinsteVolume();
+        const m = wd.gemeten();
+        expect(v.min, `${up} ${when}`).toBeGreaterThanOrEqual(min);
+        expect(v.max, `${up} ${when}`).toBeLessThanOrEqual(w.maxVolume);
+        expect(m.kracht, `${up} ${when}`).toBeLessThan(w.holdForce);
+        expect(m.onderTafel, `${up} ${when}`).toBeLessThanOrEqual(w.tableSlack);
+      };
+      check('bij het glippen');
+      // At the limit: the shape is the last one within every limit (within 2⁻²⁴ of the step); where the shape jumps (the
+      // contacts of the walls change, T3), no measure need be near its limit, so the message names the limit the tissue
+      // is past just after it, not the one the end of the step suggested.
+      const told = (a.sim.events.filter((ev) => ev.kind === 'pincet' && /glipt/.test(ev.text))[0] as { text: string }).text;
+      const gg = a.sim.glipGrens;
+      expect(gg, `${up} ${across}`).not.toBeNull();
+      const words: Record<string, RegExp> = { houdkracht: /houdkracht/, volume: /volumegrens/, rek: /opgerekt/, hoek: /draaide/, tafel: /tafel/ };
+      expect(told, `${up} ${across}`).toMatch(words[(gg as { grens: string }).grens] as RegExp);
+      expect((gg as { voorbij: number }).voorbij, `${up} ${across}`).toBeLessThanOrEqual(1);
+      expect((gg as { over: string[] }).over, `${up} ${across}: de genoemde grens is net voorbij de vorm overschreden`).toContain((gg as { grens: string }).grens);
+      // Where the measures run smoothly up to the limit (the up cases), the named limit is the one at hand.
+      if (across === 0) {
+        const near: [boolean, RegExp][] = [
+          [wd.kleinsteVolume().max > w.maxVolume * (1 - 1e-3), /opgerekt/],
+          [wd.kleinsteVolume().min < min * (1 + 1e-3), /volumegrens/],
+          [wd.gemeten().kracht > w.holdForce * (1 - 1e-3), /houdkracht/],
+        ];
+        expect(near.some(([at]) => at), `${up}`).toBe(true);
+        for (const [at, text] of near) if (at) expect(told, `${up}`).toMatch(text);
+      }
+      // Across the wound the jerk takes the entry hole along the needle so far that the needle is out by it in the same
+      // step: the log tells the slip (the needle still in) before the withdrawal, and the edge is free after it.
+      if (!a.sim.inTissue) {
+        const kinds = a.sim.events.map((ev) => (ev.kind === 'pincet' && /glipt/.test(ev.text) ? 'glipt' : ev.kind));
+        expect(kinds.indexOf('glipt'), `${up} ${across}`).toBeLessThan(kinds.lastIndexOf('terug'));
+        a.sim.update(FRAME, q.c, q.theta, q.yaw, q.roll, { ...f, open: 4 });
+        expect(wd.vast, `${up} ${across}`).toBeNull();
+        continue;
+      }
+      // Hanging on the needle, the shape stays as it is while the needle goes on and the forceps moves away.
+      const at0 = Float64Array.from(wd.knopen());
+      for (let i = 1; i <= 10; i++) {
+        const p = poseNaarWereld(a.r, { c: a.c, theta: a.th + i, yaw: 0, roll: 0 });
+        a.sim.update(FRAME, p.c, p.theta, p.yaw, p.roll, { ...f, open: 4, p: [f.p[0], f.p[1] + i, f.p[2]] });
+        expect(wd.vast, `${up} ${i}`).toBe('A');
+        check(`hangend ${i}`);
+      }
+      let moved = 0;
+      wd.knopen().forEach((v, k) => { moved = Math.max(moved, Math.abs(v - (at0[k] as number))); });
+      expect(moved, `${up}`).toBe(0);
+    }
+  }, 120_000);
+
+  it('B8 overkant: komt de naald in beeld ver van het getekende gat uit, dan telt de hap niet als steek en niet als fout, met of zonder greep; dichtbij telt ze', () => {
+    const far = overkantBereik(orParams());
+    for (const release of [null, 25]) {
+      const a = inEdge(150, release, {}, 60);
+      expect(a.exitFrame, `${release}`).toBeGreaterThan(0);
+      if (release !== null) expect(a.sim.events.slice(a.released).some((ev) => ev.kind === 'pincet' && /hangt aan de naald/.test(ev.text)), `${release}`).toBe(true);
+      const note = a.sim.events.filter((ev) => ev.kind === 'pincet' && /Modelgrens \(11\.2b\)/.test(ev.text));
+      expect(note.length, `${release}`).toBe(1);
+      const text = (note[0] as { text: string }).text;
+      const d = Number(((text.match(/naald ([\d,]+) mm van/) ?? [])[1] ?? '').replace(',', '.'));
+      expect(d, `${release}`).toBeGreaterThan(far);
+      expect(text).toMatch(/telt niet als steek en niet als fout/);
+      // Only advice that works in this state: letting go now does not help, letting go before the prick does.
+      expect(text).not.toMatch(/los vóór de uitsteek/);
+      expect(text).toMatch(/vóór je prikt/);
+      expect(a.sim.current?.fault, `${release}`).toBe(NIET_BEOORDEELD);
+      expect(a.sim.events.some((ev) => ev.kind === 'uitsteek'), `${release}`).toBe(false);
+      expect(a.sim.events.some((ev) => ev.kind === 'fout'), `${release}`).toBe(false);
+      expect(Object.values(a.sim.errors).reduce((x, y) => x + y, 0), `${release}`).toBe(0);
+      // Tegenlezing of the repair (T4): the debrief counts the bites the model could not judge, as information.
+      const counted = a.sim.metrics().find((m) => m.id === 'pincet_niet_beoordeeld');
+      expect(counted?.value, `${release}`).toBe(1);
+      expect(counted?.target, `${release}`).toMatch(/ter informatie; geen steek en geen fout/);
+    }
+    // Close to the hole (a little everted): the stitch counts, and the note says how far.
+    const near = inEdge(150, null, {}, 5);
+    expect(near.sim.current?.fault).toBeNull();
+    expect(near.sim.events.some((ev) => ev.kind === 'uitsteek')).toBe(true);
+    const n = near.sim.events.find((ev) => ev.kind === 'pincet' && /modelgrens \(11\.2b\)/.test(ev.text));
+    expect(n?.text).toMatch(/de steek telt/);
+    expect(near.sim.metrics().find((m) => m.id === 'pincet_niet_beoordeeld')?.value).toBe(0);
+  }, 240_000);
+
+  it('B9 kaakstop op de rand: houden de kaken de naald tegen, dan staan pad, snelheid en weglengte stil met de getekende punt', () => {
+    const a = biteWithHolder(60, 150);
+    const inner = a.sim as unknown as { tipPath: Vec3[]; speeds: number[] };
+    const way = () => a.sim.metrics().find((m) => m.id === 'weglengte')?.value as number;
+    expect(a.sim.jawFaults).toBe(1);
+    for (let i = 0; i < 4; i++) {
+      const before = a.sim.tip();
+      const w0 = way();
+      const q = a.pose(a.c, a.th + 10);
+      a.sim.update(1 / 120, q.c, q.theta, q.yaw, q.roll, a.at);
+      const tip = a.sim.tip();
+      // The jaws hold the needle: it does not move, and neither do the path, the speed and the way.
+      expect(Math.hypot(tip[0] - before[0], tip[1] - before[1], tip[2] - before[2]), `${i}`).toBeLessThan(1e-9);
+      const last = inner.tipPath[inner.tipPath.length - 1] as Vec3;
+      expect(Math.hypot(last[0] - tip[0], last[1] - tip[1], last[2] - tip[2]), `${i}`).toBeLessThan(1e-9);
+      expect(inner.speeds[inner.speeds.length - 1], `${i}`).toBeLessThan(1e-6);
+      expect(way() - w0, `${i}`).toBeLessThan(1e-9);
+    }
+  }, 120_000);
+
+  it('B10 weg terug op een rooster: bij 90° vindt de weg terug elk rustpunt van de rand binnen 1e-3 mm en geldig, op het oppervlak en 0,1 mm erboven, met het minimum en de standaardwaarde van het register', () => {
+    const reg = JSON.parse(readFileSync(new URL('../../../../packages/parameters/data/or.json', import.meta.url), 'utf8')) as { parameters: { id: string; rows: [string, number, number, number][] }[] };
+    const row = (reg.parameters.find((x) => x.id === 'or.wond_terug_rondes') as { rows: [string, number, number, number][] }).rows[0] as [string, number, number, number];
+    const w = everted(90).sim.wond;
+    if (!w) throw new Error('geen wond');
+    // The reviewer's two points first, then a grid over the part of the edge the grasp turned.
+    const points: [number, number][] = [[-1.25, -0.25], [-0.5, -2.75]];
+    for (let x = -2; x <= 2 + 1e-9; x += 0.5) for (let z = -3; z <= -0.25 + 1e-9; z += 0.25) points.push([x, z]);
+    for (const rondes of [row[2], row[1]]) {
+      let worst = 0;
+      for (const [x, z] of points) {
+        const s = w.naaldStelsel(x, z, 'A');
+        for (const h of [0, 0.1]) {
+          const p: Vec3 = [s.at[0] + h * s.ey[0], s.at[1] + h * s.ey[1], s.at[2] + h * s.ey[2]];
+          const back = w.terug(p, 'A', rondes, [x + 0.1, z - 0.1]);
+          const err = Math.hypot(back.x - x, back.z - z);
+          worst = Math.max(worst, err);
+          expect(err, `${rondes} rondes (${x}, ${z}) ${h}`).toBeLessThan(1e-3);
+          expect(back.geldig, `${rondes} rondes (${x}, ${z}) ${h}`).toBe(true);
+          expect(Math.abs(back.h - h), `${rondes} rondes (${x}, ${z}) ${h}`).toBeLessThan(1e-3);
+        }
+      }
+      expect(worst).toBeLessThan(1e-3);
+    }
+  }, 120_000);
+
+  it('B11 modelversie: een export van 11.2a en een van 11.2b (beide ok-11.2) krijgen bij inlezen de melding over een ander model, met hun eigen uitkomst', () => {
+    expect(OK_MODEL).toBe('ok-11.2.1');
+    const files = [
+      // The same input (biteWithHolder(60, 40), then finish) played on the merges of #66 (06219c1) and of #69 (f765dfd).
+      { name: 'r11-2a-hap-op-rand.json', hash: '4d2c93f1b4558bf43aff479069a067918bd4e5a1c6a8a596488816f5bb0bda7a', holes: 0, kinds: ['ruisvloer', 'pincet', 'klaar'] },
+      { name: 'r11-2b-hap-op-rand.json', hash: 'f07120e23c1809735e8aadf0218e03380f328de69097c8c71a4728473428404c', holes: 1, kinds: ['ruisvloer', 'pincet', 'insteek', 'klaar'] },
+    ];
+    for (const f of files) {
+      const text = readFileSync(new URL(`./reference/${f.name}`, import.meta.url), 'utf8');
+      expect(createHash('sha256').update(text).digest('hex'), f.name).toBe(f.hash);
+      const old = JSON.parse(text) as { model: string; format: string; events: { kind: string }[]; holes?: unknown[] };
+      expect([old.model, old.format], f.name).toEqual(['ok-11.2', 'dsim-or-poses/6']);
+      expect(old.events.map((e) => e.kind), f.name).toEqual(f.kinds);
+      const r = readExport(text);
+      expect(r.note, f.name).toMatch(/ander model van de OK-fysica \(ok-11\.2; dit is ok-11\.2\.1\)/);
+      expect(r.note, f.name).toMatch(/kan verschillen van de oorspronkelijke poging/);
+      // Played now, the bite goes in (as on 11.2b); against the export of 11.2a that is another outcome, and it says so.
+      expect(r.attempt.sim.events.map((e) => e.kind)).toEqual(['ruisvloer', 'pincet', 'insteek', 'klaar']);
+      if (f.holes === 0) {
+        expect(r.same, f.name).toBe(false);
+        expect(r.difference, f.name).toMatch(/andere uitkomst dan in de export staat/);
+      }
+    }
   }, 60_000);
 });

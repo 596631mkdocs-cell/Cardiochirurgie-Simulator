@@ -456,3 +456,9 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   adolescent, en na een Fallot- of VSD-correctie? Nu zijn neonaat en kind opgevuld uit zuigeling en volwassene (A514).
 - **V367** (IC 17.3a, tegenlezing T8) Kloppen de richtingen van het voorwand- en onderwandgebied, het beeld van het
   rechterbundeltakblok (late R in V1, late S in I) en de septale q zoals het model ze tekent (A516)?
+- **V255** (review R11.2, B7) Een wondrand die na het loslaten van het pincet aan de naald hangt: hoe makkelijk scheurt
+  die uit als de naald zijwaarts beweegt, vergeleken met een rand die het pincet nog vasthoudt? Het model laat hem
+  even snel scheuren (A306); in werkelijkheid geeft een losse rand mee. Is "even snel" voor de training te streng, of
+  juist goed als waarschuwing?
+- **V256** (review R11.2, B8) Hoe ver mag een naald naast het beoogde uitsteekpunt op de overkant uitkomen om nog als
+  goede steek door beide randen te tellen? Het model neemt de helft van de streefhap (nu 1 mm, A304).
