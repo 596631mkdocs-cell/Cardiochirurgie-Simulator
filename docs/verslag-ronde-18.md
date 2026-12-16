@@ -131,7 +131,7 @@ uitstroombaan, 3 kg; de casus zegt het tegendeel) zijn fouten in "wat niet klopt
   apparaat kan hem lezen. Voor een groep is een proxy beter; de plek daarvoor bestaat, de proxy zelf niet.
 - **Niet bewaard:** afgewezen onderbouwingen en feedback staan alleen in het geheugen van de pagina. Na herladen, of bij
   een geïmporteerde run, toont de debrief de terugval ("in deze sessie geen feedback gevraagd").
-- **Bundelgrootte:** de SDK zit in het ene HTML-bestand (de build is nu 2,8 MB).
+- **Bundelgrootte:** de SDK zit in het ene HTML-bestand (de build is nu 2,76 MB).
 
 ## Modelwissels
 
@@ -155,4 +155,13 @@ en wat ermee gebeurde:
 
 ## Stand `pnpm check`
 
-(volgt)
+Op 16 december 2026, na het verwerken van de tegenlezing (commit dd18209, met `main` 293ff71 erin): alles groen.
+
+| Stap | Uitkomst |
+| --- | --- |
+| test | 57 bestanden, 1341 tests geslaagd |
+| zwaar | 12 bestanden, 879 tests geslaagd |
+| lint | groen |
+| typecheck | groen |
+| build | groen, `dist/dienstsimulator.html` 2758 kB |
+| e2e | 417/417 geslaagd |
