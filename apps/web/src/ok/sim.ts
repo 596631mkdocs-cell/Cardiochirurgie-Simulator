@@ -341,6 +341,8 @@ const JAW_PATH_MAX = 720;
 const PULL_SUB_MM = 0.25;
 const PULL_SUB_S = 1 / 240;
 const PULL_SUB_MAX = 4000;
+/** A quotient this close above a whole number is that number (review R11.3, B3): the sum of frame times is not exact, and a substep more or less changes the load read at the end. */
+const SUB_TOL = 1e-6;
 /** Round 10.0: points sampled along the needle for the length that is out of the tissue. */
 const FREE_SAMPLES = 720;
 /** Round 10.0: a source is named in the debrief from half a hundredth of a newton (what the debrief shows as above 0,00 N). */
@@ -852,6 +854,8 @@ export class OrSim {
   private piekLen: number[] = [];
   /** Round 11.3 (tegenlezing T4): the limit the largest load of each hole is a part of. */
   private piekGrens: number[] = [];
+  /** Review R11.3 (B1): per hole the largest load of each source as a part of its own limit (keyed by the limit), so that the stretch never shrinks when the other source takes over. */
+  private piekBron: Map<number, number>[] = [];
   /** Round 11.3 (tegenlezing T1): why no thread lies in a hole, where the sim knows it. */
   private zonderDraad: (Zonder | undefined)[] = [];
   /** Round 11.3 (tegenlezing T3): holes of a bite the model could not judge (11.2b). */
@@ -891,7 +895,7 @@ export class OrSim {
     checkLek(this.lp, LEK_IDS);
     if (opts.needle && !(opts.needle.suture > 0 && Number.isFinite(opts.needle.suture))) throw new KussenFout(`De draad moet een dikte groter dan nul hebben (${opts.needle.suture} mm): ${uspDiameterId(opts.needle.usp)}.`);
     // Round 11.3 (les 11): the holes' load is read as a part of these limits, and the stretch divides by the stiffness.
-    for (const key of ['lateralK', 'tearForce', 'cutThroughForce'] as const) if (!(p[key] > 0)) throw new KussenFout(`De waarde ${p[key]} moet groter dan nul zijn: ${OR_PARAM_IDS[key]}.`);
+    for (const key of ['lateralK', 'tearForce', 'cutThroughForce'] as const) if (!(p[key] > 0 && Number.isFinite(p[key]))) throw new KussenFout(`De waarde ${p[key]} moet groter dan nul zijn: ${OR_PARAM_IDS[key]}.`);
     if (task !== 'MA') {
       this.work = this.workArea();
       const spec = meshSpec(this.kp, task, this.work, p.tentSigma, p.thickness, KUSSEN_IDS);
@@ -1811,9 +1815,14 @@ export class OrSim {
   private notePiek(idx: number, load: number, limit: number) {
     const hole = this.holes[idx];
     if (!hole) return;
-    if ((this.piekLen[idx] ?? 1) !== hole.length) this.piek[idx] = 0;
+    if ((this.piekLen[idx] ?? 1) !== hole.length) {
+      this.piek[idx] = 0;
+      this.piekBron[idx] = new Map();
+    }
     this.piekLen[idx] = hole.length;
     const u = Math.min(1, load / limit);
+    const bron = (this.piekBron[idx] ??= new Map());
+    if (u > (bron.get(limit) ?? 0)) bron.set(limit, u);
     if (u > (this.piek[idx] ?? 0)) {
       this.piek[idx] = u;
       this.piekGrens[idx] = limit;
@@ -1844,6 +1853,7 @@ export class OrSim {
       spleet: h.slice(1).reduce((a, q, k) => a + dist(h[k] as Vec3, q), 0),
       piek: piek[i] ?? 0,
       grens: (piek[i] ?? 0) > 0 ? this.piekGrens[i] : undefined,
+      bronnen: (this.piekLen[i] ?? 1) === (this.holes[i] as Vec3[]).length ? [...(this.piekBron[i] ?? new Map<number, number>())].map(([grens, u]) => ({ piek: u, grens })) : [],
       draad: draad[i] ? suture : 0,
       zonder: draad[i] ? null : busy && (i === this.entryIdx || i === this.exitIdx) ? 'naald_in' : (this.zonderDraad[i] ?? 'teruggetrokken'),
       nietBeoordeeld: this.gatNietBeoordeeld[i] === true,
@@ -2656,7 +2666,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
       if (this.overkantInStelsel(at, when)) {
         if (before !== NIET_BEOORDEELD) this.nietBeoordeeld++;
         s.fault = NIET_BEOORDEELD;
-        for (const i of [this.entryIdx, idx]) if (i >= 0) this.gatNietBeoordeeld[i] = true;
+        for (const i of [this.entryIdx, idx]) if (i >= 0 && !this.draadIn[i]) this.gatNietBeoordeeld[i] = true;
         return;
       }
       this.log('uitsteek', f !== null
@@ -2762,7 +2772,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     const pull = this.pull as Pull;
     const sw0 = pull.sw;
     const sw1 = this.swage();
-    const n = Math.min(PULL_SUB_MAX, Math.max(1, Math.ceil(dist(sw0, sw1) / PULL_SUB_MM), Math.ceil(dt / PULL_SUB_S)));
+    const n = Math.min(PULL_SUB_MAX, Math.max(1, Math.ceil(dist(sw0, sw1) / PULL_SUB_MM - SUB_TOL), Math.ceil(dt / PULL_SUB_S - SUB_TOL)));
     const h = dt / n;
     const strength = this.opts.needle?.strength;
     const tr = pull.track;
@@ -3088,7 +3098,8 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
 
   private completeStitch() {
     const s = this.current as Stitch;
-    for (const idx of [this.entryIdx, this.exitIdx]) if (idx >= 0) this.draadIn[idx] = true;
+    // Review R11.3 (B2): a stitch that is complete has been judged, also in holes an earlier bite left unjudged.
+    for (const idx of [this.entryIdx, this.exitIdx]) if (idx >= 0) { this.draadIn[idx] = true; this.gatNietBeoordeeld[idx] = false; }
     this.entryIdx = -1;
     this.exitIdx = -1;
     s.tEnd = this.t;

@@ -13,7 +13,7 @@ import type { ForcepsPose } from './forceps';
 import { needlePoint } from './geometry';
 import { driveIdeal, padBite } from './holder';
 import { KussenFout } from './kussen';
-import { drukproef, drukproefRegels, gatUitslag, MMHG, type Gat, type Weefsel } from './lek';
+import { DRUKPROEF_NOTE, drukproef, drukproefRegels, gatUitslag, MMHG, type Gat, type Weefsel } from './lek';
 import { poseNaarWereld, type Rand } from './naaldrand';
 import { forcepsSpec, holderSpec, needleSpec, uspDiameterId, withNeedle, type NeedleId } from './needles';
 import { KUSSEN_IDS, kussenParams, LEK_IDS, lekParams, OR_PARAM_IDS, orParams } from './params';
@@ -82,8 +82,8 @@ function hap(o: Poging) {
   return { ...plan, park, from: plan.phiE - 8, to: plan.phiX + o.p.needleArc + 8 };
 }
 
-function breng(o: Poging, b: ReturnType<typeof hap>) {
-  for (let i = 0; i < 80; i++) o.sim.update(FRAME, b.park, b.from);
+function breng(o: Poging, b: ReturnType<typeof hap>, park = 80) {
+  for (let i = 0; i < park; i++) o.sim.update(FRAME, b.park, b.from);
   for (let i = 1; i <= 40; i++) o.sim.update(FRAME, [b.park[0], b.park[1] - (10 * i) / 40, b.park[2]], b.from);
 }
 
@@ -156,10 +156,10 @@ function frames(rate: Frames, span: number): number[] {
 }
 
 /** The stitch is turned out and the thread pulled through by hand, the needle moving off in `dir` at `speed` mm/s. */
-function draadTrekken(dir: Vec3, speed: number, pp: Partial<OrParams> = {}, rate: Frames = 60): Poging {
+function draadTrekken(dir: Vec3, speed: number, pp: Partial<OrParams> = {}, rate: Frames = 60, park = 80): Poging {
   const o = maak('pp5_h13_rond', {}, pp);
   const b = hap(o);
-  breng(o, b);
+  breng(o, b, park);
   draai(o, b.c, b.from, b.to);
   const n = Math.hypot(dir[0], dir[1], dir[2]);
   const u: Vec3 = [dir[0] / n, dir[1] / n, dir[2] / n];
@@ -602,13 +602,13 @@ describe('Ronde 11.3 Q10: ook in de vastgehouden rand', () => {
 
 /** Rounds of the held edge of 11.2b (ronde11-2b.test.ts): grasped at x = 0 and everted to `theta` along the hinge path. */
 const HINGE = 3;
-function everted(theta: number) {
+function everted(theta: number, extra: { noiseFloorS?: number; park?: number; holder?: boolean } = {}) {
   const spec = needleSpec('pp5_h13_rond');
-  const p: OrParams = { ...withNeedle(orParams(), spec), noiseFloorS: 1, t1Stitches: 1 };
-  const sim = new OrSim(p, 'T1', 4242, { needle: spec, forceps: forcepsSpec('T1') });
+  const p: OrParams = { ...withNeedle(orParams(), spec), noiseFloorS: extra.noiseFloorS ?? 1, t1Stitches: 1 };
+  const sim = new OrSim(p, 'T1', 4242, { needle: spec, forceps: forcepsSpec('T1'), ...(extra.holder ? { holder: holderSpec() } : {}) });
   const PARK: Vec3 = [0, 12, -4];
   const base: ForcepsPose = { ...forcepsSpec('T1').start };
-  for (let i = 0; i < 80; i++) sim.update(FRAME, PARK, 200, 0, 0, base);
+  for (let i = 0; i < (extra.park ?? 80); i++) sim.update(FRAME, PARK, 200, 0, 0, base);
   const up = (pp: Vec3, open: number): ForcepsPose => ({ p: pp, yaw: 90, pitch: 90, turn: 0, open });
   const go = (from: ForcepsPose, to: ForcepsPose, n: number) => {
     for (let i = 1; i <= n; i++) {
@@ -634,8 +634,8 @@ function everted(theta: number) {
 }
 
 /** A bite turned rigidly in the frame of the held edge at (1,3; −2,3), `turn` degrees at 1° per frame of 1/45 s (11.2b). */
-function inEdge(theta: number, turn: number) {
-  const e = everted(theta);
+function inEdge(theta: number, turn: number, extra: Parameters<typeof everted>[1] = {}) {
+  const e = everted(theta, extra);
   const w = e.sim.wond as NonNullable<OrSim['wond']>;
   const r: Rand = { X: [1.3, 0, -2.3], s: w.naaldStelsel(1.3, -2.3, 'A') };
   const R = e.p.needleRadius;
@@ -643,6 +643,7 @@ function inEdge(theta: number, turn: number) {
   const sDeg = (Math.asin(h / R) * 180) / Math.PI;
   const c: Vec3 = [1.3, h, -2.3 + R * Math.cos((sDeg * Math.PI) / 180)];
   const start = 180 + sDeg - 8;
+  if (extra.holder) e.sim.grasp(0.1, 90);
   for (let i = 0; i <= 40; i++) {
     const q = poseNaarWereld(r, { c: [c[0], c[1] + 10 - (10 * i) / 40, c[2]], theta: start, yaw: 0, roll: 0 });
     e.sim.update(FRAME, q.c, q.theta, q.yaw, q.roll, e.at);
@@ -770,5 +771,154 @@ describe('Ronde 11.3 Q11: rekentijd', () => {
     const t0 = performance.now();
     for (let k = 0; k < n; k++) drukproef(gaten, t, lp);
     expect((performance.now() - t0) / n).toBeLessThan(1);
+  });
+});
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+/* Review R11.3 (issue #104): B1–B6, each replayed with the reviewer's input.                                          */
+
+describe('Ronde 11.3 review R11.3', () => {
+  it('B1 harder doorhalen: de blijvende rek is de grootste van de bronnen en daalt nooit; beide pogingen lekken', () => {
+    const lp = lekParams();
+    const poging = (v: number) => {
+      const o = maak('pp5_h13_rond', {}, { noiseFloorS: 10, tearForce: 4.5, cutThroughForce: 3 });
+      const b = hap(o);
+      breng(o, b, 680);
+      const th = b.phiX + IN;
+      draai(o, b.c, b.from, th);
+      schuif(o, b.c, [b.c[0] + 0.55, b.c[1], b.c[2]], th);
+      schuif(o, [b.c[0] + 0.55, b.c[1], b.c[2]], b.c, th);
+      draai(o, b.c, th, b.to);
+      const n = Math.sqrt(1.04);
+      let c: Vec3 = [...b.c];
+      for (let i = 0; i < 4000 && o.sim.phase === 'doorhalen'; i++) {
+        c = [c[0] + (v * FRAME) / n, c[1] + (0.2 * v * FRAME) / n, c[2]];
+        o.sim.update(FRAME, c, b.to);
+      }
+      return o;
+    };
+    const zacht = poging(3);
+    const hard = poging(4);
+    const g = (o: Poging) => o.sim.drukproef().gaten[1] as ReturnType<typeof drukproef>['gaten'][number];
+    expect(zacht.sim.events.some((e) => e.kind === 'doorgesneden')).toBe(false);
+    expect(hard.sim.events.some((e) => e.kind === 'doorgesneden')).toBe(false);
+    expect(hard.sim.gatPiek[1] as number).toBeGreaterThan(zacht.sim.gatPiek[1] as number);
+    expect(g(hard).rek).toBeGreaterThanOrEqual(g(zacht).rek);
+    expect(g(zacht).rek).toBeGreaterThan(0);
+    expect(g(zacht).klasse).toBe('lekt');
+    expect(g(hard).klasse).toBe('lekt');
+    // Pure: the stretch is the largest over the sources, each against its own limit.
+    const t: Weefsel = { young: 0.05, nu: 0.45, lateralK: 1.5, tearForce: 4.5, kanaal: 4 };
+    const bron = (piek: number, grens: number) => (lp.rekBlijvend * Math.max(0, piek - lp.rekDrempel) * grens) / t.lateralK;
+    const gat: Gat = { w: 0.5, spleet: 0, piek: 0.1858, grens: 3, draad: 0.2, bronnen: [{ piek: 0.1841, grens: 4.5 }, { piek: 0.1858, grens: 3 }] };
+    expect(gatUitslag(gat, t, lp).rek).toBe(Math.max(bron(0.1841, 4.5), bron(0.1858, 3)));
+    expect(gatUitslag(gat, t, lp).rek).toBeGreaterThan(bron(0.1858, 3));
+  }, 240_000);
+
+  it('B2 opnieuw prikken op de losse rand: een geldige steek door twee gaten van een niet beoordeelde hap telt weer mee', () => {
+    const e = inEdge(60, 150, { noiseFloorS: 5, park: 310, holder: true });
+    e.sim.pullThrough();
+    expect(e.sim.drukproef().gaten.every((g) => g.klasse === 'niet_beoordeeld')).toBe(true);
+    // The reviewer's second stitch through the two holes that are there, on the flat pad in the local frame.
+    const R = e.p.needleRadius;
+    const h = R - 2;
+    const sDeg = (Math.asin(h / R) * 180) / Math.PI;
+    const c: Vec3 = [1.3, h, -2.3 + R * Math.cos((sDeg * Math.PI) / 180)];
+    const start = 180 + sDeg - 8;
+    const f = { ...e.at, open: 4 };
+    const go = (x: number, y: number, a: number, dt = FRAME) => e.sim.update(dt, [c[0] + x, c[1] + y, c[2]], a, 0, 0, f);
+    for (let i = 0; i < 60; i++) go(0, 10, start);
+    for (let i = 0; i <= 40; i++) go(0, 10 - (10 * i) / 40, start);
+    for (let i = 1; i <= 150; i++) go(0, 0, start + i, 1 / 45);
+    for (let i = 1; i <= 12; i++) go(i / 12, 0, start + 150);
+    e.sim.pullThrough();
+    e.sim.finish();
+    const d = e.sim.drukproef();
+    expect(e.sim.gatDraad).toEqual([true, true]);
+    expect(d.gaten.map((g) => g.klasse)).toEqual(['lekt', 'lekt']);
+    expect(d.lekken).toBe(2);
+    expect(d.melding).toMatch(/2 van de 2 gaten lekken/);
+    // The first bite stays counted and said.
+    expect(e.sim.metrics().find((m) => m.id === 'pincet_niet_beoordeeld')?.value).toBe(1);
+  }, 240_000);
+
+  it('B3 beeldsnelheid: dezelfde rechte draadbeweging geeft bij elke snelheid dezelfde uitslag per gat, ook bij 10 en 1000 Hz', () => {
+    for (const speed of [10.464, 150]) {
+      const rs = [...RATES, 'reeks'] as Frames[];
+      const os = rs.map((r) => draadTrekken([1, 0.2, 0], speed, { noiseFloorS: 5 }, r, 310));
+      const ref = os[os.length - 1] as Poging;
+      for (const [i, o] of os.entries()) {
+        expect(o.sim.drukproef().gaten.map((g) => g.klasse), `${speed} mm/s, ${rs[i]}`).toEqual(ref.sim.drukproef().gaten.map((g) => g.klasse));
+        expect(Math.abs((o.sim.gatPiek[1] as number) - (ref.sim.gatPiek[1] as number)) / (ref.sim.gatPiek[1] as number), `${speed} mm/s, ${rs[i]}`).toBeLessThan(1e-5);
+      }
+    }
+  }, 480_000);
+
+  it('B4 paneel en debrief: per beoordeeld gat de lekdruk én de stroom; een positieve stroom staat nooit als nul', () => {
+    const lp = lekParams();
+    const t: Weefsel = { young: 0.05, nu: 0.45, lateralK: 1.5, tearForce: 3.5, kanaal: 4 };
+    const d = 0.124;
+    const klein: Gat = { w: (d * 1.001) / lp.terugveer, spleet: 0, piek: 0, draad: d };
+    const dicht: Gat = { w: (0.5 * d) / lp.terugveer, spleet: 0, piek: 0, draad: d };
+    const open: Gat = { w: (1.3 * d) / lp.terugveer, spleet: 0, piek: 0, draad: d };
+    const run = drukproef([klein, dicht, open], t, lp);
+    const k = run.gaten[0];
+    expect(k?.klasse).toBe('lekt');
+    expect(k?.stroom).toBeGreaterThan(0);
+    expect(k?.stroom).toBeLessThan(0.005);
+    const regels = drukproefRegels(run);
+    // Leaking: the pressure of the test, the leak pressure and the flow, the flow never as 0,00 while it is positive.
+    for (const r of [regels[0], regels[2]] as string[]) {
+      expect(r).toMatch(new RegExp(`lekt bij ${lp.proefdruk} mmHg`));
+      expect(r).toMatch(/lekdruk [\d<, ]+ mmHg/);
+      expect(r).toMatch(/ml\/min/);
+    }
+    expect(regels[0]).toMatch(/< 0,01 ml\/min/);
+    expect(regels[0]).not.toMatch(/ 0,00 ml\/min/);
+    // Closed: its leak pressure and its flow of nothing.
+    expect(regels[1]).toMatch(/dicht in deze proef/);
+    expect(regels[1]).toMatch(/lekt boven [\d, ]+ mmHg/);
+    expect(regels[1]).toMatch(/\b0 ml\/min/);
+    // A small leak pressure above zero is not shown as 0,00 either.
+    const bijna = gatUitslag({ ...dicht, w: (d * (1 - 1e-6)) / lp.terugveer }, t, lp);
+    expect(bijna.lekdruk).toBeGreaterThan(0);
+    expect(bijna.lekdruk).toBeLessThan(0.01);
+    expect(drukproefRegels({ druk: lp.proefdruk, gaten: [bijna], lekken: 0, melding: '' })[0]).toMatch(/< 0,01 mmHg/);
+    // The label names all six placeholders.
+    const all = drukproef([], t, lp).melding + DRUKPROEF_NOTE;
+    for (const w of ['terugveer', 'rekdrempel', 'blijvende rek', 'proefdruk', 'viscositeit', 'dichtheid']) expect(all, w).toContain(w);
+  });
+
+  it('B5 de grens zelf: op de eigen lekdruk is het gat dicht, een haar erboven lekt het; precies passend is dicht in rust', () => {
+    const o = maak();
+    const t = weefsel(o);
+    const lp = lekParams();
+    const s = needleSpec('pp5_h13_rond');
+    const g: Gat = { w: s.hole, draad: s.suture, piek: 0.1605, spleet: 0 };
+    const p = gatUitslag(g, t, lp).lekdruk;
+    expect(p).toBeGreaterThan(0);
+    const reeks = [p - 1e-8, p, p + 1e-8].map((x) => gatUitslag(g, t, lp, x));
+    expect(reeks.map((u) => u.klasse)).toEqual(['dicht', 'dicht', 'lekt']);
+    expect(reeks[1]?.opening).toBe(0);
+    expect(reeks[1]?.stroom).toBe(0);
+    expect(reeks[2]?.stroom).toBeGreaterThan(0);
+    // Exactly fitting at rest: closed at no pressure, open at any positive pressure; no cause is made up at zero.
+    const fit: Gat = { w: s.suture / lp.terugveer, draad: s.suture, piek: 0, spleet: 0 };
+    const nul = gatUitslag(fit, t, lp, 0);
+    expect(nul.klasse).toBe('dicht');
+    expect(nul.oorzaak).toBeNull();
+    expect(nul.stroom).toBe(0);
+    expect(gatUitslag(fit, t, lp, 1e-6).klasse).toBe('lekt');
+    // A hole that is open at rest stays open at no pressure; one without a thread too.
+    expect(gatUitslag({ ...fit, w: (1.1 * s.suture) / lp.terugveer }, t, lp, 0).klasse).toBe('lekt');
+    expect(gatUitslag({ ...fit, draad: 0 }, t, lp, 0).klasse).toBe('lekt');
+  });
+
+  it('B6 oneindige krachtgrenzen: een zijwaartse stijfheid, scheurkracht of doorsnijkracht van +∞ geeft bij de start een fout met het id', () => {
+    for (const key of ['lateralK', 'tearForce', 'cutThroughForce'] as const) {
+      const spec = needleSpec('pp5_h13_rond');
+      const p: OrParams = { ...withNeedle(orParams(), spec), noiseFloorS: 1, [key]: Number.POSITIVE_INFINITY };
+      expect(() => new OrSim(p, 'T1', 4242, { needle: spec, holder: holderSpec() }), key).toThrow(new RegExp(OR_PARAM_IDS[key].replace(/\./g, '\\.')));
+    }
   });
 });
