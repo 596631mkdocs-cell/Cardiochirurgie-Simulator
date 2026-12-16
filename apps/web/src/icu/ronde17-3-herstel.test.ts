@@ -72,7 +72,7 @@ describe('B1: monitor en ECG volgen de boezemfrequentie van het model, ook bij J
     expect(ecg.rhythm).toBe('jet');
     expect(inputsFrom(r).atrialRate).toBe(r.snap.atrialRate);
     // The stored result and the monitor read the same model value (the run went on 100 s after the request: close, not equal).
-    expect(Math.abs(inputsFrom(r).atrialRate - ecg.atrialRate) / ecg.atrialRate).toBeLessThanOrEqual(0.03);
+    expect(Math.abs((inputsFrom(r).atrialRate ?? Number.NaN) - ecg.atrialRate) / ecg.atrialRate).toBeLessThanOrEqual(0.03);
   });
 });
 

@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import type { CxrScene, LabResult } from '@dsim/physio-engine';
 import { dddPacesAtLowerRate, ECG_LEADS, ECG_MIN_GAP_S, ecg12, ecgComplexGapS, ecgParamsProblem, ECG12_FS_HZ, ECG12_STRIP_S, type Ecg12, type EcgLead, type EcgParams } from '@dsim/physio-engine';
-import type { Rhythm } from '../monitor/signals';
 
 /*
  * Round 3: results as data. Round 17.3a: the ECG result is a 12-lead ECG drawn from what the result stored (rhythm,
