@@ -232,7 +232,7 @@ function WeefselPanel({ sim, onChoose }: { sim: OrSim; onChoose: (w: WeefselId) 
   return (
     <Panel title="Weefsel">
       <label className="ok-field small">Weefsel
-        <select value={naam} onChange={(e) => onChoose(e.target.value as WeefselId)} aria-label="Weefsel">
+        <select value={naam} onChange={(e) => onChoose(e.target.value as WeefselId)} aria-label="Weefsel van het blok">
           {WEEFSELS.map((w) => <option key={w} value={w}>{WEEFSEL_NL[w].titel}{w === 'kussen' ? ' (standaard)' : ''}</option>)}
         </select>
       </label>

@@ -1885,7 +1885,7 @@ check('OK review R10.0: opnieuw beginnen haalt de melding van de ingelezen pogin
 
 // Round 11.4 (W7, W9): the aorta chosen before T1. The panel and the debrief name the tissue, its limits and what the model does not do;
 // another choice starts the task again; the export carries the tissue (format 7) and replays the same.
-await p.getByLabel('Weefsel', { exact: true }).selectOption('aorta');
+await p.getByLabel('Weefsel van het blok').selectOption('aorta');
 await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});
 await p.waitForTimeout(400);
 const w7 = await p.evaluate(() => { const s = window.dsimOk.sim(); return { naam: s.weefselNaam, dikte: s.p.thickness, scheur: s.p.tearForce, doorsnij: s.p.cutThroughForce, stitches: s.stitches.length }; });
@@ -1901,7 +1901,7 @@ const w7Result = await p.getByRole('dialog', { name: 'Resultaat' }).innerText();
 const w7Export = await p.evaluate(() => { const j = JSON.parse(window.dsimOk.exportJson()); return { format: j.format, model: j.model, naam: j.weefsel?.naam, tear: j.weefsel?.profiel?.tearForce, same: window.dsimOk.replaySame() }; });
 check('OK ronde 11.4 (W7, W9): de debrief noemt de kwetsbare aorta en zijn grenzen, en dat een steek door de volle wand niet bestaat', /Weefsel: kwetsbare aorta/.test(w7Result) && /blok van dat materiaal/.test(w7Result) && /scheurkracht 1,6 N/.test(w7Result) && /geen echte wand/.test(w7Result), (w7Result.match(/Weefsel: kwetsbare aorta[^\n]*/)?.[0] ?? '').slice(0, 120));
 check('OK ronde 11.4 (W8): de export van de aorta is formaat 7 met het weefsel erin en speelt exact na; model ok-11.3', w7Export.format === 'dsim-or-poses/7' && w7Export.model === 'ok-11.3' && w7Export.naam === 'aorta' && w7Export.tear === w7.scheur && w7Export.same === true, JSON.stringify(w7Export));
-await p.getByLabel('Weefsel', { exact: true }).selectOption('kussen');
+await p.getByLabel('Weefsel van het blok').selectOption('kussen');
 await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});
 await p.waitForTimeout(400);
 const w7Pad = await p.evaluate(() => { const s = window.dsimOk.sim(); return { naam: s.weefselNaam, dikte: s.p.thickness, format: JSON.parse(window.dsimOk.exportJson()).format }; });
