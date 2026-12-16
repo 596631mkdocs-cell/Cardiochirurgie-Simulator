@@ -41,7 +41,7 @@ const f2 = (v: number) => (v >= 0 ? '+' : '') + v.toFixed(2);
 export function check(input: EcgState, p: EcgParams, m: Measurement): Row[] {
   const rows: Row[] = [];
   const add = (check: string, measured: string, expected: string, ok: boolean, note?: string) => rows.push({ check, measured, expected, ok, ...(note ? { note } : {}) });
-  add('Einthoven', `${m.einthovenMv.toExponential(1)} mV`, 'I + III = II en aVR + aVL + aVF = 0', m.einthovenMv <= EINTHOVEN_TOL_MV);
+  add('Einthoven', `${m.einthovenMv.toExponential(1)} mV`, 'I + III = II en aVR = −(I + II)/2, aVL = I − II/2, aVF = II − I/2 op elk monster', m.einthovenMv <= EINTHOVEN_TOL_MV);
   const r = input.rhythm;
   if (r === 'vf' || r === 'asystole') {
     const want = r === 'vf' ? 'chaotisch' : 'vlak';
@@ -202,7 +202,13 @@ function swapArms(e: Ecg12): Ecg12 {
   return { fs: e.fs, leads: { ...l, I: neg(l.I), II: l.III, III: l.II, aVR: l.aVL, aVL: l.aVR } };
 }
 
+/** Tegenlezing R17.3a (B7): aVR and aVL swapped, nothing else; the sum of the three augmented leads stays zero. */
+function swapAugmented(e: Ecg12): Ecg12 {
+  return { fs: e.fs, leads: { ...e.leads, aVR: e.leads.aVL, aVL: e.leads.aVR } };
+}
+
 export const MUTATIONS: Mutation[] = [
+  { name: 'aVR en aVL verwisseld', on: ['V1', 'start'], red: ['Einthoven'], make: (c) => swapAugmented(draw(c.input, c.params, c.seed)) },
   { name: 'as 40° verdraaid', on: ['V1', 'start'], red: ['frontale as'], make: (c) => draw(c.input, { ...c.params, qrsAxisDeg: c.params.qrsAxisDeg + 40 }, c.seed) },
   { name: 'armelektroden verwisseld', on: ['V1', 'start'], red: ['frontale as'], make: (c) => swapArms(draw(c.input, c.params, c.seed)) },
   { name: 'V1 aan de verkeerde kant (azimut gespiegeld)', on: ['V1', 'start'], red: ['borstwand samenhangend'], make: (c) => draw(c.input, { ...c.params, leadAzimuthDeg: c.params.leadAzimuthDeg.map((a, k) => (k === 0 ? 180 - a : a)) }, c.seed) },

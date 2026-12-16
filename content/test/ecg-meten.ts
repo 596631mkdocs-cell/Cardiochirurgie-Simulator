@@ -174,7 +174,9 @@ export function measure(ecg: Ecg12): Measurement {
   const raw = ecg.leads;
   const n = raw.I.length;
   let einthovenMv = 0;
-  for (let i = 0; i < n; i++) einthovenMv = Math.max(einthovenMv, Math.abs(at(raw.I, i) + at(raw.III, i) - at(raw.II, i)), Math.abs(at(raw.aVR, i) + at(raw.aVL, i) + at(raw.aVF, i)));
+  for (let i = 0; i < n; i++) einthovenMv = Math.max(einthovenMv, Math.abs(at(raw.I, i) + at(raw.III, i) - at(raw.II, i)), Math.abs(at(raw.aVR, i) + at(raw.aVL, i) + at(raw.aVF, i)),
+      // Tegenlezing R17.3a (B7): each augmented lead against its own Goldberger identity (the sum alone misses a swap of two).
+      Math.abs(at(raw.aVR, i) + (at(raw.I, i) + at(raw.II, i)) / 2), Math.abs(at(raw.aVL, i) - (at(raw.I, i) - at(raw.II, i) / 2)), Math.abs(at(raw.aVF, i) - (at(raw.II, i) - at(raw.I, i) / 2)));
   const { leads, spikes } = removeSpikes(ecg);
   let amplitudeMv = 0;
   for (const l of ALL) {
