@@ -1173,8 +1173,8 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A517** (IC 17.3a, tegenlezing T1–T4) (1) Lopen boezems en kamers los maar varieert de afstand van P tot complex
   over de strook minder dan één PR-interval, dan zegt het ECG dat de P-top op zijn plek lijkt te blijven. (2) Ischemie
   verschuift het ST ook na een breed complex (escape, gepacet, VT), op ECG en monitor. (3) De monitor tekent een breed
-  complex met het teken van het QRS in II uit dezelfde hartvector. Bij JET krijgt het ECG de boezemfrequentie van de
-  monitor (de bestaande tekenconventie 0,7 × de frequentie in `atrialRateFor`). (4) Staat de pacemaker aan zonder
+  complex met het teken van het QRS in II uit dezelfde hartvector. Bij JET tekenen monitor en ECG beide de
+  boezemfrequentie van het model (herzien na review R17.3a, B1: de tekenconventie 0,7 × de frequentie is vervallen). (4) Staat de pacemaker aan zonder
   gepacete slagen in het model, dan tekent het ECG geen spikes en zegt het dat.
 - **A610** (UI, U5a) De trainingsmelding is een `aside` met de naam "Trainingsmelding" (een landmark), niet meer een
   `div` met `role="note"`: een notitie is geen landmark, dus een schermlezer die tussen landmarks springt sloeg de
@@ -1228,3 +1228,11 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A308** (review R11.2, B2 en B4) Of het pincet boven de rand sluit, wordt gelezen tegen het oppervlak zoals het
   getekend is (ingedrukt door de naald), zonder de indruk van het pincet zelf. Sluit het pincet op het oppervlak naast
   of buiten de hap, dan zegt de app waarom het niets pakt, ook als de punten het oppervlak net raken.
+- **A518** (review R17.3a, B1–B6) (1) Monitor en afgedrukt ECG tekenen bij JET beide de boezemfrequentie van het model;
+  de oude tekenconventie (0,7 × de kamerfrequentie) is vervallen. (2) Het ECG-blad groeit mee met de monsters: 10 mm
+  per mV blijft, de rijhoogte volgt de grootste uitslag naar boven en naar beneden; er wordt niets afgekapt en elk
+  monster (500 per seconde) wordt getekend. (3) Staan twee registerwaarden elk binnen hun bereik maar samen niet te
+  tekenen (de extra vectoren van het rechterbundeltakblok worden groter dan de hoofdvector), dan zegt de uitslag dat
+  het ECG niet te tekenen is; dat is een beperking van het model, geen bevinding bij de patiënt. (4) Bij een snel ritme
+  waarbij tussen het einde van de T-top en het volgende complex minder dan 15 ms overblijft (structurele drempel in de
+  tekening, geen klinische waarde), zegt de uitslag dat breedte, spikes en ST niet betrouwbaar af te lezen zijn.

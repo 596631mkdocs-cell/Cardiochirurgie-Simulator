@@ -7,7 +7,7 @@ import { defaultRegister, resolveParameters } from '@dsim/parameters';
 import { ECG_LEADS, ecg12, ecg12Seed, ecgLeadVectors, ecgQrsTarget, readEcgParams, type LabResult } from '@dsim/physio-engine';
 import { playScript, type ScenarioRunner } from '@dsim/scenario';
 import { RUN_SCRIPTS, scenarioById } from '@dsim/content';
-import { atrialRateFor, ECG12_LOCKED_NOTE, ECG12_NOTE, ECG12_P_IN_T_NOTE, ECG12_PACING_NOTE, ecgEngineInput, EcgSheet, ecgSheetData, sheetPaths, stripSamples } from './Results';
+import { ECG12_LOCKED_NOTE, ECG12_NOTE, ECG12_P_IN_T_NOTE, ECG12_PACING_NOTE, EcgSheet, ecgSheetData, sheetPaths, stripSamples } from './Results';
 import { DEFAULT_INPUTS, SignalGenerator, ST_ISCHEMIA_MV } from '../monitor/signals';
 import { qrsSignFor } from './monitor-inputs';
 import { ecgParams, LabResultCard } from './Panels';
@@ -115,12 +115,12 @@ describe('tegenlezing 17.3a: T3 monitor en ECG, T4 pacing zonder spikes, T5 zaad
     const extreme = a.map((x, i) => x - (b[i] as number)).reduce((m, x) => (Math.abs(x) > Math.abs(m) ? x : m), 0);
     expect(Math.abs(extreme - ST_ISCHEMIA_MV)).toBeLessThanOrEqual(0.03);
   });
-  it('T3: bij JET tekent het ECG de P-toppen op dezelfde boezemfrequentie als de monitor', () => {
+  it('T3 (herzien na R17.3a B1): bij JET tekent het ECG de P-toppen op de boezemfrequentie van het model, zoals de monitor', () => {
     const jet: Ecg = { ...sinus, rhythm: 'jet', hr: 200, atrialRate: 150 };
-    const sch = ecg12(ecgEngineInput(jet), P, 4).schedule;
+    const sch = ecg12(jet, P, 4).schedule;
     const pp = (sch.looseP[2] as number) - (sch.looseP[1] as number);
-    expect(60 / pp).toBeCloseTo(atrialRateFor('jet', 200, 150), 6);
-    expect(sheetPaths(ecgSheetData(jet, P, 4)).strip).toBe(sheetPaths(ecg12(ecgEngineInput(jet), P, 4)).strip);
+    expect(60 / pp).toBeCloseTo(150, 6);
+    expect(sheetPaths(ecgSheetData(jet, P, 4)).strip).toBe(sheetPaths(ecg12(jet, P, 4)).strip);
   });
   it('T3: een breed complex staat op de monitor met hetzelfde teken als het QRS in II van het ECG', () => {
     const { runner } = k6Run();

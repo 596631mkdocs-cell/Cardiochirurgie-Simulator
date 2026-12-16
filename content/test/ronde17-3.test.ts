@@ -42,6 +42,10 @@ describe('A1–A9: elk moment van elke casus doorstaat de controle', () => {
     for (let i = 0; i < e.leads.I.length; i++) {
       expect(Math.abs(e.leads.I[i]! + e.leads.III[i]! - e.leads.II[i]!)).toBeLessThanOrEqual(1e-9);
       expect(Math.abs(e.leads.aVR[i]! + e.leads.aVL[i]! + e.leads.aVF[i]!)).toBeLessThanOrEqual(1e-9);
+      // Tegenlezing R17.3a (B7): the identity of each augmented lead, not only their sum.
+      expect(Math.abs(e.leads.aVR[i]! + (e.leads.I[i]! + e.leads.II[i]!) / 2)).toBeLessThanOrEqual(1e-9);
+      expect(Math.abs(e.leads.aVL[i]! - (e.leads.I[i]! - e.leads.II[i]! / 2))).toBeLessThanOrEqual(1e-9);
+      expect(Math.abs(e.leads.aVF[i]! - (e.leads.II[i]! - e.leads.I[i]! / 2))).toBeLessThanOrEqual(1e-9);
     }
     expect(measure(e).chestMisfit!).toBeLessThanOrEqual(0.1);
   });

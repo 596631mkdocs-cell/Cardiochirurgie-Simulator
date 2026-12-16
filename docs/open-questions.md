@@ -462,3 +462,7 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   juist goed als waarschuwing?
 - **V256** (review R11.2, B8) Hoe ver mag een naald naast het beoogde uitsteekpunt op de overkant uitkomen om nog als
   goede steek door beide randen te tellen? Het model neemt de helft van de streefhap (nu 1 mm, A304).
+- **V380** (review R17.3a, B1 en B6) Welke boezemfrequentie ziet een clinicus op het ECG bij JET na een correctie bij een
+  zuigeling (de sinusfrequentie, die dan trager is dan de junctionele, of niet te zien) en vanaf welke kamerfrequentie
+  is een breed gepacet complex op een 12-afleidingen-ECG niet meer af te lezen? Het model toont nu de sinusfrequentie
+  en meldt overlap bij minder dan 15 ms tussen T-top en volgend complex (A518).

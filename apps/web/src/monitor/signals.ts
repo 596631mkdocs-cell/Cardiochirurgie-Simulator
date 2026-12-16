@@ -88,6 +88,9 @@ interface Beat {
   kind: 'normal' | 'nop' | 'wide' | 'vt';
   /** Does this beat eject (pressure pulse)? */
   ejects: boolean;
+  /** Review R17.3a (B5): polarity of the wide complex and the ST shift as they were when this beat started. */
+  qrsSign: number;
+  st: number;
   spikeA: boolean;
   spikeV: boolean;
   /** A sensed P wave opens the beat; the ventricular spike follows after the AV delay (DDD tracking the atria). */
@@ -290,7 +293,7 @@ export class SignalGenerator {
     this.beats.push({
       t0, rr, sbp: i.dbp + pp, dbp: i.dbp, cvp: i.cvp, spap: i.spap, dpap: i.dpap,
       pleth: clamp(i.perfusion, 0.08, 1.6) * (1 + (i.ppv / 200) * resp) * fillScale,
-      kind: plan.kind, ejects: rhythm !== 'pea',
+      kind: plan.kind, ejects: rhythm !== 'pea', qrsSign: i.qrsSign ?? 1, st: i.st ?? 0,
       spikeA: plan.spikeA, spikeV: plan.spikeV,
       // Pacemaker Wenckebach: the P waves run on their own clock (advanceAtria), the followed ones included.
       // Paced at the lower rate in a 2:1 block: no P wave belongs to the beat either (hercontrole R6b-A.2, B2).
@@ -387,9 +390,9 @@ export class SignalGenerator {
             // after the AV delay (spikes before the beat start would never be drawn).
             const av = (b.spikeA || b.pSensed) && b.spikeV ? PACE_AV : 0;
             if (b.kind === 'normal') v += ecgAt(tau, b.rr);
-            else v += (b.kind === 'nop' ? 1 : this.inputs.qrsSign ?? 1) * complexAt(tau - av, b.rr, b.kind);
+            else v += (b.kind === 'nop' ? 1 : b.qrsSign) * complexAt(tau - av, b.rr, b.kind);
             // Tegenlezing 17.3a (T2): the ST shift of ischaemia on wide complexes too, as on the 12-lead ECG.
-            if (this.inputs.st) v += this.inputs.st * stShape(tau - (b.kind === 'normal' ? ecgQrsAt(b.rr) : b.kind === 'nop' ? NOP_QRS : av + WIDE_QRS), b.rr);
+            if (b.st) v += b.st * stShape(tau - (b.kind === 'normal' ? ecgQrsAt(b.rr) : b.kind === 'nop' ? NOP_QRS : av + WIDE_QRS), b.rr);
             if (b.spikeA) v += spike(b.kind === 'normal' ? tau - 0.005 : tau);
             // A paced atrial beat before a paced ventricle: the spike, then its P wave.
             if (b.spikeA && b.kind === 'wide') v += pWave(tau - 0.01);
