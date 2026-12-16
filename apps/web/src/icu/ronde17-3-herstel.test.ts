@@ -226,3 +226,12 @@ describe('B4: een onverenigbare combinatie van toegestane RBTB-waarden geeft een
     expect(html).not.toContain('ecg12-onverenigbaar');
   });
 });
+
+describe('B6 (leerling): bij overlappende complexen zegt de uitslag dat breedte en ST niet af te lezen zijn', () => {
+  const DDD = (rate: number): Ecg => ({ ...basisEcg, rhythm: 'avb3', hr: rate, atrialRate: 140, paced: true, pacing: 'DDD', pacedAtria: true });
+  it('bij 220/min staat de melding er, bij 150/min niet', () => {
+    expect(renderToStaticMarkup(createElement(EcgSheet, { ecg: DDD(220), params: P, seed: 3 }))).toContain('data-testid="ecg12-overlap"');
+    expect(renderToStaticMarkup(createElement(EcgSheet, { ecg: DDD(150), params: P, seed: 3 }))).not.toContain('ecg12-overlap');
+    expect(renderToStaticMarkup(createElement(EcgSheet, { ecg: basisEcg, params: P, seed: 3 }))).not.toContain('ecg12-overlap');
+  });
+});

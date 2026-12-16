@@ -31,8 +31,11 @@ const MIN_HR = 20;
 const II_MIN_MV = 0.25;
 /** A P wave needs this much flat line after the T wave to be seen apart from it (s). */
 const TP_MIN_S = 0.005;
+/** Review R17.3a (B6): the room between the end of a T wave and the next complex below which width, spikes and ST are not read (s). */
+const MEASURE_MIN_GAP_S = 0.015;
 
-export interface Row { check: string; measured: string; expected: string; ok: boolean; note?: string }
+/** `unreliable`: the check was not made because the measurement is not reliable at this rate (review R17.3a, B6); `ok` then stays true. */
+export interface Row { check: string; measured: string; expected: string; ok: boolean; note?: string; unreliable?: true }
 
 const f0 = (v: number | null | undefined) => (v === null || v === undefined ? '–' : v.toFixed(0));
 const f2 = (v: number) => (v >= 0 ? '+' : '') + v.toFixed(2);
@@ -41,6 +44,10 @@ const f2 = (v: number) => (v >= 0 ? '+' : '') + v.toFixed(2);
 export function check(input: EcgState, p: EcgParams, m: Measurement): Row[] {
   const rows: Row[] = [];
   const add = (check: string, measured: string, expected: string, ok: boolean, note?: string) => rows.push({ check, measured, expected, ok, ...(note ? { note } : {}) });
+  // Rows that rely on the QRS edges, the spikes or the ST level; skipped (and marked) when complex and T wave overlap.
+  const READ = new Set(['pacemaker', 'QRS-breedte', 'ST', 'frontale as', 'horizontale richting', 'boezems']);
+  const finish = (): Row[] => (unreadableRef.v ? rows.map((x) => (READ.has(x.check) && !x.ok ? { ...x, ok: true, unreliable: true as const, note: 'niet betrouwbaar meetbaar bij deze ruimte tussen de complexen' } : x)) : rows);
+  const unreadableRef = { v: false };
   add('Einthoven', `${m.einthovenMv.toExponential(1)} mV`, 'I + III = II en aVR = −(I + II)/2, aVL = I − II/2, aVF = II − I/2 op elk monster', m.einthovenMv <= EINTHOVEN_TOL_MV);
   const r = input.rhythm;
   if (r === 'vf' || r === 'asystole') {
@@ -57,6 +64,13 @@ export function check(input: EcgState, p: EcgParams, m: Measurement): Row[] {
   const spikeV = r !== 'vt' && (pace === 'VVI' || (pace === 'DDD' && wide));
   const atriaPaced = r !== 'vt' && atrialPace && input.pacedAtria;
   const origin = r === 'vt' ? 'vt' : wide ? (spikeV ? 'paced' : 'escape') : 'supra';
+  // Review R17.3a (B6): when a complex and its T wave leave less than MEASURE_MIN_GAP_S before the next complex, the
+  // measuring function cannot find the QRS edges, the spikes or the ST level. Say so, and do not compare those rows.
+  const qrsOfOrigin = (origin === 'supra' ? (p.rbbb ? p.rbbbDurMs : p.qrsDurMs) : p.ventDurMs) / 1000;
+  const rrGap = r === 'af' ? Infinity : 60 / Math.max(MIN_HR, input.hr) - (qrsOfOrigin + Math.max(0.01, p.qtDrawCoeff * Math.sqrt(60 / Math.max(MIN_HR, input.hr)) - p.qrsDurMs / 1000));
+  const unreadable = rrGap < MEASURE_MIN_GAP_S;
+  unreadableRef.v = unreadable;
+  if (unreadable) add('meetbaarheid', `${(rrGap * 1000).toFixed(0)} ms tussen T-top en volgend complex`, `≥ ${MEASURE_MIN_GAP_S * 1000} ms voor breedte, spikes en ST`, true, 'complex en T-top lopen in elkaar over: de meetproef kan hier geen breedte, spikes of ST aflezen en toetst die niet');
 
   // Rate and regularity.
   const hr = Math.max(MIN_HR, input.hr);
@@ -103,8 +117,8 @@ export function check(input: EcgState, p: EcgParams, m: Measurement): Row[] {
 
   add('borstwand samenhangend', `afwijking ${(((m.chestMisfit ?? 1)) * 100).toFixed(1)} %`, `V1–V6 passen op één vector (≤ ${CHEST_MISFIT_MAX * 100} %)`, (m.chestMisfit ?? 1) <= CHEST_MISFIT_MAX);
 
-  if (origin === 'supra') {
-    // ST level against the PR segment, per lead.
+  {
+    // ST level against the PR segment, per lead (review R17.3a, B6: on every complex, wide ones included).
     const lv = ecgLeadVectors(p);
     const c = Math.cos(p.stAnteriorDeg * rad);
     const stDir = [c * Math.cos(p.stAxisDeg * rad), c * Math.sin(p.stAxisDeg * rad), Math.sin(p.stAnteriorDeg * rad)];
@@ -122,6 +136,8 @@ export function check(input: EcgState, p: EcgParams, m: Measurement): Row[] {
     }
     const wantII = input.ischemia ? -p.stIschemiaMv * Math.cos((p.stAxisDeg - 60 + 180) * rad) : 0;
     add('ST', `II ${f2(m.st.II)}, aVR ${f2(m.st.aVR)}, V5 ${f2(m.st.V5)} mV (grootste afwijking ${worstErr.toFixed(3)} in ${worst})`, input.ischemia ? `daling in II (${f2(-Math.abs(wantII))}), stijging in aVR; elke afleiding ± ${stTol.toFixed(2)}` : `geen verschuiving (± ${stTol.toFixed(2)} mV)`, worstErr <= stTol);
+  }
+  if (origin === 'supra') {
     // Signatures of the case: bundle branch block and old infarct.
     const late = m.terminal.V1 > 0 && m.terminal.I < 0;
     add('rechterbundeltakblok', late ? 'late R in V1 en late S in I' : 'geen late R in V1 met late S in I', p.rbbb ? 'late R in V1 en late S in I' : 'niet aanwezig', p.rbbb ? late : !(late && m.qrsMs > wantQrs + QRS_TOL_MS));
@@ -130,7 +146,7 @@ export function check(input: EcgState, p: EcgParams, m: Measurement): Row[] {
     const inf = q(['II', 'III', 'aVF']);
     add('Q-golven', `voorwand: ${ant.join(' ') || 'geen'}; onderwand: ${inf.join(' ') || 'geen'}`, `voorwand ${p.infarctAnterior ? '≥ 2 van V1–V4' : 'geen'}; onderwand ${p.infarctInferior ? '≥ 2 van II, III, aVF' : 'geen'}`, (p.infarctAnterior ? ant.length >= 2 : ant.length === 0) && (p.infarctInferior ? inf.length >= 2 : inf.length === 0));
   }
-  return rows;
+  return finish();
 }
 
 

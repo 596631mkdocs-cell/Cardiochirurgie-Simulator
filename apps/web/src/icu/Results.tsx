@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { CxrScene, LabResult } from '@dsim/physio-engine';
-import { dddPacesAtLowerRate, ECG_LEADS, ecg12, ecgParamsProblem, ECG12_FS_HZ, ECG12_STRIP_S, type Ecg12, type EcgLead, type EcgParams } from '@dsim/physio-engine';
+import { dddPacesAtLowerRate, ECG_LEADS, ECG_MIN_GAP_S, ecg12, ecgComplexGapS, ecgParamsProblem, ECG12_FS_HZ, ECG12_STRIP_S, type Ecg12, type EcgLead, type EcgParams } from '@dsim/physio-engine';
 import type { Rhythm } from '../monitor/signals';
 
 /*
@@ -106,6 +106,8 @@ export function EcgSheet({ ecg, params, seed, large }: { ecg: NonNullable<LabRes
   }, [ecg, params, seed]);
   // Tegenlezing 17.3a (T4): pacing switched on without paced beats in the model draws no spikes; say so.
   const pacingSilent = ecg.pacing !== 'uit' && !ecg.paced;
+  const gap = ecgComplexGapS(ecg, params);
+  const overlap = gap !== null && gap < ECG_MIN_GAP_S;
   const rows = SHEET_COLS[0]!.length;
   const height = p?.layout.height ?? 0;
   const gridMinor = useMemo(() => gridPath(1, STRIP_W, height), [height]);
@@ -134,6 +136,7 @@ export function EcgSheet({ ecg, params, seed, large }: { ecg: NonNullable<LabRes
     </svg>
     {pInT && <p className="muted small" data-testid="ecg12-p-in-t">{ECG12_P_IN_T_NOTE}</p>}
     {pLocked && <p className="muted small" data-testid="ecg12-p-locked">{ECG12_LOCKED_NOTE}</p>}
+    {overlap && <p className="muted small" data-testid="ecg12-overlap">{ECG12_OVERLAP_NOTE}</p>}
     {pacingSilent && <p className="muted small" data-testid="ecg12-pacing">{ECG12_PACING_NOTE}</p>}
     </>
   );
@@ -143,6 +146,8 @@ export function EcgSheet({ ecg, params, seed, large }: { ecg: NonNullable<LabRes
 export const ECG12_NOTE = 'Twaalf afleidingen getekend uit de modeltoestand (één hartvector), geen echte registratie. Niet gemodelleerd: het QT-interval (alleen een tekenconventie), elektrolyten, voltages en lichaamsbouw, en regionale ischemie (ST volgt één ischemiegetal, overal hetzelfde patroon).';
 export const ECG12_LOCKED_NOTE = 'Boezems en kamers lopen hier los van elkaar, maar hun frequenties staan nu bijna in een vaste verhouding: op deze strook lijkt de P-top op zijn plek te blijven. Een later ECG of een langere strook laat de dissociatie zien.';
 export const ECG12_PACING_NOTE = 'De pacemaker staat aan, maar het model heeft nu geen gepacete slagen: er zijn geen spikes getekend. Of de pacemaker hier geremd wordt of niet vangt, laat dit ECG niet zien.';
+/** Review R17.3a (B6): at a fast rate the complexes run into each other; width, spikes and ST can no longer be read. */
+export const ECG12_OVERLAP_NOTE = 'Bij deze frequentie lopen complex en T-top in elkaar over: de breedte van het complex, de pacemakerspikes en het ST-segment zijn op dit ECG niet betrouwbaar af te lezen.';
 export const ECG12_P_IN_T_NOTE = 'Bij deze frequentie valt de P-top in de T-top: hoe P-top en complex op elkaar volgen, is op dit ECG niet te zien.';
 
 /**

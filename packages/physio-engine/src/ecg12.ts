@@ -304,6 +304,26 @@ export function ecgParamsProblem(p: EcgParams): string | null {
   }
 }
 
+/**
+ * Review R17.3a (B6): the room (s) that must be left between the end of the T wave and the next complex for a width, a
+ * spike count or an ST level to be read from the drawing. Structural constant of the drawing (not a clinical value):
+ * below it complex and T wave run into each other, as on a fast ventricular or paced rhythm.
+ */
+export const ECG_MIN_GAP_S = 0.015;
+
+/**
+ * The room between the end of the T wave of one beat and the start of the next, in seconds (negative: they overlap).
+ * `null` for rhythms without a regular complex-to-complex interval (AF, VF, asystole).
+ */
+export function ecgComplexGapS(e: EcgState, p: EcgParams): number | null {
+  if (e.rhythm === 'vf' || e.rhythm === 'asystole' || e.rhythm === 'af') return null;
+  const hr = Math.max(MIN_HR, Number.isFinite(e.hr) ? e.hr : 0);
+  const plan = beatPlan({ rhythm: e.rhythm, paced: e.paced, pacing: e.pacing, pacedAtria: e.pacedAtria, pacingBlock: e.pacingBlock, dddLowerRate: dddPacesAtLowerRate(e.pacingBlock, e.hr, e.atrialRate) });
+  const qrs = plan.kind === 'normal' || plan.kind === 'nop' ? (p.rbbb ? p.rbbbDurMs : p.qrsDurMs) * MS : p.ventDurMs * MS;
+  const tEnd = qrs + Math.max(T_MIN_S, p.qtDrawCoeff * Math.sqrt(SEC_PER_MIN / hr) - p.qrsDurMs * MS);
+  return SEC_PER_MIN / hr - tEnd;
+}
+
 /** Target direction of the net QRS area of a beat of this origin. */
 /** Sign of the net QRS of a ventricular origin in lead II (+1 or −1): the monitor draws its wide complex the same way. */
 export function ecgQrsSignII(origin: EcgOrigin, p: EcgParams): number {

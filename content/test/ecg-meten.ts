@@ -55,6 +55,8 @@ const WAVE_MIN_S = 0.02;
 /** Spike windows before the QRS onset (s). */
 const V_SPIKE_S: [number, number] = [-0.014, 0.006];
 const A_SPIKE_S: [number, number] = [-0.35, -0.03];
+/** Keep this far beyond the previous ventricular spike when the window is cut short (s). */
+const A_SPIKE_MARGIN_S = 0.01;
 
 export interface Measurement {
   /** Largest violation of I + III = II and aVR + aVL + aVF = 0 (mV). */
@@ -448,7 +450,10 @@ export function measure(ecg: Ecg12): Measurement {
   for (let k = 0; k < fid.length; k++) {
     const on = (fid[k] as number) - pre + onset / fs;
     if (spikes.some((s) => s - on >= V_SPIKE_S[0] && s - on <= V_SPIKE_S[1])) nV++;
-    if (spikes.some((s) => s - on >= A_SPIKE_S[0] && s - on <= A_SPIKE_S[1])) nA++;
+    // Review R17.3a (B6): the window of an atrial spike stops short of the ventricular spike of the previous beat, or a
+    // fast VVI rhythm (RR below the window) counts that spike as an atrial one.
+    const aFrom = Math.max(A_SPIKE_S[0], -(60 / stats.rate) + V_SPIKE_S[1] + A_SPIKE_MARGIN_S);
+    if (spikes.some((s) => s - on >= aFrom && s - on <= A_SPIKE_S[1])) nA++;
   }
   const a = nA > fid.length / 2;
   const v = nV > fid.length / 2;
