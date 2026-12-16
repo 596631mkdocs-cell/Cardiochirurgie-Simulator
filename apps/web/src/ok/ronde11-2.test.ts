@@ -154,7 +154,7 @@ const P7_LIST: Record<string, { rows: string[]; hash: string; marked: string }> 
   'ronde10-review.test.ts': { rows: ['M1'], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: '1e3d3d8113650f8eccd535c59cf0bb2a4c4d2a67be1553f1705fd7842cd4bea0' }, // Q7 R3
   'ronde10.test.ts': { rows: ['M2', 'M4'], hash: '2343c4a99fa3d6c9b7584fa40b88682812435ba1ac6dd8c65640243a02d0b82f', marked: 'f5ca3af6b4a7b674b3c558026505212d87cd10127486de933ccab3d93cb72a39' }, // Q7 R3
   'ronde11-review.test.ts': { rows: ['M1'], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: 'eaba82dfb4e3499019ccc2b60b2e54f66538af4584617d18a4b06795981f84a1' }, // Q7 R3
-  'ronde11.test.ts': { rows: ['M1', 'M3'], hash: '9680f423071b7aa5e3db27d219c87ee2afc20c22f31af1988df73ab3e33a08ab', marked: '7f6c37b8850316121aaa26d24d1c272ac9513691f58f3a83a3faab6502fcbef6' }, // Q7 R3
+  'ronde11.test.ts': { rows: ['M1', 'M3'], hash: '9680f423071b7aa5e3db27d219c87ee2afc20c22f31af1988df73ab3e33a08ab', marked: 'fce4b49aad00359641249480e4a9facabfb9162184a28dc2d47cfe39c8afc63a' }, // Q7 R3
   'ronde7.test.ts': { rows: [], hash: '51a7274cd98f5800ad2b631093dccfe31ee01322ac16d1c65f8910c056feaaab', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde8b.test.ts': { rows: [], hash: '15a0a7715d087cb32d5239e5a660c2c1a7efc1cf15d8209b35e8606b446ee4df', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde9.test.ts': { rows: [], hash: '75c825630d0729670d84d73a1b1c732937d90d5db1041bcb308b946cd77dba8a', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
@@ -164,7 +164,7 @@ const P7_LIST: Record<string, { rows: string[]; hash: string; marked: string }> 
 describe('Ronde 11.2a P7: de lijst van wat mag veranderen', () => {
   it('P7 lijst: buiten de gemerkte regels zijn de testbestanden van rondes 7 tot en met 11.1 ongewijzigd', () => {
     const dir = new URL('./', import.meta.url);
-    const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts') && f !== 'ronde11-2.test.ts' && f !== 'ronde11-2b.test.ts' && f !== 'ronde11-3.test.ts'); // Q7 R2
+    const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts') && f !== 'ronde11-2.test.ts' && f !== 'ronde11-2b.test.ts' && f !== 'ronde11-3.test.ts' && f !== 'ronde11-4.test.ts'); // Q7 R2
     expect(files.sort()).toEqual(Object.keys(P7_LIST).sort());
     for (const f of files) {
       const lines = readFileSync(new URL(f, dir), 'utf8').split('\n');

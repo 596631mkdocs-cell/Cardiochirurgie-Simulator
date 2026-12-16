@@ -1883,6 +1883,38 @@ await p.getByRole('button', { name: 'Opnieuw beginnen' }).click();
 await p.waitForTimeout(400);
 check('OK review R10.0: opnieuw beginnen haalt de melding van de ingelezen poging weg', (await p.locator('[data-testid="ok-import"]').count()) === 0 && (await p.locator('[data-testid="ok-import-error"]').count()) === 0 && /polypropyleen/.test(await p.locator('[data-testid="ok-needle"]').innerText()) && (await p.evaluate(() => { const s = window.dsimOk.sim(); return !s.done && s.stitches.length === 0 && s.holes.length === 0; })));
 
+// Round 11.4 (W7, W9): the aorta chosen before T1. The panel and the debrief name the tissue, its limits and what the model does not do;
+// another choice starts the task again; the export carries the tissue (format 7) and replays the same.
+await p.getByLabel('Weefsel van het blok').selectOption('aorta');
+await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});
+await p.waitForTimeout(400);
+const w7 = await p.evaluate(() => { const s = window.dsimOk.sim(); return { naam: s.weefselNaam, dikte: s.p.thickness, scheur: s.p.tearForce, doorsnij: s.p.cutThroughForce, stitches: s.stitches.length }; });
+const w7Panel = await p.locator('[data-testid="ok-weefsel"]').innerText();
+const w7Label = await p.locator('[data-testid="ok-weefsel-label"]').innerText();
+check('OK ronde 11.4 (W7): aorta kiezen begint de taak opnieuw in dat weefsel; het paneel noemt het weefsel met zijn dikte en grenzen', w7.naam === 'aorta' && w7.stitches === 0 && w7Panel.includes('Kwetsbare aorta') && w7Panel.includes(`${w7.dikte.toFixed(1).replace('.', ',')} mm dik`) && w7Panel.includes(`scheurgrens ${w7.scheur.toFixed(1).replace('.', ',')} N`) && w7Panel.includes(`doorsnijgrens ${w7.doorsnij.toFixed(1).replace('.', ',')} N`), w7Panel);
+check('OK ronde 11.4 (W9): het paneel zegt dat het weefsel een blok is en geen echte wand, wat niet gemodelleerd is en dat de waarden placeholders zonder bron zijn', /blok van dat materiaal/.test(w7Label) && /geen echte wand/.test(w7Label) && /volle wanddikte/.test(w7Label) && /lagen/.test(w7Label) && /bloed/.test(w7Label) && /placeholders zonder bron/.test(w7Label), w7Label.slice(0, 120));
+await p.evaluate(() => window.dsimOk.bitePad(2.0));
+await p.waitForTimeout(500);
+await p.evaluate(() => window.dsimOk.finish());
+await p.waitForTimeout(500);
+const w7Result = await p.getByRole('dialog', { name: 'Resultaat' }).innerText();
+const w7Export = await p.evaluate(() => { const j = JSON.parse(window.dsimOk.exportJson()); return { format: j.format, model: j.model, naam: j.weefsel?.naam, tear: j.weefsel?.profiel?.tearForce, same: window.dsimOk.replaySame() }; });
+check('OK ronde 11.4 (W7, W9): de debrief noemt de kwetsbare aorta en zijn grenzen, en dat een steek door de volle wand niet bestaat', /Weefsel: kwetsbare aorta/.test(w7Result) && /blok van dat materiaal/.test(w7Result) && /scheurkracht 1,6 N/.test(w7Result) && /geen echte wand/.test(w7Result), (w7Result.match(/Weefsel: kwetsbare aorta[^\n]*/)?.[0] ?? '').slice(0, 120));
+check('OK ronde 11.4 (W8): de export van de aorta is formaat 7 met het weefsel erin en speelt exact na; model ok-11.3', w7Export.format === 'dsim-or-poses/7' && w7Export.model === 'ok-11.3' && w7Export.naam === 'aorta' && w7Export.tear === w7.scheur && w7Export.same === true, JSON.stringify(w7Export));
+// Review (T7): a prosthesis does not blanch: the panel says so and the force bar has no blanching mark.
+await p.getByLabel('Weefsel van het blok').selectOption('prothese');
+await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});
+await p.waitForTimeout(400);
+const w7Pro = await p.locator('[data-testid="ok-weefsel"]').innerText();
+const w7ProLabel = await p.locator('[data-testid="ok-weefsel-label"]').innerText();
+const w7Marks = await p.locator('.ok-bar-mark').count();
+check('OK ronde 11.4 (W9, T7): een prothese verbleekt niet: het paneel zegt het, er is geen kleursignaal en de krachtbalk heeft geen verbleekstreepje', /verbleekt niet/.test(w7Pro) && /geen kleursignaal/.test(w7ProLabel) && w7Marks === 0, `${w7Pro} · streepjes ${w7Marks}`);
+await p.getByLabel('Weefsel van het blok').selectOption('kussen');
+await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});
+await p.waitForTimeout(400);
+const w7Pad = await p.evaluate(() => { const s = window.dsimOk.sim(); return { naam: s.weefselNaam, dikte: s.p.thickness, format: JSON.parse(window.dsimOk.exportJson()).format }; });
+check('OK ronde 11.4 (W2, W7): terug naar het oefenkussen is de taak zoals vóór 11.4 (dikte van het register, export in formaat 6)', w7Pad.naam === 'kussen' && w7Pad.dikte !== w7.dikte && w7Pad.format === 'dsim-or-poses/6', JSON.stringify(w7Pad));
+
 // Round 8 (I1–I6): task MA. Landmarks by clicking the real canvas, one bite at the right trigone through the frame loop,
 // the rest of the row through the hook, the anatomy below the surface, and the debrief per stitch.
 await p.getByRole('radio', { name: /MA/ }).click();

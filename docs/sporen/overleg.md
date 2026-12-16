@@ -63,7 +63,9 @@ nu aan de beurt is. Prioriteit: blokkerend, belangrijk, uitstelbaar.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | R11.2 (11.2a en 11.2b, achteraf) | OK | #66 en #69; herstel in #92, `main` `c7220cc` | R2, bundel | afgehandeld | Astra | High | – | – | 14 dec: de OK-chat verwerkte alle elf bevindingen (issue #85), de gebruiker voegde #92 samen om 15:10 UTC, vóór mijn akkoord. Hercontrole door het overleg op `main` (14 dec): de herstel-tests B1, B3, B6, B7, B8, B9, B10, B11 slagen. B6 faalt zonder herstel op `c0b2ef6` met een echte uitkomst (−0,115 mm waar ≥ 0,1 verwacht); B1 en B8 zijn alleen door de tests van de bouwer gedekt (op `c0b2ef6` ontbreken hun helpers, dus geen eigen falende proef). Een tweede OK-chat verwerkte dezelfde review op `claude/dazzling-johnson-j9c1nk` zonder PR: dubbel werk, niet gebruiken |
 | 3 | RH R15.1 (issue #61), achteraf | IC | #59, in `main` als `4af1913` | RH | belangrijk | het overleg zelf | – | – | – | 10 dec: door de gebruiker samengevoegd vóór de hercontrole; het overleg speelt B1 na op `main` |
-| 2 | R17.3a (twaalf afleidingen uit het model), achteraf | IC | #80, samengevoegd als `f2a570e` (kop `5a72aec`, basis `c071a6b`) | R3 | belangrijk, blokkerend voor 17.3b | Astra 6.3 | High | – | de bouw van 17.3b | 14 dec 11:52 UTC: klaar, issue #91 (7 bevindingen B1–B7, geen blokkerende; advies eerst herstellen en hercontroleren); de IC-chat verwerkt met `/review-verwerken R17.3a` |
+| 2 | R17.3a (twaalf afleidingen uit het model), achteraf | IC | #80, samengevoegd als `f2a570e`; herstel #99, `main` `fbc2f1a` | R3 | afgehandeld | Astra 6.3 | High | – | – | 16 dec: de IC-chat verwerkte B1–B7 (issue #91, #99). Hercontrole door het overleg: de 34 herstelproeven falen op `main` zonder herstel met echte uitkomsten (B1 142,49 i.p.v. 155,30; B5 +0,97 i.p.v. −0,67; B4 uitzondering; B2, B3, B6 rood) en slagen op de branch; akkoord geplaatst, V380 blijft een vraag voor de chirurg |
+| 1 | R11.3 (gaten die lekken) | OK | #93, `ec85a48` (basis `main` `d877c0a`); #98 (11.4) gestapeld erop, `ce059c7` | R2 | blokkerend (11.4 en 10.3 bouwen erop) | Astra 6.3 | High | CI groen (zware stap inbegrepen) | #98 samenvoegen | 16 dec: klaar voor Codex, prompt aan de gebruiker gegeven. Reviewtype R2 High: nieuw mechanisme (drukproef, blijvende oprekking, `lek.ts`) binnen het bestaande kussen, geen nieuw model |
+| 4 | R18 (MDO-feedback, taalmodel-adapter) | IC | #102, `e193377` | R2 | belangrijk | Astra 6.3 | Medium | CI nog niet gestart; conflict met `main` (dirty) | – | 16 dec: IC-chat moet `main` binnenhalen; review daarna. Let op: sleutelopslag in de browser voor de externe adapter, geen geheimen in de repo |
 
 Waarom R11.2 R2 High en geen R3: een snede, een greep en de naald op de rand zijn nieuwe mechanismen in het bestaande
 quasi-statische kussen van 11.1, geen nieuw model. Twee gestapelde pull requests in dezelfde module: één bundel. Van
@@ -73,6 +75,8 @@ Waarom R17.3a R3 High: een nieuw fysiologisch tekenmodel (`ecg12.ts`, één hart
 slagregels van de monitor (`beatPlan`) verhuizen naar de engine, en K6 verandert van beloop (42 van 42 vrijgestelde
 runs). Dat raakt engine, monitor en content; geen Extra High: er is geen eerdere review die dit onderdeel miste. De
 opdracht sluit `docs/kalibratie/R6bA4-gevoeligheid.json` (177.000 regels, gegenereerd) en de referentie-JSON uit.
+
+Waarom R11.3 R2 High: een drukproef, blijvende oprekking en piek per gat zijn nieuwe mechanismen in het bestaande quasi-statische kussen (11.1/11.2), geen nieuw model; meerdere mechanismen en numeriek subtiele grenzen (les 16, 26) vragen High. De opdracht sluit gegenereerde bestanden en tests als hoofdlezing uit; `or.json` telt wel.
 
 Verwerkt en in `main` (de issues mogen dicht): R2.9, R6b-A.1, R6b-A.2, R10.0, R6b-A.3, R8c, R6b-A.4, R8c.3, R11.1,
 R17.1.

@@ -16,6 +16,7 @@
  * The test reads; it changes nothing in the attempt.
  */
 import { KussenFout } from './kussen';
+import { PROTHESE_LEK, PROTHESE_LEK_MEER } from './weefsel';
 
 /** Dutch decimal comma (as the sim writes its numbers). */
 const nl = (x: number, d = 1) => x.toFixed(d).replace('.', ',');
@@ -117,6 +118,8 @@ export interface Drukproef {
   lekken: number;
   /** The message of the test: how many holes leak, and what the test is and is not. */
   melding: string;
+  /** Round 11.4: the material, where it changes what a leak says (a prosthesis leaks from its material). */
+  materiaal?: 'prothese';
 }
 
 const LABELS: Record<keyof LekParams, string> = {
@@ -201,7 +204,7 @@ export function gatUitslag(g: Gat, t: Weefsel, w: LekParams, druk = w.proefdruk)
 export const DRUKPROEF_NOTE = 'Alleen de steekgaten zijn getest: de wondlijn tussen de steken telt als dicht tot ronde 12 de draad als touw bouwt. De proefdruk is een lage druk op een oefenkussen, geen bloeddruk. Een schuine insteek of herhaald wrikken lekt in dit model niet op zichzelf, alleen als het het gat zijwaarts belastte. Een gescheurd of doorgesneden gat telt als rond gat met dezelfde rand: de stroom erdoor is een bovengrens. Elke opening telt als lek; terugveer, rekdrempel, blijvende rek, proefdruk, viscositeit en dichtheid zijn placeholders zonder bron. "Dicht in deze proef" zegt niets over een echte naad.';
 
 /** The pressure test of all holes of an attempt. */
-export function drukproef(gaten: Gat[], t: Weefsel, w: LekParams): Drukproef {
+export function drukproef(gaten: Gat[], t: Weefsel, w: LekParams, materiaal?: 'prothese'): Drukproef {
   const uit = gaten.map((g) => gatUitslag(g, t, w));
   const lekken = uit.filter((u) => u.klasse === 'lekt').length;
   const open = uit.filter((u) => u.klasse === 'niet_beoordeeld').length;
@@ -214,7 +217,7 @@ export function drukproef(gaten: Gat[], t: Weefsel, w: LekParams): Drukproef {
     : n === 0
     ? `${head}${rest}; geen uitslag.`
     : `${head}${lekken} van de ${telGaten(n)} ${lekken === 1 ? 'lekt' : 'lekken'}${lekken === 0 ? `; ${open > 0 ? 'de beoordeelde' : 'alle'} gaten zijn dicht in deze proef` : ''}${rest ? `; ${rest}` : ''}.`;
-  return { druk: w.proefdruk, gaten: uit, lekken, melding };
+  return { druk: w.proefdruk, gaten: uit, lekken, melding, ...(materiaal ? { materiaal } : {}) };
 }
 
 const WHY: Record<Oorzaak, string> = {
@@ -232,8 +235,10 @@ const ZONDER: Record<Zonder, string> = {
   naald_in: 'er ligt nog geen draad in: de steek was niet af toen de taak eindigde',
 };
 
-function why(u: GatUitslag): string {
+function why(u: GatUitslag, materiaal?: 'prothese'): string {
   const o = u.oorzaak as Oorzaak;
+  // Round 11.4 (decision 3): a prosthesis leaks from its material, not from the technique or the needle.
+  if (o === 'naald' && materiaal === 'prothese') return u.rek > 0 || u.spleet > 0 ? PROTHESE_LEK_MEER : PROTHESE_LEK;
   if (o === 'geen_draad') return `${u.zonder ? ZONDER[u.zonder] : WHY.geen_draad}${u.spleet > 0 ? '; het gat is bovendien gescheurd of doorgesneden' : ''}`;
   if (o === 'naald' && (u.rek > 0 || u.spleet > 0)) return `${WHY.naald}; het gat is daarbij ook opgerekt of gescheurd`;
   return WHY[o];
@@ -258,6 +263,6 @@ export function drukproefRegels(d: Drukproef): string[] {
     const head = `Gat ${i + 1}`;
     if (u.klasse === 'niet_beoordeeld') return `${head}: niet beoordeeld: deze hap kwam uit een vastgehouden rand ver van het getekende gat uit; of en waar ze de andere rand raakte, kan het model niet zeggen.`;
     if (u.klasse === 'dicht') return `${head}: dicht in deze proef; lekt boven ${mmHg(u.lekdruk)} (modelwaarde) · stroom ${mlMin(u.stroom)}.`;
-    return `${head}: lekt bij ${nl(d.druk, 0)} mmHg · lekdruk ${mmHg(u.lekdruk)}${u.lekdruk === 0 ? ' (open in rust)' : ''} · ${mlMin(u.stroom)} (modelwaarde): ${why(u)}.`;
+    return `${head}: lekt bij ${nl(d.druk, 0)} mmHg · lekdruk ${mmHg(u.lekdruk)}${u.lekdruk === 0 ? ' (open in rust)' : ''} · ${mlMin(u.stroom)} (modelwaarde): ${why(u, d.materiaal)}.`;
   });
 }
