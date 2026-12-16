@@ -6,6 +6,7 @@ import { angleOnNeedle } from '../ok/geometry';
 import { bestGrasp, driveIdeal, jawLowest, padBite, pronate } from '../ok/holder';
 import { DRUKPROEF_NOTE, drukproefRegels } from '../ok/lek';
 import { needleSpec, TASK_NEEDLES, type NeedleId } from '../ok/needles';
+import { weefselNote, weefselKeuze, WEEFSELS, WEEFSEL_NL, type WeefselId } from '../ok/weefsel';
 import { SKID_TEXT } from '../ok/pad';
 import type { DrawSizes } from '../ok/scale';
 import { needleFrame, needlePoint, needleTangent, OrSim, padPredictions, PHASE_NL, PINCET_GRENZEN, punctureThreshold, surfaceAngle, WEEFSEL_NOTE, wondNote, type TaskId, type Vec3 } from '../ok/sim';
@@ -84,7 +85,7 @@ function PadComparison({ sim }: { sim: OrSim }) {
   return (
     <details className="ok-pad small">
       <summary>Vergelijken met een oefenkussen</summary>
-      <p className="muted">Wat het model voorspelt voor deze naald ({sim.opts.needle ? `${sim.opts.needle.label}, ` : ''}straal {nl(sim.p.needleRadius, 1)} mm, boog {sim.p.needleArc}°) op dit kussen. Modelwaarden uit het register, allemaal placeholder; het meetprotocol voor een expert staat bij de projectdocumentatie (R7-oefenkussen).</p>
+      <p className="muted">Wat het model voorspelt voor deze naald ({sim.opts.needle ? `${sim.opts.needle.label}, ` : ''}straal {nl(sim.p.needleRadius, 1)} mm, boog {sim.p.needleArc}°) op dit {sim.weefselNaam === 'kussen' ? 'kussen' : `weefsel (${WEEFSEL_NL[sim.weefselNaam].naam})`}. Modelwaarden uit het register, allemaal placeholder; het meetprotocol voor een expert staat bij de projectdocumentatie (R7-oefenkussen).</p>
       <table className="labtable">
         <thead><tr><th scope="col">Hoek punt</th><th scope="col">Prikkracht</th><th scope="col">Indrukking</th><th scope="col">Uitsteken</th></tr></thead>
         <tbody>{pr.entry.map((e, i) => {
@@ -221,6 +222,26 @@ function DrukproefPanel({ sim }: { sim: OrSim }) {
   );
 }
 
+/**
+ * Round 11.4: the tissue of the block (T0 and T1): the choice before the task, its name and limits, and what the model does
+ * not do (W7, W9). The text is the one of the debrief (`weefselNote`); for the pad, the note of the pad model says it.
+ */
+function WeefselPanel({ sim, onChoose }: { sim: OrSim; onChoose: (w: WeefselId) => void }) {
+  const naam = sim.weefselNaam;
+  const keuze = sim.opts.weefsel ?? weefselKeuze('kussen');
+  return (
+    <Panel title="Weefsel">
+      <label className="ok-field small">Weefsel
+        <select value={naam} onChange={(e) => onChoose(e.target.value as WeefselId)} aria-label="Weefsel">
+          {WEEFSELS.map((w) => <option key={w} value={w}>{WEEFSEL_NL[w].titel}{w === 'kussen' ? ' (standaard)' : ''}</option>)}
+        </select>
+      </label>
+      <p className="small" data-testid="ok-weefsel">{WEEFSEL_NL[naam].titel} · {nl(sim.p.thickness, 1)} mm dik · scheurgrens {nl(sim.p.tearForce, 1)} N · doorsnijgrens {nl(sim.p.cutThroughForce, 1)} N{keuze.verbleekt ? '' : ' · verbleekt niet'}</p>
+      <p className="small muted" data-testid="ok-weefsel-label">{naam === 'kussen' ? `Het oefenkussen is een blok van ${nl(sim.p.thickness, 1)} mm: een model van een kunstkussen, geen echte wand. Alle waarden zijn placeholders zonder bron. Een ander weefsel kies je vóór de taak; een andere keuze begint de taak opnieuw.` : weefselNote(keuze)}</p>
+    </Panel>
+  );
+}
+
 /** OK-simulator: one stitch with needle–tissue physics (round 7), plus T0. */
 export function OkSim() {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -231,6 +252,10 @@ export function OkSim() {
   const [needles, setNeedles] = useState<Record<TaskId, NeedleId>>({ T0: TASK_NEEDLES.T0.standard, T1: TASK_NEEDLES.T1.standard, MA: TASK_NEEDLES.MA.standard });
   const needlesRef = useRef(needles);
   needlesRef.current = needles;
+  /** Round 11.4: the tissue of T0 and T1 (MA has its own model); the pad unless the learner chooses another before the task. */
+  const [weefsel, setWeefsel] = useState<WeefselId>('kussen');
+  const weefselRef = useRef(weefsel);
+  weefselRef.current = weefsel;
   const [attempt, setAttempt] = useState<Attempt>(() => newAttempt('T0', { needle: TASK_NEEDLES.T0.standard, forceps: true }));
   const { sim, ma } = attempt;
   /** Round 8b: the attempt before stitches were done again, and from which stitch (for the comparison). */
@@ -305,11 +330,11 @@ export function OkSim() {
     forcepsHand(s);
     chooseHand('naaldvoerder');
   };
-  const restart = (t: TaskId = task, needle: NeedleId = needlesRef.current[t]) => {
+  const restart = (t: TaskId = task, needle: NeedleId = needlesRef.current[t], tissue: WeefselId = weefselRef.current) => {
     setPrevious(null);
     setImported(null);
     setImportError(null);
-    show(newAttempt(t, { needle, forceps: true }));
+    show(newAttempt(t, { needle, forceps: true, ...(t !== 'MA' && tissue !== 'kussen' ? { weefsel: tissue } : {}) }));
   };
   /**
    * Review R10.0: read an export in and show the replayed attempt. The message about an older or another model of the
@@ -321,6 +346,7 @@ export function OkSim() {
       const a = r.attempt;
       setTask(a.task);
       if (a.setup) setNeedles((n) => ({ ...n, [a.task]: (a.setup as { needle: NeedleId }).needle }));
+      if (a.task !== 'MA') setWeefsel(a.sim.weefselNaam);
       setPrevious(null);
       setImportError(null);
       setImported({ name, note: r.note, same: r.same, difference: r.difference });
@@ -341,6 +367,11 @@ export function OkSim() {
   const chooseNeedle = (id: NeedleId) => {
     setNeedles((n) => ({ ...n, [task]: id }));
     restart(task, id);
+  };
+  /** Round 11.4: another tissue starts the attempt again, like another needle (changing it in the middle of a stitch means nothing). */
+  const chooseWeefsel = (w: WeefselId) => {
+    setWeefsel(w);
+    restart(task, needlesRef.current[task], w);
   };
   /** Round 8b: back to just before stitch k of this attempt; the attempt as it was stays for the comparison. */
   const redoFrom = (k: number) => {
@@ -758,6 +789,7 @@ export function OkSim() {
           {previous && !sim.done && (
             <p className="ok-redo small" role="status">Je doet steek {previous.from + 1} opnieuw. De vorige poging staat na afloop ernaast.</p>
           )}
+          {task !== 'MA' && <WeefselPanel sim={sim} onChoose={chooseWeefsel} />}
           <NeedlePanel sim={sim} task={task} needle={needles[task]} onChoose={chooseNeedle} onLoad={loadNeedle} preview={graspAt.current} sizes={sizes} />
           <ForcepsPanel sim={sim} />
           <DrukproefPanel sim={sim} />
