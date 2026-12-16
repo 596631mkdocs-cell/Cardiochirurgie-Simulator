@@ -50,8 +50,21 @@ Er werken twee bouwsessies tegelijk, elk op een eigen spoor. Zie `docs/werkplan.
 - **Eén bestand per ronde.** Acceptatiecriteria, eigen controle en "vooraf door experts vast te leggen" van een nieuwe
   ronde staan in `docs/rondes/ronde-<N>.md`. In `docs/rondeplan.md` zet je alleen de regel van je ronde in het
   overzicht bovenaan; zo werken twee sporen niet in dezelfde alinea's. Rondes 1–9 blijven in het rondeplan staan.
+- **Zelf beslissen, breed vragen.** Een kleine of afgebakende keuze neem je zelf: naamgeving, volgorde, een waarde
+  binnen een bestaand mechanisme, de vorm van een test, de keuze tussen twee redelijke uitvoeringen. Kies je eigen
+  voorstel, leg het vast in `docs/assumptions.md` en bouw door; wacht niet op een "ja". De gebruiker vraag je alleen
+  bij een brede keuze: de richting of stroomlijn van het project, een fysisch of fysiologisch uitgangspunt met gevolgen
+  voor meer dan één mechanisme of spoor, een breed aanvaard begrip waarover deskundigen moeten oordelen, de werkwijze
+  of een formaat (zie "Blijf in je spoor"), of iets wat niet terug te draaien is. Bij twijfel over de grens: is het
+  binnen een dag terug te draaien, dan beslis je zelf.
 - **Beslissingen bundelen.** Leg vragen aan de gebruiker in één bericht voor, genummerd, elk met jouw voorstel en wat
-  er gebeurt als hij niets kiest. De gebruiker is de beperkende factor, niet de rekentijd.
+  er gebeurt als hij niets kiest. Verzamel ze tot een paar vaste momenten, zodat de gebruiker niet over de dag
+  verspreid keer op keer wordt gevraagd; werk intussen door aan wat niet wacht. De gebruiker is de beperkende
+  factor, niet de rekentijd.
+- **Meld alleen wat de gebruiker moet doen.** Een bericht aan de gebruiker zegt wat hij moet doen: in welke chat, met
+  welk model en welke effort, en de prompt. Staat het werk stil omdat jij op hem wacht, zeg dat dan in één zin met
+  wat het hem kost. Geen "ik zou dit of dat doen", en geen statusbericht zonder verandering. Wat jij zelf kunt
+  (naspelen, samenvoegen, plannen, een prompt klaarzetten) doe je, en meld je pas achteraf.
 - **Blijf in je spoor.** Moet je iets buiten je spoor veranderen (bijvoorbeeld de runlog, het exportformaat, het
   registerschema, `eslint.config.js`, deze `CLAUDE.md`), stop dan en vraag het de gebruiker eerst; dat raakt het
   andere spoor.

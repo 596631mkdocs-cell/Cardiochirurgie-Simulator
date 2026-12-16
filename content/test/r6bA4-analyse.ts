@@ -598,12 +598,25 @@ export function analyseer(s: Scenario, log: (m: string) => void = () => {}): Cas
   };
 }
 
+/**
+ * Register groups of the OK track (or.json, mv.json, needles.json). The IC analysis does not read them, so they stay
+ * out of its fingerprint: a new OK value must not make the stored analysis stale. A new OK register with its own group
+ * goes in this list (the test in r6bA4-vingerafdruk.test.ts names the groups, so it fails until it does).
+ */
+export const OK_REGISTER_GROEPEN: readonly string[] = ['or', 'mv', 'naald'];
+/** The register files the IC analysis depends on. */
+export const IC_REGISTER_FILES: unknown[] = REGISTER_FILES.filter((f) => !OK_REGISTER_GROEPEN.includes((f as { group: string }).group));
+/** Fingerprint of the IC register files (all files by default; the OK registers are left out). */
+export function registerVingerafdruk(files: unknown[] = REGISTER_FILES): string {
+  return sha256Exact(files.filter((f) => !OK_REGISTER_GROEPEN.includes((f as { group: string }).group)));
+}
+
 /** What the result depends on: engine version, case versions, the register and the questionnaire. */
 export function modelVingerafdruk(): ModelVingerafdruk {
   return {
     engine_version: ENGINE_VERSION,
     scenarios: Object.fromEntries(SCENARIOS.map((s) => [s.id, s.version])),
-    register: sha256Exact(REGISTER_FILES),
+    register: registerVingerafdruk(),
     voorbeeldruns: sha256Exact(RUN_SCRIPTS),
     vragenlijst: sha256Exact(kalibratieR6),
   };
