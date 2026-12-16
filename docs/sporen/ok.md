@@ -201,4 +201,4 @@ A222–A259 en V209–V239 blijven ongebruikt, zodat de volgorde niet terugsprin
 (review R10.0), 36–39 (review R11.1), 41–44 (review R11.2) en 45 (tegenlezing 11.3) in `docs/lessen-uit-reviews.md`; 34 en 35 zijn van het IC-spoor (pull
 requests #49 en #53).
 
-- 16 december: de zware test r6bA4 is hersteld door #96 (in `main`). #93 heeft main binnengehaald; zie het commentaar in #93 voor de uitslag. Stapelregel: #93 en #98 staan open, dus alleen criteria of metingen erna.
+- 16 december: #96 (IC-fix) staat in `main` en is in #93 en #98 binnengehaald. Daarna faalt nog één zware test: r6bA4 S2 (`screeningIds` neemt de nieuwe `or.*`-waarden mee); IC-code, de IC-sessie moet `OK_REGISTER_GROEPEN` daar overslaan (zie commentaar in #93). Stapelregel: #93 en #98 staan open, dus alleen criteria of metingen erna.
