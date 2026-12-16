@@ -1,12 +1,12 @@
 // Herstel van review R17.3a (issue #91): B1 en B5 (monitor), B2, B3 en B4 (de afgedrukte uitslag).
 import { describe, expect, it } from 'vitest';
 import { defaultRegister, resolveParameters } from '@dsim/parameters';
-import { ecg12Seed, readEcgParams } from '@dsim/physio-engine';
+import { ECG12_FS_HZ, ecg12, ecg12Seed, readEcgParams, type Ecg12, type EcgLead, type LabResult } from '@dsim/physio-engine';
 import { ScenarioRunner } from '@dsim/scenario';
 import { scenarioById } from '@dsim/content';
 import { check } from '../../../../content/test/ecg-controle';
 import { measure } from '../../../../content/test/ecg-meten';
-import { ecgSheetData } from './Results';
+import { ecgSheetData, sheetPaths } from './Results';
 import { DEFAULT_INPUTS, SignalGenerator, type SignalInputs } from '../monitor/signals';
 import { inputsFrom, qrsSignFor } from './monitor-inputs';
 
@@ -71,4 +71,101 @@ describe('B1: monitor en ECG volgen de boezemfrequentie van het model, ook bij J
     // The stored result and the monitor read the same model value (the run went on 100 s after the request: close, not equal).
     expect(Math.abs(inputsFrom(r).atrialRate - ecg.atrialRate) / ecg.atrialRate).toBeLessThanOrEqual(0.03);
   });
+});
+
+// --- B2 and B3: what the sheet draws is the sample, point for point --------------------------------------------------
+type Ecg = NonNullable<LabResult['ecg']>;
+const MM_PER_MV = 10;
+/** The y values of a path `Mx yLx y…` (the layout's mm). */
+const ys = (d: string): number[] => d.slice(1).split('L').map((p) => Number(p.split(' ')[1]));
+const xs = (d: string): number[] => d.slice(1).split('L').map((p) => Number(p.split(' ')[0]));
+const TOL_MM = 0.011; // the path is rounded to 0.01 mm
+const per = Math.round((ecg12({ rhythm: 'sinus', hr: 80, paced: false, pacing: 'uit', cpr: false, ischemia: false, pacedAtria: false, atrialRate: 80 }, P, 1).leads.II.length) / 4);
+
+/** Every drawn point is its sample (y = base − mV × 10 mm), in every lead and in the strip; nothing is cut off. */
+function puntVoorPunt(e: Ecg12, label: string) {
+  const sheet = sheetPaths(e);
+  const hoogte = sheet.layout.height;
+  const layoutLeads = new Map(sheet.leads.map((l) => [l.lead, l]));
+  const cols: EcgLead[][] = [['I', 'II', 'III'], ['aVR', 'aVL', 'aVF'], ['V1', 'V2', 'V3'], ['V4', 'V5', 'V6']];
+  cols.forEach((col, c) => col.forEach((lead) => {
+    const l = layoutLeads.get(lead)!;
+    const y = ys(l.d);
+    expect(y.length, `${label} ${lead}: aantal punten`).toBe(per);
+    let worst = 0;
+    y.forEach((v, k) => { worst = Math.max(worst, Math.abs(v - (l.y - e.leads[lead][c * per + k]! * MM_PER_MV))); });
+    expect(worst, `${label} ${lead}: grootste afwijking (mm)`).toBeLessThanOrEqual(TOL_MM);
+    expect(Math.min(...y), `${label} ${lead}: boven de rand`).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...y), `${label} ${lead}: onder de rand`).toBeLessThanOrEqual(hoogte);
+  }));
+  const y = ys(sheet.strip);
+  expect(y.length).toBe(e.leads.II.length);
+  let worst = 0;
+  y.forEach((v, k) => { worst = Math.max(worst, Math.abs(v - (sheet.layout.stripBase - e.leads.II[k]! * MM_PER_MV))); });
+  expect(worst, `${label} strook II: grootste afwijking (mm)`).toBeLessThanOrEqual(TOL_MM);
+  expect(Math.min(...y)).toBeGreaterThanOrEqual(0);
+  expect(Math.max(...y)).toBeLessThanOrEqual(hoogte);
+  expect(xs(sheet.strip).length).toBe(y.length);
+}
+
+const basisEcg: Ecg = { rhythm: 'sinus', hr: 80, paced: false, pacing: 'uit', cpr: false, ischemia: false, pacedAtria: false, atrialRate: 80 };
+const VOORBEELDEN: [string, Ecg][] = [
+  ['sinus', basisEcg],
+  ['K6 VVI 120', { ...basisEcg, rhythm: 'avb3', hr: 120, atrialRate: 140, paced: true, pacing: 'VVI' }],
+  ['K6 DDD 150', { ...basisEcg, rhythm: 'avb3', hr: 150, atrialRate: 140, paced: true, pacing: 'DDD', pacedAtria: true }],
+  ['K7 JET', { ...basisEcg, rhythm: 'jet', hr: 205, atrialRate: 155 }],
+  ['VT', { ...basisEcg, rhythm: 'vt', hr: 180 }],
+  ['VF', { ...basisEcg, rhythm: 'vf', hr: 0 }],
+];
+
+describe('B2: de uitslag tekent elk monster, ook de extreme waarden, op 25 mm/s en 10 mm/mV', () => {
+  it.each(VOORBEELDEN)('%s: elk getekend punt is zijn monster (± 0,01 mm) en past binnen het blad', (naam, ecg) => {
+    puntVoorPunt(ecgSheetData(ecg, P, 11), naam);
+  });
+  it('II in de 3×4 is het begin van de ritmestrook, punt voor punt na correctie van het basislijnverschil', () => {
+    for (const [naam, ecg] of VOORBEELDEN.slice(0, 5)) {
+      const sheet = sheetPaths(ecgSheetData(ecg, P, 11));
+      const rij = ys(sheet.leads.find((l) => l.lead === 'II')!.d);
+      const strook = ys(sheet.strip);
+      const verschil = sheet.layout.stripBase - sheet.leads.find((l) => l.lead === 'II')!.y;
+      rij.forEach((v, k) => expect(Math.abs(v + verschil - (strook[k] as number)), `${naam} punt ${k}`).toBeLessThanOrEqual(2 * TOL_MM));
+    }
+  });
+  it('de proef van de reviewer: VVI met een diepe S in V2 (−2 mV) wordt niet afgeplat', () => {
+    const e = ecgSheetData(VOORBEELDEN[1]![1], P, 11);
+    const v2 = Math.min(...e.leads.V2);
+    expect(v2).toBeLessThan(-1.0);
+    const l = sheetPaths(e).leads.find((x) => x.lead === 'V2')!;
+    expect(Math.max(...ys(l.d))).toBeCloseTo(l.y - v2 * MM_PER_MV, 1);
+  });
+});
+
+describe('B3: kamerspikes blijven in het getekende pad, ook bij 3 ms', () => {
+  const PACE: [string, Ecg][] = [
+    ['VVI', { ...basisEcg, rhythm: 'avb3', hr: 125, atrialRate: 140, paced: true, pacing: 'VVI' }],
+    ['DDD', { ...basisEcg, rhythm: 'avb3', hr: 125, atrialRate: 140, paced: true, pacing: 'DDD', pacedAtria: true }],
+    ['AAI', { ...basisEcg, hr: 100, atrialRate: 100, paced: true, pacing: 'AAI', pacedAtria: true }],
+  ];
+  const zaden = [1, 2, 3, 4, 5, -534879276, 777, 4242];
+  for (const [naam, ecg] of PACE) {
+    for (const ms of [3, 4, 5]) {
+      it(`${naam}, spike ${ms} ms: het pad verschilt van het pad zonder spikes, voor elk zaad`, () => {
+        for (const zaad of zaden) {
+          const met = sheetPaths(ecgSheetData(ecg, { ...P, spikeMs: ms }, zaad));
+          const zonder = sheetPaths(ecgSheetData(ecg, { ...P, spikeMs: ms, spikeMv: 0 }, zaad));
+          expect(JSON.stringify(met.strip) !== JSON.stringify(zonder.strip), `strook, zaad ${zaad}`).toBe(true);
+          // Count the spikes in the raw signal and in the drawn strip: the same number.
+          const ruw = ecg12(ecg, { ...P, spikeMs: ms }, zaad).leads.II;
+          const stil = ecg12(ecg, { ...P, spikeMs: ms, spikeMv: 0 }, zaad).leads.II;
+          const getekend = ys(met.strip);
+          const gewenst = new Set<number>();
+          ruw.forEach((v, i) => { if (Math.abs(v - stil[i]!) > P.spikeMv / 2) gewenst.add(i); });
+          const bijgetekend = getekend.filter((y, i) => Math.abs(y - (met.layout.stripBase - stil[i]! * MM_PER_MV)) > P.spikeMv / 2 * MM_PER_MV * 0.9).length;
+          expect(bijgetekend, `zaad ${zaad}`).toBe(gewenst.size);
+          expect(gewenst.size).toBeGreaterThan(0);
+        }
+      });
+    }
+  }
+  it('sampling: 500 Hz, elk punt getekend', () => { expect(ECG12_FS_HZ).toBe(500); });
 });

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { CxrScene, LabResult } from '@dsim/physio-engine';
-import { dddPacesAtLowerRate, ecg12, ECG12_FS_HZ, ECG12_STRIP_S, type Ecg12, type EcgLead, type EcgParams } from '@dsim/physio-engine';
+import { dddPacesAtLowerRate, ECG_LEADS, ecg12, ECG12_FS_HZ, ECG12_STRIP_S, type Ecg12, type EcgLead, type EcgParams } from '@dsim/physio-engine';
 import type { Rhythm } from '../monitor/signals';
 
 /*
@@ -14,17 +14,17 @@ import type { Rhythm } from '../monitor/signals';
 const MM_PER_S = 25;
 const MM_PER_MV = 10;
 const CAL_MM = 8;
-const STRIP_H = 30;
-const BASE_MM = 19;
 const STRIP_W = CAL_MM + ECG12_STRIP_S * MM_PER_S;
 /** 3×4 layout: four columns of 2.5 s, three rows; each row this high, its baseline this far from the top (mm). */
 const SHEET_COLS: EcgLead[][] = [['I', 'II', 'III'], ['aVR', 'aVL', 'aVF'], ['V1', 'V2', 'V3'], ['V4', 'V5', 'V6']];
 const COL_S = ECG12_STRIP_S / SHEET_COLS.length;
-const ROW_H = 24;
-const ROW_BASE = 14;
-const SHEET_H = SHEET_COLS[0]!.length * ROW_H + STRIP_H;
-/** Draw every second sample: 250 points per second is finer than the line width at 25 mm/s. */
-const DRAW_STEP = 2;
+/** Smallest room above and below a baseline (mm); the sheet grows when a lead needs more (review R17.3a, B2). */
+const MIN_UP_MM = 14;
+const MIN_DOWN_MM = 10;
+/** Margin kept free beyond the largest and smallest sample (mm). */
+const MARGIN_MM = 1;
+/** Review R17.3a (B3): every sample is drawn (500 points per second); a 3 ms pacing spike is one or two samples. */
+const DRAW_STEP = 1;
 
 function gridPath(step: number, w: number, h: number): string {
   const d: string[] = [];
@@ -32,8 +32,6 @@ function gridPath(step: number, w: number, h: number): string {
   for (let y = 0; y <= h + 0.01; y += step) d.push(`M0 ${y.toFixed(1)}H${w}`);
   return d.join('');
 }
-const GRID_MINOR = gridPath(1, STRIP_W, SHEET_H);
-const GRID_MAJOR = gridPath(5, STRIP_W, SHEET_H);
 const calPath = (base: number) => `M0 ${base}H2V${base - MM_PER_MV}H7V${base}H${CAL_MM}`;
 
 // Review R17.3a (B1): the monitor and the printed ECG both draw the atrial rate of the model (the sinus node rate stored
@@ -51,21 +49,45 @@ export function stripSamples(ecg: NonNullable<LabResult['ecg']>, params: EcgPara
   return { dt: 1 / ECG12_FS_HZ, v: Array.from(ecgSheetData(ecg, params, seed).leads.II) };
 }
 
-function tracePath(v: Float64Array, i0: number, i1: number, x0: number, base: number, lo: number, hi: number): string {
+/** Review R17.3a (B2): no clipping. A drawn point is `base − mV × 10 mm`, the same on every row and on the strip. */
+function tracePath(v: Float64Array, i0: number, i1: number, x0: number, base: number): string {
   const pts: string[] = [];
-  for (let i = i0; i < i1; i += DRAW_STEP) pts.push(`${(x0 + ((i - i0) / ECG12_FS_HZ) * MM_PER_S).toFixed(2)} ${Math.min(hi, Math.max(lo, base - (v[i] as number) * MM_PER_MV)).toFixed(2)}`);
+  for (let i = i0; i < i1; i += DRAW_STEP) pts.push(`${(x0 + ((i - i0) / ECG12_FS_HZ) * MM_PER_S).toFixed(2)} ${(base - (v[i] as number) * MM_PER_MV).toFixed(2)}`);
   return `M${pts.join('L')}`;
 }
 
+export interface SheetLayout {
+  /** Room above and below a baseline (mm), the same for every row and for the strip. */
+  up: number;
+  down: number;
+  rowH: number;
+  stripH: number;
+  /** y of the strip baseline and the height of the whole sheet (mm). */
+  stripBase: number;
+  height: number;
+}
+
+/** The sheet is as high as the samples need at 10 mm/mV: nothing is cut off or flattened. */
+export function sheetLayout(e: Ecg12): SheetLayout {
+  let lo = 0;
+  let hi = 0;
+  for (const lead of ECG_LEADS) for (const x of e.leads[lead]) { if (x < lo) lo = x; if (x > hi) hi = x; }
+  const up = Math.max(MIN_UP_MM, Math.ceil(hi * MM_PER_MV) + MARGIN_MM);
+  const down = Math.max(MIN_DOWN_MM, Math.ceil(-lo * MM_PER_MV) + MARGIN_MM);
+  const rowH = up + down;
+  const rows = SHEET_COLS[0]!.length;
+  return { up, down, rowH, stripH: rowH, stripBase: rows * rowH + up, height: rows * rowH + rowH };
+}
+
 /** What the sheet draws, as paths: per lead of the 3×4 layout (2.5 s each) and the 10 s rhythm strip II. */
-export function sheetPaths(e: Ecg12): { leads: { lead: EcgLead; x: number; y: number; d: string }[]; strip: string } {
+export function sheetPaths(e: Ecg12): { leads: { lead: EcgLead; x: number; y: number; d: string }[]; strip: string; layout: SheetLayout } {
+  const layout = sheetLayout(e);
   const per = Math.round(COL_S * ECG12_FS_HZ);
   const leads = SHEET_COLS.flatMap((col, c) => col.map((lead, r) => {
-    const base = r * ROW_H + ROW_BASE;
-    return { lead, x: CAL_MM + c * COL_S * MM_PER_S, y: base, d: tracePath(e.leads[lead], c * per, (c + 1) * per, CAL_MM + c * COL_S * MM_PER_S, base, r * ROW_H, (r + 1) * ROW_H) };
+    const base = r * layout.rowH + layout.up;
+    return { lead, x: CAL_MM + c * COL_S * MM_PER_S, y: base, d: tracePath(e.leads[lead], c * per, (c + 1) * per, CAL_MM + c * COL_S * MM_PER_S, base) };
   }));
-  const sb = SHEET_COLS[0]!.length * ROW_H + BASE_MM;
-  return { leads, strip: tracePath(e.leads.II, 0, e.leads.II.length, CAL_MM, sb, sb - BASE_MM, sb - BASE_MM + STRIP_H) };
+  return { leads, strip: tracePath(e.leads.II, 0, e.leads.II.length, CAL_MM, layout.stripBase), layout };
 }
 
 /**
@@ -80,25 +102,28 @@ export function EcgSheet({ ecg, params, seed, large }: { ecg: NonNullable<LabRes
   // Tegenlezing 17.3a (T4): pacing switched on without paced beats in the model draws no spikes; say so.
   const pacingSilent = ecg.pacing !== 'uit' && !ecg.paced;
   const rows = SHEET_COLS[0]!.length;
+  const { up, rowH, stripBase, height } = p.layout;
+  const gridMinor = useMemo(() => gridPath(1, STRIP_W, height), [height]);
+  const gridMajor = useMemo(() => gridPath(5, STRIP_W, height), [height]);
   return (
     <>
-    <svg className={`ecg-strip ecg12${large ? ' large' : ''}`} data-testid="ecg12" viewBox={`0 0 ${STRIP_W} ${SHEET_H}`} role="img" aria-label="Twaalfkanaals-ECG: 3 × 4 afleidingen van 2,5 seconden en een ritmestrook afleiding II van 10 seconden, 25 mm per seconde, 10 mm per millivolt">
-      <rect width={STRIP_W} height={SHEET_H} className="paper" />
-      {large && <path d={GRID_MINOR} className="grid-minor" />}
-      <path d={GRID_MAJOR} className="grid-major" />
-      {Array.from({ length: rows }, (_, r) => <path key={r} d={calPath(r * ROW_H + ROW_BASE)} className="trace" />)}
-      <path d={calPath(rows * ROW_H + BASE_MM)} className="trace" />
+    <svg className={`ecg-strip ecg12${large ? ' large' : ''}`} data-testid="ecg12" viewBox={`0 0 ${STRIP_W} ${height}`} role="img" aria-label="Twaalfkanaals-ECG: 3 × 4 afleidingen van 2,5 seconden en een ritmestrook afleiding II van 10 seconden, 25 mm per seconde, 10 mm per millivolt">
+      <rect width={STRIP_W} height={height} className="paper" />
+      {large && <path d={gridMinor} className="grid-minor" />}
+      <path d={gridMajor} className="grid-major" />
+      {Array.from({ length: rows }, (_, r) => <path key={r} d={calPath(r * rowH + up)} className="trace" />)}
+      <path d={calPath(stripBase)} className="trace" />
       {p.leads.map((l) => (
         <g key={l.lead} data-lead={l.lead}>
           <path d={l.d} className="trace" />
-          <text x={l.x + 1} y={l.y - ROW_BASE + 4} className="lead">{l.lead}</text>
+          <text x={l.x + 1} y={l.y - up + 4} className="lead">{l.lead}</text>
         </g>
       ))}
       <g data-lead="II-ritme">
         <path d={p.strip} className="trace" />
-        <text x={CAL_MM + 1} y={rows * ROW_H + 4} className="lead">II</text>
+        <text x={CAL_MM + 1} y={rows * rowH + 4} className="lead">II</text>
       </g>
-      <text x={STRIP_W - 2} y={SHEET_H - 1.5} className="scale" textAnchor="end">25 mm/s · 10 mm/mV</text>
+      <text x={STRIP_W - 2} y={height - 1.5} className="scale" textAnchor="end">25 mm/s · 10 mm/mV</text>
     </svg>
     {pInT && <p className="muted small" data-testid="ecg12-p-in-t">{ECG12_P_IN_T_NOTE}</p>}
     {pLocked && <p className="muted small" data-testid="ecg12-p-locked">{ECG12_LOCKED_NOTE}</p>}
