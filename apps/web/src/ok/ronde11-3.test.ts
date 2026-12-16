@@ -814,6 +814,22 @@ describe('Ronde 11.3 review R11.3', () => {
     expect(lp.rekBlijvend).toBeGreaterThan(0);
   }, 240_000);
 
+  it('Tegenlezing T1 en T3: na een scheur begint de rek opnieuw (beide bronnen); een gat dat een ulp boven zijn lekdruk lekt, toont geen nul', () => {
+    const lp = lekParams();
+    const o = uitDeBoog([3, 0, 0], 'blijft');
+    expect(o.sim.holes[0]?.length).toBeGreaterThan(1);
+    const u = o.sim.gatPiek[0] as number;
+    expect(o.sim.drukproef().gaten[0]?.rek).toBe((lp.rekBlijvend * Math.max(0, u - lp.rekDrempel) * o.p.tearForce) / o.p.lateralK);
+    const s = needleSpec('pp5_h13_rond');
+    const t = weefsel(goed());
+    const g: Gat = { w: s.hole, draad: s.suture, piek: 0.1605, spleet: 0 };
+    const p = gatUitslag(g, t, lp).lekdruk;
+    const net = gatUitslag(g, t, lp, p * (1 + 2 ** -52));
+    const regel = drukproefRegels({ druk: p * (1 + 2 ** -52), gaten: [net], lekken: 1, melding: '' })[0] as string;
+    expect(net.klasse).toBe('lekt');
+    expect(regel).not.toMatch(/ 0 ml\/min/);
+  }, 60_000);
+
   it('B2 na opnieuw prikken op de losse rand tellen twee gaten van een gelukte steek mee, met behoud van de eerdere melding', () => {
     const e = inEdge(60, 150, {
       holder: true, noiseFloorS: 5, parkeer: 310, grijp: true,

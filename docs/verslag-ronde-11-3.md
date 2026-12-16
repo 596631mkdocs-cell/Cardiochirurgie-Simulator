@@ -217,3 +217,11 @@ dat registergrenzen geen harde startgrenzen zijn (110 mmHg, blijvend deel 1,1 st
 fout bij ongeldige waarden, niet bij het bereik); niet gewijzigd. Rekentijd (Q11): niet opnieuw gemeten in de browser;
 het herstel verandert de drukproef met een `max` over twee getallen per gat.
 
+**Tegenlezing van het herstel (T1–T3).** T1 (belangrijk): het terugzetten van de piek per bron na een scheur was niet
+getoetst; test toegevoegd (rek 0,976 mm zonder reset tegenover 0,166 mm). T3 (klein): een gat een ulp boven zijn lekdruk
+"lekt" met stroom 0 en toonde `0 ml/min`; de regel toont nu "< 0,01", en "open bij elke druk" bij lekdruk 0. T2 (klein,
+niet gebouwd, gelabeld): na een doorsnijstap van 1 mm kan de berekende stroom lager zijn dan vlak ervoor (de spleet
+telt de rek niet mee), met `tearForce` 4,5 en `cutThroughForce` 3 van de B1-test; bij de standaardwaarden klopt de
+volgorde net. Dit is een verschil in modelkeuze (V261), geen fout in B1. De tolerantie `PULL_SUB_ROUND` is aan de
+bovenkant niet vastgelegd door een test; een echt geval dat erdoor verstopt raakt is niet gevonden.
+

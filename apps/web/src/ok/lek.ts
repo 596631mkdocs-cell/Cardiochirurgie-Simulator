@@ -264,8 +264,9 @@ export function drukproefRegels(d: Drukproef): string[] {
   return d.gaten.map((u, i) => {
     const head = `Gat ${i + 1}`;
     if (u.klasse === 'niet_beoordeeld') return `${head}: niet beoordeeld: deze hap kwam uit een vastgehouden rand ver van het getekende gat uit; of en waar ze de andere rand raakte, kan het model niet zeggen.`;
-    const druk = u.lekdruk > 0 ? `lekdruk ${maat(u.lekdruk, 'mmHg')}` : 'lekdruk 0 mmHg (open zonder druk)';
+    const druk = u.lekdruk > 0 ? `lekdruk ${maat(u.lekdruk, 'mmHg')}` : 'lekdruk 0 mmHg (open bij elke druk)';
     if (u.klasse === 'dicht') return `${head}: dicht in deze proef bij ${bij} mmHg · ${druk} · ${maat(u.stroom, 'ml/min')} (modelwaarde).`;
-    return `${head}: lekt bij ${bij} mmHg · ${druk} · ${maat(u.stroom, 'ml/min')} (modelwaarde): ${why(u)}.`;
+    // A hole that is open leaks: a flow that rounds to zero at the edge of floating point is shown as below the resolution, not as zero (tegenlezing T3).
+    return `${head}: lekt bij ${bij} mmHg · ${druk} · ${maat(u.stroom > 0 ? u.stroom : SHOWN_MIN / 2, 'ml/min')} (modelwaarde): ${why(u)}.`;
   });
 }
