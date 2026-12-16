@@ -1321,6 +1321,546 @@
      1.1e-09
     ]
    ]
+  },
+  {
+   "id": "or.weefsel_atrium_dikte_mm",
+   "description": "Dun atrium (zacht, zwak): dikte van het blok",
+   "unit": "mm",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2.5,
+     2,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_atrium_e_n_mm2",
+   "description": "Dun atrium (zacht, zwak): young-modulus van het blok (stijfheid van het weefsel)",
+   "unit": "N/mm²",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.025,
+     0.01,
+     0.6
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_atrium_prik_n",
+   "description": "Dun atrium (zacht, zwak): prikkracht van de naaldpunt",
+   "unit": "N",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.4,
+     0.3,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_atrium_snij_n",
+   "description": "Dun atrium (zacht, zwak): snijkracht langs het spoor van de naald",
+   "unit": "N",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.1,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_atrium_wrijving_n_mm",
+   "description": "Dun atrium (zacht, zwak): wrijving langs de schacht per mm in het weefsel",
+   "unit": "N/mm",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.03,
+     0.01,
+     0.1
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_atrium_zijwaarts_n_mm",
+   "description": "Dun atrium (zacht, zwak): zijwaartse stijfheid van het weefsel bij afwijken van de boog",
+   "unit": "N/mm",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.8,
+     0.5,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_atrium_scheur_n",
+   "description": "Dun atrium (zacht, zwak): zijwaartse belasting waarboven een naaldgat scheurt",
+   "unit": "N",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2,
+     1,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_atrium_doorsnij_n",
+   "description": "Dun atrium (zacht, zwak): belasting op de weefselbrug waarboven de draad doorsnijdt",
+   "unit": "N",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2,
+     1,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_atrium_verbleek_n",
+   "description": "Dun atrium (zacht, zwak): belasting waarboven het weefsel zichtbaar verbleekt (bij een prothese zonder betekenis: ze verbleekt niet)",
+   "unit": "N",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     0.5,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_atrium_terugveer",
+   "description": "Dun atrium (zacht, zwak): deel van de breedte van het naaldgat dat open blijft als de naald eruit is",
+   "unit": "–",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.35,
+     0.2,
+     0.95
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_aorta_dikte_mm",
+   "description": "Kwetsbare aorta (stijf, broos): dikte van het blok",
+   "unit": "mm",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     3,
+     2,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_aorta_e_n_mm2",
+   "description": "Kwetsbare aorta (stijf, broos): young-modulus van het blok (stijfheid van het weefsel)",
+   "unit": "N/mm²",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.12,
+     0.01,
+     0.6
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_aorta_prik_n",
+   "description": "Kwetsbare aorta (stijf, broos): prikkracht van de naaldpunt",
+   "unit": "N",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.8,
+     0.3,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_aorta_snij_n",
+   "description": "Kwetsbare aorta (stijf, broos): snijkracht langs het spoor van de naald",
+   "unit": "N",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.1,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_aorta_wrijving_n_mm",
+   "description": "Kwetsbare aorta (stijf, broos): wrijving langs de schacht per mm in het weefsel",
+   "unit": "N/mm",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.03,
+     0.01,
+     0.1
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_aorta_zijwaarts_n_mm",
+   "description": "Kwetsbare aorta (stijf, broos): zijwaartse stijfheid van het weefsel bij afwijken van de boog",
+   "unit": "N/mm",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2.5,
+     0.5,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_aorta_scheur_n",
+   "description": "Kwetsbare aorta (stijf, broos): zijwaartse belasting waarboven een naaldgat scheurt",
+   "unit": "N",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.6,
+     1,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_aorta_doorsnij_n",
+   "description": "Kwetsbare aorta (stijf, broos): belasting op de weefselbrug waarboven de draad doorsnijdt",
+   "unit": "N",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.4,
+     1,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_aorta_verbleek_n",
+   "description": "Kwetsbare aorta (stijf, broos): belasting waarboven het weefsel zichtbaar verbleekt (bij een prothese zonder betekenis: ze verbleekt niet)",
+   "unit": "N",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     0.5,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_aorta_terugveer",
+   "description": "Kwetsbare aorta (stijf, broos): deel van de breedte van het naaldgat dat open blijft als de naald eruit is",
+   "unit": "–",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.2,
+     0.95
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_prothese_dikte_mm",
+   "description": "Prothese (stijf, sterk, veert niet terug): dikte van het blok",
+   "unit": "mm",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2,
+     2,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_prothese_e_n_mm2",
+   "description": "Prothese (stijf, sterk, veert niet terug): young-modulus van het blok (stijfheid van het weefsel)",
+   "unit": "N/mm²",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.01,
+     0.6
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_prothese_prik_n",
+   "description": "Prothese (stijf, sterk, veert niet terug): prikkracht van de naaldpunt",
+   "unit": "N",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.2,
+     0.3,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_prothese_snij_n",
+   "description": "Prothese (stijf, sterk, veert niet terug): snijkracht langs het spoor van de naald",
+   "unit": "N",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.3,
+     0.1,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_prothese_wrijving_n_mm",
+   "description": "Prothese (stijf, sterk, veert niet terug): wrijving langs de schacht per mm in het weefsel",
+   "unit": "N/mm",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.03,
+     0.01,
+     0.1
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_prothese_zijwaarts_n_mm",
+   "description": "Prothese (stijf, sterk, veert niet terug): zijwaartse stijfheid van het weefsel bij afwijken van de boog",
+   "unit": "N/mm",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     4,
+     0.5,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_prothese_scheur_n",
+   "description": "Prothese (stijf, sterk, veert niet terug): zijwaartse belasting waarboven een naaldgat scheurt",
+   "unit": "N",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     6,
+     1,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_prothese_doorsnij_n",
+   "description": "Prothese (stijf, sterk, veert niet terug): belasting op de weefselbrug waarboven de draad doorsnijdt",
+   "unit": "N",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     4.5,
+     1,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_prothese_verbleek_n",
+   "description": "Prothese (stijf, sterk, veert niet terug): belasting waarboven het weefsel zichtbaar verbleekt (bij een prothese zonder betekenis: ze verbleekt niet)",
+   "unit": "N",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1,
+     0.5,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "or.weefsel_prothese_terugveer",
+   "description": "Prothese (stijf, sterk, veert niet terug): deel van de breedte van het naaldgat dat open blijft als de naald eruit is",
+   "unit": "–",
+   "source": "Eigen modelkeuze bouwer ronde 11.4 (meting scripts/dev/r11_4/proef0_weefsels.ts), geen bron gecontroleerd: een blok van dat materiaal, bedoeld om het gevolg van dezelfde handeling per weefsel te laten verschillen. Een bankproef met dezelfde naald in elk materiaal zou het beslissen. Expertvraag met voorrang (V276): lekt een goede steek in de prothese die in de kinderhartchirurgie het meest gebruikt wordt, en hoeveel ten opzichte van vaatweefsel? Is dat minder, dan gaat alleen deze waarde omlaag.",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.9,
+     0.2,
+     0.95
+    ]
+   ]
   }
  ]
 }
