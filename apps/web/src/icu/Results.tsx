@@ -26,14 +26,6 @@ const SHEET_H = SHEET_COLS[0]!.length * ROW_H + STRIP_H;
 /** Draw every second sample: 250 points per second is finer than the line width at 25 mm/s. */
 const DRAW_STEP = 2;
 
-/**
- * Atrial rate for dissociated P waves on the monitor. In complete AV block the sinus node rate from the engine
- * (baroreflex and drugs included); in JET a drawing convention (the junction outpaces the sinus node).
- */
-export function atrialRateFor(rhythm: Rhythm, hr: number, sinusRate: number): number {
-  return rhythm === 'jet' ? 0.7 * hr : sinusRate;
-}
-
 function gridPath(step: number, w: number, h: number): string {
   const d: string[] = [];
   for (let x = 0; x <= w + 0.01; x += step) d.push(`M${x.toFixed(1)} 0V${h}`);
@@ -44,17 +36,13 @@ const GRID_MINOR = gridPath(1, STRIP_W, SHEET_H);
 const GRID_MAJOR = gridPath(5, STRIP_W, SHEET_H);
 const calPath = (base: number) => `M0 ${base}H2V${base - MM_PER_MV}H7V${base}H${CAL_MM}`;
 
-/**
- * Tegenlezing 17.3a (T3): the ECG gets the atrial rate the monitor draws (in JET the drawing convention of
- * atrialRateFor), so that the monitor and the printed ECG show the same P waves.
- */
-export function ecgEngineInput(ecg: NonNullable<LabResult['ecg']>): NonNullable<LabResult['ecg']> {
-  return { ...ecg, atrialRate: atrialRateFor(ecg.rhythm, ecg.hr, ecg.atrialRate) };
-}
+// Review R17.3a (B1): the monitor and the printed ECG both draw the atrial rate of the model (the sinus node rate stored
+// with the result), also in JET. The earlier drawing convention (0.7 × the junctional rate) made the two disagree with
+// the stored result.
 
 /** The 12-lead ECG of a stored result (signals computed when shown, never stored). */
 export function ecgSheetData(ecg: NonNullable<LabResult['ecg']>, params: EcgParams, seed: number): Ecg12 & { pInT: boolean; pLocked?: boolean } {
-  const e = ecg12(ecgEngineInput(ecg), params, seed);
+  const e = ecg12(ecg, params, seed);
   return { fs: e.fs, leads: e.leads, pInT: e.schedule.pInT, pLocked: e.schedule.pLocked };
 }
 

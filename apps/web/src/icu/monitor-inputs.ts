@@ -1,7 +1,6 @@
 import { beatPlan, dddPacesAtLowerRate, ecgQrsSignII, readEcgParams, type EcgParams } from '@dsim/physio-engine';
 import type { ScenarioRunner } from '@dsim/scenario';
 import { ST_ISCHEMIA_MV, type SignalInputs } from '../monitor/signals';
-import { atrialRateFor } from './Results';
 
 const paramsCache = new WeakMap<object, EcgParams>();
 function ecgParamsOf(r: ScenarioRunner): EcgParams {
@@ -32,7 +31,7 @@ export function inputsFrom(r: ScenarioRunner): SignalInputs {
     peep: s.peep, ppeak: s.ppeak, pplat: s.pplat, tiFraction: r.patient.p.vent.tiFraction,
     rhythm: d.rhythm, paced: d.paced, pacing: s.support.pacing.mode, pacedAtria: s.pacedAtria, pacingBlock: s.pacingBlock, dddLowerRate: dddPacesAtLowerRate(s.pacingBlock, s.hr, s.atrialRate), cpr: d.cpr, map: d.map,
     // Dissociated atrial activity in AV block: the sinus node rate from the engine.
-    atrialRate: atrialRateFor(d.rhythm, d.hr, s.atrialRate),
+    atrialRate: s.atrialRate,
     // Ischaemia shows as ST depression, the same as on a printed strip.
     st: r.patient.ischemia > r.patient.p.adv.isch.onset ? ST_ISCHEMIA_MV : 0,
   };

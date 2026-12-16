@@ -1173,8 +1173,8 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A517** (IC 17.3a, tegenlezing T1–T4) (1) Lopen boezems en kamers los maar varieert de afstand van P tot complex
   over de strook minder dan één PR-interval, dan zegt het ECG dat de P-top op zijn plek lijkt te blijven. (2) Ischemie
   verschuift het ST ook na een breed complex (escape, gepacet, VT), op ECG en monitor. (3) De monitor tekent een breed
-  complex met het teken van het QRS in II uit dezelfde hartvector. Bij JET krijgt het ECG de boezemfrequentie van de
-  monitor (de bestaande tekenconventie 0,7 × de frequentie in `atrialRateFor`). (4) Staat de pacemaker aan zonder
+  complex met het teken van het QRS in II uit dezelfde hartvector. Bij JET tekenen monitor en ECG beide de
+  boezemfrequentie van het model (herzien na review R17.3a, B1: de tekenconventie 0,7 × de frequentie is vervallen). (4) Staat de pacemaker aan zonder
   gepacete slagen in het model, dan tekent het ECG geen spikes en zegt het dat.
 - **A610** (UI, U5a) De trainingsmelding is een `aside` met de naam "Trainingsmelding" (een landmark), niet meer een
   `div` met `role="note"`: een notitie is geen landmark, dus een schermlezer die tussen landmarks springt sloeg de
