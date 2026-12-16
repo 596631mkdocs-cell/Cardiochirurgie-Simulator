@@ -1,6 +1,6 @@
 # Werkstand OK-spoor
 
-Bijgewerkt: 2026-12-14 (11.3 gebouwd op `ronde-11-3-gaten`, gestapeld op #92; tegenlezing T1–T7 verwerkt), 2026-12-14 (review R11.2 verwerkt op `ronde-11-2-herstel-r11-2`, B1–B11), 2026-12-11 (pull request voor de criteria van 11.3 en 11.4, R0; criteria 10.2 herschreven op `ronde-10-2-criteria`, twee beslispunten open), 2026-12-11 (beslispunten 11.4 besloten), 2026-12-10 (criteria 11.4 geschreven op `ronde-11-4-criteria`; 11.3 wacht op review R11.2), 2026-12-10 (11.2a en 11.2b in `main` via #66 en #69, review R11.2 achteraf; criteria 11.3 geschreven en door de gebruiker besloten), 2026-12-07 (11.2b af: twee tegenlezingen verwerkt, pull request op 11.2a; 11.2a af en pull request #66), 2026-12-06 (pull request van het herstel #62; `main` met #51, #52 en #54 binnengehaald), 2026-12-05 (review R11.1 verwerkt, twee tegenlezingen verwerkt, `main` met #49 binnengehaald), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch).
+Bijgewerkt: 2026-12-16 (avond: main #101 binnengehaald in 11.3 en 11.4, `pnpm check` volledig groen), 2026-12-16 (11.4 gebouwd op `ronde-11-4-weefsels`, PR #98 op #93; criteria 10.2 als PR #97; main met de IC-fix #96 binnengehaald), 2026-12-14 (11.3 gebouwd op `ronde-11-3-gaten`, gestapeld op #92; tegenlezing T1–T7 verwerkt), 2026-12-14 (review R11.2 verwerkt op `ronde-11-2-herstel-r11-2`, B1–B11), 2026-12-11 (pull request voor de criteria van 11.3 en 11.4, R0; criteria 10.2 herschreven op `ronde-10-2-criteria`, twee beslispunten open), 2026-12-11 (beslispunten 11.4 besloten), 2026-12-10 (criteria 11.4 geschreven op `ronde-11-4-criteria`; 11.3 wacht op review R11.2), 2026-12-10 (11.2a en 11.2b in `main` via #66 en #69, review R11.2 achteraf; criteria 11.3 geschreven en door de gebruiker besloten), 2026-12-07 (11.2b af: twee tegenlezingen verwerkt, pull request op 11.2a; 11.2a af en pull request #66), 2026-12-06 (pull request van het herstel #62; `main` met #51, #52 en #54 binnengehaald), 2026-12-05 (review R11.1 verwerkt, twee tegenlezingen verwerkt, `main` met #49 binnengehaald), daarvoor 2026-12-03 (11.1 gebouwd, quasi-statisch).
 Branch van deze stand: `ronde-11-3-gaten` (vanaf `ronde-11-2-herstel-r11-2` `6f0c9b7`): subdoel 11.3, de drukproef
 (Q1–Q11); verslag in `docs/verslag-ronde-11-3.md`, wat bij het bouwen besloten is in deel D van
 `docs/rondes/ronde-11.md` ("Bij het bouwen van 11.3").
@@ -16,8 +16,9 @@ Branches van dit spoor:
 | `ronde-11-2-herstel-r11-2` | Review R11.2 verwerkt (B1–B11): contact over de wandvlakken, P3-referentie opnieuw, B6/B8 blokkerend hersteld; tegenlezing T1–T7 verwerkt | #92 naar `main`, voorgesteld RH (anders R2); antwoord in issue #85 |
 | `ronde-11-3-criteria` | Criteria 11.3 (Q1–Q11), vier beslispunten besloten op 10 december; prototype in `scripts/dev/r11_3/` | nog geen (zit in `ronde-11-3-gaten`) |
 | `ronde-11-3-gaten` | 11.3 gebouwd: de drukproef na T1 (Q1–Q11), tegenlezing T1–T7 verwerkt; model `ok-11.3` | 93 naar `ronde-11-2-herstel-r11-2` (stapel op #92), voorgesteld R2 |
+| `ronde-11-4-weefsels` | 11.4 gebouwd: weefsels kussen, atrium, aorta, prothese (W1–W10), tegenlezing T1–T8 verwerkt; export formaat 7 | #98 naar `ronde-11-3-gaten` (stapel op #93), voorgesteld R2 |
 | `ronde-11-4-criteria` | Criteria 11.4 (W1–W10, deel E), vanaf `ronde-11-3-criteria` (brengt dus ook de criteria van 11.3 mee); meting in `scripts/dev/r11_4/`; besloten op 11 december | pull request naar `main`, R0 (alleen criteria) |
-| `ronde-10-2-criteria` | Criteria 10.2 herschreven op het weefsel van ronde 11 (L10–L17), vanaf `main`; meting in `scripts/dev/r10_2/`; beslispunten 1 (naald gaat voor de wondrand) en 2 (volgorde 11.3, 11.4, 10.2) open | nog geen |
+| `ronde-10-2-criteria` | Criteria 10.2 herschreven op het weefsel van ronde 11 (L10–L17), vanaf `main`; meting in `scripts/dev/r10_2/`; beslispunten 1 (naald gaat voor de wondrand) en 2 (volgorde 11.3, 11.4, 10.2) besloten (akkoord voorstellen) | #97 naar `main`, R0 |
 
 ## Waar we zijn
 
@@ -97,11 +98,10 @@ Branches van dit spoor:
    belangrijk), alle verwerkt. Open: de IC-versheidstest (te beslissen, punt 14) en een ontbrekende test in 11.2b
    (verslag, "Wat nog niet klopt"). Speelmoment 11.3: een paar steken zetten en de drukproef lezen; is de rekdrempel
    (besluit 4) goed gelegd?
-2b. **Criteria 11.4** staan in deel E (W1–W10) op `ronde-11-4-criteria`; besloten op 11 december (1 en 2 het voorstel;
+2b. **11.4 is gebouwd** (16 december) op `ronde-11-4-weefsels`, PR #98 op #93 (stapel), voorgesteld R2; verslag `docs/verslag-ronde-11-4.md`, aannames A330–A339, vragen V275–V278 (V276 prothese lek, met voorrang). Open: de start van de taak duurt >1 s op de meetmachine, ook voor het kussen (W10, zie verslag); speelmoment 11.4: elk weefsel kiezen, een steek zetten, de drukproef lezen. Criteria stonden in deel E (W1–W10); besloten op 11 december (1 en 2 het voorstel;
    3: de prothese lekt "zoals in het echt", tot een bron of expert placeholder terugveer 0,90 met eerlijk label en een
    expertvraag met voorrang). Bouwen na 11.3, als stapel op die pull request.
-2c. **Criteria 10.2** herschreven op `ronde-10-2-criteria` (`docs/rondes/ronde-10.md`, L10–L17); de gebruiker beslist
-   over twee punten (naald of wondrand; volgorde van bouwen). Daarna een pull request R0 voor die criteria.
+2c. **Criteria 10.2** (`docs/rondes/ronde-10.md`, L10–L17) staan als R0-PR #97; beide beslispunten besloten. Niet bouwen voor #93 en #98 zijn samengevoegd.
 3. **Speelmoment 11.1** van de gebruiker: T1 en T0 spelen op de laptop; voelt de huid nu echt, en haalt de laptop
    minstens 30 beelden per seconde in T1 (N8)?
 4. **Speelmoment 11.2a**: een rand pakken en everteren; voelt de bediening goed (V251), en is de rekgrens (2) niet te
@@ -200,3 +200,11 @@ R11.1), A296–A303 en V253–V254 (11.2b), A304–A308 en V255–V256 (review R
 A222–A259 en V209–V239 blijven ongebruikt, zodat de volgorde niet terugspringt. De lessen van het OK-spoor: 21–29
 (review R10.0), 36–39 (review R11.1), 41–44 (review R11.2) en 45 (tegenlezing 11.3) in `docs/lessen-uit-reviews.md`; 34 en 35 zijn van het IC-spoor (pull
 requests #49 en #53).
+
+- 16 december: #96 (IC-fix) staat in `main` en is in #93 en #98 binnengehaald. Daarna faalt nog één zware test: r6bA4 S2 (`screeningIds` neemt de nieuwe `or.*`-waarden mee); IC-code, de IC-sessie moet `OK_REGISTER_GROEPEN` daar overslaan (zie commentaar in #93). Stapelregel: #93 en #98 staan open, dus alleen criteria of metingen erna.
+
+- 16 december (middag): `origin/main` (#96, #100, IC-herstellen) is met een merge (geen rebase) binnengehaald in `ronde-11-3-gaten` (schoon, geen conflicten) en daarna `ronde-11-3-gaten` in `ronde-11-4-weefsels` (één conflict in het overzicht van `docs/rondeplan.md`, samengevoegd). Beide gepusht. `pnpm check` op beide: test (1358 en 1391 groen), lint, typecheck, build en e2e (405/405) groen; **zwaar rood op één test**: `content/test/r6bA4.test.ts` S2 "screening dekt elke waarde met een bereik". T1 en `prioriteit.test.ts` zijn groen. Oorzaak bewezen: met `or.json` van `main` is S2 groen; de nieuwe `or.*`-waarden van 11.3 (`or.gat_terugveer` e.a., met bereik) komen via `screeningIds` (`content/test/r6bA4-analyse.ts`, regel 313) in de verwachte screening, terwijl het opgeslagen resultaat ze niet kent. Het is IC-code, dus niet door mij aangepast.
+- Waar we zijn: #93 (11.3) en #98 (11.4) open, CI rood alleen op die ene IC-test. Volgende stap: 11.4 tegenlezing (subagent `tegenlezer`, blind) als de IC-fix er is of de overleg-sessie het accepteert; daarna criteria 10.3 (alleen docs, mag naast twee open PR's). Niet verder bouwen (stapelregel).
+- 16 december (avond): `origin/main` (nu `d877c0a`, met #101: zware test S2 negeert OK-waarden) is met een merge (geen rebase) binnengehaald in `ronde-11-3-gaten` (schoon, alleen drie testbestanden van `main`) en daarna `ronde-11-3-gaten` in `ronde-11-4-weefsels` (schoon). Een andere sessie had dezelfde merges al gepusht (`ec85a48`, `ce059c7`); de bomen waren identiek aan de mijne, dus ik heb niets extra gepusht. `pnpm check` volledig groen op 11.3 (test 1359, zwaar 879, lint, typecheck, build, e2e 405/405) en op 11.4 (test 1392, zwaar 879, lint, typecheck, build, e2e 411/411). De zware S2-test is dus groen met de OK-waarden. Let op: twee keer meldde vitest een worker-timeout (`onTaskUpdate`) ondanks groene tests, door belasting van de machine; draai `pnpm check` nooit twee keer tegelijk. Geen IC-bestanden geraakt, geen nieuwe escalaties.
+- Waar we zijn (na #101): #93 en #98 open, CI hoort groen te worden. Volgende stap: 11.4 tegenlezing (subagent `tegenlezer`), daarna criteria 10.3 (alleen docs). Niet verder bouwen (stapelregel).
+- **Open escalatie voor het IC-spoor (klein, mechanisch):** laat `screeningIds` de ids van `OK_REGISTER_GROEPEN` overslaan, zoals #96 deed voor de vingerafdruk; het opgeslagen resultaat in `docs/kalibratie/` hoeft dan niet opnieuw. Zonder die fix blijft de CI van #93 en #98 rood op S2.

@@ -1392,3 +1392,27 @@ Issue #85. Per punt de bevinding, wat er veranderde en waarom. De gebruiker kan 
    één stap van 1/120 s (kanteling 90°, draaiing ±45°) en een gedraaide greep (60°, ±35°, 0,75 mm) aan beide kanten;
    de getekende wanden overlappen hoogstens 0,05 mm (test `B1 na de tegenlezing`). Met één ronde van het contact of
    zonder de contacten op kruisende ribben faalt die test.
+
+## Bij het bouwen van 11.4 (16 december 2026)
+
+Gebouwd op `ronde-11-4-weefsels`, gestapeld op `ronde-11-3-gaten` (#93). Model blijft `ok-11.3` (besluit 2). Het
+testbestand is `apps/web/src/ok/ronde11-4.test.ts` (W1–W9 en de tegenlezing T1–T8); W10 staat in
+`scripts/dev/r11_4/proef2_rekentijd.ts`.
+
+Kleine keuzes en afwijkingen van de criteria, met reden; de gebruiker kan elk punt terugdraaien:
+
+1. **Q7 R5: de enige wijzigingen aan bestaande testbestanden.** W2 zegt "wat mag veranderen: niets", maar het nieuwe
+   testbestand moet bekend zijn bij de lijsten van N5, P7 en Q7. Drie regels (`ronde11.test.ts` 367 `N5_LATER`,
+   `ronde11-2.test.ts` 167, `ronde11-3.test.ts` 410) noemen `ronde11-4.test.ts`, en twee hashes in `Q7_LIST` en één in
+   `P7_LIST` volgen daaruit. Geen expectatie is veranderd; de regels staan al onder het merk `Q7 R2`.
+2. **De prothese is 2,5 mm dik, niet 2 mm** (tegenlezing T4, A338): de leerboekhap lag in 2 mm precies op de grens.
+3. **Het profiel gaat vóór de naaldschaling** (tegenlezing T1, A339): in de eerste bouw overschreef het profiel de
+   schaling van de naald, zodat in elk weefsel alle naalden gelijk waren.
+4. **W5 na een scheur** (A337): bitgelijk waar niets scheurt; na een scheur gelijk binnen 1e-9 (plaats en piek), de
+   gebeurtenissen exact. Dat geldt ook in het kussen van 11.3 (`scripts/dev/r11_4/proef1_beeld.ts`).
+5. **W4 voor het kussen**: zijn berichten blijven letterlijk zoals ze waren (W2). De melding dat de draad het uitsteekgat
+   uitscheurt noemt de grens daarom alleen in een ander weefsel (A336).
+6. **W10 gemeten in Node** (`proef2_rekentijd.ts`), niet met de browsermeting van `r11_fysica_ok.mjs`: de start van de taak
+   en de stap per weefsel zijn rekenwerk, geen tekenwerk. Zie het verslag voor de getallen en de grens van 1 s.
+7. **Tegenlezing**: acht bevindingen (T1–T8), allemaal verwerkt met een test die eerst faalt of bij een mutatie rood wordt;
+   zie het verslag.

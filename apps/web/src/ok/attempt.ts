@@ -9,7 +9,9 @@ import { AnnulusTask, clockHour, mvParams, MV_FAULT_NL, REGION_NL, RISK_CONSEQUE
 import type { ForcepsSpec } from './forceps';
 import { graspCheck, type HolderSpec } from './holder';
 import { forcepsSpec, holderSpec, needleSpec, withNeedle, type NeedleId, type NeedleSpec } from './needles';
+import { KussenFout } from './kussen';
 import { orParams } from './params';
+import { leesWeefselBlok, weefselKeuze, weefselParams, type WeefselId, type WeefselKeuze } from './weefsel';
 import { needleFrame, OK_MODEL, OrSim, type OkInput, type OrParams, type Stitch, type TaskId, type Vec3 } from './sim';
 
 /** Round 9: which needle from the set the attempt uses (the needle holder always comes with it). Round 10.1: with the
@@ -17,6 +19,8 @@ import { needleFrame, OK_MODEL, OrSim, type OkInput, type OrParams, type Stitch,
 export interface OkSetup {
   needle: NeedleId;
   forceps?: boolean;
+  /** Round 11.4: the tissue of T0 and T1 (not MA); without it, or the pad, the attempt is as it was before 11.4. */
+  weefsel?: WeefselId;
 }
 
 export interface Attempt {
@@ -30,7 +34,7 @@ export interface Attempt {
 
 export function attemptOf(x: OrSim | AnnulusTask): Attempt {
   const sim = x instanceof AnnulusTask ? x.sim : x;
-  const setup: OkSetup | null = sim.opts.needle ? { needle: sim.opts.needle.id, ...(sim.opts.forceps ? { forceps: true } : {}) } : null;
+  const setup: OkSetup | null = sim.opts.needle ? { needle: sim.opts.needle.id, ...(sim.opts.forceps ? { forceps: true } : {}), ...(sim.weefselBlok() ? { weefsel: sim.weefselNaam } : {}) } : null;
   return x instanceof AnnulusTask ? { task: 'MA', sim: x.sim, ma: x, setup } : { task: x.task, sim: x, ma: null, setup };
 }
 
@@ -44,20 +48,25 @@ export function newAttempt(task: TaskId, setup?: OkSetup | null): Attempt {
   const needle = needleSpec(setup.needle);
   const holder = holderSpec();
   const forceps = setup.forceps ? { forceps: forcepsSpec(task) } : {};
+  if (task === 'MA' && setup.weefsel && setup.weefsel !== 'kussen') throw new Error('Bij MA is er geen keuze van het weefsel: de mitralisklep heeft zijn eigen model.');
   if (task === 'MA') return attemptOf(new AnnulusTask(mvParams(), undefined, undefined, { needle, holder, ...forceps }));
-  return attemptOf(new OrSim(withNeedle(orParams(), needle), task, undefined, { needle, holder, ...forceps }));
+  // Round 11.4: another tissue than the pad puts its values over the parameters; the pad stays as it was, bit for bit.
+  const weefsel = setup.weefsel && setup.weefsel !== 'kussen' ? weefselKeuze(setup.weefsel) : null;
+  // The profile goes over the register values first; the needle then scales the forces, as it does in the pad.
+  const p = withNeedle(weefsel ? weefselParams(orParams(), weefsel) : orParams(), needle);
+  return attemptOf(new OrSim(p, task, undefined, { needle, holder, ...forceps, ...(weefsel ? { weefsel } : {}) }));
 }
 
 /** An attempt from exact parameters (and, from round 9, the exact needle and holder): for replays and exports. */
-function exactAttempt(task: TaskId, p: OrParams, seed: number | undefined, mv: MvParams | null, needle?: NeedleSpec, holder?: HolderSpec, forceps?: ForcepsSpec): Attempt {
+function exactAttempt(task: TaskId, p: OrParams, seed: number | undefined, mv: MvParams | null, needle?: NeedleSpec, holder?: HolderSpec, forceps?: ForcepsSpec, weefsel?: WeefselKeuze | null): Attempt {
   const setup = needle && holder ? { needle, holder, ...(forceps ? { forceps } : {}) } : null;
   if (task === 'MA' && mv) return attemptOf(setup ? new AnnulusTask(mv, undefined, undefined, setup, p) : new AnnulusTask(mv, p));
-  return attemptOf(new OrSim(p, task, seed, setup ?? {}));
+  return attemptOf(new OrSim(p, task, seed, weefsel ? { ...(setup ?? {}), weefsel } : setup ?? {}));
 }
 
 /** A new, empty attempt with the same parameters (and the same anatomy for MA). */
 export function freshLike(a: Attempt): Attempt {
-  return exactAttempt(a.task, a.sim.p, a.sim.seed, a.ma ? a.ma.mv : null, a.sim.opts.needle, a.sim.opts.holder, a.sim.opts.forceps);
+  return exactAttempt(a.task, a.sim.p, a.sim.seed, a.ma ? a.ma.mv : null, a.sim.opts.needle, a.sim.opts.holder, a.sim.opts.forceps, a.sim.weefselBlok());
 }
 
 /**
@@ -285,12 +294,16 @@ export function compareAttempts(prev: Attempt, now: Attempt, from: number): Comp
  * Round 8b: the export of an attempt, with its inputs, so that it can be replayed. Round 9 (format 5): with the needle
  * and suture from the set and the needle holder, as numbers, so that the replay does not depend on the register.
  */
+/** The block of the export: the name, every value of the profile (also E and the spring back) and whether it blanches. */
+const weefselBlok = (k: WeefselKeuze) => ({ naam: k.naam, profiel: { ...k.profiel }, verbleekt: k.verbleekt });
+
 export function exportAttempt(a: Attempt) {
   const sim = a.sim;
   return {
     // Round 10.1: format 6 is format 5 with the forceps: its sizes and waiting pose in the setup, its pose in the inputs
     // and the poses. An attempt without a forceps keeps format 4 or 5, byte for byte.
-    format: sim.opts.forceps ? ('dsim-or-poses/6' as const) : sim.opts.needle ? ('dsim-or-poses/5' as const) : ('dsim-or-poses/4' as const),
+    // Round 11.4 (format 7): format 6 with the tissue, when it is not the pad. An attempt in the pad keeps its format, byte for byte.
+    format: sim.weefselBlok() ? ('dsim-or-poses/7' as const) : sim.opts.forceps ? ('dsim-or-poses/6' as const) : sim.opts.needle ? ('dsim-or-poses/5' as const) : ('dsim-or-poses/4' as const),
     // Round 10.0: the version of the OK physics that made this attempt; a replay with another version may differ.
     model: OK_MODEL,
     task: a.task,
@@ -298,6 +311,7 @@ export function exportAttempt(a: Attempt) {
     seed: sim.seed,
     mv: a.ma ? a.ma.mv : null,
     setup: sim.opts.needle && sim.opts.holder ? { needle: sim.opts.needle.id, spec: sim.opts.needle, holder: sim.opts.holder, ...(sim.opts.forceps ? { forceps: sim.opts.forceps } : {}) } : null,
+    ...(sim.weefselBlok() ? { weefsel: weefselBlok(sim.weefselBlok() as WeefselKeuze) } : {}),
     noise_floor_mm: sim.noise.value,
     events: sim.events,
     stitches: sim.stitches,
@@ -328,6 +342,8 @@ export interface OkExport {
   input: OkInput[];
   setup?: { spec: NeedleSpec; holder: HolderSpec; forceps?: ForcepsSpec } | null;
   model?: string;
+  /** Round 11.4 (format 7): the tissue and its values, so that a replay does not depend on the register. */
+  weefsel?: { naam: string; profiel: Record<string, number>; verbleekt: boolean };
   /** The outcome as it was when the export was made (not used for the replay, only compared with it). */
   stitches?: unknown[];
   holes?: unknown[];
@@ -347,12 +363,13 @@ export interface ReadExport {
 
 /** An attempt replayed from its export (format 4, 5 or 6). Parameters the export does not have yet come from the register. */
 export function fromExport(json: OkExport): Attempt {
-  const a = exactAttempt(json.task, { ...orParams(), ...json.params }, json.seed, json.mv, json.setup?.spec, json.setup?.holder, json.setup?.forceps);
+  const weefsel = json.weefsel ? leesWeefselBlok(json.weefsel) : null;
+  const a = exactAttempt(json.task, { ...orParams(), ...json.params }, json.seed, json.mv, json.setup?.spec, json.setup?.holder, json.setup?.forceps, weefsel);
   feed(a, json.input);
   return a;
 }
 
-const EXPORT_FORMAT = /^dsim-or-poses\/[456]$/;
+const EXPORT_FORMAT = /^dsim-or-poses\/[4567]$/;
 const TASKS: TaskId[] = ['T0', 'T1', 'MA'];
 
 /**
@@ -369,17 +386,23 @@ export function readExport(text: string): ReadExport {
     throw new Error('Dit bestand is geen geldige JSON.');
   }
   if (!json || typeof json !== 'object' || typeof json.format !== 'string' || !EXPORT_FORMAT.test(json.format)) {
-    throw new Error('Dit bestand is geen export van de OK-simulator (verwacht: "format": "dsim-or-poses/4", "/5" of "/6").');
+    throw new Error('Dit bestand is geen export van de OK-simulator (verwacht: "format": "dsim-or-poses/4", "/5", "/6" of "/7").');
   }
   if (!json.task || !TASKS.includes(json.task)) throw new Error('Deze export noemt geen taak die de OK-simulator kent (T0, T1 of MA).');
   if (!json.params || typeof json.params !== 'object') throw new Error('Deze export kan niet worden nagespeeld: de parameters ontbreken.');
   if (!Array.isArray(json.input)) throw new Error('Deze export kan niet worden nagespeeld: de invoer ontbreekt (een export van vóór ronde 8b).');
+  // Round 11.4: the block of the tissue belongs to format 7 and is read with the reason when it cannot be used.
+  if (json.format === 'dsim-or-poses/7') leesWeefselBlok(json.weefsel);
+  else if (json.weefsel !== undefined) throw new Error('Deze export heeft een blok "weefsel" maar niet het formaat dsim-or-poses/7: het weefsel hoort bij dat formaat.');
+  if (json.task === 'MA' && json.weefsel !== undefined) throw new Error('Deze export noemt een weefsel bij taak MA: daar is geen keuze van het weefsel.');
   if (json.task === 'MA' && !json.mv) throw new Error('Deze export kan niet worden nagespeeld: de anatomie van de mitralisklep ontbreekt.');
   const exp = json as OkExport;
   let attempt: Attempt;
   try {
     attempt = fromExport({ ...exp, mv: exp.mv ?? null });
-  } catch {
+  } catch (e) {
+    // Round 11.4: a tissue that does not fit its parameters says which value, with its register id.
+    if (exp.weefsel !== undefined && e instanceof KussenFout) throw new Error(`Deze export kan niet worden nagespeeld: ${e.message}`);
     throw new Error('Deze export kan niet worden nagespeeld: de parameters of de invoer zijn beschadigd.');
   }
   const sim = attempt.sim;
