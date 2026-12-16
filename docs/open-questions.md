@@ -471,6 +471,9 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   klinisch van belang (nu 30 mmHg en elke opening, A311)?
 - **V260** (ronde 11.3) Moeten een schuine insteek en herhaald wrikken op zichzelf lekken, ook als ze het gat niet
   zijwaarts belasten (A312)?
+- **V276** (review R11.3, B1) Tellen de zijwaartse belasting van de naald en die van de draad op hetzelfde gat bij elkaar
+  op voor de blijvende rek, of telt de grootste (nu de grootste, A330)? En blijft een gat dat de draad al
+  doorsneed of scheurde zijn eerdere rek houden?
 - **V380** (review R17.3a, B1 en B6) Welke boezemfrequentie ziet een clinicus op het ECG bij JET na een correctie bij een
   zuigeling (de sinusfrequentie, die dan trager is dan de junctionele, of niet te zien) en vanaf welke kamerfrequentie
   is een breed gepacet complex op een 12-afleidingen-ECG niet meer af te lezen? Het model toont nu de sinusfrequentie

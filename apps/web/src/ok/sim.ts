@@ -156,6 +156,8 @@ export const T0_FIELD = { x: 36, z: 22 };
 /** Round 10.0: where a load on the tissue comes from. Each source keeps its own maximum. */
 export const LOAD_SOURCES = ['punt', 'overkant', 'zijwaarts', 'draad', 'naaldlijf', 'kaken'] as const;
 export type LoadSource = (typeof LOAD_SOURCES)[number];
+/** Review R11.3 (B1): the two sources of the load on a hole that have a limit of their own. */
+type Bron = 'naald' | 'draad';
 export const LOAD_NL: Record<LoadSource, string> = {
   punt: 'punt bij het indrukken',
   overkant: 'punt bij het uitsteken',
@@ -341,6 +343,11 @@ const JAW_PATH_MAX = 720;
 const PULL_SUB_MM = 0.25;
 const PULL_SUB_S = 1 / 240;
 const PULL_SUB_MAX = 4000;
+/**
+ * Review R11.3 (B3): `dt / PULL_SUB_S` of a frame that is a whole number of substeps in exact arithmetic comes out a hair
+ * above it when the frame time is a sum of other frame times; that is no extra substep. Rounding noise, not a model value.
+ */
+const PULL_SUB_ROUND = 1e-6;
 /** Round 10.0: points sampled along the needle for the length that is out of the tissue. */
 const FREE_SAMPLES = 720;
 /** Round 10.0: a source is named in the debrief from half a hundredth of a newton (what the debrief shows as above 0,00 N). */
@@ -852,6 +859,12 @@ export class OrSim {
   private piekLen: number[] = [];
   /** Round 11.3 (tegenlezing T4): the limit the largest load of each hole is a part of. */
   private piekGrens: number[] = [];
+  /**
+   * Review R11.3 (B1): per hole and per source (needle, thread) the largest load as a part of that source's own limit.
+   * The stretch of a hole is the largest of the stretches of the sources: the one `piek` keeps (the largest fraction) can
+   * be the smaller stretch when the limits differ, and more load would then leave a hole less stretched.
+   */
+  private piekBron: Record<Bron, number[]> = { naald: [], draad: [] };
   /** Round 11.3 (tegenlezing T1): why no thread lies in a hole, where the sim knows it. */
   private zonderDraad: (Zonder | undefined)[] = [];
   /** Round 11.3 (tegenlezing T3): holes of a bite the model could not judge (11.2b). */
@@ -891,7 +904,8 @@ export class OrSim {
     checkLek(this.lp, LEK_IDS);
     if (opts.needle && !(opts.needle.suture > 0 && Number.isFinite(opts.needle.suture))) throw new KussenFout(`De draad moet een dikte groter dan nul hebben (${opts.needle.suture} mm): ${uspDiameterId(opts.needle.usp)}.`);
     // Round 11.3 (les 11): the holes' load is read as a part of these limits, and the stretch divides by the stiffness.
-    for (const key of ['lateralK', 'tearForce', 'cutThroughForce'] as const) if (!(p[key] > 0)) throw new KussenFout(`De waarde ${p[key]} moet groter dan nul zijn: ${OR_PARAM_IDS[key]}.`);
+    // Review R11.3 (B6): and finite; infinity passes `> 0` and makes every load a part of nothing.
+    for (const key of ['lateralK', 'tearForce', 'cutThroughForce'] as const) if (!(p[key] > 0 && Number.isFinite(p[key]))) throw new KussenFout(`De waarde ${p[key]} moet een eindig getal groter dan nul zijn: ${OR_PARAM_IDS[key]}.`);
     if (task !== 'MA') {
       this.work = this.workArea();
       const spec = meshSpec(this.kp, task, this.work, p.tentSigma, p.thickness, KUSSEN_IDS);
@@ -1136,7 +1150,7 @@ export class OrSim {
       this.trail = [{ t: ts, pose: q }];
       this.fTrail = fq ? [{ t: ts, pose: fq }] : [];
       this.stepsTaken++;
-      for (const [idx, load] of this.holeLoad) this.notePiek(idx, load, this.p.tearForce);
+      for (const [idx, load] of this.holeLoad) this.notePiek(idx, load, this.p.tearForce, 'naald');
       this.opts.afterStep?.();
       if (!shown || this.force.tissue > shown.tissue) shown = { ...this.force };
       // The simulation moved the needle itself (a fresh needle, or back onto its track): the hand must follow first.
@@ -1803,17 +1817,22 @@ export class OrSim {
 
   /** Record a load on the tissue in the maximum of its source (round 10.0), where the load arises. */
   private note(source: LoadSource, f: number) {
-    if (source === 'draad' && this.exitIdx >= 0) this.notePiek(this.exitIdx, f, this.p.cutThroughForce);
+    if (source === 'draad' && this.exitIdx >= 0) this.notePiek(this.exitIdx, f, this.p.cutThroughForce, 'draad');
     if (f > this.loadPeaks[source]) this.loadPeaks[source] = f;
   }
 
   /** Round 11.3: hole `idx` carried `load` against `limit`; a hole whose polyline grew since it was last read starts again. */
-  private notePiek(idx: number, load: number, limit: number) {
+  private notePiek(idx: number, load: number, limit: number, bron: Bron) {
     const hole = this.holes[idx];
     if (!hole) return;
-    if ((this.piekLen[idx] ?? 1) !== hole.length) this.piek[idx] = 0;
+    if ((this.piekLen[idx] ?? 1) !== hole.length) {
+      this.piek[idx] = 0;
+      this.piekBron.naald[idx] = 0;
+      this.piekBron.draad[idx] = 0;
+    }
     this.piekLen[idx] = hole.length;
     const u = Math.min(1, load / limit);
+    if (u > (this.piekBron[bron][idx] ?? 0)) this.piekBron[bron][idx] = u;
     if (u > (this.piek[idx] ?? 0)) {
       this.piek[idx] = u;
       this.piekGrens[idx] = limit;
@@ -1844,9 +1863,11 @@ export class OrSim {
       spleet: h.slice(1).reduce((a, q, k) => a + dist(h[k] as Vec3, q), 0),
       piek: piek[i] ?? 0,
       grens: (piek[i] ?? 0) > 0 ? this.piekGrens[i] : undefined,
+      bronnen: (this.piekLen[i] ?? 1) === h.length ? [{ piek: this.piekBron.naald[i] ?? 0, grens: this.p.tearForce }, { piek: this.piekBron.draad[i] ?? 0, grens: this.p.cutThroughForce }] : [],
       draad: draad[i] ? suture : 0,
       zonder: draad[i] ? null : busy && (i === this.entryIdx || i === this.exitIdx) ? 'naald_in' : (this.zonderDraad[i] ?? 'teruggetrokken'),
-      nietBeoordeeld: this.gatNietBeoordeeld[i] === true,
+      // Review R11.3 (B2): a thread of a completed stitch lies in it, so the stitch was judged; an earlier bite the model could not judge stays counted apart.
+      nietBeoordeeld: this.gatNietBeoordeeld[i] === true && !draad[i],
     }));
     return drukproef(gaten, { young: this.kp.young, nu: this.kp.poisson, lateralK: this.p.lateralK, tearForce: this.p.tearForce, kanaal: this.p.thickness }, this.lp);
   }
@@ -2409,7 +2430,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
   private holeLoadAt(idx: number, pose: NeedlePose): { load: number; h: ReturnType<OrSim['holeOnNeedle']> } {
     const h = this.holeOnNeedle(idx, pose);
     const load = h ? this.p.lateralK * this.holeDrag(idx, h.q, h.on, false) : 0;
-    this.notePiek(idx, load, this.p.tearForce);
+    this.notePiek(idx, load, this.p.tearForce, 'naald');
     return { load, h };
   }
 
@@ -2762,7 +2783,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     const pull = this.pull as Pull;
     const sw0 = pull.sw;
     const sw1 = this.swage();
-    const n = Math.min(PULL_SUB_MAX, Math.max(1, Math.ceil(dist(sw0, sw1) / PULL_SUB_MM), Math.ceil(dt / PULL_SUB_S)));
+    const n = Math.min(PULL_SUB_MAX, Math.max(1, Math.ceil(dist(sw0, sw1) / PULL_SUB_MM), Math.ceil(dt / PULL_SUB_S - PULL_SUB_ROUND)));
     const h = dt / n;
     const strength = this.opts.needle?.strength;
     const tr = pull.track;
@@ -3088,7 +3109,10 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
 
   private completeStitch() {
     const s = this.current as Stitch;
-    for (const idx of [this.entryIdx, this.exitIdx]) if (idx >= 0) this.draadIn[idx] = true;
+    for (const idx of [this.entryIdx, this.exitIdx]) if (idx >= 0) {
+      this.draadIn[idx] = true;
+      this.gatNietBeoordeeld[idx] = false;
+    }
     this.entryIdx = -1;
     this.exitIdx = -1;
     s.tEnd = this.t;
