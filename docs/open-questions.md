@@ -481,3 +481,7 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
 - **V277** (ronde 11.4) Hoe dun is een atriumwand en een aortawand bij een kind, en vraagt een oefening een steek door de
   volle wand (A330; besluit 1 van 11 december, ronde 13)?
 - **V278** (ronde 11.4) Mag een prothese verbleken, of heeft ze een ander signaal van te hard drukken (A334)?
+- **V380** (review R17.3a, B1 en B6) Welke boezemfrequentie ziet een clinicus op het ECG bij JET na een correctie bij een
+  zuigeling (de sinusfrequentie, die dan trager is dan de junctionele, of niet te zien) en vanaf welke kamerfrequentie
+  is een breed gepacet complex op een 12-afleidingen-ECG niet meer af te lezen? Het model toont nu de sinusfrequentie
+  en meldt overlap bij minder dan 15 ms tussen T-top en volgend complex (A518).
