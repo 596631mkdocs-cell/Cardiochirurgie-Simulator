@@ -169,3 +169,18 @@ waar het vandaan komt.
     (een gat dat ook zonder oprekking lekt, lekt van de naald), en zeg bij iets dat ontbreekt waarom het ontbreekt
     (teruggetrokken, verloren, niet af). Toets met een geval op de grens tussen twee oorzaken. (Tegenlezing 11.3, T1
     en T2.)
+45. **Eén getal, één bron, ook voor wat je tekent.** Twee weergaven van hetzelfde (monitor en afgedrukt ECG) mogen niet
+    elk een eigen omzetting op een opgeslagen modelwaarde toepassen; toets de getekende waarde tegen de opgeslagen waarde
+    zelf, niet tegen de andere tekening. (Review R17.3a, B1.)
+46. **Een tekening is het monster, punt voor punt.** Geen afkappen op een rij, geen overslaan van monsters
+    (spikes van 3 ms verdwijnen bij elke tweede). Toets elk getekend punt tegen zijn monster, met de extreme waarden en
+    de ondergrens van het register. (Review R17.3a, B2 en B3.)
+47. **Een toestand die tijdens iets lopends verandert, hoort bij het lopende ding vastgelegd.** Teken, polariteit en
+    ST bij het begin van een slag bewaren; toets de wissel midden in een slag en de omgekeerde wissel. (Review R17.3a, B5.)
+48. **Beide randen van een toegestaan bereik, samen.** Waarden die elk binnen hun bereik liggen, kunnen samen een
+    onmogelijke toestand geven: toets de hoeken van het bereik en laat de app een melding geven in plaats van een
+    uitzondering. (Review R17.3a, B4.)
+49. **Zegt een meetproef wanneer ze niet meet?** Een meetfunctie met een venster (spikes, QRS-randen, ST) heeft een
+    snelheid waarboven het venster overlapt; markeer dat expliciet, toets de meting buiten dat gebied tegen het model, en
+    toets dat het uitzonderingsgebied geen mutatie verbergt. Controleer ook afleidingen van afleidingen op elk monster, niet
+    alleen hun som. (Review R17.3a, B6 en B7.)

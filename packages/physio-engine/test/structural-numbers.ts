@@ -127,6 +127,7 @@ export const STRUCTURAL_NUMBERS: StructuralNumber[] = [
   // ecg12.ts (round 17.3a): the shape of the drawing; every clinical shape value is in the register (ecg.*).
   { file: 'ecg12.ts', value: 6, context: 'CHEST_LEAD_COUNT = 6', reason: 'structuur: zes borstwandafleidingen V1–V6' },
   { file: 'ecg12.ts', value: 500, context: 'ECG12_FS_HZ = 500', reason: 'ECG-papier (17.3a): bemonstering 500 Hz, strook van 10 s, 3 s aanloop zodat staarten van eerdere slagen er zijn; geen klinische waarde' },
+  { file: 'ecg12.ts', value: 0.015, context: 'ECG_MIN_GAP_S = 0.015', reason: 'weergave (review R17.3a, B6): onder deze ruimte tussen T-top en volgend complex is het blad niet af te lezen; drempel van de tekening, geen klinische waarde' },
   { file: 'ecg12.ts', value: 10, context: 'ECG12_STRIP_S = 10', reason: 'ECG-papier (17.3a): bemonstering 500 Hz, strook van 10 s, 3 s aanloop zodat staarten van eerdere slagen er zijn; geen klinische waarde' },
   { file: 'ecg12.ts', value: 3, context: 'LEAD_IN_S = 3', reason: 'ECG-papier (17.3a): bemonstering 500 Hz, strook van 10 s, 3 s aanloop zodat staarten van eerdere slagen er zijn; geen klinische waarde' },
   { file: 'ecg12.ts', value: 20, context: 'MIN_HR = 20', reason: 'tekenconventie: dezelfde ondergrens van de frequentie als de monitor (signals.ts MIN_HR), zodat een tekening nooit stilvalt' },
