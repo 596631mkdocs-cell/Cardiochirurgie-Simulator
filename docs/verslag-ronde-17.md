@@ -406,3 +406,20 @@ en T4 waren rood; T5 en T7 zijn tests die er nog niet waren en vangen hun mutati
 - `r17_3_referentie.ts --controle`: 462 runs, gelijk buiten de vrijgestelde runs, vrijgesteld en veranderd 42 van 42.
   `r17_1_referentie.ts --controle`: 420 runs gelijk, 42 vrijgesteld.
 - Analyse R6bA4 en `prioriteit.md` opnieuw gemaakt (register `ecg.*`, K6 0.9.0).
+
+## Herstel review R17.3a (issue #91, B1–B7)
+
+Alle zeven bevindingen nagespeeld en gereproduceerd; elk met een test die zonder herstel faalt.
+
+- **B1** Monitor en ECG volgen bij JET de boezemfrequentie van het model (0,7-conventie vervallen).
+- **B2, B3** Blad zonder afkappen, hoogte volgt de monsters; elk monster getekend (spikes van 3 ms blijven).
+- **B4** `ecgParamsProblem`: onverenigbare RBTB-combinatie geeft een melding in de uitslag. Let op: bij een lang RBTB (137,5 ms)
+  stopt de meetfunctie vroeg (76 ms gemeten) en meet daarom een andere as (41° tegen 65°); het getekende complex heeft de
+  registeras (65,0°, uit het volledige oppervlak). Dat is een grens van de meetfunctie, geen fout van het ECG.
+- **B5** Polariteit en ST per slag vastgelegd bij het begin van de slag.
+- **B6** Onbetrouwbare metingen bij overlap (< 15 ms) staan expliciet in de controle (`unreliable`) en als melding in de
+  uitslag; de A-spikevenster van de meetfunctie sluit de V-spike van de vorige slag uit (VVI 180 en 200/min werd A+V);
+  ST wordt nu op elk complex getoetst.
+- **B7** aVR, aVL en aVF elk tegen hun Goldberger-identiteit; mutatie "aVR en aVL verwisseld".
+
+Referentie N1 niet opnieuw gemaakt: de engine en de runner veranderen niet, alleen de weergave en de meetproef. Open: V380, A518.
