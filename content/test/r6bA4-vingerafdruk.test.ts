@@ -2,7 +2,8 @@
 // (or.json, needles.json, mv.json) must not make the stored analysis stale; a change in an IC register must.
 import { describe, expect, it } from 'vitest';
 import { REGISTER_FILES } from '@dsim/parameters';
-import { IC_REGISTER_FILES, OK_REGISTER_GROEPEN, leesResultaat, modelVingerafdruk, registerVingerafdruk } from './r6bA4-analyse';
+import { IC_REGISTER_FILES, OK_REGISTER_GROEPEN, leesResultaat, modelVingerafdruk, registerVingerafdruk, isOkWaarde } from './r6bA4-analyse';
+import { SCENARIOS } from '../index';
 
 const kopie = (): { group: string; parameters: { id: string; [k: string]: unknown }[] }[] => JSON.parse(JSON.stringify(REGISTER_FILES));
 const bestand = (f: ReturnType<typeof kopie>, groep: string) => {
@@ -57,5 +58,14 @@ describe('vingerafdruk R6bA4: alleen de IC-registers', () => {
     const g = kopie();
     wijzig(bestand(g, 'or'));
     expect(registerVingerafdruk(g)).toBe(doc.model.register);
+  });
+});
+
+describe('screening: OK-waarden tellen niet mee voor de versheid', () => {
+  it('isOkWaarde herkent waarden uit or, mv en naald en laat IC-waarden met rust', () => {
+    const s = SCENARIOS[0]!;
+    expect(isOkWaarde(s, 'or.needle_radius_mm')).toBe(true);
+    expect(isOkWaarde(s, 'bestaat.niet')).toBe(false);
+    expect(isOkWaarde(s, 'ecg.rbbb.dur_ms')).toBe(false);
   });
 });
