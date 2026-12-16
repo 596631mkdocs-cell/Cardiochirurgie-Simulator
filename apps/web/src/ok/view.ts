@@ -19,7 +19,7 @@ import { holderAxis, type Grip } from './holder';
 import { joinWoundNormals, PAD_D, PAD_W, padGeometry, padSide } from './padvlak';
 import { drawSizes, type DrawSizes } from './scale';
 import { indentForce, needlePoint, type OrSim, type Vec3 } from './sim';
-import { WEEFSEL_KLEUR } from './weefsel';
+import { verbleekt, WEEFSEL_KLEUR } from './weefsel';
 
 const TISSUE = new THREE.Color('#b8524f');
 const PALE = new THREE.Color('#f2d9d2');
@@ -691,7 +691,7 @@ export class OrView {
       pos.setXYZ(i, x + dx, dy, z + dz);
       c.setRGB(this.baseCol[i * 3] as number, this.baseCol[i * 3 + 1] as number, this.baseCol[i * 3 + 2] as number);
       // Round 11.4: a prosthesis does not blanch (the panel says so); the other tissues do.
-      for (const l of sim.opts.weefsel?.verbleekt === false ? [] : loads) {
+      for (const l of verbleekt(sim.opts.weefsel) ? loads : []) {
         const w = Math.exp(-((x - l.x) ** 2 + (z - l.z) ** 2) / b2) * Math.max(0, Math.min(1, (l.f - BLANCH_FROM * p.blanchForce) / p.blanchForce));
         if (w > 0) c.lerp(PALE, Math.min(BLANCH_MAX, w));
       }

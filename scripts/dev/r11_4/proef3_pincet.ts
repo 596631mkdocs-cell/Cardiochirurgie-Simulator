@@ -16,8 +16,8 @@ for (const w of WEEFSELS) {
   for (const hoek of [20, 40, 60, 80]) {
     const spec = needleSpec('pp5_h13_rond');
     const k = w === 'kussen' ? undefined : weefselKeuze(w);
-    const base0: OrParams = { ...withNeedle(orParams(), spec), noiseFloorS: 1 };
-    const sim = new OrSim(k ? weefselParams(base0, k) : base0, 'T1', 4242, { needle: spec, holder: holderSpec(), forceps: forcepsSpec('T1'), ...(k ? { weefsel: k } : {}) });
+    const base0: OrParams = { ...withNeedle(k ? weefselParams(orParams(), k) : orParams(), spec), noiseFloorS: 1 };
+    const sim = new OrSim(base0, 'T1', 4242, { needle: spec, holder: holderSpec(), forceps: forcepsSpec('T1'), ...(k ? { weefsel: k } : {}) });
     const base: ForcepsPose = { ...forcepsSpec('T1').start };
     for (let i = 0; i < 80; i++) sim.update(FRAME, park, 200, 0, 0, base);
     const up = (p: Vec3, open: number, pitch = 90): ForcepsPose => ({ p, yaw: 90, pitch, turn: 0, open });

@@ -169,3 +169,10 @@ waar het vandaan komt.
     (een gat dat ook zonder oprekking lekt, lekt van de naald), en zeg bij iets dat ontbreekt waarom het ontbreekt
     (teruggetrokken, verloren, niet af). Toets met een geval op de grens tussen twee oorzaken. (Tegenlezing 11.3, T1
     en T2.)
+46. **Een laag die waarden overschrijft, wist wat een eerdere laag schaalde.** Zet een nieuw profiel (weefsel, patiënt)
+    zijn waarden over een afgeleide grootheid heen, dan verdwijnt de schaling van de laag die erna of ervoor kwam (de
+    naald op prik-, scheur- en doorsnijkracht). Toets elke combinatie van de lagen, niet alleen de standaardnaald, en
+    controleer bij het naspelen dat de parameters die combinatie zijn. (Tegenlezing 11.4, T1.)
+47. **Een proefwaarde op de grens van een andere grens.** Een dikte of maat waarbij de leerboekhandeling precies op een
+    drempel ("te diep") valt, slaagt alleen door gelijkheid. Toets de marge van de goede handeling in elke variant.
+    (Tegenlezing 11.4, T4.)

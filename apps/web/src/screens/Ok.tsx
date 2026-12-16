@@ -6,7 +6,7 @@ import { angleOnNeedle } from '../ok/geometry';
 import { bestGrasp, driveIdeal, jawLowest, padBite, pronate } from '../ok/holder';
 import { DRUKPROEF_NOTE, drukproefRegels } from '../ok/lek';
 import { needleSpec, TASK_NEEDLES, type NeedleId } from '../ok/needles';
-import { weefselNote, weefselKeuze, WEEFSELS, WEEFSEL_NL, type WeefselId } from '../ok/weefsel';
+import { verbleekt, voorWeefsel, weefselNote, weefselKeuze, WEEFSELS, WEEFSEL_NL, type WeefselId } from '../ok/weefsel';
 import { SKID_TEXT } from '../ok/pad';
 import type { DrawSizes } from '../ok/scale';
 import { needleFrame, needlePoint, needleTangent, OrSim, padPredictions, PHASE_NL, PINCET_GRENZEN, punctureThreshold, surfaceAngle, WEEFSEL_NOTE, wondNote, type TaskId, type Vec3 } from '../ok/sim';
@@ -74,7 +74,7 @@ function LoadBar({ value, limit, blanch }: { value: number; limit: number; blanc
   return (
     <span className={`ok-bar ok-bar-${level}`} role="img" aria-label={`${nl(value, 2)} N van ${nl(limit, 1)} N`}>
       <span className="ok-bar-fill" style={{ width: pct(value) }} />
-      <span className="ok-bar-mark" style={{ left: pct(blanch) }} />
+      {Number.isFinite(blanch) && <span className="ok-bar-mark" style={{ left: pct(blanch) }} />}
     </span>
   );
 }
@@ -217,7 +217,7 @@ function DrukproefPanel({ sim }: { sim: OrSim }) {
     <Panel title="Drukproef">
       <p className="small" role="status" data-testid="ok-drukproef">{d.melding}</p>
       {d.gaten.length > 0 && <ul className="small" data-testid="ok-drukproef-gaten">{drukproefRegels(d).map((r) => <li key={r}>{r}</li>)}</ul>}
-      <p className="small muted" data-testid="ok-drukproef-model">{DRUKPROEF_NOTE}</p>
+      <p className="small muted" data-testid="ok-drukproef-model">{voorWeefsel(DRUKPROEF_NOTE, sim.weefselBlok())}</p>
     </Panel>
   );
 }
@@ -814,7 +814,7 @@ export function OkSim() {
                   {sim.phase === 'indrukken' && <tr><th scope="row">Prikgrens bij deze hoek</th><td className="tab right">{nl(sim.force.tissue, 2)} van {nl(punctureThreshold(sim.p, angle), 2)} N</td></tr>}
                   <tr>
                     <th scope="row">Belasting van het weefsel nu <span className="muted">(modelwaarde)</span></th>
-                    <td className="tab right strong" data-testid="ok-load">{nl(sim.force.tissue, 2)} N <LoadBar value={sim.force.tissue} limit={limit} blanch={sim.p.blanchForce} /></td>
+                    <td className="tab right strong" data-testid="ok-load">{nl(sim.force.tissue, 2)} N <LoadBar value={sim.force.tissue} limit={limit} blanch={verbleekt(sim.opts.weefsel) ? sim.p.blanchForce : Infinity} /></td>
                   </tr>
                   <tr><th scope="row">Grootste belasting binnen dit beeld <span className="muted">(modelwaarde)</span></th><td className="tab right" data-testid="ok-load-peak">{nl(sim.forcePeak.tissue, 2)} N</td></tr>
                   <tr><th scope="row">Weerstand aan de naald <span className="muted">(modelwaarde)</span></th><td className="tab right">{nl(sim.force.needle, 2)} N</td></tr>
@@ -825,7 +825,7 @@ export function OkSim() {
                 </tbody></table>
               )}
             {sim.kussen && <p className="muted small" data-testid="ok-weefselmodel">{WEEFSEL_NOTE}</p>}
-            <p className="muted small">De balk loopt tot de scheurgrens ({nl(sim.p.tearForce, 1)} N), bij het doorhalen tot de doorsnijgrens ({nl(sim.p.cutThroughForce, 1)} N); het streepje is de verbleekgrens ({nl(sim.p.blanchForce, 1)} N).</p>
+            <p className="muted small">De balk loopt tot de scheurgrens ({nl(sim.p.tearForce, 1)} N), bij het doorhalen tot de doorsnijgrens ({nl(sim.p.cutThroughForce, 1)} N); {verbleekt(sim.opts.weefsel) ? `het streepje is de verbleekgrens (${nl(sim.p.blanchForce, 1)} N).` : 'deze prothese verbleekt niet: er is geen streepje en geen kleursignaal.'}</p>
             <ol className="ok-events small">{sim.events.slice(-5).reverse().map((e, i) => <li key={`${e.t}-${i}`} className={`ev-${e.kind}`}>{nl(e.t, 1)} s · {e.text}</li>)}</ol>
           </Panel>
           {!ma && <PadComparison sim={sim} />}

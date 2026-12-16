@@ -65,7 +65,7 @@ import { copyPose, forcepsAxis, forcepsTips, type ForcepsPose, type ForcepsSpec 
 import { angleOnNeedle, BASE_FRAME, cross as cross3, deg, dist, distanceToCircle, dot, inFrame, nearestOnCircle, needleFrame, needlePoint, needleTangent, planar, rad, surfaceAngle, type NeedleFrame, type Vec3 } from './geometry';
 import { armAxis, bestGrasp, graspCheck, jawLowest, risingSide, type Grip, type HolderSpec, type Hoogte, type NeedleGeom, type NeedlePose } from './holder';
 import { KussenFout, KussenToestand, meshFor, meshSpec, type KussenParams } from './kussen';
-import { checkDikte, checkParams, checkProfiel, weefselNote, WEEFSEL_NL, type WeefselKeuze } from './weefsel';
+import { checkDikte, checkParams, checkProfiel, voorWeefsel, weefselNote, WEEFSEL_NL, type WeefselKeuze } from './weefsel';
 import { drukproef, checkLek, DRUKPROEF_NOTE, drukproefRegels, type Drukproef, type Gat, type LekParams, type Zonder } from './lek';
 import { uspDiameterId, type NeedleSpec } from './needles';
 import { kanteling, poseNaarMateriaal, poseNaarWereld, puntNaarWereld, type Rand } from './naaldrand';
@@ -896,7 +896,7 @@ export class OrSim {
       if (task === 'MA') throw new KussenFout('Bij MA is er geen keuze van het weefsel: de mitralisklep heeft zijn eigen model.');
       checkProfiel(opts.weefsel.naam, opts.weefsel.profiel);
       checkDikte(opts.weefsel.naam, opts.weefsel.profiel.thickness, { minDepth: p.minDepth, sameHole: p.sameHole, topLayer: this.kp.topLayer, holdDepth: this.kp.holdDepth });
-      checkParams(opts.weefsel, p);
+      checkParams(opts.weefsel, p, opts.needle);
     }
     if (this.kp.stepsPerS <= 0 || !Number.isFinite(this.kp.stepsPerS)) throw new KussenFout(`De vaste stap moet een positief aantal per seconde zijn (${this.kp.stepsPerS}): ${KUSSEN_IDS.stepsPerS}.`);
     if (!Number.isInteger(this.kp.maxSteps) || this.kp.maxSteps < 1) throw new KussenFout(`Het plafond van stappen per beeld moet een geheel getal van minstens één zijn (${this.kp.maxSteps}): ${KUSSEN_IDS.maxSteps}.`);
@@ -1814,7 +1814,7 @@ export class OrSim {
       { id: 'pincet_greep_kracht', label: 'Grootste kracht van de greep (modelwaarde)', value: this.grepen ? this.greepPiek.kracht : null, unit: 'N', digits: 2, target: `${info}; bij ${nl(w.p.holdForce, 1)} N glipt de rand (houdkracht, modelgrens zonder bron)` },
       { id: 'pincet_insteek_oppervlak', label: 'Kanteling van het oppervlak bij de insteek in een vastgehouden rand, op het moment van prikken (modelwaarde, laatste steek)', value: last ? last.oppervlak : null, unit: '°', target: info, note: 'hoe schuin het weefsel lag waar de naald prikte, gemeten tegen het horizontale vlak; niet de hoek van het pincet. De naald prikt loodrecht als ze even ver is meegedraaid' },
       { id: 'pincet_insteek_hoek', label: 'Eversiehoek bij het pincet op het moment van die insteek (modelwaarde)', value: last ? last.pincet : null, unit: '°', target: info, note: 'hoe ver het pincet het vastgehouden vlakje had gekanteld; niet de hoek van het oppervlak bij de insteek, die verderop van de greep anders is' },
-      { id: 'pincet_wond', label: 'Model van de wond en de greep', value: null, unit: '–', target: info, note: wondNote(w.p) },
+      { id: 'pincet_wond', label: 'Model van de wond en de greep', value: null, unit: '–', target: info, note: voorWeefsel(wondNote(w.p), this.weefselBlok()) },
     ];
   }
 
@@ -2577,7 +2577,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
         this.tooDeep = true;
         this.errors.te_diep++;
         this.log('fout', this.weefselBlok()
-          ? `De naaldpunt gaat door het weefsel heen (${nl(-tip[1], 1)} mm, dikte ${nl(p.thickness, 1)} mm ${this.inWeefsel()}): te diep. Een steek door de volle wand bestaat in deze oefening niet: het weefsel is een blok, geen wand met een achterkant.`
+          ? `De naaldpunt gaat door het weefsel heen (${nl(-tip[1], 1)} mm, dikte ${nl(p.thickness, 1)} mm${this.inWeefsel()}): te diep. Een steek door de volle wand bestaat in deze oefening niet: het weefsel is een blok, geen wand met een achterkant.`
           : `De naaldpunt gaat door de onderkant van het kussen (${nl(-tip[1], 1)} mm, kussen ${nl(p.thickness, 1)} mm): te diep; in een vaatwand is dit een steek door de achterwand.`);
       }
     }
@@ -3274,20 +3274,20 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
       if (this.task === 'T1' && this.opts.needle && this.done) {
         const d = this.drukproef();
         out.push({ id: 'drukproef', label: `Drukproef van de steekgaten bij ${nl(d.druk, 0)} mmHg (modelwaarde)`, value: d.lekken, unit: 'n', target: 'ter informatie; een lekkend gat telt niet als fout', note: [d.melding, ...drukproefRegels(d)].join(' · ') });
-        out.push({ id: 'drukproef_model', label: 'Wat de drukproef test', value: null, unit: '–', target: 'ter informatie', note: DRUKPROEF_NOTE });
+        out.push({ id: 'drukproef_model', label: 'Wat de drukproef test', value: null, unit: '–', target: 'ter informatie', note: voorWeefsel(DRUKPROEF_NOTE, this.weefselBlok()) });
       }
       const e = this.errors;
       const r9 = !!this.opts.holder;
       out.push({
-        id: 'fouten', label: `Fouten (scheuren, teruggetrokken, geen wondrand gevat, te oppervlakkig, door het kussen, schachtcontact, draad doorgesneden${r9 ? ', naaldvoerder in het weefsel, draad gebroken' : ''})`,
+        id: 'fouten', label: `Fouten (scheuren, teruggetrokken, geen wondrand gevat, te oppervlakkig, door het ${this.weefselBlok() ? 'weefsel' : 'kussen'}, schachtcontact, draad doorgesneden${r9 ? ', naaldvoerder in het weefsel, draad gebroken' : ''})`,
         value: this.tears + e.zelfde_gat + e.zijde + e.oppervlakkig + e.te_diep + e.schacht + this.cutThroughs + this.jawFaults + this.threadBreaks + this.buried + this.unreachable, unit: 'n', target: '0',
-        note: `scheuren ${this.tears} · teruggetrokken ${e.zelfde_gat} · wondrand niet gevat ${e.zijde} · te oppervlakkig ${e.oppervlakkig} · door het kussen ${e.te_diep} · schacht ${e.schacht} · draad doorgesneden ${this.cutThroughs} (steek verloren ${e.doorgesneden})${r9 ? ` · naaldvoerder in het weefsel ${this.jawFaults} · draad gebroken ${this.threadBreaks} · naald in het weefsel verdwenen ${this.buried} · naald niet meer te pakken ${this.unreachable}` : ''} · weggegleden zonder te prikken ${this.skids} (telt niet als fout)`,
+        note: `scheuren ${this.tears} · teruggetrokken ${e.zelfde_gat} · wondrand niet gevat ${e.zijde} · te oppervlakkig ${e.oppervlakkig} · door het ${this.weefselBlok() ? 'weefsel' : 'kussen'} ${e.te_diep} · schacht ${e.schacht} · draad doorgesneden ${this.cutThroughs} (steek verloren ${e.doorgesneden})${r9 ? ` · naaldvoerder in het weefsel ${this.jawFaults} · draad gebroken ${this.threadBreaks} · naald in het weefsel verdwenen ${this.buried} · naald niet meer te pakken ${this.unreachable}` : ''} · weggegleden zonder te prikken ${this.skids} (telt niet als fout)`,
       });
     }
     out.push(...this.forcepsMetrics());
     const blok = this.weefselBlok();
     if (blok) out.push({ id: 'weefsel', label: `Weefsel: ${WEEFSEL_NL[blok.naam].naam}`, value: null, unit: '–', target: 'ter informatie', note: weefselNote(blok) });
-    if (this.kussen) out.push({ id: 'weefselmodel', label: 'Weefselmodel van het kussen', value: null, unit: '–', target: 'ter informatie', note: WEEFSEL_NOTE });
+    if (this.kussen) out.push({ id: 'weefselmodel', label: this.weefselBlok() ? 'Weefselmodel van het blok' : 'Weefselmodel van het kussen', value: null, unit: '–', target: 'ter informatie', note: voorWeefsel(WEEFSEL_NOTE, this.weefselBlok()) });
     out.push({
       id: 'ruisvloer', label: 'Ruisvloer van de invoer', value: noise, unit: 'mm', target: 'informatief',
       note: 'Muis op een desktop: geen trackingruis. Maten die niet duidelijk boven de ruisvloer uitkomen (zoals tremor) worden niet getoond.',

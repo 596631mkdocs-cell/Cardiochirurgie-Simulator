@@ -1273,3 +1273,11 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A337** (ronde 11.4) Na een scheur verschilt de rest van de belasting per beeldsnelheid in de laatste cijfers (orde
   1e-15, ook in het kussen van 11.3). W5 eist daarom bitgelijk alleen waar niets scheurt; na een scheur zijn de
   gebeurtenissen, de volgorde en de aantallen gelijk en de plaats en de belasting gelijk binnen 1e-9.
+- **A338** (ronde 11.4, tegenlezing T4) De prothese is 2,5 mm dik (de meting had 2 mm): de leerboekhap is 2 mm diep en lag
+  in 2 mm precies op de grens van "te diep" (een goede steek haalde zijn eigen doel niet, en ongeveer de helft van de
+  handen viel door de bodem). Met 2,5 mm is de marge van de leerboekhap 0,5 mm, zoals in het atrium; een hap van 2,6 mm
+  is nog steeds te diep. Eigen modelkeuze, zonder bron (V275).
+- **A339** (ronde 11.4, tegenlezing T1) Het profiel van een weefsel gaat over de registerwaarden heen vóórdat de naald zijn
+  schaling toepast (`withNeedle(weefselParams(orParams(), weefsel), naald)`); de prik-, scheur- en doorsnijkracht van
+  een weefsel zijn dus de basis voor de standaardnaald, en een andere naald of draad schaalt ze in elk weefsel op dezelfde
+  manier als in het kussen. Bij het naspelen controleert de sim of de parameters die combinatie van profiel en naald zijn.

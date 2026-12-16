@@ -9,6 +9,7 @@ import { AnnulusTask, clockHour, mvParams, MV_FAULT_NL, REGION_NL, RISK_CONSEQUE
 import type { ForcepsSpec } from './forceps';
 import { graspCheck, type HolderSpec } from './holder';
 import { forcepsSpec, holderSpec, needleSpec, withNeedle, type NeedleId, type NeedleSpec } from './needles';
+import { KussenFout } from './kussen';
 import { orParams } from './params';
 import { leesWeefselBlok, weefselKeuze, weefselParams, type WeefselId, type WeefselKeuze } from './weefsel';
 import { needleFrame, OK_MODEL, OrSim, type OkInput, type OrParams, type Stitch, type TaskId, type Vec3 } from './sim';
@@ -51,8 +52,9 @@ export function newAttempt(task: TaskId, setup?: OkSetup | null): Attempt {
   if (task === 'MA') return attemptOf(new AnnulusTask(mvParams(), undefined, undefined, { needle, holder, ...forceps }));
   // Round 11.4: another tissue than the pad puts its values over the parameters; the pad stays as it was, bit for bit.
   const weefsel = setup.weefsel && setup.weefsel !== 'kussen' ? weefselKeuze(setup.weefsel) : null;
-  const p = withNeedle(orParams(), needle);
-  return attemptOf(new OrSim(weefsel ? weefselParams(p, weefsel) : p, task, undefined, { needle, holder, ...forceps, ...(weefsel ? { weefsel } : {}) }));
+  // The profile goes over the register values first; the needle then scales the forces, as it does in the pad.
+  const p = withNeedle(weefsel ? weefselParams(orParams(), weefsel) : orParams(), needle);
+  return attemptOf(new OrSim(p, task, undefined, { needle, holder, ...forceps, ...(weefsel ? { weefsel } : {}) }));
 }
 
 /** An attempt from exact parameters (and, from round 9, the exact needle and holder): for replays and exports. */
@@ -398,7 +400,9 @@ export function readExport(text: string): ReadExport {
   let attempt: Attempt;
   try {
     attempt = fromExport({ ...exp, mv: exp.mv ?? null });
-  } catch {
+  } catch (e) {
+    // Round 11.4: a tissue that does not fit its parameters says which value, with its register id.
+    if (exp.weefsel !== undefined && e instanceof KussenFout) throw new Error(`Deze export kan niet worden nagespeeld: ${e.message}`);
     throw new Error('Deze export kan niet worden nagespeeld: de parameters of de invoer zijn beschadigd.');
   }
   const sim = attempt.sim;

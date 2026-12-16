@@ -7,6 +7,7 @@
 import { defaultRegister } from '@dsim/parameters';
 import { KussenFout } from './kussen';
 import { KUSSEN_IDS, LEK_IDS, OR_PARAM_IDS } from './params';
+import { withNeedle, type NeedleSpec } from './needles';
 import type { OrParams } from './sim';
 
 export type WeefselId = 'kussen' | 'atrium' | 'aorta' | 'prothese';
@@ -168,10 +169,16 @@ export function checkDikte(naam: WeefselId, dikte: number, grens: { minDepth: nu
   if (grens.holdDepth > dikte) throw new KussenFout(`De ${id} van het weefsel ${naam} (${dikte} mm) is dunner dan de houddiepte van het kussen (${grens.holdDepth} mm): ${KUSSEN_IDS.holdDepth}.`);
 }
 
-/** Whether the parameters of a task are those of the tissue (a replay must not mix them up). */
-export function checkParams(k: WeefselKeuze, p: OrParams): void {
+/**
+ * Whether the parameters of a task are those of the tissue with the needle's scaling on top (a replay must not mix them
+ * up): the profile goes over the register values first and the needle scales the forces after, as the app builds them.
+ */
+export function checkParams(k: WeefselKeuze, p: OrParams, needle?: NeedleSpec): void {
+  const f = k.profiel;
+  const met = { ...p, thickness: f.thickness, punctureForce: f.punctureForce, cuttingForce: f.cuttingForce, frictionPerMm: f.frictionPerMm, lateralK: f.lateralK, tearForce: f.tearForce, cutThroughForce: f.cutThroughForce, blanchForce: f.blanchForce };
+  const want = needle ? withNeedle(met, needle) : met;
   for (const v of OR_VELDEN) {
-    if (p[v] !== k.profiel[v]) throw new KussenFout(`De parameters van de poging (${veld(k.naam, v)}: ${p[v]}) passen niet bij het weefsel ${k.naam} (${k.profiel[v]}).`);
+    if (p[v] !== want[v]) throw new KussenFout(`De parameters van de poging (${veld(k.naam, v)}: ${p[v]}) passen niet bij het weefsel ${k.naam} (${want[v]}).`);
   }
 }
 
@@ -180,7 +187,7 @@ export function leesWeefselBlok(blok: unknown): WeefselKeuze {
   if (!blok || typeof blok !== 'object') throw new Error('Deze export noemt geen weefsel dat het formaat 7 vraagt: het blok "weefsel" ontbreekt.');
   const b = blok as { naam?: unknown; profiel?: unknown; verbleekt?: unknown };
   const naam = b.naam as WeefselId;
-  if (typeof naam !== 'string' || !WEEFSELS.includes(naam) || naam === 'kussen') throw new Error(`Deze export noemt een weefsel dat de OK-simulator niet kent: ${String(b.naam)} (bekend: ${WEEFSELS.filter((w) => w !== 'kussen').join(', ')}).`);
+  if (typeof naam !== 'string' || !WEEFSELS.includes(naam) || naam === 'kussen') throw new Error(naam === 'kussen' ? 'Deze export heeft een blok "weefsel" voor het oefenkussen: een poging op het kussen heeft geen blok en heeft niet het formaat 7.' : `Deze export noemt een weefsel dat de OK-simulator niet kent: ${String(b.naam)} (bekend: ${WEEFSELS.filter((w) => w !== 'kussen').join(', ')}).`);
   if (!b.profiel || typeof b.profiel !== 'object') throw new Error(`Deze export kan niet worden nagespeeld: de waarden van het weefsel ${naam} ontbreken.`);
   if (typeof b.verbleekt !== 'boolean') throw new Error(`Deze export kan niet worden nagespeeld: bij het weefsel ${naam} staat niet of het verbleekt (verbleekt).`);
   const profiel = {} as WeefselProfiel;
@@ -210,3 +217,20 @@ export function weefselNote(k: WeefselKeuze): string {
 
 /** What the debrief says about a hole in the prosthesis that leaks without the technique being at fault (decision 3 of 11 December). */
 export const PROTHESE_LEK = 'het gat zoals deze prothese het laat staan is groter dan de draad dicht kan houden: dat komt van het materiaal, niet van de techniek; het gaat om een niet-poreuze prothese zonder dichtingsmiddel, en dat is nog niet met een bron nagekeken';
+
+/** Same, for a hole of the prosthesis that the technique also stretched or tore: the material leaks anyway, the technique made it worse. */
+export const PROTHESE_LEK_MEER = 'dit gat lekte in een prothese al zonder fout (het veert niet terug: dat komt van het materiaal), maar is daarbij ook opgerekt of gescheurd door de techniek, en dat maakt het lek groter; het gaat om een niet-poreuze prothese zonder dichtingsmiddel, en dat is nog niet met een bron nagekeken';
+
+/**
+ * Text about the pad, said for another tissue: "het kussen" becomes "het weefsel" (the panel and the debrief must not call
+ * a prosthesis a pad). For the pad (no block) the text is returned as it is.
+ */
+export function voorWeefsel(text: string, k: WeefselKeuze | null): string {
+  if (!k) return text;
+  return text.replace(/\bHet kussen\b/g, 'Het weefsel').replace(/\bhet kussen\b/g, 'het weefsel').replace(/\bhet getekende kussen\b/g, 'het getekende weefsel').replace(/\boefenkussen\b/g, 'blok van dat weefsel');
+}
+
+/** Whether a tissue blanches under load (the pad and every attempt without a block: yes). */
+export function verbleekt(k: WeefselKeuze | null | undefined): boolean {
+  return k ? k.verbleekt : true;
+}

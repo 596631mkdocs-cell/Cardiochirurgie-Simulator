@@ -1901,6 +1901,14 @@ const w7Result = await p.getByRole('dialog', { name: 'Resultaat' }).innerText();
 const w7Export = await p.evaluate(() => { const j = JSON.parse(window.dsimOk.exportJson()); return { format: j.format, model: j.model, naam: j.weefsel?.naam, tear: j.weefsel?.profiel?.tearForce, same: window.dsimOk.replaySame() }; });
 check('OK ronde 11.4 (W7, W9): de debrief noemt de kwetsbare aorta en zijn grenzen, en dat een steek door de volle wand niet bestaat', /Weefsel: kwetsbare aorta/.test(w7Result) && /blok van dat materiaal/.test(w7Result) && /scheurkracht 1,6 N/.test(w7Result) && /geen echte wand/.test(w7Result), (w7Result.match(/Weefsel: kwetsbare aorta[^\n]*/)?.[0] ?? '').slice(0, 120));
 check('OK ronde 11.4 (W8): de export van de aorta is formaat 7 met het weefsel erin en speelt exact na; model ok-11.3', w7Export.format === 'dsim-or-poses/7' && w7Export.model === 'ok-11.3' && w7Export.naam === 'aorta' && w7Export.tear === w7.scheur && w7Export.same === true, JSON.stringify(w7Export));
+// Review (T7): a prosthesis does not blanch: the panel says so and the force bar has no blanching mark.
+await p.getByLabel('Weefsel van het blok').selectOption('prothese');
+await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});
+await p.waitForTimeout(400);
+const w7Pro = await p.locator('[data-testid="ok-weefsel"]').innerText();
+const w7ProLabel = await p.locator('[data-testid="ok-weefsel-label"]').innerText();
+const w7Marks = await p.locator('.ok-bar-mark').count();
+check('OK ronde 11.4 (W9, T7): een prothese verbleekt niet: het paneel zegt het, er is geen kleursignaal en de krachtbalk heeft geen verbleekstreepje', /verbleekt niet/.test(w7Pro) && /geen kleursignaal/.test(w7ProLabel) && w7Marks === 0, `${w7Pro} · streepjes ${w7Marks}`);
 await p.getByLabel('Weefsel van het blok').selectOption('kussen');
 await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});
 await p.waitForTimeout(400);

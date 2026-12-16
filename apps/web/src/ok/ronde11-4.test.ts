@@ -15,7 +15,7 @@ import { drukproefRegels } from './lek';
 import { forcepsSpec, holderSpec, needleSpec, withNeedle, type NeedleId } from './needles';
 import { KUSSEN_IDS, LEK_IDS, OR_PARAM_IDS, orParams } from './params';
 import { OK_MODEL, OrSim, padPredictions, type OrParams, type Vec3 } from './sim';
-import { WEEFSELS, WEEFSEL_IDS, WEEFSEL_KLEUR, weefselKeuze, weefselParams, type WeefselId, type WeefselKeuze, type WeefselProfiel } from './weefsel';
+import { checkDikte, verbleekt, voorWeefsel, WEEFSELS, WEEFSEL_IDS, WEEFSEL_KLEUR, weefselKeuze, weefselParams, type WeefselId, type WeefselKeuze, type WeefselProfiel } from './weefsel';
 
 const FRAME = 1 / 60;
 const IN = 25;
@@ -36,8 +36,7 @@ interface Poging {
 function maak(naam: WeefselId | WeefselKeuze, id: NeedleId = 'pp5_h13_rond', extra: Partial<OrParams> = {}, metPincet = false): Poging {
   const spec = needleSpec(id);
   const k = typeof naam === 'string' ? (naam === 'kussen' ? undefined : weefselKeuze(naam)) : naam;
-  const base: OrParams = { ...withNeedle(orParams(), spec), noiseFloorS: 1, t1Stitches: 1, ...extra };
-  const p = k ? weefselParams(base, k) : base;
+  const p: OrParams = { ...withNeedle(k ? weefselParams(orParams(), k) : orParams(), spec), noiseFloorS: 1, t1Stitches: 1, ...extra };
   const sim = new OrSim(p, 'T1', 4242, { needle: spec, holder: holderSpec(), ...(metPincet ? { forceps: forcepsSpec('T1') } : {}), ...(k ? { weefsel: k } : {}) });
   return { sim, p: sim.p, spec };
 }
@@ -172,7 +171,7 @@ describe('Ronde 11.4 W1: register en startfouten', () => {
     // The values of the measurement (scripts/dev/r11_4/proef0_weefsels.ts).
     expect(weefselKeuze('atrium').profiel).toMatchObject({ thickness: 2.5, young: 0.025, punctureForce: 0.4, lateralK: 0.8, tearForce: 2, cutThroughForce: 2, terugveer: 0.35 });
     expect(weefselKeuze('aorta').profiel).toMatchObject({ thickness: 3, young: 0.12, punctureForce: 0.8, lateralK: 2.5, tearForce: 1.6, cutThroughForce: 1.4, terugveer: 0.3 });
-    expect(weefselKeuze('prothese').profiel).toMatchObject({ thickness: 2, young: 0.5, punctureForce: 1.2, lateralK: 4, tearForce: 6, cutThroughForce: 4.5, terugveer: 0.9 });
+    expect(weefselKeuze('prothese').profiel).toMatchObject({ thickness: 2.5, young: 0.5, punctureForce: 1.2, lateralK: 4, tearForce: 6, cutThroughForce: 4.5, terugveer: 0.9 });
     expect(weefselKeuze('prothese').verbleekt).toBe(false);
     for (const naam of ['kussen', 'atrium', 'aorta'] as const) expect(weefselKeuze(naam).verbleekt, naam).toBe(true);
   });
@@ -635,4 +634,95 @@ describe('Ronde 11.4 W9: eerlijk gelabeld', () => {
     expect(drukproefRegels(goed('kussen', 'pp4_h17_snijdend').sim.drukproef()).join(' ')).toMatch(/van de naald, niet van de techniek/);
     expect(esc('x')).toBe('x');
   }, 120_000);
+});
+
+describe('Ronde 11.4 tegenlezing', () => {
+  it('T1 de naald werkt in elk weefsel: prik-, scheur- en doorsnijkracht volgen de naald en de draad, het profiel is de basis; ook na een export', () => {
+    for (const w of NIEUW) {
+      const k = weefselKeuze(w).profiel;
+      const ps = (['pp5_h13_rond', 'pp4_h17_snijdend', 'pp7_d9_rond', 'pe4_h17_rond'] as NeedleId[]).map((id) => newAttempt('T1', { needle: id, forceps: true, weefsel: w }).sim.p);
+      const ks = (['pp5_h13_rond', 'pp4_h17_snijdend', 'pp7_d9_rond', 'pe4_h17_rond'] as NeedleId[]).map((id) => newAttempt('T1', { needle: id, forceps: true }).sim.p);
+      ps.forEach((p, i) => {
+        const kp = ks[i] as OrParams;
+        // The needle's factor on the pad is the factor in the tissue (the scaling is a ratio of the register values).
+        expect(p.punctureForce / k.punctureForce, `${w} ${i} prik`).toBeCloseTo(kp.punctureForce / orParams().punctureForce, 9);
+        expect(p.tearForce / k.tearForce, `${w} ${i} scheur`).toBeCloseTo(kp.tearForce / orParams().tearForce, 9);
+        expect(p.cutThroughForce / k.cutThroughForce, `${w} ${i} doorsnij`).toBeCloseTo(kp.cutThroughForce / orParams().cutThroughForce, 9);
+      });
+      // Different needles give different predictions in the tissue.
+      expect(new Set(ps.map((p) => padPredictions(p).tearOffset)).size, w).toBeGreaterThan(1);
+      // The export of an attempt with a scaled needle replays (the parameters are checked against profile and needle).
+      const o = newAttempt('T1', { needle: 'pp4_h17_snijdend', forceps: true, weefsel: w });
+      const r = readExport(JSON.stringify(exportAttempt(o)));
+      expect(JSON.stringify(r.attempt.sim.p)).toBe(JSON.stringify(o.sim.p));
+    }
+  });
+
+  it('T2 de prothese: een gat dat de techniek ook opgerekt of gescheurd heeft, zegt dat; alleen het gat dat het materiaal laat lekken zegt "niet van de techniek"', () => {
+    const goedP = drukproefRegels(goed('prothese').sim.drukproef()).join(' ');
+    expect(goedP).toMatch(/van het materiaal, niet van de techniek/);
+    const fout = uitDeBoog('prothese', [1, 0, 0], 'blijft');
+    const regels = drukproefRegels(fout.sim.drukproef());
+    expect(regels[0]).toMatch(/opgerekt of gescheurd door de techniek/);
+    expect(regels[0]).toMatch(/maakt het lek groter/);
+    expect(regels[0]).not.toMatch(/niet van de techniek/);
+    expect(regels[1]).toMatch(/niet van de techniek/);
+  }, 120_000);
+
+  it('T3 het kanaal is de dikte: een dikkere prothese laat bij dezelfde steek minder door (de stroom volgt de kanaallengte)', () => {
+    const dun = goed(met('prothese', { thickness: 2.5 })).sim.drukproef().gaten[0]?.stroom as number;
+    const dik = goed(met('prothese', { thickness: 5 })).sim.drukproef().gaten[0]?.stroom as number;
+    expect(dun).toBeGreaterThan(0);
+    expect(dik).toBeLessThan(dun);
+    expect(dik / dun).toBeLessThan(0.9);
+  }, 120_000);
+
+  it('T4 de leerboekhap haalt de bodem niet: in elk weefsel is de dikte groter dan de diepte van de leerboekhap met marge, en de steekdiepte haalt haar doel', () => {
+    for (const w of WEEFSELS) {
+      const o = goed(w);
+      const diepte = o.sim.metrics().find((m) => m.id === 'diepte');
+      expect(diepte?.value as number, w).toBeLessThan(o.p.thickness - 0.25);
+      expect(o.sim.events.some((e) => e.kind === 'fout'), w).toBe(false);
+    }
+  }, 120_000);
+
+  it('T5 een export met parameters die niet bij het weefsel passen, wordt geweigerd met de waarde en het register-id', () => {
+    const o = goed('aorta');
+    const json = JSON.parse(JSON.stringify(exportAttempt(attemptOf(o.sim)))) as { params: Record<string, number>; weefsel: { profiel: Record<string, number>; naam: string } };
+    const probeer = (f: (j: typeof json) => void) => () => { const k = JSON.parse(JSON.stringify(json)) as typeof json; f(k); readExport(JSON.stringify(k)); };
+    expect(probeer((j) => { j.params.tearForce = 2; })).toThrow(/scheurkracht.*or\.weefsel_aorta_scheur_n/);
+    expect(probeer((j) => { j.weefsel.profiel.thickness = 2.2; })).toThrow(/dikte.*or\.weefsel_aorta_dikte_mm/);
+    expect(probeer((j) => { j.weefsel.profiel.thickness = 1.5; j.params.thickness = 1.5; })).toThrow(/or\.weefsel_aorta_dikte_mm/);
+    expect(probeer((j) => { j.weefsel.naam = 'kussen'; })).toThrow(/oefenkussen/);
+  }, 120_000);
+
+  it('T6 geen kussen in een ander weefsel: de tekst van het model, de wond, de drukproef en de fouten noemen het weefsel; het kussen houdt zijn woorden', () => {
+    for (const w of NIEUW) {
+      const m = newAttempt('T1', { needle: 'pp5_h13_rond', forceps: true, weefsel: w }).sim.metrics();
+      for (const id of ['weefselmodel', 'pincet_wond']) {
+        const x = m.find((y) => y.id === id);
+        expect(`${x?.label} ${x?.note}`, `${w} ${id}`).not.toMatch(/kussen/i);
+      }
+      expect(m.find((y) => y.id === 'fouten')?.label ?? '', w).not.toMatch(/kussen/);
+    }
+    expect(voorWeefsel('Het kussen is een oefenkussen van het kussen', null)).toBe('Het kussen is een oefenkussen van het kussen');
+    expect(voorWeefsel('Het kussen is een oefenkussen van het kussen', weefselKeuze('aorta'))).not.toMatch(/kussen/);
+    const pad = newAttempt('T1', { needle: 'pp5_h13_rond', forceps: true }).sim.metrics();
+    expect(pad.find((y) => y.id === 'weefselmodel')?.label).toBe('Weefselmodel van het kussen');
+    expect(goed('aorta', 'pp5_h13_rond', 3.2).sim.events.find((e) => e.kind === 'fout')?.text).not.toMatch(/mm {2}/);
+  }, 120_000);
+
+  it('T7 verbleken: alleen een prothese verbleekt niet, voor het beeld en voor de krachtbalk (dezelfde functie)', () => {
+    expect(verbleekt(weefselKeuze('prothese'))).toBe(false);
+    for (const w of ['kussen', 'atrium', 'aorta'] as const) expect(verbleekt(weefselKeuze(w)), w).toBe(true);
+    expect(verbleekt(undefined)).toBe(true);
+    expect(verbleekt(null)).toBe(true);
+  });
+
+  it('T8 de grens van min_depth: een dikte gelijk aan de kleinste diepte van een hap wordt geweigerd met het id van die waarde, net erboven niet', () => {
+    const grens = { minDepth: 1.5, sameHole: 1, topLayer: 0.1, holdDepth: 1 };
+    expect(() => checkDikte('atrium', 1.5, grens)).toThrow(/or\.min_depth_mm/);
+    expect(() => checkDikte('atrium', 1.5000001, grens)).not.toThrow();
+    expect(() => checkDikte('atrium', 1, { ...grens, minDepth: 0.5 })).toThrow(/or\.same_hole_mm/);
+  });
 });

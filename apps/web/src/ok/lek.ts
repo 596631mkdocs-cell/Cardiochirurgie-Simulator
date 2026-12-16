@@ -14,7 +14,7 @@
  * The test reads; it changes nothing in the attempt.
  */
 import { KussenFout } from './kussen';
-import { PROTHESE_LEK } from './weefsel';
+import { PROTHESE_LEK, PROTHESE_LEK_MEER } from './weefsel';
 
 /** Dutch decimal comma (as the sim writes its numbers). */
 const nl = (x: number, d = 1) => x.toFixed(d).replace('.', ',');
@@ -226,7 +226,7 @@ const ZONDER: Record<Zonder, string> = {
 function why(u: GatUitslag, materiaal?: 'prothese'): string {
   const o = u.oorzaak as Oorzaak;
   // Round 11.4 (decision 3): a prosthesis leaks from its material, not from the technique or the needle.
-  if (o === 'naald' && materiaal === 'prothese') return `${PROTHESE_LEK}${u.rek > 0 || u.spleet > 0 ? '; het gat is daarbij ook opgerekt of gescheurd' : ''}`;
+  if (o === 'naald' && materiaal === 'prothese') return u.rek > 0 || u.spleet > 0 ? PROTHESE_LEK_MEER : PROTHESE_LEK;
   if (o === 'geen_draad') return `${u.zonder ? ZONDER[u.zonder] : WHY.geen_draad}${u.spleet > 0 ? '; het gat is bovendien gescheurd of doorgesneden' : ''}`;
   if (o === 'naald' && (u.rek > 0 || u.spleet > 0)) return `${WHY.naald}; het gat is daarbij ook opgerekt of gescheurd`;
   return WHY[o];
