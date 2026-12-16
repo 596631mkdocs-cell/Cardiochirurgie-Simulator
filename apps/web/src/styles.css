@@ -533,3 +533,13 @@ input[type='range'] { accent-color: var(--accent); }
   }
 }
 .install-note { margin: 0; font-size: var(--fs-xs); color: var(--text-2); max-width: 260px; }
+/* Round 18: MDO feedback on the rationale and the key field in the settings. */
+.mdo-llm { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border); }
+.mdo-llm h4 { margin: 8px 0 4px; font-size: 13px; }
+.mdo-llm-items { list-style: none; padding-left: 0; }
+.mdo-llm-items li { margin: 4px 0; }
+.llm-label { font-size: 12px; color: var(--al-mid); border: 1px dashed currentColor; border-radius: 6px; padding: 4px 8px; }
+.llm-status { font-weight: 600; }
+.settings-pop .llm-key { border: 1px solid var(--border); border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px; max-width: 320px; }
+.settings-pop .llm-key legend { font-size: 13px; color: var(--text); }
+.llm-key-actions { display: flex; gap: 6px; }

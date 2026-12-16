@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { MDO_LABEL, MDO_OPTIONS, type MdoOption, type MdoRecord, type ScenarioRunner } from '@dsim/scenario';
+import { MDO_LABEL, MDO_OPTIONS, rationaleQuality, rationaleRejectText, type MdoOption, type MdoRecord, type RationaleVerdict, type ScenarioRunner } from '@dsim/scenario';
+import { hasLlmKey, mdoKey, noteRejected, requestFromScenario, startFeedback } from '../feedback';
 import { Modal } from './Dialogs';
 import { fmt } from './format';
-
-/** Minimum length of a rationale: a few words, not a single one. */
-const MIN_WHY = 20;
 
 /**
  * Round 5b: the MDO at the bed. The team asks its question; you choose a decision from the same options as in every
@@ -15,6 +13,9 @@ export function MdoDialog({ runner, onDecide, onClose }: { runner: ScenarioRunne
   const [choice, setChoice] = useState<MdoOption | null>(null);
   const [why, setWhy] = useState('');
   const [result, setResult] = useState<MdoRecord | null>(null);
+  // Round 18A: the team first checks it can follow the rationale. A rationale it cannot follow does not reach the
+  // runner (nothing in the runlog); the meeting stays open and the clock stands still.
+  const [rejected, setRejected] = useState<RationaleVerdict | null>(null);
   const shown = result ?? (open ? null : runner.mdos.at(-1) ?? null);
   const roles = (r: MdoRecord) => r.roles.map((x) => runner.team.find((m) => m.id === x)?.label ?? x).join(', ');
   const d = runner.display;
@@ -22,12 +23,23 @@ export function MdoDialog({ runner, onDecide, onClose }: { runner: ScenarioRunne
   const submit = () => {
     if (!choice || !open) return;
     const id = open.id;
+    const key = mdoKey.bed(runner.scenario.id, open.openedAt);
+    const verdict = rationaleQuality(runner.scenario.mdo?.keys ?? [], why);
+    if (verdict !== 'te_volgen') {
+      setRejected(verdict);
+      noteRejected(key, why);
+      return;
+    }
+    setRejected(null);
+    const question = open.question;
     onDecide(choice, why.trim());
     setResult(runner.mdos.find((m) => m.id === id) ?? null);
+    // Round 18B: feedback is asked beside the simulation; it shows in the debrief, not here (it could reveal the case).
+    void startFeedback(key, requestFromScenario(runner.scenario, question, choice, why.trim()));
   };
   const footer = shown
     ? <button className="btn primary big" onClick={onClose}>Terug naar de patiënt</button>
-    : <button className="btn primary big" disabled={!choice || why.trim().length < MIN_WHY} onClick={submit}>Voorleggen aan het team</button>;
+    : <button className="btn primary big" disabled={!choice} onClick={submit}>Voorleggen aan het team</button>;
   return (
     <Modal title="Overleg met het team (MDO)" onClose={onClose} wide footer={footer}>
       {open && !shown && (
@@ -44,7 +56,7 @@ export function MdoDialog({ runner, onDecide, onClose }: { runner: ScenarioRunne
               {MDO_OPTIONS.map((o) => {
                 const off = o === 'reintubatie' && ventilated;
                 return (
-                  <button key={o} role="radio" aria-checked={choice === o} disabled={off} className={`mdo-opt${choice === o ? ' on' : ''}`} onClick={() => setChoice(o)}>
+                  <button key={o} role="radio" aria-checked={choice === o} disabled={off} className={`mdo-opt${choice === o ? ' on' : ''}`} onClick={() => { setChoice(o); setRejected(null); }}>
                     {MDO_LABEL[o]}{off ? ' (de patiënt is geïntubeerd)' : ''}
                   </button>
                 );
@@ -53,9 +65,10 @@ export function MdoDialog({ runner, onDecide, onClose }: { runner: ScenarioRunne
           </fieldset>
           <label className="mdo-why">
             <span>Onderbouwing: wat zie je bij de patiënt, wat heb je al gedaan, wat weeg je af?</span>
-            <textarea rows={4} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Bijvoorbeeld: welke waarden en bevindingen, welk effect had je behandeling, welke risico’s neem je?" />
+            <textarea rows={4} value={why} onChange={(e) => { setWhy(e.target.value); setRejected(null); }} placeholder="Bijvoorbeeld: welke waarden en bevindingen, welk effect had je behandeling, welke risico’s neem je?" />
           </label>
-          {(!choice || why.trim().length < MIN_WHY) && <p className="muted small">Kies een voorstel en schrijf een korte onderbouwing.</p>}
+          {rejected && <p className="warn" role="alert" data-testid="mdo-niet-te-volgen">{rationaleRejectText(rejected, 'team')} De klok staat stil zolang het overleg loopt.</p>}
+          {!choice && <p className="muted small">Kies een voorstel en schrijf een onderbouwing. Het team kijkt eerst of het je onderbouwing kan volgen.</p>}
         </>
       )}
       {shown && (
@@ -65,6 +78,7 @@ export function MdoDialog({ runner, onDecide, onClose }: { runner: ScenarioRunne
           <p className={shown.adopted ? 'ok' : 'warn'}>{shown.text}</p>
           {shown.executed && <p className="muted">{shown.executed}</p>}
           {shown.decision === null && shown.t !== null && <p className="muted small">Er is nu niets besloten; je kunt het team later opnieuw bijeenroepen.</p>}
+          {shown.choice && <p className="muted small" data-testid="mdo-feedback-later">Feedback op je onderbouwing staat in de debrief{hasLlmKey() ? ', ook die van het taalmodel' : ''}.</p>}
         </div>
       )}
       {!open && !shown && <p className="muted">Er loopt nu geen overleg.</p>}

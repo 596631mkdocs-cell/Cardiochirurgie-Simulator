@@ -1228,3 +1228,27 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A308** (review R11.2, B2 en B4) Of het pincet boven de rand sluit, wordt gelezen tegen het oppervlak zoals het
   getekend is (ingedrukt door de naald), zonder de indruk van het pincet zelf. Sluit het pincet op het oppervlak naast
   of buiten de hap, dan zegt de app waarom het niets pakt, ook als de punten het oppervlak net raken.
+- **A580** (IC ronde 18A) De poortwachter voor een MDO-onderbouwing is een eenvoudige, controleerbare regel, geen
+  taalbegrip: minstens 6 woorden, minder dan 30 % onherkenbare woorden (geen klinker in een woord van meer dan vier
+  letters, zes medeklinkers op rij, drie dezelfde letters op rij), minstens twee verschillende Nederlandse
+  functiewoorden (een zin, geen lijst trefwoorden) en, als de casus trefwoorden heeft, minstens één genoemde afweging.
+  Alle grenzen zijn structureel, geen klinische getallen. Een onderbouwing die erdoor komt, kan nog steeds inhoudelijk
+  zwak of fout zijn; dat zegt de app.
+- **A581** (IC ronde 18A) De poort zit in de schermen, vóór de handeling. De runner, het runlog, de dienstlog en de
+  replay zijn ongewijzigd: oude runlogs en gescripte runs met een korte onderbouwing spelen precies na zoals voorheen.
+  Een afgewezen onderbouwing staat daarom niet in het runlog; de debrief noemt het aantal wel, zolang de sessie loopt.
+- **A582** (IC ronde 18A) Aan bed staat de klok stil zolang het overleg open is, ook na een afgewezen onderbouwing. In de
+  dienst loopt de dienstklok door, zoals altijd in de dienst (15.1); het panel legt een afgewezen onderbouwing niet vast.
+- **A583** (IC ronde 18A) In een basiscasus (MDO op verzoek, geen trefwoorden in de casus) vervalt de controle "geen
+  afweging"; leeg, onzin, te kort en losse woorden gelden wel.
+- **A584** (IC ronde 18B) Het taalmodel (`claude-haiku-5-5`, effort laag, gestructureerde uitvoer) leest alleen langs
+  de lijst "wat het panel afweegt", voor en tegen per optie, en bij M1–M3 en de dienst de casusgegevens zoals de cursist
+  ze zag. Aan bed krijgt het geen titel, beschrijving of diagnose van de casus, en verschijnt de feedback pas in de
+  debrief, omdat ze anders de casus zou kunnen verklappen. Een casus zonder paneloverwegingen gaat niet naar het model.
+- **A585** (IC ronde 18B) "genoemd" betekent: aangestipt maar niet uitgewerkt, of genoemd maar in strijd met de casus;
+  "inhoudelijk juist": genoemd en passend bij de casus; "ontbreekt": niets over gezegd. Een antwoord dat niet precies
+  de afwegingen van de casus beoordeelt (een te weinig, een verzonnen of een dubbel), telt als fout en valt terug.
+- **A586** (IC ronde 18B) De sleutel staat alleen in `localStorage` onder `dsim.taalmodel`, los van de instellingen en
+  van elke export. De browser roept de API rechtstreeks aan (met de kop voor directe browsertoegang); een `proxy`-veld
+  in hetzelfde item vervangt de directe aanroep, en zonder sleutel stuurt de app dan geen enkele inloggegevens mee.
+  Er is nog geen scherm voor de proxy en geen proxy-server.

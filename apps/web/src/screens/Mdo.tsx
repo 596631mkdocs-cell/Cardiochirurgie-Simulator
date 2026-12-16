@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { rationaleQuality, rationaleRejectText, type RationaleVerdict } from '@dsim/scenario';
+import { FeedbackBlock } from '../feedback/FeedbackView';
+import { mdoKey, noteRejected, requestFromCase, resetFeedback, startFeedback } from '../feedback';
 import { MDO_CASES, MDO_SOURCES, rationaleCheck, type MdoCase } from '../mdo/cases';
 import { navigate } from '../router';
 import { startScenario } from '../sim/session';
@@ -42,9 +45,26 @@ function MdoCaseView({ c }: { c: MdoCase }) {
   const [choice, setChoice] = useState<string | null>(null);
   const [why, setWhy] = useState('');
   const [revealed, setRevealed] = useState(false);
+  // Round 18A: the panel first checks it can follow the rationale; only then does it say anything about the choice.
+  const [rejected, setRejected] = useState<RationaleVerdict | null>(null);
   const check = rationaleCheck(c, why);
   const chosen = c.options.find((o) => o.id === choice);
   const agrees = choice !== null && c.tendency.options.includes(choice);
+  const key = mdoKey.module(c.id);
+  // A fresh visit of the case starts without the rejections and feedback of an earlier visit.
+  useEffect(() => resetFeedback(key), [key]);
+  const submit = () => {
+    if (!choice) return;
+    const verdict = rationaleQuality(c.keys, why);
+    if (verdict !== 'te_volgen') {
+      setRejected(verdict);
+      noteRejected(key, why);
+      return;
+    }
+    setRejected(null);
+    setRevealed(true);
+    void startFeedback(key, requestFromCase(c, choice, why.trim()));
+  };
   return (
     <div className="screen">
       <AppHeader />
@@ -77,7 +97,7 @@ function MdoCaseView({ c }: { c: MdoCase }) {
               <legend>Beleid</legend>
               <div className="mdo-options" role="radiogroup" aria-label="Beleid">
                 {c.options.map((o) => (
-                  <button key={o.id} role="radio" aria-checked={choice === o.id} className={`mdo-opt${choice === o.id ? ' on' : ''}`} onClick={() => { setChoice(o.id); setRevealed(false); }} disabled={revealed}>
+                  <button key={o.id} role="radio" aria-checked={choice === o.id} className={`mdo-opt${choice === o.id ? ' on' : ''}`} onClick={() => { setChoice(o.id); setRevealed(false); setRejected(null); }} disabled={revealed}>
                     {o.label}
                   </button>
                 ))}
@@ -85,21 +105,24 @@ function MdoCaseView({ c }: { c: MdoCase }) {
             </fieldset>
             <label className="mdo-why">
               <span>Onderbouwing (wat weeg je af, wat zou je het team en de ouders of de patiënt vertellen?)</span>
-              <textarea rows={6} value={why} onChange={(e) => setWhy(e.target.value)} disabled={revealed} placeholder="Bijvoorbeeld: welke factoren beslissen hier, welke risico’s neem je, wat is het alternatief?" />
+              <textarea rows={6} value={why} onChange={(e) => { setWhy(e.target.value); setRejected(null); }} disabled={revealed} placeholder="Bijvoorbeeld: welke factoren beslissen hier, welke risico’s neem je, wat is het alternatief?" />
             </label>
-            <button className="btn primary big" disabled={!choice || why.trim().length < 20 || revealed} onClick={() => setRevealed(true)}>
+            <button className="btn primary big" disabled={!choice || revealed} onClick={submit}>
               Voorleggen aan het panel
             </button>
-            {(!choice || why.trim().length < 20) && <p className="muted small">Kies een beleid en schrijf ten minste een korte onderbouwing.</p>}
+            {rejected && <p className="warn" role="alert" data-testid="mdo-niet-te-volgen">{rationaleRejectText(rejected, 'panel')}</p>}
+            {!choice && <p className="muted small">Kies een beleid en schrijf een onderbouwing. Het panel kijkt eerst of het je onderbouwing kan volgen; pas dan zegt het iets over je keuze.</p>}
           </Panel>
         </div>
         {revealed && chosen && (
           <div className="mdo-grid">
             <Panel title="Wat het panel afweegt" className="mdo-panel">
               <ul>{c.panel.map((l) => <li key={l}>{l}</li>)}</ul>
-              <p className={agrees ? 'ok' : 'warn'}>
+              <h3>Oordeel over je keuze</h3>
+              <p className={agrees ? 'ok' : 'warn'} data-testid="mdo-oordeel-keuze">
                 {agrees ? 'Je keuze valt binnen wat het panel verdedigbaar vindt.' : 'Het panel kiest hier anders.'} {c.tendency.text} <P title="Paneloverweging van de bouwer; nog niet door experts beoordeeld" />
               </p>
+              <p className="muted small" data-testid="mdo-oordeel-uitleg">Dit oordeel gaat over de keuze, niet over je onderbouwing. Over de onderbouwing gaat het blok "Jouw onderbouwing".</p>
               <h3>Per optie</h3>
               <table className="mdo-table">
                 <thead><tr><th scope="col">Optie</th><th scope="col">Voor</th><th scope="col">Tegen</th></tr></thead>
@@ -119,6 +142,7 @@ function MdoCaseView({ c }: { c: MdoCase }) {
               <ul className="mdo-check">
                 {check.map((k) => <li key={k.label} className={k.found ? 'ok' : 'miss'}>{k.found ? '✓' : '○'} {k.label}</li>)}
               </ul>
+              {choice && <FeedbackBlock stateKey={key} request={requestFromCase(c, choice, why.trim())} who="panel" />}
               {c.sources.length > 0 ? (
                 <>
                   <h3>Richtlijnbasis</h3>
@@ -127,7 +151,7 @@ function MdoCaseView({ c }: { c: MdoCase }) {
               ) : (
                 <p className="muted small">Voor deze vraag is geen specifieke Europese richtlijn gebruikt; de overwegingen volgen de gangbare praktijk en moeten door experts worden vastgesteld.</p>
               )}
-              <button className="btn" onClick={() => { setRevealed(false); setChoice(null); setWhy(''); }}>Opnieuw</button>
+              <button className="btn" onClick={() => { setRevealed(false); setChoice(null); setWhy(''); setRejected(null); resetFeedback(key); }}>Opnieuw</button>
             </Panel>
           </div>
         )}

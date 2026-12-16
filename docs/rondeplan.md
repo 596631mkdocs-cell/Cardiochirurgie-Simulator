@@ -31,6 +31,7 @@ staat in `docs/tijdpad-R2.md`. Nieuwe rondes staan elk in een eigen bestand in
 | 13 | OK | Canulatie met tabaksbuidelhechting | wacht op de chirurg | hieronder |
 | 15 | IC en OK | De dienstmodus (M6): één klok met een taakwachtrij | 15.1 in `main`; 15.2a: criteria op `ronde-15-2-criteria` | `docs/rondes/ronde-15.md` |
 | 17 | IC | De patiënt aan bed (na het speelmoment van 2 december) | 17.1 in PR #50, review R17.1 (#58) verwerkt; criteria 17.3a–d klaar, beslispunten 1–6 open | `docs/rondes/ronde-17.md` |
+| 18 | IC | MDO-feedback op de onderbouwing: 18A poortwachter zonder taalmodel, 18B feedback door een taalmodel (adapter) | gebouwd op `claude/trusting-pascal-5hta7p` | `docs/rondes/ronde-18.md` |
 | U3 | UI | IC aan bed (B) en voorschrijven (B), met F6, F7 en F10 uit het speelmoment van 2 december | samengevoegd (#41); aanvulling U3.11–U3.15 uit #38 in review | `docs/rondes/ronde-U3.md` |
 | U4 | UI | Debrief als verslag in lagen (B): inhoudsopgave, één kolom, in het kort en beslismomenten bovenaan | in review | `docs/rondes/ronde-U4.md` |
 | U5 | UI | U5a basis, U5b startscherm, U5c kop en trainingsbalk op telefoon en tablet | samengevoegd | `docs/rondes/ronde-U5.md` |

@@ -462,3 +462,11 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   juist goed als waarschuwing?
 - **V256** (review R11.2, B8) Hoe ver mag een naald naast het beoogde uitsteekpunt op de overkant uitkomen om nog als
   goede steek door beide randen te tellen? Het model neemt de helft van de streefhap (nu 1 mm, A304).
+- **V390** (IC ronde 18A) Zou een echt panel of team aan bed een onderbouwing zonder enige casusafweging terugsturen,
+  of vraagt het zelf door? De app stuurt terug (A580). Is één casusafweging genoeg om door te laten, of moeten het er
+  twee zijn?
+- **V391** (IC ronde 18B) Zijn de lijsten "wat het panel afweegt" van M1–M3, V4, V7 en K6 de juiste maatstaf voor
+  feedback op een onderbouwing? Het taalmodel leest alleen daarlangs (A584); ontbreekt er een kernafweging, dan mist
+  de feedback die ook.
+- **V392** (IC ronde 18B) Mag de onderbouwing van een cursist (fictieve casus, vrije tekst) naar een externe API? Voor
+  een opleiding kan dat een afspraak over gegevens vragen, ook al is de patiënt fictief.
