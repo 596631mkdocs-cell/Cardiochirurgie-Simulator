@@ -82,7 +82,11 @@ export function userMessage(req: FeedbackRequest): string {
 }
 
 /** Check the answer against the case and turn it into feedback: exactly the given considerations, each once. */
-export function toFeedback(req: FeedbackRequest, a: LlmAnswer, model: string): Feedback {
+export function toFeedback(req: FeedbackRequest, answer: LlmAnswer, model: string): Feedback {
+  // Validate again: a proxy or a mocked client can hand back anything, and the screen trusts the statuses.
+  const checked = LlmAnswer.safeParse(answer);
+  if (!checked.success) throw new LlmAnswerError('het antwoord paste niet in het afgesproken schema');
+  const a = checked.data;
   const items = numbered(req);
   const ids = a.afwegingen.map((x) => x.id);
   const want = items.map((x) => x.id);

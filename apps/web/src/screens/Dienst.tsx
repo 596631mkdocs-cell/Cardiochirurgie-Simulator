@@ -190,7 +190,7 @@ function MdoTaak({ d, onChange }: { d: Dienst; onChange: () => void }) {
   const key = mdoKey.dienst(attemptOf(d), c.id);
   const voorleggen = () => {
     if (!concept.keuze) return;
-    const verdict = rationaleQuality(c.keys, concept.waarom);
+    const verdict = rationaleQuality(c.keys, concept.waarom, c.options.map((o) => o.label));
     if (verdict !== 'te_volgen') {
       setRejected(verdict);
       noteRejected(key, concept.waarom);

@@ -1229,9 +1229,18 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   getekend is (ingedrukt door de naald), zonder de indruk van het pincet zelf. Sluit het pincet op het oppervlak naast
   of buiten de hap, dan zegt de app waarom het niets pakt, ook als de punten het oppervlak net raken.
 - **A580** (IC ronde 18A) De poortwachter voor een MDO-onderbouwing is een eenvoudige, controleerbare regel, geen
-  taalbegrip: minstens 6 woorden, minder dan 30 % onherkenbare woorden (geen klinker in een woord van meer dan vier
-  letters, zes medeklinkers op rij, drie dezelfde letters op rij), minstens twee verschillende Nederlandse
-  functiewoorden (een zin, geen lijst trefwoorden) en, als de casus trefwoorden heeft, minstens één genoemde afweging.
+  taalbegrip. Hij laat door wat aan al deze voorwaarden voldoet:
+  - minstens 6 woorden en minstens 3 verschillende inhoudswoorden (geen functiewoord, minstens drie tekens);
+  - minder dan 30 % onherkenbare woorden onder de inhoudswoorden. Onherkenbaar is: een woord zonder klinker in kleine
+    letters (tenzij een eenheid of afkorting uit een vaste lijst: ml, kg, pvr, ddd …) of in hoofdletters langer dan vier
+    tekens, zes medeklinkers op rij, drie dezelfde letters op rij, of langer dan 35 letters;
+  - een zin, geen lijst: minstens één Nederlands functiewoord, en als het er maar één is, ook een leesteken dat delen
+    verbindt (`,` `;` `:`), zodat telegramstijl ("Aanvallen ondanks propranolol; klepring klein") wel door mag;
+  - als de casus trefwoorden heeft: minstens één genoemde afweging. Een trefwoord telt dan alleen als woord: tot drie
+    tekens als heel woord ("ok" niet in "ook"), van vier tekens aan het begin of eind van een woord, langer overal
+    (samenstellingen zoals "drainproductie"). Trefwoorden die in een optielabel staan, algemene woorden (patiënt, effect,
+    doel, risico, samen, blijft) en losse getallen tellen niet mee: de keuze herhalen is geen afweging.
+  De trefwoordcontrole die het scherm na het voorleggen toont, is ongewijzigd (ruimer); alleen de poort is strenger.
   Alle grenzen zijn structureel, geen klinische getallen. Een onderbouwing die erdoor komt, kan nog steeds inhoudelijk
   zwak of fout zijn; dat zegt de app.
 - **A581** (IC ronde 18A) De poort zit in de schermen, vóór de handeling. De runner, het runlog, de dienstlog en de
@@ -1243,8 +1252,9 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   afweging"; leeg, onzin, te kort en losse woorden gelden wel.
 - **A584** (IC ronde 18B) Het taalmodel (`claude-haiku-5-5`, effort laag, gestructureerde uitvoer) leest alleen langs
   de lijst "wat het panel afweegt", voor en tegen per optie, en bij M1–M3 en de dienst de casusgegevens zoals de cursist
-  ze zag. Aan bed krijgt het geen titel, beschrijving of diagnose van de casus, en verschijnt de feedback pas in de
-  debrief, omdat ze anders de casus zou kunnen verklappen. Een casus zonder paneloverwegingen gaat niet naar het model.
+  ze zag. Aan bed krijgt het geen titel, beschrijving, leerdoelen, debrief of overdracht van de casus. De eigen
+  afwegingen van het panel mogen de diagnose wel noemen (K6: "AV-blok"); daarom verschijnt de feedback aan bed pas in
+  de debrief, als de casus voorbij is. Een casus zonder paneloverwegingen gaat niet naar het model.
 - **A585** (IC ronde 18B) "genoemd" betekent: aangestipt maar niet uitgewerkt, of genoemd maar in strijd met de casus;
   "inhoudelijk juist": genoemd en passend bij de casus; "ontbreekt": niets over gezegd. Een antwoord dat niet precies
   de afwegingen van de casus beoordeelt (een te weinig, een verzonnen of een dubbel), telt als fout en valt terug.

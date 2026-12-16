@@ -23,7 +23,7 @@ gold aan bed (V4, V7, K6 en het MDO op verzoek) en in de dienst.
 
 | | Criterium | Test |
 | --- | --- | --- |
-| A1 | `rationaleQuality(keys, tekst)` geeft één van `leeg`, `onzin`, `te_kort`, `losse_woorden`, `geen_afweging` of `te_volgen`, in die volgorde van controle. Grenzen zijn structurele constanten (aantal woorden, aandeel herkenbare woorden), geen klinische getallen | `content/test/ronde18.test.ts` |
+| A1 | `rationaleQuality(keys, tekst, optielabels)` geeft één van `leeg`, `onzin`, `te_kort`, `losse_woorden`, `geen_afweging` of `te_volgen`, in die volgorde van controle. Grenzen zijn structurele constanten (aantal woorden, aandeel herkenbare woorden), geen klinische getallen. Een trefwoord telt alleen als woord, en woorden uit de optielabels, algemene woorden en losse getallen tellen niet (A580) | `content/test/ronde18.test.ts` |
 | A2 | De vier gevallen van de gebruiker in M2: onzin ("zxcvghjklasdfgh..."), leeg, alleen trefwoorden (losse woorden zonder zin) en een goede onderbouwing; alleen de laatste is `te_volgen`. Ook: de keuze alleen herhaald en een zin zonder casusafweging geven `geen_afweging` | idem |
 | A3 | Alle onderbouwingen die al in de scripts, de e2e en de voorbeeldruns staan (V4, V7, K6, D1) blijven `te_volgen`: de poort verandert niets aan bestaande runs | idem |
 | A4 | Zonder trefwoorden in de casus (het MDO op verzoek in een basiscasus) vervalt alleen de controle `geen_afweging`; de rest geldt wel | idem |
@@ -38,7 +38,7 @@ gold aan bed (V4, V7, K6 en het MDO op verzoek) en in de dienst.
 | | Criterium | Test |
 | --- | --- | --- |
 | B1 | Interface `FeedbackProvider` met `give(verzoek)`; twee uitvoeringen: trefwoorden en taalmodel. Uitvoer in één vorm: per afweging `genoemd`, `inhoudelijk_juist` of `ontbreekt`, met toelichting; een lijst "wat niet klopt"; één vervolgvraag van het panel; een korte samenvatting | `apps/web/src/feedback/feedback.test.ts` |
-| B2 | Het verzoek bevat alleen wat in de casus staat: de casusgegevens (M1–M3), de vraag, de lijst "wat het panel afweegt", voor en tegen per optie, de keuze en de onderbouwing. Bij een IC-casus geen diagnose of scenariobeschrijving | idem |
+| B2 | Het verzoek bevat alleen wat in de casus staat: de casusgegevens (M1–M3), de vraag, de lijst "wat het panel afweegt", voor en tegen per optie, de keuze en de onderbouwing. Bij een IC-casus geen titel en geen tekst uit de rest van het scenario (leerdoelen, debrief, overdracht, voorgeschiedenis, aanwijzingen); de paneloverwegingen zelf mogen de diagnose noemen, daarom staat de feedback aan bed pas in de debrief | idem |
 | B3 | De uitvoer van het model wordt gecontroleerd tegen een schema; een antwoord dat niet precies de gegeven afwegingen beoordeelt, telt als fout | idem (gemockt) |
 | B4 | Zonder sleutel, bij een fout, een weigering of na 8 s valt het terug op de trefwoordcontrole, met de reden in beeld | idem (gemockt, nep-klok) |
 | B5 | De sleutel staat alleen in `localStorage` (met try/catch), los van de andere instellingen en van elke export; nooit in de build of de repo. Een `baseURL` (proxy) kan de directe aanroep vervangen | idem en een controle op de build |

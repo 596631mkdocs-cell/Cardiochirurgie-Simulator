@@ -93,18 +93,26 @@ describe('18B B2: het verzoek bevat alleen wat in de casus staat', () => {
     expect(m).toContain('Keuze van de cursist: Primaire correctie nu');
     expect(m).toContain(`<onderbouwing>\n${WHY}\n</onderbouwing>`);
   });
-  it('MDO aan bed (V4, V7, K6): geen titel, geen beschrijving, geen casusgegevens, geen leerdoelen', () => {
+  it('MDO aan bed (V4, V7, K6): geen titel en geen tekst uit de rest van het scenario (leerdoelen, debrief, overdracht, voorgeschiedenis, aanwijzingen)', () => {
+    // The panel's own considerations and pro/con may name the diagnosis (K6: "AV-blok"); that is why the feedback
+    // appears only in the debrief (A584). Everything else of the scenario stays out of the request.
+    const strings = (v: unknown, out: string[] = []): string[] => {
+      if (typeof v === 'string') out.push(v);
+      else if (Array.isArray(v)) for (const x of v) strings(x, out);
+      else if (v && typeof v === 'object') for (const x of Object.values(v)) strings(x, out);
+      return out;
+    };
     for (const id of ['V4', 'V7', 'K6']) {
       const s = scenarioById(id)!;
       const r = requestFromScenario(s, s.mdo!.moment!.question, s.mdo!.options[0]!.option, 'Een onderbouwing.');
       const m = userMessage(r);
       expect(r.gegevens).toEqual([]);
       expect(m.includes(s.title), id).toBe(false);
-      const extra = s as unknown as Record<string, unknown>;
-      for (const f of ['description', 'summary', 'diagnosis', 'learning_goals']) {
-        const v = extra[f];
-        if (typeof v === 'string' && v.length > 10) expect(m.includes(v), `${id}.${f}`).toBe(false);
-      }
+      const own = new Set(strings(s.mdo));
+      const { mdo: _mdo, ...rest } = s as unknown as Record<string, unknown>;
+      const others = strings(rest).filter((x) => x.length > 15 && !own.has(x));
+      expect(others.length, id).toBeGreaterThan(5);
+      for (const x of others) expect(m.includes(x), `${id}: ${x.slice(0, 50)}`).toBe(false);
       expect(r.afwegingen).toEqual(s.mdo!.panel);
     }
   });
@@ -129,6 +137,18 @@ describe('18B B3: een antwoord dat niet bij de casus past, telt als fout', () =>
       expect(f.terugval).toMatch(/andere afwegingen/);
     });
   }
+  it('een status buiten het schema ("goed") of een ontbrekend veld', async () => {
+    const bad = [
+      { ...answer(), afwegingen: answer().afwegingen.map((x, i) => (i === 0 ? { ...x, status: 'goed' } : x)) },
+      { ...answer(), vervolgvraag: undefined },
+    ] as unknown as LlmAnswer[];
+    for (const a of bad) {
+      const { client } = fakeClient(parsed(a));
+      const f = await askFeedback(req(), { config: CFG, provider: withClient(client) });
+      expect(f.bron).toBe('trefwoorden');
+      expect(f.terugval).toMatch(/schema/);
+    }
+  });
   it('geen geldige JSON (parsed_output leeg), een weigering, een afgebroken antwoord', async () => {
     for (const [p, re] of [[parsed(null), /schema/], [parsed(answer(), 'refusal'), /weigerde/], [parsed(answer(), 'max_tokens'), /afgebroken/]] as const) {
       const { client } = fakeClient(p);

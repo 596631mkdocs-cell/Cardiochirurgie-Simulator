@@ -470,3 +470,7 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   de feedback die ook.
 - **V392** (IC ronde 18B) Mag de onderbouwing van een cursist (fictieve casus, vrije tekst) naar een externe API? Voor
   een opleiding kan dat een afspraak over gegevens vragen, ook al is de patiënt fictief.
+- **V393** (IC ronde 18A) Aan bed staat de klok stil zolang het overleg open is, en een afgewezen onderbouwing kost
+  niets. Een cursist kan zo proberen welke woorden het team "doorlaat" en daaruit afleiden wat er speelt. Moet een
+  afwijzing iets kosten (een minuut, een notitie in de debrief), of is de huidige, vrije herkansing beter voor het
+  leren? De debrief telt de afwijzingen nu wel (A581).

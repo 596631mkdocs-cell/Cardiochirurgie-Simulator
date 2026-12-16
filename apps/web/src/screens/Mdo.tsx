@@ -55,7 +55,7 @@ function MdoCaseView({ c }: { c: MdoCase }) {
   useEffect(() => resetFeedback(key), [key]);
   const submit = () => {
     if (!choice) return;
-    const verdict = rationaleQuality(c.keys, why);
+    const verdict = rationaleQuality(c.keys, why, c.options.map((o) => o.label));
     if (verdict !== 'te_volgen') {
       setRejected(verdict);
       noteRejected(key, why);

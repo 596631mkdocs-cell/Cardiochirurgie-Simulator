@@ -1,7 +1,7 @@
 # Verslag ronde 18 — MDO-feedback op de onderbouwing
 
 Trainingssimulatie, geen klinisch hulpmiddel. Spoor: IC. Branch: `claude/trusting-pascal-5hta7p`. Criteria:
-`docs/rondes/ronde-18.md`. Aannames A580–A586, vragen V390–V392.
+`docs/rondes/ronde-18.md`. Aannames A580–A586, vragen V390–V393.
 
 ## Aanleiding
 
@@ -13,10 +13,12 @@ bed (V4, V7, K6, en het MDO op verzoek in de andere casussen) en in de dienst D1
 
 ### 18A: de poortwachter (zonder taalmodel)
 
-- `rationaleQuality(trefwoorden, tekst)` in `packages/scenario/src/mdo.ts` geeft `leeg`, `onzin`, `te_kort`,
-  `losse_woorden`, `geen_afweging` of `te_volgen`, in die volgorde. De regels staan in A580: minstens 6 woorden,
-  hooguit 30 % onherkenbare woorden, minstens twee verschillende functiewoorden (een zin, geen lijst trefwoorden) en,
-  als de casus trefwoorden heeft, minstens één genoemde afweging.
+- `rationaleQuality(trefwoorden, tekst, optielabels)` in `packages/scenario/src/mdo.ts` geeft `leeg`, `onzin`,
+  `te_kort`, `losse_woorden`, `geen_afweging` of `te_volgen`, in die volgorde. De regels staan in A580: minstens 6
+  woorden en 3 inhoudswoorden, minder dan 30 % onherkenbare inhoudswoorden, een zin (een functiewoord, en bij maar één
+  ook een verbindend leesteken) en, als de casus trefwoorden heeft, minstens één genoemde afweging. Voor de poort telt
+  een trefwoord alleen als woord, en tellen woorden uit de optielabels, algemene woorden en losse getallen niet: de
+  keuze herhalen is geen afweging. De trefwoordcontrole die het scherm toont, is niet veranderd.
 - `rationaleRejectText` maakt de melding: "Het panel (of: Het team) kan je onderbouwing niet volgen: <reden>. Schrijf
   een nieuwe onderbouwing: wat zie je, wat weeg je af, en waarom kies je dit boven het alternatief?" De melding noemt
   geen afweging, trefwoord of blinde term van de casus.
@@ -38,8 +40,8 @@ bed (V4, V7, K6, en het MDO op verzoek in de andere casussen) en in de dienst D1
   en gestructureerde uitvoer. De uitvoer heeft één vorm: per afweging `genoemd`, `inhoudelijk_juist` of `ontbreekt` met
   een toelichting, een lijst "wat niet klopt", één vervolgvraag van het panel en een korte samenvatting.
 - Het model leest alleen langs de lijst "wat het panel afweegt" en voor en tegen per optie. Bij M1–M3 en in de dienst
-  krijgt het ook de casusgegevens zoals de cursist ze zag. Aan bed krijgt het geen titel, beschrijving of diagnose
-  (A584). De systeemprompt verbiedt eigen medische feiten en instructies uit de onderbouwing. Het antwoord wordt
+  krijgt het ook de casusgegevens zoals de cursist ze zag. Aan bed krijgt het geen titel en geen tekst uit de rest
+  van het scenario; de paneloverwegingen zelf mogen de diagnose noemen (A584). De systeemprompt verbiedt eigen medische feiten en instructies uit de onderbouwing. Het antwoord wordt
   gecontroleerd: precies de genummerde afwegingen van de casus, elk één keer. Anders telt het als fout.
 - Terugval naar de trefwoordcontrole, met de reden in beeld: zonder sleutel, bij een fout, een geweigerde sleutel, een
   weigering van het model, een afgebroken of ongeldig antwoord, en na 8 s (de aanroep wordt dan afgebroken). Een casus
@@ -57,13 +59,16 @@ bed (V4, V7, K6, en het MDO op verzoek in de andere casussen) en in de dienst D1
 
 ## Hoe getest
 
-- `content/test/ronde18.test.ts` (14 tests): de vier gevallen van de gebruiker in M2 (onzin, leeg, alleen trefwoorden,
+- `content/test/ronde18.test.ts` (26 tests): de vier gevallen van de gebruiker in M2 (onzin, leeg, alleen trefwoorden,
   goed), plus de keuze herhaald en een zin zonder casusafweging; de volgorde; alle bestaande onderbouwingen uit de
   scripts, de voorbeeldruns en de e2e blijven `te_volgen`; een basiscasus zonder trefwoorden; de melding verklapt geen
-  trefwoord, label of blinde term; de runner blijft gelijk.
-- `apps/web/src/feedback/feedback.test.ts` (20 tests), met een nep-client en een nep-fetch, nooit een echte aanroep:
-  één uitvoervorm; het verzoek (model, schema, effort, time-out, inhoud); aan bed geen titel of beschrijving; een
-  antwoord met een afweging te weinig, een verzonnen of een dubbele afweging valt terug; geen JSON, weigering,
+  trefwoord, label of blinde term; de runner blijft gelijk. Daarbij de proeven van de tegenlezer (zie hieronder): de
+  keuze herhaald in M1, M2, M3, V7 en K6; trefwoorden als deel van een ander woord; alleen functiewoorden; korte
+  toetsenbordreeksen; vijf goede onderbouwingen in telegramstijl; en elke structurele grens net onder en net boven.
+- `apps/web/src/feedback/feedback.test.ts` (21 tests), met een nep-client en een nep-fetch, nooit een echte aanroep:
+  één uitvoervorm; het verzoek (model, schema, effort, time-out, inhoud); aan bed geen titel en geen tekst uit de rest
+  van het scenario; een antwoord met een afweging te weinig, een verzonnen of een dubbele afweging, een stand buiten het
+  schema of een ontbrekend veld valt terug; geen JSON, weigering,
   afgebroken antwoord, netwerkfout en de time-out van 8 s met nep-klok; de sleutel in een eigen localStorage-item en een
   browser die opslaan weigert; direct naar `api.anthropic.com` met sleutel en browserkop, via een proxy zonder sleutel;
   runlog, score en debrief gelijk na feedback en na een afwijzing.
@@ -105,6 +110,14 @@ uitstroombaan, 3 kg; de casus zegt het tegendeel) zijn fouten in "wat niet klopt
   casustrefwoorden in staan. Een grammaticaal Nederlandse zin met één trefwoord en een onzinnige redenering komt erdoor
   ("De klepring is mooi en het weer is goed"). Een goede onderbouwing in andere woorden dan de trefwoorden kan worden
   teruggestuurd als "geen afweging". Engels wordt als losse woorden gezien. De trefwoordlijsten zijn van de bouwer.
+- **Telegramstijl zonder verbindingswoord** ("Aanvallen; klepring klein: patch.") wordt teruggestuurd als losse woorden.
+  Met één woord als "ondanks", "nog" of "bij" en een leesteken mag het wel. Een afkorting zonder klinker in kleine
+  letters die niet op de vaste lijst staat ("tvl"), telt als onherkenbaar; in hoofdletters niet.
+- **Woorden uit de optielabels tellen niet als afweging.** Daardoor telt in M1 "dagen" niet, in M2 "maanden" en
+  "bètablokker" niet, in M3 "femoraal" niet en in K6 "definitieve pacemaker" niet. Wie juist die afweging noemt, moet
+  er een tweede bij noemen. In K6 blijven zo twee van de drie afwegingen over om op te treffen.
+- **Een afwijzing aan bed kost niets** en de klok staat stil. Een cursist kan dus proberen welke woorden het team
+  doorlaat. Of dat moet kosten, is V393.
 - **Een groen oordeel gaat nog steeds alleen over de keuze.** Ook na de poort kan een onderbouwing zwak of fout zijn;
   het scherm zegt dat nu.
 - **Basiscasussen** (MDO op verzoek) hebben geen trefwoorden en geen paneloverwegingen: daar controleert de poort alleen
@@ -126,7 +139,19 @@ Geen. Eén blinde tegenlezing door de subagent `tegenlezer` (Opus); zie hieronde
 
 ## Tegenlezing
 
-(volgt)
+Blinde tegenlezing door de subagent `tegenlezer` (Opus, high) op commit 528533f, in een eigen werkmap. Wat hij vond
+en wat ermee gebeurde:
+
+| | Bevinding | Verwerkt |
+| --- | --- | --- |
+| T1 | De keuze alleen herhalen kwam door in M1, M2 (afwachten), M3, V7 en K6: woorden uit de optielabels telden als afweging | Woorden die in een optielabel staan, tellen voor de poort niet; test met de keuze herhaald in alle vijf |
+| T2 | Trefwoorden telden als deel van een ander woord ("ok" in "ook", "act" in "exact", "ct" in "correct", "doel" in "bedoel"), en algemene woorden en getallen telden ("patiënt", "effect", "7") | Korte trefwoorden alleen als heel woord, van vier tekens aan begin of eind, langer overal; algemene woorden en losse getallen tellen niet. Test met elk voorbeeld, en met samenstellingen die wel moeten tellen |
+| T3 | Functiewoorden plus één trefwoord of onzin kwam door ("x y z de het en", "ok ok ok de het en", "asdf jkl qwer zxcv de het en aanval") | Minstens 3 inhoudswoorden; het aandeel onherkenbare woorden wordt over de inhoudswoorden geteld; kleine letters zonder klinker zijn onherkenbaar tenzij eenheid of vaste afkorting |
+| T4 | Goede onderbouwingen in telegramstijl werden afgewezen als losse woorden | Eén functiewoord met een verbindend leesteken is genoeg; test met de vijf voorbeelden, en een lijst trefwoorden met komma's blijft losse woorden |
+| T5 | De paneltekst van K6 noemt de diagnose ("AV-blok") en gaat naar het model; de test B2 keek naar velden die niet bestaan | B2 kijkt nu naar alle tekst van het scenario buiten het MDO; A584 en B2 zeggen eerlijk dat de paneloverwegingen de diagnose mogen noemen en dat de feedback daarom pas in de debrief staat |
+| T6 | Elke structurele grens kon verschuiven zonder dat een test faalde | Test net onder en net boven elke grens; `isPlausibleWord` is daarvoor uitgevoerd |
+| T7 | Een stand buiten het schema ("goed") bleef ongemerkt als een nep-client hem gaf | `toFeedback` valideert het antwoord opnieuw tegen het schema; test met "goed" en een ontbrekend veld |
+| T8 | Een afwijzing aan bed is een gratis ja/nee-orakel | Vraag V393 voor de experts; niet veranderd |
 
 ## Stand `pnpm check`
 

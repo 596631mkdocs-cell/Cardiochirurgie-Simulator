@@ -24,7 +24,7 @@ export function MdoDialog({ runner, onDecide, onClose }: { runner: ScenarioRunne
     if (!choice || !open) return;
     const id = open.id;
     const key = mdoKey.bed(runner.scenario.id, open.openedAt);
-    const verdict = rationaleQuality(runner.scenario.mdo?.keys ?? [], why);
+    const verdict = rationaleQuality(runner.scenario.mdo?.keys ?? [], why, MDO_OPTIONS.map((o) => MDO_LABEL[o]));
     if (verdict !== 'te_volgen') {
       setRejected(verdict);
       noteRejected(key, why);

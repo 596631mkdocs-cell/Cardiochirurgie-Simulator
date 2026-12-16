@@ -48,31 +48,40 @@ export const MDO_SOURCE_TEXT: Record<string, string> = {
  * Round 18A: can the panel (or the team at the bed) follow a rationale at all? A gate before any judgement of the
  * choice, not a judgement of content. The checks run in this order; the first that fails is the verdict:
  * - `leeg`: no words;
- * - `onzin`: too many tokens that are not recognisable words (keyboard mashing, one word repeated);
- * - `te_kort`: too few words to hold a consideration;
- * - `losse_woorden`: no sentence, only loose words (hardly any function words: a list of keywords);
- * - `geen_afweging`: none of the case's considerations is named (only when the case has keywords).
- * All limits are structural (counts of words), not clinical values.
+ * - `onzin`: too many of the content tokens are not recognisable words (keyboard mashing), or one word is repeated;
+ * - `te_kort`: too few words, or too few distinct content words, to hold a consideration;
+ * - `losse_woorden`: no sentence, only loose words: no function word at all, or one without any punctuation that links
+ *   parts (telegram style with ";", ":" or "," and one linking word such as "ondanks" does pass);
+ * - `geen_afweging`: none of the case's considerations is named (only when the case has keywords). A keyword counts
+ *   only as a word (see `gateHits`), and keywords that are part of an option label, generic or a bare number do not
+ *   count, so repeating the choice is not a consideration.
+ * All limits are structural (counts of words and letters), not clinical values.
  */
 export type RationaleVerdict = 'te_volgen' | 'leeg' | 'onzin' | 'te_kort' | 'losse_woorden' | 'geen_afweging';
 
 /** Fewer words than this cannot hold a consideration and a reason. */
 export const RATIONALE_MIN_WORDS = 6;
-/** Distinct function words a sentence has at least; a list of keywords has (almost) none. */
-const MIN_FUNCTION_WORDS = 2;
-/** From this share of unrecognisable tokens on, the text counts as nonsense. */
+/** Fewer distinct content words (not a function word, at least MIN_CONTENT_LENGTH characters) than this: too short. */
+const MIN_CONTENT_WORDS = 3;
+const MIN_CONTENT_LENGTH = 3;
+/** From this share of unrecognisable tokens among the content tokens on, the text counts as nonsense. */
 const NONSENSE_SHARE = 0.3;
 /** Below this share of distinct words (with at least NONSENSE_MIN_REPEAT words), one word is repeated: nonsense. */
 const DISTINCT_SHARE = 0.4;
 const NONSENSE_MIN_REPEAT = 4;
 /** A run of this many consonants does not occur in a Dutch word (keyboard rows do: "zxcvghjkl"). */
 const MAX_CONSONANT_RUN = 6;
-/** Tokens without a vowel up to this length are abbreviations (PVR, LV, CVD); longer ones are not words. */
+/** Tokens without a vowel written in capitals up to this length are abbreviations (PVR, LV, CVD). */
 const MAX_ABBREVIATION = 4;
 /** Longer than this is not a word, also not a Dutch compound. */
 const MAX_WORD = 35;
 /** The same letter this often in a row does not occur in a word. */
 const MAX_SAME_LETTER = 3;
+/** Keywords up to this length count only as a whole word ("ok" not in "ook", "act" not in "exact"). */
+const KEY_WHOLE_WORD = 3;
+/** Keywords of this length count at the start or end of a word ("klep" in "hartklep"); longer ones anywhere
+ *  (Dutch compounds: "drain" in "drainproductie"). */
+const KEY_EDGE = 4;
 
 /** Common Dutch function words (articles, pronouns, prepositions, conjunctions, auxiliaries, adverbs). */
 const FUNCTION_WORDS = new Set([
@@ -86,38 +95,106 @@ const FUNCTION_WORDS = new Set([
   'weinig', 'alle', 'elke', 'iets', 'niets', 'erg', 'zeer', 'heel',
 ]);
 
+/** Lower-case tokens without a vowel that are still words: units and abbreviations as clinicians type them. */
+const NO_VOWEL_WORDS = new Set([
+  'ml', 'mg', 'kg', 'mm', 'cm', 'h', 's', 'n', 't', 'mmhg', 'ddd', 'vvi', 'ecg', 'ekg', 'ct', 'lv', 'rv', 'pvr', 'svr',
+  'cvd', 'hf', 'hb', 'tr', 'mr', 'pr', 'st', 'vsd', 'asd', 'pda',
+]);
+
+/** Keywords too general to show a consideration of the case ("effect", "het doel", "de patiënt", "samen"). */
+const GENERIC_KEYS = new Set(['patient', 'effect', 'doel', 'risico', 'samen', 'blijft']);
+
+/** Punctuation that links parts of a telegram-style rationale. */
+const LINKING_PUNCTUATION = /[,;:→=()]/u;
+
 const VOWEL = /[aeiouyàáâäèéêëìíîïòóôöùúûü]/u;
 const LETTERS = /^\p{L}+$/u;
+const TOKEN = /[\p{L}\p{N}]+/gu;
 
-function plausibleWord(w: string): boolean {
-  if (!LETTERS.test(w)) return true; // numbers and mixed tokens (7, ScvO2, 160): not judged
-  if (w.length > MAX_WORD) return false;
-  if (!VOWEL.test(w) && w.length > MAX_ABBREVIATION) return false;
+/** Lower case without diacritics, so "bètablokker" and "betablokker" are one keyword. */
+function fold(text: string): string {
+  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+}
+
+/**
+ * Round 18A: is a token a recognisable word? `lower` is the token in lower case, `original` as typed (capitals mark an
+ * abbreviation). Numbers and mixed tokens (7, ScvO2) are not judged.
+ */
+export function isPlausibleWord(lower: string, original: string): boolean {
+  if (!LETTERS.test(lower)) return true;
+  if (lower.length > MAX_WORD) return false;
+  if (!VOWEL.test(lower)) {
+    const capitals = original === original.toUpperCase() && original !== original.toLowerCase();
+    return NO_VOWEL_WORDS.has(lower) || (capitals && original.length <= MAX_ABBREVIATION);
+  }
   let run = 0;
-  for (const ch of w) {
+  for (const ch of lower) {
     run = VOWEL.test(ch) ? 0 : run + 1;
     if (run >= MAX_CONSONANT_RUN) return false;
   }
-  return !new RegExp(`(\\p{L})\\1{${MAX_SAME_LETTER - 1}}`, 'u').test(w);
+  return !new RegExp(`(\\p{L})\\1{${MAX_SAME_LETTER - 1}}`, 'u').test(lower);
 }
 
-/** Round 18A: the gate. `keys` are the case's considerations (empty: that check is skipped). */
-export function rationaleQuality(keys: { label: string; words: string[] }[], text: string): RationaleVerdict {
-  const words = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+}
+
+/** Does one (folded) keyword occur in a (folded) text, by the gate's word rules? */
+function keyInText(key: string, text: string, tokens: string[]): boolean {
+  if (!LETTERS.test(key)) {
+    return new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(key)}(?![\\p{L}\\p{N}])`, 'u').test(text);
+  }
+  if (key.length <= KEY_WHOLE_WORD) return tokens.includes(key);
+  if (key.length === KEY_EDGE) return tokens.some((t) => t.startsWith(key) || t.endsWith(key));
+  return text.includes(key);
+}
+
+/**
+ * Round 18A: which considerations does the rationale name, for the gate? Stricter than `rationaleCheck` (which the
+ * screens show and which stays as it was): a keyword counts only as a word (see KEY_WHOLE_WORD, KEY_EDGE), and
+ * keywords that occur in one of the option labels, generic keywords and bare numbers do not count.
+ */
+export function gateHits(keys: { label: string; words: string[] }[], text: string, labels: readonly string[] = []): boolean[] {
+  const folded = fold(text);
+  const tokens = folded.match(TOKEN) ?? [];
+  const labelTexts = labels.map((l) => {
+    const f = fold(l);
+    return { f, tokens: f.match(TOKEN) ?? [] };
+  });
+  return keys.map((k) =>
+    k.words.some((w) => {
+      const key = fold(w).trim();
+      if (key === '' || GENERIC_KEYS.has(key) || !/\p{L}/u.test(key)) return false;
+      if (labelTexts.some((l) => keyInText(key, l.f, l.tokens))) return false;
+      return keyInText(key, folded, tokens);
+    }),
+  );
+}
+
+/**
+ * Round 18A: the gate. `keys` are the case's considerations (empty: that check is skipped); `labels` the option labels
+ * of the case, whose words do not count as a consideration.
+ */
+export function rationaleQuality(keys: { label: string; words: string[] }[], text: string, labels: readonly string[] = []): RationaleVerdict {
+  const originals = text.match(TOKEN) ?? [];
+  const words = originals.map((w) => w.toLowerCase());
   if (words.length === 0) return 'leeg';
-  const odd = words.filter((w) => !plausibleWord(w)).length;
+  const content = words.map((w, i) => ({ w, o: originals[i]! })).filter((t) => !FUNCTION_WORDS.has(t.w));
+  const odd = content.filter((t) => !isPlausibleWord(t.w, t.o)).length;
   const distinct = new Set(words).size;
-  if (odd / words.length >= NONSENSE_SHARE || (words.length >= NONSENSE_MIN_REPEAT && distinct / words.length < DISTINCT_SHARE)) return 'onzin';
+  if ((content.length > 0 && odd / content.length >= NONSENSE_SHARE) || (words.length >= NONSENSE_MIN_REPEAT && distinct / words.length < DISTINCT_SHARE)) return 'onzin';
   if (words.length < RATIONALE_MIN_WORDS) return 'te_kort';
-  if (new Set(words.filter((w) => FUNCTION_WORDS.has(w))).size < MIN_FUNCTION_WORDS) return 'losse_woorden';
-  if (keys.length > 0 && !rationaleCheck(keys, text).some((k) => k.found)) return 'geen_afweging';
+  if (new Set(content.map((t) => t.w).filter((w) => w.length >= MIN_CONTENT_LENGTH)).size < MIN_CONTENT_WORDS) return 'te_kort';
+  const functionWords = new Set(words.filter((w) => FUNCTION_WORDS.has(w))).size;
+  if (functionWords === 0 || (functionWords === 1 && !LINKING_PUNCTUATION.test(text))) return 'losse_woorden';
+  if (keys.length > 0 && !gateHits(keys, text, labels).some(Boolean)) return 'geen_afweging';
   return 'te_volgen';
 }
 
 const REASON: Record<Exclude<RationaleVerdict, 'te_volgen'>, string> = {
   leeg: 'er staat geen onderbouwing',
   onzin: 'de tekst bestaat niet uit herkenbare woorden',
-  te_kort: `de onderbouwing is te kort (minder dan ${RATIONALE_MIN_WORDS} woorden) om een afweging in te lezen`,
+  te_kort: `de onderbouwing is te kort om een afweging in te lezen (minder dan ${RATIONALE_MIN_WORDS} woorden, of bijna alleen kleine woorden)`,
   losse_woorden: 'het zijn losse woorden, geen redenering',
   geen_afweging: 'je noemt geen van de afwegingen die in deze casus spelen; alleen een keuze of een algemene zin is geen onderbouwing',
 };
