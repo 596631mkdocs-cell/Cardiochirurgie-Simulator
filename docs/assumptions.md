@@ -1243,23 +1243,24 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   getest; de wondlijn tussen de steken telt als dicht tot ronde 12. Elke opening telt als lek (V259).
 - **A312** (ronde 11.3) Een schuine insteek en herhaald wrikken lekken in dit model niet op zichzelf: alleen als ze het
   gat zijwaarts belastten boven de rekdrempel (V260). Het paneel en de debrief zeggen het.
-- **A330** (review R11.3, B1) De blijvende rek van een gat is de grootste van de rekken per bron: de naald tegen de
+- **A313** (review R11.3, B1) De blijvende rek van een gat is de grootste van de rekken per bron: de naald tegen de
   scheurkracht, de draad tegen de doorsnijkracht, elk met zijn eigen piek. Dat de belasting van de naald en die van
-  de draad elkaar niet optellen, is een modelkeuze (V276). De rek daalt daardoor nooit als een bron met een andere
+  de draad elkaar niet optellen, is een modelkeuze (V261). De rek daalt daardoor nooit als een bron met een andere
   grens het overneemt; scheur en doorsnijding zetten beide pieken terug. `gatPiek` blijft de grootste fractie, met de
   grens waarmee ze gemeten is.
-- **A331** (review R11.3, B2 en B5) (1) Een gat van een hap die het model niet kon beoordelen (11.2b) blijft
+- **A314** (review R11.3, B2 en B5) (1) Een gat van een hap die het model niet kon beoordelen (11.2b) blijft
   "niet beoordeeld" zolang er geen draad van een voltooide steek in ligt; een latere geldige steek door hetzelfde gat
   telt, ook als de eerdere hap al is weggehaald. De melding en de teller van die eerdere hap blijven. (2) Klasse,
   opening en stroom volgen één vergelijking, in mmHg: dicht tot en met de lekdruk, lekt erboven. Een ring precies
   zo groot als de draad is dicht bij nul druk en lekt bij elke druk erboven; een wijdere ring lekt in rust; een gat
   zonder draad lekt altijd. Gelijk is gelijk binnen 1e-12 relatief (`FIT_REL`, afrondingsruis, geen klinische
   ondergrens).
-- **A332** (review R11.3, B3) De draad wordt in deelstappen getrokken (hooguit 1/240 s elk). Is `dt` in exacte rekenkunde
+- **A315** (review R11.3, B3) De draad wordt in deelstappen getrokken (hooguit 1/240 s elk). Is `dt` in exacte rekenkunde
   een geheel aantal deelstappen, dan telt een rest van 1e-6 deelstap of minder niet als extra deelstap
   (`PULL_SUB_ROUND`): zo geeft dezelfde rechte beweging bij elke beeldsnelheid dezelfde deelstappen. Verandert alleen
-  de uitkomst in de haarlijngevallen waar de beeldsnelheid de uitslag bepaalde.
-- **A333** (review R11.3, B4) Elke regel van de drukproef noemt voor elk beoordeeld gat de proefdruk, de lekdruk en
+  de uitkomst in de haarlijngevallen waar de beeldsnelheid de uitslag bepaalde. Gemeten over 10, 30, 60, 120, 1000 Hz en
+  de onregelmatige reeks: spreiding van de piek 1,7e-13 relatief bij 10,464 mm/s (was 3,2e-5) en 9,3e-8 bij 150 mm/s.
+- **A316** (review R11.3, B4) Elke regel van de drukproef noemt voor elk beoordeeld gat de proefdruk, de lekdruk en
   de stroom. Een positieve waarde onder 0,01 staat als "< 0,01", nooit als nul (`SHOWN_MIN`, weergave, geen
   modelwaarde). De tekst over de placeholders noemt nu ook viscositeit en dichtheid van de proefvloeistof.
 - **A518** (review R17.3a, B1–B6) (1) Monitor en afgedrukt ECG tekenen bij JET beide de boezemfrequentie van het model;

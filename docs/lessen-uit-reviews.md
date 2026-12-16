@@ -184,3 +184,18 @@ waar het vandaan komt.
     snelheid waarboven het venster overlapt; markeer dat expliciet, toets de meting buiten dat gebied tegen het model, en
     toets dat het uitzonderingsgebied geen mutatie verbergt. Controleer ook afleidingen van afleidingen op elk monster, niet
     alleen hun som. (Review R17.3a, B6 en B7.)
+50. **Een grootste fractie is niet de grootste grootheid.** Bewaar je per gat het grootste deel van een grens en hebben
+    twee bronnen een andere grens, dan kan meer belasting een kleinere uitkomst geven. Bewaar de grootheid per bron (of
+    de uitkomst zelf) en toets na elke stap dat een afgeleide die niet mag dalen niet daalt, ook bij de wissel tussen
+    bronnen met ongelijke grenzen. (Review R11.3, B1.)
+51. **Een vlag per object is geen vlag per gebeurtenis.** "Niet beoordeeld" hoort bij een hap, niet voor altijd bij het
+    gat: een latere geldige steek door hetzelfde gat telt, in beide volgordes, en de melding over de eerdere hap blijft.
+    Toets het vervolg na het weghalen, niet alleen de eerste hap. (Review R11.3, B2.)
+52. **Eén vergelijking voor klasse, opening en stroom, in de eenheid van de getoonde grens; en een deelstappenteller
+    rondt een som niet naar boven.** Een grens die op twee rekenwegen wordt bepaald, springt op de grens door afronding;
+    toets de grens zelf en beide buren. `ceil` van een aantal dat in exacte rekenkunde geheel is, geeft bij een som van
+    beeldtijden soms één stap extra: neem er een kleine, benoemde tolerantie af en toets elke beeldsnelheid bij de
+    snelheid van de reviewer én bij een tweede. (Review R11.3, B3 en B5.)
+53. **Toon beide maten, en nooit een positieve waarde als nul.** Toont een regel per klasse maar één van twee maten
+    (druk of stroom), dan verdwijnt informatie precies waar ze klein is. Toets voor elke klasse beide eenheden en een
+    waarde onder de weergavegrens. (Review R11.3, B4.)
