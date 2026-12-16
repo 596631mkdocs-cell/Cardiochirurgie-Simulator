@@ -1114,6 +1114,49 @@ Tot dan aannames, placeholder:
 - `fysica-ontwerper`: één inzet bij de criteria (het lekmodel per gat, met prototype en drie proeven in
   `scripts/dev/r11_3/`).
 
+## De lijst van Q7 (vooraf vastgelegd, 14 december 2026)
+
+Basis: `ronde-11-2-herstel-r11-2` op `6f0c9b7` (de pull request van het herstel van review R11.2, #92; 11.3 staat erop
+gestapeld). Buiten deze regels blijven alle OK-testbestanden zoals op de basis. Elke veranderde regel krijgt het merk
+`Q7 R<n>`; `Q7 lijst` in `ronde11-3.test.ts` houdt per bestand de hash van de rest en van de gemerkte regels vast.
+Verandert de basis nog (review van #92), dan wordt deze lijst bij het rebasen opnieuw opgemaakt.
+
+| Rij | Wat | Waar (regel op de basis) | Waarom |
+| --- | --- | --- | --- |
+| R1 | De modelnaam `ok-11.2.1` wordt `ok-11.3` | `ronde10-herstel.test.ts` 431 (bij het bouwen toegevoegd: daar staat de naam als `/^ok-11\.2/`); `ronde10-review.test.ts` 876; `ronde11-review.test.ts` 723, 725; `ronde11.test.ts` 691, 692, 700, 718; `ronde11-2.test.ts` 1067, 1068, 1103, 1127; `ronde11-2b.test.ts` 1006, 1019 | Besluit 2: dezelfde export geeft na 11.3 een uitslag die er eerst niet was |
+| R2 | Het nieuwe testbestand `ronde11-3.test.ts` is bekend | `ronde11.test.ts` 367 (`N5_LATER`); `ronde11-2.test.ts` 167 (de bestanden van P7) | Anders valt het op als onbekend testbestand (N5, P7) |
+| R3 | De hashes die door R1, R2 en R4 veranderen | `ronde11.test.ts` 360, 361, 362 (N5: `ronde10-herstel`, `ronde10-review`, `ronde10`); `ronde11-2.test.ts` 153–157 (P7: `ronde10-herstel`, `ronde10-review`, `ronde10`, `ronde11-review`, `ronde11`) | Een gemerkte regel van N5 of P7 is veranderd, of (P7, `ronde10`) een regel buiten de merken van P7 |
+| R4 | Bij het bouwen toegevoegd: de twee nieuwe maten van de debrief (`drukproef`, `drukproef_model`) staan niet in de referenties van 10.0 en 11.1 en vallen daar buiten de vergelijking, zoals `weefselmodel` | `ronde10.test.ts` 425 (L7, de referenties van 10.0); `ronde11-2.test.ts` 114 (P7) | Nieuwe informatie na de taak, geen verandering van de steek |
+
+Buiten de testbestanden van `apps/web/src/ok/`: `e2e/run.mjs` noemt de modelnaam op vier plekken (de OK-controles van
+ronde 10.0, 10.1 en review R10.0) en krijgt de end-to-endcontrole `OK ronde 11.3 (Q5)`. In `sim.ts` verandert
+`OK_MODEL`. Wat niet in de lijst staat en dus gelijk moet blijven: alle gebeurtenissen, steken, gaten en de tekening van
+een poging (de drukproef leest alleen), de referenties van P3, P7, N11 en B11, en de export (geen nieuw veld).
+
+## Bij het bouwen van 11.3 (14 december 2026)
+
+Gebouwd op `ronde-11-3-gaten`; verslag in `docs/verslag-ronde-11-3.md`.
+
+1. **De lijst van Q7 aangevuld** (R1 in `ronde10-herstel.test.ts`, R4, en de hashes onder R3), zie de tabel hierboven.
+2. **Twee tests na de tests-eerst-commit verbeterd.** Q9 las `min`/`max` in plaats van `range_low`/`range_high`, en
+   toetste het bereik daardoor niet. Q10 eiste 1e-9; de vastgehouden rand is elastisch en wordt per punt gelezen
+   (11.2b), gemeten 1,6e-4 (piek) en 9e-4 (stroom). Nu 1e-3 voor de piek en 1 % voor de stroom, met dezelfde uitslag.
+3. **De debriefmaten van de drukproef verschijnen alleen als de taak klaar is** ("na de taak", Q5). Daardoor blijven de
+   referenties van P7 voor een onaf poging gelijk; voor afgeronde pogingen vallen de twee maten buiten de vergelijking
+   (R4).
+4. **Uit de tegenlezing (T1–T7)**, met de besluiten van de bouwer:
+   - een gat zonder draad noemt waarom: teruggetrokken, weggehaald, steek verloren, of de steek was niet af; een
+     spleet wordt ook dan genoemd;
+   - de oorzaak "naald" gaat vóór spleet en oprekking als hetzelfde gat zonder die twee ook lekt (besluit 3 blijft zo
+     zichtbaar);
+   - gaten van een hap die 11.2b niet kon beoordelen, krijgen "niet beoordeeld" en tellen niet mee (les 43);
+   - de piek van een gat rekent terug met de grens waarmee ze gemeten is;
+   - de piek van de draad is gelijk binnen 1e-5 tussen beeldsnelheden (gemeten 6e-7), niet bitgelijk;
+   - de stroom door een spleet heet een bovengrens;
+   - een proefdruk van 0 is een startfout.
+5. **Startfouten voor de delers** (les 11): zijwaartse stijfheid, scheurkracht en doorsnijkracht moeten groter dan
+   nul zijn.
+
 ---
 
 # Deel E — Subdoel 11.4: verschillende weefsels
@@ -1349,3 +1392,27 @@ Issue #85. Per punt de bevinding, wat er veranderde en waarom. De gebruiker kan 
    één stap van 1/120 s (kanteling 90°, draaiing ±45°) en een gedraaide greep (60°, ±35°, 0,75 mm) aan beide kanten;
    de getekende wanden overlappen hoogstens 0,05 mm (test `B1 na de tegenlezing`). Met één ronde van het contact of
    zonder de contacten op kruisende ribben faalt die test.
+
+## Bij het bouwen van 11.4 (16 december 2026)
+
+Gebouwd op `ronde-11-4-weefsels`, gestapeld op `ronde-11-3-gaten` (#93). Model blijft `ok-11.3` (besluit 2). Het
+testbestand is `apps/web/src/ok/ronde11-4.test.ts` (W1–W9 en de tegenlezing T1–T8); W10 staat in
+`scripts/dev/r11_4/proef2_rekentijd.ts`.
+
+Kleine keuzes en afwijkingen van de criteria, met reden; de gebruiker kan elk punt terugdraaien:
+
+1. **Q7 R5: de enige wijzigingen aan bestaande testbestanden.** W2 zegt "wat mag veranderen: niets", maar het nieuwe
+   testbestand moet bekend zijn bij de lijsten van N5, P7 en Q7. Drie regels (`ronde11.test.ts` 367 `N5_LATER`,
+   `ronde11-2.test.ts` 167, `ronde11-3.test.ts` 410) noemen `ronde11-4.test.ts`, en twee hashes in `Q7_LIST` en één in
+   `P7_LIST` volgen daaruit. Geen expectatie is veranderd; de regels staan al onder het merk `Q7 R2`.
+2. **De prothese is 2,5 mm dik, niet 2 mm** (tegenlezing T4, A338): de leerboekhap lag in 2 mm precies op de grens.
+3. **Het profiel gaat vóór de naaldschaling** (tegenlezing T1, A339): in de eerste bouw overschreef het profiel de
+   schaling van de naald, zodat in elk weefsel alle naalden gelijk waren.
+4. **W5 na een scheur** (A337): bitgelijk waar niets scheurt; na een scheur gelijk binnen 1e-9 (plaats en piek), de
+   gebeurtenissen exact. Dat geldt ook in het kussen van 11.3 (`scripts/dev/r11_4/proef1_beeld.ts`).
+5. **W4 voor het kussen**: zijn berichten blijven letterlijk zoals ze waren (W2). De melding dat de draad het uitsteekgat
+   uitscheurt noemt de grens daarom alleen in een ander weefsel (A336).
+6. **W10 gemeten in Node** (`proef2_rekentijd.ts`), niet met de browsermeting van `r11_fysica_ok.mjs`: de start van de taak
+   en de stap per weefsel zijn rekenwerk, geen tekenwerk. Zie het verslag voor de getallen en de grens van 1 s.
+7. **Tegenlezing**: acht bevindingen (T1–T8), allemaal verwerkt met een test die eerst faalt of bij een mutatie rood wordt;
+   zie het verslag.
