@@ -2467,7 +2467,7 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
     check('15.2 dienst: opnemen zet je aan de lijn met de verpleegkundige; het item is opgepakt op die stap', s2.focus === 'telefoon' && s2.lijn === esc.telefoon && s2.wachtrij.find((x) => x.id === esc.id)?.opgepakt === s2.stap && /SpO2 kritisch laag/.test(vraag), `${s2.focus} ${s2.lijn}`);
     await r.locator('[data-testid="telefoon-ophangen"]').click();
     const s3 = await rs();
-    check('15.2 dienst: ophangen vóór het einde van het gesprek: afgebroken, en geen achterwacht', s3.telefoon.find((g) => g.id === esc.telefoon)?.status === 'afgebroken' && s3.lijn === null);
+    check('15.2 dienst: ophangen vóór het einde van het gesprek: afgebroken (daarna naar bed 1, dus geen achterwacht)', s3.telefoon.find((g) => g.id === esc.telefoon)?.status === 'afgebroken' && s3.lijn === null);
     await r.locator('[data-testid="taak-ic"]').click();
     await r.locator('.alarmbar').waitFor();
     const s4 = await stap(571);

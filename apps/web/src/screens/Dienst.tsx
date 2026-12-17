@@ -55,13 +55,13 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
   // After the end the shift is read only: looking back at the MDO or the overview is screen state, not a switch in the
   // shift log, and leaves the "gezien" times as they were (R15.1 B3, B7).
   const [terug, setTerug] = useState<'mdo' | 'overzicht'>('overzicht');
-  const nieuwRef = useRef(d.nieuw().length);
+  const nieuwRef = useRef(d.signalen);
   // The clock runs while this screen is open, whichever task is shown; it stops when the learner leaves the shift.
   useEffect(() => {
     // Away from the shift screen the clock stands still, with that as its reason (never a silent hold).
     d.stil(BUITEN, false);
     startKlok(() => {
-      const n = d.nieuw().length;
+      const n = d.signalen;
       // A pager for what arises elsewhere; the monitor's own alarm sound plays only with the ICU on screen.
       if (n > nieuwRef.current) audio.beeper();
       nieuwRef.current = n;
@@ -75,7 +75,7 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
   const rerender = () => setTick((x) => x + 1);
   const kies = (f: DienstFocus) => {
     d.kies(f);
-    nieuwRef.current = d.nieuw().length;
+    nieuwRef.current = d.signalen;
     rerender();
   };
   const ended = d.status !== 'loopt';
@@ -137,7 +137,7 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
               return (
                 <li key={x.id} className={`wq wq-${x.soort}${x.prioriteit ? ` pr-${x.prioriteit}` : ''} urg-${x.urgentie}`} data-testid="wachtrij-item" data-soort={x.soort} data-item={x.id}>
                   <span>{wachtrijRegel(d, x, settings.rhythmLabels)}{tot}</span>
-                  {knop && <button className="btn small" data-testid="wachtrij-knop" onClick={() => { knop.doe(); nieuwRef.current = d.nieuw().length; rerender(); }}>{knop.label}</button>}
+                  {knop && <button className="btn small" data-testid="wachtrij-knop" onClick={() => { knop.doe(); nieuwRef.current = d.signalen; rerender(); }}>{knop.label}</button>}
                 </li>
               );
             })}
@@ -194,7 +194,7 @@ function MdoTaak({ d, onChange }: { d: Dienst; onChange: () => void }) {
       <div className="mdo-head">
         <h1>MDO · {c.title}</h1>
         <span className="muted" data-testid="mdo-status">
-          {d.mdo.status === 'gepland' ? `Begint om ${d.klok(d.mdo.beginStap)}. Je kunt de casus al lezen; voorleggen kan als het MDO begint.` : d.mdo.status === 'open' ? `Begonnen om ${d.klok(d.mdo.geopend ?? d.mdo.beginStap)}. De IC loopt door terwijl je hier bent.${d.mdo.deadlineStap !== null ? ` Om ${d.klok(d.mdo.deadlineStap)} besluit het panel, met of zonder jou.` : ''}` : d.mdo.status === 'besloten' && b ? `Voorgelegd om ${d.klok(b.stap)}.` : d.mdo.status === 'besloten zonder jou' && d.mdo.zonderJou ? `Het panel besloot om ${d.klok(d.mdo.zonderJou.stap)} zonder jou: ${c.options.find((o) => o.id === d.mdo.zonderJou?.keuze)?.label ?? d.mdo.zonderJou.keuze}.` : 'Niet afgerond.'}
+          {d.mdo.status === 'gepland' ? `Begint om ${d.klok(d.mdo.beginStap)}. Je kunt de casus al lezen; voorleggen kan als het MDO begint.` : d.mdo.status === 'open' ? `Begonnen om ${d.klok(d.mdo.geopend ?? d.mdo.beginStap)}. De IC loopt door terwijl je hier bent.${d.mdo.deadlineStap !== null ? ` Om ${d.klok(d.mdo.deadlineStap)} besluit het panel, met of zonder jou.` : ''}` : d.mdo.status === 'besloten' && b ? `Voorgelegd om ${d.klok(b.stap)}.` : d.mdo.status === 'besloten zonder jou' && d.mdo.zonderJou ? `Het panel besloot om ${d.klok(d.mdo.zonderJou.stap)} zonder jou${d.mdo.zonderJou.aanwezig ? 'w voorstel' : ''}: ${c.options.find((o) => o.id === d.mdo.zonderJou?.keuze)?.label ?? d.mdo.zonderJou.keuze}.` : 'Niet afgerond.'}
         </span>
       </div>
       <div className="mdo-grid">

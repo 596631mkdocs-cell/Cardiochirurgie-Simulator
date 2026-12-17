@@ -206,8 +206,11 @@ export interface OverzichtRegel {
 
 const LEEG = { item: null, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false, urgentie: null, deadline: null, deadlineKlok: null, deadlineTekst: '', opgepakt: null, opgepaktKlok: null, teLaatS: null, teLaatTekst: '', gevolg: null } as const;
 
-function teLaatTekst(x: WachtrijItem, dt: number): string {
+function teLaatTekst(x: WachtrijItem, dt: number, d?: Dienst): string {
   if (x.deadline === null) return '';
+  // Tegenlezing T3: picking up and hanging up is not an answer; say so rather than "op tijd".
+  const g = x.telefoon === undefined || !d ? undefined : d.telefoon.gesprek(x.telefoon);
+  if (g?.status === 'afgebroken' && x.teLaat !== null) return `opgehangen zonder antwoord${x.teLaat > 0 ? ` (${x.teLaat * dt} s te laat opgenomen)` : ''}`;
   if (x.teLaat === null) return 'niet opgepakt';
   return x.teLaat === 0 ? 'op tijd' : `${x.teLaat * dt} s te laat`;
 }
@@ -239,7 +242,7 @@ export function dienstOverzicht(d: Dienst, namesRhythms = true): OverzichtRegel[
       urgentie: x.urgentie, deadline: x.deadline, deadlineKlok: x.deadline === null ? null : klok(x.deadline),
       deadlineTekst: x.deadline === null ? 'geen deadline in dit model' : klok(x.deadline),
       opgepakt: x.opgepakt, opgepaktKlok: x.opgepakt === null ? null : klok(x.opgepakt),
-      teLaatS: x.teLaat === null ? null : x.teLaat * d.dt, teLaatTekst: teLaatTekst(x, d.dt), gevolg: g ? itemTekst(d, g, namesRhythms) : null,
+      teLaatS: x.teLaat === null ? null : x.teLaat * d.dt, teLaatTekst: teLaatTekst(x, d.dt, d), gevolg: g ? itemTekst(d, g, namesRhythms) : null,
     });
   }
   // Switches and the decision in the order of the shift log, also within one step (R15.1 B8). The decision is the
@@ -251,12 +254,13 @@ export function dienstOverzicht(d: Dienst, namesRhythms = true): OverzichtRegel[
     else if (r.soort === 'handeling' && r.taak === 'telefoon') rows.push({ ...LEEG, stap: r.stap, klok: klok(r.stap), bron: 'telefoon', taak: 'telefoon', tekst: telefoonRegel(d, r.actie) });
   }
   const z = d.mdo.zonderJou;
-  if (z) rows.push({ ...LEEG, stap: z.stap, klok: klok(z.stap), bron: 'besluit', taak: 'mdo', tekst: `Het MDO besloot zonder jou: ${optieLabel(d, z.keuze)} (de neiging van het panel)` });
+  if (z) rows.push({ ...LEEG, stap: z.stap, klok: klok(z.stap), bron: 'besluit', taak: 'mdo', tekst: `Het MDO besloot zonder jou${z.aanwezig ? 'w voorstel' : ''}: ${optieLabel(d, z.keuze)} (de neiging van het panel)` });
   if (d.log.eind_stap !== null) {
     const k = d.log.eind_stap;
     const mdo = d.mdo.status === 'niet afgerond' ? ' Het MDO is niet afgerond.' : '';
     const open = d.telefoon.gesprekken.filter((g) => g.status === 'niet beantwoord').map((g) => g.beller);
-    const tel = open.length ? ` Niet beantwoord: ${open.join(', ')}.` : '';
+    const af = d.telefoon.gesprekken.filter((g) => g.status === 'afgebroken' && g.keuzes.length > 0).map((g) => g.beller);
+    const tel = `${open.length ? ` Niet beantwoord: ${open.join(', ')}.` : ''}${af.length ? ` Opgehangen zonder antwoord: ${af.join(', ')}.` : ''}`;
     rows.push({ ...LEEG, stap: k, klok: klok(k), bron: 'einde', taak: 'dienst', tekst: `Einde van de dienst (${d.log.eind_reden}).${mdo}${tel}` });
   }
   // Stable: rows of the same step keep the order above (queue, then the log lines as recorded, then the end).

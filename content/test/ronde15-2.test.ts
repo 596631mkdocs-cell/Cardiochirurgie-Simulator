@@ -144,7 +144,7 @@ describe('T3: het MDO besluit zonder jou', () => {
   it('nooit binnen geweest: op begin + deadline besluit het panel met zijn neiging; daarna kan voorleggen niet meer', () => {
     const d = speel(new Dienst(D2, ctx), [], 901);
     expect(d.mdo.status).toBe('besloten zonder jou');
-    expect(d.mdo.zonderJou).toEqual({ stap: 900, keuze: 'correctie' });
+    expect(d.mdo.zonderJou).toEqual({ stap: 900, keuze: 'correctie', aanwezig: false });
     expect(d.mdo.besluit).toBeNull();
     expect(d.mdo.kanVoorleggen).toBe(false);
     d.kies('mdo');
@@ -508,5 +508,84 @@ describe('15.2b: het contract voor een extra taak (de OK-oproep, OK-spoor)', () 
   it('V373 punt 5: de deelstap van een taak is een geheel getal k·n + j vanaf de dienststap', () => {
     const inv = new DeelstapInvoer<number>(120);
     for (let k = 0; k <= 1800; k += 7) for (let j = 0; j < 120; j++) expect(inv.index(k + j / 120, 1)).toBe(k * 120 + j);
+  });
+});
+
+// Tegenlezing van 15.2a (blind, Opus): elke bevinding eerst als falende test.
+describe('tegenlezing T1: elk gevolg geeft een signaal (pieper), ook aan de telefoon', () => {
+  it('de teller van signalen stijgt bij elk gevolg, ook als tegelijk een telefoontje ophoudt met overgaan', () => {
+    const e = new Dienst(D2, ctx);
+    expect(e.signalen).toBe(0);
+    let vorige = e.signalen;
+    let gevolgen = 0;
+    const gemist: number[] = [];
+    while (e.status === 'loopt') {
+      if (e.stapIndex === 300) e.kies('mdo');
+      const n = e.wachtrij.length;
+      e.stap();
+      const nieuw = e.wachtrij.slice(n).filter((x) => x.bron !== null).length;
+      gevolgen += nieuw;
+      if (nieuw > 0 && e.signalen <= vorige) gemist.push(e.stapIndex);
+      vorige = e.signalen;
+    }
+    expect(gevolgen).toBeGreaterThan(3);
+    expect(gemist).toEqual([]);
+  });
+  it('een gevolg dat ontstaat terwijl je belt of na een gesprek op de telefoon staat, is niet "in beeld" en staat nieuw in de wachtrij', () => {
+    // Om 570 (deadline van de SEH) ben je aan de lijn met de verpleegkundige of met het lab.
+    const p = kopie(D2);
+    p.telefoons!.find((t) => t.id === 'lab')!.begin_s = 560;
+    const d = speel(new Dienst(p, ctx), [opnemen(565, 'lab')], 575);
+    expect(d.lijn?.id).toBe('lab');
+    const g = item(d, (x) => x.soort === 'gevolg' && x.bron === item(d, (y) => y.telefoon === 'seh').id);
+    expect([g.inBeeld, g.gezien, g.opgepakt]).toEqual([false, null, null]);
+    expect(d.nieuw().map((x) => x.id)).toContain(g.id);
+  });
+});
+
+describe('tegenlezing T2: met het overzicht open is een gevolg van de telefoon gezien', () => {
+  it('ontstaat het met het overzicht in beeld, dan is het gezien bij ontstaan', () => {
+    const d = speel(new Dienst(D2, ctx), [focus(300, 'overzicht')], 575);
+    const g = item(d, (x) => x.soort === 'gevolg' && x.bron === item(d, (y) => y.telefoon === 'seh').id);
+    expect(g.gezien).toBe(570);
+    expect(d.nieuw().map((x) => x.id)).not.toContain(g.id);
+  });
+});
+
+describe('tegenlezing T3: opnemen en ophangen is geen oplossing', () => {
+  it('ophangen bij de verpleegkundige zonder naar bed te gaan: de achterwacht volgt alsnog op haar deadline', () => {
+    const d = speel(new Dienst(D1, ctx), [focus(300, 'mdo'), { stap: 425, doe: (x) => { const g = x.telefoon.gesprekken.find((y) => y.status === 'gaat over'); if (g) { x.handel({ taak: 'telefoon', actie: { type: 'opnemen', id: g.id } }); x.handel({ taak: 'telefoon', actie: { type: 'ophangen', id: g.id } }); } } }], 700);
+    const tel = item(d, (x) => x.soort === 'telefoon' && x.bron === hoogInMdo(d).id);
+    expect(d.telefoon.gesprek(tel.telefoon as string)?.status).toBe('afgebroken');
+    const aw = item(d, (x) => x.soort === 'gevolg' && x.bron === tel.id);
+    expect(aw.stap).toBe(tel.deadline);
+  });
+  it('wie na het ophangen vóór de deadline naar bed gaat, krijgt geen achterwacht', () => {
+    const d = speel(new Dienst(D1, ctx), [focus(300, 'mdo'), { stap: 425, doe: (x) => { const g = x.telefoon.gesprekken.find((y) => y.status === 'gaat over'); if (g) { x.handel({ taak: 'telefoon', actie: { type: 'opnemen', id: g.id } }); x.handel({ taak: 'telefoon', actie: { type: 'ophangen', id: g.id } }); } } }, focus(430, 'ic')], 700);
+    expect(d.wachtrij.some((x) => x.soort === 'gevolg')).toBe(false);
+  });
+});
+
+describe('tegenlezing T5: aanwezig in het MDO maar geen voorstel', () => {
+  it('het besluit zonder jou legt vast dat je erbij was, en de tekst zegt "zonder jouw voorstel"', () => {
+    const d = speel(new Dienst(D2, ctx), [focus(300, 'mdo')], 905);
+    expect(d.mdo.zonderJou).toEqual({ stap: 900, keuze: 'correctie', aanwezig: true });
+    expect(item(d, (x) => x.soort === 'gevolg' && x.taak === 'mdo').tekst).toMatch(/zonder jouw voorstel/);
+    const weg = speel(new Dienst(D2, ctx), [], 905);
+    expect(weg.mdo.zonderJou?.aanwezig).toBe(false);
+  });
+});
+
+describe('tegenlezing T6: na het einde van de IC-casus escaleert geen alarm meer', () => {
+  it('een ongezien alarm van een casus die eindigde, geeft geen telefoontje', () => {
+    const d = speel(new Dienst(D2, ctx), [focus(300, 'mdo'), { stap: 365, doe: (x) => x.runner.finish('beëindigd') }], 700);
+    expect(d.wachtrij.some((x) => x.soort === 'telefoon' && x.bron !== null)).toBe(false);
+  });
+});
+
+describe('tegenlezing T7: meld weigert een deadline die geen positief aantal seconden is', () => {
+  it('−5, 0, NaN en oneindig geven een fout', () => {
+    const d = new Dienst(D1, ctx);
+    for (const s of [-5, 0, Number.NaN, Number.POSITIVE_INFINITY]) expect(() => d.meld('ic', { tekst: 'x', urgentie: 'laag', deadline_s: s })).toThrow(/deadline/);
   });
 });

@@ -361,7 +361,7 @@ export class MdoTaak implements DienstTaak {
   geopend: number | null = null;
   besluit: MdoBesluit | null = null;
   /** Round 15.2: the panel decided without the learner at its deadline (decision 1a), with its own leaning. */
-  zonderJou: { stap: number; keuze: string } | null = null;
+  zonderJou: { stap: number; keuze: string; aanwezig: boolean } | null = null;
   private wacht: { keuze: string; waarom: string } | null = null;
   /** First time index at or after the start time. */
   readonly beginStap: number;
@@ -373,16 +373,17 @@ export class MdoTaak implements DienstTaak {
   }
   /** Why a proposal cannot be put (for the button), or null. */
   get waaromNiet(): string | null {
-    if (this.status === 'besloten zonder jou') return 'Het panel heeft zonder jou besloten; voorleggen kan niet meer.';
+    if (this.status === 'besloten zonder jou') return this.zonderJou?.aanwezig ? 'Het panel heeft zonder jouw voorstel besloten; voorleggen kan niet meer.' : 'Het panel heeft zonder jou besloten; voorleggen kan niet meer.';
     if (this.status === 'gepland') return 'Het MDO is nog niet begonnen.';
     if (this.status === 'niet afgerond') return 'De dienst is afgelopen.';
     return null;
   }
   /** At the deadline without a recorded proposal: the panel decides with its leaning. */
-  besluitZonderJou(k: number): boolean {
+  besluitZonderJou(k: number, aanwezig: boolean): boolean {
     if (this.status !== 'open' || this.casus.neiging === undefined) return false;
     this.wacht = null;
-    this.zonderJou = { stap: k, keuze: this.casus.neiging };
+    // Tegenlezing T5: the learner may have been in the meeting without proposing; the record says so.
+    this.zonderJou = { stap: k, keuze: this.casus.neiging, aanwezig };
     this.status = 'besloten zonder jou';
     return true;
   }
@@ -481,6 +482,12 @@ export class Dienst {
   status: 'loopt' | 'afgelopen' = 'loopt';
   focus: DienstFocus = 'ic';
   wachtrij: WachtrijItem[] = [];
+  /**
+   * Tegenlezing T1: how many items arose that the learner did not have in view (every consequence among them). The
+   * screen sounds the pager when it rises; counting unseen items instead missed a consequence that arose in the step
+   * a call stopped ringing.
+   */
+  signalen = 0;
   readonly log: DienstLog;
   /** Reasons the clock stands still (pause, handover, typing a call); real time then does not advance the shift. */
   private stilRedenen = new Set<string>();
@@ -670,6 +677,7 @@ export class Dienst {
    * consequence when the deadline passes without the learner opening the task. Returns the item's id.
    */
   meld(taak: string, m: TaakMelding): number {
+    if (m.deadline_s !== undefined && !(m.deadline_s > 0 && Number.isFinite(m.deadline_s))) throw new Error(`De deadline van een melding moet een positief aantal seconden zijn (${m.deadline_s}).`);
     const deadline = m.deadline_s === undefined ? null : this.stapIndex + stapVan(m.deadline_s, this.dt);
     return this.voegToe({ taak, soort: 'melding', stap: this.stapIndex, urgentie: m.urgentie, deadline, tekst: m.tekst, ...(m.gevolg === undefined ? {} : { gevolgTekst: m.gevolg }) }).id;
   }
@@ -748,19 +756,25 @@ export class Dienst {
       const x = this.wachtrij[i] as WachtrijItem;
       if (x.deadline !== k || x.gevolg !== null) continue;
       if (x.soort === 'alarm') {
-        if (x.opgepakt !== null || x.eind !== null) continue;
+        // Tegenlezing T6: once the case on the ICU has ended, nobody phones about its alarms.
+        if (x.opgepakt !== null || x.eind !== null || this.runner.status !== 'running') continue;
         this.escaleer(x, k);
       } else if (x.soort === 'telefoon') {
         const g = this.telefoon.gesprek(x.telefoon ?? '');
-        if (!g || g.status !== 'gaat over') continue;
-        g.status = 'niet opgenomen';
+        // Tegenlezing T3: hanging up on the nurse is not going to the bed. Unless the learner opened the ICU by now (her
+        // alarm picked up), the backup is called on her deadline all the same.
+        const alarm = g?.alarmItem == null ? null : this.wachtrij[g.alarmItem - 1];
+        const opgehangen = g?.status === 'afgebroken' && alarm !== null && alarm !== undefined && alarm.opgepakt === null;
+        if (!g || (g.status !== 'gaat over' && !opgehangen)) continue;
+        if (g.status === 'gaat over') g.status = 'niet opgenomen';
         const bed = this.runner.scenario.patient.bed;
         const tekst = g.alarmItem !== null ? `Achterwacht ingeschakeld voor ${bed}: niemand nam op toen de verpleegkundige belde` : g.gevolgTekst;
         // A consequence of a call belongs to the phone: the overview shows it (the ICU's own items are its log's, D4).
         this.gevolg(x, { taak: 'telefoon', soort: 'gevolg', stap: k, urgentie: x.urgentie, tekst });
       } else if (x.soort === 'mdo_begin') {
-        if (!this.mdo.besluitZonderJou(k)) continue;
-        this.gevolg(x, { taak: 'mdo', soort: 'gevolg', stap: k, urgentie: x.urgentie, tekst: 'Het MDO besloot zonder jou, met de neiging van het panel' });
+        const aanwezig = this.focus === 'mdo';
+        if (!this.mdo.besluitZonderJou(k, aanwezig)) continue;
+        this.gevolg(x, { taak: 'mdo', soort: 'gevolg', stap: k, urgentie: x.urgentie, tekst: aanwezig ? 'Het MDO besloot zonder jouw voorstel, met de neiging van het panel' : 'Het MDO besloot zonder jou, met de neiging van het panel' });
       } else if (x.gevolgTekst !== undefined && x.opgepakt === null) {
         this.gevolg(x, { taak: x.taak, soort: 'gevolg', stap: k, urgentie: x.urgentie, tekst: x.gevolgTekst });
       }
@@ -817,14 +831,18 @@ export class Dienst {
   }
 
   private voegToe(x: NieuwItem): WachtrijItem {
-    // A call is never "in view": the phone rings until someone picks it up.
-    const inBeeld = this.focus === x.taak && x.soort !== 'telefoon';
+    // A call is never "in view": the phone rings until someone picks it up. A consequence is never "in view" either: it
+    // always gives a signal (tegenlezing T1). Seen at once is a consequence only where the screen shows it: the ICU or
+    // the MDO for their own, the overview for one of the phone (tegenlezing T2); never the phone screen.
+    const inBeeld = this.focus === x.taak && x.soort !== 'telefoon' && x.soort !== 'gevolg';
+    const metEen = inBeeld || (x.soort === 'gevolg' && (x.taak === 'telefoon' ? this.focus === 'overzicht' : this.focus === x.taak));
     const deadline = x.deadline ?? null;
     const item: WachtrijItem = {
-      ...x, id: this.wachtrij.length + 1, inBeeld, gezien: inBeeld ? x.stap : null, eind: null, deadline,
-      opgepakt: inBeeld ? x.stap : null, teLaat: inBeeld && deadline !== null ? 0 : null, gevolg: null, bron: x.bron ?? null,
+      ...x, id: this.wachtrij.length + 1, inBeeld, gezien: metEen ? x.stap : null, eind: null, deadline,
+      opgepakt: metEen ? x.stap : null, teLaat: metEen && deadline !== null ? 0 : null, gevolg: null, bron: x.bron ?? null,
     };
     this.wachtrij.push(item);
+    if (!inBeeld) this.signalen++;
     return item;
   }
 
