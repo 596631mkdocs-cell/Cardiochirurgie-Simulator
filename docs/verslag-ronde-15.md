@@ -202,3 +202,131 @@ Acht bevindingen, alle acht verwerkt, elk met een test die zonder het herstel fa
 | B8 volgorde binnen een stap | het overzicht loopt de dienstlog in volgorde door | Vitest in beide volgordes |
 
 Nieuw in de werkwijze: lessen 36 tot en met 39.
+
+# Ronde 15.2a — urgentie, deadline en gevolg; de telefoon (IC-spoor)
+
+Branch `claude/jolly-maxwell-od4g42`, vanaf `main` `3cad160`. Criteria: `docs/rondes/ronde-15.md`, 15.2 (T1–T15).
+Besluiten: 1a, 2a, 3a, 4a (de voorstellen). 15.2b (de OK-oproep) is niet gebouwd; V373 blijft voor het OK-spoor.
+Trainingssimulatie, geen klinisch hulpmiddel. Nieuwe klinische tijden staan in het register, placeholder.
+
+## Wat er veranderde
+
+- **Urgentie, deadline en gevolg op elk wachtrij-item** (`packages/scenario/src/dienst.ts`). Elk item heeft nu:
+  urgentie, deadline (stap of leeg), opgepakt, te laat (stappen) en gevolg (het item dat volgde). Opgepakt betekent
+  per soort iets anders: voor de IC het openen van de IC, voor het MDO binnengaan, voor een telefoontje opnemen.
+  Dat heet nergens "afgehandeld".
+- **Escalatie van alarmen** (A507). Een alarm met prioriteit hoog of middel dat ongezien blijft en op zijn deadline nog
+  klinkt, wordt een telefoontje van "Verpleegkundige bed 1". Neemt niemand op vóór de deadline van dat telefoontje,
+  dan volgt "Achterwacht ingeschakeld". Het telefoontje vervalt als je het alarm ziet, als het alarm stopt of als de
+  casus eindigt. Vijf nieuwe parameters `dienst.*` in `team.json`, alle placeholder: 60/60 s voor hoog, 180/180 s
+  voor middel, en 20 s voor het gesprek.
+- **Het MDO met een deadline** (1a, A508). D2 geeft `mdo.deadline_s` = 600 s. Daarna besluit het panel zonder jou, met
+  de neiging uit de casus. Status: "besloten zonder jou". Voorleggen kan dan niet meer, en het scherm zegt waarom.
+- **De telefoon als taak** (`TelefoonTaak`, 2a, A509). Er is één lijn.
+  - Opnemen zet de focus op de telefoon. Aan de lijn worden wisselen en handelingen op de IC en in het MDO geweigerd.
+  - Na de duur van het gesprek kies je één antwoord. Ophangen vóór het antwoord heet "afgebroken".
+  - Een telefoontje dat over zijn deadline gaat, heet "niet opgenomen" en krijgt zijn gevolg. Wat bij het einde van
+    de dienst nog open is, heet "niet beantwoord".
+- **Preset D2**: V6, M2 met deadline, en drie fictieve telefoontjes (SEH 10:55, afdeling 11:01, lab 11:06). D1 krijgt
+  geen MDO-deadline en geen telefoontjes. De escalatie van alarmen geldt wel ook in D1, en de overdracht van D1 zegt dat.
+- **Dienstlog** `dsim-dienst-intern/2`.
+  - Nieuw zijn telefoonhandelingen en `gevolg`-regels. Een naspeling maakt die gevolgregels zelf opnieuw.
+  - Een log van /1 wordt geweigerd met een melding. Er is nog geen export (15.4).
+  - `dsim-runlog/1` en `ENGINE_VERSION` 0.6.0 blijven gelijk.
+- **Scherm.**
+  - Wachtrij: urgentie, "uiterlijk hh:mm" en een knop "Opnemen". De pieper gaat bij elk nieuw item; de telling gaat
+    per id, niet per aantal.
+  - Telefoonscherm: de beller, wat er gezegd wordt (bij de verpleegkundige het alarm en hoe lang al), de antwoorden
+    na de duur, en "Ophangen".
+  - MDO: "besloten zonder jou".
+  - Overzicht: per item urgentie, deadline ("geen deadline in dit model" als er geen is), gezien, opgepakt, te laat en
+    gevolg. Verder hoe elk gesprek afliep, en de tijd aan de telefoon.
+  - De zin "nog geen gevolg" is vervangen door: de verpleegkundige handelt niet zelf en de achterwacht komt niet aan
+    bed (T9).
+
+## Tests
+
+- `content/test/ronde15-2.test.ts`: 52 tests (T1–T13 en de tegenlezing).
+  - Eerst rood op `3cad160`: het bestand laadde niet, want `dienst.*` stond niet in het register en D2 bestond niet.
+  - Commit `1ec9d57` bevat de tests vóór de code.
+- `apps/web/src/sim/dienst.test.ts`: 27 tests, waarvan 8 nieuw.
+  - Eerst rood: 5 nieuwe tests van T9 en T14.
+  - De 3 tests voor de tegenlezing waren rood vóór hun herstel. Voor T2 (de pieper): de telling per aantal maakt de
+    test rood (mutatie in deze sessie).
+- `e2e/run.mjs`, blok "15.2 dienst": 14 controles, plus één in het 15.1-blok (de overdracht van D1).
+  - De oude 15.1-controle op "nog geen gevolg" zoekt nu de nieuwe zin.
+  - Laatste run: 424/424.
+- De 15.1-tests zijn ongewijzigd en slagen (`ronde15.test.ts`).
+
+## Wat (nog) niet klopt
+
+- **D1 verandert.** De verpleegkundige belt nu ook in D1 door, met één lijn, en "alles klaar" wacht op haar
+  telefoontje. Het criterium "D1 speelt als in 15.1" geldt voor de bestaande tests, die ongewijzigd slagen. Op het
+  scherm is D1 wel anders. Dat is een keuze die de gebruiker moet kennen (werkstand).
+- **Geen oordeel.** Een antwoord aan de telefoon en de volgorde van oppakken worden vastgelegd maar niet beoordeeld
+  (15.3).
+- **Een volledig gesprek met de verpleegkundige** voorkomt de achterwacht, ook als je daarna niet naar de IC gaat.
+  Dat hoort bij het oordeel van 15.3.
+- **Herladen.** Na het herladen van de pagina is een lopende dienst weg (15.4).
+- **Inhoud nog niet beoordeeld.** De telefoontjes en de tijden zijn eigen modelkeuzes (V374–V377).
+- **Gevoeligheidsanalyse.** De nieuwe parameters in `team.json` veranderen de vingerafdruk van de
+  gevoeligheidsanalyse R6b-A.4. De analyse is in deze sessie opnieuw gedraaid (zie "Gevoeligheidsanalyse").
+
+## Eigen controle tegen `docs/lessen-uit-reviews.md`
+
+1. Wat het scherm toont, telt het overzicht: elke tijd in het overzicht is een stap uit wachtrij of log (T14); de e2e vergelijkt rijen met `dienstOverzicht`.
+2. Elke tijdstap: T10 met brokken van 1/10, 1/60, 1/144 s en onregelmatig.
+3. Een grens heeft een gevolg: elke deadline geeft een gevolg of vervalt met een reden; afbreken ontloopt het gevolg niet (tegenlezing T1).
+4. Drempel volgt de maat: niet van toepassing.
+5. Benoem de toestand: opgepakt is geen afgehandeld; "afgebroken", "niet opgenomen", "vervallen", "niet beantwoord" staan in het overzicht.
+6. Een test moet rood kunnen worden: de tests waren rood op de basis; de tegenlezer deed 48 mutaties, de zes die overleefden kregen een test (tegenlezing T7).
+7. Exacte referenties: niet van toepassing (geen referentiebestand; vergelijkingen met `toEqual` op de objecten).
+8. Een controle die kan falen: de vingerafdruk van R6b-A.4 sloeg aan op de registerwijziging; opgelost door opnieuw te rekenen, niet door de controle te verzwakken.
+9. Proeven binnen het bereik: de tests met een overschreven registerwaarde gebruiken 90, 100, 177 en 178 s, binnen de bereiken in het register.
+10. Scanners lopen alles af: niet van toepassing.
+11. Een deler is positief / ontbrekende waarde: `controleerDienstRegister` weigert een ontbrekende of niet-positieve dienst-tijd bij de start; het schema weigert deadline ≤ 0, duur ≤ 0 en een gesprek dat niet af kan.
+12. Structureel of modelkeuze: "laag escaleert niet" en de urgentie per soort staan als modelkeuze in A507 en A509.
+13. Geen bron zonder nalezen: geen bron genoemd; de registerregels zeggen "eigen modelkeuze, geen bron gecontroleerd".
+14. Getallen uit de uitvoer: de aantallen hierboven komen uit de runs van deze sessie.
+15. Een toestand die eindigt, verdwijnt: een telefoontje dat niet meer overgaat, staat niet meer in `nieuw()`; de lijn is leeg na het einde.
+16. Twee grenzen, beide kanten: oppakken net vóór, op en na de deadline (T2); een alarm dat op en een stap na zijn deadline eindigt (tegenlezing T7); opnemen op en na de deadline.
+17. Wat mag veranderen, ligt vooraf vast: de patiënt mag niet veranderen; T8 vergelijkt bit voor bit met `playScript`.
+18. Verschillen op onafgeronde waarden: niet van toepassing.
+19. E2e racet niet: de klok staat stil vóór elke controle; spoelen met `dsim.dienst.stappen`.
+20. Tolerantie in tekst: niet van toepassing.
+21. Grens in elk beeld: stilstand vlak vóór een deadline (T11).
+22. Wat de melding belooft: "uiterlijk hh:mm" is de deadline van het item; "Opnemen" neemt dat telefoontje op.
+23. Zoeker en instrument: niet van toepassing.
+24. Gebeurtenis volgt de beweging: niet van toepassing.
+25. Een melding is af als de gebruiker haar ziet: elk gevolg staat in de wachtrij met pieper (tegenlezing T2, e2e).
+26. Toets beide kanten: escaleert wel en niet (T2), vervalt wel en niet.
+27. Andere uitkomst, andere versie: de patiënt verandert niet; het formaat van de interne dienstlog ging naar /2.
+28. Getal uit dezelfde boekhouding: "te laat" komt uit `teLaat` van het item, "al N s" uit de stappen van het item.
+29. Elke toestand heeft een uitgang: elk gesprek eindigt (beantwoord, afgebroken, niet opgenomen, vervallen, niet beantwoord); "alles klaar" wacht erop.
+30. Geen drempel op de machine: geen.
+31. Terugkoppeling: niet van toepassing.
+32. Samen in één stap: oppakken gaat vóór de deadline, getoetst in beide volgordes van invoer (T10).
+33. Kenmerk geen identiteit: replay vergelijkt wachtrij, gesprekken, log en runnerstaat, niet alleen een hash.
+34. Eigen eindmoment: niet van toepassing.
+35. Oude logs: een log /1 wordt geweigerd met een melding (er was geen export).
+36. Een knop opent wat hij noemt: "Opnemen" bij een item neemt dat gesprek op (`data-testid="opnemen"` per item).
+37. Echte tijd per toestand: ongewijzigd uit 15.1.
+38. Wat live gerekend is, staat in de log: telefoonhandelingen en gevolgen staan in de dienstlog.
+39. Eindvoorwaarden over alle taken: de telefoon is een taak; "alles klaar" wacht op elk open gesprek (T12).
+40. Een grens aan beide kanten: deadline en duur moeten > 0; een gesprek moet vóór de laatste stap klaar zijn.
+
+## Tegenlezing
+
+Eén blinde tegenlezing (Opus, subagent `tegenlezer`) op `eb763ae`. Acht bevindingen, alle verwerkt in `83c87d2`, elk
+met een test die vóór het herstel rood was:
+
+| | Bevinding | Ernst | Wat ermee gebeurde |
+| --- | --- | --- | --- |
+| T1 | Opnemen en meteen ophangen ontloopt elk gevolg; het overzicht toonde "te laat 0" | blokkerend | Een telefoontje van buiten dat je afbreekt, krijgt meteen zijn gevolg. Bij de verpleegkundige volgt op de deadline van haar telefoontje de achterwacht, als het alarm nog ongezien klinkt |
+| T2 | De pieper ging niet bij het gevolg van een gemist telefoontje (de telling bleef gelijk) | belangrijk | De pieper gaat bij elke nieuwe id (`pieperNodig`); de e2e meet de teller vlak vóór de deadline |
+| T3 | Een gevolg terwijl je aan de lijn bent, telde als "in beeld" | belangrijk | Een item met taak telefoon is nooit in beeld |
+| T4 | De status van een gesprek stond nergens op het scherm | belangrijk | Het overzicht noemt hoe elk gesprek afliep; e2e controleert "afgebroken" en "niet opgenomen" |
+| T5 | Na het einde van de casus belde de verpleegkundige nog door, en de achterwacht werd ingeschakeld | belangrijk | Haar telefoontje vervalt bij het einde van de casus (test met K1 goed) |
+| T6 | Een gesprek dat pas op de laatste stap klaar is, werd geaccepteerd | klein | De schemacheck werkt nu in stappen en weigert zo'n gesprek |
+| T7 | Zes mutaties overleefden | klein | Nieuwe tests: achterwacht- en escalatietijd verschillen, een alarm dat op de deadline eindigt, vervallen als het alarm stopt, urgentie van het MDO uit de preset |
+| T8 | D1 noemt de telefoon niet; het telefoonscherm noemde het alarm niet; de tijd aan de telefoon stond niet in het overzicht; een ontbrekende registerwaarde gaf NaN | klein | De overdracht van elke dienst noemt de verpleegkundige. Het telefoonscherm noemt alarm en duur. Het overzicht toont opnemen en het einde van het gesprek. `controleerDienstRegister` geeft bij de start een fout. Dat D1 verandert, staat bij de beslissingen voor de gebruiker |
