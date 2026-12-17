@@ -1915,8 +1915,8 @@ await p.mouse.move(vBox.x + vBox.width / 2, vBox.y + vBox.height / 2);
 for (let i = 0; i < 80 && (await vState()).phase !== 'doorhalen'; i++) { await p.mouse.wheel(0, 120); await p.waitForTimeout(120); }
 await p.waitForTimeout(400);
 const vOut = await vState();
-await p.keyboard.press('x');
-await p.keyboard.press('x');
+// The place chosen when the needle holder let go lay near the point; Z moves it back along the needle (0,02 per press).
+for (let i = 0; i < 10; i++) await p.keyboard.press('z');
 await p.keyboard.press('g');
 await p.waitForTimeout(400);
 const vLoaded = await vState();

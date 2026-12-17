@@ -562,7 +562,30 @@ en L8 (de zin over het pincet). Verder geen enkele verwachting.
   gepakt waar ze het vlak kruist (A348).
 - In taak MA pakt het pincet de naald nog niet; het paneel zegt dat.
 
+## Tegenlezing
+
+Eén blinde tegenlezing (Opus, eigen werkmap) op `10d043c`: zeven bevindingen, geen blokkerende. Elk heeft een test in
+`ronde10-2.test.ts`; T1, T2 en T5 faalden op de code vóór het herstel. T3, T6 en T7 waren mutaties die de tests niet
+vingen; de nieuwe tests vangen ze nu (de code deed daar al wat ze moest).
+
+| | Bevinding | Wat ermee gebeurde |
+| --- | --- | --- |
+| T1 (belangrijk) | De stijfheid van de gaten telde een verschuiving langs de naald mee; verticaal toonde het paneel bijna 2× te veel | Herstel: alleen het deel dat de naald bij een gat verplaatst, met de controle of de naald door het gat gaat, alle gaten samen gelezen en met een kleine peilverschuiving (A352). Het paneel toont wat de gaten in die stap werkelijk dragen. Test: x, y en z, binnen 5 % (de toename per gat als vector) |
+| T2 (belangrijk) | Met alleen het pincet kon je met het wiel een hele steek zetten zonder fout | Herstel: het wiel draait de naald in het pincet alleen na de uitsteek; daarvoor zegt de app het één keer (A353). Test: geen steek, geen draai |
+| T3 (belangrijk) | Volgorde van scheuren en glippen in één stap werd niet getoetst; de gemelde scheurtijd kon na het glipmoment liggen | Test: glippen valt binnen een stap, en een scheur in dezelfde stap komt eerst en het pincet houdt vast. Herstel: de tijd van zo'n scheur ligt binnen het deel van de stap vóór het glippen |
+| T4 (belangrijk) | Het protocol mat met een naaldvoerder op een statief iets wat het model op nul zet; de L17-test was rondredenerend | Protocol herschreven in drie losse metingen (k_w, handen, houdkracht). L17 vergelijkt nu de tabel in het protocol met wat de simulatie geeft |
+| T5 (klein) | Nul of negatief in de vier nieuwe waarden werd niet geweigerd; een export speelde NaN na | Herstel: fout bij de start met het id (les 11); zo'n export wordt geweigerd |
+| T6 (klein) | L11 alleen getoetst zonder verschil tussen de handen | Test: loslaten met een verschil geeft geen sprong, en daarna volgt de naald het pincet. Openen laat de veer los: dat is beweging, geen overgang (A352) |
+| T7 (klein) | "Geladen zoals je laatst laadde" na vallen niet getoetst | Test met een eigen lading (45 %, 85°) |
+
+De end-to-end van de eerste volledige controle vond drie fouten van deze ronde: de toetsenlijst noemde G anders dan de
+controle van 10.1 leest (tekst teruggezet, aangevuld), een vierde plek met de modelnaam, en het wiel op het scherm deed
+niets met de naald in het pincet (`follow` zette de draai elk beeld op nul). Alle drie hersteld. De tweede volledige
+controle vond er nog één: G na het uitdraaien weigerde de plek bij de punt (de controle drukte X); nu Z.
+
 ## Tests
 
-Uit de runs van deze sessie: `apps/web/src/ok/ronde10-2.test.ts` 23 van 23 groen; `pnpm test` 1500 van 1500 groen
-(61 bestanden).
+Uit de laatste `pnpm check` van deze sessie (na de tegenlezing, op `main` `95b2aa1`): `pnpm test` 1506 van 1506
+(61 bestanden, waarvan `ronde10-2.test.ts` 29), `pnpm test:zwaar` 879 van 879, lint, typecheck en build groen. De
+end-to-end daarna opnieuw na één wijziging in `e2e/run.mjs` (Z in plaats van X om de plek van G te kiezen: de plek van
+het loslaten lag bij de punt): 424 van 424.
