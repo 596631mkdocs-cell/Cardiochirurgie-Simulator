@@ -202,7 +202,12 @@ tijd, zonder dat de uitkomst verandert. De overige punten voor de OK-taak staan 
 # 15.2 — Urgentie, deadline en gevolg; de telefoon (criteria, nog niet gebouwd)
 
 Opgesteld 10 december 2026 op `ronde-15-2-criteria` (vanaf `main` `aa950ca`, 15.1 en 17.1 samengevoegd). Er is nog
-niets gebouwd. Volgens de verdeling van 15.1 (beslispunt 3) bouwt het IC-spoor 15.2a; de OK-oproep als taak (15.2b) is
+niets gebouwd.
+
+**Besluiten (17 december 2026).** Beslispunten 1–4: het voorstel a (de gebruiker koos niet anders). 1a: het MDO besluit
+na `mdo.deadline_s` zonder jou, met de neiging van het panel. 2a: drie fictieve telefoontjes in D2 met een vraag, opnemen
+kost klok-tijd, één lijn. 3a: een gevolg verandert de patiënt niet. 4a: 15.2b is een eigen subdoel van het OK-spoor; V373
+blijft voor dat spoor staan. Gebouwd op `claude/project-thread-agb6a3` vanaf `main` 3cad160. Volgens de verdeling van 15.1 (beslispunt 3) bouwt het IC-spoor 15.2a; de OK-oproep als taak (15.2b) is
 van het OK-spoor en begint pas na ronde 12. Dit bestand legt voor 15.2b alleen vast wat het contract levert.
 
 ## Samenvatting 15.2 (voor de gebruiker)
