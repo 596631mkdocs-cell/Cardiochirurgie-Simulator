@@ -82,3 +82,5 @@ schermafdrukken). Een nieuw script zet je onder je eigen spoor, onderaan. Dit ov
   de drukproef van `r11_3/`; `pnpm exec vite-node scripts/dev/r11_4/proef0_weefsels.ts`); `proef1_beeld.ts` (een scheur bij elke beeldsnelheid: de laatste cijfers verschillen, ook in het kussen), `proef2_rekentijd.ts` (W10: start van de taak en fysicastap per weefsel) en `proef3_pincet.ts` (W6: eversie tot 20°–80° per weefsel; alle met `pnpm exec vite-node scripts/dev/r11_4/<naam>.ts`).
 - Ronde 12 (meting, geen productcode): `r12/` (de draad door het steekkanaal: spandraad tegen een touw van deeltjes,
   acht proeven; overzicht en commando's in `r12/README.md`).
+- Ronde 18 (IC): `r18_mdo_probe.ts` (vijf onderbouwingen voor M2 door de echte taalmodelprovider, standaard Haiku 5.5
+  en Sonnet 5.5; echte API-aanroepen, nooit in de CI; `--schrijf` schrijft `docs/ronde-18-probe.md`).

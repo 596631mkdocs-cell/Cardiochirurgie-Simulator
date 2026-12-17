@@ -1228,6 +1228,40 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A308** (review R11.2, B2 en B4) Of het pincet boven de rand sluit, wordt gelezen tegen het oppervlak zoals het
   getekend is (ingedrukt door de naald), zonder de indruk van het pincet zelf. Sluit het pincet op het oppervlak naast
   of buiten de hap, dan zegt de app waarom het niets pakt, ook als de punten het oppervlak net raken.
+- **A580** (IC ronde 18A) De poortwachter voor een MDO-onderbouwing is een eenvoudige, controleerbare regel, geen
+  taalbegrip. Hij laat door wat aan al deze voorwaarden voldoet:
+  - minstens 6 woorden en minstens 3 verschillende inhoudswoorden (geen functiewoord, minstens drie tekens);
+  - minder dan 30 % onherkenbare woorden onder de inhoudswoorden. Onherkenbaar is: een woord zonder klinker in kleine
+    letters (tenzij een eenheid of afkorting uit een vaste lijst: ml, kg, pvr, ddd …) of in hoofdletters langer dan vier
+    tekens, zes medeklinkers op rij, drie dezelfde letters op rij, of langer dan 35 letters;
+  - een zin, geen lijst: minstens één Nederlands functiewoord, en als het er maar één is, ook een leesteken dat delen
+    verbindt (`,` `;` `:`), zodat telegramstijl ("Aanvallen ondanks propranolol; klepring klein") wel door mag;
+  - als de casus trefwoorden heeft: minstens één genoemde afweging. Een trefwoord telt dan alleen als woord: tot drie
+    tekens als heel woord ("ok" niet in "ook"), van vier tekens aan het begin of eind van een woord, langer overal
+    (samenstellingen zoals "drainproductie"). Trefwoorden die in een optielabel staan, algemene woorden (patiënt, effect,
+    doel, risico, samen, blijft) en losse getallen tellen niet mee: de keuze herhalen is geen afweging.
+  De trefwoordcontrole die het scherm na het voorleggen toont, is ongewijzigd (ruimer); alleen de poort is strenger.
+  Alle grenzen zijn structureel, geen klinische getallen. Een onderbouwing die erdoor komt, kan nog steeds inhoudelijk
+  zwak of fout zijn; dat zegt de app.
+- **A581** (IC ronde 18A) De poort zit in de schermen, vóór de handeling. De runner, het runlog, de dienstlog en de
+  replay zijn ongewijzigd: oude runlogs en gescripte runs met een korte onderbouwing spelen precies na zoals voorheen.
+  Een afgewezen onderbouwing staat daarom niet in het runlog; de debrief noemt het aantal wel, zolang de sessie loopt.
+- **A582** (IC ronde 18A) Aan bed staat de klok stil zolang het overleg open is, ook na een afgewezen onderbouwing. In de
+  dienst loopt de dienstklok door, zoals altijd in de dienst (15.1); het panel legt een afgewezen onderbouwing niet vast.
+- **A583** (IC ronde 18A) In een basiscasus (MDO op verzoek, geen trefwoorden in de casus) vervalt de controle "geen
+  afweging"; leeg, onzin, te kort en losse woorden gelden wel.
+- **A584** (IC ronde 18B) Het taalmodel (`claude-haiku-5-5`, effort laag, gestructureerde uitvoer) leest alleen langs
+  de lijst "wat het panel afweegt", voor en tegen per optie, en bij M1–M3 en de dienst de casusgegevens zoals de cursist
+  ze zag. Aan bed krijgt het geen titel, beschrijving, leerdoelen, debrief of overdracht van de casus. De eigen
+  afwegingen van het panel mogen de diagnose wel noemen (K6: "AV-blok"); daarom verschijnt de feedback aan bed pas in
+  de debrief, als de casus voorbij is. Een casus zonder paneloverwegingen gaat niet naar het model.
+- **A585** (IC ronde 18B) "genoemd" betekent: aangestipt maar niet uitgewerkt, of genoemd maar in strijd met de casus;
+  "inhoudelijk juist": genoemd en passend bij de casus; "ontbreekt": niets over gezegd. Een antwoord dat niet precies
+  de afwegingen van de casus beoordeelt (een te weinig, een verzonnen of een dubbel), telt als fout en valt terug.
+- **A586** (IC ronde 18B) De sleutel staat alleen in `localStorage` onder `dsim.taalmodel`, los van de instellingen en
+  van elke export. De browser roept de API rechtstreeks aan (met de kop voor directe browsertoegang); een `proxy`-veld
+  in hetzelfde item vervangt de directe aanroep, en zonder sleutel stuurt de app dan geen enkele inloggegevens mee.
+  Er is nog geen scherm voor de proxy en geen proxy-server.
 - **A309** (ronde 11.3) Na het uittrekken van de naald blijft een deel van de breedte van het naaldgat open
   (terugveer 0,30, `or.gat_terugveer`, placeholder zonder bron). Daarmee is een goede steek met een ronde naald dicht
   in de drukproef en lekt een gat dat duidelijk zijwaarts belast is; een goede steek met een omgekeerd snijdende naald

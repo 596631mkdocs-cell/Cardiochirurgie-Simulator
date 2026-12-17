@@ -6,6 +6,8 @@ import { RewindPanel, RewoundNote } from '../debrief/Rewind';
 import { WhatIfPanel } from '../debrief/WhatIf';
 import { ExpectedLane, markersFor, TrendStack, trendDefs } from '../debrief/timeline';
 import { DemoBar } from '../demo/DemoBar';
+import { FeedbackBlock } from '../feedback/FeedbackView';
+import { mdoKey, requestFromScenario } from '../feedback';
 import { fmt } from '../icu/format';
 import { navigate } from '../router';
 import { lastRun, newVariant, startScenario, type FinishedRun } from '../sim/session';
@@ -302,6 +304,13 @@ function DebriefView({ run }: { run: FinishedRun }) {
                       {m.checks.length > 0 && (
                         <div className="small">Overwegingen in je onderbouwing (trefwoorden, geen oordeel over de inhoud): {m.checks.map((c) => `${c.found ? '✓' : '○'} ${c.label}`).join(' · ')}</div>
                       )}
+                      {(() => {
+                        // Round 18B: the language model's feedback beside the keyword check (fallback without a key).
+                        const rec = run.runner.mdos.find((r) => r.openedAt === m.openedAt && r.kind === m.kind);
+                        return rec?.choice && rec.t !== null
+                          ? <FeedbackBlock stateKey={mdoKey.bed(run.scenario.id, rec.openedAt)} request={requestFromScenario(run.scenario, rec.question, rec.choice, rec.why)} who="team" />
+                          : null;
+                      })()}
                       {m.options.length > 0 && (
                         <table className="mdo-table small">
                           <thead><tr><th scope="col">Optie</th><th scope="col">Voor</th><th scope="col">Tegen</th></tr></thead>

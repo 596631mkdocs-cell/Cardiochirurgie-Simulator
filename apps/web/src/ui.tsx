@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { LlmKeyControl } from './feedback/FeedbackView';
 import { navigate, useRoute } from './router';
 import { useApp } from './store';
 import { copyText } from './storage';
@@ -142,6 +143,7 @@ export function AppHeader({ right }: { right?: ReactNode }) {
               {t('settings.volume')}
               <input type="range" min={0} max={1} step={0.05} value={settings.volume} onChange={(e) => setSettings({ volume: Number(e.target.value) })} />
             </label>
+            <LlmKeyControl />
             <button className="btn" onClick={() => setOpen(false)}>{t('common.close')}</button>
           </div>
         )}

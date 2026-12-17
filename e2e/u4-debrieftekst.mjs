@@ -10,7 +10,8 @@ const file = 'file://' + new URL('../dist/dienstsimulator.html', import.meta.url
 
 /** Section label → text, plus the outcome and the score box. Runs in the page. */
 export const collect = () => {
-  const norm = (n) => { const c = n.cloneNode(true); c.querySelectorAll('svg').forEach((x) => x.remove()); return (c.textContent ?? '').replace(/\s+/g, ' ').trim(); };
+  // Round 18B adds the feedback block on an MDO rationale (checked in its own e2e block); every other word stays as on main.
+  const norm = (n) => { const c = n.cloneNode(true); c.querySelectorAll('svg, [data-testid="mdo-llm"]').forEach((x) => x.remove()); return (c.textContent ?? '').replace(/\s+/g, ' ').trim(); };
   const main = document.querySelector('main.debrief');
   // Tegenlezing U4 T5: the title and the line under it ("Voorbeeldrun (gescript), geen eigen poging.") count too.
   const out = { title: norm(main.querySelector('h1')), label: norm(main.querySelector('h1 + p')), outcome: norm(main.querySelector('.outcome')), scorebox: norm(main.querySelector('.scorebox')) };
