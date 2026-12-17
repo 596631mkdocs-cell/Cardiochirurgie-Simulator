@@ -488,3 +488,11 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   zuigeling (de sinusfrequentie, die dan trager is dan de junctionele, of niet te zien) en vanaf welke kamerfrequentie
   is een breed gepacet complex op een 12-afleidingen-ECG niet meer af te lezen? Het model toont nu de sinusfrequentie
   en meldt overlap bij minder dan 15 ms tussen T-top en volgend complex (A518).
+- **V374** (IC 15.2a) Na hoeveel tijd belt een verpleegkundige een alarm door als de dienstdoende niet komt, per
+  prioriteit, en wanneer schakelt zij de achterwacht in? Belt ze per alarm of één keer per bed? Nu: hoog 60 s, middel
+  180 s, laag niet; achterwacht na nog eens 60 s; per alarm (A507).
+- **V375** (IC 15.2a) Welke telefoontjes krijgt een dienstdoende op de kinder-cardio-IC overdag, met welke urgentie en
+  hoe lang mag opnemen duren? Kloppen de drie fictieve telefoontjes van D2 (SEH, lab, afdeling) en hun antwoorden (A508)?
+- **V376** (IC 15.2a) Hoe lang wacht een MDO op de dienstdoende, en besluit het dan zonder hem of stelt het uit? Nu:
+  600 s, dan besluit het panel met zijn neiging (A508).
+

@@ -303,6 +303,14 @@ Testbestanden: `content/test/ronde15-2.test.ts` (kern), `apps/web/src/sim/dienst
 | T14 | **Wat het overzicht toont, komt uit de log** (les 1, 28): elk tijdstip is een stap uit de log, omgezet met `runner.clock`; "te laat" is opgepakt − deadline in stappen × dt, niet opnieuw gemeten | `dienst.test.ts` "T14 overzicht met deadlines uit de log" | n.v.t. |
 | T15 | **Op het scherm** (les 19, 25, 30): start D2, ga om 10:50 naar het MDO en blijf; het SpO2-alarm escaleert tot een telefoontje van bed 1 (wachtrij, pieper); neem op, hang op, ga naar de IC; laat het telefoontje van de SEH overgaan tot zijn deadline; het overzicht toont beide gevolgen en "besloten zonder jou" of jouw besluit. Testhaak `dsim.dienst.stappen`, klok stil vóór controles. De zin "nog geen gevolg" is weg; de nieuwe eerlijke zin (T9) staat in beeld | `e2e/run.mjs` "15.2 dienst" | 15.1-blok |
 
+## Stand na de bouw van 15.2a (17 december 2026)
+
+T1–T15 gebouwd en getoetst op `claude/project-thread-agb6a3` (vanaf `main` 3cad160). Tests: `content/test/ronde15-2.test.ts`,
+het deel "T9" en "T14" van `apps/web/src/sim/dienst.test.ts` en het blok "15.2 dienst" van `e2e/run.mjs`. Na de blinde
+tegenlezing kwamen er tests bij voor zes bevindingen (verslag, deel 15.2a). Vastgelegd: A507–A509, V374–V376. De
+15.1-tests van D1 zijn ongewijzigd groen; D1 kent nu ook de escalatie van alarmen (T8), het MDO van D1 heeft geen
+deadline. V373 punten 3, 4 en 6 blijven voor het OK-spoor; punt 5 is getoetst.
+
 ## 15.2b — de OK-oproep (OK-spoor, na ronde 12): wat 15.2a levert
 
 15.2a schrijft geen OK-code. Het contract krijgt wat de OK-taak nodig heeft en wat niet van de OK afhangt:

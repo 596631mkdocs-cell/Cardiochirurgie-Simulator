@@ -1,8 +1,15 @@
 # Werkstand IC-spoor
 
-Bijgewerkt: 2026-12-03, na het samenvoegen van #43 in #37 en de controle na `main` c758d0c (Opus 5.5).
+Bijgewerkt: 2026-12-17, na de bouw van 15.2a (Opus 5.5).
 
 ## Waar we zijn
+
+- **15.2a (urgentie, deadline en gevolg; de telefoon): gebouwd** op `claude/project-thread-agb6a3` (basis `main`
+  3cad160), besluiten 1–4 voorstel a. T1–T15 groen, blinde tegenlezing verwerkt (T1–T7 hersteld met tests, T8 als
+  aanname). A507–A509, V374–V376. Pull request met reviewtype R2 (dienstkern en nieuw intern logformaat). De andere
+  open IC-PR is #102 (ronde 18): die raakt ook `Dienst.tsx` en `e2e/run.mjs`; wie als tweede samengevoegd wordt, haalt
+  `main` binnen. 15.2b (de OK-oproep) is van het OK-spoor; het contract is `Dienst.meld`; V373 punten 3, 4 en 6 staan
+  open voor dat spoor.
 
 - **Review R6b-A.3 (issue #34) verwerkt** in [PR #40](https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/pull/40), samengevoegd in `main` 136f903; review en antwoord in issue #34. T1–T4 van de tegenlezing verwerkt.
   B1–B5 verwerkt, elk eerst als falende test: V6-samenvatting en -beperking (B1, B4), bereik `spont.hypoxic_gain`
@@ -65,6 +72,10 @@ Bijgewerkt: 2026-12-03, na het samenvoegen van #43 in #37 en de controle na `mai
 
 ## Volgende stap
 
+0. **15.2a**: review R2 laten plannen door het overleg; daarna verwerken met `review-verwerken`. Twee open IC-PR's
+   (#102 en 15.2a): alleen criteria schrijven of meten tot er één is samengevoegd. Volgend IC-subdoel: 15.3
+   (presets en score op prioriteren), eerst de criteria.
+
 1. **PR #37 (6b-A.4, met daarin #43)**: review door Astra (issue "Review R6b-A.4"); daarna verwerken met de skill
    `review-verwerken`. Niets nieuws beginnen tot dan (besluit gebruiker, 3 december).
    Draai na een wijziging aan analyse, model, register, casussen of voorbeeldruns de analyse opnieuw
@@ -97,5 +108,5 @@ Bijgewerkt: 2026-12-03, na het samenvoegen van #43 in #37 en de controle na `mai
 
 ## Nummers
 
-Aannames A400–A599, vragen V300–V399. Laatst uitgedeeld: A431, V318 (review R6b-A.3; A423–A428 en V314–V316 op de branch van 6b-A.4); A422, V313 (6b-A.3); daarvoor A418, V308 (A414–A417 en V306–V307 bij de review van
+Aannames A400–A599, vragen V300–V399. Ronde 15: A490–A509 en V370–V379 (laatst A509, V376; het blok A is vol, een volgend IC-blok via het overleg). Laatst uitgedeeld: A431, V318 (review R6b-A.3; A423–A428 en V314–V316 op de branch van 6b-A.4); A422, V313 (6b-A.3); daarvoor A418, V308 (A414–A417 en V306–V307 bij de review van
 6b-A.1).
