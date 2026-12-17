@@ -496,3 +496,9 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
 - **V376** (IC 15.2a) Hoe lang wacht een MDO op de dienstdoende, en besluit het dan zonder hem of stelt het uit? Nu:
   600 s, dan besluit het panel met zijn neiging (A508).
 
+- **V281** (OK 10.2, besluit 18) Hoe stevig houdt een chirurgisch pincet (welk type, welke punt) een 5-0 naald vast: bij
+  welke trekkracht glipt hij eruit? Nu 2 N, een modelgrens zonder bron (A346). Een proef staat in
+  `docs/kalibratie/R10-dubbele-greep.md`.
+- **V282** (OK 10.2) Wat gebeurt er als naaldvoerder en pincet tegelijk de naald vasthouden en de handen verschillend
+  bewegen: glipt het pincet, buigt de naald, of beweegt het weefsel mee? Hoeveel van het verschil komt bij het gat aan?
+  Nu drie veren met handstijfheden zonder bron (A346, A347); de proef in `docs/kalibratie/R10-dubbele-greep.md` meet het.

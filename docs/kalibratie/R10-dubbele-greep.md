@@ -40,20 +40,23 @@ beeldsnelheid (L14).
 
 ## Protocol voor het oefenkussen
 
-Doel: twee getallen die het model nu zonder bron aanneemt.
+Doel: de drie getallen die het model nu zonder bron aanneemt, elk in een opstelling waarin het model zegt wat je moet
+zien. (Na de tegenlezing van 10.2: een naaldvoerder op een statief maakt k_n oneindig; het model voorspelt dan dat het
+gat niet meeschuift, dus zo meet je k_w niet. Daarom drie losse metingen.)
 
-1. **Hoeveel van een verschil tussen de handen bij het gat aankomt.** Een standaardnaald 5-0 in een hap van 2 mm op het
-   kussen, punt aan de overkant uit. Naaldvoerder vast op een statief (de hand aan de naaldvoerder zo stijf mogelijk),
-   pincet om de naald net voorbij de uitsteek, aan een krachtmeter (0–5 N). Schuif het pincet in stappen van 0,1 mm langs
-   de wond (micrometertafel of schuifmaat) tot de naald glipt. Meet per stap de kracht op het pincet en, met een
-   loep of foto boven het kussen, hoeveel het uitsteekgat meeschuift. Herhaal met de naald alleen in de lucht (geen gaten)
-   en na de insteek (één gat).
-   Vergelijk met de tabel: de verhouding tussen de kracht op het pincet en de verschuiving van het gat volgt uit k_w; de
-   kracht bij het glippen is de houdkracht.
-2. **Bij welke trekkracht een naald uit het pincet glipt.** Naald in het pincet (zonder naaldvoerder), draad door het
-   kussen, aan de draad een krachtmeter; trek langzaam en noteer de kracht waarbij de naald uit het pincet schuift. Vijf
-   keer per pincet en per naald.
+1. **De stijfheid van de gaten (k_w).** Een standaardnaald 5-0 in een hap van 2 mm op het kussen, punt aan de overkant
+   uit. Geen naaldvoerder: het pincet houdt de naald alleen, vast op een micrometertafel met een krachtmeter (0–5 N).
+   Schuif het pincet in stappen van 0,05 mm langs de wond, tot 0,5 mm. Het model voorspelt een kracht van k_w·Δ: met de
+   waarden in de tabel (k_w 3,01 N/mm na de uitsteek, 1,51 N/mm na de insteek) 0,15 N per 0,05 mm met twee gaten. De
+   helling van kracht tegen verschuiving is de gemeten k_w; herhaal na de insteek (één gat).
+2. **De stijfheid van een hand (k_n, k_p).** De chirurg houdt de naaldvoerder (en apart het pincet) zoals bij het
+   steken, met de punt tegen een krachtmeter op een micrometertafel. De tafel schuift 0,5 mm; noteer de kracht. k is de
+   kracht gedeeld door de verschuiving. Vijf keer per hand en per instrument.
+3. **De houdkracht (glippen).** Naald in het pincet (zonder naaldvoerder), draad door het kussen, aan de draad een
+   krachtmeter; trek langzaam en noteer de kracht waarbij de naald uit het pincet schuift. Vijf keer per pincet en per
+   naald. Het model zegt: bij de houdkracht, los van de snelheid.
 
-Noteer per meting: pincet (merk, type, punt), naald en draad, kussen, wie mat, de datum, en de ruwe waarden. Leg de
-uitkomsten vast als vraag of antwoord bij V279 en V280 in `docs/open-questions.md`; pas pas daarna het register aan, met
-de meting als bron.
+Met de drie gemeten getallen geeft `verdeelGreep` de verdeling bij de dubbele greep (de tabel hierboven, opnieuw te
+maken met het script). Noteer per meting: pincet (merk, type, punt), naald en draad, kussen, wie mat, de datum, en de
+ruwe waarden. Leg de uitkomsten vast bij V281 en V282 in `docs/open-questions.md`; pas pas daarna het register aan, met de
+meting als bron.

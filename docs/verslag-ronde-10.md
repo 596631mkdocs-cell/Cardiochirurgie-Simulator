@@ -431,3 +431,138 @@ Aannames A207–A212 in `docs/assumptions.md`, vragen V204–V206 in `docs/open-
   alleen de laatste 5 s.
 - Stand bij het bouwen van 10.1: 559 tests in 24 bestanden, lint en typecheck zonder meldingen, build, 257 van 257
   end-to-endcontroles. Stand van de combinatie na de review: zie 10.0, "Tests na de review".
+
+# 10.2 — De naald opvangen en overgeven
+
+Gebouwd op 17 december 2026 op `ronde-10-2-opvangen`, vanaf `main` `7746f3e` (met 11.3 en 11.4, besluit 2 van 14
+december). Criteria L10–L17 in `docs/rondes/ronde-10.md`; beslispunt 1 (sluiten om de naald gaat voor de wondrand) en 2
+(volgorde) besloten op 14 december. Model `ok-10.2`.
+
+## Eerst de referentie en de tests
+
+1. `2d8df09`: een export op de basis (`ok-11.4`) van een poging waarin het pincet om de naald sluit en niets pakt
+   (`apps/web/src/ok/reference/r10-2-voor-opvangen.json`, gemaakt met `scripts/dev/r10_2/referentie.ts`).
+2. `1dda4fd`: de tests. `apps/web/src/ok/ronde10-2.test.ts` (23 tests) en de end-to-endcontroles "OK ronde 10.2".
+   Op de basis faalden 22 van de 23 nieuwe tests (de 23e is de lijst van L16, die alleen bestanden leest); samen met de
+   oude testbestanden waarin de modelnaam en de meldingen van L4 vooraf zijn aangepast, 35 rood in `apps/web/src/ok`.
+   Reden: `pakCheck`, `verdeelGreep` en `forcepsGrasp` bestonden niet (19× "sim.pakCheck is not a function"), de
+   modelnaam was `ok-11.4`, en sluiten om de naald pakte niets.
+3. `10d043c`: de code.
+
+## Wat er veranderde
+
+- **Pakken (L10).** Sluit het pincet en haalt de opening de naalddikte binnen een vaste stap, dan kijkt de simulatie
+  naar het deel van de naald tussen de punten en over het vlak van een punt (`pakCheck`, A348). Telt dat deel, buiten het
+  weefsel, achter de vrije punt en niet op de kaken, over ten minste de helft van de puntbreedte, dan houdt het pincet de
+  naald vast: de opening stopt op de naalddikte en de melding zegt hoeveel mm achter de punt. Anders zegt de melding
+  waarom. Met een wondrand binnen bereik pakt het de naald en zegt het dat de rand niet is gepakt (beslispunt 1).
+- **Aanwijzing (kleine keuze 20).** Het paneel zegt vóór het sluiten of sluiten nu zou pakken, met de reden; het pincet
+  kleurt groen als het zou pakken. Het pincet wordt nergens heen getrokken.
+- **Sturen (L11).** Houdt alleen het pincet de naald, dan volgt de naald het pincet star (`naaldrand.ts`), en draait het
+  wiel (of Q/E) haar langs haar boog (A350). G laat de naaldvoerder ook buiten het weefsel los als het pincet de naald
+  houdt; G pakt weer, buiten het weefsel is dat laden uit het pincet (een nieuwe lading en een keer overgeven).
+- **Dubbele greep (L13).** Per vaste stap het verschil tussen de handen over drie veren (`verdeelGreep`, A347), met de
+  stijfheid van de gaten uit de maas (`holeDrag` met 1 mm). Boven de houdkracht glipt de naald uit het pincet; komt in
+  dezelfde stap een scheur, dan ging die voor (A349).
+- **Glippen en vallen (L12, L14).** Alleen in het pincet glipt de naald als de weerstand in het weefsel of de draad bij
+  het doorhalen de houdkracht haalt. In het weefsel blijft hij staan; erbuiten valt hij: één fout, terug in de
+  naaldvoerder waar hij viel (A351).
+- **Na de steek (L15).** Is de steek klaar met de naald nog alleen in het pincet, dan laadt de simulatie en zegt de
+  debrief dat het overgeven is overgeslagen. De spatie telt mee.
+- **Debrief en paneel (L16).** Per steek: opgevangen en waar, tijd met dubbele greep, grootste kracht tussen de
+  instrumenten, gevallen, geglipt, overgegeven of overgeslagen; en de totalen. Het paneel toont wie de naald houdt, de
+  aanwijzing en de dubbele greep. Elke tekst die de houdkracht noemt, zegt dat het een modelgrens zonder bron is.
+- **Export.** Formaat 6 blijft; de vier nieuwe waarden staan als getallen in `setup.forceps`. Een export van vóór 10.2
+  krijgt ze uit het register en de melding dat het model anders is.
+- **Register.** Vier waarden, alle placeholder (A346).
+- **Proef voor het oefenkussen (L17).** `docs/kalibratie/R10-dubbele-greep.md`, met de tabel uit
+  `scripts/dev/r10_2/proef2_dubbele_greep.ts`.
+
+## Wat er in eerdere tests veranderde (de lijst van L16)
+
+Elke veranderde regel draagt `L16 V<n>`; de test "L16 lijst" in `ronde10-2.test.ts` houdt per bestand de hash vast van
+de rest (gelijk aan de basis zonder de genoemde regels, nagerekend met `git show 7746f3e`) en van de gemerkte regels.
+
+| Rij | Wat | Waar |
+| --- | --- | --- |
+| V1 | De modelnaam `ok-11.4` wordt `ok-10.2` | `ronde10-herstel`, `ronde10-review`, `ronde11`, `ronde11-review`, `ronde11-2`, `ronde11-2b`, `ronde11-3`, `ronde11-4` |
+| V2 | Het nieuwe testbestand is bekend bij N5, P7 en Q7 | `ronde11.test.ts` (`N5_LATER`), `ronde11-2.test.ts`, `ronde11-3.test.ts` |
+| V3 | De hashes in die lijsten die volgen uit V1, V2, V4 en V5 | `N5_LIST`, `P7_LIST`, `Q7_LIST` |
+| V4 | De nieuwe debriefregels (`opvang_*`) en de vier nieuwe getallen in de export vallen buiten de vergelijkingen van 10.1 en 11.2a | `ronde10.test.ts` (L8), `ronde11-2.test.ts` (P7) |
+| V5 | Sluiten om de naald pakt hem nu (L4 van 10.1, `PINCET_GRENZEN`) | `ronde10.test.ts`, `ronde11-2.test.ts` |
+
+In `e2e/run.mjs`: de modelnaam op zes plekken, de controle L4 van 10.1 (sluiten om de naald pakt hem of zegt waarom niet)
+en L8 (de zin over het pincet). Verder geen enkele verwachting.
+
+## Eigen controle (lessen uit reviews)
+
+1. Paneel en debrief: dezelfde tellers en maxima, bijgeschreven in de stap waarin ze ontstaan (`tussenPiek`, `opvang`); test L16 debrief.
+2. Tijdstap: L13 (vijf beeldsnelheden en een reeks; tekst exact, moment binnen 1e-9, niet bitgelijk: zie "Wat nog niet klopt") en L14 (doorgetrokken lengte binnen 0,05 mm).
+3. Grens met gevolg: houdkracht geeft glippen; buiten het weefsel volgt vallen.
+4. Drempel naar maat: het pakken meet in puntbreedte en naalddikte uit het register; geen vaste vangafstand.
+5. Toestand benoemd: "gevallen", "geglipt", "overgeslagen", "niemand"; geen "veilig".
+6. Rood kunnen worden: 22 van 23 nieuwe tests rood op de basis; mutaties door de tegenlezer (zie Tegenlezing).
+7. Exacte referenties: de referentie-export is JSON van de app zelf (geen NaN/Infinity in die velden); de lijst van L16 vergelijkt hashes.
+8. Controle die kan falen: de lijst van L16 faalt bij een onbekend bestand, een ongemerkte wijziging of een veranderde gemerkte regel.
+9. Proeven binnen het bereik: L13 gebruikt houdkracht 0,5 en 5 N en handstijfheid 0,5 N/mm (randen van het bereik). L14 "in het weefsel" gebruikt 0,05 N (buiten het bereik, als mechanismetest benoemd).
+10. Scanners: niet van toepassing (geen broncodescanner toegevoegd).
+11. Deler positief: `kn + kp + kw` is positief zolang de registerwaarden binnen hun bereik liggen; niet afgedwongen bij het starten (zie "Wat nog niet klopt").
+12. Structureel of modelkeuze: `PAK_STAP` (0,002 mm, structureel) en de kleur in de tekening; alle modelkeuzes staan in het register of als aanname.
+13. Geen bron zonder nalezen: geen nieuwe bron; alles "eigen modelkeuze, geen bron".
+14. Getallen uit de uitvoer: aantallen in dit verslag komen uit de runs van deze sessie.
+15. Toestand die eindigt: `pincetNaald`, `dubbel` en de tellers worden bij loslaten, glippen, een nieuwe naald en terugzetten gewist (L16 `restoreBefore`).
+16. Twee grenzen, beide kanten: net boven en onder de helft van de puntbreedte (L10 grens); eerst glippen en eerst scheuren (L13).
+17. Wat mag veranderen, vooraf vast: de lijst van L16 (V1–V5).
+18. Verschillen op onafgeronde waarden: de kalibratietabel komt uit het script; afgerond alleen voor de tekst.
+19. End-to-end racet niet: de controles lezen de toestand na vaste pauzes; de wielstap herhaalt tot de fase verandert.
+20. Tolerantie vervangt geen mechanisme: de aanwijzing gebruikt dezelfde `pakCheck` als het sluiten.
+21. Grens in elk beeld: de opening blijft per stap op de naalddikte, ook in het beeld waarin gepakt wordt.
+22. Wat de melding belooft: "G laadt hem", "open het pincet (C) om hem over te geven" en "pak eerst met G" zijn getest in L11, L12 en L15.
+23. Zoeker gebruikt de controle: de aanwijzing en het sluiten roepen beide `pakCheck` aan; de testhulp zoekt ook met `pakCheck`.
+24. Gebeurtenis volgt de beweging: pakken op het moment dat de opening de naalddikte haalt, glippen op het moment dat de kracht de houdkracht haalt.
+25. Melding bereikt de gebruiker: paneelregels `ok-houder`, `ok-aanwijzing`, `ok-dubbel`; e2e leest ze.
+26. Beide kanten: L10 met aanwijzing waar en onwaar; L12 met en zonder vallen.
+27. Andere uitkomst, andere versie: `ok-10.2`; de export van `ok-11.4` krijgt de melding en verschilt ook (getest).
+28. Getal in melding uit dezelfde boekhouding: de glipmelding noemt de kracht van dat moment uit dezelfde berekening.
+29. Elke toestand een uitgang: de kring van L11 in het weefsel, erboven en in een vastgehouden rand; vallen geeft altijd terug in de naaldvoerder.
+30. Geen drempel op de machine: de e2e telt geen beelden.
+31. Terugkoppeling na omschakeling: niet van toepassing (geen regelkring).
+32. Wat samen in één stap gebeurt: pakken en glippen hebben elk hun eigen moment; glippen en scheuren: de eerste telt.
+33. Kenmerk geen identiteit: de vergelijkingen gebruiken JSON van de toestand, geen enkele hash.
+34. Eigen eindmoment: niet van toepassing (geen vergelijking van tijdreeksen).
+35. Herstel binnen dezelfde versie: niet van toepassing (nieuwe versie).
+36. Twee voorwaarden op dezelfde plek: naald en wondrand tegelijk binnen bereik (L10 beslispunt 1).
+37. Vaste stap in elke laag: pakken, glippen en vallen gebeuren in de stap, niet aan het eind van een beeld.
+38. Biedt de test aan wat hij noemt: L13 leest het verschil terug uit `dubbel.delta` (0,3 mm binnen 1e-6).
+39. Herstel is een wijziging: niet van toepassing.
+40. Grens aan beide kanten in de grootheid zelf: de greep blijft tussen de vrije punt en de draad (schuiven met het wiel).
+41. Maat die het model zelf definieert: L13 controleert ook dat de naald werkelijk x van de hand staat, niet alleen de formule.
+42. Registreer wat gebeurde: na glippen in de doorhaalfase staat de naald waar hij glipte (`valPlek`).
+43. Niet te beoordelen: niet van toepassing.
+44. Contact tussen vlakken: niet van toepassing (instrumenten raken elkaar niet, staat in het paneel).
+45. Oorzaak in de debrief: de debrief noemt "overgeslagen" alleen als de steek klaar was met de naald alleen in het pincet.
+46. Laag die overschrijft: `withGrasp` vult alleen ontbrekende waarden van een oude export aan.
+47. Proefwaarde op een grens: de 5-0 bij een hap van 2 mm heeft 3,6 mm vrij, ruim boven de ~2 mm die het pincet vraagt.
+48. Beide randen samen: L13 combineert houdkracht 5 N met handstijfheid 0,5 N/mm.
+49. Meetproef die niet meet: het kalibratiescript gooit een fout als het pincet niet pakt.
+50–57. Niet van toepassing (drukproef, ECG en weefselprofielen zijn niet veranderd).
+
+## Wat nog niet klopt
+
+- Het moment van de eerste gebeurtenis bij de dubbele greep is gelijk binnen 1e-15 s tussen beeldsnelheden, niet
+  bitgelijk zoals L13 vraagt: de interpolatie van het moment binnen een stap loopt via een andere rekenweg als er een
+  beeldgrens in de stap valt. De tekst en de soort zijn exact gelijk.
+- De doorgetrokken lengte bij glippen (L14) is gelijk binnen 0,05 mm tussen beeldsnelheden, niet exact: het doorhalen
+  volgt deelstappen die van de beeldsnelheid afhangen (ronde 10.0).
+- Bij de dubbele greep staat de naald in de stap van het glippen waar de houdkracht hem zette, geschaald langs het
+  verschil aan het eind van de stap (A349): een benadering als de handen binnen één stap van richting wisselen.
+- `kn + kp + kw` wordt niet bij het starten gecontroleerd op een positieve waarde (les 11): de registerbereiken houden
+  hem positief, een handmatige nul niet.
+- Het pincet trekt de naald niet naar het midden van de punten; een naald die schuin tussen wijd open punten ligt, wordt
+  gepakt waar ze het vlak kruist (A348).
+- In taak MA pakt het pincet de naald nog niet; het paneel zegt dat.
+
+## Tests
+
+Uit de runs van deze sessie: `apps/web/src/ok/ronde10-2.test.ts` 23 van 23 groen; `pnpm test` 1500 van 1500 groen
+(61 bestanden).

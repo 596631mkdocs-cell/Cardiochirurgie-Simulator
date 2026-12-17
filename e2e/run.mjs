@@ -1857,7 +1857,7 @@ const importFile = p.locator('[data-testid="ok-import-file"]');
 await importFile.setInputFiles({ name: 'poging-r2-9.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(r10Old)) });
 await p.locator('[data-testid="ok-import"]').waitFor({ timeout: 5000 });
 const importOld = await p.locator('[data-testid="ok-import"]').innerText();
-check('OK review R10.0: een export zonder modelversie inlezen toont de melding over een ouder model, en speelt dezelfde poging na', /poging-r2-9\.json/.test(importOld) && /ouder model van de OK-fysica \(vóór ok-10\.2, zonder versie\)/.test(importOld) && /kan verschillen van de oorspronkelijke poging/.test(importOld) && /uitkomst van het naspelen is gelijk aan die in de export/.test(importOld) && (await r10Key()) === r10Before && r10Model === 'ok-11.4' && (await p.getByRole('dialog', { name: 'Resultaat' }).count()) === 1, importOld);
+check('OK review R10.0: een export zonder modelversie inlezen toont de melding over een ouder model, en speelt dezelfde poging na', /poging-r2-9\.json/.test(importOld) && /ouder model van de OK-fysica \(vóór ok-10\.2, zonder versie\)/.test(importOld) && /kan verschillen van de oorspronkelijke poging/.test(importOld) && /uitkomst van het naspelen is gelijk aan die in de export/.test(importOld) && (await r10Key()) === r10Before && r10Model === 'ok-10.2' && (await p.getByRole('dialog', { name: 'Resultaat' }).count()) === 1, importOld);
 await importFile.setInputFiles({ name: 'poging-nu.json', mimeType: 'application/json', buffer: Buffer.from(r10Json) });
 await p.getByText(/poging-nu\.json/).waitFor({ timeout: 5000 });
 const importNow = await p.locator('[data-testid="ok-import"]').innerText();

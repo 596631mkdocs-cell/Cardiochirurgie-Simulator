@@ -415,6 +415,7 @@ export function OkSim() {
     // A needle that is let go stays where the tissue holds it: the hand follows it, so that grasping does not move it.
     const letGo = !!s.opts.holder && !s.grip;
     if (s.resets === resetsSeen.current && s.moved === movedSeen.current && s.stopped === stoppedSeen.current && !letGo) return;
+    const moved = s.resets !== resetsSeen.current || s.moved !== movedSeen.current;
     if (s.resets !== resetsSeen.current && graspAt.current !== null) {
       // A fresh needle comes loaded: the place chosen for grasping the previous one is gone.
       graspAt.current = null;
@@ -424,7 +425,8 @@ export function OkSim() {
     movedSeen.current = s.moved;
     stoppedSeen.current = s.stopped;
     input.current = { c: [...s.c] as Vec3, theta: s.theta, yaw: s.yaw, roll: s.roll };
-    turn.current = 0;
+    // Round 10.2: with the needle in the forceps alone the hand follows it every frame; what the wheel still asks stays.
+    if (!(letGo && s.pincetNaald && !moved)) turn.current = 0;
   };
   /** Round 9: let go (G) or grasp where chosen (G again). */
   const toggleGrip = () => {
@@ -802,7 +804,7 @@ export function OkSim() {
               {ma ? <MaKeys /> : <><dt>A/D</dt><dd>naaldvoerder: naaldvlak om de verticaal draaien</dd><dt>R/F</dt><dd>naaldvoerder: naaldvlak kantelen</dd></>}
               <dt>A/D, R/F</dt><dd>pincet: de richting naar de hand draaien, en steiler of vlakker houden</dd>
               <dt>C</dt><dd>pincet openen of sluiten (werkt altijd, welke hand ook actief is); sluiten om de naald pakt de naald</dd>
-              <dt>G</dt><dd>naaldvoerder: naald loslaten in het weefsel (of overal als het pincet hem houdt), of opnieuw pakken: uit het pincet is dat laden (werkt altijd)</dd>
+              <dt>G</dt><dd>naaldvoerder: naald loslaten in het weefsel, of opnieuw pakken (werkt altijd); houdt het pincet de naald, dan ook loslaten buiten het weefsel, en pakken uit het pincet is laden</dd>
               <dt>Z/X of wiel</dt><dd>naaldvoerder, na het loslaten: kiezen waar je de naald pakt</dd>
               <dt>Spatie</dt><dd>ideaal doortrekken na de uitsteek ({ma ? 'MA' : 'T1'}; werkt altijd)</dd>
             </dl>
