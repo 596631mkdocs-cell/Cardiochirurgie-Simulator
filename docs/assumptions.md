@@ -1173,8 +1173,8 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A517** (IC 17.3a, tegenlezing T1–T4) (1) Lopen boezems en kamers los maar varieert de afstand van P tot complex
   over de strook minder dan één PR-interval, dan zegt het ECG dat de P-top op zijn plek lijkt te blijven. (2) Ischemie
   verschuift het ST ook na een breed complex (escape, gepacet, VT), op ECG en monitor. (3) De monitor tekent een breed
-  complex met het teken van het QRS in II uit dezelfde hartvector. Bij JET krijgt het ECG de boezemfrequentie van de
-  monitor (de bestaande tekenconventie 0,7 × de frequentie in `atrialRateFor`). (4) Staat de pacemaker aan zonder
+  complex met het teken van het QRS in II uit dezelfde hartvector. Bij JET tekenen monitor en ECG beide de
+  boezemfrequentie van het model (herzien na review R17.3a, B1: de tekenconventie 0,7 × de frequentie is vervallen). (4) Staat de pacemaker aan zonder
   gepacete slagen in het model, dan tekent het ECG geen spikes en zegt het dat.
 - **A610** (UI, U5a) De trainingsmelding is een `aside` met de naam "Trainingsmelding" (een landmark), niet meer een
   `div` met `role="note"`: een notitie is geen landmark, dus een schermlezer die tussen landmarks springt sloeg de
@@ -1262,3 +1262,108 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   van elke export. De browser roept de API rechtstreeks aan (met de kop voor directe browsertoegang); een `proxy`-veld
   in hetzelfde item vervangt de directe aanroep, en zonder sleutel stuurt de app dan geen enkele inloggegevens mee.
   Er is nog geen scherm voor de proxy en geen proxy-server.
+- **A309** (ronde 11.3) Na het uittrekken van de naald blijft een deel van de breedte van het naaldgat open
+  (terugveer 0,30, `or.gat_terugveer`, placeholder zonder bron). Daarmee is een goede steek met een ronde naald dicht
+  in de drukproef en lekt een gat dat duidelijk zijwaarts belast is; een goede steek met een omgekeerd snijdende naald
+  lekt ook (besluit 3), en de debrief zegt dat dat van de naald komt. Een bankproef met kussen, naald, draad en
+  waterkolom zou de waarde beslissen (V257).
+- **A310** (ronde 11.3) Een gat rekt blijvend op als het zijwaarts meer droeg dan 0,15 × zijn grens (de scheurkracht
+  voor de naald, de doorsnijkracht voor de draad), met de helft van de verplaatsing boven die drempel als blijvende
+  rek (`or.gat_rek_drempel`, `or.gat_rek_blijvend`). Een gat dat scheurt of doorgesneden wordt, begint opnieuw te tellen.
+  De drempel blijft tot het speelmoment, waar hij net boven de piek van gewone steken wordt gelegd (besluit 4, V258).
+- **A311** (ronde 11.3) De drukproef gebruikt een lage, vaste druk op een oefenkussen (30 mmHg, `or.drukproef_druk_mmhg`)
+  met water als proefvloeistof; geen bloeddruk. Elk gat telt als rond gat met dezelfde randlengte (een spleet gaat
+  onder druk open tot rond: de stroom door een spleet is daardoor een bovengrens). Alleen de steekgaten worden
+  getest; de wondlijn tussen de steken telt als dicht tot ronde 12. Elke opening telt als lek (V259).
+- **A312** (ronde 11.3) Een schuine insteek en herhaald wrikken lekken in dit model niet op zichzelf: alleen als ze het
+  gat zijwaarts belastten boven de rekdrempel (V260). Het paneel en de debrief zeggen het.
+- **A313** (review R11.3, B1) De blijvende rek van een gat is de grootste van de rekken per bron: de naald tegen de
+  scheurkracht, de draad tegen de doorsnijkracht, elk met zijn eigen piek. Dat de belasting van de naald en die van
+  de draad elkaar niet optellen, is een modelkeuze (V261). De rek daalt daardoor nooit als een bron met een andere
+  grens het overneemt; scheur en doorsnijding zetten beide pieken terug. `gatPiek` blijft de grootste fractie, met de
+  grens waarmee ze gemeten is.
+- **A314** (review R11.3, B2 en B5) (1) Een gat van een hap die het model niet kon beoordelen (11.2b) blijft
+  "niet beoordeeld" zolang er geen draad van een voltooide steek in ligt; een latere geldige steek door hetzelfde gat
+  telt, ook als de eerdere hap al is weggehaald. De melding en de teller van die eerdere hap blijven. (2) Klasse,
+  opening en stroom volgen één vergelijking, in mmHg: dicht tot en met de lekdruk, lekt erboven. Een ring precies
+  zo groot als de draad is dicht bij nul druk en lekt bij elke druk erboven; een wijdere ring lekt in rust; een gat
+  zonder draad lekt altijd. Gelijk is gelijk binnen 1e-12 relatief (`FIT_REL`, afrondingsruis, geen klinische
+  ondergrens).
+- **A315** (review R11.3, B3) De draad wordt in deelstappen getrokken (hooguit 1/240 s elk). Is `dt` in exacte rekenkunde
+  een geheel aantal deelstappen, dan telt een rest van 1e-6 deelstap of minder niet als extra deelstap
+  (`PULL_SUB_ROUND`): zo geeft dezelfde rechte beweging bij elke beeldsnelheid dezelfde deelstappen. Verandert alleen
+  de uitkomst in de haarlijngevallen waar de beeldsnelheid de uitslag bepaalde. Gemeten over 10, 30, 60, 120, 1000 Hz en
+  de onregelmatige reeks: spreiding van de piek 1,7e-13 relatief bij 10,464 mm/s (was 3,2e-5) en 9,3e-8 bij 150 mm/s.
+- **A316** (review R11.3, B4) Elke regel van de drukproef noemt voor elk beoordeeld gat de proefdruk, de lekdruk en
+  de stroom. Een positieve waarde onder 0,01 staat als "< 0,01", nooit als nul (`SHOWN_MIN`, weergave, geen
+  modelwaarde). De tekst over de placeholders noemt nu ook viscositeit en dichtheid van de proefvloeistof.
+- **A330** (ronde 11.4) Een weefsel is een blok van dat materiaal, minstens 2 mm dik, met dezelfde steek als op het
+  kussen (insteek en uitsteek aan de bovenkant); een hap door de onderkant blijft een fout en heet in een weefsel "door
+  het weefsel heen". Een echte dunne wand, een steek door de volle wanddikte en lagen (een prothese op weefsel) zijn niet
+  gemodelleerd (besluit 1 van 11 december; ronde 13). Alle waarden van de vier weefsels (`or.weefsel_<weefsel>_<veld>`,
+  het kussen met zijn bestaande ids) zijn placeholders, eigen modelkeuze zonder bron (V275).
+- **A331** (ronde 11.4) De snijkracht, de wrijving per mm en de verbleekkracht van atrium, aorta en prothese zijn die van
+  het kussen: de meting (`scripts/dev/r11_4/proef0_weefsels.ts`) verschoof alleen dikte, E, prik-, scheur- en
+  doorsnijkracht, zijwaartse stijfheid en terugveer, en haalt daarmee het doel van 11.4. De verbleekkracht van de
+  prothese is een waarde zonder betekenis: een prothese verbleekt niet (A334).
+- **A332** (ronde 11.4) De stijfheid buiten het werkgebied (`or.indent_k1_n_mm`, `or.indent_k2_n_mm2`) schaalt met E van
+  het weefsel ten opzichte van het kussen, zodat binnen en buiten het werkgebied hetzelfde weefsel geldt. Voor het kussen
+  is de factor 1 en verandert niets.
+- **A333** (ronde 11.4) De prothese lekt zoals in het echt (besluit 3 van 11 december), tot een bron of expert anders zegt:
+  placeholder terugveer 0,90, waardoor elk naaldgat een beetje lekt (1,4 ml/min bij 30 mmHg bij een goede steek). De
+  debrief zegt dat het lek van het materiaal komt, dat het om een niet-poreuze prothese zonder dichtingsmiddel gaat en
+  dat dit niet met een bron is nagekeken. Een eerste zoektocht (11 december, niet nagelezen) wees op verschil per
+  materiaal (ePTFE tegenover geweven polyester): zonder gecontroleerde bron staat het niet in het register (V276).
+- **A334** (ronde 11.4) Een prothese verbleekt niet: kleurverandering is een eigenschap van levend weefsel. Het scherm toont
+  er geen en het paneel zegt dat er geen kleursignaal van te hard drukken is. `verbleekt` is een eigenschap van het
+  materiaal in de code (`VERBLEEKT` in `weefsel.ts`), geen modelwaarde.
+- **A335** (ronde 11.4) De export van een poging in een ander weefsel dan het kussen heeft formaat `dsim-or-poses/7` met een
+  blok `weefsel` (naam, alle waarden van het profiel en `verbleekt`); het naspelen hangt niet van het register af. Een
+  poging op het kussen houdt haar formaat, byte voor byte, en het model heet nog `ok-11.3` omdat geen bestaande invoer een
+  andere uitkomst geeft. De waarden van de wond (A288) blijven voor ronde 12.
+- **A336** (ronde 11.4) De berichten van het kussen blijven zoals ze waren (bitgelijk, W2). In een ander weefsel noemt elk
+  gevolg het weefsel ("in de kwetsbare aorta") en de grens met het getal; de melding dat de draad het uitsteekgat
+  uitscheurt noemt de doorsnijgrens alleen in een ander weefsel dan het kussen.
+- **A337** (ronde 11.4) Na een scheur verschilt de rest van de belasting per beeldsnelheid in de laatste cijfers (orde
+  1e-15, ook in het kussen van 11.3). W5 eist daarom bitgelijk alleen waar niets scheurt; na een scheur zijn de
+  gebeurtenissen, de volgorde en de aantallen gelijk en de plaats en de belasting gelijk binnen 1e-9.
+- **A338** (ronde 11.4, tegenlezing T4) De prothese is 2,5 mm dik (de meting had 2 mm): de leerboekhap is 2 mm diep en lag
+  in 2 mm precies op de grens van "te diep" (een goede steek haalde zijn eigen doel niet, en ongeveer de helft van de
+  handen viel door de bodem). Met 2,5 mm is de marge van de leerboekhap 0,5 mm, zoals in het atrium; een hap van 2,6 mm
+  is nog steeds te diep. Eigen modelkeuze, zonder bron (V275).
+- **A339** (ronde 11.4, tegenlezing T1) Het profiel van een weefsel gaat over de registerwaarden heen vóórdat de naald zijn
+  schaling toepast (`withNeedle(weefselParams(orParams(), weefsel), naald)`); de prik-, scheur- en doorsnijkracht van
+  een weefsel zijn dus de basis voor de standaardnaald, en een andere naald of draad schaalt ze in elk weefsel op dezelfde
+  manier als in het kussen. Bij het naspelen controleert de sim of de parameters die combinatie van profiel en naald zijn.
+- **A518** (review R17.3a, B1–B6) (1) Monitor en afgedrukt ECG tekenen bij JET beide de boezemfrequentie van het model;
+  de oude tekenconventie (0,7 × de kamerfrequentie) is vervallen. (2) Het ECG-blad groeit mee met de monsters: 10 mm
+  per mV blijft, de rijhoogte volgt de grootste uitslag naar boven en naar beneden; er wordt niets afgekapt en elk
+  monster (500 per seconde) wordt getekend. (3) Staan twee registerwaarden elk binnen hun bereik maar samen niet te
+  tekenen (de extra vectoren van het rechterbundeltakblok worden groter dan de hoofdvector), dan zegt de uitslag dat
+  het ECG niet te tekenen is; dat is een beperking van het model, geen bevinding bij de patiënt. (4) Bij een snel ritme
+  waarbij tussen het einde van de T-top en het volgende complex minder dan 15 ms overblijft (structurele drempel in de
+  tekening, geen klinische waarde), zegt de uitslag dat breedte, spikes en ST niet betrouwbaar af te lezen zijn.
+- **A507** (IC 15.2a, T1 en T2) Een alarm met hoge of middelhoge prioriteit dat de dienstdoende niet ziet en dat nog
+  loopt, wordt na `dienst.alarm_escalatie_hoog_s` (60 s) of `dienst.alarm_escalatie_middel_s` (180 s) een telefoontje
+  van de verpleegkundige van het bed; een alarm met lage prioriteit niet. Neemt niemand op binnen `dienst.achterwacht_s`
+  (60 s), dan wordt de achterwacht ingeschakeld, ook als je opnam en ophing zonder naar bed te gaan (tegenlezing T3). De
+  IC openen haalt een rinkelend telefoontje van de verpleegkundige op ("aan bed"). Na het einde van de IC-casus belt
+  niemand meer (tegenlezing T6). Escalatie gaat per alarm, niet per bed: bij een stilstand kunnen drie telefoontjes van
+  dezelfde verpleegkundige tegelijk overgaan (tegenlezing T8). Alle tijden placeholder, eigen modelkeuze (V374). Het
+  register van de dienst (`dienst.json`) valt buiten de vingerafdruk van analyse R6b-A.4: geen patiëntmodel leest het.
+- **A508** (IC 15.2a, besluiten 1a en 2a) Het MDO in D2 besluit 600 s na zijn begin zonder jou als er geen voorstel is
+  vastgelegd, met de eerste optie van de neiging van het panel (M2: correctie). Binnengaan op de deadline is geen
+  besluit. Was je erbij zonder voor te leggen, dan heet het "zonder jouw voorstel" (tegenlezing T5). Telefoontjes: één
+  lijn; opnemen zet je focus op de telefoon voor de duur van het gesprek, daarna kies je een antwoord; naar een andere
+  taak gaan hangt op ("afgebroken"). Een afgebroken gesprek van buiten heeft geen gevolg, maar het overzicht zegt
+  "opgehangen zonder antwoord", nooit "op tijd". Een antwoord verandert niets aan een patiënt. Bij het einde heet een
+  telefoontje dat nog overgaat of aan de lijn is "niet beantwoord", een dat nog moest komen "niet begonnen". De inhoud
+  van de drie telefoontjes in D2 is fictief en placeholder (V375).
+- **A509** (IC 15.2a) Volgorde binnen een stap: eerst de invoer van die stap (wisselen, opnemen, voorleggen), dan de
+  stap van de taken, dan de deadlines van die stap. Oppakken op de deadline telt dus als op tijd. Een deadline op of na
+  het einde van de dienst verloopt niet. Een gevolg is nooit "in beeld": het geeft altijd een signaal (de pieper telt
+  `Dienst.signalen`). Gezien bij ontstaan is een gevolg alleen op het scherm dat het toont: de IC of het MDO voor hun
+  eigen gevolg, het overzicht voor een gevolg van de telefoon. Een extra taak (15.2b) meldt items met `Dienst.meld`;
+  een deadline die geen positief aantal seconden is, geeft een fout. Intern logformaat `dsim-dienst-intern/2`; een log
+  van /1 wordt geweigerd.
+

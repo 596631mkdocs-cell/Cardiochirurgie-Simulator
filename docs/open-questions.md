@@ -474,3 +474,37 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   niets. Een cursist kan zo proberen welke woorden het team "doorlaat" en daaruit afleiden wat er speelt. Moet een
   afwijzing iets kosten (een minuut, een notitie in de debrief), of is de huidige, vrije herkansing beter voor het
   leren? De debrief telt de afwijzingen nu wel (A581).
+- **V257** (ronde 11.3) Hoeveel van de breedte van een naaldgat blijft open nadat de naald eruit is, per weefsel en per
+  naald (nu 0,30 voor elk weefsel, A309)? Lekt een goede steek met een omgekeerd snijdende naald in vaatweefsel of een
+  prothese?
+- **V258** (ronde 11.3) Vanaf welke zijwaartse belasting rekt een steekgat blijvend op, en hoeveel (nu 0,15 × de
+  scheurkracht en de helft van de verplaatsing daarboven, A310)?
+- **V259** (ronde 11.3) Welke proefdruk past bij een oefening op een kussen, en vanaf welke lekstroom is een lek
+  klinisch van belang (nu 30 mmHg en elke opening, A311)?
+- **V260** (ronde 11.3) Moeten een schuine insteek en herhaald wrikken op zichzelf lekken, ook als ze het gat niet
+  zijwaarts belasten (A312)?
+- **V261** (review R11.3, B1) Tellen de zijwaartse belasting van de naald en die van de draad op hetzelfde gat bij elkaar
+  op voor de blijvende rek, of telt de grootste (nu de grootste, A313)? En blijft een gat dat de draad al
+  doorsneed of scheurde zijn eerdere rek houden?
+- **V275** (ronde 11.4) Hoe verhouden dikte, stijfheid, prik-, scheur- en doorsnijkracht van een dun atrium, een
+  kwetsbare aorta en een prothese zich tot het oefenkussen (nu 2,5/3/2,5 mm tegen 4 mm, A330, A338)? Een bankproef met dezelfde
+  naald in elk materiaal zou het beslissen. Welke weefsels horen er nog bij (pericard, kleplint, ventrikelwand)?
+- **V276** (ronde 11.4, met voorrang) Lekt een goede steek in de prothese die in de kinderhartchirurgie het meest gebruikt
+  wordt, en hoeveel ten opzichte van vaatweefsel (nu elk gat een beetje, terugveer 0,90, A333)? Verschilt het per
+  materiaal (ePTFE, geweven of gebreid polyester)? Zegt een expert of een nagelezen bron dat het minder is, dan gaat alleen
+  `or.weefsel_prothese_terugveer` omlaag; de code verandert niet.
+- **V277** (ronde 11.4) Hoe dun is een atriumwand en een aortawand bij een kind, en vraagt een oefening een steek door de
+  volle wand (A330; besluit 1 van 11 december, ronde 13)?
+- **V278** (ronde 11.4) Mag een prothese verbleken, of heeft ze een ander signaal van te hard drukken (A334)?
+- **V380** (review R17.3a, B1 en B6) Welke boezemfrequentie ziet een clinicus op het ECG bij JET na een correctie bij een
+  zuigeling (de sinusfrequentie, die dan trager is dan de junctionele, of niet te zien) en vanaf welke kamerfrequentie
+  is een breed gepacet complex op een 12-afleidingen-ECG niet meer af te lezen? Het model toont nu de sinusfrequentie
+  en meldt overlap bij minder dan 15 ms tussen T-top en volgend complex (A518).
+- **V374** (IC 15.2a) Na hoeveel tijd belt een verpleegkundige een alarm door als de dienstdoende niet komt, per
+  prioriteit, en wanneer schakelt zij de achterwacht in? Belt ze per alarm of één keer per bed? Nu: hoog 60 s, middel
+  180 s, laag niet; achterwacht na nog eens 60 s; per alarm (A507).
+- **V375** (IC 15.2a) Welke telefoontjes krijgt een dienstdoende op de kinder-cardio-IC overdag, met welke urgentie en
+  hoe lang mag opnemen duren? Kloppen de drie fictieve telefoontjes van D2 (SEH, lab, afdeling) en hun antwoorden (A508)?
+- **V376** (IC 15.2a) Hoe lang wacht een MDO op de dienstdoende, en besluit het dan zonder hem of stelt het uit? Nu:
+  600 s, dan besluit het panel met zijn neiging (A508).
+

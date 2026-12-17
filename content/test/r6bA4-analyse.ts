@@ -309,6 +309,18 @@ function paar(s: Scenario, variant: number, inst: Instelling[], vast = false): P
   return { geen: speel(s, 'geen', variant, inst, vast), goed: speel(s, 'goed', variant, inst, vast) };
 }
 
+/** True for a value from an OK-track register (or, mv, naald): the IC analysis may contain them, but must not depend on them. */
+export function isOkWaarde(s: Scenario, id: string): boolean {
+  const g = new ScenarioRunner(s).params.info[id]?.group;
+  return g !== undefined && OK_REGISTER_GROEPEN.includes(g);
+}
+
+/** True for a value the IC analysis does not depend on: an OK value or a value of the shift (round 15.2). */
+export function isBuitenAnalyse(s: Scenario, id: string): boolean {
+  const g = new ScenarioRunner(s).params.info[id]?.group;
+  return g !== undefined && BUITEN_ANALYSE_GROEPEN.includes(g);
+}
+
 /** The values the screening shifts: every resolved register value with a range, and the severity of the course. */
 export function screeningIds(s: Scenario): string[] {
   const info = new ScenarioRunner(s).params.info;
@@ -604,11 +616,18 @@ export function analyseer(s: Scenario, log: (m: string) => void = () => {}): Cas
  * goes in this list (the test in r6bA4-vingerafdruk.test.ts names the groups, so it fails until it does).
  */
 export const OK_REGISTER_GROEPEN: readonly string[] = ['or', 'mv', 'naald'];
+/**
+ * Register groups of the IC track that no patient model reads: the shift (round 15.2, `dienst.json`: when a nurse
+ * phones about an alarm). The shift never changes the patient (ronde 15.2, T8), so these stay out of the analysis too.
+ */
+export const DIENST_REGISTER_GROEPEN: readonly string[] = ['dienst'];
+/** Every group the IC analysis does not depend on. */
+export const BUITEN_ANALYSE_GROEPEN: readonly string[] = [...OK_REGISTER_GROEPEN, ...DIENST_REGISTER_GROEPEN];
 /** The register files the IC analysis depends on. */
-export const IC_REGISTER_FILES: unknown[] = REGISTER_FILES.filter((f) => !OK_REGISTER_GROEPEN.includes((f as { group: string }).group));
-/** Fingerprint of the IC register files (all files by default; the OK registers are left out). */
+export const IC_REGISTER_FILES: unknown[] = REGISTER_FILES.filter((f) => !BUITEN_ANALYSE_GROEPEN.includes((f as { group: string }).group));
+/** Fingerprint of the IC register files (all files by default; the OK registers and the shift's register are left out). */
 export function registerVingerafdruk(files: unknown[] = REGISTER_FILES): string {
-  return sha256Exact(files.filter((f) => !OK_REGISTER_GROEPEN.includes((f as { group: string }).group)));
+  return sha256Exact(files.filter((f) => !BUITEN_ANALYSE_GROEPEN.includes((f as { group: string }).group)));
 }
 
 /** What the result depends on: engine version, case versions, the register and the questionnaire. */

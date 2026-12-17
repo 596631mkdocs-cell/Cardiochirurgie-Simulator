@@ -92,7 +92,7 @@ Analyse: engine 0.6.0, commit `bd08b40`. Alle waarden in het register zijn `plac
 | 76 | `drug.ino.pvr.hill` | modelwaarde | – | K1 | 0,102 | – | Stikstofmonoxide: Hill-exponent PVR-effect | alle 1 (1–2) | Aanname bouwer R1a | low | placeholder |
 | 77 | `hemo.tau_fill` | modelwaarde | – | K7 | 0,0537 | – | Tijdconstante van de diastolische vulling (korter = vulling ook bij hoge frequentie compleet) (s) | neonaat 0,05 (0,03–0,08); zuigeling 0,06 (0,04–0,09); kind 0,08 (0,05–0,11); volwassene 0,1 (0,07–0,14) | Modelparameter, aanname bouwer R1a | low | placeholder |
 
-77 waarden zijn in ten minste één casus bepalend. Het register telt 914 waarden.
+77 waarden zijn in ten minste één casus bepalend. Het IC-register telt 769 waarden (de OK-registers tellen niet mee).
 
 ## Per casus
 

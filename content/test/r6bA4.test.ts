@@ -9,7 +9,7 @@ import { SCENARIOS } from '../index';
 import {
   DREMPEL, ERNST, KANTEL_MIN, N_TREKKINGEN, ORDENINGEN, bevestig, bevestigingUit, screenRij, type Paar, casusMet, gemeten, kandidaten, kantenEffect, kies, MAX_GEKOZEN, MEETMOMENTEN_S, R2_MIN,
   VARIANTEN, effect, kernvoorwaarden, leesResultaat, modelVingerafdruk, ongeldig, rapport, regressieR2, samenspel, samenspelAsync, screeningIds, soortVan, speel, tekort,
-  trekkingen, type CasusResultaat, type Uitkomst,
+  trekkingen, isBuitenAnalyse, type CasusResultaat, type Uitkomst,
 } from './r6bA4-analyse';
 import { exactJson } from '../../packages/physio-engine/test/exact';
 import { OPNIEUW_ANALYSE, versOfFout, versheid } from './versheid';
@@ -60,7 +60,9 @@ describe('S2: volledige screening', () => {
     for (const s of SCENARIOS) {
       const c = casus(s.id);
       // Freshness (decision 3 December): a register value that gained or lost a range warns, it does not fail.
-      controle(`screening van ${s.id} tegen het register`, exactJson(Object.keys(c.screening).sort()) === exactJson(screeningIds(s).sort()), OPNIEUW_ANALYSE);
+      // Values of the OK registers (or, mv, naald) are left out on both sides: a new OK value must not make this file stale.
+      const zonderOk = (ids: string[]) => ids.filter((id) => !isBuitenAnalyse(s, id)).sort();
+      controle(`screening van ${s.id} tegen het register`, exactJson(zonderOk(Object.keys(c.screening))) === exactJson(zonderOk(screeningIds(s))), OPNIEUW_ANALYSE);
       if (s.variability.course) expect(Object.keys(c.screening)).toContain(ERNST);
       for (const [id, r] of Object.entries(c.screening)) {
         for (const kant of ['lo', 'hi'] as const) {
