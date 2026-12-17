@@ -75,9 +75,29 @@ nieuwe niet-beoordeelde gevallen. 44: de wond-maas volgt de dikte (W6 pincet). 4
 - De waarden van de weefsels zijn eigen modelkeuzes zonder bron (V275); de prothese lekt bij elke steek (V276, met voorrang).
 - Geen dunne wand, geen steek door de volle wand, geen lagen (ronde 13).
 - Het pincet is niet per weefsel afgesteld (10.3); in de prothese glipt de rand direct.
-- De zware test `content/test/r6bA4.test.ts` is rood door een oorzaak buiten dit spoor (de IC-analyse hasht `or.json`);
-  de IC-sessie repareert dat.
+- (De zware IC-test `r6bA4` was rood door de OK-registers; dat is door #96 en #101 hersteld.)
 
 ## Aannames en vragen
 
-A330–A339; V275–V278.
+A330–A343; V275–V280.
+
+## Review R11.4 verwerkt (issue #108, herstel op `ronde-11-4-herstel-r11-4`)
+
+De reviewer (R2 achteraf, beoordeelde commit `ce059c7`) vond acht punten; elk is eerst nagespeeld met zijn invoer, en de
+tests staan in `apps/web/src/ok/ronde11-4.test.ts` onder "Review R11.4". Een mutatie van elk herstel (afstandsmarge weg,
+lek niet toegepast, uitslag niet vergeleken, schaling genegeerd, effectieve waarden weg, verbleken niet getoetst) maakt de
+bijbehorende test rood.
+
+| | Bevinding | Uitkomst |
+| --- | --- | --- |
+| B1 (blokkerend) | Doorhalen in de aorta bij 120 Hz bewaart de steek, bij andere snelheden niet | Nagespeeld (120 Hz: 0 doorsnijdingen, 1 steek; de rest 1 en 0). Oorzaak: `Math.ceil(afstand / 0,25)` rondde 1,25 mm (precies vijf deelstappen) op tot zes. Herstel: dezelfde marge als voor de tijd (A340). Nu bij elke snelheid en elke deelstapgrootte gelijk. Convergentieproef niet gedaan (V279). |
+| B2 (blokkerend) | Een ander register na het exporteren verandert de drukproef, `same` blijft waar | Nagespeeld. Herstel: het blok `weefsel` bewaart de instellingen en de uitslag per gat; het naspelen gebruikt de instellingen en vergelijkt de uitslag; oude bestanden zeggen dat de drukproef niet is vergeleken (A341). Het kussen blijft byte voor byte. |
+| B3 | Een export met snijdende naald wordt na herkalibratie geweigerd | Nagespeeld. Herstel: het blok bewaart de schaling van de naald, de controle gebruikt die (A341). T5 blijft. |
+| B4 | Paneel en debrief noemen andere grenzen dan `sim.p` | Nagespeeld. Eén functie met de grenzen van de poging; de basis van het weefsel staat apart (A342). |
+| B5 | Een export kan een prothese laten verbleken | Nagespeeld. Verbleken volgt het materiaal; tegenspraak wordt geweigerd (A343). |
+| B6 | W3 en W1 leggen het lek van de prothese als getal vast | Aangenomen. W3 leidt de verwachting af van de terugveer (0,20 en 0,90); W1 pint de terugveer niet meer; het besluit van 11 december staat als aparte test. |
+| B7 | Eerste start boven 1 s | Niet verwerkt, met reden: de tijd zit in het bouwen van de maas (eerste keer per weefsel 0,9–1,6 s, daarna <1 ms). Een echte oplossing verandert de stroom van het scherm; voorstel in V280. |
+| B8 | Het scherm noemt ander weefsel nog "het kussen" | Nagespeeld (modeluitleg, T0-instructie, slepen, beschrijving van het beeld). Herstel met dezelfde tekstomzetting; e2e controleert de aorta. |
+
+Gestapeld op niets meer: #93 en #98 staan in `main`. Er is geen referentie-export opnieuw gemaakt: de wijziging van B1 raakt alleen
+een doorhaalbeweging waarvan de afstand een veelvoud van 0,25 mm is.

@@ -7,7 +7,7 @@
 import { defaultRegister } from '@dsim/parameters';
 import { KussenFout } from './kussen';
 import { KUSSEN_IDS, LEK_IDS, OR_PARAM_IDS } from './params';
-import { withNeedle, type NeedleSpec } from './needles';
+import { withNeedle, type NeedleScaling, type NeedleSpec } from './needles';
 import type { OrParams } from './sim';
 
 export type WeefselId = 'kussen' | 'atrium' | 'aorta' | 'prothese';
@@ -173,10 +173,11 @@ export function checkDikte(naam: WeefselId, dikte: number, grens: { minDepth: nu
  * Whether the parameters of a task are those of the tissue with the needle's scaling on top (a replay must not mix them
  * up): the profile goes over the register values first and the needle scales the forces after, as the app builds them.
  */
-export function checkParams(k: WeefselKeuze, p: OrParams, needle?: NeedleSpec): void {
+export function checkParams(k: WeefselKeuze, p: OrParams, needle?: NeedleSpec, schaal?: NeedleScaling): void {
   const f = k.profiel;
   const met = { ...p, thickness: f.thickness, punctureForce: f.punctureForce, cuttingForce: f.cuttingForce, frictionPerMm: f.frictionPerMm, lateralK: f.lateralK, tearForce: f.tearForce, cutThroughForce: f.cutThroughForce, blanchForce: f.blanchForce };
-  const want = needle ? withNeedle(met, needle) : met;
+  // Review R11.4 (B3): with the scaling the parameters were made with (an export carries it); today's register only when there is none.
+  const want = needle ? withNeedle(met, needle, schaal) : met;
   for (const v of OR_VELDEN) {
     if (p[v] !== want[v]) throw new KussenFout(`De parameters van de poging (${veld(k.naam, v)}: ${p[v]}) passen niet bij het weefsel ${k.naam} (${want[v]}).`);
   }
@@ -190,6 +191,8 @@ export function leesWeefselBlok(blok: unknown): WeefselKeuze {
   if (typeof naam !== 'string' || !WEEFSELS.includes(naam) || naam === 'kussen') throw new Error(naam === 'kussen' ? 'Deze export heeft een blok "weefsel" voor het oefenkussen: een poging op het kussen heeft geen blok en heeft niet het formaat 7.' : `Deze export noemt een weefsel dat de OK-simulator niet kent: ${String(b.naam)} (bekend: ${WEEFSELS.filter((w) => w !== 'kussen').join(', ')}).`);
   if (!b.profiel || typeof b.profiel !== 'object') throw new Error(`Deze export kan niet worden nagespeeld: de waarden van het weefsel ${naam} ontbreken.`);
   if (typeof b.verbleekt !== 'boolean') throw new Error(`Deze export kan niet worden nagespeeld: bij het weefsel ${naam} staat niet of het verbleekt (verbleekt).`);
+  // Review R11.4 (B5): whether a tissue blanches is a property of the material, not a free value: a prothesis that blanches (or an aorta that does not) is a contradiction.
+  if (b.verbleekt !== VERBLEEKT[naam]) throw new Error(`Deze export kan niet worden nagespeeld: het weefsel ${naam} ${VERBLEEKT[naam] ? 'verbleekt' : 'verbleekt niet'}, maar de export zegt dat het ${b.verbleekt ? 'verbleekt' : 'niet verbleekt'} (verbleekt).`);
   const profiel = {} as WeefselProfiel;
   for (const v of VELDEN) profiel[v] = (b.profiel as Record<string, number>)[v] as number;
   try {
@@ -206,13 +209,17 @@ const nl = (x: number, d = 1) => x.toFixed(d).replace('.', ',');
 /**
  * What the panel and the debrief say about the tissue (W9): a block of that material, not a real wall; what is not
  * modelled; the limits with their numbers; whether it blanches; and that every value is a placeholder without a source.
+ * Review R11.4 (B4): the limits are those of this attempt (`p`: the profile with the needle's scaling on top, what the
+ * physics uses and the messages name); the values of the tissue itself, before the needle, stand apart as its basis.
  */
-export function weefselNote(k: WeefselKeuze): string {
+export function weefselNote(k: WeefselKeuze, p?: Pick<OrParams, 'thickness' | 'punctureForce' | 'lateralK' | 'tearForce' | 'cutThroughForce' | 'blanchForce'>): string {
   const f = k.profiel;
+  const e = p ?? f;
   const verbleek = k.verbleekt
-    ? `Het weefsel verbleekt waar je het te hard indrukt (verbleekgrens ${nl(f.blanchForce)} N).`
+    ? `Het weefsel verbleekt waar je het te hard indrukt (verbleekgrens ${nl(e.blanchForce)} N).`
     : 'Een prothese verbleekt niet: er is hier geen kleursignaal van te hard drukken, alleen de krachtbalk.';
-  return `${WEEFSEL_NL[k.naam].titel}: een blok van dat materiaal van ${nl(f.thickness)} mm dik, geen echte wand. Een steek door de volle wanddikte, lagen (een prothese op weefsel) en bloed zijn niet gemodelleerd. Grenzen van dit weefsel (modelwaarden): prikkracht ${nl(f.punctureForce)} N, zijwaartse stijfheid ${nl(f.lateralK)} N/mm, scheurkracht ${nl(f.tearForce)} N, doorsnijkracht ${nl(f.cutThroughForce)} N, stijfheid E ${nl(f.young, 3)} N/mm², een naaldgat veert tot ${nl(f.terugveer, 2)} van zijn breedte terug. ${verbleek} Alle waarden zijn placeholders zonder bron (eigen modelkeuze), door geen expert beoordeeld.`;
+  const basis = p ? ` De naald schaalt de krachten van het weefsel; de basis van het weefsel zelf, zonder naald: prikkracht ${nl(f.punctureForce)} N, scheurkracht ${nl(f.tearForce)} N, doorsnijkracht ${nl(f.cutThroughForce)} N.` : '';
+  return `${WEEFSEL_NL[k.naam].titel}: een blok van dat materiaal van ${nl(e.thickness)} mm dik, geen echte wand. Een steek door de volle wanddikte, lagen (een prothese op weefsel) en bloed zijn niet gemodelleerd. Grenzen van dit weefsel met deze naald (modelwaarden): prikkracht ${nl(e.punctureForce)} N, zijwaartse stijfheid ${nl(e.lateralK)} N/mm, scheurkracht ${nl(e.tearForce)} N, doorsnijkracht ${nl(e.cutThroughForce)} N, stijfheid E ${nl(f.young, 3)} N/mm², een naaldgat veert tot ${nl(f.terugveer, 2)} van zijn breedte terug.${basis} ${verbleek} Alle waarden zijn placeholders zonder bron (eigen modelkeuze), door geen expert beoordeeld.`;
 }
 
 /** What the debrief says about a hole in the prosthesis that leaks without the technique being at fault (decision 3 of 11 December). */
@@ -234,3 +241,9 @@ export function voorWeefsel(text: string, k: WeefselKeuze | null): string {
 export function verbleekt(k: WeefselKeuze | null | undefined): boolean {
   return k ? k.verbleekt : true;
 }
+
+/** The instruction of task T0 on the screen (the pad as the text says it; `voorWeefsel` puts another tissue in its place). */
+export const T0_INSTRUCTIE = 'Raak met de naaldpunt de gele doelen aan, één voor één. Aanraken deukt het kussen in; wie doordrukt tot de prikgrens, prikt erin.';
+
+/** The help line for dragging (the valve in the mitral task, the pad otherwise). */
+export const SLEPEN_TEKST = (ma: boolean): string => `de actieve hand bewegen over ${ma ? 'de klep' : 'het kussen'} (muisknop ingedrukt)${ma ? '; bij de landmarks: klikken' : ''}`;

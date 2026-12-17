@@ -8,9 +8,10 @@
 import { AnnulusTask, clockHour, mvParams, MV_FAULT_NL, REGION_NL, RISK_CONSEQUENCE, RISK_NL, needleRelation, type MvParams, type MvStitch, type RiskId } from './annulus';
 import type { ForcepsSpec } from './forceps';
 import { graspCheck, type HolderSpec } from './holder';
-import { forcepsSpec, holderSpec, needleSpec, withNeedle, type NeedleId, type NeedleSpec } from './needles';
+import { forcepsSpec, holderSpec, needleScaling, needleSpec, withNeedle, type NeedleId, type NeedleScaling, type NeedleSpec } from './needles';
 import { KussenFout } from './kussen';
-import { orParams } from './params';
+import type { LekParams } from './lek';
+import { LEK_IDS, orParams } from './params';
 import { leesWeefselBlok, weefselKeuze, weefselParams, type WeefselId, type WeefselKeuze } from './weefsel';
 import { needleFrame, OK_MODEL, OrSim, type OkInput, type OrParams, type Stitch, type TaskId, type Vec3 } from './sim';
 
@@ -53,20 +54,22 @@ export function newAttempt(task: TaskId, setup?: OkSetup | null): Attempt {
   // Round 11.4: another tissue than the pad puts its values over the parameters; the pad stays as it was, bit for bit.
   const weefsel = setup.weefsel && setup.weefsel !== 'kussen' ? weefselKeuze(setup.weefsel) : null;
   // The profile goes over the register values first; the needle then scales the forces, as it does in the pad.
-  const p = withNeedle(weefsel ? weefselParams(orParams(), weefsel) : orParams(), needle);
-  return attemptOf(new OrSim(p, task, undefined, { needle, holder, ...forceps, ...(weefsel ? { weefsel } : {}) }));
+  // Review R11.4 (B3): the scaling of the needle is read once and kept with the attempt; the export carries it.
+  const schaal = needleScaling();
+  const p = withNeedle(weefsel ? weefselParams(orParams(), weefsel) : orParams(), needle, schaal);
+  return attemptOf(new OrSim(p, task, undefined, { needle, holder, ...forceps, ...(weefsel ? { weefsel, naaldschaal: schaal } : {}) }));
 }
 
 /** An attempt from exact parameters (and, from round 9, the exact needle and holder): for replays and exports. */
-function exactAttempt(task: TaskId, p: OrParams, seed: number | undefined, mv: MvParams | null, needle?: NeedleSpec, holder?: HolderSpec, forceps?: ForcepsSpec, weefsel?: WeefselKeuze | null): Attempt {
+function exactAttempt(task: TaskId, p: OrParams, seed: number | undefined, mv: MvParams | null, needle?: NeedleSpec, holder?: HolderSpec, forceps?: ForcepsSpec, weefsel?: WeefselKeuze | null, extra?: { naaldschaal?: NeedleScaling; lek?: LekParams }): Attempt {
   const setup = needle && holder ? { needle, holder, ...(forceps ? { forceps } : {}) } : null;
   if (task === 'MA' && mv) return attemptOf(setup ? new AnnulusTask(mv, undefined, undefined, setup, p) : new AnnulusTask(mv, p));
-  return attemptOf(new OrSim(p, task, seed, weefsel ? { ...(setup ?? {}), weefsel } : setup ?? {}));
+  return attemptOf(new OrSim(p, task, seed, weefsel ? { ...(setup ?? {}), weefsel, ...(extra?.naaldschaal ? { naaldschaal: extra.naaldschaal } : {}), ...(extra?.lek ? { lek: extra.lek } : {}) } : setup ?? {}));
 }
 
 /** A new, empty attempt with the same parameters (and the same anatomy for MA). */
 export function freshLike(a: Attempt): Attempt {
-  return exactAttempt(a.task, a.sim.p, a.sim.seed, a.ma ? a.ma.mv : null, a.sim.opts.needle, a.sim.opts.holder, a.sim.opts.forceps, a.sim.weefselBlok());
+  return exactAttempt(a.task, a.sim.p, a.sim.seed, a.ma ? a.ma.mv : null, a.sim.opts.needle, a.sim.opts.holder, a.sim.opts.forceps, a.sim.weefselBlok(), a.sim.weefselBlok() ? { ...(a.sim.opts.naaldschaal ? { naaldschaal: a.sim.opts.naaldschaal } : {}), lek: a.sim.lp } : undefined);
 }
 
 /**
@@ -295,7 +298,20 @@ export function compareAttempts(prev: Attempt, now: Attempt, from: number): Comp
  * and suture from the set and the needle holder, as numbers, so that the replay does not depend on the register.
  */
 /** The block of the export: the name, every value of the profile (also E and the spring back) and whether it blanches. */
-const weefselBlok = (k: WeefselKeuze) => ({ naam: k.naam, profiel: { ...k.profiel }, verbleekt: k.verbleekt });
+const weefselBlok = (sim: OrSim) => {
+  const k = sim.weefselBlok() as WeefselKeuze;
+  return {
+    naam: k.naam,
+    profiel: { ...k.profiel },
+    verbleekt: k.verbleekt,
+    // Review R11.4 (B3): the scaling of the needle the parameters were made with, so that a replay checks them against it and not against today's register.
+    ...(sim.opts.naaldschaal ? { naaldschaal: sim.opts.naaldschaal } : {}),
+    // Review R11.4 (B2): the settings of the pressure test and its outcome per hole; a replay uses the settings and compares the outcome.
+    drukproef: { lek: { ...sim.lp }, gaten: uitslagVan(sim) },
+  };
+};
+/** The outcome of the pressure test per hole as the export keeps it (class and flow at the test pressure). */
+const uitslagVan = (sim: OrSim) => sim.drukproef().gaten.map((g) => ({ klasse: g.klasse, stroom: g.stroom }));
 
 export function exportAttempt(a: Attempt) {
   const sim = a.sim;
@@ -311,7 +327,7 @@ export function exportAttempt(a: Attempt) {
     seed: sim.seed,
     mv: a.ma ? a.ma.mv : null,
     setup: sim.opts.needle && sim.opts.holder ? { needle: sim.opts.needle.id, spec: sim.opts.needle, holder: sim.opts.holder, ...(sim.opts.forceps ? { forceps: sim.opts.forceps } : {}) } : null,
-    ...(sim.weefselBlok() ? { weefsel: weefselBlok(sim.weefselBlok() as WeefselKeuze) } : {}),
+    ...(sim.weefselBlok() ? { weefsel: weefselBlok(sim) } : {}),
     noise_floor_mm: sim.noise.value,
     events: sim.events,
     stitches: sim.stitches,
@@ -343,7 +359,7 @@ export interface OkExport {
   setup?: { spec: NeedleSpec; holder: HolderSpec; forceps?: ForcepsSpec } | null;
   model?: string;
   /** Round 11.4 (format 7): the tissue and its values, so that a replay does not depend on the register. */
-  weefsel?: { naam: string; profiel: Record<string, number>; verbleekt: boolean };
+  weefsel?: { naam: string; profiel: Record<string, number>; verbleekt: boolean; naaldschaal?: object; drukproef?: { lek: object; gaten: { klasse: string; stroom: number }[] } };
   /** The outcome as it was when the export was made (not used for the replay, only compared with it). */
   stitches?: unknown[];
   holes?: unknown[];
@@ -359,12 +375,32 @@ export interface ReadExport {
   same: boolean | null;
   /** In words, when the replay differs from what the export recorded. */
   difference: string | null;
+  /** Review R11.4 (B2): what could not be compared because the export does not keep it (the pressure test of an export without it), or null. */
+  nietVergeleken: string | null;
+}
+
+/** The scaling of the needle of an export (review R11.4, B3): all its numbers, or nothing; a damaged one is refused. */
+function leesSchaal(x: unknown): NeedleScaling | undefined {
+  if (x === undefined) return undefined;
+  const keys = Object.keys(needleScaling());
+  const o = x as Record<string, unknown>;
+  if (!x || typeof x !== 'object' || keys.some((k) => typeof o[k] !== 'number' || !Number.isFinite(o[k] as number))) throw new Error('Deze export kan niet worden nagespeeld: de schaling van de naald in het blok "weefsel" is beschadigd.');
+  return Object.fromEntries(keys.map((k) => [k, o[k]])) as unknown as NeedleScaling;
+}
+/** The settings of the pressure test of an export (review R11.4, B2): all six, or nothing (then the register's); a damaged block is refused. */
+function leesLek(x: unknown): LekParams | undefined {
+  if (x === undefined) return undefined;
+  const keys = Object.keys(LEK_IDS);
+  const o = x as Record<string, unknown>;
+  if (!x || typeof x !== 'object' || keys.some((k) => typeof o[k] !== 'number')) throw new Error('Deze export kan niet worden nagespeeld: de instellingen van de drukproef in het blok "weefsel" zijn beschadigd.');
+  return Object.fromEntries(keys.map((k) => [k, o[k]])) as unknown as LekParams;
 }
 
 /** An attempt replayed from its export (format 4, 5 or 6). Parameters the export does not have yet come from the register. */
 export function fromExport(json: OkExport): Attempt {
   const weefsel = json.weefsel ? leesWeefselBlok(json.weefsel) : null;
-  const a = exactAttempt(json.task, { ...orParams(), ...json.params }, json.seed, json.mv, json.setup?.spec, json.setup?.holder, json.setup?.forceps, weefsel);
+  const extra = json.weefsel ? { naaldschaal: leesSchaal(json.weefsel.naaldschaal), lek: leesLek(json.weefsel.drukproef?.lek) } : undefined;
+  const a = exactAttempt(json.task, { ...orParams(), ...json.params }, json.seed, json.mv, json.setup?.spec, json.setup?.holder, json.setup?.forceps, weefsel, extra);
   feed(a, json.input);
   return a;
 }
@@ -408,17 +444,24 @@ export function readExport(text: string): ReadExport {
   const sim = attempt.sim;
   let same: boolean | null = null;
   let difference: string | null = null;
+  let nietVergeleken: string | null = null;
   if (Array.isArray(exp.stitches) && Array.isArray(exp.holes) && Array.isArray(exp.events)) {
     // The same text form on both sides: what the export wrote, and what this replay would write.
-    same = JSON.stringify([exp.stitches, exp.holes, exp.events]) === JSON.stringify([sim.stitches, sim.holes, sim.events]);
-    if (!same) {
+    const bouwGelijk = JSON.stringify([exp.stitches, exp.holes, exp.events]) === JSON.stringify([sim.stitches, sim.holes, sim.events]);
+    // Review R11.4 (B2): the pressure test is part of what is compared, where the export keeps it; where it does not, that is said.
+    const proefGelijk = exp.weefsel?.drukproef === undefined || JSON.stringify(exp.weefsel.drukproef.gaten) === JSON.stringify(uitslagVan(sim));
+    same = bouwGelijk && proefGelijk;
+    if (exp.weefsel?.drukproef === undefined) nietVergeleken = 'De drukproef is niet vergeleken: deze export bewaart haar uitslag niet (gemaakt vóór het herstel van review R11.4, of een poging op het kussen); alleen de steken, de gaten en de gebeurtenissen zijn vergeleken.';
+    if (!bouwGelijk) {
       const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
       const was = `${count(exp.stitches.length, 'steek', 'steken')}, ${count(exp.holes.length, 'gat', 'gaten')} en ${count(exp.events.length, 'gebeurtenis', 'gebeurtenissen')}`;
       const now = `${count(sim.stitches.length, 'steek', 'steken')}, ${count(sim.holes.length, 'gat', 'gaten')} en ${count(sim.events.length, 'gebeurtenis', 'gebeurtenissen')}`;
       difference = was === now
         ? `Het naspelen geeft een andere uitkomst dan in de export staat: de aantallen zijn gelijk (${now}), maar plaatsen, krachten of meldingen verschillen.`
         : `Het naspelen geeft een andere uitkomst dan in de export staat: daar ${was}, nu ${now}.`;
+    } else if (!proefGelijk) {
+      difference = 'Het naspelen geeft een andere uitslag van de drukproef dan in de export staat: een gat is dicht of lekt anders, of de stroom verschilt.';
     }
   }
-  return { attempt, note: modelNote(exp), same, difference };
+  return { attempt, note: modelNote(exp), same, difference, nietVergeleken };
 }

@@ -1893,6 +1893,12 @@ const w7Panel = await p.locator('[data-testid="ok-weefsel"]').innerText();
 const w7Label = await p.locator('[data-testid="ok-weefsel-label"]').innerText();
 check('OK ronde 11.4 (W7): aorta kiezen begint de taak opnieuw in dat weefsel; het paneel noemt het weefsel met zijn dikte en grenzen', w7.naam === 'aorta' && w7.stitches === 0 && w7Panel.includes('Kwetsbare aorta') && w7Panel.includes(`${w7.dikte.toFixed(1).replace('.', ',')} mm dik`) && w7Panel.includes(`scheurgrens ${w7.scheur.toFixed(1).replace('.', ',')} N`) && w7Panel.includes(`doorsnijgrens ${w7.doorsnij.toFixed(1).replace('.', ',')} N`), w7Panel);
 check('OK ronde 11.4 (W9): het paneel zegt dat het weefsel een blok is en geen echte wand, wat niet gemodelleerd is en dat de waarden placeholders zonder bron zijn', /blok van dat materiaal/.test(w7Label) && /geen echte wand/.test(w7Label) && /volle wanddikte/.test(w7Label) && /lagen/.test(w7Label) && /bloed/.test(w7Label) && /placeholders zonder bron/.test(w7Label), w7Label.slice(0, 120));
+// Review R11.4 (B4, B8): the panel head and the explanation name the same limits (those of the needle in this tissue), and no text calls the tissue a pad.
+const w7Model = await p.locator('[data-testid="ok-weefselmodel"]').innerText();
+const w7Scheur = /scheurgrens ([\d,]+) N/.exec(w7Panel)?.[1];
+const w7Doorsnij = /doorsnijgrens ([\d,]+) N/.exec(w7Panel)?.[1];
+check('OK ronde 11.4 (R11.4 B4): de kop van het paneel en de uitleg noemen dezelfde scheur- en doorsnijkracht', !!w7Scheur && !!w7Doorsnij && w7Label.includes(`scheurkracht ${w7Scheur} N`) && w7Label.includes(`doorsnijkracht ${w7Doorsnij} N`), `${w7Scheur} ${w7Doorsnij}`);
+check('OK ronde 11.4 (R11.4 B8): de modeluitleg bij de aorta noemt het kussen niet', w7Model.length > 50 && !/kussen/i.test(w7Model), w7Model.slice(0, 80));
 await p.evaluate(() => window.dsimOk.bitePad(2.0));
 await p.waitForTimeout(500);
 await p.evaluate(() => window.dsimOk.finish());
