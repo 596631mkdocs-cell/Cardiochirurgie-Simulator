@@ -4,7 +4,7 @@ import { audio } from '../audio/audio';
 import { Modal } from '../icu/Dialogs';
 import { MDO_CASES, MDO_SOURCES, rationaleCheck } from '../mdo/cases';
 import { navigate } from '../router';
-import { DIENST_NIET_GEMODELLEERD, DIENSTEN, dienstNietGemodelleerd, dienstOverzicht, huidigeDienst, mdoConcept, mdoOptie, openDienstDebrief, sluitDienst, startDienst, startKlok, stopKlok, taakNl, telPieper, wachtrijRegel } from '../sim/dienst';
+import { DIENST_NIET_GEMODELLEERD, DIENSTEN, dienstNietGemodelleerd, dienstOverzicht, huidigeDienst, mdoConcept, mdoOptie, openDienstDebrief, sluitDienst, startDienst, gesprekTekst, pieperNodig, startKlok, stopKlok, taakNl, telPieper, wachtrijRegel } from '../sim/dienst';
 import { useApp } from '../store';
 import { AppHeader, P, Panel } from '../ui';
 import { IcuRun } from './Icu';
@@ -55,19 +55,19 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
   // After the end the shift is read only: looking back at the MDO or the overview is screen state, not a switch in the
   // shift log, and leaves the "gezien" times as they were (R15.1 B3, B7).
   const [terug, setTerug] = useState<'mdo' | 'overzicht'>('overzicht');
-  const nieuwRef = useRef(d.nieuw().length);
+  // The pager sounds for every item that is new to the queue, also when another one left it in the same step
+  // (tegenlezing T2: a missed call is replaced by its consequence; the count alone stays the same).
+  const nieuwRef = useRef(new Set(d.nieuw().map((x) => x.id)));
   // The clock runs while this screen is open, whichever task is shown; it stops when the learner leaves the shift.
   useEffect(() => {
     // Away from the shift screen the clock stands still, with that as its reason (never a silent hold).
     d.stil(BUITEN, false);
     startKlok(() => {
-      const n = d.nieuw().length;
       // A pager for what arises elsewhere; the monitor's own alarm sound plays only with the ICU on screen.
-      if (n > nieuwRef.current) {
+      if (pieperNodig(d, nieuwRef.current)) {
         audio.beeper();
         telPieper(d);
       }
-      nieuwRef.current = n;
       setTick((x) => x + 1);
     });
     return () => {
@@ -78,7 +78,6 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
   const rerender = () => setTick((x) => x + 1);
   const kies = (f: DienstFocus) => {
     d.kies(f);
-    nieuwRef.current = d.nieuw().length;
     rerender();
   };
   const ended = d.status !== 'loopt';
@@ -93,7 +92,6 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
   const niet = dienstNietGemodelleerd(d);
   const opnemen = (gesprek: string) => {
     d.handel({ taak: 'telefoon', actie: { type: 'opnemen', gesprek } });
-    nieuwRef.current = d.nieuw().length;
     rerender();
   };
   const casus = MDO_CASES.find((c) => c.id === d.mdo.casus.id);
@@ -148,7 +146,7 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
       {focus === 'ic' && <IcuRun key={`ic-${d.runner.runlog.created}`} id={s.id} dienst={d} naarDienst={() => kies('overzicht')} />}
       {focus === 'mdo' && casus && <MdoTaak d={d} onChange={rerender} />}
       {focus === 'overzicht' && <Overzicht d={d} onNieuw={onNieuw} />}
-      {focus === 'telefoon' && <TelefoonScherm d={d} onChange={() => { nieuwRef.current = d.nieuw().length; rerender(); }} />}
+      {focus === 'telefoon' && <TelefoonScherm d={d} onChange={rerender} />}
       {overdracht && (
         <Modal title="Overdracht van de dienst" onClose={() => { d.stil('overdracht', false); rerender(); }} footer={<button className="btn primary big" data-testid="dienst-aan-het-werk" onClick={() => { d.stil('overdracht', false); rerender(); }}>Aan het werk</button>}>
           <p className="muted small">{s.patient.shift}, {d.klok(0)} · fictieve patiënten · trainingssimulatie, geen klinisch hulpmiddel. De klok loopt zodra je aan het werk gaat.</p>
@@ -168,7 +166,7 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
           <h3>Agenda</h3>
           <p data-testid="dienst-agenda">Om {d.klok(d.mdo.beginStap)} MDO-bespreking: {d.mdo.casus.titel}.</p>
           {d.mdo.deadlineStap !== null && <p className="small" data-testid="dienst-agenda-deadline">Het MDO wacht tot {d.klok(d.mdo.deadlineStap)} op je; daarna besluit het panel zonder jou.</p>}
-          {d.preset.telefoon.length > 0 && <p className="small">De telefoon kan gaan. Opnemen kost tijd: zolang je belt, zie je de IC en het MDO niet. Er is één lijn.</p>}
+          <p className="small" data-testid="dienst-agenda-telefoon">{d.preset.telefoon.length > 0 ? 'De telefoon kan gaan. ' : ''}Een alarm dat niemand ziet, belt de verpleegkundige door. Opnemen kost tijd: zolang je belt, zie je de IC en het MDO niet. Er is één lijn.</p>
           <p className="muted small">Alles loopt op dezelfde klok. Wat er op de IC gebeurt terwijl je elders bent, komt in de wachtrij bovenaan. {niet}</p>
         </Modal>
       )}
@@ -297,6 +295,7 @@ function WachtrijKnop({ x, lijn, kies, opnemen }: { x: WachtrijItem; lijn: boole
 
 /** On the line (decision 2a): the caller's question; the answer once the conversation is over; hang up at any time. */
 function TelefoonScherm({ d, onChange }: { d: Dienst; onChange: () => void }) {
+  const { settings } = useApp();
   const g = d.telefoon.lijn;
   if (!g || g.opgenomen === null) return <main className="home"><p className="muted">Geen gesprek.</p></main>;
   const klaarOm = g.opgenomen + g.duur;
@@ -305,7 +304,7 @@ function TelefoonScherm({ d, onChange }: { d: Dienst; onChange: () => void }) {
     <main className="home dienst-telefoon" data-testid="dienst-telefoon">
       <h1>Telefoon · {g.beller}</h1>
       <p className="muted small">Opgenomen om {d.klok(g.opgenomen)}. Zolang je belt, zie je de IC en het MDO niet; de klok loopt door.</p>
-      <p data-testid="telefoon-tekst">{g.tekst}</p>
+      <p data-testid="telefoon-tekst">{gesprekTekst(d, settings.rhythmLabels)}</p>
       {g.keuzes.length === 0
         ? <p className="muted small" role="status">{nog > 0 ? `Het gesprek duurt nog ${nog} s; daarna hang je vanzelf op.` : 'Het gesprek is bijna klaar.'}</p>
         : nog > 0

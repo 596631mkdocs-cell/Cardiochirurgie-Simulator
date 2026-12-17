@@ -143,7 +143,8 @@ export function dienstFouten(raw: unknown, ctx: DienstContext): { veld: string; 
     if (!binnen) out.push({ veld: v('begin_s'), tekst: `het telefoontje moet binnen de dienst overgaan (0 tot ${p.duur_s} s; nu ${c.begin_s})` });
     if (!Number.isFinite(c.deadline_s) || !(c.deadline_s > 0)) out.push({ veld: v('deadline_s'), tekst: `de deadline moet een positief aantal seconden zijn (${c.deadline_s})` });
     if (!Number.isFinite(c.duur_s) || !(c.duur_s > 0)) out.push({ veld: v('duur_s'), tekst: `de duur van het gesprek moet een positief aantal seconden zijn (${c.duur_s})` });
-    else if (binnen && c.begin_s + c.duur_s > p.duur_s) out.push({ veld: v('duur_s'), tekst: `het gesprek duurt langer dan de dienst (begin ${c.begin_s} s + ${c.duur_s} s > ${p.duur_s} s)` });
+    // An answer can be given from the step at which the conversation is over; that step must lie inside the shift.
+    else if (binnen && stapVan(c.begin_s, DEFAULT_RUNNER_DT) + stapVan(c.duur_s, DEFAULT_RUNNER_DT) >= stapVan(p.duur_s, DEFAULT_RUNNER_DT)) out.push({ veld: v('duur_s'), tekst: `het gesprek is pas klaar als de dienst eindigt; er kan dan niet meer geantwoord worden (begin ${c.begin_s} s + ${c.duur_s} s, dienst ${p.duur_s} s)` });
     if (c.keuzes.length === 0) out.push({ veld: v('keuzes'), tekst: 'een telefoontje met een vraag heeft ten minste één antwoord' });
     else if (new Set(c.keuzes.map((k) => k.id)).size !== c.keuzes.length) out.push({ veld: v('keuzes'), tekst: 'twee antwoorden met dezelfde id' });
   });
@@ -430,6 +431,15 @@ const ESCALATIE_ID: Record<'high' | 'medium', { alarm: string; achterwacht: stri
   medium: { alarm: 'dienst.alarm_escalatie_middel_s', achterwacht: 'dienst.achterwacht_middel_s' },
 };
 const GESPREK_VERPLEEGKUNDIGE_ID = 'dienst.verpleegkundige_gesprek_s';
+/**
+ * Lesson 11: the shift's times must be in the register and positive; a missing one would make a call lapse at once or
+ * an alarm never escalate, silently. Throws with the register id.
+ */
+export function controleerDienstRegister(values: Record<string, number>): void {
+  const ids = [...Object.values(ESCALATIE_ID).flatMap((x) => [x.alarm, x.achterwacht]), GESPREK_VERPLEEGKUNDIGE_ID];
+  const fouten = ids.filter((id) => !(Number.isFinite(values[id]) && (values[id] as number) > 0)).map((id) => ({ veld: `register.${id}`, tekst: `${id} ontbreekt of is niet positief (${values[id]})` }));
+  if (fouten.length) throw new DienstFout(fouten);
+}
 type NieuwItem = Omit<WachtrijItem, 'id' | 'inBeeld' | 'gezien' | 'eind' | 'opgepakt' | 'teLaat' | 'gevolg' | 'deadline'> & { deadline?: number | null };
 const QUEUE_KINDS: ReadonlySet<LogEntry['kind']> = new Set(['alarm', 'uitslag', 'oproep']);
 
@@ -464,6 +474,7 @@ export class Dienst {
     const scenario = ctx.scenario(p.ic.scenario) as Scenario;
     const runner = new ScenarioRunner(scenario, { level: p.ic.niveau as Level | undefined, variant: p.ic.patient });
     this.dt = runner.runlog.dt;
+    controleerDienstRegister(runner.params.values);
     this.ic = new IcTaak(runner);
     this.mdo = new MdoTaak(ctx.mdoCasus(p.mdo.casus) as DienstMdoCasus, p.mdo.begin_s, this.dt, p.mdo.deadline_s);
     this.telefoon = new TelefoonTaak();
@@ -656,6 +667,12 @@ export class Dienst {
     }
     // Hanging up before an answer: the conversation was broken off (lesson 5), the answer can no longer be given.
     this.sluitGesprek(lijn, 'afgebroken', k);
+    // Tegenlezing T1: breaking off does not escape the consequence. A caller with a question still has no answer; the
+    // nurse's call is handled at its own deadline (see deadlines()).
+    if (lijn.keuzes.length > 0) {
+      const x = this.wachtrij.find((y) => y.id === lijn.item) as WachtrijItem;
+      x.gevolg = this.gevolg('telefoon', k, lijn.urgentie, `Gesprek afgebroken zonder antwoord. ${lijn.gevolg}`, x.id);
+    }
     return true;
   }
 
@@ -696,6 +713,15 @@ export class Dienst {
       g.item = x.id;
       a.gevolg = x.id;
     }
+    // The nurse's call that was broken off before she could finish: if the alarm is still unseen and sounding at the
+    // call's deadline, she calls the back-up (tegenlezing T1).
+    for (const g of this.telefoon.gesprekken) {
+      if (g.status !== 'afgebroken' || g.bron === undefined || g.deadline > k || this.runner.status !== 'running') continue;
+      const x = this.wachtrij.find((y) => y.id === g.item) as WachtrijItem;
+      const a = this.wachtrij.find((y) => y.id === g.bron) as WachtrijItem;
+      if (x.gevolg !== null || a.opgepakt !== null || a.eind !== null) continue;
+      x.gevolg = this.gevolg('ic', k, g.urgentie, `Achterwacht ingeschakeld: het gesprek met ${g.beller.toLowerCase()} werd afgebroken en het alarm is nog niet gezien.`, x.id);
+    }
     // A ringing call that passes its deadline: the caller gives up, with the call's consequence.
     for (const g of this.telefoon.gesprekken) {
       if (g.status !== 'gaat over' || g.deadline > k) continue;
@@ -718,12 +744,15 @@ export class Dienst {
     return x.id;
   }
 
-  /** The nurse stops ringing once the learner saw the alarm or the alarm ended: she sees someone is coming. */
+  /**
+   * The nurse stops ringing once the learner saw the alarm, the alarm ended, or the case on the ICU ended (tegenlezing
+   * T5: after the end the alarm episode gets no end of its own).
+   */
   private vervalVerpleegkundige(k: number): void {
     for (const g of this.telefoon.gesprekken) {
       if (g.status !== 'gaat over' || g.bron === undefined) continue;
       const a = this.wachtrij.find((y) => y.id === g.bron) as WachtrijItem;
-      if (a.opgepakt !== null || a.eind !== null) {
+      if (a.opgepakt !== null || a.eind !== null || this.runner.status !== 'running') {
         g.status = 'vervallen';
         g.einde = k;
       }
@@ -763,8 +792,9 @@ export class Dienst {
   }
 
   private voegToe(x: NieuwItem): WachtrijItem {
-    // A call is never "in view": it is picked up by answering it.
-    const inBeeld = this.focus === x.taak && x.soort !== 'telefoon';
+    // A call is never "in view": it is picked up by answering it. Nor is what follows from a call: on the line the focus
+    // is the phone, but the learner is busy with another caller (tegenlezing T3).
+    const inBeeld = this.focus === x.taak && x.taak !== 'telefoon';
     const item: WachtrijItem = { ...x, deadline: x.deadline ?? null, id: this.wachtrij.length + 1, inBeeld, gezien: inBeeld ? x.stap : null, eind: null, opgepakt: null, teLaat: null, gevolg: null };
     if (inBeeld) this.pak(item, x.stap);
     this.wachtrij.push(item);

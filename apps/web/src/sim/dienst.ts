@@ -91,6 +91,19 @@ export function tipsGezien(d: Dienst): Set<number> {
   return (states.get(d) as DienstState).tips;
 }
 
+/**
+ * Does the pager sound? Yes when the queue holds an item that was not new before (tegenlezing T2: by id, not by count,
+ * so a missed call that gives way to its consequence in the same step still sounds). Adds the new ids to `bekend`.
+ */
+export function pieperNodig(d: Dienst, bekend: Set<number>): boolean {
+  let nieuw = false;
+  for (const x of d.nieuw()) {
+    if (!bekend.has(x.id)) nieuw = true;
+    bekend.add(x.id);
+  }
+  return nieuw;
+}
+
 /** The pager sounded for something new in the queue. */
 export function telPieper(d: Dienst): void {
   const st = states.get(d);
@@ -159,6 +172,14 @@ function itemTekst(d: Dienst, x: WachtrijItem, namesRhythms: boolean): string {
   return x.tekst;
 }
 
+/** What the caller on the line says, with the alarm and how long already for the nurse (tegenlezing T8). */
+export function gesprekTekst(d: Dienst, namesRhythms: boolean): string | null {
+  const g = d.telefoon.lijn;
+  if (!g) return null;
+  const x = d.wachtrij.find((y) => y.id === g.item);
+  return g.alarm !== undefined && x ? `${itemTekst(d, x, namesRhythms)}. Niemand heeft het alarm gezien.` : g.tekst;
+}
+
 /** One queue line: time of day, task and what happened (an alarm with the label the monitor gives). */
 export function wachtrijRegel(d: Dienst, x: WachtrijItem, namesRhythms: boolean): string {
   return `${d.klok(x.stap)} · ${taakNl(x.taak)} · ${itemTekst(d, x, namesRhythms)}`;
@@ -190,6 +211,12 @@ export interface OverzichtRegel {
   inBeeld: boolean;
 }
 
+/** How a call ended, in the words of the overview (tegenlezing T4: never an empty or "op tijd" row). */
+const GESPREK_NL: Record<string, string> = {
+  gepland: 'nog niet overgegaan', 'gaat over': 'gaat over', 'aan de lijn': 'aan de lijn', beantwoord: 'beantwoord', afgebroken: 'afgebroken',
+  'niet opgenomen': 'niet opgenomen', vervallen: 'vervallen: het alarm werd gezien of stopte, of de casus eindigde', 'niet beantwoord': 'niet beantwoord bij het einde van de dienst',
+};
+
 const FOCUS_NL: Record<string, string> = { ic: 'Naar de IC', mdo: 'Naar het MDO', overzicht: 'Naar het overzicht' };
 
 /** The shift on one time line, from the shift's own bookkeeping (lesson 1): nothing is computed again. */
@@ -199,7 +226,7 @@ export function dienstOverzicht(d: Dienst, namesRhythms = true): OverzichtRegel[
   const leeg = { item: null, urgentie: null, deadline: null, deadlineKlok: null, deadlineTekst: null, opgepakt: null, opgepaktKlok: null, teLaatS: null, gevolg: null };
   for (const x of d.wachtrij) {
     rows.push({
-      stap: x.stap, klok: klok(x.stap), bron: 'wachtrij', taak: x.taak, tekst: itemTekst(d, x, namesRhythms), gezien: x.gezien, gezienKlok: x.gezien === null ? null : klok(x.gezien), gezienNaS: x.gezien === null ? null : (x.gezien - x.stap) * d.dt, inBeeld: x.inBeeld,
+      stap: x.stap, klok: klok(x.stap), bron: 'wachtrij', taak: x.taak, tekst: x.soort === 'telefoon' ? `${itemTekst(d, x, namesRhythms)} (${GESPREK_NL[d.telefoon.gesprek(x.gesprek ?? '')?.status ?? ''] ?? '?'})` : itemTekst(d, x, namesRhythms), gezien: x.gezien, gezienKlok: x.gezien === null ? null : klok(x.gezien), gezienNaS: x.gezien === null ? null : (x.gezien - x.stap) * d.dt, inBeeld: x.inBeeld,
       item: x.id, urgentie: x.urgentie, deadline: x.deadline, deadlineKlok: x.deadline === null ? null : klok(x.deadline),
       deadlineTekst: x.deadline === null ? 'geen deadline in dit model' : klok(x.deadline),
       opgepakt: x.opgepakt, opgepaktKlok: x.opgepakt === null ? null : klok(x.opgepakt),
@@ -218,6 +245,12 @@ export function dienstOverzicht(d: Dienst, namesRhythms = true): OverzichtRegel[
       const g = d.telefoon.gesprekken.find((x) => x.antwoord?.stap === r.stap && x.antwoord.keuze === keuze);
       if (g) rows.push({ ...leeg, stap: r.stap, klok: klok(r.stap), bron: 'antwoord', taak: 'telefoon', tekst: `Antwoord aan ${g.beller}: ${g.keuzes.find((c) => c.id === keuze)?.label ?? keuze}`, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false });
     }
+  }
+  // Time on the phone (tegenlezing T8): answering and the end of the conversation, from the calls themselves.
+  for (const g of d.telefoon.gesprekken) {
+    if (g.opgenomen === null) continue;
+    rows.push({ ...leeg, stap: g.opgenomen, klok: klok(g.opgenomen), bron: 'wissel', taak: 'dienst', tekst: `Telefoon opgenomen: ${g.beller}`, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false });
+    if (g.einde !== null) rows.push({ ...leeg, stap: g.einde, klok: klok(g.einde), bron: 'wissel', taak: 'dienst', tekst: `Gesprek met ${g.beller} ${GESPREK_NL[g.status] ?? g.status}`, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false });
   }
   if (d.log.eind_stap !== null) {
     const k = d.log.eind_stap;

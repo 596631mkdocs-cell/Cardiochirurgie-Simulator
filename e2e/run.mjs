@@ -2299,6 +2299,8 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
     const ho = q.getByRole('dialog', { name: 'Overdracht van de dienst' });
     const agenda = await ho.locator('[data-testid="dienst-agenda"]').innerText();
     const verslagNoot = (await ho.locator('[data-testid="dienst-verslag-noot"]').innerText()).trim();
+    const telD1 = await ho.locator('[data-testid="dienst-agenda-telefoon"]').innerText();
+    check('15.2 (tegenlezing T8): ook de overdracht van D1 zegt dat de verpleegkundige een alarm doorbelt; D1 heeft geen telefoontjes van buiten', /^Een alarm dat niemand ziet, belt de verpleegkundige door\./.test(telD1), telD1);
     await q.waitForTimeout(1200);
     const s0 = await st();
     check('15.1 dienst: de overdracht noemt de IC-patiënt en het MDO om 10:50; de klok staat stil tot je aan het werk gaat', /^Om 10:50 MDO-bespreking: /.test(agenda) && (await ho.locator('[data-testid="handover"]').count()) === 1 && s0.stap === 0 && s0.stil.join() === 'overdracht' && verslagNoot.length > 0, `${agenda} | stap ${s0.stap} | ${s0.stil} | ${verslagNoot}`);
@@ -2448,6 +2450,8 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
     await q.locator('[data-testid="dienst-start"]').click();
     const ho = q.getByRole('dialog', { name: 'Overdracht van de dienst' });
     const dl = await ho.locator('[data-testid="dienst-agenda-deadline"]').innerText();
+    const telAg = await ho.locator('[data-testid="dienst-agenda-telefoon"]').innerText();
+    check('15.2 dienst: de overdracht zegt dat de telefoon kan gaan en dat de verpleegkundige een alarm doorbelt (één lijn)', /^De telefoon kan gaan\. Een alarm dat niemand ziet, belt de verpleegkundige door\./.test(telAg) && /één lijn/.test(telAg), telAg);
     check('15.2 dienst: de overdracht van D2 zegt tot wanneer het MDO op je wacht', /^Het MDO wacht tot 11:00 op je; daarna besluit het panel zonder jou\.$/.test(dl), dl);
     await ho.getByRole('button', { name: 'Aan het werk' }).click();
     await q.locator('[data-testid="dienst-pauze"]').click();
@@ -2479,10 +2483,12 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
     let s5 = await stap(Math.max(0, 600 - s4.stap));
     const sehTxt = await q.locator('[data-testid="wachtrij-item"][data-soort="telefoon"]').last().innerText();
     check('15.2 dienst: de SEH belt; het item zegt tot wanneer', s5.telefoon.find((g) => g.id === 'seh')?.status === 'gaat over' && /SEH belt · uiterlijk 10:57/.test(sehTxt), sehTxt.replace(/\n/g, ' '));
-    s5 = await stap(721 - s5.stap);
+    // Tegenlezing T2: the pager count just before the deadline, so the ringing itself does not count.
+    const p1 = (await stap(719 - s5.stap)).piepers;
+    s5 = await stap(2);
     const g1 = s5.wachtrij.find((x) => x.soort === 'gevolg' && x.taak === 'telefoon');
     const gTxt = await q.locator('[data-testid="wachtrij-item"][data-soort="gevolg"]').allInnerTexts();
-    check('15.2 dienst: niet opgenomen tot de deadline: de SEH belt de achterwacht, als nieuw item met de pieper', s5.telefoon.find((g) => g.id === 'seh')?.status === 'niet opgenomen' && g1?.stap === 720 && gTxt.some((x) => /SEH kreeg geen antwoord en belt de achterwacht/.test(x)) && s5.piepers > p0, gTxt.join(' | '));
+    check('15.2 dienst: niet opgenomen tot de deadline: de SEH belt de achterwacht, als nieuw item met de pieper', s5.telefoon.find((g) => g.id === 'seh')?.status === 'niet opgenomen' && g1?.stap === 720 && gTxt.some((x) => /SEH kreeg geen antwoord en belt de achterwacht/.test(x)) && s5.piepers > p1 && p1 >= p0, `${gTxt.join(' | ')} | piepers ${p1} → ${s5.piepers}`);
     // The MDO: entered at 300, left without a decision; the panel decides at 900.
     const s6 = await stap(901 - s5.stap);
     await q.locator('[data-testid="taak-mdo"]').click();
@@ -2502,6 +2508,8 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
     const sehRij = rows.find((r) => Number(r.item) === s7.wachtrij.find((x) => x.gesprek === 'seh')?.id);
     const alarmRij = rows.find((r) => Number(r.item) === bron.id);
     const uitslag = rows.find((r) => r.deadline === 'geen deadline in dit model');
+    const telRijen = await q.locator('[data-testid="dienst-tijdlijn"] tbody tr[data-bron="wachtrij"]').allInnerTexts();
+    check('15.2 dienst (tegenlezing T4): het overzicht noemt hoe elk telefoontje afliep (afgebroken, niet opgenomen)', telRijen.some((x) => /Verpleegkundige bed 1 belt: .*\(afgebroken\)/.test(x)) && telRijen.some((x) => /SEH belt \(niet opgenomen\)/.test(x)), telRijen.filter((x) => /belt/.test(x)).join(' | ').replace(/\n|\t/g, ' '));
     check('15.2 dienst: het overzicht toont beide gevolgen en "besloten zonder jou", met deadline en te laat uit de dienst', same && /besloten zonder jou/.test(mdoRij?.gevolg ?? '') && /achterwacht/.test(sehRij?.gevolg ?? '') && alarmRij?.teLaat === `${s4.stap - bron.deadline} s` && /^Verpleegkundige bed 1 belt/.test(alarmRij?.gevolg ?? '') && rows.every((r) => !/op tijd/.test(`${r.deadline}${r.teLaat}`)), JSON.stringify({ mdoRij, sehRij, alarmRij, uitslag: !!uitslag }));
   } catch (e) {
     check('15.2 dienst: het blok liep zonder fout', false, String(e).slice(0, 300));

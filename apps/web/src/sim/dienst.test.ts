@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { findBlindTerms, playScript, type Dienst } from '@dsim/scenario';
 import { RUN_SCRIPTS, SCENARIOS, scenarioById } from '@dsim/content';
 import { hourIndex, lastRun, referenceRun, setAppLevel, setLast } from './session';
-import { DIENST_NIET_GEMODELLEERD, dienstNietGemodelleerd, dienstNoot, dienstOverzicht, klokStilRedenen, openDienstDebrief, sluitDienst, startDienst, startKlok, stopKlok, tipsGezien, uurStart, wachtrijRegel } from './dienst';
+import { DIENST_NIET_GEMODELLEERD, dienstNietGemodelleerd, pieperNodig, dienstNoot, dienstOverzicht, klokStilRedenen, openDienstDebrief, sluitDienst, startDienst, startKlok, stopKlok, tipsGezien, uurStart, wachtrijRegel } from './dienst';
 
 const speel = (d: Dienst, tot: number, plan: { stap: number; doe: (x: Dienst) => void }[] = []) => {
   while (d.status === 'loopt' && d.stapIndex < tot) {
@@ -322,3 +322,49 @@ describe('T9 eerlijk over wat geen gevolg heeft (app)', () => {
     expect(wachtrijRegel(d, t, false)).toMatch(/· Telefoon · Verpleegkundige bed 1 belt: .*, al \d+ s/);
   });
 });
+
+describe('tegenlezing T4 en T8: de status van een gesprek in het overzicht', () => {
+  it('afgebroken, niet opgenomen, vervallen en niet beantwoord staan in de tekst van de telefoonrij', () => {
+    const d = startDienst('D2');
+    d.stil('overdracht', false);
+    speel(d, 1350, [
+      { stap: 1, doe: (x) => x.kies('overzicht') },
+      { stap: 601, doe: (x) => { x.handel({ taak: 'telefoon', actie: { type: 'opnemen', gesprek: 'seh' } }); x.handel({ taak: 'telefoon', actie: { type: 'ophangen' } }); } },
+      { stap: 1301, doe: (x) => { x.handel({ taak: 'telefoon', actie: { type: 'opnemen', gesprek: 'lab' } }); } },
+    ]);
+    d.beeindig();
+    const rows = dienstOverzicht(d);
+    const rij = (g: string) => rows.find((r) => r.bron === 'wachtrij' && r.item === d.telefoon.gesprek(g)?.item)!;
+    expect(rij('seh').tekst).toMatch(/afgebroken/);
+    expect(rij('afdeling').tekst).toMatch(/niet opgenomen/);
+    expect(rij('lab').tekst).toMatch(/niet beantwoord/);
+    // Aan de telefoon: opnemen en het einde van het gesprek staan als wissel in het overzicht.
+    expect(rows.some((r) => r.bron === 'wissel' && r.stap === 601 && /^Telefoon opgenomen: SEH/.test(r.tekst))).toBe(true);
+  });
+  it('de overdracht van een dienst zonder telefoontjes noemt toch de verpleegkundige die kan bellen', () => {
+    expect(DIENST_NIET_GEMODELLEERD).toMatch(/belt de verpleegkundige door/);
+  });
+});
+
+describe('tegenlezing T2: de pieper gaat bij elk gevolg', () => {
+  it('D2 de hele dienst in het MDO, één stap per tik: elke stap met een nieuw gevolg laat de pieper gaan', () => {
+    const d = startDienst('D2');
+    d.stil('overdracht', false);
+    const bekend = new Set<number>();
+    pieperNodig(d, bekend);
+    const gemist: number[] = [];
+    let n = 0;
+    while (d.status === 'loopt') {
+      if (d.stapIndex === 300) d.kies('mdo');
+      const voor = d.wachtrij.length;
+      d.stap();
+      const piep = pieperNodig(d, bekend);
+      const gevolgen = d.wachtrij.slice(voor).filter((x) => x.soort === 'gevolg' && !x.inBeeld);
+      n += gevolgen.length;
+      if (gevolgen.length && !piep) gemist.push(d.stapIndex);
+    }
+    expect(n).toBeGreaterThan(3);
+    expect(gemist).toEqual([]);
+  });
+});
+
