@@ -199,7 +199,7 @@ Bij de bouw vastgelegd:
 Na de reactie van het OK-spoor in #59 heeft het taakcontract een optionele `tot(τ, dt)`: rekenen tot de doorlopende
 tijd, zonder dat de uitkomst verandert. De overige punten voor de OK-taak staan in V373, voor 15.2.
 
-# 15.2 — Urgentie, deadline en gevolg; de telefoon (criteria, nog niet gebouwd)
+# 15.2 — Urgentie, deadline en gevolg; de telefoon (15.2a gebouwd)
 
 Opgesteld 10 december 2026 op `ronde-15-2-criteria` (vanaf `main` `aa950ca`, 15.1 en 17.1 samengevoegd). Er is nog
 niets gebouwd. Volgens de verdeling van 15.1 (beslispunt 3) bouwt het IC-spoor 15.2a; de OK-oproep als taak (15.2b) is
@@ -318,6 +318,10 @@ Tot er antwoord is, zijn het aannames (A507 en verder), placeholder.
 3. **Hoe lang een MDO op de dienstdoende wacht** voor het zonder hem besluit, en of het dan besluit of uitstelt.
 
 ## Beslispunten (15.2)
+
+**Besloten op 14 december 2026** (opdracht van de gebruiker bij `/ronde-bouw 15.2`): 1a, 2a, 3a, 4a, de voorstellen.
+15.2a is gebouwd (`docs/verslag-ronde-15.md`, "Ronde 15.2a"); 15.2b bouwt het OK-spoor na ronde 12. V373 blijft open
+voor het OK-spoor.
 
 1. **Wat het MDO doet als je niet komt.**
    - a (voorstel): na `mdo.deadline_s` (preset, D2: 600 s) besluit het panel zonder jou, met de neiging van het panel

@@ -1309,3 +1309,29 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   het ECG niet te tekenen is; dat is een beperking van het model, geen bevinding bij de patiënt. (4) Bij een snel ritme
   waarbij tussen het einde van de T-top en het volgende complex minder dan 15 ms overblijft (structurele drempel in de
   tekening, geen klinische waarde), zegt de uitslag dat breedte, spikes en ST niet betrouwbaar af te lezen zijn.
+- **A507** (IC 15.2a) Escalatie van een alarm in de dienst, eigen modelkeuze zonder gecontroleerde bron (V374). Een
+  alarm dat niemand ziet en dat na de escalatietijd nog klinkt, belt de verpleegkundige door: hoog na
+  `dienst.alarm_escalatie_hoog_s` (60 s), middel na `dienst.alarm_escalatie_middel_s` (180 s); laag escaleert niet en
+  heeft geen deadline. Neemt niemand op binnen `dienst.achterwacht_*_s` (60 s en 180 s), dan staat er "achterwacht
+  ingeschakeld" in de wachtrij. Alle vijf de waarden staan in het register (`team.json`), placeholder. Het gesprek
+  met de verpleegkundige duurt `dienst.verpleegkundige_gesprek_s` (20 s), heeft geen vraag en eindigt vanzelf. Het
+  telefoontje vervalt zodra je het alarm ziet (de IC opent) of het alarm stopt; na het einde van de IC-casus
+  escaleert niets meer. De verpleegkundige handelt niet zelf en de achterwacht komt niet aan bed: de patiënt blijft
+  bit voor bit gelijk (beslispunt 3a). Dit geldt in D1 en D2.
+- **A508** (IC 15.2a) Het MDO met een deadline (beslispunt 1a). In D2 wacht het MDO `mdo.deadline_s` = 600 s na zijn
+  begin (preset, geen register: het is inhoud van de dienst, zoals een tijd in een scenario). Is er dan geen
+  voorstel, dan besluit het panel zonder jou met de eerste optie van zijn neiging (`tendency.options[0]`). Dat geldt
+  ook als je op dat moment in het MDO zit zonder voor te leggen: de deadline is er voor het besluit, niet voor het
+  binnenkomen. Een voorstel dat op de stap van de deadline wordt vastgelegd, is van jou. D1 heeft geen deadline; daar
+  wacht het MDO tot het einde, zoals in 15.1, en het scherm zegt dat.
+- **A509** (IC 15.2a) De telefoon en de regels van een deadline. Er is één lijn: zolang je belt, kun je niet wisselen en
+  worden handelingen op de IC en in het MDO geweigerd; een tweede telefoontje gaat intussen over en kan zijn deadline
+  passeren. Een telefoontje gaat over vanaf de stap van zijn begin. Een antwoord kan pas als het gesprek zijn duur
+  heeft gehad; ophangen vóór het antwoord heet "afgebroken". Bij het einde van de dienst heet elk telefoontje zonder
+  antwoord "niet beantwoord". Een deadline van stap k verloopt in stap k, ná de invoer van stap k: oppakken op de
+  deadline is op tijd (te laat = 0). Urgentie zonder bron in het model: uitslag en einde van de casus laag, een
+  oproep van een collega middel, het MDO-item middel (preset); een uitslag, oproep of einde van de casus heeft geen
+  deadline, en het overzicht zegt "geen deadline in dit model". Wat een gemist extern telefoontje opleverde, heeft
+  geen eigen taakscherm en telt als gezien als je het overzicht opent. De drie telefoontjes van D2 (SEH, afdeling,
+  lab) en hun antwoorden zijn fictief en placeholder (V375); een antwoord wordt vastgelegd maar nog niet beoordeeld
+  (15.3).
