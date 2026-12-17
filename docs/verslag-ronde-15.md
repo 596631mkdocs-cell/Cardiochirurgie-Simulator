@@ -330,3 +330,18 @@ met een test die vóór het herstel rood was:
 | T6 | Een gesprek dat pas op de laatste stap klaar is, werd geaccepteerd | klein | De schemacheck werkt nu in stappen en weigert zo'n gesprek |
 | T7 | Zes mutaties overleefden | klein | Nieuwe tests: achterwacht- en escalatietijd verschillen, een alarm dat op de deadline eindigt, vervallen als het alarm stopt, urgentie van het MDO uit de preset |
 | T8 | D1 noemt de telefoon niet; het telefoonscherm noemde het alarm niet; de tijd aan de telefoon stond niet in het overzicht; een ontbrekende registerwaarde gaf NaN | klein | De overdracht van elke dienst noemt de verpleegkundige. Het telefoonscherm noemt alarm en duur. Het overzicht toont opnemen en het einde van het gesprek. `controleerDienstRegister` geeft bij de start een fout. Dat D1 verandert, staat bij de beslissingen voor de gebruiker |
+
+## Gevoeligheidsanalyse R6b-A.4 opnieuw gedraaid
+
+`team.json` is een IC-register, dus de vingerafdruk van de opgeslagen analyse veranderde en de test "vingerafdruk
+R6bA4 … T1" werd rood. Ik heb de analyse niet verzwakt maar opnieuw gedraaid op `ab4e0aa`
+(`npx vite-node scripts/dev/r6bA4_gevoeligheid.ts`, ongeveer een uur op vier kernen). Daarna heb ik de oude en de
+nieuwe JSON vergeleken (in deze sessie):
+
+- Alle screeningsregels die al bestonden, zijn in alle 11 casussen exact gelijk: 0 verschillen, 0 verdwenen.
+- 41 nieuwe regels, alle met effect 0. Vijf daarvan zijn de `dienst.*`-waarden. De andere 36 zijn OK-waarden die sinds
+  de vorige analyse (`bd08b40`) in `main` zijn bijgekomen.
+- In het rapport veranderen alleen het aantal gescreende waarden (892 → 933) en "exact geen effect" (+41).
+  Kandidaten, bepalende waarden en R² zijn gelijk.
+- `docs/kalibratie/prioriteit.md` is opnieuw geschreven: het IC-register telt 774 waarden (was 769); de 77 bepalende
+  waarden zijn gelijk.
