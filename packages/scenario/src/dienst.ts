@@ -137,7 +137,8 @@ export function dienstFouten(raw: unknown, ctx: DienstContext): { veld: string; 
     }
     if (!(t.deadline_s > 0) || !Number.isFinite(t.deadline_s)) out.push({ veld: v('deadline_s'), tekst: `de deadline moet een positief aantal seconden zijn (${t.deadline_s})` });
     if (!(t.duur_s > 0) || !Number.isFinite(t.duur_s)) out.push({ veld: v('duur_s'), tekst: `de duur van het gesprek moet een positief aantal seconden zijn (${t.duur_s})` });
-    else if (binnen && t.begin_s + t.duur_s > p.duur_s) out.push({ veld: v('duur_s'), tekst: `het gesprek past niet in de dienst (begin ${t.begin_s} s, duur ${t.duur_s} s, dienst ${p.duur_s} s)` });
+    // In steps: the answer comes after the call's duration, and the shift ends on its last step (aanvulling A3).
+    else if (binnen && stapVan(t.begin_s, DEFAULT_RUNNER_DT) + stapVan(t.duur_s, DEFAULT_RUNNER_DT) >= stapVan(p.duur_s, DEFAULT_RUNNER_DT)) out.push({ veld: v('duur_s'), tekst: `het gesprek past niet in de dienst (begin ${t.begin_s} s, duur ${t.duur_s} s, dienst ${p.duur_s} s)` });
     if (t.keuzes.length === 0) out.push({ veld: v('keuzes'), tekst: 'een telefoontje heeft ten minste één antwoord' });
     else if (new Set(t.keuzes.map((k) => k.id)).size !== t.keuzes.length) out.push({ veld: v('keuzes'), tekst: 'twee antwoorden met hetzelfde id' });
   });
@@ -260,7 +261,7 @@ export const ESCALATIE = 'esc-';
 
 export type GesprekStatus =
   | 'gepland' | 'gaat over' | 'aan de lijn' | 'beantwoord' | 'afgerond' | 'afgebroken' | 'niet opgenomen' | 'aan bed'
-  | 'niet beantwoord' | 'niet begonnen';
+  | 'niet beantwoord' | 'niet begonnen' | 'vervallen';
 /** One call on the shift's single line. */
 export interface Gesprek {
   id: string;
@@ -281,7 +282,7 @@ export interface Gesprek {
   antwoord: { stap: number; keuze: string } | null;
   opgehangen: number | null;
 }
-const GESPREK_KLAAR: ReadonlySet<GesprekStatus> = new Set(['beantwoord', 'afgerond', 'afgebroken', 'niet opgenomen', 'aan bed', 'niet beantwoord', 'niet begonnen']);
+const GESPREK_KLAAR: ReadonlySet<GesprekStatus> = new Set(['beantwoord', 'afgerond', 'afgebroken', 'niet opgenomen', 'aan bed', 'niet beantwoord', 'niet begonnen', 'vervallen']);
 
 /** "al 1 minuut", "al 3 minuten", "al 45 s": how long an alarm has sounded when the nurse calls. */
 export function duurTekst(s: number): string {
@@ -632,6 +633,7 @@ export class Dienst {
     this.stapIndex = k + 1;
     this.leesIc();
     this.sluitAlarmen();
+    this.vervalAlarm();
     // The case on the ICU ended by itself in this step: say so in the queue (its own end modal is only on the ICU screen).
     if (icLiep && this.ic.klaar) this.voegToe({ taak: 'ic', soort: 'ic_einde', stap: this.stapIndex, urgentie: 'laag', tekst: `De casus op de IC is afgelopen: ${this.runner.status}` });
     this.openMdo();
@@ -639,7 +641,8 @@ export class Dienst {
     this.gesprekAf();
     for (const f of this.naStap) f(this);
     // Every task, not only the ICU and the MDO: an extra task still running keeps the shift open (R15.1 B5).
-    if (this.taken.every((t) => t.klaar)) this.beeindig('alles klaar');
+    // Tegenlezing aanvulling T1: a call hung up without an answer still has its consequence to come (A1); not done yet.
+    if (this.taken.every((t) => t.klaar) && !this.gevolgOnderweg()) this.beeindig('alles klaar');
     else if (this.stapIndex >= this.duurStappen) this.beeindig('tijd verstreken');
   }
 
@@ -709,7 +712,30 @@ export class Dienst {
     if (!g) return false;
     g.status = 'afgebroken';
     g.opgehangen = this.stapIndex;
+    // Aanvulling A1: hung up without an answer after the deadline has passed: the consequence follows at once (before
+    // the deadline it follows on the deadline, in verloop).
+    const x = g.item === null ? undefined : this.wachtrij[g.item - 1];
+    if (x && g.alarmItem === null && g.antwoord === null && x.gevolg === null && x.deadline !== null && this.stapIndex > x.deadline) {
+      this.gevolg(x, { taak: 'telefoon', soort: 'gevolg', stap: this.stapIndex, urgentie: x.urgentie, tekst: afgebrokenTekst(g) });
+    }
     return true;
+  }
+
+  /** An outside call hung up without an answer whose consequence (on its deadline) has not come yet. */
+  private gevolgOnderweg(): boolean {
+    return this.telefoon.gesprekken.some((g) => g.status === 'afgebroken' && g.alarmItem === null && g.antwoord === null && g.item !== null && this.wachtrij[g.item - 1]?.gevolg === null);
+  }
+
+  /**
+   * Aanvulling A2: the nurse phones about a sounding alarm of a running case. Once the alarm stopped or the case ended,
+   * her ringing call lapses: no backup is called for it (as an alarm that stops before its deadline does not escalate).
+   */
+  private vervalAlarm(): void {
+    for (const g of this.telefoon.gesprekken) {
+      if (g.alarmItem === null || g.status !== 'gaat over') continue;
+      const a = this.wachtrij[g.alarmItem - 1];
+      if ((a && a.eind !== null) || this.runner.status !== 'running') g.status = 'vervallen';
+    }
   }
 
   private telefoneer(a: TelefoonActie): boolean {
@@ -751,6 +777,9 @@ export class Dienst {
    * nurse's: the backup); the MDO without a proposal decides without the learner; an extra task's item gives its own.
    */
   private verloop(k: number): void {
+    // Tegenlezing aanvulling T2: a case that ended (or an alarm that stopped) in this step's task step lets the nurse's
+    // ringing call lapse before her deadline passes, not after.
+    this.vervalAlarm();
     const n = this.wachtrij.length;
     for (let i = 0; i < n; i++) {
       const x = this.wachtrij[i] as WachtrijItem;
@@ -764,11 +793,14 @@ export class Dienst {
         // Tegenlezing T3: hanging up on the nurse is not going to the bed. Unless the learner opened the ICU by now (her
         // alarm picked up), the backup is called on her deadline all the same.
         const alarm = g?.alarmItem == null ? null : this.wachtrij[g.alarmItem - 1];
-        const opgehangen = g?.status === 'afgebroken' && alarm !== null && alarm !== undefined && alarm.opgepakt === null;
-        if (!g || (g.status !== 'gaat over' && !opgehangen)) continue;
+        // Aanvulling A2: only while her alarm still sounds and the case runs (otherwise her call lapsed, see vervalAlarm).
+        const opgehangen = g?.status === 'afgebroken' && alarm !== null && alarm !== undefined && alarm.opgepakt === null && alarm.eind === null && this.runner.status === 'running';
+        // Aanvulling A1: an outside call hung up without an answer has the consequence of not picking up.
+        const zonderAntwoord = g?.status === 'afgebroken' && g.alarmItem === null && g.antwoord === null;
+        if (!g || (g.status !== 'gaat over' && !opgehangen && !zonderAntwoord)) continue;
         if (g.status === 'gaat over') g.status = 'niet opgenomen';
         const bed = this.runner.scenario.patient.bed;
-        const tekst = g.alarmItem !== null ? `Achterwacht ingeschakeld voor ${bed}: niemand nam op toen de verpleegkundige belde` : g.gevolgTekst;
+        const tekst = g.alarmItem !== null ? `Achterwacht ingeschakeld voor ${bed}: niemand nam op toen de verpleegkundige belde` : zonderAntwoord ? afgebrokenTekst(g) : g.gevolgTekst;
         // A consequence of a call belongs to the phone: the overview shows it (the ICU's own items are its log's, D4).
         this.gevolg(x, { taak: 'telefoon', soort: 'gevolg', stap: k, urgentie: x.urgentie, tekst });
       } else if (x.soort === 'mdo_begin') {
@@ -889,6 +921,11 @@ export class Dienst {
       }
     }
   }
+}
+
+/** Aanvulling A1: the consequence of a call hung up without an answer; the preset's text says what the caller then does. */
+function afgebrokenTekst(g: Gesprek): string {
+  return `Opgehangen zonder antwoord (${g.beller}); het gevolg is als bij niet opnemen: ${g.gevolgTekst}`;
 }
 
 /** The queue names who and what, never the colleague's answer (that is read at the bed, as before). */

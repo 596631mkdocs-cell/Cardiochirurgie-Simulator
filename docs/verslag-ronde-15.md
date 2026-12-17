@@ -288,3 +288,39 @@ niet gebouwd; het contract levert `Dienst.meld` (urgentie, deadline, gevolg voor
 - De teksten van de telefoontjes en de neiging van het panel zijn placeholder (V375, V376).
 - Een antwoord aan de telefoon heeft nog geen gevolg; dat is een score of oordeel (15.3).
 - De dienst rekent altijd met dt = 1 s; de omrekening "× dt" in het overzicht is daardoor niet apart waar te nemen.
+
+# 15.2a-aanvulling — drie gaten in het gevolg van de telefoon (17 december 2026)
+
+15.2a is twee keer gebouwd: #110 (samengevoegd) en #111 (gesloten als dubbel). Het overleg vroeg wat #111 had en #110
+mist in een kleine aparte pull request vanaf `main`. De scenario's uit de tegenlezing van #111 zijn op de API van
+`main` overgezet en daar gedraaid; drie gaten bleven over.
+
+| | Op `main` | Nu | Test |
+| --- | --- | --- | --- |
+| A1 | Opnemen en meteen ophangen (zonder antwoord) heeft geen gevolg: de SEH blijft zonder antwoord en er gebeurt niets | Het gevolg van niet opnemen, met "Opgehangen zonder antwoord (beller)." ervoor: op de deadline, of meteen als je pas na de deadline ophangt (A508 aangepast) | `ronde15-2-aanvulling.test.ts` A1 (vier tests) |
+| A2 | Stopt het alarm of eindigt de casus terwijl de verpleegkundige belt, dan wordt op haar deadline toch de achterwacht ingeschakeld; ook na ophangen en einde van de casus | Haar telefoontje vervalt ("vervallen", geen achterwacht); het overzicht zegt "vervallen", niet "niet opgepakt" (A507 aangevuld) | A2 (drie tests) en `dienst.test.ts` "aanvulling A2" |
+| A3 | Een gesprek dat pas op de laatste stap van de dienst klaar is, mag in de preset; antwoorden kan dan niet meer | Fout `telefoons.N.duur_s`, gerekend in stappen; een stap eerder mag en is te beantwoorden | A3 |
+
+- Zes van de acht kerntests en de webtest waren rood op `main` (95b2aa1); de twee groene (een antwoord geeft geen
+  gevolg, naspelen) bewaken dat het herstel niets anders verandert.
+- Eén bestaande test (T10, "twee keer oppakken in dezelfde stap") verwachtte dat opnemen en meteen ophangen op de
+  deadline zonder gevolg blijft. Dat is precies gat A1; de test controleert nu dat beide volgordes hetzelfde oppakken
+  geven en dat alleen de volgorde met ophangen het gevolg van de SEH krijgt.
+- Nieuwe status `vervallen` in `GesprekStatus` (telt als klaar). Geen formaatwijziging van de dienstlog: een vervallen
+  telefoontje volgt uit de log bij het naspelen.
+- Wat niet is overgenomen uit #111: de pieper op nieuwe ids (in `main` telt `Dienst.signalen`, dat alleen stijgt; geen
+  gat), de status van een gesprek in het overzicht (staat er al) en de controle op een ontbrekende registerwaarde (in
+  `main` een fout bij het starten).
+
+## Tegenlezing van de aanvulling (blind, Opus)
+
+| | Bevinding | Wat ermee gedaan is |
+| --- | --- | --- |
+| T1 | Ophangen zonder antwoord terwijl de rest klaar is, eindigde de dienst als "alles klaar" vóór de deadline: geen gevolg, dus voordeliger dan niet opnemen | "Alles klaar" wacht op een gevolg dat nog moet komen (`gevolgOnderweg`); test, mutatie gevangen |
+| T2 | Eindigt de casus in de stap van de deadline van de verpleegkundige, dan toch de achterwacht | `vervalAlarm` ook vóór de deadlines van de stap; test voor een stap vóór en op de deadline, mutatie gevangen |
+| T3 | "Vervallen: het alarm stopte" leest als opgelost, terwijl SpO2 laag overging in kritisch laag | Tekst zegt nu dat het niets zegt over de patiënt; de wachtrijregel zegt "(vervallen)"; de test toont dat het ergere alarm zelf escaleert tot de achterwacht. Klinische vraag: V377 |
+| T4 | Ophangen bij de verpleegkundige en daarna stopt haar alarm: niet getest; de "andere kant" stond onder een `if` | Test erbij; de andere kant wordt nu altijd gecontroleerd |
+| T5 | Aan de lijn blijven tot het einde zonder antwoord geeft geen gevolg | Niet veranderd: het gesprek heet "niet beantwoord" en het eindoverzicht noemt de beller; vastgelegd in A508 |
+| T6 | De gevolgtekst plakte "kreeg geen gehoor" achter "opgehangen zonder antwoord" | Tekst: "Opgehangen zonder antwoord (beller); het gevolg is als bij niet opnemen: …". Een eigen presetveld is formaatwerk voor later |
+
+Mutatieproeven van de tegenlezer: acht, zeven gevangen; de achtste (T4) heeft nu een test.

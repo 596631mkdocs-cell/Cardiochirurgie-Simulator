@@ -321,3 +321,20 @@ describe('T14: overzicht met deadlines uit de log', () => {
     expect(wachtrijRegel(d, g, true)).toMatch(/· Gevolg · De SEH kreeg geen gehoor/);
   });
 });
+
+describe('aanvulling A2: een vervallen telefoontje van de verpleegkundige', () => {
+  it('het overzicht zegt "vervallen", niet "op tijd" of "niet opgepakt"', () => {
+    const d = startDienst('D1');
+    d.stil('overdracht', false);
+    speel(d, 430, [{ stap: 300, doe: (x) => x.kies('mdo') }]);
+    const g = d.telefoon.gesprekken.find((x) => x.alarmItem !== null && x.status === 'gaat over')!;
+    d.runner.finish('beëindigd');
+    speel(d, g.deadlineStap + 5);
+    expect(g.status).toBe('vervallen');
+    const r = dienstOverzicht(d).find((x) => x.item === g.item)!;
+    expect(r.teLaatTekst).toMatch(/^vervallen/);
+    expect(r.teLaatTekst).toMatch(/zegt niets over hoe het met de patiënt gaat/);
+    expect(wachtrijRegel(d, d.wachtrij.find((x) => x.id === g.item)!, true)).toMatch(/\(vervallen\)$/);
+    expect(r.gevolg).toBeNull();
+  });
+});

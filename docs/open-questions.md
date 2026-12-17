@@ -495,4 +495,7 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   hoe lang mag opnemen duren? Kloppen de drie fictieve telefoontjes van D2 (SEH, lab, afdeling) en hun antwoorden (A508)?
 - **V376** (IC 15.2a) Hoe lang wacht een MDO op de dienstdoende, en besluit het dan zonder hem of stelt het uit? Nu:
   600 s, dan besluit het panel met zijn neiging (A508).
-
+- **V377** (IC 15.2a-aanvulling, tegenlezing T3) Blijft een verpleegkundige bellen als het alarm waarover ze belt
+  overgaat in een erger alarm (SpO2 laag wordt SpO2 kritisch laag)? Nu vervalt haar telefoontje als dat alarm stopt;
+  het ergere alarm escaleert op zijn eigen deadline met een eigen telefoontje. Het overzicht zegt dat "vervallen" niets
+  zegt over hoe het met de patiënt gaat.

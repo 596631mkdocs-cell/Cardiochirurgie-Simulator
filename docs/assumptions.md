@@ -1344,15 +1344,22 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   van de verpleegkundige van het bed; een alarm met lage prioriteit niet. Neemt niemand op binnen `dienst.achterwacht_s`
   (60 s), dan wordt de achterwacht ingeschakeld, ook als je opnam en ophing zonder naar bed te gaan (tegenlezing T3). De
   IC openen haalt een rinkelend telefoontje van de verpleegkundige op ("aan bed"). Na het einde van de IC-casus belt
-  niemand meer (tegenlezing T6). Escalatie gaat per alarm, niet per bed: bij een stilstand kunnen drie telefoontjes van
+  niemand meer (tegenlezing T6). Aanvulling A2: stopt het alarm of eindigt de casus terwijl haar telefoontje overgaat,
+  dan vervalt het ("vervallen", geen achterwacht), zoals een alarm dat vóór zijn deadline stopt niet escaleert; hing je
+  op, dan volgt de achterwacht alleen als het alarm op haar deadline nog loopt. Escalatie gaat per alarm, niet per bed: bij een stilstand kunnen drie telefoontjes van
   dezelfde verpleegkundige tegelijk overgaan (tegenlezing T8). Alle tijden placeholder, eigen modelkeuze (V374). Het
   register van de dienst (`dienst.json`) valt buiten de vingerafdruk van analyse R6b-A.4: geen patiëntmodel leest het.
 - **A508** (IC 15.2a, besluiten 1a en 2a) Het MDO in D2 besluit 600 s na zijn begin zonder jou als er geen voorstel is
   vastgelegd, met de eerste optie van de neiging van het panel (M2: correctie). Binnengaan op de deadline is geen
   besluit. Was je erbij zonder voor te leggen, dan heet het "zonder jouw voorstel" (tegenlezing T5). Telefoontjes: één
   lijn; opnemen zet je focus op de telefoon voor de duur van het gesprek, daarna kies je een antwoord; naar een andere
-  taak gaan hangt op ("afgebroken"). Een afgebroken gesprek van buiten heeft geen gevolg, maar het overzicht zegt
-  "opgehangen zonder antwoord", nooit "op tijd". Een antwoord verandert niets aan een patiënt. Bij het einde heet een
+  taak gaan hangt op ("afgebroken"). Een afgebroken gesprek van buiten zonder antwoord heeft het gevolg van niet
+  opnemen (aanvulling A1, vervangt "geen gevolg"): op de deadline, of meteen als je pas na de deadline ophangt, met de
+  zin "Opgehangen zonder antwoord" ervoor. Anders ontloopt opnemen en meteen ophangen elk gevolg (dezelfde maas als
+  tegenlezing T3 bij de verpleegkundige). Het overzicht zegt "opgehangen zonder antwoord", nooit "op tijd". Een gesprek
+  moet vóór de laatste stap van de dienst beantwoord kunnen worden, anders start de preset niet (aanvulling A3). "Alles
+  klaar" wacht tot zo'n gevolg er is. Wie aan de lijn blijft tot het einde van de dienst zonder te antwoorden, krijgt
+  geen gevolg: het gesprek heet dan "niet beantwoord" en het eindoverzicht noemt de beller (tegenlezing aanvulling T5). Een antwoord verandert niets aan een patiënt. Bij het einde heet een
   telefoontje dat nog overgaat of aan de lijn is "niet beantwoord", een dat nog moest komen "niet begonnen". De inhoud
   van de drie telefoontjes in D2 is fictief en placeholder (V375).
 - **A509** (IC 15.2a) Volgorde binnen een stap: eerst de invoer van die stap (wisselen, opnemen, voorleggen), dan de
