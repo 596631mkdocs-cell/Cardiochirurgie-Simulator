@@ -6,7 +6,7 @@ import { angleOnNeedle } from '../ok/geometry';
 import { bestGrasp, driveIdeal, jawLowest, padBite, pronate } from '../ok/holder';
 import { DRUKPROEF_NOTE, drukproefRegels } from '../ok/lek';
 import { needleSpec, TASK_NEEDLES, type NeedleId } from '../ok/needles';
-import { verbleekt, voorWeefsel, weefselNote, weefselKeuze, WEEFSELS, WEEFSEL_NL, type WeefselId } from '../ok/weefsel';
+import { SLEPEN_TEKST, T0_INSTRUCTIE, verbleekt, voorWeefsel, weefselNote, weefselKeuze, WEEFSELS, WEEFSEL_NL, type WeefselId } from '../ok/weefsel';
 import { SKID_TEXT } from '../ok/pad';
 import type { DrawSizes } from '../ok/scale';
 import { needleFrame, needlePoint, needleTangent, OrSim, padPredictions, PHASE_NL, PINCET_GRENZEN, punctureThreshold, surfaceAngle, WEEFSEL_NOTE, wondNote, type TaskId, type Vec3 } from '../ok/sim';
@@ -237,7 +237,7 @@ function WeefselPanel({ sim, onChoose }: { sim: OrSim; onChoose: (w: WeefselId) 
         </select>
       </label>
       <p className="small" data-testid="ok-weefsel">{WEEFSEL_NL[naam].titel} · {nl(sim.p.thickness, 1)} mm dik · scheurgrens {nl(sim.p.tearForce, 1)} N · doorsnijgrens {nl(sim.p.cutThroughForce, 1)} N{keuze.verbleekt ? '' : ' · verbleekt niet'}</p>
-      <p className="small muted" data-testid="ok-weefsel-label">{naam === 'kussen' ? `Het oefenkussen is een blok van ${nl(sim.p.thickness, 1)} mm: een model van een kunstkussen, geen echte wand. Alle waarden zijn placeholders zonder bron. Een ander weefsel kies je vóór de taak; een andere keuze begint de taak opnieuw.` : weefselNote(keuze)}</p>
+      <p className="small muted" data-testid="ok-weefsel-label">{naam === 'kussen' ? `Het oefenkussen is een blok van ${nl(sim.p.thickness, 1)} mm: een model van een kunstkussen, geen echte wand. Alle waarden zijn placeholders zonder bron. Een ander weefsel kies je vóór de taak; een andere keuze begint de taak opnieuw.` : weefselNote(keuze, sim.p)}</p>
     </Panel>
   );
 }
@@ -262,7 +262,7 @@ export function OkSim() {
   const [previous, setPrevious] = useState<{ attempt: Attempt; from: number } | null>(null);
   /** Review R10.0: the attempt on screen was read in from an export (with what must be said about its model), or the
    * reason a file could not be read in. */
-  const [imported, setImported] = useState<{ name: string; note: string | null; same: boolean | null; difference: string | null } | null>(null);
+  const [imported, setImported] = useState<{ name: string; note: string | null; same: boolean | null; difference: string | null; nietVergeleken: string | null } | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const input = useRef<Pose>({ c: [...sim.c] as Vec3, theta: sim.theta, yaw: 0, roll: 0 });
   /** How much the wheel and keys still want to turn the wrist (°); the needle follows at ROT_SPEED. */
@@ -349,7 +349,7 @@ export function OkSim() {
       if (a.task !== 'MA') setWeefsel(a.sim.weefselNaam);
       setPrevious(null);
       setImportError(null);
-      setImported({ name, note: r.note, same: r.same, difference: r.difference });
+      setImported({ name, note: r.note, same: r.same, difference: r.difference, nietVergeleken: r.nietVergeleken });
       show(a);
       return true;
     } catch (e) {
@@ -746,14 +746,14 @@ export function OkSim() {
           <Panel title="OK-simulator · naald en weefsel">
             <p className="warn small">Geen haptiek. De krachten zijn modelwaarden uit het register (placeholder), niet gemeten en niet gevalideerd. De bediening is die van de desktop: muis en toetsen, met twee handen via een actieve hand. VR ligt stil <P />.</p>
             <Segmented value={task} options={[['T0', 'T0 · punten raken'], ['T1', 'T1 · losse hechtingen'], ['MA', 'MA · mitralisannulus']]} onChange={(t) => { setTask(t); restart(t); }} label="Taak" />
-            {task === 'T0' && <p className="small">Raak met de naaldpunt de gele doelen aan, één voor één. Aanraken deukt het kussen in; wie doordrukt tot de prikgrens, prikt erin.</p>}
+            {task === 'T0' && <p className="small">{voorWeefsel(T0_INSTRUCTIE, sim.weefselBlok())}</p>}
             {task === 'T1' && <p className="small">Zet {sim.p.t1Stitches} losse steken over de wond op de blauwe markeringen. Druk de punt zo loodrecht mogelijk in tot hij prikt en <strong>draai</strong> de naald langs zijn boog door het weefsel: schuiven of zijwaarts trekken belast het weefsel en scheurt het. Aan de overkant tilt de punt het oppervlak eerst op. Draai de naald daarna langs de boog eruit en trek de draad door in de richting van het steekkanaal; spatie is de snelkoppeling voor ideaal doortrekken. De naaldvoerder houdt de naald waar je hem laadde: komen de kaken op het weefsel, dan kan de naald niet verder; laat dan los (G) en pak over. De knoop legt de simulatie zelf.</p>}
             {ma && <MaIntro ma={ma} />}
             <Segmented value={hand} options={[['naaldvoerder', '1 · Naaldvoerder'], ['pincet', '2 · Pincet']]} onChange={chooseHand} label="Actieve hand" />
             <p className="small" role="status" data-testid="ok-hand">Actieve hand: <strong>{hand}</strong>. De muis en de bewegingstoetsen gaan naar de actieve hand; de andere hand blijft staan en blijft doen wat hij deed.</p>
             <dl className="ok-keys small">
               <dt>1 / 2</dt><dd>actieve hand kiezen: naaldvoerder of pincet</dd>
-              <dt>Slepen</dt><dd>de actieve hand bewegen over {ma ? 'de klep' : 'het kussen'} (muisknop ingedrukt){ma ? '; bij de landmarks: klikken' : ''}</dd>
+              <dt>Slepen</dt><dd>{voorWeefsel(SLEPEN_TEKST(!!ma), sim.weefselBlok())}</dd>
               <dt>Wiel of Q/E</dt><dd>naaldvoerder: pols draaien (pronatie en supinatie), om de as van de naaldvoerder · pincet: om zijn eigen as draaien</dd>
               <dt>W/S of Shift+wiel</dt><dd>de actieve hand omhoog en omlaag</dd>
               {ma ? <MaKeys /> : <><dt>A/D</dt><dd>naaldvoerder: naaldvlak om de verticaal draaien</dd><dt>R/F</dt><dd>naaldvoerder: naaldvlak kantelen</dd></>}
@@ -783,6 +783,7 @@ export function OkSim() {
               Deze poging is nagespeeld uit een export ({imported.name}), met de invoer die daarin is vastgelegd.
               {imported.note ? <> <strong className="warn">{imported.note}</strong></> : ' De export is gemaakt met dit model van de OK-fysica.'}
               {imported.difference ? <> <strong className="warn">{imported.difference}</strong></> : imported.same ? ' De uitkomst van het naspelen is gelijk aan die in de export.' : ' De export bevat geen uitkomst om het naspelen mee te vergelijken.'}
+              {imported.nietVergeleken && <> <span className="muted" data-testid="ok-import-niet-vergeleken">{imported.nietVergeleken}</span></>}
             </p>
           )}
           {importError && <p className="ok-redo small warn" role="alert" data-testid="ok-import-error">Inlezen is niet gelukt. {importError}</p>}
@@ -824,7 +825,7 @@ export function OkSim() {
                   <tr><th scope="row">VR (WebXR)</th><td className="tab right">{xr === 'ja' ? 'beschikbaar (niet getest op een headset)' : xr === 'nee' ? 'niet beschikbaar in deze browser' : '…'}</td></tr>
                 </tbody></table>
               )}
-            {sim.kussen && <p className="muted small" data-testid="ok-weefselmodel">{WEEFSEL_NOTE}</p>}
+            {sim.kussen && <p className="muted small" data-testid="ok-weefselmodel">{voorWeefsel(WEEFSEL_NOTE, sim.weefselBlok())}</p>}
             <p className="muted small">De balk loopt tot de scheurgrens ({nl(sim.p.tearForce, 1)} N), bij het doorhalen tot de doorsnijgrens ({nl(sim.p.cutThroughForce, 1)} N); {verbleekt(sim.opts.weefsel) ? `het streepje is de verbleekgrens (${nl(sim.p.blanchForce, 1)} N).` : 'deze prothese verbleekt niet: er is geen streepje en geen kleursignaal.'}</p>
             <ol className="ok-events small">{sim.events.slice(-5).reverse().map((e, i) => <li key={`${e.t}-${i}`} className={`ev-${e.kind}`}>{nl(e.t, 1)} s · {e.text}</li>)}</ol>
           </Panel>
@@ -833,7 +834,7 @@ export function OkSim() {
         <div className="ok-stage" ref={wrap}>
           <canvas
             ref={canvas} className="ok-canvas" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onWheel={onWheel}
-            aria-label={ma ? 'Mitralisklep in het geopende linker atrium, met naald en instrumenten (3D)' : 'Weefselkussen met naald en instrumenten (3D)'} tabIndex={0}
+            aria-label={ma ? 'Mitralisklep in het geopende linker atrium, met naald en instrumenten (3D)' : (sim.weefselBlok() ? 'Weefselblok met naald en instrumenten (3D)' : 'Weefselkussen met naald en instrumenten (3D)')} tabIndex={0}
           />
           {metrics && (
             <div className={`ok-result${ma ? ' ok-result-wide' : ''}`} role="dialog" aria-label="Resultaat">

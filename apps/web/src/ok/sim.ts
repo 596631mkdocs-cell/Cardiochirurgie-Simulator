@@ -67,7 +67,7 @@ import { armAxis, bestGrasp, graspCheck, jawLowest, risingSide, type Grip, type 
 import { KussenFout, KussenToestand, meshFor, meshSpec, type KussenParams } from './kussen';
 import { checkDikte, checkParams, checkProfiel, voorWeefsel, weefselNote, WEEFSEL_NL, type WeefselKeuze } from './weefsel';
 import { drukproef, checkLek, DRUKPROEF_NOTE, drukproefRegels, type Drukproef, type Gat, type LekParams, type Zonder } from './lek';
-import { uspDiameterId, type NeedleSpec } from './needles';
+import { uspDiameterId, type NeedleScaling, type NeedleSpec } from './needles';
 import { kanteling, poseNaarMateriaal, poseNaarWereld, puntNaarWereld, type Rand } from './naaldrand';
 import { KUSSEN_IDS, kussenParams, LEK_IDS, lekParams, OR_PARAM_IDS, WOND_IDS, wondParams } from './params';
 import { draaiHoek, eversieHoek, rotVec, wondMaasFor, wondSpec, WondToestand, type WondParams, type WondStand, type Zijde } from './wond';
@@ -143,8 +143,11 @@ export interface OrParams {
  * read where the way bends and only with contact, the way back by Newton, the exit far from the drawn hole not judged).
  * 'ok-11.3': round 11.3, every hole keeps the largest lateral load it carried and whether the thread lies in it, and a
  * pressure test after T1 says per hole whether it leaks (lek.ts); the stitch itself is computed as in 'ok-11.2.1'.
+ * 'ok-11.4': round 11.4 (tissues; no change to the pad) and its repair after review R11.4 (B1): the number of substeps of pulling
+ * the thread no longer rounds up a travel of exactly a whole number of substeps, so a manual pull at some frame rates gives
+ * another outcome than in 'ok-11.3' (a travel of a multiple of 0,25 mm per frame, near the cut-through limit).
  */
-export const OK_MODEL = 'ok-11.3';
+export const OK_MODEL = 'ok-11.4';
 /** Round 11.1: what the debrief says about the tissue model (N12). */
 export const WEEFSEL_NOTE = 'Het kussen is quasi-statisch en lineair elastisch gerekend: een maas van tetraëders waarin elke rekenstap een evenwicht is, zonder massa en zonder naveren (losgelaten staat het direct terug). Krachten en drempels zijn modelwaarden uit het register (placeholder). De kracht onder de naaldpunt en op de gaten wordt via de maas uitgelezen, elke last alsof hij alleen op het kussen staat; de bek, de schacht en het pincet houden de wet van ronde 7 bij hun diepte. Buiten het werkgebied is de maas grof; daar gelden voor de punt en de gaten ook de krachten van ronde 7 bij hun eigen indrukking. Een tweede instrument verandert de krachten op de naald niet. Grote vervormingen (meer dan enkele millimeters) zijn met een lineair model niet betrouwbaar: wordt een cel van de maas te plat, dan tekent het scherm een kleinere vervorming dan de belasting zou geven; de krachten in het paneel blijven die van de volle belasting. Waar twee instrumenten elkaar vlak naast elkaar tegenwerken (het ene tilt, het andere drukt), is het getekende kussen een benadering: het komt ertussenin uit en volgt de instrumenten daar niet precies; wat weefsel doet dat tussen twee instrumenten klem zit, is niet gemodelleerd.';
 /** Round 11.2a: what the panel and the debrief say about the wound and the grasp (P10). */
@@ -216,6 +219,8 @@ export interface OrOptions {
   wond?: Partial<WondParams>;
   /** Round 11.3: values of the pressure test that differ from the register (tests). */
   lek?: Partial<LekParams>;
+  /** Review R11.4 (B3): the scaling of the needle the parameters were made with (a replay checks them against it, not against the register of today). */
+  naaldschaal?: NeedleScaling;
   /**
    * Round 11.4: the tissue of the block (T0 and T1). The caller has put its values over the parameters (`weefselParams`);
    * the sim checks that they agree, and takes the stiffness of the pad and the spring back of a hole from it. Without it,
@@ -909,7 +914,7 @@ export class OrSim {
       if (task === 'MA') throw new KussenFout('Bij MA is er geen keuze van het weefsel: de mitralisklep heeft zijn eigen model.');
       checkProfiel(opts.weefsel.naam, opts.weefsel.profiel);
       checkDikte(opts.weefsel.naam, opts.weefsel.profiel.thickness, { minDepth: p.minDepth, sameHole: p.sameHole, topLayer: this.kp.topLayer, holdDepth: this.kp.holdDepth });
-      checkParams(opts.weefsel, p, opts.needle);
+      checkParams(opts.weefsel, p, opts.needle, opts.naaldschaal);
     }
     if (this.kp.stepsPerS <= 0 || !Number.isFinite(this.kp.stepsPerS)) throw new KussenFout(`De vaste stap moet een positief aantal per seconde zijn (${this.kp.stepsPerS}): ${KUSSEN_IDS.stepsPerS}.`);
     if (!Number.isInteger(this.kp.maxSteps) || this.kp.maxSteps < 1) throw new KussenFout(`Het plafond van stappen per beeld moet een geheel getal van minstens één zijn (${this.kp.maxSteps}): ${KUSSEN_IDS.maxSteps}.`);
@@ -1707,7 +1712,7 @@ export class OrSim {
     const grens = hangs ? this.greepTotGrens(w, start, g.was, move, turn, slip.grens) : slip.grens;
     if (!hangs) w.los();
     else this.hangSinds = when(slip.a);
-    this.log('pincet', `De wondrand glipt uit het pincet: ${why[grens]} (modelgrens, placeholder). ${hangs ? 'De naald zit erin: de rand hangt aan de naald tot de naald hem verlaat; pas daarna kan het pincet hem opnieuw pakken. Beweeg je de naald zijwaarts, dan volgt de rand niet en scheurt hij uit zoals een vastgehouden rand.' : 'De rand staat direct terug; open en sluit het pincet om opnieuw te pakken.'}`, when(slip.a));
+    this.log('pincet', `De wondrand glipt uit het pincet: ${voorWeefsel(why[grens], this.weefselBlok())} (modelgrens, placeholder). ${hangs ? 'De naald zit erin: de rand hangt aan de naald tot de naald hem verlaat; pas daarna kan het pincet hem opnieuw pakken. Beweeg je de naald zijwaarts, dan volgt de rand niet en scheurt hij uit zoals een vastgehouden rand.' : 'De rand staat direct terug; open en sluit het pincet om opnieuw te pakken.'}`, when(slip.a));
     return true;
   }
 
@@ -1807,7 +1812,7 @@ export class OrSim {
     return [
       { id: 'pincet_weg', label: 'Weglengte van de pincetpunt', value: this.forcepsPath, unit: 'mm', target: 'ter informatie' },
       { id: 'pincet_gesloten', label: 'Keren dat het pincet sloot', value: this.forcepsClosures, unit: 'n', target: 'ter informatie; het pincet pakt de naald nog niet (subdoel 10.2)' },
-      { id: 'pincet_druk', label: 'Grootste druk van het pincet op het weefsel (modelwaarde, per beeld bijgehouden)', value: this.forcepsPeak, unit: 'N', digits: 2, target: 'ter informatie; de grens voor te hard drukken komt in subdoel 10.3', note: 'de kracht van het kussen bij de indrukking van de diepste punt; telt niet mee in de belasting door de naald' },
+      { id: 'pincet_druk', label: 'Grootste druk van het pincet op het weefsel (modelwaarde, per beeld bijgehouden)', value: this.forcepsPeak, unit: 'N', digits: 2, target: 'ter informatie; de grens voor te hard drukken komt in subdoel 10.3', note: voorWeefsel('de kracht van het kussen bij de indrukking van de diepste punt; telt niet mee in de belasting door de naald', this.weefselBlok()) },
       ...this.greepMetrics(),
     ];
   }
@@ -2810,13 +2815,22 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
    * that is reached first along the motion counts, at the load it had at that moment. What the panel shows is the
    * largest load of the frame.
    */
+  /**
+   * How many substeps one frame of pulling is followed in: the travel of the swage and the frame time each in whole
+   * substeps. Review R11.3 (B3) rounded the time term; review R11.4 (B1): the distance term has the same rounding noise
+   * (a travel of exactly five substeps comes out a hair above it as a sum of frame times), so it needs the same margin.
+   */
+  pullSubsteps(dist_: number, dt: number): number {
+    return Math.min(PULL_SUB_MAX, Math.max(1, Math.ceil(dist_ / PULL_SUB_MM - PULL_SUB_ROUND), Math.ceil(dt / PULL_SUB_S - PULL_SUB_ROUND)));
+  }
+
   private pullStep(dt: number) {
     const p = this.p;
     const s = this.current as Stitch;
     const pull = this.pull as Pull;
     const sw0 = pull.sw;
     const sw1 = this.swage();
-    const n = Math.min(PULL_SUB_MAX, Math.max(1, Math.ceil(dist(sw0, sw1) / PULL_SUB_MM), Math.ceil(dt / PULL_SUB_S - PULL_SUB_ROUND)));
+    const n = this.pullSubsteps(dist(sw0, sw1), dt);
     const h = dt / n;
     const strength = this.opts.needle?.strength;
     const tr = pull.track;
@@ -3310,7 +3324,7 @@ this.log('naaldvoerder', `Na het loslaten schiet de naald ${nl(d, 1)} mm terug n
     }
     out.push(...this.forcepsMetrics());
     const blok = this.weefselBlok();
-    if (blok) out.push({ id: 'weefsel', label: `Weefsel: ${WEEFSEL_NL[blok.naam].naam}`, value: null, unit: '–', target: 'ter informatie', note: weefselNote(blok) });
+    if (blok) out.push({ id: 'weefsel', label: `Weefsel: ${WEEFSEL_NL[blok.naam].naam}`, value: null, unit: '–', target: 'ter informatie', note: weefselNote(blok, this.p) });
     if (this.kussen) out.push({ id: 'weefselmodel', label: this.weefselBlok() ? 'Weefselmodel van het blok' : 'Weefselmodel van het kussen', value: null, unit: '–', target: 'ter informatie', note: voorWeefsel(WEEFSEL_NOTE, this.weefselBlok()) });
     out.push({
       id: 'ruisvloer', label: 'Ruisvloer van de invoer', value: noise, unit: 'mm', target: 'informatief',

@@ -1301,6 +1301,36 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   schaling toepast (`withNeedle(weefselParams(orParams(), weefsel), naald)`); de prik-, scheur- en doorsnijkracht van
   een weefsel zijn dus de basis voor de standaardnaald, en een andere naald of draad schaalt ze in elk weefsel op dezelfde
   manier als in het kussen. Bij het naspelen controleert de sim of de parameters die combinatie van profiel en naald zijn.
+- **A340** (review R11.4, B1) Het aantal deelstappen van het doorhalen krijgt voor de afstand dezelfde afrondingsmarge als
+  voor de tijd (`PULL_SUB_ROUND`, review R11.3 B3): een afstand van precies vijf deelstappen komt als som van beeldtijden
+  een haar boven vijf uit en werd zes. Het bewijs is dat de uitkomst van het handmatig doorhalen nu bij elke beeldsnelheid
+  gelijk is (en bij elke deelstapgrootte van 0,25 tot 0,0125 mm); een **convergentieproef** (welke uitkomst fysisch juist
+  is, bij een piek op 0,9996 van de grens) is niet gedaan: de reviewer stelt R3 voor, en dat is aan het overleg (V279).
+- **A341** (review R11.4, B2, B3) De export van een poging in een ander weefsel (formaat 7) bewaart in het blok `weefsel`
+  ook de instellingen van de drukproef (`drukproef.lek`: de zes waarden), de uitslag per gat (`drukproef.gaten`: klasse en
+  stroom) en de schaling van de naald waarmee de parameters zijn gemaakt (`naaldschaal`). Het naspelen gebruikt de
+  bewaarde instellingen en vergelijkt de uitslag; de controle van de parameters tegen het profiel gebruikt de bewaarde
+  schaling. Een export van 11.4 zonder die velden speelt na zoals voorheen (register van nu) en zegt dat de drukproef
+  niet is vergeleken (`nietVergeleken`). Het formaat blijft 7 (alleen optionele velden erbij; het model blijft
+  `ok-11.3`). Een poging op het kussen houdt haar export byte voor byte (W2): daar blijft de drukproef buiten de export
+  en zegt het scherm dat die niet is vergeleken.
+- **A342** (review R11.4, B4) Paneel, uitleg en resultaat noemen de grenzen van dit weefsel met deze naald (de waarden van
+  `sim.p`); de basis van het weefsel zelf, zonder naald, staat er apart bij. Eén functie (`weefselNote(k, p)`) voor
+  paneel en debrief.
+- **A343** (review R11.4, B5, B6) Of een weefsel verbleekt is een eigenschap van het materiaal (`VERBLEEKT` in de code); een
+  export die dat tegenspreekt wordt geweigerd. De test van W3 voor de prothese leidt de verwachting af van de terugveer
+  in het register (gat na terugveren breder dan de draad: lekt); dat een standaardsteek bij de waarde van het register
+  lekt is besluit 3 van 11 december en staat als aparte test, die een expert met de waarde mag aanpassen.
+- **A344** (review R11.4, tegenlezing T2) Het model heet nu `ok-11.4` (was `ok-11.3`): het herstel van B1 geeft bij een doorhaalbeweging
+  waarvan de afstand per beeld een veelvoud van 0,25 mm is een andere uitkomst dan voorheen (les 27). Een export van
+  `ok-11.3` meldt dat de uitkomst van het naspelen kan verschillen. Dit vervangt wat A335 zegt over de naam; de
+  kussen-exports zijn voor al het andere bytegelijk gebleven (W2). Daarmee zijn de gemerkte regels van de lijsten N5, P7 en Q7
+  (de modelnaam in de tests van eerdere rondes) en hun hashes aangepast.
+- **A345** (review R11.4, tegenlezing T3, T4, T7) Het blok `drukproef` van een export is heel of geweigerd (instellingen en een
+  uitslag per gat); de terugveer die twee keer in het blok staat moet gelijk zijn. De drukproef rekent verder met waarden
+  van de maas van het kussen uit het register (o.a. de dwarscontractie `poisson`): die staan niet in het blok, zodat een
+  gewijzigd register op die waarden het naspelen kan laten afwijken. Dat bestond al in 11.4 en is hier niet veranderd;
+  `same: false` meldt het dan eerlijk.
 - **A518** (review R17.3a, B1–B6) (1) Monitor en afgedrukt ECG tekenen bij JET beide de boezemfrequentie van het model;
   de oude tekenconventie (0,7 × de kamerfrequentie) is vervallen. (2) Het ECG-blad groeit mee met de monsters: 10 mm
   per mV blijft, de rijhoogte volgt de grootste uitslag naar boven en naar beneden; er wordt niets afgekapt en elk
