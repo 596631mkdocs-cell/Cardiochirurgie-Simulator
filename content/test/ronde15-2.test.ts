@@ -120,15 +120,16 @@ describe('T2: een alarm dat niemand ziet, wordt doorgebeld', () => {
     });
   }
   it('een alarm dat vóór zijn deadline voorbij is, escaleert niet; een dat nog loopt wel (beide kanten)', () => {
-    // V6 goed spel, daarna in het MDO: de alarmen die in het MDO ontstaan, eindigen of lopen door.
-    const d = speel(new Dienst(D1, ctx), [...icPlan(script('V6-goed')), focus(300, 'mdo')], 1500);
-    const ref = speel(new Dienst(D1, ctx), [focus(300, 'mdo')], 1500);
-    const voorbij = [...d.wachtrij, ...ref.wachtrij].filter((x) => x.soort === 'alarm' && x.deadline !== null && !x.inBeeld && x.eind !== null && x.eind <= x.deadline);
-    const lopend = ref.wachtrij.filter((x) => x.soort === 'alarm' && x.deadline !== null && !x.inBeeld && (x.eind === null || x.eind > x.deadline));
+    // V6 niets doen, vanaf 1 s weg van de IC: "SpO2 laag" (182 s) gaat op 360 s over in "SpO2 kritisch laag", vóór zijn
+    // deadline; het kritische alarm loopt door tot na de zijne.
+    const d = speel(new Dienst(D1, ctx), [focus(1, 'overzicht')], 1500);
+    const alarmen = d.wachtrij.filter((x) => x.soort === 'alarm' && x.deadline !== null && (x.deadline as number) < 1500);
+    const voorbij = alarmen.filter((x) => x.eind !== null && x.eind <= (x.deadline as number));
+    const lopend = alarmen.filter((x) => x.eind === null || x.eind > (x.deadline as number));
     expect(voorbij.length).toBeGreaterThan(0);
     expect(lopend.length).toBeGreaterThan(0);
     for (const x of voorbij) expect(x.gevolg, `${x.tekst}@${x.stap}`).toBeNull();
-    for (const x of lopend.filter((y) => (y.deadline as number) < 1500)) expect(x.gevolg, `${x.tekst}@${x.stap}`).not.toBeNull();
+    for (const x of lopend) expect(x.gevolg, `${x.tekst}@${x.stap}`).not.toBeNull();
   });
   it('een alarm met lage prioriteit wordt niet doorgebeld', () => {
     const d = speel(new Dienst(D1, ctx), [focus(1, 'mdo')], 1700);
@@ -355,32 +356,51 @@ describe('T10: replay en beeldreeks met deadlines', () => {
       const d = new Dienst(D2, ctx);
       const p = echt(plan);
       let gedaan = -1;
-      while (d.stapIndex < 1400) {
+      while (d.status === 'loopt' && d.stapIndex < 1400) {
         if (gedaan !== d.stapIndex) {
           gedaan = d.stapIndex;
           for (const x of p) if (x.stap === d.stapIndex) x.doe(d);
         }
         d.verstreken(Math.min(f(), (1400 - d.stapIndex) * d.dt, 3));
       }
+      expect([d.stapIndex, d.status]).toEqual([ref.stapIndex, ref.status]);
       expect(d.wachtrij).toEqual(ref.wachtrij);
       expect(d.telefoon.gesprekken).toEqual(ref.telefoon.gesprekken);
       expect(d.log.regels).toEqual(ref.log.regels);
     }
   });
   it('een deadline en twee keer oppakken in dezelfde stap: oppakken gaat vóór, in beide volgordes', () => {
-    // De deadline van het eerste hoge alarm in het MDO; op diezelfde stap gaat ook het MDO zijn deadline in.
+    // De deadline van het eerste hoge alarm in het MDO; op diezelfde stap loopt ook de deadline van de SEH af.
     const ref = speel(new Dienst(D1, ctx), [focus(300, 'mdo')], 700);
     const dl = hoogInMdo(ref).deadline as number;
     const p = kopie(D2);
-    p.mdo.deadline_s = dl - 300;
-    const a = speel(new Dienst(p, ctx), [focus(1, 'overzicht'), { stap: dl, doe: (d) => { d.kies('ic'); d.kies('mdo'); } }], dl + 5);
-    const b = speel(new Dienst(p, ctx), [focus(1, 'overzicht'), { stap: dl, doe: (d) => { d.kies('mdo'); d.kies('ic'); } }], dl + 5);
+    const seh = p.telefoons!.find((t) => t.id === 'seh')!;
+    seh.begin_s = dl - seh.deadline_s;
+    const naar = (eerst: 'ic' | 'tel') => (d: Dienst) => {
+      const ic = () => d.kies('ic');
+      const tel = () => d.handel({ taak: 'telefoon', actie: { type: 'opnemen', id: 'seh' } });
+      if (eerst === 'ic') { ic(); tel(); } else { tel(); ic(); }
+    };
+    const a = speel(new Dienst(p, ctx), [focus(300, 'mdo'), { stap: dl, doe: naar('ic') }], dl + 5);
+    const b = speel(new Dienst(p, ctx), [focus(300, 'mdo'), { stap: dl, doe: naar('tel') }], dl + 5);
     for (const d of [a, b]) {
+      expect(item(d, (x) => x.telefoon === 'seh').deadline).toBe(dl);
       expect(hoogInMdo(d).teLaat).toBe(0);
-      expect(item(d, (x) => x.soort === 'mdo_begin').teLaat).toBe(0);
-      expect(d.wachtrij.some((x) => x.soort === 'telefoon' && x.bron === hoogInMdo(d).id)).toBe(false);
+      expect(item(d, (x) => x.telefoon === 'seh').teLaat).toBe(0);
+      expect(d.wachtrij.some((x) => x.bron !== null)).toBe(false);
     }
-    expect(b.wachtrij.map((x) => [x.id, x.opgepakt, x.gevolg])).toEqual(a.wachtrij.map((x) => [x.id, x.opgepakt, x.gevolg]));
+    const kern = (d: Dienst) => d.wachtrij.map((x) => [x.id, x.soort, x.opgepakt, x.teLaat, x.gevolg]);
+    expect(kern(b)).toEqual(kern(a));
+    // Wat wel van de volgorde afhangt, is waar je eindigt: eerst opnemen en dan naar de IC hangt op (één lijn).
+    expect([a.focus, a.telefoon.gesprek('seh')?.status]).toEqual(['telefoon', 'aan de lijn']);
+    expect([b.focus, b.telefoon.gesprek('seh')?.status]).toEqual(['ic', 'afgebroken']);
+  });
+  it('binnengaan in het MDO op zijn deadline is geen besluit: het panel besluit dan zonder jou', () => {
+    const p = kopie(D2);
+    p.mdo.deadline_s = 120;
+    const d = speel(new Dienst(p, ctx), [focus(1, 'overzicht'), focus(420, 'mdo')], 425);
+    expect(item(d, (x) => x.soort === 'mdo_begin').teLaat).toBe(0);
+    expect(d.mdo.status).toBe('besloten zonder jou');
   });
 });
 
@@ -469,16 +489,18 @@ describe('15.2b: het contract voor een extra taak (de OK-oproep, OK-spoor)', () 
     einde(): void {}
   }
   it('een extra taak meldt een item met urgentie, deadline en gevolg; oppakken is de taak openen', () => {
-    let d!: Dienst;
-    const t = new Oproep(() => d);
-    d = new Dienst(D1, ctx, [t]);
+    const houder: { d?: Dienst } = {};
+    const t = new Oproep(() => houder.d as Dienst);
+    const d = new Dienst(D1, ctx, [t]);
+    houder.d = d;
     speel(d, [], 200);
     const x = item(d, (y) => y.id === t.item);
     expect([x.taak, x.urgentie, x.stap, x.deadline]).toEqual(['proef-ok', 'hoog', 100, 130]);
     expect(item(d, (y) => y.bron === x.id).tekst).toBe('De OK start met de achterwacht');
-    let e!: Dienst;
-    const u = new Oproep(() => e);
-    e = new Dienst(D1, ctx, [u]);
+    const h2: { d?: Dienst } = {};
+    const u = new Oproep(() => h2.d as Dienst);
+    const e = new Dienst(D1, ctx, [u]);
+    h2.d = e;
     speel(e, [{ stap: 120, doe: (z) => z.kies('proef-ok') }], 200);
     expect(item(e, (y) => y.id === u.item).opgepakt).toBe(120);
     expect(e.wachtrij.some((y) => y.soort === 'gevolg')).toBe(false);
