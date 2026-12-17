@@ -29,6 +29,13 @@ vroeger. Besloten:
 - Elke melding begint met "Jij bent aan zet: N punt(en)." en daarna "Wat nu van jou nodig is": genummerd, per punt
   de chat of Codex, model en effort, en de prompt. Kort en krachtig; geen uitleg van wat het overleg deed. Een punt
   dat nog openstaat komt terug met "(nog open)".
+- Later op 17 december (18:35): de status staat voortaan op de pagina Stand R2 (artifact
+  https://claude.ai/artifact/66NiZK4JPc14cRoQa7hV59), niet alleen inline; werk die elke ronde bij. In de chat staat
+  alleen "Jij bent aan zet" met de prompts, en hooguit twee zinnen over wat veranderde.
+- Lees bij elke status eerst alle chats in het claude.ai-project (`recent_chats`): een chat die al voor een subdoel
+  loopt, krijgt geen nieuwe prompt en staat op de pagina onder "Loopt al". Van bouwchats is vaak alleen de titel en
+  het tijdstip te lezen; Claude Code-sessies zijn niet direct te lezen en volgen uit branches, pull requests,
+  issues en de werkstanden.
 - Een geplande ronde mag geen scheduled task aanmaken (dat vraagt goedkeuring). Kan een spoor door, dan staat de
   prompt voor die bouwchat als punt in de melding.
 
@@ -163,4 +170,5 @@ daarvoor onderweg in dit bestand wat stroef liep (korte regels, met datum), zoda
 - 10 dec: #59 (15.1) is samengevoegd vóór de hercontrole van B1; vijfde keer. De hercontrole komt achteraf.
 - 11 dec: #80 (17.3a, R3) is door de gebruiker samengevoegd vóór de review van Astra, de vijfde keer (na #66, #69, #59 en #62); de review komt achteraf.
 - 17 dec: de geplande overlegronde kon geen bouwsessies starten (create_trigger vraagt in een geplande run goedkeuring); beide sporen stonden een dag stil. Elke ronde opent een eigen chat: veel chats. Meldingen waren niet duidelijk genoeg over wat de gebruiker moest doen; vorm aangepast (besluit 17 december).
+- 17 dec: het overleg gaf om 18:30 prompts voor 10.2 en #102 terwijl daarvoor al chats liepen ("Ronde 10.2 bouwen", "PR #102 merge en check"); het had de projectchats niet gelezen. Vanaf nu elke ronde.
 - 17 dec: 15.2a is door twee IC-chats tegelijk gebouwd (#110 en #111); #111 is gesloten als dubbel werk. #110 kwam in `main` vóór de review van Astra (zesde keer); de review (#113) vraagt herstel.
