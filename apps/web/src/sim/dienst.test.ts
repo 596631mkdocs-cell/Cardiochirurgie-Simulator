@@ -278,7 +278,8 @@ describe('T14 overzicht met deadlines uit de log', () => {
       expect(r.opgepakt).toBe(x.opgepakt);
       expect(r.opgepaktKlok).toBe(x.opgepakt === null ? null : d.klok(x.opgepakt));
       expect(r.teLaatS).toBe(x.opgepakt === null || x.deadline === null ? null : Math.max(0, x.opgepakt - x.deadline) * d.dt);
-      expect(r.gevolg).toBe(x.gevolg === null ? null : d.wachtrij.find((y) => y.id === x.gevolg)!.tekst);
+      // Het gevolg is het item zelf, met het alarmlabel zoals de monitor het geeft (de regel zonder kloktijd en taak).
+      expect(r.gevolg).toBe(x.gevolg === null ? null : wachtrijRegel(d, d.wachtrij.find((y) => y.id === x.gevolg)!, true).split(' · ').slice(2).join(' · '));
     }
     // Te laat in het MDO: binnengegaan op 950, deadline 900; het panel besloot op 900 zonder jou.
     const mdo = rows.find((r) => d.wachtrij.find((x) => x.id === r.item)?.soort === 'mdo_begin')!;

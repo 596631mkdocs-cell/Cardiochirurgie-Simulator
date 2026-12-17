@@ -182,7 +182,7 @@ describe('T3 het MDO besluit zonder jou', () => {
     const a = weg(D2, DL + 3, [focus(400, 'mdo'), vl(DL)]);
     expect(a.mdo.status).toBe('besloten');
     expect(a.mdo.besluit).toEqual({ stap: DL, keuze: 'palliatie', waarom: WHY });
-    expect(a.wachtrij.some((x) => x.soort === 'gevolg')).toBe(false);
+    expect(a.wachtrij.some((x) => x.soort === 'gevolg' && x.taak === 'mdo')).toBe(false);
     const b = weg(D2, DL + 3, [focus(400, 'mdo'), vl(DL + 1)]);
     expect(b.mdo.status).toBe('besloten zonder jou');
   });
@@ -215,8 +215,9 @@ describe('T4 oppakken per soort', () => {
     expect(mdo.teLaat).toBe(0);
     const late = weg(D2, 1000, [focus(950, 'mdo')]).wachtrij.find((x) => x.soort === 'mdo_begin')!;
     expect(late.teLaat).toBe(950 - (late.deadline as number));
-    const u = weg(D2, 400, [...icPlan(script('V6-goed')), focus(390, 'ic')]).wachtrij.find((x) => x.soort === 'uitslag')!;
-    expect(u.opgepakt).toBe(390);
+    const s0 = weg(D2, 900, icPlan(script('V6-goed'))).wachtrij.find((x) => x.soort === 'uitslag')!.stap;
+    const u = weg(D2, s0 + 10, [...icPlan(script('V6-goed')), focus(s0 + 5, 'ic')]).wachtrij.find((x) => x.soort === 'uitslag')!;
+    expect(u.opgepakt).toBe(s0 + 5);
     expect(u.teLaat).toBeNull();
   });
 });
@@ -224,7 +225,8 @@ describe('T4 oppakken per soort', () => {
 describe('T5 een telefoontje opnemen en beantwoorden', () => {
   const p = metTel([tel({ id: 'seh', begin_s: 100, deadline_s: 30, duur_s: 20 })]);
   it('gaat over vanaf zijn begin; opnemen zet de focus op de telefoon voor de duur; daarna één antwoord', () => {
-    const d = speel(new Dienst(p, ctx), [focus(1, 'mdo')], 100);
+    // Zoals het MDO: het gaat over vanaf de stap van zijn begin.
+    const d = speel(new Dienst(p, ctx), [focus(1, 'mdo')], 99);
     expect(d.telefoon.gesprek('seh')?.status).toBe('gepland');
     expect(d.wachtrij.some((x) => x.soort === 'telefoon')).toBe(false);
     d.stap();

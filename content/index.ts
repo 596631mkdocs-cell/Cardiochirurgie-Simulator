@@ -31,5 +31,6 @@ import scripts from './runs/scripts.json';
 export const RUN_SCRIPTS: RunScript[] = scripts as RunScript[];
 
 import d1 from './diensten/D1.json';
+import d2 from './diensten/D2.json';
 /** Round 15.1: shift presets (data); the shift itself checks them against the cases when it starts. */
-export const DIENSTEN: DienstPreset[] = [d1].map((d) => DienstPresetSchema.parse(d));
+export const DIENSTEN: DienstPreset[] = [d1, d2].map((d) => DienstPresetSchema.parse(d));

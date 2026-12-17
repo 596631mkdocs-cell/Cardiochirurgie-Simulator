@@ -511,6 +511,96 @@
      80
     ]
    ]
+  },
+  {
+   "id": "dienst.alarm_escalatie_hoog_s",
+   "description": "Dienst: tijd na het ontstaan van een alarm met hoge prioriteit dat de dienstdoende niet ziet, tot de verpleegkundige hem belt",
+   "unit": "s",
+   "source": "Eigen modelkeuze ronde 15.2a (A507); geen bron gecontroleerd. Klinisch te bepalen (V374).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     30,
+     180
+    ]
+   ]
+  },
+  {
+   "id": "dienst.alarm_escalatie_middel_s",
+   "description": "Dienst: tijd na het ontstaan van een alarm met middelhoge prioriteit dat de dienstdoende niet ziet, tot de verpleegkundige hem belt (lage prioriteit: geen escalatie)",
+   "unit": "s",
+   "source": "Eigen modelkeuze ronde 15.2a (A507); geen bron gecontroleerd. Klinisch te bepalen (V374).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     180,
+     60,
+     600
+    ]
+   ]
+  },
+  {
+   "id": "dienst.achterwacht_hoog_s",
+   "description": "Dienst: tijd dat de verpleegkundige na een niet-opgenomen telefoontje over een alarm met hoge prioriteit wacht voor zij de achterwacht belt",
+   "unit": "s",
+   "source": "Eigen modelkeuze ronde 15.2a (A507); geen bron gecontroleerd. Klinisch te bepalen (V374).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     30,
+     180
+    ]
+   ]
+  },
+  {
+   "id": "dienst.achterwacht_middel_s",
+   "description": "Dienst: tijd dat de verpleegkundige na een niet-opgenomen telefoontje over een alarm met middelhoge prioriteit wacht voor zij de achterwacht belt",
+   "unit": "s",
+   "source": "Eigen modelkeuze ronde 15.2a (A507); geen bron gecontroleerd. Klinisch te bepalen (V374).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     180,
+     60,
+     600
+    ]
+   ]
+  },
+  {
+   "id": "dienst.verpleegkundige_gesprek_s",
+   "description": "Dienst: duur van het telefoongesprek met de verpleegkundige over een alarm",
+   "unit": "s",
+   "source": "Eigen modelkeuze ronde 15.2a (A507); geen bron gecontroleerd. Klinisch te bepalen (V374).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     20,
+     10,
+     60
+    ]
+   ]
   }
  ]
 }

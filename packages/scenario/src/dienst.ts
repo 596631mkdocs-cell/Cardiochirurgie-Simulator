@@ -1,8 +1,13 @@
 /**
- * Round 15.1: the shift ("dienst"). One clock drives every task of the shift: an ICU patient (a ScenarioRunner) and a
+ * Round 15.1 and 15.2a: the shift ("dienst"). One clock drives every task of the shift: an ICU patient (a ScenarioRunner) and a
  * planned MDO meeting (one of the separate MDO cases). The shift steps every task once per step; a task may take its
  * own sub-steps within a step (the OR computes in fixed steps of 1/120 s; round 15.2). What happens on the ICU while
  * the learner is elsewhere enters a queue with the moment it arose and the moment the learner saw it.
+ *
+ * Round 15.2a: every queue item carries an urgency, a deadline (a step) and the consequence of missing it. An alarm nobody
+ * looks at is phoned through by the nurse, and then passed to the back-up; the MDO decides without the learner after
+ * its deadline; the telephone is a task of its own (one line). A consequence is a message, a decision without the
+ * learner or an escalation: it never changes the patient (decision 3a). The escalation times come from the register.
  *
  * No DOM and no clinical numbers: the shift only orders time. Everything it records is a step index; times of day come
  * from the ICU runner's own clock, so the screen, the queue and the debrief read the same bookkeeping.
@@ -22,9 +27,34 @@ export const MAX_STEPS_PER_CALL = 40;
 /** Structural: rounding margin when real time is summed in many small floating-point chunks (not a clinical value). */
 const EPS = 1e-9;
 
-export const DIENST_TAKEN = ['ic', 'mdo'] as const;
-/** Where the learner is: one of the tasks, or the shift overview. */
-export type DienstFocus = 'ic' | 'mdo' | 'overzicht';
+export const DIENST_TAKEN = ['ic', 'mdo', 'telefoon'] as const;
+/** Where the learner is: one of the tasks, or the shift overview. 'telefoon' only by answering a call. */
+export type DienstFocus = 'ic' | 'mdo' | 'overzicht' | 'telefoon';
+
+export const URGENTIES = ['hoog', 'middel', 'laag'] as const;
+export type Urgentie = (typeof URGENTIES)[number];
+const UrgentieSchema = z.enum(URGENTIES);
+
+/** Structural: ids of the nurse's escalation calls start with this; a preset call may not use it. */
+export const VERPLEEG_PREFIX = 'verpl-';
+
+/** A telephone call in a preset (round 15.2a). Times in seconds; the deadline counts from the call's begin. */
+export const TelefoonPresetSchema = z.object({
+  id: z.string().min(1),
+  beller: z.string().min(1),
+  /** What the caller says when the learner answers. */
+  tekst: z.string(),
+  urgentie: UrgentieSchema,
+  begin_s: z.number(),
+  /** How long the phone rings before the caller gives up (seconds after begin_s). */
+  deadline_s: z.number(),
+  /** How long the conversation lasts before the learner can give an answer. */
+  duur_s: z.number(),
+  keuzes: z.array(z.object({ id: z.string().min(1), label: z.string().min(1) })),
+  /** What happens when nobody answers before the deadline (shown as a queue item). */
+  gevolg: z.string().min(1),
+});
+export type TelefoonPreset = z.infer<typeof TelefoonPresetSchema>;
 
 export const DienstPresetSchema = z.object({
   id: z.string().min(1),
@@ -39,17 +69,26 @@ export const DienstPresetSchema = z.object({
     casus: z.string().min(1),
     /** Start of the meeting in seconds after the start of the shift. */
     begin_s: z.number(),
+    /** Round 15.2a: seconds after the start after which the panel decides without the learner (none: it waits). */
+    deadline_s: z.number().optional(),
+    urgentie: UrgentieSchema.default('middel'),
   }),
   /** Length of the shift in seconds; the shift ends then, whatever is still open. */
   duur_s: z.number(),
+  /** Round 15.2a: calls from outside the ICU. */
+  telefoon: z.array(TelefoonPresetSchema).default([]),
 });
 export type DienstPreset = z.infer<typeof DienstPresetSchema>;
+/** A preset as written (defaults not yet filled in). */
+export type DienstPresetInvoer = z.input<typeof DienstPresetSchema>;
 
 /** What the shift needs to know about an MDO case: its options (the case text itself lives in the app). */
 export interface DienstMdoCasus {
   id: string;
   titel: string;
   opties: string[];
+  /** The option the panel leans to: its decision when it decides without the learner (round 15.2a). */
+  neiging?: string;
 }
 
 export interface DienstContext {
@@ -89,6 +128,25 @@ export function dienstFouten(raw: unknown, ctx: DienstContext): { veld: string; 
     // Review R15.1 B6: the meeting opens at the first whole step at or after begin_s; that step must be in the shift.
     out.push({ veld: 'mdo.begin_s', tekst: `het MDO begint pas na de laatste stap van de dienst (begin ${p.mdo.begin_s} s, duur ${p.duur_s} s)` });
   }
+  const mc = ctx.mdoCasus(p.mdo.casus);
+  if (p.mdo.deadline_s !== undefined) {
+    if (!Number.isFinite(p.mdo.deadline_s) || !(p.mdo.deadline_s > 0)) out.push({ veld: 'mdo.deadline_s', tekst: `de deadline van het MDO moet een positief aantal seconden zijn (${p.mdo.deadline_s})` });
+    else if (mc && (mc.neiging === undefined || !mc.opties.includes(mc.neiging))) out.push({ veld: 'mdo.deadline_s', tekst: `${mc.id} heeft geen neiging van het panel; zonder die kan het MDO niet zonder jou besluiten` });
+  }
+  const ids = new Set<string>();
+  p.telefoon.forEach((c, i) => {
+    const v = (x: string) => `telefoon.${i}.${x}`;
+    if (ids.has(c.id)) out.push({ veld: v('id'), tekst: `het telefoontje ${c.id} staat er twee keer in` });
+    else if (c.id.startsWith(VERPLEEG_PREFIX)) out.push({ veld: v('id'), tekst: `een id die begint met ${VERPLEEG_PREFIX} is van de verpleegkundige` });
+    ids.add(c.id);
+    const binnen = Number.isFinite(c.begin_s) && c.begin_s >= 0 && Number.isFinite(p.duur_s) && stapVan(c.begin_s, DEFAULT_RUNNER_DT) < stapVan(p.duur_s, DEFAULT_RUNNER_DT);
+    if (!binnen) out.push({ veld: v('begin_s'), tekst: `het telefoontje moet binnen de dienst overgaan (0 tot ${p.duur_s} s; nu ${c.begin_s})` });
+    if (!Number.isFinite(c.deadline_s) || !(c.deadline_s > 0)) out.push({ veld: v('deadline_s'), tekst: `de deadline moet een positief aantal seconden zijn (${c.deadline_s})` });
+    if (!Number.isFinite(c.duur_s) || !(c.duur_s > 0)) out.push({ veld: v('duur_s'), tekst: `de duur van het gesprek moet een positief aantal seconden zijn (${c.duur_s})` });
+    else if (binnen && c.begin_s + c.duur_s > p.duur_s) out.push({ veld: v('duur_s'), tekst: `het gesprek duurt langer dan de dienst (begin ${c.begin_s} s + ${c.duur_s} s > ${p.duur_s} s)` });
+    if (c.keuzes.length === 0) out.push({ veld: v('keuzes'), tekst: 'een telefoontje met een vraag heeft ten minste één antwoord' });
+    else if (new Set(c.keuzes.map((k) => k.id)).size !== c.keuzes.length) out.push({ veld: v('keuzes'), tekst: 'twee antwoorden met dezelfde id' });
+  });
   return out;
 }
 
@@ -155,10 +213,11 @@ export class DeelstapInvoer<T> {
   }
 }
 
-export type WachtrijSoort = 'alarm' | 'uitslag' | 'oproep' | 'ic_einde' | 'mdo_begin';
+export type WachtrijSoort = 'alarm' | 'uitslag' | 'oproep' | 'ic_einde' | 'mdo_begin' | 'telefoon' | 'gevolg';
+export type WachtrijTaak = 'ic' | 'mdo' | 'telefoon';
 export interface WachtrijItem {
   id: number;
-  taak: 'ic' | 'mdo';
+  taak: WachtrijTaak;
   soort: WachtrijSoort;
   /** Time index (step count from 0) at which it arose: the time is stap · dt. */
   stap: number;
@@ -172,26 +231,82 @@ export interface WachtrijItem {
   tekst: string;
   /** The learner had that task on screen when it arose: seen at once, not a queue item. */
   inBeeld: boolean;
-  /** Time index at which the learner opened the task; null while unseen. */
+  /** Time index at which the learner opened the task (a call: answered it); null while unseen. */
   gezien: number | null;
+  /** Round 15.2a. */
+  urgentie: Urgentie;
+  /** Time index by which it must be picked up; null when this kind has no deadline in the model. */
+  deadline: number | null;
+  /**
+   * Time index at which it was picked up (lesson 5: not "dealt with"): an alarm, result, call-back or the end of the
+   * case when the learner opened the ICU; the MDO item when the learner entered the meeting; a call when answered.
+   */
+  opgepakt: number | null;
+  /** Steps after the deadline at which it was picked up (0: in time); null without deadline or while not picked up. */
+  teLaat: number | null;
+  /** Id of the item that is the consequence of missing the deadline (an escalation call, the back-up, a decision). */
+  gevolg: number | null;
+  /** For a call: the call's id. */
+  gesprek?: string;
+  /** For an escalation or a consequence: the id of the item it came from. */
+  bron?: number;
 }
 
-export type MdoTaakStatus = 'gepland' | 'open' | 'besloten' | 'niet afgerond';
+export type MdoTaakStatus = 'gepland' | 'open' | 'besloten' | 'besloten zonder jou' | 'niet afgerond';
 export interface MdoBesluit {
   stap: number;
   keuze: string;
   waarom: string;
+  /** Round 15.2a: the panel decided without the learner, with its own leaning (decision 1a). */
+  zonderJou?: true;
 }
+
+export type TelefoonActie = { type: 'opnemen'; gesprek: string } | { type: 'ophangen' } | { type: 'antwoord'; keuze: string };
+export type GesprekStatus = 'gepland' | 'gaat over' | 'aan de lijn' | 'beantwoord' | 'afgebroken' | 'niet opgenomen' | 'vervallen' | 'niet beantwoord';
+/** A call during the shift: from a preset, or the nurse phoning an alarm through. Times are time indices. */
+export interface Gesprek {
+  id: string;
+  beller: string;
+  tekst: string;
+  urgentie: Urgentie;
+  begin: number;
+  deadline: number;
+  /** Steps the conversation lasts before an answer can be given (a call without choices ends then). */
+  duur: number;
+  keuzes: { id: string; label: string }[];
+  gevolg: string;
+  /** For the nurse's call: the alarm and its queue item. */
+  alarm?: string;
+  bron?: number;
+  status: GesprekStatus;
+  /** Queue item of this call (null while planned). */
+  item: number | null;
+  opgenomen: number | null;
+  /** Time index at which the call ended (answered, hung up, given up, lapsed, end of the shift). */
+  einde: number | null;
+  antwoord: { stap: number; keuze: string } | null;
+}
+const OPEN_GESPREK: ReadonlySet<GesprekStatus> = new Set(['gepland', 'gaat over', 'aan de lijn']);
 
 export type DienstHandeling =
   | { taak: 'ic'; actie: RunnerAction }
-  | { taak: 'mdo'; actie: { type: 'voorleggen'; keuze: string; waarom: string } };
+  | { taak: 'mdo'; actie: { type: 'voorleggen'; keuze: string; waarom: string } }
+  | { taak: 'telefoon'; actie: TelefoonActie };
 
-export type DienstRegel = { stap: number; soort: 'focus'; focus: DienstFocus } | ({ stap: number; soort: 'handeling' } & DienstHandeling);
+/**
+ * A line of the shift log. Focus lines and actions are input; a 'gevolg' line records a consequence the shift itself
+ * produced (lesson 1: the overview reads it from the log). A replay produces it again and checks nothing from it.
+ */
+export type DienstRegel =
+  | { stap: number; soort: 'focus'; focus: DienstFocus }
+  | ({ stap: number; soort: 'handeling' } & DienstHandeling)
+  | { stap: number; soort: 'gevolg'; item: number; tekst: string };
+
+export const DIENST_LOG_FORMAAT = 'dsim-dienst-intern/2';
 
 export type DienstEindReden = 'alles klaar' | 'tijd verstreken' | 'beëindigd';
 export interface DienstLog {
-  formaat: 'dsim-dienst-intern/1';
+  formaat: typeof DIENST_LOG_FORMAAT;
   preset: DienstPreset;
   dt: number;
   /** Seed of the ICU patient (follows from case and patient number; recorded so a replay can check it). */
@@ -232,8 +347,11 @@ export class MdoTaak implements DienstTaak {
   private wacht: { keuze: string; waarom: string } | null = null;
   /** First time index at or after the start time. */
   readonly beginStap: number;
-  constructor(readonly casus: DienstMdoCasus, beginS: number, dt: number) {
+  /** Time index at which the panel decides without the learner (round 15.2a); null: it waits until the end. */
+  readonly deadlineStap: number | null;
+  constructor(readonly casus: DienstMdoCasus, beginS: number, dt: number, deadlineS?: number) {
     this.beginStap = stapVan(beginS, dt);
+    this.deadlineStap = deadlineS === undefined ? null : stapVan(beginS + deadlineS, dt);
   }
   /** Can a proposal be put now (the meeting is open and nothing was decided)? */
   get kanVoorleggen(): boolean {
@@ -259,16 +377,60 @@ export class MdoTaak implements DienstTaak {
       this.wacht = null;
     }
   }
+  /** Decision 1a: at its deadline without a decision, the panel decides with its own leaning. */
+  zonderJou(k: number): boolean {
+    if (this.status !== 'open' || this.besluit || this.deadlineStap === null || k < this.deadlineStap) return false;
+    this.besluit = { stap: k, keuze: this.casus.neiging as string, waarom: '', zonderJou: true };
+    this.status = 'besloten zonder jou';
+    this.wacht = null;
+    return true;
+  }
   einde(): void {
     this.wacht = null;
     if (this.status === 'gepland' || this.status === 'open') this.status = 'niet afgerond';
   }
   get klaar(): boolean {
-    return this.status === 'besloten';
+    return this.status === 'besloten' || this.status === 'besloten zonder jou';
+  }
+}
+
+/**
+ * The telephone as a task (round 15.2a): the calls of the shift and the one line. The shift opens, answers and ends
+ * calls (they depend on the queue and the focus); this task holds them and closes what is open at the end.
+ */
+export class TelefoonTaak implements DienstTaak {
+  readonly id = 'telefoon';
+  readonly gesprekken: Gesprek[] = [];
+  gesprek(id: string): Gesprek | undefined {
+    return this.gesprekken.find((g) => g.id === id);
+  }
+  /** The call the learner is on (one line), or null. */
+  get lijn(): Gesprek | null {
+    return this.gesprekken.find((g) => g.status === 'aan de lijn') ?? null;
+  }
+  stap(): void {}
+  einde(k: number): void {
+    // T12: what was not answered by the end of the shift is "niet beantwoord", also a call on the line.
+    for (const g of this.gesprekken) if (OPEN_GESPREK.has(g.status)) {
+      g.status = 'niet beantwoord';
+      g.einde = k;
+    }
+  }
+  /** A planned or ringing call, or one on the line, keeps the shift open (lesson 39). */
+  get klaar(): boolean {
+    return this.gesprekken.every((g) => !OPEN_GESPREK.has(g.status));
   }
 }
 
 const ALARM_PRIO: Record<string, 'high' | 'medium' | 'low'> = { hoog: 'high', middel: 'medium', laag: 'low' };
+const PRIO_URGENTIE: Record<'high' | 'medium' | 'low', Urgentie> = { high: 'hoog', medium: 'middel', low: 'laag' };
+/** Register ids of the escalation times per alarm priority; an alarm of low priority does not escalate (A507). */
+const ESCALATIE_ID: Record<'high' | 'medium', { alarm: string; achterwacht: string }> = {
+  high: { alarm: 'dienst.alarm_escalatie_hoog_s', achterwacht: 'dienst.achterwacht_hoog_s' },
+  medium: { alarm: 'dienst.alarm_escalatie_middel_s', achterwacht: 'dienst.achterwacht_middel_s' },
+};
+const GESPREK_VERPLEEGKUNDIGE_ID = 'dienst.verpleegkundige_gesprek_s';
+type NieuwItem = Omit<WachtrijItem, 'id' | 'inBeeld' | 'gezien' | 'eind' | 'opgepakt' | 'teLaat' | 'gevolg' | 'deadline'> & { deadline?: number | null };
 const QUEUE_KINDS: ReadonlySet<LogEntry['kind']> = new Set(['alarm', 'uitslag', 'oproep']);
 
 export class Dienst {
@@ -276,6 +438,7 @@ export class Dienst {
   readonly dt: number;
   readonly ic: IcTaak;
   readonly mdo: MdoTaak;
+  readonly telefoon: TelefoonTaak;
   /** Tasks in the order the shift steps them; extra tasks (tests, round 15.2) come after the ICU and the MDO. */
   readonly taken: DienstTaak[];
   /** Time index: the number of shift steps taken. The shift time is stapIndex · dt. */
@@ -290,6 +453,8 @@ export class Dienst {
   readonly naStap: ((d: Dienst) => void)[] = [];
   private schuld = 0;
   private icLogGezien = 0;
+  /** Where the learner was before answering the phone: the focus returns there when the call ends. */
+  private voorTelefoon: DienstFocus = 'ic';
 
   constructor(raw: unknown, readonly ctx: DienstContext, extra: DienstTaak[] = []) {
     const fouten = dienstFouten(raw, ctx);
@@ -300,10 +465,19 @@ export class Dienst {
     const runner = new ScenarioRunner(scenario, { level: p.ic.niveau as Level | undefined, variant: p.ic.patient });
     this.dt = runner.runlog.dt;
     this.ic = new IcTaak(runner);
-    this.mdo = new MdoTaak(ctx.mdoCasus(p.mdo.casus) as DienstMdoCasus, p.mdo.begin_s, this.dt);
-    this.taken = [this.ic, this.mdo, ...extra];
-    this.log = { formaat: 'dsim-dienst-intern/1', preset: p, dt: this.dt, seed: runner.runlog.seed, regels: [], eind_stap: null, eind_reden: null, eind_t: null };
+    this.mdo = new MdoTaak(ctx.mdoCasus(p.mdo.casus) as DienstMdoCasus, p.mdo.begin_s, this.dt, p.mdo.deadline_s);
+    this.telefoon = new TelefoonTaak();
+    for (const c of p.telefoon) {
+      const begin = stapVan(c.begin_s, this.dt);
+      this.telefoon.gesprekken.push({
+        id: c.id, beller: c.beller, tekst: c.tekst, urgentie: c.urgentie, begin, deadline: stapVan(c.begin_s + c.deadline_s, this.dt),
+        duur: stapVan(c.duur_s, this.dt), keuzes: c.keuzes, gevolg: c.gevolg, status: 'gepland', item: null, opgenomen: null, einde: null, antwoord: null,
+      });
+    }
+    this.taken = [this.ic, this.mdo, this.telefoon, ...extra];
+    this.log = { formaat: DIENST_LOG_FORMAAT, preset: p, dt: this.dt, seed: runner.runlog.seed, regels: [], eind_stap: null, eind_reden: null, eind_t: null };
     this.openMdo();
+    this.openTelefoon();
   }
 
   get runner(): ScenarioRunner {
@@ -371,7 +545,8 @@ export class Dienst {
 
   /** Go to a task (or the overview); recorded at the current time index. Opening the ICU marks its queue as seen. */
   kies(focus: DienstFocus): void {
-    if (this.status !== 'loopt' || focus === this.focus) return;
+    // On the phone the learner cannot switch (hang up first); the phone itself is reached by answering a call.
+    if (this.status !== 'loopt' || focus === this.focus || focus === 'telefoon' || this.telefoon.lijn) return;
     this.focus = focus;
     this.log.regels.push({ stap: this.stapIndex, soort: 'focus', focus });
     this.markeerGezien();
@@ -380,7 +555,12 @@ export class Dienst {
   /** An action for a task, taken at the current time index (it takes effect in the next step). */
   handel(h: DienstHandeling): boolean {
     if (this.status !== 'loopt') return false;
-    if (h.taak === 'ic') {
+    if (h.taak === 'telefoon') {
+      if (!this.telefoonActie(h.actie)) return false;
+    } else if (this.telefoon.lijn) {
+      // Decision 2a: while on the phone the learner is not on the ICU nor in the meeting.
+      return false;
+    } else if (h.taak === 'ic') {
       if (this.runner.status !== 'running') return false;
       // Decision 1a: no MDO at the bed in a shift (it would hold its own clock and step the runner outside the shift).
       if (h.actie.type === 'mdo_request' || h.actie.type === 'mdo') return false;
@@ -402,8 +582,12 @@ export class Dienst {
     this.leesIc();
     this.sluitAlarmen();
     // The case on the ICU ended by itself in this step: say so in the queue (its own end modal is only on the ICU screen).
-    if (icLiep && this.ic.klaar) this.voegToe({ taak: 'ic', soort: 'ic_einde', stap: this.stapIndex, tekst: `De casus op de IC is afgelopen: ${this.runner.status}` });
+    if (icLiep && this.ic.klaar) this.voegToe({ taak: 'ic', soort: 'ic_einde', stap: this.stapIndex, urgentie: 'laag', tekst: `De casus op de IC is afgelopen: ${this.runner.status}` });
+    // Round 15.2a: deadlines of step k pass now, after the input of step k (picking up goes first, T10).
+    this.deadlines(k);
     this.openMdo();
+    this.openTelefoon();
+    this.eindGesprekZonderVraag();
     for (const f of this.naStap) f(this);
     // Every task, not only the ICU and the MDO: an extra task still running keeps the shift open (R15.1 B5).
     if (this.taken.every((t) => t.klaar)) this.beeindig('alles klaar');
@@ -431,11 +615,125 @@ export class Dienst {
 
   /** Queue items the learner has not seen yet. */
   nieuw(): WachtrijItem[] {
-    return this.wachtrij.filter((x) => !x.inBeeld && x.gezien === null);
+    // A call is new while it rings; one that ended (lapsed, given up) is no longer something to pick up.
+    return this.wachtrij.filter((x) => !x.inBeeld && x.gezien === null && (x.soort !== 'telefoon' || this.telefoon.gesprek(x.gesprek ?? '')?.status === 'gaat over'));
   }
 
   private openMdo(): void {
-    if (this.mdo.openOp(this.stapIndex)) this.voegToe({ taak: 'mdo', soort: 'mdo_begin', stap: this.stapIndex, tekst: `MDO begint: ${this.mdo.casus.titel}` });
+    if (this.mdo.openOp(this.stapIndex)) this.voegToe({ taak: 'mdo', soort: 'mdo_begin', stap: this.stapIndex, urgentie: this.preset.mdo.urgentie, deadline: this.mdo.deadlineStap, tekst: `MDO begint: ${this.mdo.casus.titel}` });
+  }
+
+  /** Planned calls start ringing at their begin step. */
+  private openTelefoon(): void {
+    for (const g of this.telefoon.gesprekken) {
+      if (g.status !== 'gepland' || this.stapIndex < g.begin) continue;
+      g.status = 'gaat over';
+      g.item = this.voegToe({ taak: 'telefoon', soort: 'telefoon', stap: g.begin, urgentie: g.urgentie, deadline: g.deadline, gesprek: g.id, tekst: `${g.beller} belt` }).id;
+    }
+  }
+
+  private telefoonActie(a: TelefoonActie): boolean {
+    const k = this.stapIndex;
+    const lijn = this.telefoon.lijn;
+    if (a.type === 'opnemen') {
+      const g = this.telefoon.gesprek(a.gesprek);
+      if (lijn || !g || g.status !== 'gaat over') return false;
+      g.status = 'aan de lijn';
+      g.opgenomen = k;
+      const x = this.wachtrij.find((y) => y.id === g.item) as WachtrijItem;
+      x.gezien = k;
+      this.pak(x, k);
+      this.voorTelefoon = this.focus;
+      this.focus = 'telefoon';
+      return true;
+    }
+    if (!lijn || lijn.opgenomen === null) return false;
+    if (a.type === 'antwoord') {
+      if (k < lijn.opgenomen + lijn.duur || !lijn.keuzes.some((c) => c.id === a.keuze)) return false;
+      lijn.antwoord = { stap: k, keuze: a.keuze };
+      this.sluitGesprek(lijn, 'beantwoord', k);
+      return true;
+    }
+    // Hanging up before an answer: the conversation was broken off (lesson 5), the answer can no longer be given.
+    this.sluitGesprek(lijn, 'afgebroken', k);
+    return true;
+  }
+
+  private sluitGesprek(g: Gesprek, status: GesprekStatus, k: number): void {
+    g.status = status;
+    g.einde = k;
+    this.focus = this.voorTelefoon;
+    this.markeerGezien();
+  }
+
+  /** A call without a question (the nurse) ends by itself when its conversation is over. */
+  private eindGesprekZonderVraag(): void {
+    const g = this.telefoon.lijn;
+    if (g && g.keuzes.length === 0 && g.opgenomen !== null && this.stapIndex >= g.opgenomen + g.duur) this.sluitGesprek(g, 'beantwoord', this.stapIndex);
+  }
+
+  /** Deadlines that fall on step k, after the tasks took that step. */
+  private deadlines(k: number): void {
+    this.vervalVerpleegkundige(this.stapIndex);
+    const v = this.runner.params.values;
+    const stappen = (id: string) => stapVan(v[id] ?? Number.NaN, this.dt);
+    // An alarm nobody saw and that still sounds is phoned through by the nurse (not after the case ended).
+    for (const a of this.wachtrij) {
+      if (a.soort !== 'alarm' || a.deadline === null || a.deadline > k || a.opgepakt !== null || a.gevolg !== null) continue;
+      if ((a.eind !== null && a.eind <= a.deadline) || this.runner.status !== 'running') continue;
+      const prio = a.prioriteit === 'high' ? 'high' : 'medium';
+      const bed = this.runner.scenario.patient.bed;
+      const beller = `Verpleegkundige ${bed}`;
+      const id = `${VERPLEEG_PREFIX}${a.id}`;
+      const g: Gesprek = {
+        id, beller, tekst: `${beller} belt over een alarm dat niemand heeft gezien.`, urgentie: a.urgentie, begin: k, deadline: k + stappen(ESCALATIE_ID[prio].achterwacht),
+        duur: stappen(GESPREK_VERPLEEGKUNDIGE_ID), keuzes: [], gevolg: `Achterwacht ingeschakeld: niemand nam op toen de verpleegkundige van ${bed} belde.`,
+        alarm: a.alarm, bron: a.id, status: 'gaat over', item: null, opgenomen: null, einde: null, antwoord: null,
+      };
+      this.telefoon.gesprekken.push(g);
+      // The text names no alarm label (it may name a rhythm); the app shows the label as the monitor setting allows.
+      const x = this.voegToe({ taak: 'telefoon', soort: 'telefoon', stap: k, urgentie: g.urgentie, deadline: g.deadline, gesprek: id, bron: a.id, alarm: a.alarm, tekst: `${beller} belt: een alarm (${a.urgentie}), al ${(k - a.stap) * this.dt} s` });
+      g.item = x.id;
+      a.gevolg = x.id;
+    }
+    // A ringing call that passes its deadline: the caller gives up, with the call's consequence.
+    for (const g of this.telefoon.gesprekken) {
+      if (g.status !== 'gaat over' || g.deadline > k) continue;
+      g.status = 'niet opgenomen';
+      g.einde = k;
+      const x = this.wachtrij.find((y) => y.id === g.item) as WachtrijItem;
+      x.gevolg = this.gevolg(g.alarm !== undefined ? 'ic' : 'telefoon', k, g.urgentie, g.gevolg, x.id);
+    }
+    // Decision 1a: the MDO decides without the learner.
+    if (this.mdo.zonderJou(k)) {
+      const x = this.wachtrij.find((y) => y.soort === 'mdo_begin') as WachtrijItem;
+      x.gevolg = this.gevolg('mdo', k, x.urgentie, `Het MDO heeft besloten zonder jou: ${this.mdo.casus.titel}`, x.id);
+    }
+  }
+
+  /** A consequence: a queue item (the pager rings for it) and a line in the shift log. */
+  private gevolg(taak: WachtrijTaak, k: number, urgentie: Urgentie, tekst: string, bron: number): number {
+    const x = this.voegToe({ taak, soort: 'gevolg', stap: k, urgentie, tekst, bron });
+    this.log.regels.push({ stap: k, soort: 'gevolg', item: x.id, tekst });
+    return x.id;
+  }
+
+  /** The nurse stops ringing once the learner saw the alarm or the alarm ended: she sees someone is coming. */
+  private vervalVerpleegkundige(k: number): void {
+    for (const g of this.telefoon.gesprekken) {
+      if (g.status !== 'gaat over' || g.bron === undefined) continue;
+      const a = this.wachtrij.find((y) => y.id === g.bron) as WachtrijItem;
+      if (a.opgepakt !== null || a.eind !== null) {
+        g.status = 'vervallen';
+        g.einde = k;
+      }
+    }
+  }
+
+  private pak(x: WachtrijItem, k: number): void {
+    if (x.opgepakt !== null) return;
+    x.opgepakt = k;
+    x.teLaat = x.deadline === null ? null : Math.max(0, k - x.deadline);
   }
 
   /** New ICU log entries of the kinds the queue carries become items (seen at once if the ICU is on screen). */
@@ -450,21 +748,27 @@ export class Dienst {
         const m = /^Alarm \((hoog|middel|laag)\)/.exec(e.text);
         const prio = ALARM_PRIO[m?.[1] ?? ''] ?? 'low';
         const ep = [...this.runner.alarmEpisodes].reverse().find((x) => x.id === e.ref);
-        this.voegToe({ taak: 'ic', soort: 'alarm', stap, prioriteit: prio, alarm: e.ref, tekst: ep?.label ?? 'alarm' });
+        const esc = prio === 'low' ? null : this.runner.params.values[ESCALATIE_ID[prio].alarm];
+        const deadline = esc === null || esc === undefined ? null : stap + stapVan(esc, this.dt);
+        this.voegToe({ taak: 'ic', soort: 'alarm', stap, prioriteit: prio, urgentie: PRIO_URGENTIE[prio], deadline, alarm: e.ref, tekst: ep?.label ?? 'alarm' });
       } else if (e.kind === 'uitslag') {
         // Two texts in the runner: a result that comes later ("Uitslag beschikbaar: <name> (afgenomen …)") and one that is
         // ready at once ("Bevinding: <test>"). The queue names the test, without the time it was taken.
         const later = /^Uitslag beschikbaar: (.*?) \(afgenomen/.exec(e.text)?.[1];
         const direct = /^Bevinding: (.*)$/.exec(e.text)?.[1];
         const tekst = later !== undefined ? `Uitslag beschikbaar: ${later}` : `Bevinding beschikbaar: ${TEST_NAME[direct as InterpretableTest] ?? direct ?? 'onderzoek'}`;
-        this.voegToe({ taak: 'ic', soort: 'uitslag', stap, tekst });
-      } else this.voegToe({ taak: 'ic', soort: 'oproep', stap, tekst: oproepTekst(this.runner, e.ref) });
+        this.voegToe({ taak: 'ic', soort: 'uitslag', stap, urgentie: 'laag', tekst });
+      } else this.voegToe({ taak: 'ic', soort: 'oproep', stap, urgentie: 'middel', tekst: oproepTekst(this.runner, e.ref) });
     }
   }
 
-  private voegToe(x: Omit<WachtrijItem, 'id' | 'inBeeld' | 'gezien' | 'eind'>): void {
-    const inBeeld = this.focus === x.taak;
-    this.wachtrij.push({ ...x, id: this.wachtrij.length + 1, inBeeld, gezien: inBeeld ? x.stap : null, eind: null });
+  private voegToe(x: NieuwItem): WachtrijItem {
+    // A call is never "in view": it is picked up by answering it.
+    const inBeeld = this.focus === x.taak && x.soort !== 'telefoon';
+    const item: WachtrijItem = { ...x, deadline: x.deadline ?? null, id: this.wachtrij.length + 1, inBeeld, gezien: inBeeld ? x.stap : null, eind: null, opgepakt: null, teLaat: null, gevolg: null };
+    if (inBeeld) this.pak(item, x.stap);
+    this.wachtrij.push(item);
+    return item;
   }
 
   /** Les 15: an alarm item records when its alarm episode ended (the episode that started at the item's step). */
@@ -476,9 +780,21 @@ export class Dienst {
     }
   }
 
+  /**
+   * Opening a task marks its items as seen and picked up. A call is picked up only by answering it; what a missed call
+   * led to has no task screen of its own and is seen in the overview. (ICU items stay unseen in the overview, 15.1 D5.)
+   */
   private markeerGezien(): void {
-    if (this.focus !== 'ic' && this.focus !== 'mdo') return;
-    for (const x of this.wachtrij) if (x.taak === this.focus && x.gezien === null) x.gezien = this.stapIndex;
+    const f = this.focus;
+    if (f === 'telefoon') return;
+    for (const x of this.wachtrij) {
+      if (x.gezien !== null || x.soort === 'telefoon') continue;
+      if (x.taak === f || (f === 'overzicht' && x.taak === 'telefoon')) {
+        x.gezien = this.stapIndex;
+        this.pak(x, this.stapIndex);
+      }
+    }
+    this.vervalVerpleegkundige(this.stapIndex);
   }
 }
 
@@ -499,6 +815,7 @@ function oproepTekst(r: ScenarioRunner, ref: string | undefined): string {
  * actions of a time index are applied in the order they were recorded, before that step is taken.
  */
 export function speelDienstNa(log: DienstLog, ctx: DienstContext, extra: DienstTaak[] = []): Dienst {
+  if (log.formaat !== DIENST_LOG_FORMAAT) throw new Error(`Deze dienstlog heeft formaat ${String(log.formaat)}; alleen ${DIENST_LOG_FORMAAT} speelt na.`);
   const d = new Dienst(log.preset, ctx, extra);
   if (d.log.seed !== log.seed) throw new Error(`De dienstlog hoort bij een andere patiënt (seed ${log.seed}, deze preset geeft ${d.log.seed}).`);
   const per = new Map<number, DienstRegel[]>();
@@ -507,7 +824,8 @@ export function speelDienstNa(log: DienstLog, ctx: DienstContext, extra: DienstT
   while (d.status === 'loopt' && d.stapIndex <= end) {
     for (const r of per.get(d.stapIndex) ?? []) {
       if (r.soort === 'focus') d.kies(r.focus);
-      else d.handel(r.taak === 'ic' ? { taak: 'ic', actie: r.actie } : { taak: 'mdo', actie: r.actie });
+      // A consequence is the shift's own doing: the replay produces it again.
+      else if (r.soort === 'handeling') d.handel({ taak: r.taak, actie: r.actie } as DienstHandeling);
     }
     if (d.stapIndex === end) break;
     d.stap();

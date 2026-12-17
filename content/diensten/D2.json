@@ -1,0 +1,54 @@
+{
+  "id": "D2",
+  "titel": "Dagdienst met de telefoon: een patiënt op de IC, een MDO-bespreking en telefoontjes",
+  "beschrijving": "Als D1, maar nu met gevolgen. Een alarm waar niemand naar kijkt, belt de verpleegkundige door; neem je dan niet op, dan belt zij de achterwacht. Het MDO wacht tien minuten op je en besluit daarna zonder jou. De telefoon gaat: opnemen kost tijd, en zolang je belt zie je de IC niet. Eén lijn.",
+  "ic": { "scenario": "V6", "patient": 0 },
+  "mdo": { "casus": "M2", "begin_s": 300, "deadline_s": 600, "urgentie": "middel" },
+  "duur_s": 1800,
+  "telefoon": [
+    {
+      "id": "seh",
+      "beller": "SEH",
+      "tekst": "De SEH-arts heeft een zuigeling van zes weken met een souffle en een saturatie die lager is dan verwacht, en wil weten wat je adviseert.",
+      "urgentie": "hoog",
+      "begin_s": 600,
+      "deadline_s": 120,
+      "duur_s": 40,
+      "keuzes": [
+        { "id": "echo", "label": "Vraag de kindercardioloog om een echo en kom zelf kijken als het MDO klaar is" },
+        { "id": "opnemen", "label": "Laat het kind meteen naar de IC komen" },
+        { "id": "afwachten", "label": "Adviseer afwachten en terugbellen bij verslechtering" }
+      ],
+      "gevolg": "De SEH kreeg geen antwoord en belt de achterwacht."
+    },
+    {
+      "id": "afdeling",
+      "beller": "Afdeling kindercardiologie",
+      "tekst": "De verpleegkundige van de afdeling meldt dat een patiënt die gisteren geopereerd is, het laatste uur veel drainproductie heeft.",
+      "urgentie": "middel",
+      "begin_s": 1000,
+      "deadline_s": 180,
+      "duur_s": 30,
+      "keuzes": [
+        { "id": "langs", "label": "Ik kom langs; meet intussen opnieuw en houd de drain bij" },
+        { "id": "chirurg", "label": "Bel de dienstdoende chirurg" },
+        { "id": "afwachten", "label": "Noteer het en bel terug als het meer wordt" }
+      ],
+      "gevolg": "De afdeling kreeg geen antwoord en belt de achterwacht."
+    },
+    {
+      "id": "lab",
+      "beller": "Laboratorium",
+      "tekst": "Het lab belt een kritieke kaliumwaarde van bed 1 door. (Het model van deze casus rekent geen kalium; dit is alleen een bericht.)",
+      "urgentie": "hoog",
+      "begin_s": 1300,
+      "deadline_s": 90,
+      "duur_s": 20,
+      "keuzes": [
+        { "id": "herhaal", "label": "Vraag een herhaling en controleer de afname" },
+        { "id": "noteer", "label": "Noteer de waarde; je kijkt er zo naar" }
+      ],
+      "gevolg": "Het lab kreeg geen antwoord en meldt de waarde aan de achterwacht."
+    }
+  ]
+}
