@@ -581,7 +581,7 @@ describe('Ronde 10.2 L13: de dubbele greep, per vaste stap', () => {
   }, 120_000);
 
   /** Both hold the needle in the tissue (two holes); then the forceps moves away across the wound at 20 mm/s. */
-  function pull(o: Parameters<typeof attempt>[1], rate: number | 'reeks', holes: 1 | 2 = 2) {
+  function pull(o: Parameters<typeof attempt>[1], rate: number | 'reeks', holes: 1 | 2 = 2, speed = 20) {
     const s = holes === 2 ? bitten('pp5_h13_rond', 40, o) : attempt('pp5_h13_rond', o);
     if (holes === 1) {
       for (let i = 1; i <= 40; i++) s.sim.update(FRAME, [s.b.c[0], s.b.c[1] + 10 - (10 * i) / 40, s.b.c[2]], s.b.phiE - 8, 0, 0, s.hands.f);
@@ -596,12 +596,55 @@ describe('Ronde 10.2 L13: de dubbele greep, per vaste stap', () => {
     let t = 0;
     for (const dt of frames(rate, 0.6)) {
       t += dt;
-      s.hands.f = { ...s.hands.f, p: [p0[0] + 20 * t, p0[1], p0[2]] };
+      s.hands.f = { ...s.hands.f, p: [p0[0] + speed * t, p0[1], p0[2]] };
       s.hands.frame(dt);
     }
     const first = s.sim.events.slice(n0).find((e) => e.kind === 'scheur' || (e.kind === 'pincet' && /glipt/.test(e.text)));
     return { s, first, t0 };
   }
+
+  /** The fixed step a moment falls in (steps count from the start of the task, 1/120 s by the register). */
+  const stepOf = (sim: OrSim, t: number) => Math.floor((t - sim.tStart) * 120 + 1e-9);
+
+  it('L13 tegenlezing T3: glippen ligt binnen de stap, en een scheur in dezelfde stap komt vóór het glippen; dan houdt het pincet vast', () => {
+    // The slip falls on its own moment within a step, not at a step end.
+    const glip = pull({ forceps: { needleHold: 0.5 } }, 60);
+    const at = (glip.first?.t as number) - glip.s.sim.tStart;
+    expect(Math.abs(at * 120 - Math.round(at * 120)), 'niet op een stapgrens').toBeGreaterThan(1e-6);
+    // Both limits passed in one step (one hole, a soft needle holder hand, hold force 4,75 N, 80 mm/s).
+    const both = pull({ forceps: { needleHold: 4.75, kHolder: 0.5 } }, 60, 1, 80);
+    const ev = both.s.sim.events;
+    const tear = ev.find((e) => e.kind === 'scheur');
+    const slip = ev.find((e) => e.kind === 'pincet' && /glipt/.test(e.text));
+    expect(tear, 'een scheur').toBeTruthy();
+    expect(slip, 'en later glippen').toBeTruthy();
+    expect((tear as { t: number }).t).toBeLessThan((slip as { t: number }).t);
+    // The slip of the step of the tear is not counted: it slips in a later step.
+    expect(stepOf(both.s.sim, (slip as { t: number }).t)).toBeGreaterThan(stepOf(both.s.sim, (tear as { t: number }).t));
+  }, 60_000);
+
+  it('L13 tegenlezing T1: de stijfheid van de gaten is die van de fysica: wat het paneel de gaten laat dragen, dragen ze, in x, y en z', () => {
+    for (const dir of [[1, 0, 0], [0, 1, 0], [0, 0, 1]] as Vec3[]) {
+      const s = bitten();
+      vang(s);
+      // The holes may already be dragged a little by the bite: what the difference adds is compared, per hole as a vector.
+      const vec = () => s.sim.deform.drags.map((q) => { const n = Math.hypot(...q.d) || 1; return [q.f * q.d[0] / n, q.f * q.d[1] / n, q.f * q.d[2] / n] as Vec3; });
+      const was = vec();
+      const p0 = s.hands.f.p;
+      s.hands.forcepsTo({ p: [p0[0] + 0.3 * dir[0], p0[1] + 0.3 * dir[1], p0[2] + 0.3 * dir[2]] }, 6);
+      s.hands.still(2);
+      const d = s.sim.dubbel as NonNullable<OrSim['dubbel']>;
+      const holes = s.sim.deform.drags.reduce((a, x) => a + x.f, 0);
+      expect(d.gaten, `${dir}`).toBe(2);
+      expect(Math.abs(d.weefsel - holes), `${dir}: paneel = gaten`).toBeLessThan(1e-12);
+      // Along the difference the springs balance: kw·|x| is the holes' load in that direction (the rest is across it).
+      const xn = Math.hypot(...d.x);
+      const now = vec();
+      expect(now.length, `${dir}`).toBe(was.length);
+      const along = now.reduce((a, v, i) => a + dot([v[0] - (was[i] as Vec3)[0], v[1] - (was[i] as Vec3)[1], v[2] - (was[i] as Vec3)[2]], d.x) / xn, 0);
+      expect(Math.abs(d.kw * xn - along) / along, `${dir}: kw·|x| tegen de gaten langs het verschil (${d.kw * xn} tegen ${along})`).toBeLessThan(0.05);
+    }
+  }, 120_000);
 
   it('L13 binnen het bereik: eerst glippen (houdkracht 0,5 N) of eerst scheuren (zachte hand aan de naaldvoerder, houdkracht 5 N)', () => {
     const glip = pull({ forceps: { needleHold: 0.5 } }, 60);
@@ -806,20 +849,26 @@ describe('Ronde 10.2 L16: naspelen, debrief en labels', () => {
 });
 
 describe('Ronde 10.2 L17: een proef voor de dubbele greep', () => {
-  it('L17 de voorspelling komt uit dezelfde code als de simulatie, en het protocol staat klaar', () => {
-    const s = bitten();
-    vang(s);
-    s.hands.forcepsTo({ p: [s.hands.f.p[0] + 0.25, s.hands.f.p[1], s.hands.f.p[2]] }, 5);
-    s.hands.still(2);
-    const d = s.sim.dubbel as NonNullable<OrSim['dubbel']>;
-    const pred = verdeelGreep(d.delta, s.fsp.kHolder, s.fsp.kForceps, d.kw);
-    expect(pred.x).toEqual(d.x);
-    expect(pred.pincet).toBe(d.pincet);
+  it('L17 de tabel van het protocol is wat de simulatie nu geeft (pincet star verschoven, na de uitsteek), en het protocol meet het', () => {
     const doc = new URL('../../../../docs/kalibratie/R10-dubbele-greep.md', import.meta.url);
     expect(existsSync(doc)).toBe(true);
     const text = readFileSync(doc, 'utf8');
     expect(text).toMatch(/verdeelGreep/);
     expect(text).toMatch(/houdkracht/);
+    // The row of the protocol: two holes, the forceps 0,25 mm along the wound.
+    const row = text.split('\n').find((l) => l.startsWith('| na de uitsteek (2 gaten) | 0,25 |'));
+    expect(row, 'de rij staat in het protocol').toBeTruthy();
+    const cells = (row as string).split('|').map((c) => c.trim());
+    const num = (i: number) => parseFloat((cells[i] as string).replace(',', '.'));
+    const s = bitten();
+    vang(s);
+    s.hands.forcepsTo({ p: [s.hands.f.p[0] + 0.25, s.hands.f.p[1], s.hands.f.p[2]] }, 6);
+    s.hands.still(2);
+    const d = s.sim.dubbel as NonNullable<OrSim['dubbel']>;
+    expect(d.kw.toFixed(2).replace('.', ',')).toBe(cells[3]);
+    expect(Math.hypot(...d.x).toFixed(3).replace('.', ',')).toBe(cells[4]);
+    expect(d.pincet.toFixed(2).replace('.', ',')).toBe(cells[5]);
+    expect(Math.abs(num(7) - d.weefsel)).toBeLessThan(0.006);
   }, 60_000);
 });
 
@@ -864,4 +913,70 @@ describe('Ronde 10.2 L16: de lijst van wat mag veranderen', () => {
       expect(createHash('sha256').update(marked.join('\n')).digest('hex'), `${f}: gemerkte regels`).toBe(entry.marked);
     }
   });
+});
+
+describe('Ronde 10.2: tegenlezing', () => {
+  it('T2 het wiel draait de naald in het pincet alleen na de uitsteek: met alleen het pincet kun je geen steek zetten door te draaien', () => {
+    const s = attempt();
+    vang(s);
+    s.sim.release();
+    s.hands.still(2);
+    expect(s.sim.houder).toBe('pincet');
+    // The forceps lowered so that the needle's centre is over the textbook bite, then the wheel.
+    const c = s.sim.pose().c;
+    s.hands.forcepsTo({ p: [s.hands.f.p[0] + s.b.c[0] - c[0], s.hands.f.p[1] + s.b.c[1] - c[1], s.hands.f.p[2] + s.b.c[2] - c[2]] }, 30);
+    const theta = s.sim.pose().theta;
+    s.hands.wheel(400);
+    expect(Math.abs(s.sim.pose().theta - theta)).toBeLessThan(1e-9);
+    expect(s.sim.events.filter((e) => /alleen na de uitsteek/.test(e.text)).length).toBe(1);
+    s.sim.pullThrough();
+    expect(s.sim.stitches.length).toBe(0);
+  }, 60_000);
+
+  it('T5 (les 11): een houdkracht, handstijfheid of puntdeel van nul of minder geeft een fout bij de start, met het id; een export met zo een waarde wordt geweigerd', () => {
+    const bad: [Partial<ForcepsSpec>, RegExp][] = [
+      [{ kHolder: 0 }, /naaldvoerder\.handstijfheid_n_mm/],
+      [{ kForceps: -1 }, /pincet\.handstijfheid_n_mm/],
+      [{ needleHold: 0 }, /pincet\.houdkracht_naald_n/],
+      [{ crossShare: 0 }, /pincet\.kruis_deel/],
+      [{ crossShare: 1.5 }, /pincet\.kruis_deel/],
+      [{ needleHold: Number.NaN }, /pincet\.houdkracht_naald_n/],
+    ];
+    for (const [f, id] of bad) expect(() => attempt('pp5_h13_rond', { forceps: f }), JSON.stringify(f)).toThrow(id);
+    const good = attempt();
+    const json = exportAttempt(attemptOf(good.sim));
+    const broken = { ...json, setup: { ...json.setup, forceps: { ...json.setup?.forceps, kHolder: 0 } } };
+    expect(() => readExport(JSON.stringify(broken))).toThrow(/kan niet worden nagespeeld/);
+  });
+
+  it('T6 loslaten met een verschil tussen de handen: geen sprong, en daarna volgt de naald het pincet', () => {
+    const s = bitten();
+    vang(s);
+    const p0 = s.hands.f.p;
+    s.hands.forcepsTo({ p: [p0[0] + 0.3, p0[1], p0[2]] }, 6);
+    s.hands.still(2);
+    expect(Math.hypot(...((s.sim.dubbel as NonNullable<OrSim['dubbel']>).x))).toBeGreaterThan(0.01);
+    const before = s.sim.pose();
+    expect(s.sim.release()).toBe(true);
+    s.hands.still(2);
+    expect(jump(before, s.sim.pose())).toBeLessThan(1e-9);
+    s.hands.forcepsTo({ p: [s.hands.f.p[0] + 0.5, s.hands.f.p[1], s.hands.f.p[2]] }, 10);
+    expect(s.sim.pose().c[0] - before.c[0]).toBeCloseTo(0.5, 9);
+  }, 60_000);
+
+  it('T7 na vallen: geladen zoals je laatst laadde, niet de standaardlading', () => {
+    const s = attempt();
+    expect(s.sim.grasp(0.45, 85)).toBe(true);
+    for (let i = 1; i <= 40; i++) s.sim.update(FRAME, [s.b.c[0], s.b.c[1] + 10 - (10 * i) / 40, s.b.c[2]], s.b.phiE - 8, 0, 0, s.hands.f);
+    driveIdeal(s.sim, { c: s.b.c, yaw: 0, roll: 0 }, s.b.phiE - 8, s.b.phiX + 40, FRAME);
+    s.hands.hand = s.sim.pose();
+    vang(s);
+    s.sim.release();
+    s.hands.still(2);
+    uitdraaien(s);
+    s.hands.open(s.fsp.maxOpening);
+    expect(s.sim.gevallen).toBe(1);
+    expect(s.sim.grip).toMatchObject({ at: 0.45, angle: 85 });
+    expect(s.sim.events.find((e) => /De naald valt/.test(e.text))?.text).toMatch(/45 % van de draad naar de punt, 85°/);
+  }, 60_000);
 });
