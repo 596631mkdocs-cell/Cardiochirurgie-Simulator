@@ -722,7 +722,7 @@ describe('Review R11.1, tegenlezing T4: andere uitkomst, andere modelversie', ()
     expect(old.events.map((e) => e.text)).toContain('Doel 1 geraakt (0,0 mm van het midden).');
     expect(OK_MODEL).toBe('ok-11.4'); // P7 M1 · Q7 R1
     const r = readExport(file);
-    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-11\.1; dit is ok-11\.3\)/); // P7 M1 · Q7 R1
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-11\.1; dit is ok-11\.4\)/); // P7 M1 · Q7 R1
     expect(r.same).toBe(false);
     expect(r.attempt.sim.events.map((e) => e.text)).toContain('Naast het doel (7,2 mm).');
   });
