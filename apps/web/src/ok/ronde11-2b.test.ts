@@ -1016,7 +1016,7 @@ describe('Review R11.2: herstel', () => {
       expect([old.model, old.format], f.name).toEqual(['ok-11.2', 'dsim-or-poses/6']);
       expect(old.events.map((e) => e.kind), f.name).toEqual(f.kinds);
       const r = readExport(text);
-      expect(r.note, f.name).toMatch(/ander model van de OK-fysica \(ok-11\.2; dit is ok-11\.3\)/); // Q7 R1
+      expect(r.note, f.name).toMatch(/ander model van de OK-fysica \(ok-11\.2; dit is ok-11\.4\)/); // Q7 R1
       expect(r.note, f.name).toMatch(/kan verschillen van de oorspronkelijke poging/);
       // Played now, the bite goes in (as on 11.2b); against the export of 11.2a that is another outcome, and it says so.
       expect(r.attempt.sim.events.map((e) => e.kind)).toEqual(['ruisvloer', 'pincet', 'insteek', 'klaar']);
