@@ -1,6 +1,6 @@
 // Ronde 18B, probe: vijf onderbouwingen voor M2 (Fallot) door de echte provider, om te zien of Haiku voldoende is of
 // dat Sonnet nodig is. Doet echte API-aanroepen (kosten: enkele centen); nooit in de CI.
-// Gebruik: ANTHROPIC_API_KEY=... npx vite-node scripts/dev/r18_mdo_probe.ts [model ...] [--schrijf]
+// Gebruik: ANTHROPIC_API_KEY=... (of DSIM_ANTHROPIC_KEY=...) npx vite-node scripts/dev/r18_mdo_probe.ts [model ...] [--schrijf]
 // Zonder model: claude-haiku-5-5 en claude-sonnet-5-5. Met --schrijf: de uitvoer naar docs/ronde-18-probe.md.
 // Zonder ANTHROPIC_API_KEY gaat er een plaatsvervanger mee (een netwerkproxy die de sleutel zelf toevoegt).
 import { writeFileSync } from 'node:fs';
@@ -30,7 +30,9 @@ const schrijf = args.includes('--schrijf');
 const modellen = args.filter((a) => !a.startsWith('--'));
 if (!modellen.length) modellen.push('claude-haiku-5-5', 'claude-sonnet-5-5');
 
-const apiKey = process.env.ANTHROPIC_API_KEY ?? 'plaatsvervanger-de-proxy-voegt-de-sleutel-toe';
+// The cloud runtime strips ANTHROPIC_API_KEY from sessions (it is reserved for the session itself), so a
+// second name is accepted: DSIM_ANTHROPIC_KEY.
+const apiKey = process.env.ANTHROPIC_API_KEY ?? process.env.DSIM_ANTHROPIC_KEY ?? 'plaatsvervanger-de-proxy-voegt-de-sleutel-toe';
 const out: string[] = [`Probe ronde 18B, ${new Date().toISOString().slice(0, 10)}: M2, vijf onderbouwingen, modellen ${modellen.join(', ')}.`, ''];
 
 for (const model of modellen) {
