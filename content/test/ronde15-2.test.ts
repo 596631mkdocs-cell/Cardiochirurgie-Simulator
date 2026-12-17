@@ -387,10 +387,14 @@ describe('T10: replay en beeldreeks met deadlines', () => {
       expect(item(d, (x) => x.telefoon === 'seh').deadline).toBe(dl);
       expect(hoogInMdo(d).teLaat).toBe(0);
       expect(item(d, (x) => x.telefoon === 'seh').teLaat).toBe(0);
-      expect(d.wachtrij.some((x) => x.bron !== null)).toBe(false);
+      expect(d.wachtrij.some((x) => x.bron !== null && x.bron !== hoogInMdo(d).id && x.bron !== item(d, (y) => y.telefoon === 'seh').id)).toBe(false);
+      expect(d.wachtrij.some((x) => x.bron === hoogInMdo(d).id)).toBe(false);
     }
-    const kern = (d: Dienst) => d.wachtrij.map((x) => [x.id, x.soort, x.opgepakt, x.teLaat, x.gevolg]);
+    const kern = (d: Dienst) => d.wachtrij.filter((x) => x.soort !== 'gevolg').map((x) => [x.id, x.soort, x.opgepakt, x.teLaat]);
     expect(kern(b)).toEqual(kern(a));
+    // Aanvulling A1: opnemen en meteen ophangen (b) is geen antwoord; de SEH krijgt dan het gevolg op de deadline.
+    expect(a.wachtrij.some((x) => x.soort === 'gevolg')).toBe(false);
+    expect(b.wachtrij.filter((x) => x.soort === 'gevolg').map((x) => x.tekst)).toEqual([expect.stringMatching(/zonder antwoord/)]);
     // Wat wel van de volgorde afhangt, is waar je eindigt: eerst opnemen en dan naar de IC hangt op (één lijn).
     expect([a.focus, a.telefoon.gesprek('seh')?.status]).toEqual(['telefoon', 'aan de lijn']);
     expect([b.focus, b.telefoon.gesprek('seh')?.status]).toEqual(['ic', 'afgebroken']);

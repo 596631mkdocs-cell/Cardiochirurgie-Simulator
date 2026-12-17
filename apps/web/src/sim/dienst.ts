@@ -148,7 +148,9 @@ function itemTekst(d: Dienst, x: WachtrijItem, namesRhythms: boolean): string {
   // The nurse's call names the alarm as the monitor does (the core text avoids blind terms whatever the setting).
   if (x.soort === 'telefoon' && x.alarm !== undefined && x.bron !== null) {
     const a = d.wachtrij.find((y) => y.id === x.bron);
-    if (a) return escalatieTekst(x.beller ?? '', alarmLabel({ id: a.alarm ?? '', label: a.tekst }, namesRhythms), (x.stap - a.stap) * d.dt);
+    // Tegenlezing aanvulling T3: a lapsed call says so in the queue too, not only in the overview.
+    const vervallen = d.telefoon.gesprek(x.telefoon ?? '')?.status === 'vervallen' ? ' (vervallen)' : '';
+    if (a) return escalatieTekst(x.beller ?? '', alarmLabel({ id: a.alarm ?? '', label: a.tekst }, namesRhythms), (x.stap - a.stap) * d.dt) + vervallen;
   }
   return x.tekst;
 }
@@ -211,6 +213,8 @@ function teLaatTekst(x: WachtrijItem, dt: number, d?: Dienst): string {
   // Tegenlezing T3: picking up and hanging up is not an answer; say so rather than "op tijd".
   const g = x.telefoon === undefined || !d ? undefined : d.telefoon.gesprek(x.telefoon);
   if (g?.status === 'afgebroken' && x.teLaat !== null) return `opgehangen zonder antwoord${x.teLaat > 0 ? ` (${x.teLaat * dt} s te laat opgenomen)` : ''}`;
+  // Aanvulling A2: the nurse's call lapsed because her alarm stopped or the case ended; not "op tijd", not "niet opgepakt".
+  if (g?.status === 'vervallen') return 'vervallen: het alarm waarover zij belde stopte of de casus eindigde; geen achterwacht. Dat zegt niets over hoe het met de patiënt gaat';
   if (x.teLaat === null) return 'niet opgepakt';
   return x.teLaat === 0 ? 'op tijd' : `${x.teLaat * dt} s te laat`;
 }
