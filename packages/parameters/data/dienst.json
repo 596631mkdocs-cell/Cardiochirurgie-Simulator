@@ -1,0 +1,84 @@
+{
+ "group": "dienst",
+ "title": "De dienst: na hoeveel tijd een niet gezien alarm wordt doorgebeld en de achterwacht wordt ingeschakeld (ronde 15.2)",
+ "row_format": [
+  "population",
+  "value",
+  "range_low",
+  "range_high"
+ ],
+ "parameters": [
+  {
+   "id": "dienst.alarm_escalatie_hoog_s",
+   "description": "Een alarm met hoge prioriteit dat de dienstdoende niet ziet: tijd tot de verpleegkundige belt",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 15.2 (eigen modelkeuze, geen bron gecontroleerd; lokale afspraak, expert opinion nodig, V374)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     30,
+     180
+    ]
+   ]
+  },
+  {
+   "id": "dienst.alarm_escalatie_middel_s",
+   "description": "Een alarm met middelhoge prioriteit dat de dienstdoende niet ziet: tijd tot de verpleegkundige belt (een alarm met lage prioriteit wordt niet doorgebeld)",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 15.2 (eigen modelkeuze, geen bron gecontroleerd; lokale afspraak, expert opinion nodig, V374)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     180,
+     60,
+     600
+    ]
+   ]
+  },
+  {
+   "id": "dienst.achterwacht_s",
+   "description": "De verpleegkundige belt over een alarm en niemand neemt op: tijd tot de achterwacht wordt ingeschakeld",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 15.2 (eigen modelkeuze, geen bron gecontroleerd; lokale afspraak, expert opinion nodig, V374)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     60,
+     30,
+     300
+    ]
+   ]
+  },
+  {
+   "id": "dienst.gesprek_verpleegkundige_s",
+   "description": "Duur van het telefoontje van de verpleegkundige over een alarm",
+   "unit": "s",
+   "source": "Aanname bouwer ronde 15.2 (eigen modelkeuze, geen bron gecontroleerd; lokale afspraak, expert opinion nodig, V374)",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     15,
+     5,
+     60
+    ]
+   ]
+  }
+ ]
+}

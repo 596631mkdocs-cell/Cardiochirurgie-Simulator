@@ -2,7 +2,7 @@
 // (or.json, needles.json, mv.json) must not make the stored analysis stale; a change in an IC register must.
 import { describe, expect, it } from 'vitest';
 import { REGISTER_FILES } from '@dsim/parameters';
-import { IC_REGISTER_FILES, OK_REGISTER_GROEPEN, leesResultaat, modelVingerafdruk, registerVingerafdruk, isOkWaarde } from './r6bA4-analyse';
+import { BUITEN_ANALYSE_GROEPEN, IC_REGISTER_FILES, OK_REGISTER_GROEPEN, leesResultaat, modelVingerafdruk, registerVingerafdruk, isOkWaarde } from './r6bA4-analyse';
 import { SCENARIOS } from '../index';
 
 const kopie = (): { group: string; parameters: { id: string; [k: string]: unknown }[] }[] => JSON.parse(JSON.stringify(REGISTER_FILES));
@@ -38,14 +38,14 @@ describe('vingerafdruk R6bA4: alleen de IC-registers', () => {
     for (const groep of groepen) {
       const f = kopie();
       wijzig(bestand(f, groep));
-      expect(registerVingerafdruk(f) === basis, `bestand ${groep}`).toBe(OK_REGISTER_GROEPEN.includes(groep));
+      expect(registerVingerafdruk(f) === basis, `bestand ${groep}`).toBe(BUITEN_ANALYSE_GROEPEN.includes(groep));
     }
   });
 
   it('de OK-groepen zijn precies de OK-registers, en alle andere bestanden zijn IC', () => {
     expect([...OK_REGISTER_GROEPEN].sort()).toEqual(['mv', 'naald', 'or']);
     const groepen = (REGISTER_FILES as { group: string }[]).map((x) => x.group);
-    expect(IC_REGISTER_FILES.length).toBe(groepen.filter((g) => !OK_REGISTER_GROEPEN.includes(g)).length);
+    expect(IC_REGISTER_FILES.length).toBe(groepen.filter((g) => !BUITEN_ANALYSE_GROEPEN.includes(g)).length);
     expect(IC_REGISTER_FILES.length).toBeLessThan(REGISTER_FILES.length);
   });
 
@@ -53,11 +53,20 @@ describe('vingerafdruk R6bA4: alleen de IC-registers', () => {
     const doc = leesResultaat();
     expect(modelVingerafdruk().register).toBe(doc.model.register);
     const f = kopie();
-    wijzig(f.find((x) => !OK_REGISTER_GROEPEN.includes(x.group))!);
+    wijzig(f.find((x) => !BUITEN_ANALYSE_GROEPEN.includes(x.group))!);
     expect(registerVingerafdruk(f)).not.toBe(doc.model.register);
     const g = kopie();
     wijzig(bestand(g, 'or'));
     expect(registerVingerafdruk(g)).toBe(doc.model.register);
+  });
+});
+
+describe('vingerafdruk R6bA4: het register van de dienst (ronde 15.2)', () => {
+  it('de dienst leest geen patiëntmodel: een wijziging in dienst.json verandert de vingerafdruk niet', () => {
+    expect([...BUITEN_ANALYSE_GROEPEN].sort()).toEqual(['dienst', 'mv', 'naald', 'or']);
+    const f = kopie();
+    wijzig(bestand(f, 'dienst'));
+    expect(registerVingerafdruk(f)).toBe(registerVingerafdruk(REGISTER_FILES));
   });
 });
 
