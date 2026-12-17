@@ -206,3 +206,14 @@ waar het vandaan komt.
 53. **Toon beide maten, en nooit een positieve waarde als nul.** Toont een regel per klasse maar één van twee maten
     (druk of stroom), dan verdwijnt informatie precies waar ze klein is. Toets voor elke klasse beide eenheden en een
     waarde onder de weergavegrens. (Review R11.3, B4.)
+54. **Een afrondingsmarge geldt voor elke term van dezelfde formule.** Is een telling het maximum van twee gedeelde
+    waarden, geef dan beide dezelfde marge tegen ruis in de som van beeldtijden; test op een afstand van precies een veelvoud
+    en net onder en boven. (Review R11.4, B1.)
+55. **Wat een replay bepaalt, staat in de export, ook wat de uitslag bepaalt.** Bewaar de instellingen van wat je
+    naspeelt (drukproef, schaling van de naald), niet alleen de invoer, en neem de uitslag mee in de vergelijking; zeg bij
+    een oud bestand welk deel niet kon worden vergeleken. Test met een verandering van het register ná het exporteren.
+    (Review R11.4, B2, B3.)
+56. **Toon één getal per grens: dat van de poging.** Een tekst die het basisprofiel noemt terwijl de naald het schaalt, zegt
+    iets anders dan de melding. Test paneel, uitleg en resultaat tegen `sim.p` voor elke naald. (Review R11.4, B4.)
+57. **Een vlag die uit het materiaal volgt, is geen vrij veld.** Weiger een export die het materiaal tegenspreekt, en zet in
+    een test geen getal van het register vast waar het besluit een eigenschap is. (Review R11.4, B5, B6.)

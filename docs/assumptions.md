@@ -1301,6 +1301,36 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   schaling toepast (`withNeedle(weefselParams(orParams(), weefsel), naald)`); de prik-, scheur- en doorsnijkracht van
   een weefsel zijn dus de basis voor de standaardnaald, en een andere naald of draad schaalt ze in elk weefsel op dezelfde
   manier als in het kussen. Bij het naspelen controleert de sim of de parameters die combinatie van profiel en naald zijn.
+- **A340** (review R11.4, B1) Het aantal deelstappen van het doorhalen krijgt voor de afstand dezelfde afrondingsmarge als
+  voor de tijd (`PULL_SUB_ROUND`, review R11.3 B3): een afstand van precies vijf deelstappen komt als som van beeldtijden
+  een haar boven vijf uit en werd zes. Het bewijs is dat de uitkomst van het handmatig doorhalen nu bij elke beeldsnelheid
+  gelijk is (en bij elke deelstapgrootte van 0,25 tot 0,0125 mm); een **convergentieproef** (welke uitkomst fysisch juist
+  is, bij een piek op 0,9996 van de grens) is niet gedaan: de reviewer stelt R3 voor, en dat is aan het overleg (V279).
+- **A341** (review R11.4, B2, B3) De export van een poging in een ander weefsel (formaat 7) bewaart in het blok `weefsel`
+  ook de instellingen van de drukproef (`drukproef.lek`: de zes waarden), de uitslag per gat (`drukproef.gaten`: klasse en
+  stroom) en de schaling van de naald waarmee de parameters zijn gemaakt (`naaldschaal`). Het naspelen gebruikt de
+  bewaarde instellingen en vergelijkt de uitslag; de controle van de parameters tegen het profiel gebruikt de bewaarde
+  schaling. Een export van 11.4 zonder die velden speelt na zoals voorheen (register van nu) en zegt dat de drukproef
+  niet is vergeleken (`nietVergeleken`). Het formaat blijft 7 (alleen optionele velden erbij; het model blijft
+  `ok-11.3`). Een poging op het kussen houdt haar export byte voor byte (W2): daar blijft de drukproef buiten de export
+  en zegt het scherm dat die niet is vergeleken.
+- **A342** (review R11.4, B4) Paneel, uitleg en resultaat noemen de grenzen van dit weefsel met deze naald (de waarden van
+  `sim.p`); de basis van het weefsel zelf, zonder naald, staat er apart bij. Eén functie (`weefselNote(k, p)`) voor
+  paneel en debrief.
+- **A343** (review R11.4, B5, B6) Of een weefsel verbleekt is een eigenschap van het materiaal (`VERBLEEKT` in de code); een
+  export die dat tegenspreekt wordt geweigerd. De test van W3 voor de prothese leidt de verwachting af van de terugveer
+  in het register (gat na terugveren breder dan de draad: lekt); dat een standaardsteek bij de waarde van het register
+  lekt is besluit 3 van 11 december en staat als aparte test, die een expert met de waarde mag aanpassen.
+- **A344** (review R11.4, tegenlezing T2) Het model heet nu `ok-11.4` (was `ok-11.3`): het herstel van B1 geeft bij een doorhaalbeweging
+  waarvan de afstand per beeld een veelvoud van 0,25 mm is een andere uitkomst dan voorheen (les 27). Een export van
+  `ok-11.3` meldt dat de uitkomst van het naspelen kan verschillen. Dit vervangt wat A335 zegt over de naam; de
+  kussen-exports zijn voor al het andere bytegelijk gebleven (W2). Daarmee zijn de gemerkte regels van de lijsten N5, P7 en Q7
+  (de modelnaam in de tests van eerdere rondes) en hun hashes aangepast.
+- **A345** (review R11.4, tegenlezing T3, T4, T7) Het blok `drukproef` van een export is heel of geweigerd (instellingen en een
+  uitslag per gat); de terugveer die twee keer in het blok staat moet gelijk zijn. De drukproef rekent verder met waarden
+  van de maas van het kussen uit het register (o.a. de dwarscontractie `poisson`): die staan niet in het blok, zodat een
+  gewijzigd register op die waarden het naspelen kan laten afwijken. Dat bestond al in 11.4 en is hier niet veranderd;
+  `same: false` meldt het dan eerlijk.
 - **A518** (review R17.3a, B1–B6) (1) Monitor en afgedrukt ECG tekenen bij JET beide de boezemfrequentie van het model;
   de oude tekenconventie (0,7 × de kamerfrequentie) is vervallen. (2) Het ECG-blad groeit mee met de monsters: 10 mm
   per mV blijft, de rijhoogte volgt de grootste uitslag naar boven en naar beneden; er wordt niets afgekapt en elk
@@ -1309,29 +1339,27 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   het ECG niet te tekenen is; dat is een beperking van het model, geen bevinding bij de patiënt. (4) Bij een snel ritme
   waarbij tussen het einde van de T-top en het volgende complex minder dan 15 ms overblijft (structurele drempel in de
   tekening, geen klinische waarde), zegt de uitslag dat breedte, spikes en ST niet betrouwbaar af te lezen zijn.
-- **A507** (IC 15.2a) Escalatie van een alarm in de dienst, eigen modelkeuze zonder gecontroleerde bron (V374). Een
-  alarm dat niemand ziet en dat na de escalatietijd nog klinkt, belt de verpleegkundige door: hoog na
-  `dienst.alarm_escalatie_hoog_s` (60 s), middel na `dienst.alarm_escalatie_middel_s` (180 s); laag escaleert niet en
-  heeft geen deadline. Neemt niemand op binnen `dienst.achterwacht_*_s` (60 s en 180 s), dan staat er "achterwacht
-  ingeschakeld" in de wachtrij. Alle vijf de waarden staan in het register (`team.json`), placeholder. Het gesprek
-  met de verpleegkundige duurt `dienst.verpleegkundige_gesprek_s` (20 s), heeft geen vraag en eindigt vanzelf. Het
-  telefoontje vervalt zodra je het alarm ziet (de IC opent) of het alarm stopt; na het einde van de IC-casus
-  escaleert niets meer. De verpleegkundige handelt niet zelf en de achterwacht komt niet aan bed: de patiënt blijft
-  bit voor bit gelijk (beslispunt 3a). Dit geldt in D1 en D2.
-- **A508** (IC 15.2a) Het MDO met een deadline (beslispunt 1a). In D2 wacht het MDO `mdo.deadline_s` = 600 s na zijn
-  begin (preset, geen register: het is inhoud van de dienst, zoals een tijd in een scenario). Is er dan geen
-  voorstel, dan besluit het panel zonder jou met de eerste optie van zijn neiging (`tendency.options[0]`). Dat geldt
-  ook als je op dat moment in het MDO zit zonder voor te leggen: de deadline is er voor het besluit, niet voor het
-  binnenkomen. Een voorstel dat op de stap van de deadline wordt vastgelegd, is van jou. D1 heeft geen deadline; daar
-  wacht het MDO tot het einde, zoals in 15.1, en het scherm zegt dat.
-- **A509** (IC 15.2a) De telefoon en de regels van een deadline. Er is één lijn: zolang je belt, kun je niet wisselen en
-  worden handelingen op de IC en in het MDO geweigerd; een tweede telefoontje gaat intussen over en kan zijn deadline
-  passeren. Een telefoontje gaat over vanaf de stap van zijn begin. Een antwoord kan pas als het gesprek zijn duur
-  heeft gehad; ophangen vóór het antwoord heet "afgebroken". Bij het einde van de dienst heet elk telefoontje zonder
-  antwoord "niet beantwoord". Een deadline van stap k verloopt in stap k, ná de invoer van stap k: oppakken op de
-  deadline is op tijd (te laat = 0). Urgentie zonder bron in het model: uitslag en einde van de casus laag, een
-  oproep van een collega middel, het MDO-item middel (preset); een uitslag, oproep of einde van de casus heeft geen
-  deadline, en het overzicht zegt "geen deadline in dit model". Wat een gemist extern telefoontje opleverde, heeft
-  geen eigen taakscherm en telt als gezien als je het overzicht opent. De drie telefoontjes van D2 (SEH, afdeling,
-  lab) en hun antwoorden zijn fictief en placeholder (V375); een antwoord wordt vastgelegd maar nog niet beoordeeld
-  (15.3).
+- **A507** (IC 15.2a, T1 en T2) Een alarm met hoge of middelhoge prioriteit dat de dienstdoende niet ziet en dat nog
+  loopt, wordt na `dienst.alarm_escalatie_hoog_s` (60 s) of `dienst.alarm_escalatie_middel_s` (180 s) een telefoontje
+  van de verpleegkundige van het bed; een alarm met lage prioriteit niet. Neemt niemand op binnen `dienst.achterwacht_s`
+  (60 s), dan wordt de achterwacht ingeschakeld, ook als je opnam en ophing zonder naar bed te gaan (tegenlezing T3). De
+  IC openen haalt een rinkelend telefoontje van de verpleegkundige op ("aan bed"). Na het einde van de IC-casus belt
+  niemand meer (tegenlezing T6). Escalatie gaat per alarm, niet per bed: bij een stilstand kunnen drie telefoontjes van
+  dezelfde verpleegkundige tegelijk overgaan (tegenlezing T8). Alle tijden placeholder, eigen modelkeuze (V374). Het
+  register van de dienst (`dienst.json`) valt buiten de vingerafdruk van analyse R6b-A.4: geen patiëntmodel leest het.
+- **A508** (IC 15.2a, besluiten 1a en 2a) Het MDO in D2 besluit 600 s na zijn begin zonder jou als er geen voorstel is
+  vastgelegd, met de eerste optie van de neiging van het panel (M2: correctie). Binnengaan op de deadline is geen
+  besluit. Was je erbij zonder voor te leggen, dan heet het "zonder jouw voorstel" (tegenlezing T5). Telefoontjes: één
+  lijn; opnemen zet je focus op de telefoon voor de duur van het gesprek, daarna kies je een antwoord; naar een andere
+  taak gaan hangt op ("afgebroken"). Een afgebroken gesprek van buiten heeft geen gevolg, maar het overzicht zegt
+  "opgehangen zonder antwoord", nooit "op tijd". Een antwoord verandert niets aan een patiënt. Bij het einde heet een
+  telefoontje dat nog overgaat of aan de lijn is "niet beantwoord", een dat nog moest komen "niet begonnen". De inhoud
+  van de drie telefoontjes in D2 is fictief en placeholder (V375).
+- **A509** (IC 15.2a) Volgorde binnen een stap: eerst de invoer van die stap (wisselen, opnemen, voorleggen), dan de
+  stap van de taken, dan de deadlines van die stap. Oppakken op de deadline telt dus als op tijd. Een deadline op of na
+  het einde van de dienst verloopt niet. Een gevolg is nooit "in beeld": het geeft altijd een signaal (de pieper telt
+  `Dienst.signalen`). Gezien bij ontstaan is een gevolg alleen op het scherm dat het toont: de IC of het MDO voor hun
+  eigen gevolg, het overzicht voor een gevolg van de telefoon. Een extra taak (15.2b) meldt items met `Dienst.meld`;
+  een deadline die geen positief aantal seconden is, geeft een fout. Intern logformaat `dsim-dienst-intern/2`; een log
+  van /1 wordt geweigerd.
+

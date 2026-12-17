@@ -67,10 +67,9 @@ export function IcuList() {
           </div>
           {/* Round 15.1: a shift with this ICU and an MDO on one clock (first version). */}
           <div className="list-filters dienst-ingang">
-            <button className="btn" data-testid="naar-dienst" onClick={() => navigate('dienst', 'D1')}>Dienst D1 (proef): een IC-patiënt en een MDO op één klok</button>
-            {/* Round 15.2a: the shift with deadlines, consequences and the telephone. */}
-            <button className="btn" data-testid="naar-dienst-d2" onClick={() => navigate('dienst', 'D2')}>Dienst D2 (proef): met de telefoon en gevolgen</button>
-            <span className="muted small">Zit je in het MDO, dan loopt de patiënt door. In D2 belt de verpleegkundige een alarm door en besluit het MDO zonder jou als je niet komt. Nog zonder score.</span>
+            <button className="btn" data-testid="naar-dienst" onClick={() => navigate('dienst', 'D1')}>Dienst (proef): een IC-patiënt en een MDO op één klok</button>
+            <button className="btn" data-testid="naar-dienst-D2" onClick={() => navigate('dienst', 'D2')}>Dienst met de telefoon: deadlines en gevolgen</button>
+            <span className="muted small">Zit je in het MDO, dan loopt de patiënt door; een alarm dat je niet ziet, belt de verpleegkundige door. Nog zonder score op je volgorde.</span>
           </div>
           {/* Round 6: the same case need not be the same patient. */}
           <div className="list-filters patients-choice">

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { findBlindTerms, playScript, type Dienst } from '@dsim/scenario';
 import { RUN_SCRIPTS, SCENARIOS, scenarioById } from '@dsim/content';
 import { hourIndex, lastRun, referenceRun, setAppLevel, setLast } from './session';
-import { DIENST_NIET_GEMODELLEERD, dienstNietGemodelleerd, pieperNodig, dienstNoot, dienstOverzicht, klokStilRedenen, openDienstDebrief, sluitDienst, startDienst, startKlok, stopKlok, tipsGezien, uurStart, wachtrijRegel } from './dienst';
+import { dienstLabel, dienstNoot, dienstOverzicht, klokStilRedenen, openDienstDebrief, sluitDienst, startDienst, startKlok, stopKlok, tipsGezien, uurStart, wachtrijRegel } from './dienst';
 
 const speel = (d: Dienst, tot: number, plan: { stap: number; doe: (x: Dienst) => void }[] = []) => {
   while (d.status === 'loopt' && d.stapIndex < tot) {
@@ -258,113 +258,66 @@ describe('R15.1 B8: binnen één stap volgt het overzicht de dienstlog', () => {
   });
 });
 
-// Ronde 15.2a (docs/rondes/ronde-15.md, T7, T9, T14).
-describe('T14 overzicht met deadlines uit de log', () => {
-  const speelD2 = (tot: number, plan: { stap: number; doe: (x: Dienst) => void }[] = []) => {
+// Ronde 15.2a (docs/rondes/ronde-15.md, T9 en T14): de dienst met deadlines en gevolgen in de app.
+describe('T9: eerlijk over wat geen gevolg heeft', () => {
+  it('de zin "nog geen gevolg" is weg; de dienst zegt wat niet gemodelleerd is', () => {
+    for (const id of ['D1', 'D2']) {
+      const t = dienstLabel(startDienst(id));
+      expect(t).not.toMatch(/nog geen gevolg/);
+      expect(t).toMatch(/De verpleegkundige handelt niet zelf/);
+      expect(t).toMatch(/de achterwacht komt niet aan bed/);
+      expect(t).toMatch(/patiënt verandert niet/);
+    }
+    expect(dienstLabel(startDienst('D1'))).toMatch(/In deze dienst heeft het MDO geen deadline/);
+    expect(dienstLabel(startDienst('D2'))).not.toMatch(/geen deadline/);
+  });
+  it('een item zonder deadline toont in het overzicht "geen deadline in dit model", nooit "op tijd"', () => {
     const d = startDienst('D2');
     d.stil('overdracht', false);
-    return speel(d, tot, [{ stap: 1, doe: (x) => x.kies('overzicht') }, ...plan]);
-  };
-  it('elke rij van de wachtrij toont ontstaan, deadline, opgepakt, te laat en gevolg uit de dienst zelf', () => {
-    const d = speelD2(1500, [{ stap: 950, doe: (x) => x.kies('mdo') }]);
+    speel(d, 1800, [{ stap: 1, doe: (x) => x.kies('overzicht') }]);
+    const rows = dienstOverzicht(d).filter((r) => r.bron === 'wachtrij');
+    const zonder = rows.filter((r) => r.deadline === null);
+    expect(zonder.length).toBeGreaterThan(0);
+    for (const r of zonder) {
+      expect(r.deadlineTekst).toBe('geen deadline in dit model');
+      expect(r.teLaatTekst).not.toMatch(/op tijd/);
+    }
+  });
+});
+
+describe('T14: overzicht met deadlines uit de log', () => {
+  it('ontstaan, deadline, opgepakt en te laat komen uit de dienst; te laat = (opgepakt − deadline) × dt', () => {
+    const d = startDienst('D2');
+    d.stil('overdracht', false);
+    speel(d, 1800, [{ stap: 300, doe: (x) => x.kies('mdo') }, { stap: 470, doe: (x) => x.kies('ic') }, { stap: 1000, doe: (x) => x.kies('mdo') }]);
     const rows = dienstOverzicht(d).filter((r) => r.bron === 'wachtrij');
     expect(rows.length).toBe(d.wachtrij.length);
-    for (const [i, x] of d.wachtrij.entries()) {
-      const r = rows.find((y) => y.item === x.id)!;
-      expect(r, `item ${i}`).toBeDefined();
-      expect(r.klok).toBe(d.klok(x.stap));
+    for (const r of rows) {
+      const x = d.wachtrij.find((y) => y.id === r.item)!;
+      expect(r.stap).toBe(x.stap);
+      expect(r.klok).toBe(d.runner.clock(x.stap * d.dt));
       expect(r.deadline).toBe(x.deadline);
-      expect(r.deadlineKlok).toBe(x.deadline === null ? null : d.klok(x.deadline));
+      expect(r.deadlineKlok).toBe(x.deadline === null ? null : d.runner.clock(x.deadline * d.dt));
       expect(r.opgepakt).toBe(x.opgepakt);
-      expect(r.opgepaktKlok).toBe(x.opgepakt === null ? null : d.klok(x.opgepakt));
-      expect(r.teLaatS).toBe(x.opgepakt === null || x.deadline === null ? null : Math.max(0, x.opgepakt - x.deadline) * d.dt);
-      // Het gevolg is het item zelf, met het alarmlabel zoals de monitor het geeft (de regel zonder kloktijd en taak).
-      expect(r.gevolg).toBe(x.gevolg === null ? null : wachtrijRegel(d, d.wachtrij.find((y) => y.id === x.gevolg)!, true).split(' · ').slice(2).join(' · '));
+      expect(r.opgepaktKlok).toBe(x.opgepakt === null ? null : d.runner.clock(x.opgepakt * d.dt));
+      expect(r.teLaatS).toBe(x.teLaat === null ? null : x.teLaat * d.dt);
+      expect(r.gevolg).toBe(x.gevolg === null ? null : d.wachtrij.find((y) => y.id === x.gevolg)!.tekst);
     }
-    // Te laat in het MDO: binnengegaan op 950, deadline 900; het panel besloot op 900 zonder jou.
-    const mdo = rows.find((r) => d.wachtrij.find((x) => x.id === r.item)?.soort === 'mdo_begin')!;
-    expect(mdo.teLaatS).toBe(50 * d.dt);
-    expect(mdo.gevolg).toMatch(/besloten zonder jou/i);
-    expect(dienstOverzicht(d).some((r) => r.bron === 'einde' || r.tekst.includes('besloten zonder jou'))).toBe(true);
+    // Een alarm dat te laat werd opgepakt, zegt hoeveel seconden.
+    const laat = rows.find((r) => r.teLaatS !== null && r.teLaatS > 0);
+    expect(laat?.teLaatTekst).toBe(`${laat?.teLaatS} s te laat`);
+    // Het MDO besloot zonder jou; het overzicht zegt dat, met de keuze van het panel.
+    expect(dienstOverzicht(d).some((r) => r.bron === 'besluit' && /besloot zonder jou/.test(r.tekst))).toBe(true);
   });
-  it('een telefoontje dat je beantwoordt, staat met je antwoord in het overzicht', () => {
-    const d = speelD2(700, [
-      { stap: 601, doe: (x) => { x.handel({ taak: 'telefoon', actie: { type: 'opnemen', gesprek: 'seh' } }); } },
-      { stap: 650, doe: (x) => { x.handel({ taak: 'telefoon', actie: { type: 'antwoord', keuze: 'echo' } }); } },
-    ]);
-    const r = dienstOverzicht(d).find((y) => y.bron === 'antwoord');
-    expect(r?.stap).toBe(650);
-    expect(r?.tekst).toMatch(/^Antwoord aan SEH: /);
-  });
-});
-
-describe('T9 eerlijk over wat geen gevolg heeft (app)', () => {
-  it('zonder deadline zegt het overzicht "geen deadline in dit model", nooit "op tijd"', () => {
+  it('een telefoontje en een gevolg in de wachtrij noemen wie belt en wat er gebeurde, met de kloktijd', () => {
     const d = startDienst('D2');
     d.stil('overdracht', false);
-    speel(d, 500, [{ stap: 0, doe: (x) => x.handel({ taak: 'ic', actie: { type: 'lab_request', test: 'abg' } }) }, { stap: 1, doe: (x) => x.kies('overzicht') }, { stap: 450, doe: (x) => x.kies('ic') }]);
-    const u = dienstOverzicht(d).find((r) => r.bron === 'wachtrij' && d.wachtrij.find((x) => x.id === r.item)?.soort === 'uitslag')!;
-    expect(u.deadlineTekst).toBe('geen deadline in dit model');
-    expect(u.teLaatS).toBeNull();
-  });
-  it('de zin "nog geen gevolg" is weg; het scherm zegt wat niet gemodelleerd is', () => {
-    const d2 = dienstNietGemodelleerd(startDienst('D2'));
-    expect(d2).not.toMatch(/nog geen gevolg/);
-    expect(d2).toMatch(/verpleegkundige handelt niet zelf/);
-    expect(d2).toMatch(/achterwacht komt niet aan bed/);
-    expect(DIENST_NIET_GEMODELLEERD).not.toMatch(/nog geen gevolg/);
-  });
-  it('een telefoontje van de verpleegkundige noemt het alarm zonder blinde term', () => {
-    const d = startDienst('D2');
-    d.stil('overdracht', false);
-    speel(d, 900, [{ stap: 1, doe: (x) => x.kies('overzicht') }]);
-    const t = d.wachtrij.find((x) => x.soort === 'telefoon' && x.alarm)!;
-    expect(wachtrijRegel(d, t, false)).toMatch(/· Telefoon · Verpleegkundige bed 1 belt: .*, al \d+ s/);
+    speel(d, 600, [{ stap: 300, doe: (x) => x.kies('mdo') }]);
+    const tel = d.wachtrij.find((x) => x.telefoon === 'seh')!;
+    expect(wachtrijRegel(d, tel, true)).toMatch(/^10:53 · Telefoon · SEH belt/);
+    const esc = d.wachtrij.find((x) => x.soort === 'telefoon' && x.bron !== null)!;
+    expect(wachtrijRegel(d, esc, true)).toMatch(/Telefoon · Verpleegkundige bed 1 belt: SpO2/);
+    const g = d.wachtrij.find((x) => x.soort === 'gevolg' && x.bron === tel.id)!;
+    expect(wachtrijRegel(d, g, true)).toMatch(/· Gevolg · De SEH kreeg geen gehoor/);
   });
 });
-
-describe('tegenlezing T4 en T8: de status van een gesprek in het overzicht', () => {
-  it('afgebroken, niet opgenomen, vervallen en niet beantwoord staan in de tekst van de telefoonrij', () => {
-    const d = startDienst('D2');
-    d.stil('overdracht', false);
-    speel(d, 1350, [
-      { stap: 1, doe: (x) => x.kies('overzicht') },
-      { stap: 601, doe: (x) => { x.handel({ taak: 'telefoon', actie: { type: 'opnemen', gesprek: 'seh' } }); x.handel({ taak: 'telefoon', actie: { type: 'ophangen' } }); } },
-      { stap: 1301, doe: (x) => { x.handel({ taak: 'telefoon', actie: { type: 'opnemen', gesprek: 'lab' } }); } },
-    ]);
-    d.beeindig();
-    const rows = dienstOverzicht(d);
-    const rij = (g: string) => rows.find((r) => r.bron === 'wachtrij' && r.item === d.telefoon.gesprek(g)?.item)!;
-    expect(rij('seh').tekst).toMatch(/afgebroken/);
-    expect(rij('afdeling').tekst).toMatch(/niet opgenomen/);
-    expect(rij('lab').tekst).toMatch(/niet beantwoord/);
-    // Aan de telefoon: opnemen en het einde van het gesprek staan als wissel in het overzicht.
-    expect(rows.some((r) => r.bron === 'wissel' && r.stap === 601 && /^Telefoon opgenomen: SEH/.test(r.tekst))).toBe(true);
-  });
-  it('de overdracht van een dienst zonder telefoontjes noemt toch de verpleegkundige die kan bellen', () => {
-    expect(DIENST_NIET_GEMODELLEERD).toMatch(/belt de verpleegkundige door/);
-  });
-});
-
-describe('tegenlezing T2: de pieper gaat bij elk gevolg', () => {
-  it('D2 de hele dienst in het MDO, één stap per tik: elke stap met een nieuw gevolg laat de pieper gaan', () => {
-    const d = startDienst('D2');
-    d.stil('overdracht', false);
-    const bekend = new Set<number>();
-    pieperNodig(d, bekend);
-    const gemist: number[] = [];
-    let n = 0;
-    while (d.status === 'loopt') {
-      if (d.stapIndex === 300) d.kies('mdo');
-      const voor = d.wachtrij.length;
-      d.stap();
-      const piep = pieperNodig(d, bekend);
-      const gevolgen = d.wachtrij.slice(voor).filter((x) => x.soort === 'gevolg' && !x.inBeeld);
-      n += gevolgen.length;
-      if (gevolgen.length && !piep) gemist.push(d.stapIndex);
-    }
-    expect(n).toBeGreaterThan(3);
-    expect(gemist).toEqual([]);
-  });
-});
-

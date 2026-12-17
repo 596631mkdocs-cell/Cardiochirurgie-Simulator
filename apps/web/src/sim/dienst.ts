@@ -2,7 +2,7 @@
  * Round 15.1: the shift in the app. The shift's clock runs here, outside every screen, so the ICU patient goes on while
  * the learner is in the MDO (docs/rondes/ronde-15.md). The screens only read the shift and report what holds the clock.
  */
-import { Dienst, DienstPresetSchema, type DienstContext, type DienstPresetInvoer, type WachtrijItem } from '@dsim/scenario';
+import { Dienst, DienstPresetSchema, escalatieTekst, type DienstContext, type DienstPreset, type DienstPresetInvoer, type WachtrijItem } from '@dsim/scenario';
 import { DIENSTEN, scenarioById } from '@dsim/content';
 import { MDO_CASES } from '../mdo/cases';
 import { alarmLabel } from '../icu/format';
@@ -12,19 +12,21 @@ export const DIENST_CONTEXT: DienstContext = {
   scenario: scenarioById,
   mdoCasus: (id) => {
     const c = MDO_CASES.find((x) => x.id === id);
-    return c ? { id: c.id, titel: c.title, opties: c.options.map((o) => o.id), neiging: c.tendency.options[0] } : undefined;
+    // Round 15.2: what the panel decides without the learner is its leaning from the case (the first option it defends).
+    return c ? { id: c.id, titel: c.title, opties: c.options.map((o) => o.id), ...(c.tendency.options[0] === undefined ? {} : { neiging: c.tendency.options[0] }) } : undefined;
   },
 };
 
 export { DIENSTEN };
 
-/** What the screen says about what is not modelled (honest labelling, round 15.2a T9). */
-export const DIENST_NIET_GEMODELLEERD =
-  'Een alarm dat niemand ziet, belt de verpleegkundige door. De verpleegkundige handelt niet zelf en de achterwacht komt niet aan bed: een gevolg is een bericht of een besluit zonder jou, de patiënt verandert er niet door. Een score op je volgorde komt later (15.3).';
-
-/** The sentence for one shift: a shift whose MDO has no deadline says so (D1). */
-export function dienstNietGemodelleerd(d: Dienst): string {
-  return d.mdo.deadlineStap === null ? `${DIENST_NIET_GEMODELLEERD} Het MDO in deze dienst wacht op je tot het einde.` : DIENST_NIET_GEMODELLEERD;
+/**
+ * What the screen says about what is not modelled (honest labelling, round 15.2 T9): a consequence is a message, a
+ * decision without the learner or a call; never a change in the patient.
+ */
+export function dienstLabel(d: Dienst | DienstPreset): string {
+  const zonder = d instanceof Dienst ? d.mdo.deadlineStap === null : d.mdo.deadline_s === undefined;
+  const mdo = zonder ? ' In deze dienst heeft het MDO geen deadline: te laat komen heeft daar geen gevolg.' : '';
+  return `Een gevolg van te laat komen is een bericht, een telefoontje of een besluit zonder jou; de patiënt verandert niet. De verpleegkundige handelt niet zelf en de achterwacht komt niet aan bed.${mdo} Een score op je volgorde komt later (15.3).`;
 }
 
 interface DienstState {
@@ -39,8 +41,6 @@ interface DienstState {
   bij: (() => void) | null;
   /** Tips already shown on the ICU in this shift (kept across visits, as the ICU alone keeps them per run). */
   tips: Set<number>;
-  /** How often the pager sounded (for the end-to-end check that a consequence reaches the learner, lesson 25). */
-  piepers: number;
 }
 
 let current: DienstState | null = null;
@@ -57,7 +57,7 @@ export function subscribeDienst(l: () => void): () => void {
  * Start a shift from a preset (optionally with parts replaced, for tests). The clock stands still for the handover
  * until the learner goes to work.
  */
-export function startDienst(id: string, over: Partial<Pick<DienstPresetInvoer, 'ic' | 'mdo' | 'duur_s' | 'telefoon'>> = {}): Dienst {
+export function startDienst(id: string, over: Partial<Pick<DienstPresetInvoer, 'ic' | 'mdo' | 'duur_s' | 'telefoons'>> = {}): Dienst {
   stopKlok();
   const base = DIENSTEN.find((d) => d.id === id);
   if (!base) throw new Error(`Onbekende dienst ${id}`);
@@ -67,7 +67,7 @@ export function startDienst(id: string, over: Partial<Pick<DienstPresetInvoer, '
   const preset = parsed.ic.niveau || !sc ? parsed : { ...parsed, ic: { ...parsed.ic, niveau: levelFor(sc, appLevelNu()) } };
   const d = new Dienst(preset, DIENST_CONTEXT);
   const s = d.runner.scenario;
-  const st: DienstState = { dienst: d, uur: { idx: hourIndex(s, d.runner.t), cum: d.runner.snap.urineCum }, concept: { keuze: null, waarom: '' }, run: null, timer: null, bij: null, tips: new Set<number>(), piepers: 0 };
+  const st: DienstState = { dienst: d, uur: { idx: hourIndex(s, d.runner.t), cum: d.runner.snap.urineCum }, concept: { keuze: null, waarom: '' }, run: null, timer: null, bij: null, tips: new Set<number>() };
   d.naStap.push((x) => {
     const idx = hourIndex(s, x.runner.t);
     if (idx !== st.uur.idx) st.uur = { idx, cum: x.runner.snap.urineCum };
@@ -89,25 +89,6 @@ export function uurStart(d: Dienst): { idx: number; cum: number } {
 
 export function tipsGezien(d: Dienst): Set<number> {
   return (states.get(d) as DienstState).tips;
-}
-
-/**
- * Does the pager sound? Yes when the queue holds an item that was not new before (tegenlezing T2: by id, not by count,
- * so a missed call that gives way to its consequence in the same step still sounds). Adds the new ids to `bekend`.
- */
-export function pieperNodig(d: Dienst, bekend: Set<number>): boolean {
-  let nieuw = false;
-  for (const x of d.nieuw()) {
-    if (!bekend.has(x.id)) nieuw = true;
-    bekend.add(x.id);
-  }
-  return nieuw;
-}
-
-/** The pager sounded for something new in the queue. */
-export function telPieper(d: Dienst): void {
-  const st = states.get(d);
-  if (st) st.piepers++;
 }
 
 export function mdoConcept(d: Dienst): DienstState['concept'] {
@@ -158,50 +139,48 @@ export function klokStilRedenen(s: { dialog: string | null; mdoOpen: boolean; ha
 }
 
 const PRIO_NL: Record<string, string> = { high: 'hoog', medium: 'middel', low: 'laag' };
-const TAAK_NL: Record<string, string> = { ic: 'IC', mdo: 'MDO', telefoon: 'Telefoon', dienst: 'Dienst' };
-export const taakNl = (t: string): string => TAAK_NL[t] ?? t;
 
-/** What a queue item says, with an alarm's label as the monitor gives it (the core text names no label). */
+const TAAK_NL: Record<string, string> = { ic: 'IC', mdo: 'MDO', telefoon: 'Telefoon' };
+
+/** What an item says, without time and task (an alarm with the label the monitor gives). */
 function itemTekst(d: Dienst, x: WachtrijItem, namesRhythms: boolean): string {
   if (x.soort === 'alarm') return `Alarm (${PRIO_NL[x.prioriteit ?? 'low']}): ${alarmLabel({ id: x.alarm ?? '', label: x.tekst }, namesRhythms)}${x.eind !== null ? ` (voorbij om ${d.klok(x.eind)})` : ''}`;
-  if (x.soort === 'telefoon' && x.alarm !== undefined && x.bron !== undefined) {
-    const a = d.wachtrij.find((y) => y.id === x.bron) as WachtrijItem;
-    const g = d.telefoon.gesprek(x.gesprek ?? '');
-    return `${g?.beller ?? 'Verpleegkundige'} belt: ${alarmLabel({ id: a.alarm ?? '', label: a.tekst }, namesRhythms)}, al ${(x.stap - a.stap) * d.dt} s`;
+  // The nurse's call names the alarm as the monitor does (the core text avoids blind terms whatever the setting).
+  if (x.soort === 'telefoon' && x.alarm !== undefined && x.bron !== null) {
+    const a = d.wachtrij.find((y) => y.id === x.bron);
+    if (a) return escalatieTekst(x.beller ?? '', alarmLabel({ id: a.alarm ?? '', label: a.tekst }, namesRhythms), (x.stap - a.stap) * d.dt);
   }
   return x.tekst;
 }
 
-/** What the caller on the line says, with the alarm and how long already for the nurse (tegenlezing T8). */
-export function gesprekTekst(d: Dienst, namesRhythms: boolean): string | null {
-  const g = d.telefoon.lijn;
-  if (!g) return null;
-  const x = d.wachtrij.find((y) => y.id === g.item);
-  return g.alarm !== undefined && x ? `${itemTekst(d, x, namesRhythms)}. Niemand heeft het alarm gezien.` : g.tekst;
+/** One queue line: time of day, task (or "Gevolg") and what happened. */
+export function wachtrijRegel(d: Dienst, x: WachtrijItem, namesRhythms: boolean): string {
+  const taak = x.soort === 'gevolg' ? 'Gevolg' : TAAK_NL[x.taak] ?? x.taak;
+  return `${d.klok(x.stap)} · ${taak} · ${itemTekst(d, x, namesRhythms)}`;
 }
 
-/** One queue line: time of day, task and what happened (an alarm with the label the monitor gives). */
-export function wachtrijRegel(d: Dienst, x: WachtrijItem, namesRhythms: boolean): string {
-  return `${d.klok(x.stap)} · ${taakNl(x.taak)} · ${itemTekst(d, x, namesRhythms)}`;
+/** Where the button of a queue item goes, and what it says (les 22: the button does what the item says). */
+export function wachtrijKnop(d: Dienst, x: WachtrijItem): { label: string; doe: () => boolean } | null {
+  if (x.soort === 'telefoon') {
+    const g = d.telefoon.gesprek(x.telefoon ?? '');
+    if (g?.status !== 'gaat over') return null;
+    return { label: d.lijn ? 'Ophangen en opnemen' : 'Opnemen', doe: () => {
+      const lijn = d.lijn;
+      if (lijn) d.handel({ taak: 'telefoon', actie: { type: 'ophangen', id: lijn.id } });
+      return d.handel({ taak: 'telefoon', actie: { type: 'opnemen', id: g.id } });
+    } };
+  }
+  if (x.taak === 'telefoon') return { label: 'Naar het overzicht', doe: () => { d.kies('overzicht'); return true; } };
+  return { label: x.taak === 'ic' ? 'Naar de IC' : x.taak === 'mdo' ? 'Naar het MDO' : `Naar ${x.taak}`, doe: () => { d.kies(x.taak); return true; } };
 }
 
 export interface OverzichtRegel {
+  /** Queue item id (for a queue row). */
+  item: number | null;
   stap: number;
   klok: string;
-  bron: 'wachtrij' | 'wissel' | 'besluit' | 'antwoord' | 'einde';
-  taak: 'ic' | 'mdo' | 'telefoon' | 'dienst';
-  /** Queue item id (queue rows only). */
-  item: number | null;
-  urgentie: string | null;
-  /** Round 15.2a, from the item itself (lesson 1, 28): deadline, picked up, steps late × dt, and the consequence. */
-  deadline: number | null;
-  deadlineKlok: string | null;
-  /** Says "geen deadline in dit model" for a queue item without a deadline; never "op tijd" (T9). */
-  deadlineTekst: string | null;
-  opgepakt: number | null;
-  opgepaktKlok: string | null;
-  teLaatS: number | null;
-  gevolg: string | null;
+  bron: 'wachtrij' | 'wissel' | 'besluit' | 'telefoon' | 'einde';
+  taak: string;
   tekst: string;
   gezien: number | null;
   gezienKlok: string | null;
@@ -209,60 +188,83 @@ export interface OverzichtRegel {
   gezienNaS: number | null;
   /** The item arose with its task on screen: seen as it arose, not after a switch (D4). */
   inBeeld: boolean;
+  /** Round 15.2 (T14): from the shift's own bookkeeping, converted with the ICU runner's clock. */
+  urgentie: string | null;
+  deadline: number | null;
+  deadlineKlok: string | null;
+  /** "geen deadline in dit model" where the model has none (T9), else the time of day. */
+  deadlineTekst: string;
+  opgepakt: number | null;
+  opgepaktKlok: string | null;
+  /** (picked up − deadline) × dt; null without a deadline or while not picked up. */
+  teLaatS: number | null;
+  /** "op tijd" only for an item with a deadline that was picked up in time; never for an item without one (T9). */
+  teLaatTekst: string;
+  /** Text of the consequence item, if the deadline passed with a consequence. */
+  gevolg: string | null;
 }
 
-/** How a call ended, in the words of the overview (tegenlezing T4: never an empty or "op tijd" row). */
-const GESPREK_NL: Record<string, string> = {
-  gepland: 'nog niet overgegaan', 'gaat over': 'gaat over', 'aan de lijn': 'aan de lijn', beantwoord: 'beantwoord', afgebroken: 'afgebroken',
-  'niet opgenomen': 'niet opgenomen', vervallen: 'vervallen: het alarm werd gezien of stopte, of de casus eindigde', 'niet beantwoord': 'niet beantwoord bij het einde van de dienst',
-};
+const LEEG = { item: null, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false, urgentie: null, deadline: null, deadlineKlok: null, deadlineTekst: '', opgepakt: null, opgepaktKlok: null, teLaatS: null, teLaatTekst: '', gevolg: null } as const;
+
+function teLaatTekst(x: WachtrijItem, dt: number, d?: Dienst): string {
+  if (x.deadline === null) return '';
+  // Tegenlezing T3: picking up and hanging up is not an answer; say so rather than "op tijd".
+  const g = x.telefoon === undefined || !d ? undefined : d.telefoon.gesprek(x.telefoon);
+  if (g?.status === 'afgebroken' && x.teLaat !== null) return `opgehangen zonder antwoord${x.teLaat > 0 ? ` (${x.teLaat * dt} s te laat opgenomen)` : ''}`;
+  if (x.teLaat === null) return 'niet opgepakt';
+  return x.teLaat === 0 ? 'op tijd' : `${x.teLaat * dt} s te laat`;
+}
 
 const FOCUS_NL: Record<string, string> = { ic: 'Naar de IC', mdo: 'Naar het MDO', overzicht: 'Naar het overzicht' };
+
+function optieLabel(d: Dienst, keuze: string): string {
+  return MDO_CASES.find((c) => c.id === d.mdo.casus.id)?.options.find((o) => o.id === keuze)?.label ?? keuze;
+}
+
+/** A phone action as an overview row: who, and the answer as its label. */
+function telefoonRegel(d: Dienst, a: { type: string; id: string; keuze?: string }): string {
+  const g = d.telefoon.gesprek(a.id);
+  const wie = g?.beller ?? a.id;
+  if (a.type === 'opnemen') return `Opgenomen: ${wie}`;
+  if (a.type === 'ophangen') return `Opgehangen: ${wie}`;
+  return `Antwoord aan ${wie}: ${g?.keuzes.find((c) => c.id === a.keuze)?.label ?? a.keuze ?? ''}`;
+}
 
 /** The shift on one time line, from the shift's own bookkeeping (lesson 1): nothing is computed again. */
 export function dienstOverzicht(d: Dienst, namesRhythms = true): OverzichtRegel[] {
   const klok = (k: number) => d.klok(k);
   const rows: OverzichtRegel[] = [];
-  const leeg = { item: null, urgentie: null, deadline: null, deadlineKlok: null, deadlineTekst: null, opgepakt: null, opgepaktKlok: null, teLaatS: null, gevolg: null };
   for (const x of d.wachtrij) {
+    const g = x.gevolg === null ? null : d.wachtrij.find((y) => y.id === x.gevolg) ?? null;
     rows.push({
-      stap: x.stap, klok: klok(x.stap), bron: 'wachtrij', taak: x.taak, tekst: x.soort === 'telefoon' ? `${itemTekst(d, x, namesRhythms)} (${GESPREK_NL[d.telefoon.gesprek(x.gesprek ?? '')?.status ?? ''] ?? '?'})` : itemTekst(d, x, namesRhythms), gezien: x.gezien, gezienKlok: x.gezien === null ? null : klok(x.gezien), gezienNaS: x.gezien === null ? null : (x.gezien - x.stap) * d.dt, inBeeld: x.inBeeld,
-      item: x.id, urgentie: x.urgentie, deadline: x.deadline, deadlineKlok: x.deadline === null ? null : klok(x.deadline),
+      ...LEEG, item: x.id, stap: x.stap, klok: klok(x.stap), bron: 'wachtrij', taak: x.taak, tekst: itemTekst(d, x, namesRhythms),
+      gezien: x.gezien, gezienKlok: x.gezien === null ? null : klok(x.gezien), gezienNaS: x.gezien === null ? null : (x.gezien - x.stap) * d.dt, inBeeld: x.inBeeld,
+      urgentie: x.urgentie, deadline: x.deadline, deadlineKlok: x.deadline === null ? null : klok(x.deadline),
       deadlineTekst: x.deadline === null ? 'geen deadline in dit model' : klok(x.deadline),
       opgepakt: x.opgepakt, opgepaktKlok: x.opgepakt === null ? null : klok(x.opgepakt),
-      teLaatS: x.teLaat === null ? null : x.teLaat * d.dt,
-      gevolg: x.gevolg === null ? null : itemTekst(d, d.wachtrij.find((y) => y.id === x.gevolg) as WachtrijItem, namesRhythms),
+      teLaatS: x.teLaat === null ? null : x.teLaat * d.dt, teLaatTekst: teLaatTekst(x, d.dt, d), gevolg: g ? itemTekst(d, g, namesRhythms) : null,
     });
   }
   // Switches and the decision in the order of the shift log, also within one step (R15.1 B8). The decision is the
   // MDO line of its step (a proposal that the end of the shift cut off has no decision and no row).
   const b = d.mdo.besluit;
   for (const r of d.log.regels) {
-    if (r.soort === 'focus') rows.push({ ...leeg, stap: r.stap, klok: klok(r.stap), bron: 'wissel', taak: 'dienst', tekst: FOCUS_NL[r.focus] ?? r.focus, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false });
-    else if (r.soort === 'handeling' && r.taak === 'mdo' && b && !b.zonderJou && r.stap === b.stap) rows.push({ ...leeg, stap: b.stap, klok: klok(b.stap), bron: 'besluit', taak: 'mdo', tekst: `Voorstel aan het MDO: ${mdoOptie(d, b.keuze)}`, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false });
-    else if (r.soort === 'handeling' && r.taak === 'telefoon' && r.actie.type === 'antwoord') {
-      const keuze = r.actie.keuze;
-      const g = d.telefoon.gesprekken.find((x) => x.antwoord?.stap === r.stap && x.antwoord.keuze === keuze);
-      if (g) rows.push({ ...leeg, stap: r.stap, klok: klok(r.stap), bron: 'antwoord', taak: 'telefoon', tekst: `Antwoord aan ${g.beller}: ${g.keuzes.find((c) => c.id === keuze)?.label ?? keuze}`, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false });
-    }
+    if (r.soort === 'focus') rows.push({ ...LEEG, stap: r.stap, klok: klok(r.stap), bron: 'wissel', taak: 'dienst', tekst: FOCUS_NL[r.focus] ?? r.focus });
+    else if (r.soort === 'handeling' && r.taak === 'mdo' && b && r.stap === b.stap) rows.push({ ...LEEG, stap: b.stap, klok: klok(b.stap), bron: 'besluit', taak: 'mdo', tekst: `Voorstel aan het MDO: ${optieLabel(d, b.keuze)}` });
+    else if (r.soort === 'handeling' && r.taak === 'telefoon') rows.push({ ...LEEG, stap: r.stap, klok: klok(r.stap), bron: 'telefoon', taak: 'telefoon', tekst: telefoonRegel(d, r.actie) });
   }
-  // Time on the phone (tegenlezing T8): answering and the end of the conversation, from the calls themselves.
-  for (const g of d.telefoon.gesprekken) {
-    if (g.opgenomen === null) continue;
-    rows.push({ ...leeg, stap: g.opgenomen, klok: klok(g.opgenomen), bron: 'wissel', taak: 'dienst', tekst: `Telefoon opgenomen: ${g.beller}`, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false });
-    if (g.einde !== null) rows.push({ ...leeg, stap: g.einde, klok: klok(g.einde), bron: 'wissel', taak: 'dienst', tekst: `Gesprek met ${g.beller} ${GESPREK_NL[g.status] ?? g.status}`, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false });
-  }
+  const z = d.mdo.zonderJou;
+  if (z) rows.push({ ...LEEG, stap: z.stap, klok: klok(z.stap), bron: 'besluit', taak: 'mdo', tekst: `Het MDO besloot zonder jou${z.aanwezig ? 'w voorstel' : ''}: ${optieLabel(d, z.keuze)} (de neiging van het panel)` });
   if (d.log.eind_stap !== null) {
     const k = d.log.eind_stap;
-    const mdo = d.mdo.status === 'niet afgerond' ? ' Het MDO is niet afgerond.' : b?.zonderJou ? ` Het MDO is besloten zonder jou (${mdoOptie(d, b.keuze)}).` : '';
-    rows.push({ ...leeg, stap: k, klok: klok(k), bron: 'einde', taak: 'dienst', tekst: `Einde van de dienst (${d.log.eind_reden}).${mdo}`, gezien: null, gezienKlok: null, gezienNaS: null, inBeeld: false });
+    const mdo = d.mdo.status === 'niet afgerond' ? ' Het MDO is niet afgerond.' : '';
+    const open = d.telefoon.gesprekken.filter((g) => g.status === 'niet beantwoord').map((g) => g.beller);
+    const af = d.telefoon.gesprekken.filter((g) => g.status === 'afgebroken' && g.keuzes.length > 0).map((g) => g.beller);
+    const tel = `${open.length ? ` Niet beantwoord: ${open.join(', ')}.` : ''}${af.length ? ` Opgehangen zonder antwoord: ${af.join(', ')}.` : ''}`;
+    rows.push({ ...LEEG, stap: k, klok: klok(k), bron: 'einde', taak: 'dienst', tekst: `Einde van de dienst (${d.log.eind_reden}).${mdo}${tel}` });
   }
   // Stable: rows of the same step keep the order above (queue, then the log lines as recorded, then the end).
   return rows.map((x, i) => ({ x, i })).sort((a, b) => a.x.stap - b.x.stap || a.i - b.i).map((y) => y.x);
-}
-
-export function mdoOptie(d: Dienst, keuze: string): string {
-  return MDO_CASES.find((c) => c.id === d.mdo.casus.id)?.options.find((o) => o.id === keuze)?.label ?? keuze;
 }
 
 /** End of the shift: the ICU run goes to the debrief as an own run, labelled as played in this shift (lesson 33). */
@@ -297,10 +299,10 @@ if (typeof window !== 'undefined') {
       if (!d) return null;
       return {
         stap: d.stapIndex, klok: d.klok(), status: d.status, focus: d.focus, stil: d.stilOm, icT: d.runner.t, icStatus: d.runner.status,
-        mdo: { status: d.mdo.status, geopend: d.mdo.geopend, besluit: d.mdo.besluit }, wachtrij: d.wachtrij, log: d.log,
-        telefoon: d.telefoon.gesprekken, nieuw: d.nieuw().map((x) => x.id),
+        mdo: { status: d.mdo.status, geopend: d.mdo.geopend, besluit: d.mdo.besluit, zonderJou: d.mdo.zonderJou, deadline: d.mdo.deadlineStap }, wachtrij: d.wachtrij, log: d.log,
+        telefoon: d.telefoon.gesprekken, lijn: d.lijn?.id ?? null, nieuw: d.nieuw().map((x) => x.id),
         overzicht: dienstOverzicht(d),
-        urineCum: d.runner.snap.urineCum, uur: uurStart(d), piepers: states.get(d)?.piepers ?? 0,
+        urineCum: d.runner.snap.urineCum, uur: uurStart(d),
       };
     },
     /** Take n steps now (the clock may be paused: a check must not race the clock, lesson 19). */

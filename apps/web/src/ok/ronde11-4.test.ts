@@ -12,10 +12,10 @@ import type { ForcepsPose } from './forceps';
 import { driveIdeal, padBite } from './holder';
 import { KussenFout } from './kussen';
 import { drukproefRegels } from './lek';
-import { forcepsSpec, holderSpec, needleSpec, withNeedle, type NeedleId } from './needles';
+import { forcepsSpec, holderSpec, NEEDLE_SET, needleSpec, withNeedle, type NeedleId } from './needles';
 import { KUSSEN_IDS, LEK_IDS, OR_PARAM_IDS, orParams } from './params';
-import { OK_MODEL, OrSim, padPredictions, type OrParams, type Vec3 } from './sim';
-import { checkDikte, verbleekt, voorWeefsel, WEEFSELS, WEEFSEL_IDS, WEEFSEL_KLEUR, weefselKeuze, weefselParams, type WeefselId, type WeefselKeuze, type WeefselProfiel } from './weefsel';
+import { OK_MODEL, OrSim, padPredictions, WEEFSEL_NOTE as WEEFSEL_NOTE_VOOR_TEST, type OrParams, type Vec3 } from './sim';
+import { checkDikte, T0_INSTRUCTIE, SLEPEN_TEKST, verbleekt, voorWeefsel, weefselNote, WEEFSELS, WEEFSEL_IDS, WEEFSEL_KLEUR, weefselKeuze, weefselParams, type WeefselId, type WeefselKeuze, type WeefselProfiel } from './weefsel';
 
 const FRAME = 1 / 60;
 const IN = 25;
@@ -171,7 +171,7 @@ describe('Ronde 11.4 W1: register en startfouten', () => {
     // The values of the measurement (scripts/dev/r11_4/proef0_weefsels.ts).
     expect(weefselKeuze('atrium').profiel).toMatchObject({ thickness: 2.5, young: 0.025, punctureForce: 0.4, lateralK: 0.8, tearForce: 2, cutThroughForce: 2, terugveer: 0.35 });
     expect(weefselKeuze('aorta').profiel).toMatchObject({ thickness: 3, young: 0.12, punctureForce: 0.8, lateralK: 2.5, tearForce: 1.6, cutThroughForce: 1.4, terugveer: 0.3 });
-    expect(weefselKeuze('prothese').profiel).toMatchObject({ thickness: 2.5, young: 0.5, punctureForce: 1.2, lateralK: 4, tearForce: 6, cutThroughForce: 4.5, terugveer: 0.9 });
+    expect(weefselKeuze('prothese').profiel).toMatchObject({ thickness: 2.5, young: 0.5, punctureForce: 1.2, lateralK: 4, tearForce: 6, cutThroughForce: 4.5 });
     expect(weefselKeuze('prothese').verbleekt).toBe(false);
     for (const naam of ['kussen', 'atrium', 'aorta'] as const) expect(weefselKeuze(naam).verbleekt, naam).toBe(true);
   });
@@ -234,8 +234,8 @@ describe('Ronde 11.4 W1: register en startfouten', () => {
 });
 
 describe('Ronde 11.4 W2: het kussen blijft bitgelijk', () => {
-  it('W2 kussen bitgelijk: zonder keuze en met het kussen geven dezelfde beweging dezelfde poging, hetzelfde formaat en dezelfde export; model ok-11.3', () => {
-    expect(OK_MODEL).toBe('ok-11.3');
+  it('W2 kussen bitgelijk: zonder keuze en met het kussen geven dezelfde beweging dezelfde poging, hetzelfde formaat en dezelfde export; model ok-11.4', () => {
+    expect(OK_MODEL).toBe('ok-11.4');
     const a = newAttempt('T1', { needle: 'pp5_h13_rond', forceps: true });
     const b = newAttempt('T1', { needle: 'pp5_h13_rond', forceps: true, weefsel: 'kussen' });
     expect(b.sim.weefselNaam).toBe('kussen');
@@ -300,11 +300,13 @@ describe('Ronde 11.4 W3: hetzelfde handelen, een ander gevolg', () => {
         if (naam.startsWith('hap')) continue;
         const gaten = o.sim.drukproef().gaten;
         if (w === 'prothese') {
-          // The gate of the prothesis: every hole leaks when the hole the needle leaves open is wider than the thread.
+          // Review R11.4 (B6): a hole the needle leaves wider than the thread leaks, whatever the register's spring back is (the expectation
+          // follows the value; that the standard stitch leaks at the register value is the decision of 11 December, tested apart in B6).
           const k = weefselKeuze('prothese');
-          const open = gaten.map((_, i) => k.profiel.terugveer * (o.sim.holeD[i] as number) > o.spec.suture);
-          expect(open.every(Boolean), `${naam} in ${w}: de terugveer van het register zet de gaten open`).toBe(true);
-          expect(klassen(o), `${naam} in ${w}`).toEqual(gaten.map(() => 'lekt'));
+          const kl = klassen(o);
+          gaten.forEach((_, i) => {
+            if (k.profiel.terugveer * (o.sim.holeD[i] as number) > o.spec.suture) expect(kl[i], `${naam} in ${w}: gat ${i} is na terugveren breder dan de draad`).toBe('lekt');
+          });
         } else {
           expect(klassen(o), `${naam} in ${w}`).toEqual(rij.klasse);
         }
@@ -532,7 +534,7 @@ describe('Ronde 11.4 W8: naspelen', () => {
     const a = attemptOf(o.sim);
     const json = exportAttempt(a);
     expect(json.format).toBe('dsim-or-poses/7');
-    expect(json.model).toBe('ok-11.3');
+    expect(json.model).toBe('ok-11.4');
     expect(json.weefsel?.naam).toBe('aorta');
     expect(json.weefsel?.profiel).toEqual(weefselKeuze('aorta').profiel);
     expect(json.weefsel?.verbleekt).toBe(true);
@@ -725,4 +727,253 @@ describe('Ronde 11.4 tegenlezing', () => {
     expect(() => checkDikte('atrium', 1.5000001, grens)).not.toThrow();
     expect(() => checkDikte('atrium', 1, { ...grens, minDepth: 0.5 })).toThrow(/or\.same_hole_mm/);
   });
+});
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+/* Review R11.4 (issue #108): every finding played with the reviewer's input, red before the repair.                    */
+
+/** Set a register value for the length of `f`, and put it back (the register is shared by every test of the file). */
+function metRegister<T>(id: string, value: number, f: () => T): T {
+  const e = (defaultRegister().byId.get(id) as { value: number }[])[0] as { value: number };
+  const was = e.value;
+  e.value = value;
+  try {
+    return f();
+  } finally {
+    e.value = was;
+  }
+}
+const nlg = (x: number, d = 1) => x.toFixed(d).replace('.', ',');
+const uitslagVan = (o: Poging) => o.sim.drukproef().gaten.map((g) => [g.klasse, g.stroom]);
+
+describe('Review R11.4 B1: het doorhalen geeft bij elke beeldsnelheid dezelfde steek', () => {
+  it('B1 handmatig doorhalen in de aorta (150 mm/s, 1,09 rad) bij 10, 30, 60, 120 en 1000 Hz en de reeks: dezelfde doorsnijdingen, steken en uitslag per gat', () => {
+    const uit = ([...RATES, 'reeks'] as Frames[]).map((rate) => {
+      const o = maak('aorta', 'pp5_h13_rond', {}, true);
+      const b = hap(o);
+      breng(o, b);
+      draai(o, b.c, b.from, b.to);
+      const s = o.sim;
+      let t = 0;
+      for (const dt of frames(rate, 0.6)) {
+        if (s.phase !== 'doorhalen') break;
+        t += dt;
+        s.update(dt, [b.c[0] + t * 150 * Math.cos(1.09), b.c[1] + t * 150 * Math.sin(1.09), b.c[2]], b.to);
+      }
+      return { rate, sneden: s.events.filter((e) => e.kind === 'doorgesneden').length, steken: s.stitches.length, gaten: s.drukproef().gaten[1]?.klasse };
+    });
+    const ref = uit[0] as (typeof uit)[number];
+    for (const u of uit) expect([u.sneden, u.steken, u.gaten], `bij ${u.rate} Hz`).toEqual([ref.sneden, ref.steken, ref.gaten]);
+  }, 300_000);
+
+  it('B1 de deelstappen van het doorhalen: een afstand van precies vijf deelstappen (1,25 mm) is vijf stappen, niet zes (net onder en boven een veelvoud)', () => {
+    // 150 mm/s at 120 steps/s: 1,25 mm per step, a whole number of 0,25 mm; the count of substeps must not depend on the noise in the sum.
+    const stappen = (d: number) => {
+      const o = maak('aorta');
+      return o.sim.pullSubsteps(d, 1 / 120);
+    };
+    expect(stappen(1.25)).toBe(5);
+    expect(stappen(1.25 * (1 + 1e-12))).toBe(5);
+    expect(stappen(1.25 * (1 + 1e-3))).toBe(6);
+    expect(stappen(1.25 * (1 - 1e-3))).toBe(5);
+    expect(stappen(0)).toBe(2);
+  });
+});
+
+describe('Review R11.4 B2: de drukproef is deel van de export', () => {
+  const exp = (o: Poging) => JSON.parse(JSON.stringify(exportAttempt(attemptOf(o.sim)))) as { weefsel: { drukproef?: { lek: Record<string, number>; gaten: { klasse: string; stroom: number }[] } } };
+
+  it('B2 een andere rekdrempel in het register na het exporteren verandert de uitslag van het naspelen niet; het bestand zegt welke instellingen het gebruikte', () => {
+    const o = uitDeBoog('atrium', [0, 1, 0], 'terug', 3);
+    const tekst = JSON.stringify(exportAttempt(attemptOf(o.sim)));
+    expect(JSON.parse(tekst).weefsel.drukproef.lek.rekDrempel).toBe(o.sim.lp.rekDrempel);
+    const uit = readExport(tekst);
+    expect(uit.same).toBe(true);
+    const was = uit.attempt.sim.drukproef().gaten.map((g) => [g.klasse, g.stroom]);
+    const nu = metRegister(LEK_IDS.rekDrempel, 0.3, () => readExport(tekst).attempt.sim.drukproef().gaten.map((g) => [g.klasse, g.stroom]));
+    expect(nu).toEqual(was);
+    expect(was).toEqual(uitslagVan(o));
+  }, 300_000);
+
+  it('B2 een andere proefdruk in het register: twee dichte gaten blijven dicht in het naspelen', () => {
+    const o = goed('atrium');
+    expect(klassen(o)).toEqual(['dicht', 'dicht']);
+    const tekst = JSON.stringify(exportAttempt(attemptOf(o.sim)));
+    const nu = metRegister(LEK_IDS.proefdruk, 100, () => readExport(tekst));
+    expect(nu.same).toBe(true);
+    expect(nu.attempt.sim.drukproef().gaten.map((g) => g.klasse)).toEqual(['dicht', 'dicht']);
+    expect(JSON.stringify(exportAttempt(nu.attempt))).toBe(tekst);
+  }, 300_000);
+
+  it('B2 een veranderd opgeslagen gatresultaat wordt gemeld: "gelijk" is dan niet waar, met de reden in woorden', () => {
+    const o = uitDeBoog('atrium', [0, 1, 0], 'terug', 3);
+    const j = exp(o);
+    const d = j.weefsel.drukproef as { gaten: { klasse: string; stroom: number }[] };
+    expect(d.gaten[0]?.klasse).toBe('lekt');
+    d.gaten[0] = { klasse: 'dicht', stroom: 0 };
+    const uit = readExport(JSON.stringify(j));
+    expect(uit.same).toBe(false);
+    expect(uit.difference).toMatch(/drukproef/);
+  }, 300_000);
+
+  it('B2 een export van 11.4 zonder drukproef (zoals vóór dit herstel) speelt na en zegt dat de drukproef niet is vergeleken', () => {
+    const o = goed('aorta');
+    const j = exp(o);
+    delete j.weefsel.drukproef;
+    const uit = readExport(JSON.stringify(j));
+    expect(uit.same).toBe(true);
+    expect(uit.nietVergeleken).toMatch(/drukproef/);
+    const vol = readExport(JSON.stringify(exportAttempt(attemptOf(o.sim))));
+    expect(vol.nietVergeleken).toBeNull();
+  }, 300_000);
+
+  it('B2 het kussen houdt zijn export bytegelijk: geen drukproef in een export zonder weefselblok (W2)', () => {
+    const o = goed('kussen');
+    expect(JSON.stringify(exportAttempt(attemptOf(o.sim)))).not.toMatch(/drukproef/);
+  }, 120_000);
+});
+
+describe('Review R11.4 B3: een export blijft geldig na een herkalibratie van de naald', () => {
+  it('B3 een snijdende naald in de aorta: de doorsnijfactor van de naald in het register verandert na het exporteren; de import accepteert hem nog', () => {
+    const tekst = JSON.stringify(exportAttempt(newAttempt('T1', { needle: 'pp4_h17_snijdend', forceps: true, weefsel: 'aorta' })));
+    expect(readExport(tekst).same).toBe(true);
+    metRegister('naald.snijdend_doorsnijfactor', 0.71, () => {
+      expect(() => readExport(tekst)).not.toThrow();
+    });
+  });
+
+  it('B3 een werkelijk tegenstrijdige parameter blijft geweigerd (T5), ook met de opgeslagen schaling', () => {
+    const j = JSON.parse(JSON.stringify(exportAttempt(newAttempt('T1', { needle: 'pp4_h17_snijdend', forceps: true, weefsel: 'aorta' })))) as { params: Record<string, number> };
+    j.params.tearForce = 2;
+    expect(() => readExport(JSON.stringify(j))).toThrow(/scheurkracht.*or\.weefsel_aorta_scheur_n/);
+  });
+});
+
+describe('Review R11.4 B4: paneel, uitleg en resultaat noemen dezelfde grenzen', () => {
+  it('B4 voor elke naald in elk weefsel staan prik-, scheur- en doorsnijkracht van sim.p in de uitleg van het paneel en in het resultaat', () => {
+    for (const w of NIEUW) {
+      for (const id of Object.keys(NEEDLE_SET) as NeedleId[]) {
+        const a = newAttempt('T1', { needle: id, forceps: true, weefsel: w });
+        const p = a.sim.p;
+        const note = weefselNote(weefselKeuze(w), p);
+        const metric = (a.sim.metrics().find((m) => m.id === 'weefsel')?.note ?? '') as string;
+        expect(metric, `${w} ${id}: resultaat = paneel`).toBe(note);
+        for (const [naam, x] of [['prikkracht', p.punctureForce], ['scheurkracht', p.tearForce], ['doorsnijkracht', p.cutThroughForce]] as const) {
+          expect(note, `${w} ${id} ${naam}`).toContain(`${naam} ${nlg(x)} N`);
+        }
+      }
+    }
+  });
+
+  it('B4 de basiswaarden van het weefsel staan er apart bij, met de zin dat de naald ze schaalt', () => {
+    const a = newAttempt('T1', { needle: 'pp4_h17_snijdend', forceps: true, weefsel: 'aorta' });
+    const note = weefselNote(weefselKeuze('aorta'), a.sim.p);
+    expect(note).toMatch(/basis van het weefsel/);
+    expect(note).toMatch(/schaalt/);
+  });
+});
+
+describe('Review R11.4 B5: het verbleken hoort bij het materiaal', () => {
+  const blokVan = (naam: WeefselId) => JSON.parse(JSON.stringify(exportAttempt(attemptOf(goed(naam).sim)))) as { weefsel: { naam: string; verbleekt: boolean } };
+  it('B5 een prothese die verbleekt, en een aorta die niet verbleekt, worden geweigerd met de reden', () => {
+    const p = blokVan('prothese');
+    p.weefsel.verbleekt = true;
+    expect(() => readExport(JSON.stringify(p))).toThrow(/verbleek.*prothese|prothese.*verbleek/);
+    const q = blokVan('prothese');
+    q.weefsel.naam = 'aorta';
+    expect(() => readExport(JSON.stringify(q))).toThrow(/verbleek/);
+    const r = blokVan('aorta');
+    r.weefsel.verbleekt = false;
+    expect(() => readExport(JSON.stringify(r))).toThrow(/verbleek/);
+  }, 300_000);
+
+  it('B5 de geldige exports van alle drie de weefsels blijven geldig', () => {
+    for (const w of NIEUW) expect(() => readExport(JSON.stringify(exportAttempt(attemptOf(goed(w).sim)))), w).not.toThrow();
+  }, 300_000);
+});
+
+describe('Review R11.4 B6: de verwachting van het lek van de prothese volgt de terugveer', () => {
+  it('B6 een goede steek in de prothese lekt als het gat na terugveren breder is dan de draad en is dicht als het smaller is, bij 0,20 en bij 0,90', () => {
+    const gezien = new Set<string>();
+    for (const terugveer of [0.2, 0.9]) {
+      const o = goed(met('prothese', { terugveer }));
+      const kl = klassen(o);
+      o.sim.drukproef().gaten.forEach((_, i) => {
+        const breedte = terugveer * (o.sim.holeD[i] as number);
+        const verwacht = breedte > o.spec.suture * 1.2 ? 'lekt' : breedte < o.spec.suture * 0.8 ? 'dicht' : null;
+        expect(verwacht, `terugveer ${terugveer}, gat ${i}: ver genoeg van de draad voor een duidelijke verwachting`).not.toBeNull();
+        expect(kl[i], `terugveer ${terugveer}, gat ${i}`).toBe(verwacht);
+        gezien.add(`${terugveer}:${verwacht}`);
+      });
+    }
+    expect([...gezien].sort()).toEqual(['0.2:dicht', '0.9:lekt']);
+  }, 300_000);
+
+  it('B6 besluit 3 (11 december): de prothese lekt zoals in het echt, tot een bron of expert; de regel hangt aan het besluit, niet aan een getal', () => {
+    const k = weefselKeuze('prothese');
+    const o = goed('prothese');
+    const breedte = k.profiel.terugveer * (o.sim.holeD[0] as number);
+    expect(breedte, 'besluit 3: met de terugveer van het register is het gat breder dan de draad (een expert die dit verlaagt, past dit besluit aan)').toBeGreaterThan(o.spec.suture);
+  }, 120_000);
+});
+
+describe('Review R11.4 B8: de teksten noemen het gekozen weefsel', () => {
+  it('B8 de instructie van T0, de uitleg bij het slepen en de modeluitleg noemen geen kussen bij een ander weefsel; het kussen houdt zijn woorden', () => {
+    for (const w of NIEUW) {
+      const k = weefselKeuze(w);
+      for (const t of [T0_INSTRUCTIE, SLEPEN_TEKST(false), voorWeefsel(WEEFSEL_NOTE_VOOR_TEST, k)]) expect(voorWeefsel(t, k), w).not.toMatch(/kussen/i);
+    }
+    expect(voorWeefsel(T0_INSTRUCTIE, null)).toBe(T0_INSTRUCTIE);
+    expect(T0_INSTRUCTIE).toMatch(/kussen/);
+    expect(SLEPEN_TEKST(true)).toMatch(/klep/);
+  });
+});
+
+describe('Review R11.4 tegenlezing van het herstel', () => {
+  const blok = (naam: WeefselId) => JSON.parse(JSON.stringify(exportAttempt(attemptOf(goed(naam).sim)))) as { model: string; weefsel: { profiel: Record<string, number>; naaldschaal?: unknown; drukproef?: unknown } };
+
+  it('T1 niet vergeleken: een export op het kussen en een oude export van 11.4 zeggen dat de drukproef niet is vergeleken; een export met drukproef en een MA-export niet', () => {
+    const pad = readExport(JSON.stringify(exportAttempt(attemptOf(goed('kussen').sim))));
+    expect(pad.same).toBe(true);
+    expect(pad.nietVergeleken).toMatch(/drukproef/);
+    const oud = blok('aorta');
+    delete oud.weefsel.drukproef;
+    expect(readExport(JSON.stringify(oud)).nietVergeleken).toMatch(/drukproef/);
+    expect(readExport(JSON.stringify(blok('aorta'))).nietVergeleken).toBeNull();
+    expect(readExport(JSON.stringify(exportAttempt(newAttempt('MA', { needle: 'pp5_h13_rond', forceps: true })))).nietVergeleken).toBeNull();
+  }, 300_000);
+
+  it('T2 modelversie: het model heet ok-11.4; een export van ok-11.3 zegt dat de uitkomst kan verschillen', () => {
+    expect(OK_MODEL).toBe('ok-11.4');
+    const oud = JSON.parse(JSON.stringify(exportAttempt(attemptOf(goed('kussen').sim)))) as { model: string };
+    oud.model = 'ok-11.3';
+    expect(readExport(JSON.stringify(oud)).note).toMatch(/ander model.*ok-11\.3.*ok-11\.4/);
+  }, 120_000);
+
+  it('T3 de terugveer staat twee keer in het blok: twee verschillende waarden worden geweigerd met de reden en het register-id', () => {
+    const j = blok('atrium');
+    (j.weefsel.drukproef as { lek: Record<string, number> }).lek.terugveer = 0.95;
+    expect(() => readExport(JSON.stringify(j))).toThrow(/terugveer.*niet gelijk.*or\.gat_terugveer/);
+  }, 300_000);
+
+  it('T4 een beschadigd blok drukproef wordt geweigerd met de reden in het Nederlands, niet met een TypeError of een verkeerde diagnose', () => {
+    const probeer = (f: (j: ReturnType<typeof blok>) => void) => () => { const j = blok('aorta'); f(j); readExport(JSON.stringify(j)); };
+    expect(probeer((j) => { j.weefsel.drukproef = null; })).toThrow(/blok "drukproef".*beschadigd/);
+    expect(probeer((j) => { j.weefsel.drukproef = {}; })).toThrow(/instellingen \(lek\) ontbreken/);
+    expect(probeer((j) => { delete (j.weefsel.drukproef as { gaten?: unknown }).gaten; })).toThrow(/uitslag per gat/);
+    expect(probeer((j) => { (j.weefsel.drukproef as { gaten: unknown[] }).gaten = [{ klasse: 1, stroom: 'x' }]; })).toThrow(/geen klasse of stroom/);
+  }, 300_000);
+
+  it('T5 de reden van een beschadigde schaling of instelling bereikt de gebruiker', () => {
+    const probeer = (f: (j: ReturnType<typeof blok>) => void) => () => { const j = blok('aorta'); f(j); readExport(JSON.stringify(j)); };
+    expect(probeer((j) => { j.weefsel.naaldschaal = { ratio: 1 }; })).toThrow(/schaling van de naald.*beschadigd/);
+    expect(probeer((j) => { (j.weefsel.drukproef as { lek: unknown }).lek = { terugveer: 0.3 }; })).toThrow(/instellingen van de drukproef.*beschadigd/);
+  }, 300_000);
+
+  it('T6 geen kussen in een ander weefsel: geen enkel resultaat (label, doel, uitleg) en geen melding van het pincet noemt het kussen', () => {
+    for (const w of NIEUW) {
+      const a = newAttempt('T1', { needle: 'pp5_h13_rond', forceps: true, weefsel: w });
+      for (const m of a.sim.metrics()) expect(`${m.label} ${m.target} ${m.note ?? ''}`, `${w} ${m.id}`).not.toMatch(/\bkussen\b|oefenkussen/i);
+    }
+  }, 120_000);
 });

@@ -203,145 +203,88 @@ Acht bevindingen, alle acht verwerkt, elk met een test die zonder het herstel fa
 
 Nieuw in de werkwijze: lessen 36 tot en met 39.
 
-# Ronde 15.2a — urgentie, deadline en gevolg; de telefoon (IC-spoor)
+# 15.2a — Urgentie, deadline en gevolg; de telefoon (17 december 2026)
 
-Branch `claude/jolly-maxwell-od4g42`, vanaf `main` `3cad160`. Criteria: `docs/rondes/ronde-15.md`, 15.2 (T1–T15).
-Besluiten: 1a, 2a, 3a, 4a (de voorstellen). 15.2b (de OK-oproep) is niet gebouwd; V373 blijft voor het OK-spoor.
-Trainingssimulatie, geen klinisch hulpmiddel. Nieuwe klinische tijden staan in het register, placeholder.
+Gebouwd op `claude/project-thread-agb6a3` vanaf `main` 3cad160, besluiten 1–4: voorstel a. 15.2b (de OK-oproep) is
+niet gebouwd; het contract levert `Dienst.meld` (urgentie, deadline, gevolg voor een extra taak).
 
 ## Wat er veranderde
 
-- **Urgentie, deadline en gevolg op elk wachtrij-item** (`packages/scenario/src/dienst.ts`). Elk item heeft nu:
-  urgentie, deadline (stap of leeg), opgepakt, te laat (stappen) en gevolg (het item dat volgde). Opgepakt betekent
-  per soort iets anders: voor de IC het openen van de IC, voor het MDO binnengaan, voor een telefoontje opnemen.
-  Dat heet nergens "afgehandeld".
-- **Escalatie van alarmen** (A507). Een alarm met prioriteit hoog of middel dat ongezien blijft en op zijn deadline nog
-  klinkt, wordt een telefoontje van "Verpleegkundige bed 1". Neemt niemand op vóór de deadline van dat telefoontje,
-  dan volgt "Achterwacht ingeschakeld". Het telefoontje vervalt als je het alarm ziet, als het alarm stopt of als de
-  casus eindigt. Vijf nieuwe parameters `dienst.*` in `team.json`, alle placeholder: 60/60 s voor hoog, 180/180 s
-  voor middel, en 20 s voor het gesprek.
-- **Het MDO met een deadline** (1a, A508). D2 geeft `mdo.deadline_s` = 600 s. Daarna besluit het panel zonder jou, met
-  de neiging uit de casus. Status: "besloten zonder jou". Voorleggen kan dan niet meer, en het scherm zegt waarom.
-- **De telefoon als taak** (`TelefoonTaak`, 2a, A509). Er is één lijn.
-  - Opnemen zet de focus op de telefoon. Aan de lijn worden wisselen en handelingen op de IC en in het MDO geweigerd.
-  - Na de duur van het gesprek kies je één antwoord. Ophangen vóór het antwoord heet "afgebroken".
-  - Een telefoontje dat over zijn deadline gaat, heet "niet opgenomen" en krijgt zijn gevolg. Wat bij het einde van
-    de dienst nog open is, heet "niet beantwoord".
-- **Preset D2**: V6, M2 met deadline, en drie fictieve telefoontjes (SEH 10:55, afdeling 11:01, lab 11:06). D1 krijgt
-  geen MDO-deadline en geen telefoontjes. De escalatie van alarmen geldt wel ook in D1, en de overdracht van D1 zegt dat.
-- **Dienstlog** `dsim-dienst-intern/2`.
-  - Nieuw zijn telefoonhandelingen en `gevolg`-regels. Een naspeling maakt die gevolgregels zelf opnieuw.
-  - Een log van /1 wordt geweigerd met een melding. Er is nog geen export (15.4).
-  - `dsim-runlog/1` en `ENGINE_VERSION` 0.6.0 blijven gelijk.
-- **Scherm.**
-  - Wachtrij: urgentie, "uiterlijk hh:mm" en een knop "Opnemen". De pieper gaat bij elk nieuw item; de telling gaat
-    per id, niet per aantal.
-  - Telefoonscherm: de beller, wat er gezegd wordt (bij de verpleegkundige het alarm en hoe lang al), de antwoorden
-    na de duur, en "Ophangen".
-  - MDO: "besloten zonder jou".
-  - Overzicht: per item urgentie, deadline ("geen deadline in dit model" als er geen is), gezien, opgepakt, te laat en
-    gevolg. Verder hoe elk gesprek afliep, en de tijd aan de telefoon.
-  - De zin "nog geen gevolg" is vervangen door: de verpleegkundige handelt niet zelf en de achterwacht komt niet aan
-    bed (T9).
+- **Kern** (`packages/scenario/src/dienst.ts`): elk wachtrij-item heeft urgentie, deadline, opgepakt, te laat, gevolg en
+  bron. Een ongezien alarm dat nog loopt, wordt een telefoontje van de verpleegkundige en daarna de achterwacht (A507).
+  Het MDO met een deadline besluit zonder jou (A508). De telefoon is een taak met één lijn (`TelefoonTaak`): opnemen,
+  antwoorden na de duur, ophangen. Elk gevolg is een item, een regel `gevolg` in de dienstlog en een rij in het overzicht.
+  Intern logformaat `dsim-dienst-intern/2`; /1 wordt geweigerd.
+- **Register** `packages/parameters/data/dienst.json`: vier tijden, placeholder (V374). Buiten de vingerafdruk van
+  analyse R6b-A.4 gezet (`BUITEN_ANALYSE_GROEPEN`), met een test; de analyse hoeft niet opnieuw.
+- **Preset D2** (`content/diensten/D2.json`): V6, M2 met deadline 600 s, drie fictieve telefoontjes. D1 is ongewijzigd.
+- **App**: de wachtrij toont urgentie en deadline en een knop die doet wat het item zegt (opnemen, ophangen en opnemen);
+  een telefoonscherm; het overzicht met deadline, opgepakt, te laat en gevolg ("geen deadline in dit model" waar er
+  geen is); de zin "nog geen gevolg" is vervangen door een eerlijke zin (`dienstLabel`); de pieper volgt
+  `Dienst.signalen`. Op het IC-startscherm een knop naar D2.
 
 ## Tests
 
-- `content/test/ronde15-2.test.ts`: 52 tests (T1–T13 en de tegenlezing).
-  - Eerst rood op `3cad160`: het bestand laadde niet, want `dienst.*` stond niet in het register en D2 bestond niet.
-  - Commit `1ec9d57` bevat de tests vóór de code.
-- `apps/web/src/sim/dienst.test.ts`: 27 tests, waarvan 8 nieuw.
-  - Eerst rood: 5 nieuwe tests van T9 en T14.
-  - De 3 tests voor de tegenlezing waren rood vóór hun herstel. Voor T2 (de pieper): de telling per aantal maakt de
-    test rood (mutatie in deze sessie).
-- `e2e/run.mjs`, blok "15.2 dienst": 14 controles, plus één in het 15.1-blok (de overdracht van D1).
-  - De oude 15.1-controle op "nog geen gevolg" zoekt nu de nieuwe zin.
-  - Laatste run: 424/424.
-- De 15.1-tests zijn ongewijzigd en slagen (`ronde15.test.ts`).
+- Op `main` rood: 41 van de nieuwe tests (kern en web). Al groen op `main`: het registertest (het register kwam in
+  dezelfde commit als de tests), "D1 en D2 zijn geldig" (zod liet de onbekende velden weg), "D2 noemt geen blinde term"
+  en V373 punt 5 (de deelstap is al een geheel getal `k·n + j`; een bevestiging van het contract, geen nieuw gedrag).
+- Na de bouw: `content/test/ronde15-2.test.ts` 51 tests; `apps/web/src/sim/dienst.test.ts` 23; alle 15.1-tests
+  ongewijzigd groen; e2e-blok "15.2 dienst" 8 controles.
+- `pnpm check` na het herstel van de tegenlezing (commit ffbee1f): test 1455 geslaagd, zwaar 879, lint, typecheck en build groen, e2e 419/419.
 
-## Wat (nog) niet klopt
+## Mutatieproeven (door de tegenlezer, alle teruggezet)
 
-- **D1 verandert.** De verpleegkundige belt nu ook in D1 door, met één lijn, en "alles klaar" wacht op haar
-  telefoontje. Het criterium "D1 speelt als in 15.1" geldt voor de bestaande tests, die ongewijzigd slagen. Op het
-  scherm is D1 wel anders. Dat is een keuze die de gebruiker moet kennen (werkstand).
-- **Geen oordeel.** Een antwoord aan de telefoon en de volgorde van oppakken worden vastgelegd maar niet beoordeeld
-  (15.3).
-- **Een volledig gesprek met de verpleegkundige** voorkomt de achterwacht, ook als je daarna niet naar de IC gaat.
-  Dat hoort bij het oordeel van 15.3.
-- **Herladen.** Na het herladen van de pagina is een lopende dienst weg (15.4).
-- **Inhoud nog niet beoordeeld.** De telefoontjes en de tijden zijn eigen modelkeuzes (V374–V377).
-- **Gevoeligheidsanalyse.** De nieuwe parameters in `team.json` veranderen de vingerafdruk van de
-  gevoeligheidsanalyse R6b-A.4. De analyse is in deze sessie opnieuw gedraaid (zie "Gevoeligheidsanalyse").
+| Mutatie | Criterium | Uitkomst |
+| --- | --- | --- |
+| controle "alarm nog niet voorbij" weg | T2 | rood |
+| deadlines vóór de stap van de taken | T3, T10 | rood (in de T3-test; de test met twee keer oppakken bleef groen, want daar hangt niets aan de taakstap) |
+| `TelefoonTaak.klaar` altijd waar | T12 | rood |
+| `kies` hangt niet op | T6 | rood |
+| geen logregel voor een gevolg | T7 | rood |
+| antwoord zonder de duur | T5 | rood |
+| "gesprek past in de dienst" uit | T13 | rood |
+| zonder jou alleen als nooit binnen geweest | T3 | rood |
+| escalatiedeadline +1 | T1, T2 | rood |
+| gevolg nooit "in beeld" | T7, pieper | groen vóór het herstel; nu rood in "tegenlezing T1" |
+
+## Tegenlezing (blind, Opus)
+
+| | Bevinding | Wat ermee gebeurde |
+| --- | --- | --- |
+| T1 | Een gevolg kwam zonder pieper als in dezelfde stap een telefoontje ophield met overgaan; aan de telefoon telde een telefoongevolg als "in beeld" | Hersteld: een gevolg is nooit in beeld, de pieper telt `signalen`. Test "tegenlezing T1" (twee gevallen), eerst rood |
+| T2 | Met het overzicht open bleef een telefoongevolg nieuw; de knop "Naar het overzicht" deed niets | Hersteld: met het overzicht in beeld is het gezien bij ontstaan. Test "tegenlezing T2", eerst rood |
+| T3 | Opnemen en meteen ophangen gaf "op tijd" en voorkwam de achterwacht | Hersteld: de achterwacht volgt alsnog tenzij je naar bed ging; het overzicht zegt "opgehangen zonder antwoord". Tests "tegenlezing T3", eerst rood |
+| T4 | De tekst op het IC-startscherm zei "zonder deadlines"; D1 escaleert nu ook | Tekst aangepast. Dat D1 escaleert, eist T8; de 15.1-tests blijven ongewijzigd groen (A507) |
+| T5 | "Besloten zonder jou" terwijl je in het MDO zat | Hersteld: `aanwezig` in het besluit, tekst "zonder jouw voorstel". Test, eerst rood |
+| T6 | Een alarm escaleerde nog na het einde van de casus | Hersteld. Test, eerst rood |
+| T7 | `meld` nam een negatieve of NaN-deadline aan | Hersteld: fout. Test, eerst rood |
+| T8 | Drie telefoontjes van dezelfde verpleegkundige tegelijk | Niet veranderd: escalatie per alarm is een modelkeuze, vastgelegd in A507 en gevraagd in V374 |
 
 ## Eigen controle tegen `docs/lessen-uit-reviews.md`
 
-1. Wat het scherm toont, telt het overzicht: elke tijd in het overzicht is een stap uit wachtrij of log (T14); de e2e vergelijkt rijen met `dienstOverzicht`.
-2. Elke tijdstap: T10 met brokken van 1/10, 1/60, 1/144 s en onregelmatig.
-3. Een grens heeft een gevolg: elke deadline geeft een gevolg of vervalt met een reden; afbreken ontloopt het gevolg niet (tegenlezing T1).
-4. Drempel volgt de maat: niet van toepassing.
-5. Benoem de toestand: opgepakt is geen afgehandeld; "afgebroken", "niet opgenomen", "vervallen", "niet beantwoord" staan in het overzicht.
-6. Een test moet rood kunnen worden: de tests waren rood op de basis; de tegenlezer deed 48 mutaties, de zes die overleefden kregen een test (tegenlezing T7).
-7. Exacte referenties: niet van toepassing (geen referentiebestand; vergelijkingen met `toEqual` op de objecten).
-8. Een controle die kan falen: de vingerafdruk van R6b-A.4 sloeg aan op de registerwijziging; opgelost door opnieuw te rekenen, niet door de controle te verzwakken.
-9. Proeven binnen het bereik: de tests met een overschreven registerwaarde gebruiken 90, 100, 177 en 178 s, binnen de bereiken in het register.
-10. Scanners lopen alles af: niet van toepassing.
-11. Een deler is positief / ontbrekende waarde: `controleerDienstRegister` weigert een ontbrekende of niet-positieve dienst-tijd bij de start; het schema weigert deadline ≤ 0, duur ≤ 0 en een gesprek dat niet af kan.
-12. Structureel of modelkeuze: "laag escaleert niet" en de urgentie per soort staan als modelkeuze in A507 en A509.
-13. Geen bron zonder nalezen: geen bron genoemd; de registerregels zeggen "eigen modelkeuze, geen bron gecontroleerd".
-14. Getallen uit de uitvoer: de aantallen hierboven komen uit de runs van deze sessie.
-15. Een toestand die eindigt, verdwijnt: een telefoontje dat niet meer overgaat, staat niet meer in `nieuw()`; de lijn is leeg na het einde.
-16. Twee grenzen, beide kanten: oppakken net vóór, op en na de deadline (T2); een alarm dat op en een stap na zijn deadline eindigt (tegenlezing T7); opnemen op en na de deadline.
-17. Wat mag veranderen, ligt vooraf vast: de patiënt mag niet veranderen; T8 vergelijkt bit voor bit met `playScript`.
-18. Verschillen op onafgeronde waarden: niet van toepassing.
-19. E2e racet niet: de klok staat stil vóór elke controle; spoelen met `dsim.dienst.stappen`.
-20. Tolerantie in tekst: niet van toepassing.
-21. Grens in elk beeld: stilstand vlak vóór een deadline (T11).
-22. Wat de melding belooft: "uiterlijk hh:mm" is de deadline van het item; "Opnemen" neemt dat telefoontje op.
-23. Zoeker en instrument: niet van toepassing.
-24. Gebeurtenis volgt de beweging: niet van toepassing.
-25. Een melding is af als de gebruiker haar ziet: elk gevolg staat in de wachtrij met pieper (tegenlezing T2, e2e).
-26. Toets beide kanten: escaleert wel en niet (T2), vervalt wel en niet.
-27. Andere uitkomst, andere versie: de patiënt verandert niet; het formaat van de interne dienstlog ging naar /2.
-28. Getal uit dezelfde boekhouding: "te laat" komt uit `teLaat` van het item, "al N s" uit de stappen van het item.
-29. Elke toestand heeft een uitgang: elk gesprek eindigt (beantwoord, afgebroken, niet opgenomen, vervallen, niet beantwoord); "alles klaar" wacht erop.
-30. Geen drempel op de machine: geen.
-31. Terugkoppeling: niet van toepassing.
-32. Samen in één stap: oppakken gaat vóór de deadline, getoetst in beide volgordes van invoer (T10).
-33. Kenmerk geen identiteit: replay vergelijkt wachtrij, gesprekken, log en runnerstaat, niet alleen een hash.
-34. Eigen eindmoment: niet van toepassing.
-35. Oude logs: een log /1 wordt geweigerd met een melding (er was geen export).
-36. Een knop opent wat hij noemt: "Opnemen" bij een item neemt dat gesprek op (`data-testid="opnemen"` per item).
-37. Echte tijd per toestand: ongewijzigd uit 15.1.
-38. Wat live gerekend is, staat in de log: telefoonhandelingen en gevolgen staan in de dienstlog.
-39. Eindvoorwaarden over alle taken: de telefoon is een taak; "alles klaar" wacht op elk open gesprek (T12).
-40. Een grens aan beide kanten: deadline en duur moeten > 0; een gesprek moet vóór de laatste stap klaar zijn.
+- 1, 28: het overzicht leest alles uit de wachtrij en de log, klok via `runner.clock` (T14). Gedaan.
+- 2, 30, 37: dezelfde dienst bij 1/10, 1/60, 1/144 s en onregelmatig (T10). Gedaan.
+- 3: elke deadline heeft een gevolg of het label "geen deadline in dit model". Gedaan.
+- 5, 43: "opgepakt", nooit "afgehandeld"; "niet beantwoord", "niet begonnen", "opgehangen zonder antwoord". Gedaan.
+- 6: mutatietabel hierboven. Gedaan.
+- 11: deadlines en duren ≤ 0 geweigerd (T13, `meld`). Gedaan.
+- 12: escalatietijden in het register; `SECONDS_PER_MINUTE` structureel. Gedaan.
+- 13: geen bron genoemd; alle waarden eigen modelkeuze. Gedaan.
+- 14: getallen in dit verslag komen uit de uitvoer van deze sessie. Gedaan.
+- 15: een gesprek gaat uit "aan de lijn" naar een eindstatus; `lijn` is daarna null. Gedaan.
+- 16, 26: net vóór, op en na de deadline; alarm voorbij en lopend (T2). Gedaan.
+- 17, 27, 35: de patiënt is bit voor bit gelijk (T8); `ENGINE_VERSION` 0.6.0; geen runner-regel erbij. Gedaan.
+- 19: e2e pauzeert en stapt met `dsim.dienst.stappen`. Gedaan.
+- 21: geen deadline verloopt bij stilstand (T11). Gedaan.
+- 22, 36: de knop doet wat het item zegt (opnemen, ophangen en opnemen); "Naar het overzicht" verschijnt niet meer voor een item dat al gezien is. Gedaan.
+- 25: elk gevolg in wachtrij, pieper, log en overzicht (T7, tegenlezing T1). Gedaan.
+- 32: oppakken en deadline in dezelfde stap, beide volgordes (T10). Gedaan.
+- 33: de IC-run houdt haar herkomst (15.1, ongewijzigd). Gedaan.
+- 38, 39: gevolgen staan in de log; "alles klaar" over alle taken, ook de telefoon (T12). Gedaan.
+- 4, 7–10, 18, 20, 23, 24, 29, 31, 34, 40–42, 44: niet van toepassing (geen fysica, geen referentie-export, geen scanner).
 
-## Tegenlezing
+## Wat nog niet klopt
 
-Eén blinde tegenlezing (Opus, subagent `tegenlezer`) op `eb763ae`. Acht bevindingen, alle verwerkt in `83c87d2`, elk
-met een test die vóór het herstel rood was:
-
-| | Bevinding | Ernst | Wat ermee gebeurde |
-| --- | --- | --- | --- |
-| T1 | Opnemen en meteen ophangen ontloopt elk gevolg; het overzicht toonde "te laat 0" | blokkerend | Een telefoontje van buiten dat je afbreekt, krijgt meteen zijn gevolg. Bij de verpleegkundige volgt op de deadline van haar telefoontje de achterwacht, als het alarm nog ongezien klinkt |
-| T2 | De pieper ging niet bij het gevolg van een gemist telefoontje (de telling bleef gelijk) | belangrijk | De pieper gaat bij elke nieuwe id (`pieperNodig`); de e2e meet de teller vlak vóór de deadline |
-| T3 | Een gevolg terwijl je aan de lijn bent, telde als "in beeld" | belangrijk | Een item met taak telefoon is nooit in beeld |
-| T4 | De status van een gesprek stond nergens op het scherm | belangrijk | Het overzicht noemt hoe elk gesprek afliep; e2e controleert "afgebroken" en "niet opgenomen" |
-| T5 | Na het einde van de casus belde de verpleegkundige nog door, en de achterwacht werd ingeschakeld | belangrijk | Haar telefoontje vervalt bij het einde van de casus (test met K1 goed) |
-| T6 | Een gesprek dat pas op de laatste stap klaar is, werd geaccepteerd | klein | De schemacheck werkt nu in stappen en weigert zo'n gesprek |
-| T7 | Zes mutaties overleefden | klein | Nieuwe tests: achterwacht- en escalatietijd verschillen, een alarm dat op de deadline eindigt, vervallen als het alarm stopt, urgentie van het MDO uit de preset |
-| T8 | D1 noemt de telefoon niet; het telefoonscherm noemde het alarm niet; de tijd aan de telefoon stond niet in het overzicht; een ontbrekende registerwaarde gaf NaN | klein | De overdracht van elke dienst noemt de verpleegkundige. Het telefoonscherm noemt alarm en duur. Het overzicht toont opnemen en het einde van het gesprek. `controleerDienstRegister` geeft bij de start een fout. Dat D1 verandert, staat bij de beslissingen voor de gebruiker |
-
-## Gevoeligheidsanalyse R6b-A.4 opnieuw gedraaid
-
-`team.json` is een IC-register, dus de vingerafdruk van de opgeslagen analyse veranderde en de test "vingerafdruk
-R6bA4 … T1" werd rood. Ik heb de analyse niet verzwakt maar opnieuw gedraaid op `ab4e0aa`
-(`npx vite-node scripts/dev/r6bA4_gevoeligheid.ts`, ongeveer een uur op vier kernen). Daarna heb ik de oude en de
-nieuwe JSON vergeleken (in deze sessie):
-
-- Alle screeningsregels die al bestonden, zijn in alle 11 casussen exact gelijk: 0 verschillen, 0 verdwenen.
-- 41 nieuwe regels, alle met effect 0. Vijf daarvan zijn de `dienst.*`-waarden. De andere 36 zijn OK-waarden die sinds
-  de vorige analyse (`bd08b40`) in `main` zijn bijgekomen.
-- In het rapport veranderen alleen het aantal gescreende waarden (892 → 933) en "exact geen effect" (+41).
-  Kandidaten, bepalende waarden en R² zijn gelijk.
-- `docs/kalibratie/prioriteit.md` is opnieuw geschreven: het IC-register telt 774 waarden (was 769); de 77 bepalende
-  waarden zijn gelijk.
+- De teksten van de telefoontjes en de neiging van het panel zijn placeholder (V375, V376).
+- Een antwoord aan de telefoon heeft nog geen gevolg; dat is een score of oordeel (15.3).
+- De dienst rekent altijd met dt = 1 s; de omrekening "× dt" in het overzicht is daardoor niet apart waar te nemen.

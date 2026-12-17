@@ -199,10 +199,15 @@ Bij de bouw vastgelegd:
 Na de reactie van het OK-spoor in #59 heeft het taakcontract een optionele `tot(τ, dt)`: rekenen tot de doorlopende
 tijd, zonder dat de uitkomst verandert. De overige punten voor de OK-taak staan in V373, voor 15.2.
 
-# 15.2 — Urgentie, deadline en gevolg; de telefoon (15.2a gebouwd)
+# 15.2 — Urgentie, deadline en gevolg; de telefoon (criteria, nog niet gebouwd)
 
 Opgesteld 10 december 2026 op `ronde-15-2-criteria` (vanaf `main` `aa950ca`, 15.1 en 17.1 samengevoegd). Er is nog
-niets gebouwd. Volgens de verdeling van 15.1 (beslispunt 3) bouwt het IC-spoor 15.2a; de OK-oproep als taak (15.2b) is
+niets gebouwd.
+
+**Besluiten (17 december 2026).** Beslispunten 1–4: het voorstel a (de gebruiker koos niet anders). 1a: het MDO besluit
+na `mdo.deadline_s` zonder jou, met de neiging van het panel. 2a: drie fictieve telefoontjes in D2 met een vraag, opnemen
+kost klok-tijd, één lijn. 3a: een gevolg verandert de patiënt niet. 4a: 15.2b is een eigen subdoel van het OK-spoor; V373
+blijft voor dat spoor staan. Gebouwd op `claude/project-thread-agb6a3` vanaf `main` 3cad160. Volgens de verdeling van 15.1 (beslispunt 3) bouwt het IC-spoor 15.2a; de OK-oproep als taak (15.2b) is
 van het OK-spoor en begint pas na ronde 12. Dit bestand legt voor 15.2b alleen vast wat het contract levert.
 
 ## Samenvatting 15.2 (voor de gebruiker)
@@ -298,6 +303,14 @@ Testbestanden: `content/test/ronde15-2.test.ts` (kern), `apps/web/src/sim/dienst
 | T14 | **Wat het overzicht toont, komt uit de log** (les 1, 28): elk tijdstip is een stap uit de log, omgezet met `runner.clock`; "te laat" is opgepakt − deadline in stappen × dt, niet opnieuw gemeten | `dienst.test.ts` "T14 overzicht met deadlines uit de log" | n.v.t. |
 | T15 | **Op het scherm** (les 19, 25, 30): start D2, ga om 10:50 naar het MDO en blijf; het SpO2-alarm escaleert tot een telefoontje van bed 1 (wachtrij, pieper); neem op, hang op, ga naar de IC; laat het telefoontje van de SEH overgaan tot zijn deadline; het overzicht toont beide gevolgen en "besloten zonder jou" of jouw besluit. Testhaak `dsim.dienst.stappen`, klok stil vóór controles. De zin "nog geen gevolg" is weg; de nieuwe eerlijke zin (T9) staat in beeld | `e2e/run.mjs` "15.2 dienst" | 15.1-blok |
 
+## Stand na de bouw van 15.2a (17 december 2026)
+
+T1–T15 gebouwd en getoetst op `claude/project-thread-agb6a3` (vanaf `main` 3cad160). Tests: `content/test/ronde15-2.test.ts`,
+het deel "T9" en "T14" van `apps/web/src/sim/dienst.test.ts` en het blok "15.2 dienst" van `e2e/run.mjs`. Na de blinde
+tegenlezing kwamen er tests bij voor zes bevindingen (verslag, deel 15.2a). Vastgelegd: A507–A509, V374–V376. De
+15.1-tests van D1 zijn ongewijzigd groen; D1 kent nu ook de escalatie van alarmen (T8), het MDO van D1 heeft geen
+deadline. V373 punten 3, 4 en 6 blijven voor het OK-spoor; punt 5 is getoetst.
+
 ## 15.2b — de OK-oproep (OK-spoor, na ronde 12): wat 15.2a levert
 
 15.2a schrijft geen OK-code. Het contract krijgt wat de OK-taak nodig heeft en wat niet van de OK afhangt:
@@ -318,10 +331,6 @@ Tot er antwoord is, zijn het aannames (A507 en verder), placeholder.
 3. **Hoe lang een MDO op de dienstdoende wacht** voor het zonder hem besluit, en of het dan besluit of uitstelt.
 
 ## Beslispunten (15.2)
-
-**Besloten op 14 december 2026** (opdracht van de gebruiker bij `/ronde-bouw 15.2`): 1a, 2a, 3a, 4a, de voorstellen.
-15.2a is gebouwd (`docs/verslag-ronde-15.md`, "Ronde 15.2a"); 15.2b bouwt het OK-spoor na ronde 12. V373 blijft open
-voor het OK-spoor.
 
 1. **Wat het MDO doet als je niet komt.**
    - a (voorstel): na `mdo.deadline_s` (preset, D2: 600 s) besluit het panel zonder jou, met de neiging van het panel
