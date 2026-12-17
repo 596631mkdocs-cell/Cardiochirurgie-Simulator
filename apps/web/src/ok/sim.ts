@@ -143,8 +143,11 @@ export interface OrParams {
  * read where the way bends and only with contact, the way back by Newton, the exit far from the drawn hole not judged).
  * 'ok-11.3': round 11.3, every hole keeps the largest lateral load it carried and whether the thread lies in it, and a
  * pressure test after T1 says per hole whether it leaks (lek.ts); the stitch itself is computed as in 'ok-11.2.1'.
+ * 'ok-11.4': round 11.4 (tissues; no change to the pad) and its repair after review R11.4 (B1): the number of substeps of pulling
+ * the thread no longer rounds up a travel of exactly a whole number of substeps, so a manual pull at some frame rates gives
+ * another outcome than in 'ok-11.3' (a travel of a multiple of 0,25 mm per frame, near the cut-through limit).
  */
-export const OK_MODEL = 'ok-11.3';
+export const OK_MODEL = 'ok-11.4';
 /** Round 11.1: what the debrief says about the tissue model (N12). */
 export const WEEFSEL_NOTE = 'Het kussen is quasi-statisch en lineair elastisch gerekend: een maas van tetraëders waarin elke rekenstap een evenwicht is, zonder massa en zonder naveren (losgelaten staat het direct terug). Krachten en drempels zijn modelwaarden uit het register (placeholder). De kracht onder de naaldpunt en op de gaten wordt via de maas uitgelezen, elke last alsof hij alleen op het kussen staat; de bek, de schacht en het pincet houden de wet van ronde 7 bij hun diepte. Buiten het werkgebied is de maas grof; daar gelden voor de punt en de gaten ook de krachten van ronde 7 bij hun eigen indrukking. Een tweede instrument verandert de krachten op de naald niet. Grote vervormingen (meer dan enkele millimeters) zijn met een lineair model niet betrouwbaar: wordt een cel van de maas te plat, dan tekent het scherm een kleinere vervorming dan de belasting zou geven; de krachten in het paneel blijven die van de volle belasting. Waar twee instrumenten elkaar vlak naast elkaar tegenwerken (het ene tilt, het andere drukt), is het getekende kussen een benadering: het komt ertussenin uit en volgt de instrumenten daar niet precies; wat weefsel doet dat tussen twee instrumenten klem zit, is niet gemodelleerd.';
 /** Round 11.2a: what the panel and the debrief say about the wound and the grasp (P10). */
@@ -1709,7 +1712,7 @@ export class OrSim {
     const grens = hangs ? this.greepTotGrens(w, start, g.was, move, turn, slip.grens) : slip.grens;
     if (!hangs) w.los();
     else this.hangSinds = when(slip.a);
-    this.log('pincet', `De wondrand glipt uit het pincet: ${why[grens]} (modelgrens, placeholder). ${hangs ? 'De naald zit erin: de rand hangt aan de naald tot de naald hem verlaat; pas daarna kan het pincet hem opnieuw pakken. Beweeg je de naald zijwaarts, dan volgt de rand niet en scheurt hij uit zoals een vastgehouden rand.' : 'De rand staat direct terug; open en sluit het pincet om opnieuw te pakken.'}`, when(slip.a));
+    this.log('pincet', `De wondrand glipt uit het pincet: ${voorWeefsel(why[grens], this.weefselBlok())} (modelgrens, placeholder). ${hangs ? 'De naald zit erin: de rand hangt aan de naald tot de naald hem verlaat; pas daarna kan het pincet hem opnieuw pakken. Beweeg je de naald zijwaarts, dan volgt de rand niet en scheurt hij uit zoals een vastgehouden rand.' : 'De rand staat direct terug; open en sluit het pincet om opnieuw te pakken.'}`, when(slip.a));
     return true;
   }
 
@@ -1809,7 +1812,7 @@ export class OrSim {
     return [
       { id: 'pincet_weg', label: 'Weglengte van de pincetpunt', value: this.forcepsPath, unit: 'mm', target: 'ter informatie' },
       { id: 'pincet_gesloten', label: 'Keren dat het pincet sloot', value: this.forcepsClosures, unit: 'n', target: 'ter informatie; het pincet pakt de naald nog niet (subdoel 10.2)' },
-      { id: 'pincet_druk', label: 'Grootste druk van het pincet op het weefsel (modelwaarde, per beeld bijgehouden)', value: this.forcepsPeak, unit: 'N', digits: 2, target: 'ter informatie; de grens voor te hard drukken komt in subdoel 10.3', note: 'de kracht van het kussen bij de indrukking van de diepste punt; telt niet mee in de belasting door de naald' },
+      { id: 'pincet_druk', label: 'Grootste druk van het pincet op het weefsel (modelwaarde, per beeld bijgehouden)', value: this.forcepsPeak, unit: 'N', digits: 2, target: 'ter informatie; de grens voor te hard drukken komt in subdoel 10.3', note: voorWeefsel('de kracht van het kussen bij de indrukking van de diepste punt; telt niet mee in de belasting door de naald', this.weefselBlok()) },
       ...this.greepMetrics(),
     ];
   }

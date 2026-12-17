@@ -153,8 +153,8 @@ const P7_LIST: Record<string, { rows: string[]; hash: string; marked: string }> 
   'ronde10-herstel.test.ts': { rows: ['M1'], hash: '72a00e8d1b53a6719344c90ccb4477516e50f6c001e27287175d9a084d195af2', marked: 'a3d7801ed4f71f0272d909e5dd6989f04753434e2cb723f6a50d17b5a30b91cb' }, // Q7 R3
   'ronde10-review.test.ts': { rows: ['M1'], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: '1e3d3d8113650f8eccd535c59cf0bb2a4c4d2a67be1553f1705fd7842cd4bea0' }, // Q7 R3
   'ronde10.test.ts': { rows: ['M2', 'M4'], hash: '2343c4a99fa3d6c9b7584fa40b88682812435ba1ac6dd8c65640243a02d0b82f', marked: 'f5ca3af6b4a7b674b3c558026505212d87cd10127486de933ccab3d93cb72a39' }, // Q7 R3
-  'ronde11-review.test.ts': { rows: ['M1'], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: 'eaba82dfb4e3499019ccc2b60b2e54f66538af4584617d18a4b06795981f84a1' }, // Q7 R3
-  'ronde11.test.ts': { rows: ['M1', 'M3'], hash: '9680f423071b7aa5e3db27d219c87ee2afc20c22f31af1988df73ab3e33a08ab', marked: 'fce4b49aad00359641249480e4a9facabfb9162184a28dc2d47cfe39c8afc63a' }, // Q7 R3
+  'ronde11-review.test.ts': { rows: ['M1'], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: 'f9be7b965a0d706f9d45e6d2afb5ff8ac2af2da4fecc25b7cbcdb1a028f549dc' }, // Q7 R3
+  'ronde11.test.ts': { rows: ['M1', 'M3'], hash: '9680f423071b7aa5e3db27d219c87ee2afc20c22f31af1988df73ab3e33a08ab', marked: 'f07da4dfbc079d1cf2fa4ae29abb17594c9ae249317bb0a9658eb7ee5664ccf3' }, // Q7 R3
   'ronde7.test.ts': { rows: [], hash: '51a7274cd98f5800ad2b631093dccfe31ee01322ac16d1c65f8910c056feaaab', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde8b.test.ts': { rows: [], hash: '15a0a7715d087cb32d5239e5a660c2c1a7efc1cf15d8209b35e8606b446ee4df', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde9.test.ts': { rows: [], hash: '75c825630d0729670d84d73a1b1c732937d90d5db1041bcb308b946cd77dba8a', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
@@ -1065,7 +1065,7 @@ describe('Ronde 11.2a P12: naspelen', () => {
   });
 
   it('P12 replay: een poging met een hap van de naald en grepen (everteren, glippen, opnieuw pakken, loslaten) speelt uit haar export exact na; formaat 6, model ok-11.3', () => { // Q7 R1
-    expect(OK_MODEL).toBe('ok-11.3'); // Q7 R1
+    expect(OK_MODEL).toBe('ok-11.4'); // Q7 R1
     const f = forcepsAttempt();
     const { sim } = f;
     const plan = padBite(f.p, sim.marker(0).entry[0], 2);
@@ -1100,7 +1100,7 @@ describe('Ronde 11.2a P12: naspelen', () => {
     sim.finish();
     const json = exportAttempt(attemptOf(sim));
     expect(json.format).toBe('dsim-or-poses/6');
-    expect(json.model).toBe('ok-11.3'); // Q7 R1
+    expect(json.model).toBe('ok-11.4'); // Q7 R1
     // Grasping follows from open and closed: the inputs carry nothing new.
     expect([...new Set(json.input.flatMap((e) => Object.keys(e)))].sort()).toEqual(['c', 'dt', 'f', 'k', 'roll', 'theta', 'yaw']);
     const r = readExport(JSON.stringify(json));

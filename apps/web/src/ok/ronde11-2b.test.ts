@@ -1003,7 +1003,7 @@ describe('Review R11.2: herstel', () => {
   }, 120_000);
 
   it('B11 modelversie: een export van 11.2a en een van 11.2b (beide ok-11.2) krijgen bij inlezen de melding over een ander model, met hun eigen uitkomst', () => {
-    expect(OK_MODEL).toBe('ok-11.3'); // Q7 R1
+    expect(OK_MODEL).toBe('ok-11.4'); // Q7 R1
     const files = [
       // The same input (biteWithHolder(60, 40), then finish) played on the merges of #66 (06219c1) and of #69 (f765dfd).
       { name: 'r11-2a-hap-op-rand.json', hash: '4d2c93f1b4558bf43aff479069a067918bd4e5a1c6a8a596488816f5bb0bda7a', holes: 0, kinds: ['ruisvloer', 'pincet', 'klaar'] },

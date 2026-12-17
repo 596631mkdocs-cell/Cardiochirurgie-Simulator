@@ -688,8 +688,8 @@ describe('Ronde 11.1 N10: wat het scherm toont, telt de debrief', () => {
 });
 
 describe('Ronde 11.1 N11: naspelen', () => {
-  it('N11 replay: een poging speelt uit haar export exact opnieuw af, met en zonder pincet; het model heet ok-11.3', () => { // P7 M1 · Q7 R1
-    expect(OK_MODEL).toBe('ok-11.3'); // P7 M1 · Q7 R1
+  it('N11 replay: een poging speelt uit haar export exact opnieuw af, met en zonder pincet; het model heet ok-11.4', () => { // P7 M1 · Q7 R1
+    expect(OK_MODEL).toBe('ok-11.4'); // P7 M1 · Q7 R1
     for (const withForceps of [false, true]) {
       const f = forcepsAttempt(withForceps ? {} : { forceps: undefined });
       const plan = padBite(f.p, f.sim.marker(0).entry[0], 2);
@@ -697,7 +697,7 @@ describe('Ronde 11.1 N11: naspelen', () => {
       for (let th = plan.phiE - 8; th < plan.phiE + 40; th += 1) f.sim.update(1 / 45, [plan.c[0], plan.c[1], plan.c[2] + 0.02 * (th - plan.phiE)], th, 0, 0, { ...f.base, p: [-9, 0, 6], open: 0 });
       f.sim.finish();
       const json = exportAttempt(attemptOf(f.sim));
-      expect(json.model).toBe('ok-11.3'); // P7 M1 · Q7 R1
+      expect(json.model).toBe('ok-11.4'); // P7 M1 · Q7 R1
       const r = readExport(JSON.stringify(json));
       expect(r.note).toBeNull();
       expect(r.same).toBe(true);

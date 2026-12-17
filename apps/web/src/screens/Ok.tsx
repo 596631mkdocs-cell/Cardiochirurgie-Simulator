@@ -262,7 +262,7 @@ export function OkSim() {
   const [previous, setPrevious] = useState<{ attempt: Attempt; from: number } | null>(null);
   /** Review R10.0: the attempt on screen was read in from an export (with what must be said about its model), or the
    * reason a file could not be read in. */
-  const [imported, setImported] = useState<{ name: string; note: string | null; same: boolean | null; difference: string | null } | null>(null);
+  const [imported, setImported] = useState<{ name: string; note: string | null; same: boolean | null; difference: string | null; nietVergeleken: string | null } | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const input = useRef<Pose>({ c: [...sim.c] as Vec3, theta: sim.theta, yaw: 0, roll: 0 });
   /** How much the wheel and keys still want to turn the wrist (°); the needle follows at ROT_SPEED. */
@@ -349,7 +349,7 @@ export function OkSim() {
       if (a.task !== 'MA') setWeefsel(a.sim.weefselNaam);
       setPrevious(null);
       setImportError(null);
-      setImported({ name, note: r.note, same: r.same, difference: r.difference });
+      setImported({ name, note: r.note, same: r.same, difference: r.difference, nietVergeleken: r.nietVergeleken });
       show(a);
       return true;
     } catch (e) {
@@ -783,6 +783,7 @@ export function OkSim() {
               Deze poging is nagespeeld uit een export ({imported.name}), met de invoer die daarin is vastgelegd.
               {imported.note ? <> <strong className="warn">{imported.note}</strong></> : ' De export is gemaakt met dit model van de OK-fysica.'}
               {imported.difference ? <> <strong className="warn">{imported.difference}</strong></> : imported.same ? ' De uitkomst van het naspelen is gelijk aan die in de export.' : ' De export bevat geen uitkomst om het naspelen mee te vergelijken.'}
+              {imported.nietVergeleken && <> <span className="muted" data-testid="ok-import-niet-vergeleken">{imported.nietVergeleken}</span></>}
             </p>
           )}
           {importError && <p className="ok-redo small warn" role="alert" data-testid="ok-import-error">Inlezen is niet gelukt. {importError}</p>}

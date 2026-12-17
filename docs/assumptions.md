@@ -1321,6 +1321,16 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   export die dat tegenspreekt wordt geweigerd. De test van W3 voor de prothese leidt de verwachting af van de terugveer
   in het register (gat na terugveren breder dan de draad: lekt); dat een standaardsteek bij de waarde van het register
   lekt is besluit 3 van 11 december en staat als aparte test, die een expert met de waarde mag aanpassen.
+- **A344** (review R11.4, tegenlezing T2) Het model heet nu `ok-11.4` (was `ok-11.3`): het herstel van B1 geeft bij een doorhaalbeweging
+  waarvan de afstand per beeld een veelvoud van 0,25 mm is een andere uitkomst dan voorheen (les 27). Een export van
+  `ok-11.3` meldt dat de uitkomst van het naspelen kan verschillen. Dit vervangt wat A335 zegt over de naam; de
+  kussen-exports zijn voor al het andere bytegelijk gebleven (W2). Daarmee zijn de gemerkte regels van de lijsten N5, P7 en Q7
+  (de modelnaam in de tests van eerdere rondes) en hun hashes aangepast.
+- **A345** (review R11.4, tegenlezing T3, T4, T7) Het blok `drukproef` van een export is heel of geweigerd (instellingen en een
+  uitslag per gat); de terugveer die twee keer in het blok staat moet gelijk zijn. De drukproef rekent verder met waarden
+  van de maas van het kussen uit het register (o.a. de dwarscontractie `poisson`): die staan niet in het blok, zodat een
+  gewijzigd register op die waarden het naspelen kan laten afwijken. Dat bestond al in 11.4 en is hier niet veranderd;
+  `same: false` meldt het dan eerlijk.
 - **A518** (review R17.3a, B1–B6) (1) Monitor en afgedrukt ECG tekenen bij JET beide de boezemfrequentie van het model;
   de oude tekenconventie (0,7 × de kamerfrequentie) is vervallen. (2) Het ECG-blad groeit mee met de monsters: 10 mm
   per mV blijft, de rijhoogte volgt de grootste uitslag naar boven en naar beneden; er wordt niets afgekapt en elk

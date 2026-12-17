@@ -384,7 +384,7 @@ function leesSchaal(x: unknown): NeedleScaling | undefined {
   if (x === undefined) return undefined;
   const keys = Object.keys(needleScaling());
   const o = x as Record<string, unknown>;
-  if (!x || typeof x !== 'object' || keys.some((k) => typeof o[k] !== 'number' || !Number.isFinite(o[k] as number))) throw new Error('Deze export kan niet worden nagespeeld: de schaling van de naald in het blok "weefsel" is beschadigd.');
+  if (!x || typeof x !== 'object' || keys.some((k) => typeof o[k] !== 'number' || !Number.isFinite(o[k] as number))) throw new KussenFout('de schaling van de naald in het blok "weefsel" is beschadigd.');
   return Object.fromEntries(keys.map((k) => [k, o[k]])) as unknown as NeedleScaling;
 }
 /** The settings of the pressure test of an export (review R11.4, B2): all six, or nothing (then the register's); a damaged block is refused. */
@@ -392,14 +392,28 @@ function leesLek(x: unknown): LekParams | undefined {
   if (x === undefined) return undefined;
   const keys = Object.keys(LEK_IDS);
   const o = x as Record<string, unknown>;
-  if (!x || typeof x !== 'object' || keys.some((k) => typeof o[k] !== 'number')) throw new Error('Deze export kan niet worden nagespeeld: de instellingen van de drukproef in het blok "weefsel" zijn beschadigd.');
+  if (!x || typeof x !== 'object' || keys.some((k) => typeof o[k] !== 'number' || !Number.isFinite(o[k] as number))) throw new KussenFout('de instellingen van de drukproef in het blok "weefsel" zijn beschadigd.');
   return Object.fromEntries(keys.map((k) => [k, o[k]])) as unknown as LekParams;
+}
+
+/** The block `drukproef` of an export: settings and an outcome (class, flow) per hole; anything else is refused with the reason (tegenlezing T4). */
+function leesDrukproef(x: unknown): void {
+  const waarom = 'Deze export kan niet worden nagespeeld: het blok "drukproef" in het blok "weefsel" is beschadigd';
+  if (!x || typeof x !== 'object') throw new Error(`${waarom} (geen object).`);
+  const d = x as { lek?: unknown; gaten?: unknown };
+  if (d.lek === undefined || d.lek === null || typeof d.lek !== 'object') throw new Error(`${waarom}: de instellingen (lek) ontbreken.`);
+  if (!Array.isArray(d.gaten)) throw new Error(`${waarom}: de uitslag per gat (gaten) ontbreekt.`);
+  for (const g of d.gaten as { klasse?: unknown; stroom?: unknown }[]) {
+    if (!g || typeof g.klasse !== 'string' || typeof g.stroom !== 'number' || !Number.isFinite(g.stroom)) throw new Error(`${waarom}: een gat heeft geen klasse of stroom.`);
+  }
 }
 
 /** An attempt replayed from its export (format 4, 5 or 6). Parameters the export does not have yet come from the register. */
 export function fromExport(json: OkExport): Attempt {
   const weefsel = json.weefsel ? leesWeefselBlok(json.weefsel) : null;
   const extra = json.weefsel ? { naaldschaal: leesSchaal(json.weefsel.naaldschaal), lek: leesLek(json.weefsel.drukproef?.lek) } : undefined;
+  // Review R11.4 (tegenlezing T3): the spring back is in the block twice (the profile and the settings of the test); two values contradict each other.
+  if (weefsel && extra?.lek && extra.lek.terugveer !== weefsel.profiel.terugveer) throw new KussenFout(`de terugveer van het weefsel ${weefsel.naam} (${weefsel.profiel.terugveer}) en die van de drukproef (${extra.lek.terugveer}) in het blok "weefsel" zijn niet gelijk (${LEK_IDS.terugveer}).`);
   const a = exactAttempt(json.task, { ...orParams(), ...json.params }, json.seed, json.mv, json.setup?.spec, json.setup?.holder, json.setup?.forceps, weefsel, extra);
   feed(a, json.input);
   return a;
@@ -430,6 +444,8 @@ export function readExport(text: string): ReadExport {
   // Round 11.4: the block of the tissue belongs to format 7 and is read with the reason when it cannot be used.
   if (json.format === 'dsim-or-poses/7') leesWeefselBlok(json.weefsel);
   else if (json.weefsel !== undefined) throw new Error('Deze export heeft een blok "weefsel" maar niet het formaat dsim-or-poses/7: het weefsel hoort bij dat formaat.');
+  // Review R11.4 (tegenlezing T4): a block of the pressure test is whole (settings and an outcome per hole) or it is refused with the reason.
+  if (json.weefsel?.drukproef !== undefined) leesDrukproef(json.weefsel.drukproef);
   if (json.task === 'MA' && json.weefsel !== undefined) throw new Error('Deze export noemt een weefsel bij taak MA: daar is geen keuze van het weefsel.');
   if (json.task === 'MA' && !json.mv) throw new Error('Deze export kan niet worden nagespeeld: de anatomie van de mitralisklep ontbreekt.');
   const exp = json as OkExport;
@@ -451,7 +467,7 @@ export function readExport(text: string): ReadExport {
     // Review R11.4 (B2): the pressure test is part of what is compared, where the export keeps it; where it does not, that is said.
     const proefGelijk = exp.weefsel?.drukproef === undefined || JSON.stringify(exp.weefsel.drukproef.gaten) === JSON.stringify(uitslagVan(sim));
     same = bouwGelijk && proefGelijk;
-    if (exp.weefsel?.drukproef === undefined) nietVergeleken = 'De drukproef is niet vergeleken: deze export bewaart haar uitslag niet (gemaakt vóór het herstel van review R11.4, of een poging op het kussen); alleen de steken, de gaten en de gebeurtenissen zijn vergeleken.';
+    if (exp.weefsel?.drukproef === undefined && exp.task !== 'MA') nietVergeleken = 'De drukproef is niet vergeleken: deze export bewaart haar uitslag niet (gemaakt vóór het herstel van review R11.4, of een poging op het kussen); alleen de steken, de gaten en de gebeurtenissen zijn vergeleken.';
     if (!bouwGelijk) {
       const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
       const was = `${count(exp.stitches.length, 'steek', 'steken')}, ${count(exp.holes.length, 'gat', 'gaten')} en ${count(exp.events.length, 'gebeurtenis', 'gebeurtenissen')}`;

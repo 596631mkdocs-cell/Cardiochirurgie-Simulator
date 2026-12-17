@@ -79,7 +79,7 @@ nieuwe niet-beoordeelde gevallen. 44: de wond-maas volgt de dikte (W6 pincet). 4
 
 ## Aannames en vragen
 
-A330–A343; V275–V280.
+A330–A345; V275–V280.
 
 ## Review R11.4 verwerkt (issue #108, herstel op `ronde-11-4-herstel-r11-4`)
 
@@ -98,6 +98,18 @@ bijbehorende test rood.
 | B6 | W3 en W1 leggen het lek van de prothese als getal vast | Aangenomen. W3 leidt de verwachting af van de terugveer (0,20 en 0,90); W1 pint de terugveer niet meer; het besluit van 11 december staat als aparte test. |
 | B7 | Eerste start boven 1 s | Niet verwerkt, met reden: de tijd zit in het bouwen van de maas (eerste keer per weefsel 0,9–1,6 s, daarna <1 ms). Een echte oplossing verandert de stroom van het scherm; voorstel in V280. |
 | B8 | Het scherm noemt ander weefsel nog "het kussen" | Nagespeeld (modeluitleg, T0-instructie, slepen, beschrijving van het beeld). Herstel met dezelfde tekstomzetting; e2e controleert de aorta. |
+
+### Tegenlezing van het herstel (subagent `tegenlezer`, blind): T1–T7
+
+| | Bevinding | Uitkomst |
+| --- | --- | --- |
+| T1 | `nietVergeleken` bereikt het scherm niet; "gelijk" zegt te veel | Verwerkt: het scherm toont de zin; geen melding bij MA; test op de API. |
+| T2 | B1 verandert de uitkomst van bestaande invoer, het model bleef `ok-11.3` (les 27) | Verwerkt: model `ok-11.4` (A344), tests en lijsten N5/P7/Q7 mee. |
+| T3 | De terugveer staat twee keer in het blok; tegenspraak werd aanvaard | Verwerkt: geweigerd met reden en register-id. |
+| T4 | Beschadigd blok `drukproef`: TypeError of verkeerde diagnose | Verwerkt: geweigerd met reden in het Nederlands. |
+| T5 | De reden van een beschadigde schaling of instelling bereikte de gebruiker niet | Verwerkt (`KussenFout`). |
+| T6 | Nog twee teksten zeggen "kussen" (pincetdruk, glipgrens `tafel`) | Verwerkt; de test kijkt nu naar alle resultaten. |
+| T7 | De drukproef rekent ook met maaswaarden uit het register die niet in het blok staan | Niet gebouwd, vastgelegd (A345): bestond al, `same: false` meldt het. |
 
 Gestapeld op niets meer: #93 en #98 staan in `main`. Er is geen referentie-export opnieuw gemaakt: de wijziging van B1 raakt alleen
 een doorhaalbeweging waarvan de afstand een veelvoud van 0,25 mm is.

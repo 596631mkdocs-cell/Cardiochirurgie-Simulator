@@ -234,8 +234,8 @@ describe('Ronde 11.4 W1: register en startfouten', () => {
 });
 
 describe('Ronde 11.4 W2: het kussen blijft bitgelijk', () => {
-  it('W2 kussen bitgelijk: zonder keuze en met het kussen geven dezelfde beweging dezelfde poging, hetzelfde formaat en dezelfde export; model ok-11.3', () => {
-    expect(OK_MODEL).toBe('ok-11.3');
+  it('W2 kussen bitgelijk: zonder keuze en met het kussen geven dezelfde beweging dezelfde poging, hetzelfde formaat en dezelfde export; model ok-11.4', () => {
+    expect(OK_MODEL).toBe('ok-11.4');
     const a = newAttempt('T1', { needle: 'pp5_h13_rond', forceps: true });
     const b = newAttempt('T1', { needle: 'pp5_h13_rond', forceps: true, weefsel: 'kussen' });
     expect(b.sim.weefselNaam).toBe('kussen');
@@ -534,7 +534,7 @@ describe('Ronde 11.4 W8: naspelen', () => {
     const a = attemptOf(o.sim);
     const json = exportAttempt(a);
     expect(json.format).toBe('dsim-or-poses/7');
-    expect(json.model).toBe('ok-11.3');
+    expect(json.model).toBe('ok-11.4');
     expect(json.weefsel?.naam).toBe('aorta');
     expect(json.weefsel?.profiel).toEqual(weefselKeuze('aorta').profiel);
     expect(json.weefsel?.verbleekt).toBe(true);
@@ -927,4 +927,53 @@ describe('Review R11.4 B8: de teksten noemen het gekozen weefsel', () => {
     expect(T0_INSTRUCTIE).toMatch(/kussen/);
     expect(SLEPEN_TEKST(true)).toMatch(/klep/);
   });
+});
+
+describe('Review R11.4 tegenlezing van het herstel', () => {
+  const blok = (naam: WeefselId) => JSON.parse(JSON.stringify(exportAttempt(attemptOf(goed(naam).sim)))) as { model: string; weefsel: { profiel: Record<string, number>; naaldschaal?: unknown; drukproef?: unknown } };
+
+  it('T1 niet vergeleken: een export op het kussen en een oude export van 11.4 zeggen dat de drukproef niet is vergeleken; een export met drukproef en een MA-export niet', () => {
+    const pad = readExport(JSON.stringify(exportAttempt(attemptOf(goed('kussen').sim))));
+    expect(pad.same).toBe(true);
+    expect(pad.nietVergeleken).toMatch(/drukproef/);
+    const oud = blok('aorta');
+    delete oud.weefsel.drukproef;
+    expect(readExport(JSON.stringify(oud)).nietVergeleken).toMatch(/drukproef/);
+    expect(readExport(JSON.stringify(blok('aorta'))).nietVergeleken).toBeNull();
+    expect(readExport(JSON.stringify(exportAttempt(newAttempt('MA', { needle: 'pp5_h13_rond', forceps: true })))).nietVergeleken).toBeNull();
+  }, 300_000);
+
+  it('T2 modelversie: het model heet ok-11.4; een export van ok-11.3 zegt dat de uitkomst kan verschillen', () => {
+    expect(OK_MODEL).toBe('ok-11.4');
+    const oud = JSON.parse(JSON.stringify(exportAttempt(attemptOf(goed('kussen').sim)))) as { model: string };
+    oud.model = 'ok-11.3';
+    expect(readExport(JSON.stringify(oud)).note).toMatch(/ander model.*ok-11\.3.*ok-11\.4/);
+  }, 120_000);
+
+  it('T3 de terugveer staat twee keer in het blok: twee verschillende waarden worden geweigerd met de reden en het register-id', () => {
+    const j = blok('atrium');
+    (j.weefsel.drukproef as { lek: Record<string, number> }).lek.terugveer = 0.95;
+    expect(() => readExport(JSON.stringify(j))).toThrow(/terugveer.*niet gelijk.*or\.gat_terugveer/);
+  }, 300_000);
+
+  it('T4 een beschadigd blok drukproef wordt geweigerd met de reden in het Nederlands, niet met een TypeError of een verkeerde diagnose', () => {
+    const probeer = (f: (j: ReturnType<typeof blok>) => void) => () => { const j = blok('aorta'); f(j); readExport(JSON.stringify(j)); };
+    expect(probeer((j) => { j.weefsel.drukproef = null; })).toThrow(/blok "drukproef".*beschadigd/);
+    expect(probeer((j) => { j.weefsel.drukproef = {}; })).toThrow(/instellingen \(lek\) ontbreken/);
+    expect(probeer((j) => { delete (j.weefsel.drukproef as { gaten?: unknown }).gaten; })).toThrow(/uitslag per gat/);
+    expect(probeer((j) => { (j.weefsel.drukproef as { gaten: unknown[] }).gaten = [{ klasse: 1, stroom: 'x' }]; })).toThrow(/geen klasse of stroom/);
+  }, 300_000);
+
+  it('T5 de reden van een beschadigde schaling of instelling bereikt de gebruiker', () => {
+    const probeer = (f: (j: ReturnType<typeof blok>) => void) => () => { const j = blok('aorta'); f(j); readExport(JSON.stringify(j)); };
+    expect(probeer((j) => { j.weefsel.naaldschaal = { ratio: 1 }; })).toThrow(/schaling van de naald.*beschadigd/);
+    expect(probeer((j) => { (j.weefsel.drukproef as { lek: unknown }).lek = { terugveer: 0.3 }; })).toThrow(/instellingen van de drukproef.*beschadigd/);
+  }, 300_000);
+
+  it('T6 geen kussen in een ander weefsel: geen enkel resultaat (label, doel, uitleg) en geen melding van het pincet noemt het kussen', () => {
+    for (const w of NIEUW) {
+      const a = newAttempt('T1', { needle: 'pp5_h13_rond', forceps: true, weefsel: w });
+      for (const m of a.sim.metrics()) expect(`${m.label} ${m.target} ${m.note ?? ''}`, `${w} ${m.id}`).not.toMatch(/\bkussen\b|oefenkussen/i);
+    }
+  }, 120_000);
 });
