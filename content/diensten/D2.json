@@ -1,0 +1,54 @@
+{
+  "id": "D2",
+  "titel": "Dagdienst met de telefoon: een patiënt op de IC, een MDO en drie telefoontjes",
+  "beschrijving": "Je hebt een patiënt op de IC (bed 1). Om 10:50 begint de MDO-bespreking van een zuigeling; kom je niet binnen tien minuten, dan besluit het panel zonder jou. Tussendoor gaat de telefoon. Een alarm dat je niet ziet, belt de verpleegkundige door. Alles loopt op dezelfde klok.",
+  "ic": { "scenario": "V6", "patient": 0 },
+  "mdo": { "casus": "M2", "begin_s": 300, "deadline_s": 600, "urgentie": "middel" },
+  "telefoons": [
+    {
+      "id": "seh",
+      "beller": "SEH",
+      "begin_s": 480,
+      "urgentie": "hoog",
+      "deadline_s": 90,
+      "duur_s": 45,
+      "vraag": "De SEH heeft een zuigeling van zes weken met een souffle, een lage saturatie die niet goed op zuurstof reageert en slecht drinken. Ze vragen wat jij adviseert.",
+      "keuzes": [
+        { "id": "komen", "label": "Ik kom kijken zodra ik kan; start de bewaking en vraag een echo aan" },
+        { "id": "cardioloog", "label": "Bel de dienstdoende kindercardioloog; ik ben nu niet beschikbaar" },
+        { "id": "afwachten", "label": "Observeer en bel terug als het slechter gaat" }
+      ],
+      "gevolg": "De SEH kreeg geen gehoor en belt de achterwacht."
+    },
+    {
+      "id": "lab",
+      "beller": "Laboratorium",
+      "begin_s": 900,
+      "urgentie": "hoog",
+      "deadline_s": 120,
+      "duur_s": 30,
+      "vraag": "Het lab meldt een kritieke kaliumwaarde bij de patiënt van bed 1. (Dit model van de patiënt rekent geen kalium: dit telefoontje oefent alleen het prioriteren, de patiënt verandert er niet door.)",
+      "keuzes": [
+        { "id": "controle", "label": "Ik laat het controleren en kijk het na aan bed" },
+        { "id": "noteren", "label": "Genoteerd, ik kom erop terug" }
+      ],
+      "gevolg": "Het lab kreeg geen gehoor en meldt de waarde aan de verpleegkundige van bed 1."
+    },
+    {
+      "id": "afdeling",
+      "beller": "Afdeling kindercardiologie",
+      "begin_s": 1200,
+      "urgentie": "middel",
+      "deadline_s": 180,
+      "duur_s": 40,
+      "vraag": "De afdeling meldt veel drainproductie bij een kind dat gisteren geopereerd is. Ze vragen of je komt kijken.",
+      "keuzes": [
+        { "id": "komen", "label": "Ik kom kijken na de patiënt op de IC" },
+        { "id": "chirurg", "label": "Bel de dienstdoende chirurg" },
+        { "id": "lab", "label": "Prik een bloedbeeld en stolling, bel me met de uitslag" }
+      ],
+      "gevolg": "De afdeling kreeg geen gehoor en belt de achterwacht."
+    }
+  ],
+  "duur_s": 1800
+}

@@ -1339,3 +1339,27 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   het ECG niet te tekenen is; dat is een beperking van het model, geen bevinding bij de patiënt. (4) Bij een snel ritme
   waarbij tussen het einde van de T-top en het volgende complex minder dan 15 ms overblijft (structurele drempel in de
   tekening, geen klinische waarde), zegt de uitslag dat breedte, spikes en ST niet betrouwbaar af te lezen zijn.
+- **A507** (IC 15.2a, T1 en T2) Een alarm met hoge of middelhoge prioriteit dat de dienstdoende niet ziet en dat nog
+  loopt, wordt na `dienst.alarm_escalatie_hoog_s` (60 s) of `dienst.alarm_escalatie_middel_s` (180 s) een telefoontje
+  van de verpleegkundige van het bed; een alarm met lage prioriteit niet. Neemt niemand op binnen `dienst.achterwacht_s`
+  (60 s), dan wordt de achterwacht ingeschakeld, ook als je opnam en ophing zonder naar bed te gaan (tegenlezing T3). De
+  IC openen haalt een rinkelend telefoontje van de verpleegkundige op ("aan bed"). Na het einde van de IC-casus belt
+  niemand meer (tegenlezing T6). Escalatie gaat per alarm, niet per bed: bij een stilstand kunnen drie telefoontjes van
+  dezelfde verpleegkundige tegelijk overgaan (tegenlezing T8). Alle tijden placeholder, eigen modelkeuze (V374). Het
+  register van de dienst (`dienst.json`) valt buiten de vingerafdruk van analyse R6b-A.4: geen patiëntmodel leest het.
+- **A508** (IC 15.2a, besluiten 1a en 2a) Het MDO in D2 besluit 600 s na zijn begin zonder jou als er geen voorstel is
+  vastgelegd, met de eerste optie van de neiging van het panel (M2: correctie). Binnengaan op de deadline is geen
+  besluit. Was je erbij zonder voor te leggen, dan heet het "zonder jouw voorstel" (tegenlezing T5). Telefoontjes: één
+  lijn; opnemen zet je focus op de telefoon voor de duur van het gesprek, daarna kies je een antwoord; naar een andere
+  taak gaan hangt op ("afgebroken"). Een afgebroken gesprek van buiten heeft geen gevolg, maar het overzicht zegt
+  "opgehangen zonder antwoord", nooit "op tijd". Een antwoord verandert niets aan een patiënt. Bij het einde heet een
+  telefoontje dat nog overgaat of aan de lijn is "niet beantwoord", een dat nog moest komen "niet begonnen". De inhoud
+  van de drie telefoontjes in D2 is fictief en placeholder (V375).
+- **A509** (IC 15.2a) Volgorde binnen een stap: eerst de invoer van die stap (wisselen, opnemen, voorleggen), dan de
+  stap van de taken, dan de deadlines van die stap. Oppakken op de deadline telt dus als op tijd. Een deadline op of na
+  het einde van de dienst verloopt niet. Een gevolg is nooit "in beeld": het geeft altijd een signaal (de pieper telt
+  `Dienst.signalen`). Gezien bij ontstaan is een gevolg alleen op het scherm dat het toont: de IC of het MDO voor hun
+  eigen gevolg, het overzicht voor een gevolg van de telefoon. Een extra taak (15.2b) meldt items met `Dienst.meld`;
+  een deadline die geen positief aantal seconden is, geeft een fout. Intern logformaat `dsim-dienst-intern/2`; een log
+  van /1 wordt geweigerd.
+
