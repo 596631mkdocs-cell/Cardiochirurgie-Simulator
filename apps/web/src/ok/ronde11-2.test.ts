@@ -96,7 +96,7 @@ function p7Trace(name: P7Scenario, draw?: (sim: OrSim, x: number, z: number) => 
   sim.finish();
   const json = exportAttempt(attemptOf(sim));
   // The export without the name of the model and without the text of a forceps message (both change in round 11.2a).
-  const rest = { ...json, model: undefined, events: json.events.map((e) => (e.kind === 'pincet' ? { ...e, text: null } : e)) };
+  const rest = { ...json, model: undefined, setup: json.setup && { ...json.setup, forceps: json.setup.forceps && { ...json.setup.forceps, needleHold: undefined, kHolder: undefined, kForceps: undefined, crossShare: undefined } }, events: json.events.map((e) => (e.kind === 'pincet' ? { ...e, text: null } : e)) }; // L16 V4
   return {
     sameDrawing,
     grepen: sim.grepen,
@@ -111,7 +111,7 @@ function p7Trace(name: P7Scenario, draw?: (sim: OrSim, x: number, z: number) => 
       forcepsPeak: exact(sim.forcepsPeak),
       forcepsPath: exact(sim.forcepsPath),
       closures: sim.forcepsClosures,
-      metrics: sim.metrics().filter((m) => !/^pincet_|^weefselmodel$|^drukproef/.test(m.id)).map((m) => [m.id, m.value === null ? null : exact(m.value)]), // Q7 R4
+      metrics: sim.metrics().filter((m) => !/^pincet_|^opvang_|^weefselmodel$|^drukproef/.test(m.id)).map((m) => [m.id, m.value === null ? null : exact(m.value)]), // Q7 R4 · L16 V4
       export: createHash('sha256').update(JSON.stringify(rest)).digest('hex'),
     },
   };
@@ -150,11 +150,11 @@ describe('Ronde 11.2a P7: zonder greep verandert niets', () => {
  */
 const P7_LIST: Record<string, { rows: string[]; hash: string; marked: string }> = {
   'annulus.test.ts': { rows: [], hash: '8782bee27e9223b0bd6eadbeecb1ca15f185e22fcc1a38f175fb804112ce0827', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
-  'ronde10-herstel.test.ts': { rows: ['M1'], hash: '72a00e8d1b53a6719344c90ccb4477516e50f6c001e27287175d9a084d195af2', marked: 'b56f794e4d0f11df6ac4c8188d37439942db99758bcdc47f464fb3939bcaf3e6' }, // Q7 R3
-  'ronde10-review.test.ts': { rows: ['M1'], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: '54809f2ff89fa2a0b218d28971e4d1de7d49a3794531805276116c2cbaf1b723' }, // Q7 R3
-  'ronde10.test.ts': { rows: ['M2', 'M4'], hash: '2343c4a99fa3d6c9b7584fa40b88682812435ba1ac6dd8c65640243a02d0b82f', marked: 'f5ca3af6b4a7b674b3c558026505212d87cd10127486de933ccab3d93cb72a39' }, // Q7 R3
-  'ronde11-review.test.ts': { rows: ['M1'], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: '335f7d6ed97e9d18a58e2e384bf76c101fe5f57e2e529685ef0b589d42b74117' }, // Q7 R3
-  'ronde11.test.ts': { rows: ['M1', 'M3'], hash: 'cd39c83c33bde8cf1ac6d9d545962f5680964108ce7f0008cf732c2e7409fc83', marked: '5614375e5f1b34eda7af6b857e1272b2b53d59616fdfebb7665270b2f1564980' }, // Q7 R3
+  'ronde10-herstel.test.ts': { rows: ['M1'], hash: '72a00e8d1b53a6719344c90ccb4477516e50f6c001e27287175d9a084d195af2', marked: 'f302d34b353fd7a9592f3cc19b59a232350e597030067ee0e5728259e7a22a2f' }, // Q7 R3 · L16 V3
+  'ronde10-review.test.ts': { rows: ['M1'], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: 'c281c4bc9207a9e3b5603543d6794e0aa9dbfd9b8cbd68f7f7c45883ec615449' }, // Q7 R3 · L16 V3
+  'ronde10.test.ts': { rows: ['M2', 'M4'], hash: '09f4b0a13d7b15d748fa38491bb3a0ca9b6ff80590261cc7d88084ebcf880fcd', marked: '5ac988a53246a876d18865782b8c6589e2d5ee67d92a6019bc32a44deddc671e' }, // Q7 R3 · L16 V3
+  'ronde11-review.test.ts': { rows: ['M1'], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: '6d8f6eaeaa6eabbe8b2efb77f322331833bf99bfcd3dbb3103d26903d8577b16' }, // Q7 R3 · L16 V3
+  'ronde11.test.ts': { rows: ['M1', 'M3'], hash: 'bd1dbb4f1c918052265f0d6cfeaa5349f5f16e993f503c508dad33e106dde7be', marked: '9865de88f4e20739a321271ca637f99fadce10afd24be25d97216de198352333' }, // Q7 R3 · L16 V3
   'ronde7.test.ts': { rows: [], hash: '51a7274cd98f5800ad2b631093dccfe31ee01322ac16d1c65f8910c056feaaab', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde8b.test.ts': { rows: [], hash: '15a0a7715d087cb32d5239e5a660c2c1a7efc1cf15d8209b35e8606b446ee4df', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde9.test.ts': { rows: [], hash: '75c825630d0729670d84d73a1b1c732937d90d5db1041bcb308b946cd77dba8a', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
@@ -164,7 +164,7 @@ const P7_LIST: Record<string, { rows: string[]; hash: string; marked: string }> 
 describe('Ronde 11.2a P7: de lijst van wat mag veranderen', () => {
   it('P7 lijst: buiten de gemerkte regels zijn de testbestanden van rondes 7 tot en met 11.1 ongewijzigd', () => {
     const dir = new URL('./', import.meta.url);
-    const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts') && f !== 'ronde11-2.test.ts' && f !== 'ronde11-2b.test.ts' && f !== 'ronde11-3.test.ts' && f !== 'ronde11-4.test.ts'); // Q7 R2
+    const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts') && f !== 'ronde11-2.test.ts' && f !== 'ronde11-2b.test.ts' && f !== 'ronde11-3.test.ts' && f !== 'ronde11-4.test.ts' && f !== 'ronde10-2.test.ts'); // Q7 R2 · L16 V2
     expect(files.sort()).toEqual(Object.keys(P7_LIST).sort());
     for (const f of files) {
       const lines = readFileSync(new URL(f, dir), 'utf8').split('\n');
@@ -933,7 +933,7 @@ describe('Ronde 11.2a P10: eerlijk gelabeld', () => {
     expect(metric(f.sim, 'pincet_wond')?.note).toBe(note);
     expect(metric(f.sim, 'pincet_gesloten')?.target).not.toMatch(/pakt nog niets vast/);
     expect(PINCET_GRENZEN).toMatch(/pakt het die vast/);
-    expect(PINCET_GRENZEN).toMatch(/pakt de naald nog niet \(subdoel 10\.2\)/);
+    expect(PINCET_GRENZEN).toMatch(/Sluit het in taak T1 om de naald/); // L16 V5
     for (const text of [note, PINCET_GRENZEN]) expect(text).not.toMatch(/ronde 11\b(?!\.)/);
     // Closing on tissue without a wound edge: the simulation says why nothing is grasped, in every task.
     const far = grasped('A', 0, -0.3, {}, 6);
@@ -1065,7 +1065,7 @@ describe('Ronde 11.2a P12: naspelen', () => {
   });
 
   it('P12 replay: een poging met een hap van de naald en grepen (everteren, glippen, opnieuw pakken, loslaten) speelt uit haar export exact na; formaat 6, model ok-11.3', () => { // Q7 R1
-    expect(OK_MODEL).toBe('ok-11.4'); // Q7 R1
+    expect(OK_MODEL).toBe('ok-10.2'); // Q7 R1 · L16 V1
     const f = forcepsAttempt();
     const { sim } = f;
     const plan = padBite(f.p, sim.marker(0).entry[0], 2);
@@ -1100,7 +1100,7 @@ describe('Ronde 11.2a P12: naspelen', () => {
     sim.finish();
     const json = exportAttempt(attemptOf(sim));
     expect(json.format).toBe('dsim-or-poses/6');
-    expect(json.model).toBe('ok-11.4'); // Q7 R1
+    expect(json.model).toBe('ok-10.2'); // Q7 R1 · L16 V1
     // Grasping follows from open and closed: the inputs carry nothing new.
     expect([...new Set(json.input.flatMap((e) => Object.keys(e)))].sort()).toEqual(['c', 'dt', 'f', 'k', 'roll', 'theta', 'yaw']);
     const r = readExport(JSON.stringify(json));
@@ -1124,7 +1124,7 @@ describe('Ronde 11.2a P12: naspelen', () => {
     expect([old.model, old.format]).toEqual(['ok-11.1.1', 'dsim-or-poses/6']);
     expect(old.events.filter((e) => e.kind === 'pincet').map((e) => e.text)).toEqual(['Het pincet sluit op het weefsel, maar pakt het weefsel nog niet vast: vastpakken en everteren komen in ronde 11.']);
     const r = readExport(file);
-    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-11\.1\.1; dit is ok-11\.4\)/); // Q7 R1
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-11\.1\.1; dit is ok-10\.2\)/); // Q7 R1 · L16 V1
     expect(r.note).toMatch(/kan verschillen van de oorspronkelijke poging/);
     // Now the same inputs grasp the edge, evert it and let it go.
     expect(r.same).toBe(false);
