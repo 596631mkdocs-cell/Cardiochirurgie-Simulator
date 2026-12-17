@@ -29,6 +29,16 @@ export interface ForcepsSpec {
   maxOpening: number;
   length: number;
   start: ForcepsPose;
+  /**
+   * Round 10.2 (model values, placeholder, no source): the force above which the needle slips out of the closed forceps;
+   * the stiffness of the hand on the needle holder and on the forceps in the double grip (N/mm); the part of the point's
+   * width over which the needle must cross the plane of the grasp. An export made before 10.2 does not have them: they
+   * come from the register then (`withGrasp` in needles.ts).
+   */
+  needleHold: number;
+  kHolder: number;
+  kForceps: number;
+  crossShare: number;
 }
 
 /** How fast the forceps opens and closes (mm/s between the points): a choice for the desktop controls, not a clinical value. */

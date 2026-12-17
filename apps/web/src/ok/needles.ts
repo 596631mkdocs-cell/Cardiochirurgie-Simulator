@@ -217,5 +217,24 @@ export function forcepsSpec(task: TaskId): ForcepsSpec {
     maxOpening,
     length: reg('pincet.lengte_mm'),
     start: forcepsStart(task, maxOpening),
+    ...forcepsGrasp(),
   };
+}
+
+/** Round 10.2: the values of grasping the needle with the forceps and of the double grip, from the register (A346). */
+export function forcepsGrasp(): Pick<ForcepsSpec, 'needleHold' | 'kHolder' | 'kForceps' | 'crossShare'> {
+  return {
+    needleHold: reg('pincet.houdkracht_naald_n'),
+    kHolder: reg('naaldvoerder.handstijfheid_n_mm'),
+    kForceps: reg('pincet.handstijfheid_n_mm'),
+    crossShare: reg('pincet.kruis_deel'),
+  };
+}
+
+/**
+ * Round 10.2 (L16): the forceps of an export. One made before 10.2 has no values for grasping the needle; they come from the
+ * register (the replay also carries the message about the model, since the export names an older one).
+ */
+export function withGrasp(f: Omit<ForcepsSpec, 'needleHold' | 'kHolder' | 'kForceps' | 'crossShare'> & Partial<ForcepsSpec>): ForcepsSpec {
+  return { ...forcepsGrasp(), ...f };
 }

@@ -65,6 +65,9 @@ const KNOT_RISE = 1.2;
 /** Round 10.1: the instrument of the active hand glows a little in this colour. */
 const ACTIVE_GLOW = '#1f4f7a';
 const ACTIVE_GLOW_STRENGTH = 0.55;
+/** Round 10.1: the colour of the forceps; round 10.2: its colour when closing now would grasp the needle (drawing only). */
+const FORCEPS_COLOUR = '#b9c3cd';
+const GRASP_COLOUR = '#6fcf8f';
 /** Round 10.1: the legs of the forceps widen from the points to the hand by this factor (drawing only). */
 const FORCEPS_FLARE = 2.2;
 /** Camera relative to what it looks at in the overview: close, from the near side and slightly to the left (mm). */
@@ -139,7 +142,7 @@ export class OrView {
   private forceps = new THREE.Group();
   /** Round 10.1: the two legs of the forceps, their material, and which hand is active. */
   private legs: THREE.Mesh[] = [];
-  private forcepsMat = new THREE.MeshStandardMaterial({ color: '#b9c3cd', metalness: 0.55, roughness: 0.3 });
+  private forcepsMat = new THREE.MeshStandardMaterial({ color: FORCEPS_COLOUR, metalness: 0.55, roughness: 0.3 });
   private activeHand: 'naaldvoerder' | 'pincet' = 'naaldvoerder';
   private suture: THREE.Mesh;
   private sutureKey = '';
@@ -488,6 +491,9 @@ export class OrView {
       m.emissiveIntensity = on ? ACTIVE_GLOW_STRENGTH : 0;
     };
     glow(this.forcepsMat, this.activeHand === 'pincet');
+    // Round 10.2 (kleine keuze 20): one camera shows no depth, so the forceps shows whether closing now would grasp the needle.
+    const hint = sim.aanwijzing();
+    this.forcepsMat.color.set(hint?.ok ? GRASP_COLOUR : FORCEPS_COLOUR);
     for (const m of this.holderMat) glow(m, this.activeHand === 'naaldvoerder');
   }
 

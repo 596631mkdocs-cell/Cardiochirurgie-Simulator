@@ -841,6 +841,78 @@
      200
     ]
    ]
+  },
+  {
+   "id": "pincet.houdkracht_naald_n",
+   "description": "Kracht waarboven de naald uit het gesloten pincet glipt (houdkracht van het pincet op de naald; modelgrens zonder bron)",
+   "unit": "N",
+   "source": "Eigen modelkeuze ronde 10.2, geen bron (A346; besluit 18).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2.0,
+     0.5,
+     5.0
+    ]
+   ]
+  },
+  {
+   "id": "naaldvoerder.handstijfheid_n_mm",
+   "description": "Stijfheid van de hand aan de naaldvoerder bij de dubbele greep: kracht per mm dat de naald van de naaldvoerder af wordt getrokken",
+   "unit": "N/mm",
+   "source": "Eigen modelkeuze ronde 10.2, geen bron (A346; besluit 18).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2.0,
+     0.5,
+     5.0
+    ]
+   ]
+  },
+  {
+   "id": "pincet.handstijfheid_n_mm",
+   "description": "Stijfheid van de hand aan het pincet bij de dubbele greep: kracht per mm dat de naald van het pincet af wordt getrokken",
+   "unit": "N/mm",
+   "source": "Eigen modelkeuze ronde 10.2, geen bron (A346; besluit 18).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.0,
+     0.5,
+     5.0
+    ]
+   ]
+  },
+  {
+   "id": "pincet.kruis_deel",
+   "description": "Deel van de puntbreedte waarover de naald het greepvlak van het pincet moet kruisen om gepakt te worden",
+   "unit": "–",
+   "source": "Eigen modelkeuze ronde 10.2, geen bron (A346; besluit 18).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     0.5,
+     0.25,
+     1.0
+    ]
+   ]
   }
  ]
 }
