@@ -8,7 +8,7 @@
 import { AnnulusTask, clockHour, mvParams, MV_FAULT_NL, REGION_NL, RISK_CONSEQUENCE, RISK_NL, needleRelation, type MvParams, type MvStitch, type RiskId } from './annulus';
 import type { ForcepsSpec } from './forceps';
 import { graspCheck, type HolderSpec } from './holder';
-import { forcepsSpec, holderSpec, needleScaling, needleSpec, withNeedle, type NeedleId, type NeedleScaling, type NeedleSpec } from './needles';
+import { forcepsSpec, holderSpec, needleScaling, needleSpec, withGrasp, withNeedle, type NeedleId, type NeedleScaling, type NeedleSpec } from './needles';
 import { KussenFout } from './kussen';
 import type { LekParams } from './lek';
 import { LEK_IDS, orParams } from './params';
@@ -414,7 +414,7 @@ export function fromExport(json: OkExport): Attempt {
   const extra = json.weefsel ? { naaldschaal: leesSchaal(json.weefsel.naaldschaal), lek: leesLek(json.weefsel.drukproef?.lek) } : undefined;
   // Review R11.4 (tegenlezing T3): the spring back is in the block twice (the profile and the settings of the test); two values contradict each other.
   if (weefsel && extra?.lek && extra.lek.terugveer !== weefsel.profiel.terugveer) throw new KussenFout(`de terugveer van het weefsel ${weefsel.naam} (${weefsel.profiel.terugveer}) en die van de drukproef (${extra.lek.terugveer}) in het blok "weefsel" zijn niet gelijk (${LEK_IDS.terugveer}).`);
-  const a = exactAttempt(json.task, { ...orParams(), ...json.params }, json.seed, json.mv, json.setup?.spec, json.setup?.holder, json.setup?.forceps, weefsel, extra);
+  const a = exactAttempt(json.task, { ...orParams(), ...json.params }, json.seed, json.mv, json.setup?.spec, json.setup?.holder, json.setup?.forceps ? withGrasp(json.setup.forceps) : undefined, weefsel, extra);
   feed(a, json.input);
   return a;
 }

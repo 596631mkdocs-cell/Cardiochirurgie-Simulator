@@ -1003,7 +1003,7 @@ describe('Review R11.2: herstel', () => {
   }, 120_000);
 
   it('B11 modelversie: een export van 11.2a en een van 11.2b (beide ok-11.2) krijgen bij inlezen de melding over een ander model, met hun eigen uitkomst', () => {
-    expect(OK_MODEL).toBe('ok-11.4'); // Q7 R1
+    expect(OK_MODEL).toBe('ok-10.2'); // Q7 R1 · L16 V1
     const files = [
       // The same input (biteWithHolder(60, 40), then finish) played on the merges of #66 (06219c1) and of #69 (f765dfd).
       { name: 'r11-2a-hap-op-rand.json', hash: '4d2c93f1b4558bf43aff479069a067918bd4e5a1c6a8a596488816f5bb0bda7a', holes: 0, kinds: ['ruisvloer', 'pincet', 'klaar'] },
@@ -1016,7 +1016,7 @@ describe('Review R11.2: herstel', () => {
       expect([old.model, old.format], f.name).toEqual(['ok-11.2', 'dsim-or-poses/6']);
       expect(old.events.map((e) => e.kind), f.name).toEqual(f.kinds);
       const r = readExport(text);
-      expect(r.note, f.name).toMatch(/ander model van de OK-fysica \(ok-11\.2; dit is ok-11\.4\)/); // Q7 R1
+      expect(r.note, f.name).toMatch(/ander model van de OK-fysica \(ok-11\.2; dit is ok-10\.2\)/); // Q7 R1 · L16 V1
       expect(r.note, f.name).toMatch(/kan verschillen van de oorspronkelijke poging/);
       // Played now, the bite goes in (as on 11.2b); against the export of 11.2a that is another outcome, and it says so.
       expect(r.attempt.sim.events.map((e) => e.kind)).toEqual(['ruisvloer', 'pincet', 'insteek', 'klaar']);

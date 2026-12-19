@@ -9,7 +9,7 @@ import { needleSpec, TASK_NEEDLES, type NeedleId } from '../ok/needles';
 import { SLEPEN_TEKST, T0_INSTRUCTIE, verbleekt, voorWeefsel, weefselNote, weefselKeuze, WEEFSELS, WEEFSEL_NL, type WeefselId } from '../ok/weefsel';
 import { SKID_TEXT } from '../ok/pad';
 import type { DrawSizes } from '../ok/scale';
-import { needleFrame, needlePoint, needleTangent, OrSim, padPredictions, PHASE_NL, PINCET_GRENZEN, punctureThreshold, surfaceAngle, WEEFSEL_NOTE, wondNote, type TaskId, type Vec3 } from '../ok/sim';
+import { HOUDER_NL, needleFrame, needlePoint, needleTangent, OrSim, padPredictions, PHASE_NL, PINCET_GRENZEN, punctureThreshold, surfaceAngle, WEEFSEL_NOTE, wondNote, type TaskId, type Vec3 } from '../ok/sim';
 import { OrView } from '../ok/view';
 import { download } from '../storage';
 import { AppHeader, CopyButton, Disclaimer, P, Panel, Segmented } from '../ui';
@@ -182,6 +182,33 @@ function NeedlePanel({ sim, task, needle, onChoose, onLoad, preview, sizes }: {
 }
 
 /** Round 10.1: the forceps: how far it is open, where its points are, and what it does and does not do yet. */
+/** Round 10.2: the needle and the forceps: who holds it, what closing would do, the double grip. Model values, placeholder. */
+function NaaldInPincet({ sim }: { sim: OrSim }) {
+  const spec = sim.opts.forceps;
+  if (!spec || sim.task !== 'T1' || !sim.opts.holder) return null;
+  const hint = sim.aanwijzing();
+  const g = sim.pincetNaald;
+  const d = sim.dubbel;
+  return (
+    <>
+      <p className="small" role="status" data-testid="ok-houder">
+        Naald in: <strong>{HOUDER_NL[sim.houder]}</strong>
+        {g ? `; het pincet houdt hem ${nl(g.achterPunt, 1)} mm achter de punt` : ''}. {sim.opgevangen}× opgevangen, {sim.overgegeven}× overgegeven, {sim.naaldGeglipt}× geglipt, {sim.gevallen}× gevallen.
+      </p>
+      {hint && (
+        <p className={`small ${hint.ok ? 'strong' : 'muted'}`} role="status" data-testid="ok-aanwijzing">
+          {hint.ok ? `Sluit je nu (C), dan pakt het pincet de naald, ${nl(hint.achterPunt as number, 1)} mm achter de punt.` : `Sluit je nu, dan pakt het pincet de naald niet: ${hint.reden}.`}
+        </p>
+      )}
+      {d && (
+        <p className="small" role="status" data-testid="ok-dubbel">
+          Dubbele greep: {nl(d.pincet, 2)} N tussen de instrumenten bij een verschil van {nl(Math.hypot(...d.delta), 2)} mm; de naald schuift {nl(Math.hypot(...d.x), 2)} mm, de gaten dragen {nl(d.weefsel, 2)} N (modelwaarden). Bij {nl(spec.needleHold, 1)} N glipt de naald uit het pincet: een modelgrens zonder bron.
+        </p>
+      )}
+    </>
+  );
+}
+
 function ForcepsPanel({ sim }: { sim: OrSim }) {
   const f = sim.forceps;
   const spec = sim.opts.forceps;
@@ -192,6 +219,8 @@ function ForcepsPanel({ sim }: { sim: OrSim }) {
       <p className="small" role="status" data-testid="ok-forceps">
         Pincet: {f.open <= 0 ? 'dicht' : f.open >= spec.maxOpening ? `open (${nl(f.open, 1)} mm)` : `${nl(f.open, 1)} mm open`}; {sim.greep ? 'houdt een wondrand vast (zie de greep hieronder)' : low >= 0 ? `punten ${nl(low, 1)} mm boven het weefsel` : `drukt het weefsel ${nl(-low, 1)} mm in (${nl(sim.forcepsForce, 2)} N, modelwaarde)`}.
       </p>
+      {/* Round 10.2 (L10, L13): who holds the needle, whether closing now would grasp it, and the double grip. */}
+      <NaaldInPincet sim={sim} />
       <p className="small muted" data-testid="ok-forceps-limits">{PINCET_GRENZEN} Punt {nl(spec.tipWidth, 1)} × {nl(spec.tipThickness, 1)} mm, grootste opening {nl(spec.maxOpening, 0)} mm: aannames zonder bron, alle placeholder. {sim.forcepsClosures}× gesloten.</p>
       {/* Round 11.2a (P9, P10): the grasp on a wound edge, and what the wound's model does and does not do. */}
       {sim.wond && (
@@ -386,6 +415,7 @@ export function OkSim() {
     // A needle that is let go stays where the tissue holds it: the hand follows it, so that grasping does not move it.
     const letGo = !!s.opts.holder && !s.grip;
     if (s.resets === resetsSeen.current && s.moved === movedSeen.current && s.stopped === stoppedSeen.current && !letGo) return;
+    const moved = s.resets !== resetsSeen.current || s.moved !== movedSeen.current;
     if (s.resets !== resetsSeen.current && graspAt.current !== null) {
       // A fresh needle comes loaded: the place chosen for grasping the previous one is gone.
       graspAt.current = null;
@@ -395,7 +425,8 @@ export function OkSim() {
     movedSeen.current = s.moved;
     stoppedSeen.current = s.stopped;
     input.current = { c: [...s.c] as Vec3, theta: s.theta, yaw: s.yaw, roll: s.roll };
-    turn.current = 0;
+    // Round 10.2: with the needle in the forceps alone the hand follows it every frame; what the wheel still asks stays.
+    if (!(letGo && s.pincetNaald && !moved)) turn.current = 0;
   };
   /** Round 9: let go (G) or grasp where chosen (G again). */
   const toggleGrip = () => {
@@ -463,7 +494,8 @@ export function OkSim() {
         turn.current -= step;
         // The wrist turns the needle about the axis of the needle holder through the needle's centre (round 9); without a
         // holder, about the needle's own centre as in rounds 7 and 8.
-        if (step !== 0 && !(s.opts.holder && !s.grip)) {
+        // Round 10.2: with the forceps alone holding it the wheel turns the needle along its arc (the simulation reads the turn).
+        if (step !== 0 && !(s.opts.holder && !s.grip && !s.pincetNaald)) {
           const it0 = input.current;
           input.current = s.grip ? { ...pronate(it0, { r: s.p.needleRadius, arc: s.p.needleArc }, s.grip, step), c: it0.c } : { ...it0, theta: it0.theta + step };
         }
@@ -564,6 +596,19 @@ export function OkSim() {
         forcepsTurn.current = 0;
         return true;
       },
+      // Round 10.2: a forceps pose round the needle where closing grasps it (searched from the tip back), or null.
+      pakPlek: () => {
+        const s = simRef.current;
+        const spec = s.opts.forceps;
+        if (!s.forceps || !spec) return null;
+        for (let u = 1; u >= 0; u -= 0.005) {
+          const q = needlePoint(s.c, s.p.needleRadius, s.theta - s.p.needleArc * (1 - u), s.frame);
+          for (const turn of [90, 45, 0]) for (const yaw of [35, 90, 0, 140]) {
+            if (s.pakCheck({ p: q, yaw, pitch: 50, turn, open: spec.maxOpening }, spec.maxOpening).ok) return { p: q, yaw, pitch: 50, turn };
+          }
+        }
+        return null;
+      },
       project: (p: Vec3) => viewRef.current?.project(p) ?? null,
       // Round 11.2a: how far the wound is drawn open now (mm between its two edges).
       woundGap: () => viewRef.current?.woundGap ?? 0,
@@ -650,7 +695,7 @@ export function OkSim() {
       // Round 10.1: the wheel goes to the forceps: Shift lifts and lowers it, otherwise it turns about its own axis.
       if (e.shiftKey) fh.pose.p = [fh.pose.p[0], Math.max(FORCEPS_MIN_Y, fh.pose.p[1] - Math.sign(delta) * HEIGHT_STEP), fh.pose.p[2]];
       else forcepsTurn.current += delta * ROT_PER_WHEEL;
-    } else if (s.opts.holder && !s.grip) moveGrasp(delta * GRASP_PER_WHEEL);
+    } else if (s.opts.holder && !s.grip && !s.pincetNaald) moveGrasp(delta * GRASP_PER_WHEEL);
     else if (e.shiftKey) input.current.c = [input.current.c[0], Math.max(-2, input.current.c[1] - Math.sign(delta) * HEIGHT_STEP), input.current.c[2]];
     else turn.current += delta * ROT_PER_WHEEL;
   };
@@ -754,12 +799,12 @@ export function OkSim() {
             <dl className="ok-keys small">
               <dt>1 / 2</dt><dd>actieve hand kiezen: naaldvoerder of pincet</dd>
               <dt>Slepen</dt><dd>{voorWeefsel(SLEPEN_TEKST(!!ma), sim.weefselBlok())}</dd>
-              <dt>Wiel of Q/E</dt><dd>naaldvoerder: pols draaien (pronatie en supinatie), om de as van de naaldvoerder · pincet: om zijn eigen as draaien</dd>
+              <dt>Wiel of Q/E</dt><dd>naaldvoerder: pols draaien (pronatie en supinatie), om de as van de naaldvoerder · houdt alleen het pincet de naald: de naald langs zijn boog draaien · pincet: om zijn eigen as draaien</dd>
               <dt>W/S of Shift+wiel</dt><dd>de actieve hand omhoog en omlaag</dd>
               {ma ? <MaKeys /> : <><dt>A/D</dt><dd>naaldvoerder: naaldvlak om de verticaal draaien</dd><dt>R/F</dt><dd>naaldvoerder: naaldvlak kantelen</dd></>}
               <dt>A/D, R/F</dt><dd>pincet: de richting naar de hand draaien, en steiler of vlakker houden</dd>
-              <dt>C</dt><dd>pincet openen of sluiten (werkt altijd, welke hand ook actief is)</dd>
-              <dt>G</dt><dd>naaldvoerder: naald loslaten in het weefsel, of opnieuw pakken (werkt altijd)</dd>
+              <dt>C</dt><dd>pincet openen of sluiten (werkt altijd, welke hand ook actief is); sluiten om de naald pakt de naald</dd>
+              <dt>G</dt><dd>naaldvoerder: naald loslaten in het weefsel, of opnieuw pakken (werkt altijd); houdt het pincet de naald, dan ook loslaten buiten het weefsel, en pakken uit het pincet is laden</dd>
               <dt>Z/X of wiel</dt><dd>naaldvoerder, na het loslaten: kiezen waar je de naald pakt</dd>
               <dt>Spatie</dt><dd>ideaal doortrekken na de uitsteek ({ma ? 'MA' : 'T1'}; werkt altijd)</dd>
             </dl>

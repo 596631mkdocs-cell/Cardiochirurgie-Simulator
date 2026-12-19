@@ -1404,3 +1404,35 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   een deadline die geen positief aantal seconden is, geeft een fout. Intern logformaat `dsim-dienst-intern/2`; een log
   van /1 wordt geweigerd.
 
+- **A346** (OK 10.2, besluit 18) Vier modelwaarden zonder bron in `needles.json`, alle placeholder: de houdkracht van het
+  pincet op de naald (`pincet.houdkracht_naald_n`, 2 N; 0,5–5), de stijfheid van de hand aan de naaldvoerder
+  (`naaldvoerder.handstijfheid_n_mm`, 2 N/mm; 0,5–5) en aan het pincet (`pincet.handstijfheid_n_mm`, 1 N/mm; 0,5–5), en
+  het deel van de puntbreedte dat de naald moet kruisen om gepakt te worden (`pincet.kruis_deel`, 0,5; 0,25–1). Ze
+  staan in de export onder `setup.forceps`; een export van vóór 10.2 krijgt ze uit het register.
+- **A347** (OK 10.2, kleine keuze 26) Bij de dubbele greep telt alleen een verschil in plaats tussen de twee handen, niet
+  in draaiing. Het verschil wordt per vaste stap verdeeld over drie veren in serie met de starre naald (hand aan de
+  naaldvoerder, hand aan het pincet, de gaten met de stijfheid die de maas voor een verschuiving van 1 mm geeft). Een
+  naald die buigt of in het pincet draait, zit niet in het model.
+- **A348** (OK 10.2, L10) Wat het pincet pakt, is meetkunde: het deel van de naald tussen de punten (binnen de halve
+  opening waarmee het pincet begon te sluiten) en over het vlak van een punt (de puntbreedte langs en dwars op het
+  pincet), gemeten als hoe ver de naald het greepvlak kruist. Alleen het deel buiten het weefsel en achter de vrije punt
+  telt. Zou een punt op de kaken van de naaldvoerder sluiten, dan pakt het niets, ook als er naast de kaken genoeg
+  vrij is. De naald wordt niet naar het midden van de punten getrokken: hij blijft waar hij was (geen sprong).
+- **A349** (OK 10.2, L13, L14) Het moment van glippen ligt binnen de vaste stap waar de kracht de houdkracht haalt
+  (lineair over de stap). Bij de dubbele greep staat de naald in die stap waar de houdkracht hem zette; komt in dezelfde
+  stap een scheur, dan ging die voor (de belasting op de gaten stijgt met de kracht op het pincet). Met alleen het pincet
+  in de doorhaalfase stopt het doorhalen op het moment van glippen.
+- **A350** (OK 10.2, kleine keuze 21) Houdt alleen het pincet de naald, dan draait het wiel de naald om haar eigen
+  middelpunt langs haar boog, en schuift de greep langs de naald; de greep blijft tussen de vrije punt en de draad.
+- **A351** (OK 10.2, kleine keuzes 22–24) Een naald die niemand vasthoudt buiten het weefsel valt: één fout. De simulatie
+  geeft hem terug in de naaldvoerder op de plek waar hij viel, geladen zoals de cursist laatst laadde; draad en steek
+  blijven. Laden uit het pincet buiten het weefsel is een nieuwe lading (ook voor de volgende naalden) en telt als
+  overgeven.
+- **A352** (OK 10.2, tegenlezing T6) Laat de naaldvoerder los terwijl de handen een verschil hebben, dan blijft de naald
+  waar ze staat en neemt het pincet haar zo over (geen sprong, zoals L11 vraagt); de spanning van het verschil verdwijnt.
+  Gaat het pincet open, dan veert de naald in die stap terug naar waar de naaldvoerder haar wil: dat is de beweging van
+  de losgelaten veer, geen overgang zonder oorzaak. De stijfheid van de gaten bij de dubbele greep wordt gelezen met
+  een verschuiving van 0,001 mm, alle gaten samen, en alleen het deel van de verschuiving dat de naald bij een gat
+  verplaatst (tegenlezing T1).
+- **A353** (OK 10.2, tegenlezing T2) Houdt alleen het pincet de naald, dan draait het wiel haar alleen na de uitsteek
+  (uitdraaien en doorhalen). Daarvoor gaat de naald waar het pincet haar brengt; de app zegt dat één keer per greep.
