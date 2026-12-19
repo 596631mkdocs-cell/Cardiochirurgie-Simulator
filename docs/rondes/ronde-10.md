@@ -44,7 +44,7 @@ bouwen van 10.0 en 10.1, en dezelfde dag na het verwerken van de review van R10.
 | --- | --- | --- |
 | 10.0 herstel | M1–M7 | Gebouwd; review R10.0 verwerkt (B1–B7 hersteld, B8 naar ronde 11); pull request #8 wacht op hertoets en samenvoegen |
 | 10.1 pincet | L1–L9 | Gebouwd op de herstelde code van 10.0, groen; samengevoegd in de branch van 10.0 (pull request #8); wacht op review en speelmoment |
-| 10.2 opvangen en overgeven | L10–L17 | Herschreven op 11 december op het weefsel van ronde 11; besloten op 14 december; bouwen na 11.4 |
+| 10.2 opvangen en overgeven | L10–L17 | Gebouwd op 17 december op `ronde-10-2-opvangen` (vanaf `main` met 11.4), groen; wacht op review (voorstel R2) |
 | 10.3 tegendruk | L18–L24 | Voorlopig, tot na het speelmoment van 10.1 |
 | 10.4 hand en richting | volgt na 10.3 | |
 
@@ -512,6 +512,27 @@ De kleine keuzes 20–27 van 29 november gelden nog. Erbij:
 | Geen inzet van de fysica-ontwerper bij de criteria | De dubbele greep is drie lineaire veren met de bestaande uitlezing van de maas; blijkt hij bij het bouwen instabiel, dan mag het (CLAUDE.md, Modelkeuze) |
 | Reviewtype R2 | OK-fysica (dubbele greep, glippen) binnen het bestaande stapmodel; geen nieuw fysisch model |
 | De meting staat in `scripts/dev/r10_2/` | Naspeelbaar, zoals de metingen van ronde 11 |
+
+## Bij het bouwen van 10.2 (17 december 2026)
+
+Gebouwd op `ronde-10-2-opvangen`, vanaf `main` `7746f3e`. Verslag: `docs/verslag-ronde-10.md`, deel 10.2. Aannames
+A346–A351, vragen V281 en V282.
+
+Kleine keuzes en afwijkingen van de criteria, met reden; elk is terug te draaien:
+
+1. **De lijst van L16** (les 17): elke veranderde regel in de oude OK-testbestanden draagt `L16 V<n>` (V1 modelnaam, V2 het
+   nieuwe testbestand bekend, V3 de hashes in N5, P7 en Q7, V4 de nieuwe debriefregels en exportgetallen buiten de
+   vergelijkingen, V5 sluiten om de naald pakt). De test "L16 lijst" bewaakt de rest tegen de basis.
+2. **Pakken op de kaken wordt altijd geweigerd** (A348), ook als er naast de kaken genoeg vrij is: de punten zouden op
+   het staal sluiten.
+3. **De aanwijzing is ook een kleur**: het pincet kleurt groen als sluiten nu zou pakken (kleine keuze 20), naast de regel
+   in het paneel.
+4. **L13 "bitgelijk"**: het moment van de eerste gebeurtenis is gelijk binnen 1e-9 s (gemeten 1e-15), de tekst exact; zie
+   "Wat nog niet klopt" in het verslag. **L14**: de doorgetrokken lengte bij glippen is gelijk binnen 0,05 mm.
+5. **L14 in het weefsel** is getoetst als mechanisme met een houdkracht van 0,05 N (buiten het bereik): met de
+   registerwaarden komt de weerstand bij het uitdraaien niet boven de houdkracht.
+6. **`restoreBefore`** (L16) is getoetst vóór steek 1: daar houdt de naaldvoerder de naald en is niets geteld, terwijl de
+   poging eindigt met de naald in beide instrumenten.
 
 ---
 

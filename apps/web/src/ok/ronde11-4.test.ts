@@ -234,8 +234,8 @@ describe('Ronde 11.4 W1: register en startfouten', () => {
 });
 
 describe('Ronde 11.4 W2: het kussen blijft bitgelijk', () => {
-  it('W2 kussen bitgelijk: zonder keuze en met het kussen geven dezelfde beweging dezelfde poging, hetzelfde formaat en dezelfde export; model ok-11.4', () => {
-    expect(OK_MODEL).toBe('ok-11.4');
+  it('W2 kussen bitgelijk: zonder keuze en met het kussen geven dezelfde beweging dezelfde poging, hetzelfde formaat en dezelfde export; model ok-10.2', () => { // L16 V1
+    expect(OK_MODEL).toBe('ok-10.2'); // L16 V1
     const a = newAttempt('T1', { needle: 'pp5_h13_rond', forceps: true });
     const b = newAttempt('T1', { needle: 'pp5_h13_rond', forceps: true, weefsel: 'kussen' });
     expect(b.sim.weefselNaam).toBe('kussen');
@@ -534,7 +534,7 @@ describe('Ronde 11.4 W8: naspelen', () => {
     const a = attemptOf(o.sim);
     const json = exportAttempt(a);
     expect(json.format).toBe('dsim-or-poses/7');
-    expect(json.model).toBe('ok-11.4');
+    expect(json.model).toBe('ok-10.2'); // L16 V1
     expect(json.weefsel?.naam).toBe('aorta');
     expect(json.weefsel?.profiel).toEqual(weefselKeuze('aorta').profiel);
     expect(json.weefsel?.verbleekt).toBe(true);
@@ -943,11 +943,11 @@ describe('Review R11.4 tegenlezing van het herstel', () => {
     expect(readExport(JSON.stringify(exportAttempt(newAttempt('MA', { needle: 'pp5_h13_rond', forceps: true })))).nietVergeleken).toBeNull();
   }, 300_000);
 
-  it('T2 modelversie: het model heet ok-11.4; een export van ok-11.3 zegt dat de uitkomst kan verschillen', () => {
-    expect(OK_MODEL).toBe('ok-11.4');
+  it('T2 modelversie: het model heet ok-10.2; een export van ok-11.3 zegt dat de uitkomst kan verschillen', () => { // L16 V1
+    expect(OK_MODEL).toBe('ok-10.2'); // L16 V1
     const oud = JSON.parse(JSON.stringify(exportAttempt(attemptOf(goed('kussen').sim)))) as { model: string };
     oud.model = 'ok-11.3';
-    expect(readExport(JSON.stringify(oud)).note).toMatch(/ander model.*ok-11\.3.*ok-11\.4/);
+    expect(readExport(JSON.stringify(oud)).note).toMatch(/ander model.*ok-11\.3.*ok-10\.2/); // L16 V1
   }, 120_000);
 
   it('T3 de terugveer staat twee keer in het blok: twee verschillende waarden worden geweigerd met de reden en het register-id', () => {

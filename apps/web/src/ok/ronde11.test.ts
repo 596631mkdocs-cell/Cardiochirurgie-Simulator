@@ -357,14 +357,14 @@ describe('Ronde 11.1 N4: elke stap is een evenwicht', () => {
  */
 const N5_LIST: Record<string, { rows: string[]; old: number[]; hash: string; marked: string }> = {
   'annulus.test.ts': { rows: ['L11', 'L16'], old: [145, 143], hash: '44fb55f0ea5ff4004e6cf25baf3cbf003462cb3bdd09125b62eceb39b513079c', marked: '76c581c8feadd09ac5d24c8eab91edb92d0cb72e143963bb4998912fdefea25e' },
-  'ronde10-herstel.test.ts': { rows: ['L7', 'L12', 'L16'], old: [171, 431, 113, 114], hash: '75b6820bbdafb54bd7b0c7de61318fea3bdfe4253647759626ee5865d4b430c3', marked: 'eb82d109168a8b2dd7ab4e0a83c62c76c1ec3969d97ca27db4da8665738d4c56' }, // Q7 R3
-  'ronde10-review.test.ts': { rows: ['L8', 'L9', 'L10', 'L12', 'L14', 'L16'], old: [650, 653, 654, 655, 656, 657, 785, 790, 830, 838, 876, 484, 646, 782, 810], hash: 'db74fb91505b245df09e8f75cca8395e53efe3756806d8b477dfd2ceebc63f5c', marked: 'e62766954ee78a1d52d317de1ff450ae2bdf15ca4930198f78892c28af0ab20e' }, // Q7 R3
-  'ronde10.test.ts': { rows: ['L13', 'L15'], old: [257, 258, 417, 421, 422, 423, 424, 425, 462], hash: '79dd992ffd798f203c1ecbd4c760ff7b6bfb8bdcdd00a4107a35ef9824418b98', marked: 'a0241998c81090b0d2c2d0b198ff6f341e83c9fcad6c8f7e08ef52286422a0b2' }, // P7 M3 // Q7 R3
+  'ronde10-herstel.test.ts': { rows: ['L7', 'L12', 'L16'], old: [171, 431, 113, 114], hash: '75b6820bbdafb54bd7b0c7de61318fea3bdfe4253647759626ee5865d4b430c3', marked: 'fe7cc82aa584587c7d9bda21545a3ee17cdb7b6f0982331596513c98e89c5629' }, // Q7 R3 · L16 V3
+  'ronde10-review.test.ts': { rows: ['L8', 'L9', 'L10', 'L12', 'L14', 'L16'], old: [650, 653, 654, 655, 656, 657, 785, 790, 830, 838, 876, 484, 646, 782, 810], hash: 'db74fb91505b245df09e8f75cca8395e53efe3756806d8b477dfd2ceebc63f5c', marked: 'e3855b756a45f31194e146b49aa496fecf0cd00f1d439cc56accca7ba89a7b3d' }, // Q7 R3 · L16 V3
+  'ronde10.test.ts': { rows: ['L13', 'L15'], old: [257, 258, 417, 421, 422, 423, 424, 425, 462], hash: '5b40edfa511c48ce49ddfbf4d910b03a65709a8a9df6e39a56461604556c2a16', marked: 'd083abb2dd67d1f9f6f3a6f265124df5ce45772312c2b62e2181c7e8a8c51e6e' }, // P7 M3 // Q7 R3 · L16 V3
   'ronde7.test.ts': { rows: ['L1', 'L3', 'L4', 'L5'], old: [38, 120, 124, 125], hash: 'f51adb21596713a2a46739c5b4da34253f6d832b822c02eba5a2383cbb91659b', marked: '0e7c3ac0d4caa896b45f3446794632a934015aceaa9c2eb9b474af6210354803' },
   'sim.test.ts': { rows: ['L6'], old: [42, 140], hash: 'c65d347d3cda938f46fafdeb44e25a896750259d9a63475564233e9d7a0227e1', marked: '03a8588c70a6caa5024c21c1df293280b6c0e368421761934418bdbaafaf214d' },
 };
 /** Test files of this round and later: not part of the list, but known by name (review R11.1, B6). */
-const N5_LATER = ['ronde11.test.ts', 'ronde11-review.test.ts', 'ronde11-2.test.ts', 'ronde11-2b.test.ts', 'ronde11-3.test.ts', 'ronde11-4.test.ts']; // P7 M3 · Q7 R2
+const N5_LATER = ['ronde11.test.ts', 'ronde11-review.test.ts', 'ronde11-2.test.ts', 'ronde11-2b.test.ts', 'ronde11-3.test.ts', 'ronde11-4.test.ts', 'ronde10-2.test.ts']; // P7 M3 · Q7 R2 · L16 V2
 /**
  * What is wrong with the OK test files against the list of N5: a file that is missing or unknown (review R11.1, B6: a
  * whole file that disappears takes its expectations with it), a label outside the list, or a changed line without one.
@@ -689,7 +689,7 @@ describe('Ronde 11.1 N10: wat het scherm toont, telt de debrief', () => {
 
 describe('Ronde 11.1 N11: naspelen', () => {
   it('N11 replay: een poging speelt uit haar export exact opnieuw af, met en zonder pincet; het model heet ok-11.3', () => { // P7 M1 · Q7 R1
-    expect(OK_MODEL).toBe('ok-11.4'); // P7 M1 · Q7 R1
+    expect(OK_MODEL).toBe('ok-10.2'); // P7 M1 · Q7 R1 · L16 V1
     for (const withForceps of [false, true]) {
       const f = forcepsAttempt(withForceps ? {} : { forceps: undefined });
       const plan = padBite(f.p, f.sim.marker(0).entry[0], 2);
@@ -697,7 +697,7 @@ describe('Ronde 11.1 N11: naspelen', () => {
       for (let th = plan.phiE - 8; th < plan.phiE + 40; th += 1) f.sim.update(1 / 45, [plan.c[0], plan.c[1], plan.c[2] + 0.02 * (th - plan.phiE)], th, 0, 0, { ...f.base, p: [-9, 0, 6], open: 0 });
       f.sim.finish();
       const json = exportAttempt(attemptOf(f.sim));
-      expect(json.model).toBe('ok-11.4'); // P7 M1 · Q7 R1
+      expect(json.model).toBe('ok-10.2'); // P7 M1 · Q7 R1 · L16 V1
       const r = readExport(JSON.stringify(json));
       expect(r.note).toBeNull();
       expect(r.same).toBe(true);
@@ -715,7 +715,7 @@ describe('Ronde 11.1 N11: naspelen', () => {
   it('N11 oude export: een export van ronde 10 speelt af met de melding dat de uitkomst kan verschillen', () => {
     const ref = JSON.parse(readFileSync(new URL('./reference/r10-0-kussen-formaat5.json', import.meta.url), 'utf8'));
     const r = readExport(JSON.stringify(ref.export));
-    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-10\.0\.2; dit is ok-11\.4\)/); // P7 M1 · Q7 R1
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-10\.0\.2; dit is ok-10\.2\)/); // P7 M1 · Q7 R1 · L16 V1
     expect(r.attempt.sim.kussen).not.toBeNull();
   });
 });
