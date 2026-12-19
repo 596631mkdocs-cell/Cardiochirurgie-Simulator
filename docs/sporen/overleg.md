@@ -4,7 +4,7 @@ De chat waarin de gebruiker de twee bouwsporen aanstuurt. Die chat bouwt geen mo
 begint hier: lees dit bestand, draai `pnpm stand` (skill `stand`) en ga verder. Werk dit bestand bij als er iets
 verandert aan wat op de gebruiker wacht, via een pull request met alleen docs.
 
-Bijgewerkt: 17 december 2026, 21:20 UTC (#117 samengevoegd; #116 OK 10.2 wacht op review).
+Bijgewerkt: 19 december 2026, 21:20 UTC (#102 en #116 door de gebruiker samengevoegd vóór hun review; beide reviews nu achteraf).
 
 ## Wat het overleg doet
 
@@ -86,8 +86,8 @@ nu aan de beurt is. Prioriteit: blokkerend, belangrijk, uitstelbaar.
 | 1 | R15.2a (urgentie, deadline, gevolg; de telefoon), achteraf | IC | #110, `625a3ae`, in `main` als `1654da5` | R2 | belangrijk | Astra | onbekend | – | 15.3 | 17 dec: #110 is samengevoegd vóór de review. Issue #113: herstel gevraagd, B1–B3 belangrijk (een overgaande oproep zonder knop bij meer dan vier nieuwe items; ophangen op of vóór de deadline slaat de achterwacht verkeerd over; een preset zonder antwoordmoment start), B4 klein. Volgende stap: IC-chat `/review-verwerken R15.2a` op een nieuwe branch vanaf `main`; daarna hercontrole door het overleg |
 | – | R11.4 (andere weefsels, achteraf) | OK | #98; herstel #112, `main` `7746f3e` | R2 | afgehandeld | Astra 6.3 | High | – | – | 17 dec: issue #108, B1 blokkerend (een aortasteek hing van de beeldsnelheid af). De OK-chat verwerkte B1–B6 en B8 in #112; hercontrole door het overleg: de twee B1-tests rood op `main` zonder herstel (bij 120 Hz `[0, 1, 'lekt']` waar de andere snelheden `[1, 0, 'lekt']` geven), groen met herstel; akkoord geplaatst en samengevoegd. Geen R3-hercontrole. V279 (welke uitkomst fysisch juist is vlak onder de grens) blijft open. 10.2 kan bouwen |
 | 4 | R11.3 (gaten die lekken) | OK | #93, `ec85a48`; herstel #105 `262136b` | R2 | afgehandeld | Astra 6.3 | High | – | – | 16 dec: issue #104 (B1–B6, geen blokkerende; advies eerst herstellen). De OK-chat verwerkte alles in #105; hercontrole door het overleg: de herstelproeven falen op `main` zonder herstel (7 rood) en slagen erop; akkoord geplaatst en samengevoegd. V261 blijft een vraag voor de chirurg |
-| 1 | R18 (MDO-feedback, taalmodel-adapter) | IC | #102 | R2 | belangrijk | Astra 6.3 | Medium | CI nog niet gestart; conflict met `main` (dirty) | – | 16 dec: IC-chat moet `main` binnenhalen; review daarna. 17 dec 14:15: bijgewerkt, nog steeds in conflict. Let op: sleutelopslag in de browser voor de externe adapter, geen geheimen in de repo. 17 dec 18:30: geen push sinds 14:15, nog in conflict. 17 dec 18:10: bijgewerkt (e31f020, 17:40), CI groen, geen conflict; aan de beurt, Codex-prompt op de pagina Stand R2 |
-| 2 | R10.2 (naald opvangen en overgeven met het pincet) | OK | #116, `738fc7f` | R2 | belangrijk | Astra 6.3 | Medium | R18 eerst (Codex-limiet) | 10.3 | 17 dec 21:20: PR groen, geen conflict; wacht tot R18 is gedaan, daarna Codex-prompt. Stapelregel: 10.3 alleen als criteria |
+| 1 | R18 (MDO-feedback, taalmodel-adapter), achteraf | IC | #102, in `main` als `caf3b78` (19 dec, door de gebruiker, vóór de review); diff `c4adac1...e31f020` | R2 | belangrijk | Astra 6.3 | Medium | CI nog niet gestart; conflict met `main` (dirty) | – | 16 dec: IC-chat moet `main` binnenhalen; review daarna. 17 dec 14:15: bijgewerkt, nog steeds in conflict. Let op: sleutelopslag in de browser voor de externe adapter, geen geheimen in de repo. 17 dec 18:30: geen push sinds 14:15, nog in conflict. 17 dec 18:10: bijgewerkt (e31f020, 17:40), CI groen, geen conflict; aan de beurt, Codex-prompt op de pagina Stand R2 |
+| 2 | R10.2 (naald opvangen en overgeven met het pincet), achteraf | OK | #116, in `main` als `5df9a04` (19 dec, door de gebruiker, vóór de review); head `1805393` | R2 | belangrijk | Astra 6.3 | Medium | R18 eerst (Codex-limiet) | 10.3 (alleen criteria) | 17 dec 21:20: PR groen, geen conflict; wacht tot R18 is gedaan, daarna Codex-prompt. Stapelregel: 10.3 alleen als criteria |
 
 Waarom R11.2 R2 High en geen R3: een snede, een greep en de naald op de rand zijn nieuwe mechanismen in het bestaande
 quasi-statische kussen van 11.1, geen nieuw model. Twee gestapelde pull requests in dezelfde module: één bundel. Van
@@ -174,3 +174,5 @@ daarvoor onderweg in dit bestand wat stroef liep (korte regels, met datum), zoda
 - 17 dec: het overleg gaf om 18:30 prompts voor 10.2 en #102 terwijl daarvoor al chats liepen ("Ronde 10.2 bouwen", "PR #102 merge en check"); het had de projectchats niet gelezen. Vanaf nu elke ronde.
 - 17 dec: #117 (wat #111 had en #110 mist: A1 gevolg na ophangen, A2 vervallen telefoontje, A3 gesprek op dienstende) is door het overleg samengevoegd als R1 met groene CI en nagespeelde tests (21:20 UTC).
 - 17 dec: 15.2a is door twee IC-chats tegelijk gebouwd (#110 en #111); #111 is gesloten als dubbel werk. #110 kwam in `main` vóór de review van Astra (zesde keer); de review (#113) vraagt herstel.
+
+- 19 dec: de gebruiker voegde #102 en #116 samen vóór de review; een geplande ronde mag geen sessies starten (create_trigger vraagt goedkeuring), dus IC (R15.2a herstel, sinds 17 dec) en OK (criteria 10.3) wachten op een chat van de gebruiker.
