@@ -1527,6 +1527,118 @@ await p.waitForTimeout(200);
 const mdoText = await p.locator('main').innerText();
 check('MDO: paneloverwegingen en trefwoordcontrole na voorleggen', /wat het panel afweegt/i.test(mdoText) && mdoText.includes('✓ Conditie van de linker ventrikel'), mdoText.slice(0, 0));
 
+// Round 18: MDO feedback on the rationale. 18A: a rationale the panel or team cannot follow gets no verdict on the
+// choice; 18B: feedback by a language model beside the keyword check (the API is imitated here; no real call).
+{
+  const c18 = await b.newContext({ viewport: { width: 1366, height: 768 } });
+  const r = await c18.newPage();
+  r.on('pageerror', (e) => errors.push(e.message));
+  r.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  try {
+    const html = readFileSync(new URL('../dist/dienstsimulator.html', import.meta.url), 'utf8');
+    // The SDK names the variable ANTHROPIC_API_KEY in its own code (unused in the browser); a key itself must not be there.
+    check('18B B5: geen API-sleutel in de build', !/sk-ant-[A-Za-z0-9_-]{8,}/.test(html), '');
+    // M2, the case of the user: nonsense, empty, only keywords, then a good rationale.
+    await r.goto(file + '#/mdo/M2');
+    await r.getByRole('radio', { name: 'Primaire correctie nu' }).click();
+    const tries = [
+      ['onzin', 'zxcvghjklasdfgh...', /^Het panel kan je onderbouwing niet volgen: de tekst bestaat niet uit herkenbare woorden\. Schrijf een nieuwe onderbouwing/],
+      ['leeg', '', /^Het panel kan je onderbouwing niet volgen: er staat geen onderbouwing\./],
+      ['alleen trefwoorden', 'aanval klepring insufficiëntie gewicht leeftijd longslagader', /losse woorden, geen redenering/],
+      ['alleen de keuze', 'Ik kies voor primaire correctie, want primaire correctie is het beste voor dit kind.', /geen van de afwegingen/],
+    ];
+    for (const [name, text, re] of tries) {
+      await r.getByRole('textbox', { name: /Onderbouwing/ }).fill(text);
+      await r.getByRole('button', { name: 'Voorleggen aan het panel' }).click();
+      const alert = await r.locator('[data-testid="mdo-niet-te-volgen"]').innerText().catch(() => '');
+      const main = await r.locator('main').innerText();
+      check(`18A A6 M2 ${name}: het panel kan de onderbouwing niet volgen; geen oordeel over de keuze`, re.test(alert) && !/verdedigbaar/.test(main) && (await r.locator('.mdo-panel').count()) === 0 && (await r.getByRole('textbox', { name: /Onderbouwing/ }).isEnabled()), alert);
+    }
+    await r.getByRole('textbox', { name: /Onderbouwing/ }).fill('Twee aanvallen ondanks propranolol zijn een reden om niet af te wachten. De klepring is klein, dus bij correctie is een transannulaire patch waarschijnlijk, met pulmonalisinsufficiëntie op lange termijn.');
+    await r.getByRole('button', { name: 'Voorleggen aan het panel' }).click();
+    const oordeel = await r.locator('[data-testid="mdo-oordeel-keuze"]').innerText().catch(() => '');
+    const uitleg = await r.locator('[data-testid="mdo-oordeel-uitleg"]').innerText().catch(() => '');
+    const kop = await r.locator('.mdo-panel h3', { hasText: 'Oordeel over je keuze' }).count();
+    check('18A A6/A7 M2 goed: het oordeel staat onder "Oordeel over je keuze" en zegt dat het over de keuze gaat, niet over de onderbouwing', /verdedigbaar/.test(oordeel) && kop === 1 && /gaat over de keuze, niet over je onderbouwing/.test(uitleg) && (await r.locator('[data-testid="mdo-niet-te-volgen"]').count()) === 0, `${oordeel.slice(0, 60)} | ${uitleg}`);
+    const llm0 = await r.locator('[data-testid="mdo-llm"]').innerText().catch(() => '');
+    check('18B B4/B8 M2 zonder sleutel: naast de trefwoordcontrole de terugval met reden, de vraag van het panel en de eerdere afwijzingen', /Geen feedback door een taalmodel: geen sleutel/.test(llm0) && /Het panel vraagt nog:/.test(llm0) && /kon eerder 4 onderbouwingen niet volgen/.test(llm0) && (await r.locator('.mdo-check').count()) === 1, llm0.replace(/\n/g, ' | ').slice(0, 200));
+    // Settings: the key field; the key stays in its own localStorage entry, not in the settings.
+    await r.getByRole('button', { name: 'Instellingen' }).click();
+    const fs = r.locator('[data-testid="llm-sleutel"]');
+    await fs.getByRole('textbox', { name: 'API-sleutel voor het taalmodel' }).fill('sk-ant-e2e-nep-sleutel');
+    await fs.getByRole('button', { name: 'Opslaan' }).click();
+    const stand = await fs.locator('[data-testid="llm-sleutel-stand"]').innerText();
+    const ls = await r.evaluate(() => ({ eigen: localStorage.getItem('dsim.taalmodel'), rest: Object.keys(localStorage).filter((k) => k !== 'dsim.taalmodel').map((k) => localStorage.getItem(k)).join('') }));
+    check('18B B5: de sleutel in de instellingen: alleen in een eigen localStorage-item, niet bij de instellingen', /Sleutel ingesteld/.test(stand) && /sk-ant-e2e-nep-sleutel/.test(ls.eigen ?? '') && !ls.rest.includes('sk-ant-e2e'), stand);
+    await r.getByRole('button', { name: 'Sluiten' }).click().catch(() => {});
+    // An imitated API: the language model answers for M2 (four considerations).
+    let calls = 0;
+    let body = '';
+    await c18.route('https://api.anthropic.com/**', async (route) => {
+      if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST' } });
+      calls += 1;
+      body = route.request().postData() ?? '';
+      const answer = { afwegingen: [{ id: 'A1', status: 'inhoudelijk_juist', toelichting: 'Twee aanvallen: niet afwachten.' }, { id: 'A2', status: 'genoemd', toelichting: 'Klepring genoemd, longslagaders niet.' }, { id: 'A3', status: 'ontbreekt', toelichting: 'Niets over gewicht en ervaring.' }, { id: 'A4', status: 'inhoudelijk_juist', toelichting: 'Insufficiëntie op termijn.' }], klopt_niet: [], vervolgvraag: 'Past deze ingreep bij de ervaring van het centrum met zuigelingen van 4,8 kg?', samenvatting: 'Een goede kern; gewicht en ervaring ontbreken.' };
+      return route.fulfill({ status: 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify({ id: 'msg_e2e', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 }, content: [{ type: 'text', text: JSON.stringify(answer) }] }) });
+    });
+    await r.getByRole('button', { name: 'Opnieuw' }).click();
+    await r.getByRole('radio', { name: 'Primaire correctie nu' }).click();
+    await r.getByRole('textbox', { name: /Onderbouwing/ }).fill('Twee aanvallen ondanks propranolol zijn een reden om niet af te wachten. De klepring is klein, dus bij correctie is een transannulaire patch waarschijnlijk, met pulmonalisinsufficiëntie op lange termijn.');
+    await r.getByRole('button', { name: 'Voorleggen aan het panel' }).click();
+    await r.locator('[data-testid="llm-label"]').waitFor({ timeout: 5000 }).catch(() => {});
+    const llm1 = await r.locator('[data-testid="mdo-llm"]').innerText().catch(() => '');
+    check('18B B7/B1 M2 met sleutel: "Feedback door een taalmodel, niet gevalideerd", per afweging de stand, de vraag en de samenvatting', /Feedback door een taalmodel \(claude-haiku-5-5\), niet gevalideerd/.test(llm1) && /genoemd en inhoudelijk juist/.test(llm1) && /○ ontbreekt/.test(llm1) && /ervaring van het centrum/.test(llm1) && /Een goede kern/.test(llm1) && calls === 1 && /claude-haiku-5-5/.test(body) && body.includes('<onderbouwing>'), llm1.replace(/\n/g, ' | ').slice(0, 220));
+    // The API refuses the key: back to the keyword check, with the reason.
+    await c18.unroute('https://api.anthropic.com/**');
+    await c18.route('https://api.anthropic.com/**', (route) => route.request().method() === 'OPTIONS'
+      ? route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST' } })
+      : route.fulfill({ status: 401, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }) }));
+    await r.getByRole('button', { name: 'Opnieuw' }).click();
+    await r.getByRole('radio', { name: 'Primaire correctie nu' }).click();
+    await r.getByRole('textbox', { name: /Onderbouwing/ }).fill('Twee aanvallen ondanks propranolol zijn een reden om niet af te wachten, ook bij een kleine klepring.');
+    await r.getByRole('button', { name: 'Voorleggen aan het panel' }).click();
+    await r.locator('[data-testid="llm-terugval"]').waitFor({ timeout: 5000 }).catch(() => {});
+    const llm2 = await r.locator('[data-testid="mdo-llm"]').innerText().catch(() => '');
+    check('18B B4 M2: een geweigerde sleutel valt terug op de trefwoordcontrole, met de reden', /Geen feedback door een taalmodel: de sleutel werd geweigerd/.test(llm2) && /verdedigbaar/.test(await r.locator('[data-testid="mdo-oordeel-keuze"]').innerText()), llm2.replace(/\n/g, ' | ').slice(0, 160));
+    await c18.unroute('https://api.anthropic.com/**');
+    await r.evaluate(() => localStorage.removeItem('dsim.taalmodel'));
+    // IC V4: the team at the bed. A rationale it cannot follow does not reach the runner; the clock stands still.
+    await r.goto(file + '#/ic/V4');
+    await r.waitForTimeout(300);
+    await r.getByRole('dialog', { name: 'Overdracht' }).getByRole('button', { name: 'Naar bed' }).click();
+    await r.evaluate(() => window.dsim.fastForward(600));
+    const md18 = r.getByRole('dialog', { name: 'Overleg met het team (MDO)' });
+    await md18.waitFor({ timeout: 5000 });
+    const terms18 = await r.evaluate(() => window.dsim.blindTerms());
+    const n0 = await r.evaluate(() => window.dsim.runner().runlog.actions.length);
+    const t0 = await r.evaluate(() => window.dsim.runner().t);
+    await md18.getByRole('radio', { name: 'Geen ingreep nu: beleid voortzetten of bijsturen, en evalueren' }).click();
+    const alerts = [];
+    for (const text of ['zxcvghjklasdfgh', 'Ik denk dat we het met het hele team goed moeten bespreken en dan beslissen.']) {
+      await md18.getByRole('textbox').fill(text);
+      await md18.getByRole('button', { name: 'Voorleggen aan het team' }).click();
+      alerts.push(await md18.locator('[data-testid="mdo-niet-te-volgen"]').innerText().catch(() => ''));
+    }
+    await r.waitForTimeout(1200);
+    const after = await r.evaluate(() => ({ n: window.dsim.runner().runlog.actions.length, t: window.dsim.runner().t, open: window.dsim.runner().mdoOpen !== null }));
+    check('18A A8 V4: het team kan een onzinnige of algemene onderbouwing niet volgen; niets in het runlog, overleg open, klok stil, geen blinde term', /^Het team kan je onderbouwing niet volgen: de tekst bestaat niet/.test(alerts[0]) && /geen van de afwegingen/.test(alerts[1]) && after.n === n0 && after.t === t0 && after.open && blindHits(alerts.join(' '), terms18.V4).length === 0 && (await md18.getByRole('button', { name: 'Terug naar de patiënt' }).count()) === 0, `${alerts.map((a) => a.slice(0, 60)).join(' | ')} | acties ${n0}→${after.n}, t ${t0}→${after.t}`);
+    await md18.getByRole('textbox').fill('Sinds de dobutamine stijgen CI en ScvO2, en het lactaat loopt niet verder op. Geen ondersteuning nu; CI, ScvO2 en lactaat blijven volgen.');
+    await md18.getByRole('button', { name: 'Voorleggen aan het team' }).click();
+    const res18 = await md18.innerText();
+    const n1 = await r.evaluate(() => window.dsim.runner().runlog.actions.filter((a) => a.action.type === 'mdo').length);
+    check('18A A8 V4: na een goede onderbouwing beslist het team zoals voorheen, één MDO-handeling in het runlog; de feedback volgt in de debrief', /Jouw voorstel: Geen ingreep nu/.test(res18) && n1 === 1 && /Feedback op je onderbouwing staat in de debrief/.test(res18), res18.split('\n').slice(0, 4).join(' | '));
+    await md18.getByRole('button', { name: 'Terug naar de patiënt' }).click();
+    await r.getByRole('button', { name: 'Beëindigen', exact: true }).click();
+    await r.getByRole('button', { name: 'Beëindigen en naar debrief' }).click();
+    await r.waitForSelector('main.debrief .outcome');
+    const dmdo = await r.locator('#d-mdo').innerText();
+    check('18B B8 debrief V4: naast de trefwoordcontrole het blok feedback (zonder sleutel de terugval) met de twee afgewezen onderbouwingen', /Overwegingen in je onderbouwing \(trefwoorden/.test(dmdo) && /Feedback op je onderbouwing/.test(dmdo) && /Geen feedback door een taalmodel: geen sleutel/.test(dmdo) && /Het team kon eerder 2 onderbouwingen niet volgen/.test(dmdo), (dmdo.match(/Feedback op je onderbouwing[\s\S]{0,200}/) ?? [''])[0].replace(/\n/g, ' | '));
+  } catch (e) {
+    check('18: de controles van ronde 18 liepen door', false, e.message.split('\n')[0]);
+  }
+  await c18.close();
+}
+
 // OK simulator: scene, noise floor, then a target hit through the mouse
 await p.goto(file + '#/ok');
 await p.waitForTimeout(800);
@@ -2343,6 +2455,12 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
     await q.locator('[data-testid="taak-ic"]').click();
     await q.locator('[data-testid="taak-mdo"]').click();
     const kept = await q.getByRole('radio', { name: /Primaire correctie/ }).getAttribute('aria-checked');
+    // Round 18A A9: a rationale the panel cannot follow is not put forward (no "recorded next second", no decision).
+    await q.locator('[data-testid="mdo-waarom"]').fill('aanval klepring gewicht');
+    await q.locator('[data-testid="mdo-voorleggen"]').click();
+    const nietTeVolgen = await q.locator('[data-testid="mdo-niet-te-volgen"]').innerText().catch(() => '');
+    const s18 = await st();
+    check('18A A9 dienst: een te korte onderbouwing legt het panel niet voor; geen besluit, de reden in beeld', /^Het panel kan je onderbouwing niet volgen: de onderbouwing is te kort/.test(nietTeVolgen) && /De dienstklok loopt door/.test(nietTeVolgen) && s18.mdo.status === 'open' && !s18.mdo.besluit && (await q.getByText('Je voorstel wordt vastgelegd in de volgende seconde van de klok.').count()) === 0, `${nietTeVolgen.slice(0, 80)} | ${s18.mdo.status}`);
     await q.locator('[data-testid="mdo-waarom"]').fill('Twee aanvallen ondanks propranolol; anatomie en gewicht wegen mee.');
     await q.locator('[data-testid="mdo-voorleggen"]').click();
     await q.evaluate(() => window.dsim.dienst.stappen(1));

@@ -462,6 +462,18 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   juist goed als waarschuwing?
 - **V256** (review R11.2, B8) Hoe ver mag een naald naast het beoogde uitsteekpunt op de overkant uitkomen om nog als
   goede steek door beide randen te tellen? Het model neemt de helft van de streefhap (nu 1 mm, A304).
+- **V390** (IC ronde 18A) Zou een echt panel of team aan bed een onderbouwing zonder enige casusafweging terugsturen,
+  of vraagt het zelf door? De app stuurt terug (A580). Is één casusafweging genoeg om door te laten, of moeten het er
+  twee zijn?
+- **V391** (IC ronde 18B) Zijn de lijsten "wat het panel afweegt" van M1–M3, V4, V7 en K6 de juiste maatstaf voor
+  feedback op een onderbouwing? Het taalmodel leest alleen daarlangs (A584); ontbreekt er een kernafweging, dan mist
+  de feedback die ook.
+- **V392** (IC ronde 18B) Mag de onderbouwing van een cursist (fictieve casus, vrije tekst) naar een externe API? Voor
+  een opleiding kan dat een afspraak over gegevens vragen, ook al is de patiënt fictief.
+- **V393** (IC ronde 18A) Aan bed staat de klok stil zolang het overleg open is, en een afgewezen onderbouwing kost
+  niets. Een cursist kan zo proberen welke woorden het team "doorlaat" en daaruit afleiden wat er speelt. Moet een
+  afwijzing iets kosten (een minuut, een notitie in de debrief), of is de huidige, vrije herkansing beter voor het
+  leren? De debrief telt de afwijzingen nu wel (A581).
 - **V257** (ronde 11.3) Hoeveel van de breedte van een naaldgat blijft open nadat de naald eruit is, per weefsel en per
   naald (nu 0,30 voor elk weefsel, A309)? Lekt een goede steek met een omgekeerd snijdende naald in vaatweefsel of een
   prothese?

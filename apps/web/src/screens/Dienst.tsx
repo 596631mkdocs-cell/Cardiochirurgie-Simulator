@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { handoverText, handoverView, type Dienst, type DienstFocus } from '@dsim/scenario';
+import { handoverText, handoverView, rationaleQuality, rationaleRejectText, type Dienst, type DienstFocus, type RationaleVerdict } from '@dsim/scenario';
+import { FeedbackBlock } from '../feedback/FeedbackView';
+import { mdoKey, noteRejected, requestFromCase, startFeedback } from '../feedback';
 import { audio } from '../audio/audio';
 import { Modal } from '../icu/Dialogs';
 import { MDO_CASES, MDO_SOURCES, rationaleCheck } from '../mdo/cases';
@@ -9,8 +11,18 @@ import { useApp } from '../store';
 import { AppHeader, P, Panel } from '../ui';
 import { IcuRun } from './Icu';
 
-/** Minimum length of a rationale, as in the MDO module. */
-const MIN_WHY = 20;
+/** Round 18: one feedback key per shift attempt (a new shift starts without the rejections of the last one). */
+const attempts = new WeakMap<Dienst, string>();
+let attemptCount = 0;
+function attemptOf(d: Dienst): string {
+  let a = attempts.get(d);
+  if (!a) {
+    attemptCount += 1;
+    a = `${d.preset.id}-${attemptCount}`;
+    attempts.set(d, a);
+  }
+  return a;
+}
 
 const MDO_STATUS_NL: Record<string, string> = { gepland: 'gepland', open: 'loopt', besloten: 'voorgelegd', 'besloten zonder jou': 'zonder jou besloten', 'niet afgerond': 'niet afgerond' };
 const URGENTIE_NL: Record<string, string> = { hoog: 'hoog', middel: 'middel', laag: 'laag' };
@@ -186,7 +198,26 @@ function MdoTaak({ d, onChange }: { d: Dienst; onChange: () => void }) {
   const concept = mdoConcept(d);
   const b = d.mdo.besluit;
   const wacht = !b && d.mdo.status === 'open' && !d.mdo.kanVoorleggen;
-  const kan = d.mdo.kanVoorleggen && concept.keuze !== null && concept.waarom.trim().length >= MIN_WHY;
+  const kan = d.mdo.kanVoorleggen && concept.keuze !== null;
+  // Round 18A: the panel first checks it can follow the rationale. A rationale it cannot follow is not put forward
+  // (nothing in the shift log); the shift clock runs on, as always in a shift.
+  const [rejected, setRejected] = useState<RationaleVerdict | null>(null);
+  const key = mdoKey.dienst(attemptOf(d), c.id);
+  const voorleggen = () => {
+    if (!concept.keuze) return;
+    const verdict = rationaleQuality(c.keys, concept.waarom, c.options.map((o) => o.label));
+    if (verdict !== 'te_volgen') {
+      setRejected(verdict);
+      noteRejected(key, concept.waarom);
+      onChange();
+      return;
+    }
+    setRejected(null);
+    const keuze = concept.keuze;
+    const waarom = concept.waarom.trim();
+    if (d.handel({ taak: 'mdo', actie: { type: 'voorleggen', keuze, waarom } })) void startFeedback(key, requestFromCase(c, keuze, waarom));
+    onChange();
+  };
   const chosen = b ? c.options.find((o) => o.id === b.keuze) : null;
   const check = b ? rationaleCheck(c, b.waarom) : [];
   return (
@@ -213,7 +244,7 @@ function MdoTaak({ d, onChange }: { d: Dienst; onChange: () => void }) {
             <legend>Beleid</legend>
             <div className="mdo-options" role="radiogroup" aria-label="Beleid">
               {c.options.map((o) => (
-                <button key={o.id} role="radio" aria-checked={(b?.keuze ?? concept.keuze) === o.id} className={`mdo-opt${(b?.keuze ?? concept.keuze) === o.id ? ' on' : ''}`} onClick={() => { concept.keuze = o.id; onChange(); }}>
+                <button key={o.id} role="radio" aria-checked={(b?.keuze ?? concept.keuze) === o.id} className={`mdo-opt${(b?.keuze ?? concept.keuze) === o.id ? ' on' : ''}`} onClick={() => { concept.keuze = o.id; setRejected(null); onChange(); }}>
                   {o.label}
                 </button>
               ))}
@@ -221,14 +252,15 @@ function MdoTaak({ d, onChange }: { d: Dienst; onChange: () => void }) {
           </fieldset>
           <label className="mdo-why">
             <span>Onderbouwing (wat weeg je af, wat zou je het team en de ouders vertellen?)</span>
-            <textarea rows={5} value={b?.waarom ?? concept.waarom} disabled={!!b || wacht} data-testid="mdo-waarom" onChange={(e) => { concept.waarom = e.target.value; onChange(); }} />
+            <textarea rows={5} value={b?.waarom ?? concept.waarom} disabled={!!b || wacht} data-testid="mdo-waarom" onChange={(e) => { concept.waarom = e.target.value; setRejected(null); onChange(); }} />
           </label>
-          <button className="btn primary big" disabled={!kan} data-testid="mdo-voorleggen" onClick={() => { if (concept.keuze) d.handel({ taak: 'mdo', actie: { type: 'voorleggen', keuze: concept.keuze, waarom: concept.waarom.trim() } }); onChange(); }}>
+          <button className="btn primary big" disabled={!kan} data-testid="mdo-voorleggen" onClick={voorleggen}>
             Voorleggen aan het panel
           </button>
           {wacht && <p className="muted small" role="status">Je voorstel wordt vastgelegd in de volgende seconde van de klok.</p>}
+          {rejected && !b && <p className="warn" role="alert" data-testid="mdo-niet-te-volgen">{rationaleRejectText(rejected, 'panel')} De dienstklok loopt door.</p>}
           {!b && d.mdo.status === 'besloten zonder jou' && <p className="warn small" role="status" data-testid="mdo-waarom-niet">{d.mdo.waaromNiet}</p>}
-          {!b && !wacht && d.mdo.status === 'open' && !kan && <p className="muted small">Kies een beleid en schrijf ten minste een korte onderbouwing. Je tekst blijft staan als je even naar de IC gaat.</p>}
+          {!b && !wacht && d.mdo.status === 'open' && !kan && <p className="muted small">Kies een beleid en schrijf een onderbouwing. Het panel kijkt eerst of het je onderbouwing kan volgen. Je tekst blijft staan als je even naar de IC gaat.</p>}
         </Panel>
       </div>
       {!b && d.mdo.zonderJou && (
@@ -243,13 +275,16 @@ function MdoTaak({ d, onChange }: { d: Dienst; onChange: () => void }) {
         <div className="mdo-grid">
           <Panel title="Wat het panel afweegt" className="mdo-panel">
             <ul>{c.panel.map((l) => <li key={l}>{l}</li>)}</ul>
-            <p className={c.tendency.options.includes(b.keuze) ? 'ok' : 'warn'}>
+            <h3>Oordeel over je keuze</h3>
+            <p className={c.tendency.options.includes(b.keuze) ? 'ok' : 'warn'} data-testid="mdo-oordeel-keuze">
               {c.tendency.options.includes(b.keuze) ? 'Je keuze valt binnen wat het panel verdedigbaar vindt.' : 'Het panel kiest hier anders.'} {c.tendency.text} <P title="Paneloverweging van de bouwer; nog niet door experts beoordeeld" />
             </p>
+            <p className="muted small" data-testid="mdo-oordeel-uitleg">Dit oordeel gaat over de keuze, niet over je onderbouwing. Over de onderbouwing gaat het blok "Jouw onderbouwing".</p>
           </Panel>
           <Panel title="Jouw onderbouwing" className="mdo-feedback">
             <p className="muted small">Eenvoudige trefwoordcontrole: welke overwegingen noemde je? Dit is geen beoordeling van de inhoud.</p>
             <ul className="mdo-check">{check.map((k) => <li key={k.label} className={k.found ? 'ok' : 'miss'}>{k.found ? '✓' : '○'} {k.label}</li>)}</ul>
+            <FeedbackBlock stateKey={key} request={requestFromCase(c, b.keuze, b.waarom)} who="panel" />
             {c.sources.length > 0 && <ul className="small">{c.sources.map((x) => <li key={x}>{MDO_SOURCES[x] ?? x}</li>)}</ul>}
           </Panel>
         </div>
