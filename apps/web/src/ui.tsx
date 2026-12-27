@@ -152,12 +152,13 @@ export function AppHeader({ right }: { right?: ReactNode }) {
   );
 }
 
-export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
+/** `short`: a shorter text on the button where room is tight; the full option stays its name for a screen reader. */
+export function Segmented<T extends string>({ value, options, onChange, label, short }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string; short?: (v: T) => string }) {
   return (
     <div className="seg" role="radiogroup" aria-label={label}>
       {options.map(([v, l]) => (
-        <button key={v} role="radio" aria-checked={value === v} className={value === v ? 'seg-btn on' : 'seg-btn'} onClick={() => onChange(v)}>
-          {l}
+        <button key={v} role="radio" aria-checked={value === v} aria-label={short ? l : undefined} className={value === v ? 'seg-btn on' : 'seg-btn'} onClick={() => onChange(v)}>
+          {short ? short(v) : l}
         </button>
       ))}
     </div>

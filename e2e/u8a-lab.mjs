@@ -208,14 +208,21 @@ export async function u8aChecks(b, file, check) {
         return { all: [...document.querySelectorAll('main input[type=range]')].map((x) => x.value).join(), shown: e.closest('.slider-row').querySelector('.slider-val').textContent, value: Number(e.value), scroll: a?.scrollTop ?? 0, curve: document.querySelectorAll('.guyton-panel svg path')[2]?.getAttribute('d') ?? document.querySelector('.l0-formula')?.textContent };
       }, id);
       const box = async () => { const r = await p.locator(id).boundingBox(); return { x: r.x + r.width * 0.25, y: r.y + r.height / 2, w: r.width }; };
+      await p.locator(id).evaluate((e) => window.u8.reach(e));
       const s0 = await state();
       const r0 = await box();
+      if (!(await p.locator(id).evaluate((e) => window.u8.hit(e)))) bad.push(`${w}x${h} ${layer}: de veeg begint niet op de schuif`);
       await swipe(p, r0.x, r0.y, r0.x + 4, r0.y - 90);
       const s1 = await state();
-      if (s1.all !== s0.all || s1.shown !== s0.shown || s1.curve !== s0.curve || !(s1.scroll > 0)) bad.push(`${w}x${h} ${layer} veeg: ${JSON.stringify([s0.shown, s1.shown, s1.scroll])}`);
+      if (s1.all !== s0.all || s1.shown !== s0.shown || s1.curve !== s0.curve || !(s1.scroll > s0.scroll)) bad.push(`${w}x${h} ${layer} veeg: ${JSON.stringify([s0.shown, s1.shown, s1.scroll])}`);
       await p.locator(id).evaluate((e) => window.u8.reach(e));
       const r1 = await box();
       await swipe(p, r1.x, r1.y, r1.x + r1.w * 0.6, r1.y + 3);
+      if (layer !== 'L0') {
+        // The curves follow the model, so the simulation has to run; wait for the change, not for a time.
+        await p.getByRole('button', { name: 'Hervat' }).click();
+        await p.waitForFunction((d) => document.querySelectorAll('.guyton-panel svg path')[2].getAttribute('d') !== d, s1.curve);
+      }
       const s2 = await state();
       if (!(s2.value > s0.value) || s2.shown === s0.shown || s2.curve === s0.curve) bad.push(`${w}x${h} ${layer} slepen: ${s0.shown} -> ${s2.shown}, diagram ${s2.curve === s0.curve ? 'gelijk' : 'volgt'}`);
       if (layer === 'L1') info.push(`${w}: ${s0.shown} -> ${s2.shown}`);

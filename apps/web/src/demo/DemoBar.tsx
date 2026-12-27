@@ -19,6 +19,8 @@ const mmss = (ms: number) => {
 export function DemoBar() {
   const { demo, setDemo } = useApp();
   const [, setNow] = useState(0);
+  // On a phone in the lab (U8a) the assignment sits behind this button; elsewhere it is always shown (styles.css).
+  const [more, setMore] = useState(false);
   useEffect(() => {
     if (!demo.active) return;
     const id = window.setInterval(() => setNow((x) => x + 1), 1000);
@@ -54,10 +56,13 @@ export function DemoBar() {
     }
   };
   return (
-    <div className="demobar" role="region" aria-label="Demopad">
+    <div className={more ? 'demobar more' : 'demobar'} role="region" aria-label="Demopad" onKeyDown={(e) => { if (e.key === 'Escape') setMore(false); }}>
       <span className="demo-step">Demopad · stap {i + 1} van 4 · <strong>{cur.title}</strong> ({cur.minutes} min)</span>
-      <span className="demo-text">{cur.text}</span>
-      <span className={`demo-time tab${over ? ' over' : ''}`} title="Tijd in deze stap / totaal">{mmss(stepMs)} / {cur.minutes}:00 · totaal {mmss(now - demo.startedAt)}</span>
+      <button type="button" className="btn demo-more" aria-expanded={more} aria-controls="demo-detail" onClick={() => setMore((m) => !m)}>Opdracht</button>
+      <span className="demo-detail" id="demo-detail">
+        <span className="demo-text">{cur.text}</span>
+        <span className={`demo-time tab${over ? ' over' : ''}`} title="Tijd in deze stap / totaal">{mmss(stepMs)} / {cur.minutes}:00 · totaal {mmss(now - demo.startedAt)}</span>
+      </span>
       <button className="btn primary" onClick={next}>{cur.step === 'review' ? 'Demopad afronden' : 'Volgende stap'}</button>
       <button className="btn ghost" onClick={() => setDemo({ ...demo, active: false })}>Stoppen</button>
     </div>
