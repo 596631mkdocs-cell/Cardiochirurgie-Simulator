@@ -497,7 +497,11 @@ export class Dienst {
   private schuld = 0;
   private icLogGezien = 0;
 
-  constructor(raw: unknown, readonly ctx: DienstContext, extra: DienstTaak[] = []) {
+  /**
+   * `opties.stil`: reasons that hold the clock from the start (the handover). A call due on step 0 then rings when the
+   * clock is released, not during the handover (review R15.2a B4).
+   */
+  constructor(raw: unknown, readonly ctx: DienstContext, extra: DienstTaak[] = [], opties: { stil?: string[] } = {}) {
     const fouten = dienstFouten(raw, ctx);
     if (fouten.length) throw new DienstFout(fouten);
     this.preset = DienstPresetSchema.parse(raw);
@@ -525,8 +529,9 @@ export class Dienst {
     }
     this.taken = [this.ic, this.mdo, this.telefoon, ...extra];
     this.log = { formaat: DIENST_LOG_FORMAAT, preset: p, dt: this.dt, seed: runner.runlog.seed, regels: [], eind_stap: null, eind_reden: null, eind_t: null };
+    for (const r of opties.stil ?? []) this.stilRedenen.add(r);
     this.openMdo();
-    this.belOp();
+    if (!this.staatStil) this.belOp();
   }
 
   get runner(): ScenarioRunner {
@@ -562,6 +567,9 @@ export class Dienst {
     this.voorStil?.();
     if (aan) this.stilRedenen.add(reden);
     else this.stilRedenen.delete(reden);
+    // Review R15.2a B4: what was due while the clock was held from the start rings now, on the same step with the same
+    // deadline. After any other hold nothing is due: a call rings in the step that reaches its time.
+    if (!this.staatStil && this.status === 'loopt') this.belOp();
   }
   get staatStil(): boolean {
     return this.stilRedenen.size > 0;
@@ -625,6 +633,8 @@ export class Dienst {
   stap(): void {
     if (this.status !== 'loopt') return;
     const k = this.stapIndex;
+    // A step taken while the clock is still held from the start (tests, the check hook): a call due on this step rings on it.
+    this.belOp();
     const icLiep = !this.ic.klaar;
     for (const taak of this.taken) if (!taak.klaar) taak.stap(k, this.dt);
     // Round 15.2: deadlines of this time index pass after the input of the index and the tasks' own step (a proposal or a
@@ -656,6 +666,8 @@ export class Dienst {
     const t0 = this.stapIndex * this.dt;
     const tau = reden !== 'beëindigd' ? t0 : eindT === undefined ? this.nu() : Math.min(Math.max(eindT, t0), t0 + this.dt - EPS);
     if (tau > t0) for (const taak of this.taken) if (!taak.klaar) taak.tot?.(tau, this.dt);
+    // Ended before the clock was ever released: a call due on step 0 is recorded as a replay of the log records it.
+    this.belOp();
     for (const taak of this.taken) taak.einde(this.stapIndex);
     // Les 32: what the last step produced still counts.
     this.leesIc();
@@ -783,7 +795,7 @@ export class Dienst {
     const n = this.wachtrij.length;
     for (let i = 0; i < n; i++) {
       const x = this.wachtrij[i] as WachtrijItem;
-      if (x.deadline !== k || x.gevolg !== null) continue;
+      if (x.gevolg !== null || (x.deadline !== k && !this.opgehangenNaDeadline(x, k))) continue;
       if (x.soort === 'alarm') {
         // Tegenlezing T6: once the case on the ICU has ended, nobody phones about its alarms.
         if (x.opgepakt !== null || x.eind !== null || this.runner.status !== 'running') continue;
@@ -800,7 +812,9 @@ export class Dienst {
         if (!g || (g.status !== 'gaat over' && !opgehangen && !zonderAntwoord)) continue;
         if (g.status === 'gaat over') g.status = 'niet opgenomen';
         const bed = this.runner.scenario.patient.bed;
-        const tekst = g.alarmItem !== null ? `Achterwacht ingeschakeld voor ${bed}: niemand nam op toen de verpleegkundige belde` : zonderAntwoord ? afgebrokenTekst(g) : g.gevolgTekst;
+        // Review R15.2a B2: the text says what the call records: picked up and hung up, or never picked up.
+        const achterwacht = `Achterwacht ingeschakeld voor ${bed}: ${opgehangen ? 'je nam op, maar hing op voordat het gesprek klaar was en kwam niet aan bed' : 'niemand nam op toen de verpleegkundige belde'}`;
+        const tekst = g.alarmItem !== null ? achterwacht : zonderAntwoord ? afgebrokenTekst(g) : g.gevolgTekst;
         // A consequence of a call belongs to the phone: the overview shows it (the ICU's own items are its log's, D4).
         this.gevolg(x, { taak: 'telefoon', soort: 'gevolg', stap: k, urgentie: x.urgentie, tekst });
       } else if (x.soort === 'mdo_begin') {
@@ -811,6 +825,16 @@ export class Dienst {
         this.gevolg(x, { taak: x.taak, soort: 'gevolg', stap: k, urgentie: x.urgentie, tekst: x.gevolgTekst });
       }
     }
+  }
+
+  /**
+   * Review R15.2a B2: the nurse's call was still on the line at its deadline and hung up later. The consequence is
+   * decided at the end of the step of hanging up, so going to the bed in that step still comes first (A509).
+   */
+  private opgehangenNaDeadline(x: WachtrijItem, k: number): boolean {
+    if (x.soort !== 'telefoon' || x.deadline === null || k <= x.deadline) return false;
+    const g = this.telefoon.gesprek(x.telefoon ?? '');
+    return g !== undefined && g.alarmItem !== null && g.status === 'afgebroken' && g.opgehangen === k;
   }
 
   /** The nurse of the bed phones about an alarm nobody saw; it rings until the backup deadline. */
