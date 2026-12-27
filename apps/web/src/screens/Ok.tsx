@@ -172,7 +172,7 @@ function NeedlePanel({ sim, task, needle, onChoose, onLoad, preview, sizes }: {
               ? <>Naald losgelaten; hij zit helemaal in het weefsel en is niet meer te pakken. Spatie haalt hem eruit; de hap telt dan niet.</>
               : reach === 'niet_te_pakken'
               ? <>Naald losgelaten; er steekt nog {nl(sim.freeLength(), 1)} mm uit het weefsel, te weinig om met deze bek te pakken. Spatie haalt hem eruit; de hap telt dan niet.</>
-              : <>Naald losgelaten. Pak met G op {nl(100 * (preview ?? 0.5), 0)} % van de draad naar de punt; kies de plek met Z en X of het wiel.</>}
+              : <>Naald losgelaten. Pak met G op {nl(100 * (preview ?? 0.5), 0)} % van de draad naar de punt; {sim.pincetNaald ? 'kies de plek met Z en X; het wiel draait nu de naald in het pincet.' : 'kies de plek met Z en X of het wiel.'}</>}
           </p>
           <p className="small muted">Laden (plek en hoek) kan als de naald vrij is; in het weefsel laat je los en pak je over. De kaken kunnen niet dieper dan {nl(h.contact, 1)} mm in het weefsel (modelgrens, placeholder): daar blijft de naald staan. Standaard volgens de procedurekaart: midden, loodrecht. Overgepakt {sim.regrasps}×.</p>
         </>
@@ -193,7 +193,7 @@ function NaaldInPincet({ sim }: { sim: OrSim }) {
     <>
       <p className="small" role="status" data-testid="ok-houder">
         Naald in: <strong>{HOUDER_NL[sim.houder]}</strong>
-        {g ? `; het pincet houdt hem ${nl(g.achterPunt, 1)} mm achter de punt` : ''}. {sim.opgevangen}× opgevangen, {sim.overgegeven}× overgegeven, {sim.naaldGeglipt}× geglipt, {sim.gevallen}× gevallen.
+        {g ? `; het pincet houdt hem ${nl(sim.pincetAchterPunt ?? g.achterPunt, 1)} mm achter de punt` : ''}. {sim.opgevangen}× opgevangen, {sim.overgegeven}× overgegeven, {sim.naaldGeglipt}× geglipt, {sim.gevallen}× gevallen.
       </p>
       {hint && (
         <p className={`small ${hint.ok ? 'strong' : 'muted'}`} role="status" data-testid="ok-aanwijzing">
