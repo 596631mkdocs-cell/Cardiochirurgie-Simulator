@@ -511,3 +511,6 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
   overgaat in een erger alarm (SpO2 laag wordt SpO2 kritisch laag)? Nu vervalt haar telefoontje als dat alarm stopt;
   het ergere alarm escaleert op zijn eigen deadline met een eigen telefoontje. Het overzicht zegt dat "vervallen" niets
   zegt over hoe het met de patiënt gaat.
+- **V340** (IC 15.2a, review R15.2a B2) De dienstdoende neemt op bij de verpleegkundige, hangt op voordat het gesprek klaar
+  is en komt niet. Belt zij dan meteen de achterwacht, belt ze eerst de dienstdoende terug, of wacht ze nog even? Nu:
+  op haar deadline (60 s na haar eerste telefoontje), of meteen als die al voorbij is (A531).
