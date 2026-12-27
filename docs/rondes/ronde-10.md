@@ -45,7 +45,7 @@ bouwen van 10.0 en 10.1, en dezelfde dag na het verwerken van de review van R10.
 | 10.0 herstel | M1–M7 | Gebouwd; review R10.0 verwerkt (B1–B7 hersteld, B8 naar ronde 11); pull request #8 wacht op hertoets en samenvoegen |
 | 10.1 pincet | L1–L9 | Gebouwd op de herstelde code van 10.0, groen; samengevoegd in de branch van 10.0 (pull request #8); wacht op review en speelmoment |
 | 10.2 opvangen en overgeven | L10–L17 | Gebouwd en in `main` (#116); review R10.2 (#124) verwerkt op `ronde-10-2-herstel` (model `ok-10.2.1`), wacht op hercontrole |
-| 10.3 tegendruk | L18–L25 | Criteria van 27 december; beslispunten besloten (27 december); 10.3a in aanbouw op `ronde-10-3a-tafel`, daarna 10.3b |
+| 10.3 tegendruk | L18–L25 | Criteria van 27 december; beslispunten besloten (27 december); 10.3a gebouwd op `ronde-10-3a-tafel` (model `ok-10.3a`), wacht op review; 10.3b daarna |
 | 10.4 hand en richting | volgt na 10.3 | |
 
 ## Doel en subdoelen
@@ -711,6 +711,7 @@ onafhankelijke berekening (`scripts/dev/r10_3/`), niet uit de productcode zelf (
 | X2 | Het nieuwe testbestand is bekend; de hashes in de lijsten van N5, P7, Q7 en L16 | `ronde11.test.ts`, `ronde11-2.test.ts`, `ronde11-3.test.ts`, `ronde10-2.test.ts` |
 | X3 | Een pincet dat op het weefsel drukt, verandert naald en tekening. Met het pincet erboven blijven deze tests bitgelijk | `ronde10.test.ts` (L2), `ronde11-2.test.ts` (P7: alleen het deel "drukkend") |
 | X4 | De teksten "nog niet" en "komt in subdoel 10.3" | `PINCET_GRENZEN` en de regel `pincet_druk` in `sim.ts`, met hun verwachtingen |
+| X5 | Bij het bouwen erbij gekomen: te hard drukken telt als fout (het totaal van de fouten, en de vergelijking van de naaldmaten met en zonder pincet), en de grootste druk telt ook een knik tussen twee rekenstappen mee | `ronde10.test.ts` (L2 en L5) |
 
 Blijkt bij het bouwen meer nodig, dan komt het eerst in deze lijst, met reden.
 
@@ -762,6 +763,22 @@ rekentijd niet, dan het hele kussen met een label. (2) Het weefsel naast het pin
    aorta; in de prothese geen fout, want 1,5 N is daar 0,17 mm, bijna aanraken. *Alternatief:* de grens meeschalen met
    de scheurkracht (atrium 0,86 N, aorta 0,69 N); dan is te hard al fout vóór het weefsel verbleekt (1 N). *Kies je
    niets:* het voorstel.
+
+## Bij het bouwen van 10.3a (27 en 28 december 2026)
+
+Gebouwd op `ronde-10-3a-tafel`, vanaf `main` `1b40628`; model `ok-10.3a`. Verslag: `docs/verslag-ronde-10.md`, deel 10.3a.
+Aannames A356–A361, vragen V283 en V284. Keuzes en afwijkingen, elk terug te draaien:
+
+1. **De snede met tafel haalt de rekentijd; de terugval is niet nodig.** Exact opgelost, geen benadering.
+2. **De wanden schuiven langs elkaar.** Vaste paren van knopen gaven tot 0,17 mm overlap en 0,2 mm verschil met de referentie. Nu
+   geldt knoop tegen vlak, zoals in de greep na review R11.2 (B1).
+3. **Een punt over de wond** neemt de andere rand mee met een oplopende onderkant (A359). Zonder die oploop sprong de rand 0,3 mm.
+4. **De deuk bij het pakken van een rand** is die van de druk, zodat er bij het sluiten niets verspringt. De greep zelf (krachten,
+   glippen, vorm) is ongewijzigd.
+5. **De wondlijn** op het scherm volgt de randen zolang het pincet drukt.
+6. **X5** staat erbij in de lijst van L24.
+7. **De voorbereiding** tijdens de ruisvloer volgt de tijd en niet het aantal beelden: anders haperde het eerste contact 0,9 s op een
+   trage machine.
 
 ## Kleine keuzes, door de bouwer gemaakt (10.3, 27 december)
 

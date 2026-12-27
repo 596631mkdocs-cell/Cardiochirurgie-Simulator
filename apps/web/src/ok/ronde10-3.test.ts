@@ -193,7 +193,29 @@ describe('Ronde 10.3a L18: één oppervlak, op de snede met een tafel', () => {
       expect(tip[1]).toBeLessThan(-0.15);
       expect(sim.tekenpunt(tip[0], tip[2], 'A')[1], `${dx} ${dz} naald`).toBeLessThan(tip[1] + 0.05);
       const q = (sim.forceps as ForcepsPose).p;
-      expect(sim.tekenpunt(q[0], q[2], q[2] > 0 ? 'B' : 'A')[1], `${dx} ${dz} pincet`).toBeLessThan(q[1] + 0.05);
+      // The forceps is the deeper of the two: the tissue lies right against it, not below it either.
+      expect(Math.abs(sim.tekenpunt(q[0], q[2], q[2] > 0 ? 'B' : 'A')[1] - q[1]), `${dx} ${dz} pincet`).toBeLessThan(0.05);
+    }
+    // The needle lifts the tissue from below at the exit while the forceps presses beside it: the tissue covers the tip and does not
+    // come up through the forceps.
+    // (Closer than about 1 mm the needle pulls up what the forceps pushes down; that is a known limit of the drawing until 10.3b.)
+    for (const dz of [1.5, 3, -1.5]) {
+      const { sim, f } = start();
+      const r = sim.p.needleRadius;
+      const c: Vec3 = [0, r - 2, 0];
+      const half = (Math.acos((r - 2) / r) * 180) / Math.PI;
+      const g: ForcepsPose = { ...f, p: [0, 2, 3.5 + dz] };
+      // Loaded near the thread, so that the jaws stay clear of the tissue until the exit.
+      expect(sim.grasp(0.06, 90)).toBe(true);
+      for (let k = 0; k < 30; k++) sim.update(FRAME, [c[0], c[1] + 6 - (6 * k) / 29, c[2]], 270 - half - 20, 0, 0, g);
+      let th = 270 - half - 20;
+      while (!(sim.phase === 'uittenten' && sim.tip()[1] > 0.1) && th < 400) sim.update(FRAME, c, (th += 0.25), 0, 0, g);
+      expect(sim.phase).toBe('uittenten');
+      for (let i = 1; i <= 20; i++) sim.update(FRAME, c, th, 0, 0, { ...g, p: [0, 2 - (2.9 * i) / 20, 3.5 + dz] });
+      expect(sim.phase).toBe('uittenten');
+      const tip = sim.tip();
+      expect(sim.tekenpunt(tip[0], tip[2], 'B')[1], `${dz} naald van onderen`).toBeGreaterThan(tip[1] - 0.05);
+      expect(Math.abs(sim.tekenpunt(0, 3.5 + dz, 'B')[1] + 0.9), `${dz} pincet ernaast`).toBeLessThan(0.05);
     }
   }, 60_000);
 
