@@ -214,3 +214,24 @@ describe('tegenlezing T6: elke structurele grens, net onder en net boven', () =>
     expect(isPlausibleWord('ab'.repeat(18), 'x')).toBe(false);
   });
 });
+
+describe('review R18 B1: losse getallen vullen het minimum aan inhoudswoorden niet', () => {
+  it('de invoer van de reviewer wordt afgewezen in de module (M2), aan bed (V4) en in de dienst (D1 met M2)', () => {
+    expect(caseQ('M2', 'de het en aanval 123 456')).toBe('te_kort');
+    expect(bedQ('V4', '')).toBe('leeg');
+    expect(bedQ('V4', 'de het en lactaat 123 456')).toBe('te_kort');
+    // The shift uses the case of its MDO task with the same gate.
+    for (const d of DIENSTEN) expect(caseQ(d.mdo.casus, 'de het en aanval 123 456'), d.id).not.toBe('te_volgen');
+  });
+  it('ook getallen met een komma, een procentteken of een eenheid erachter zijn geen inhoudswoorden', () => {
+    expect(caseQ('M2', 'de het en aanval 12,5 45%')).toBe('te_kort');
+    expect(caseQ('M2', 'de het en aanval 1234 5678 keer')).toBe('te_kort');
+    expect(caseQ('M2', 'de het en aanval 100% 200ml')).toBe('te_kort');
+    expect(bedQ('V4', 'en de het lactaat 4 5 6 7 8')).toBe('te_kort');
+  });
+  it('telegramstijl met meetwaarden blijft te volgen: de woorden dragen de redenering, de getallen horen erbij', () => {
+    expect(bedQ('V4', 'CI 2,1 ScvO2 48% lactaat 4,5 ondanks dobutamine 10: ECMO.')).toBe('te_volgen');
+    expect(bedQ('V7', 'Drainproductie 10 ml/kg/u ondanks correctie stolling: chirurgische bron, re-exploratie.')).toBe('te_volgen');
+    expect(caseQ('M2', 'Saturatie 70 tijdens 2 aanvallen ondanks propranolol, klepring klein.')).toBe('te_volgen');
+  });
+});
