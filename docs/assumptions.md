@@ -1418,9 +1418,11 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   pincet), gemeten als hoe ver de naald het greepvlak kruist. Alleen het deel buiten het weefsel en achter de vrije punt
   telt. Zou een punt op de kaken van de naaldvoerder sluiten, dan pakt het niets, ook als er naast de kaken genoeg
   vrij is. De naald wordt niet naar het midden van de punten getrokken: hij blijft waar hij was (geen sprong).
-- **A349** (OK 10.2, L13, L14) Het moment van glippen ligt binnen de vaste stap waar de kracht de houdkracht haalt
-  (lineair over de stap). Bij de dubbele greep staat de naald in die stap waar de houdkracht hem zette; komt in dezelfde
-  stap een scheur, dan ging die voor (de belasting op de gaten stijgt met de kracht op het pincet). Met alleen het pincet
+- **A349** (OK 10.2, L13, L14; herzien na review R10.2, B1, B2, B7) Houdt het pincet de naald, dan wordt een vaste stap
+  geknipt op het eerste moment waarop de houdkracht of een scheurgrens is gehaald, op de tijdlijn van beide handen. Tot dat
+  moment speelt de stap gewoon, daarna met wie de naald nog heeft. Glippen en scheuren vallen zo elk op hun eigen moment, in
+  de volgorde van de getallen. Na glippen uit de dubbele greep veert de naald in het weefsel meteen terug naar de hand van de
+  naaldvoerder; daarbij kan een gat alsnog scheuren. Houdt niemand hem meer, dan blijft hij staan waar hij glipte. Met alleen het pincet
   in de doorhaalfase stopt het doorhalen op het moment van glippen.
 - **A350** (OK 10.2, kleine keuze 21) Houdt alleen het pincet de naald, dan draait het wiel de naald om haar eigen
   middelpunt langs haar boog, en schuift de greep langs de naald; de greep blijft tussen de vrije punt en de draad.
@@ -1430,8 +1432,8 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   overgeven.
 - **A352** (OK 10.2, tegenlezing T6) Laat de naaldvoerder los terwijl de handen een verschil hebben, dan blijft de naald
   waar ze staat en neemt het pincet haar zo over (geen sprong, zoals L11 vraagt); de spanning van het verschil verdwijnt.
-  Gaat het pincet open, dan veert de naald in die stap terug naar waar de naaldvoerder haar wil: dat is de beweging van
-  de losgelaten veer, geen overgang zonder oorzaak. De stijfheid van de gaten bij de dubbele greep wordt gelezen met
+  Gaat het pincet open, dan blijft ze ook staan en neemt de naaldvoerder haar daar over (herzien na review R10.2, B6: eerst
+  veerde ze terug). Alleen bij glippen veert ze terug. De stijfheid van de gaten bij de dubbele greep wordt gelezen met
   een verschuiving van 0,001 mm, alle gaten samen, en alleen het deel van de verschuiving dat de naald bij een gat
   verplaatst (tegenlezing T1).
 - **A353** (OK 10.2, tegenlezing T2) Houdt alleen het pincet de naald, dan draait het wiel haar alleen na de uitsteek
@@ -1448,3 +1450,11 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   wordt vrijgegeven: één keer, op stap 0 en met dezelfde deadline. Houdt ook de pauze de klok vast, dan pas na de pauze.
   De dienstlog legt de overdracht niet vast. Een dienst die tijdens de overdracht wordt beëindigd, legt zo'n telefoontje
   daarom vast als "niet beantwoord", hetzelfde als bij het naspelen.
+- **A354** (OK 10.2, review R10.2 B3, B4, B5, B7) Het verschil tussen de handen telt vanaf het moment dat de tweede hand pakt
+  (G of C), niet vanaf de eerste stap daarna, en de tijd van de dubbele greep loopt van dat moment tot loslaten of glippen.
+  Sluiten pakt de naald ook als de punten de naalddikte tussen twee vaste stappen passeren. Wat het wiel na de laatste stap
+  van een beeld nog vraagt, telt mee in de volgende stap.
+- **A355** (OK 10.2, review R10.2 B1) Een stap met de naald in het pincet wordt in stukken van hooguit 0,25 mm handweg op een
+  grens nagekeken (structurele constante, geen klinische waarde). Gaten die binnen 0,01 mm handweg na elkaar scheuren,
+  tellen als één scheur, zoals gaten in één stap (regel N13 van 11.1). Stuit de bek van de naaldvoerder, dan geldt nog de regel van
+  10.0: de rest van de beweging vervalt, dus een grote en een kleine stap kunnen daar verschillen.

@@ -226,3 +226,11 @@ waar het vandaan komt.
     (Review R15.2a, B2.)
 60. **Toets begintijd nul via het startpunt van de app.** Zet de weblaag de klok pas na de constructor stil, dan is er al iets
     gebeurd. Geef de stilstand mee bij het maken, en toets dat vrijgeven precies één keer aanbiedt. (Review R15.2a, B4.)
+61. **Knip een stap op het eerste grensmoment, begrens niet achteraf.** Kan een grens halverwege een stap veranderen wie
+    iets vasthoudt, zoek dat moment dan vóór de stap wordt uitgevoerd en speel de rest met de nieuwe toestand. Toets één grote stap
+    tegen honderden kleine, voor elke hand die kan bewegen en voor beide tegelijk. (Review R10.2, B1, B2, B7.)
+62. **Een nulstand of overgang hoort bij het moment van de handeling, niet bij de eerstvolgende stap.** Beweeg direct na
+    elke G, C of toets, zonder stilstaand beeld ertussen, en open of laat los onder spanning. (Review R10.2, B3, B6.)
+63. **Beelden die sneller gaan dan de vaste stap, mogen geen invoer kwijtraken.** Toets boven 120 beelden per seconde en met een
+    aanloop van 1 ms, en meet de uitkomst na een vaste hoeveelheid invoer; doorgaan tot het lukt verbergt verlies.
+    (Review R10.2, B4, B5.)

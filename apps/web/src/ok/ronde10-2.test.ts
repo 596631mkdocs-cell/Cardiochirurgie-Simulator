@@ -6,7 +6,7 @@
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { attemptOf, exportAttempt, readExport, replayAttempt, restoreBefore } from './attempt';
 import { copyPose, forcepsAxis, forcepsStart, type ForcepsPose, type ForcepsSpec } from './forceps';
 import { cross, dot, needleTangent } from './geometry';
@@ -14,6 +14,9 @@ import { driveIdeal, padBite, type NeedlePose } from './holder';
 import { forcepsGrasp, forcepsSpec, holderSpec, needleSpec, withNeedle, type NeedleId } from './needles';
 import { orParams } from './params';
 import { OK_MODEL, OrSim, PINCET_GRENZEN, needlePoint, verdeelGreep, type OrOptions, type OrParams, type Vec3 } from './sim';
+
+// Every test here blocks the worker while it simulates; between tests it answers vitest's heartbeat (see vitest.config.ts).
+beforeEach(() => new Promise<void>((done) => setTimeout(done)));
 
 const FRAME = 1 / 60;
 /** How fast the desktop forceps opens and closes (mm per frame of 1/60 s, as `FORCEPS_SPEED`). */
@@ -606,7 +609,7 @@ describe('Ronde 10.2 L13: de dubbele greep, per vaste stap', () => {
   /** The fixed step a moment falls in (steps count from the start of the task, 1/120 s by the register). */
   const stepOf = (sim: OrSim, t: number) => Math.floor((t - sim.tStart) * 120 + 1e-9);
 
-  it('L13 tegenlezing T3: glippen ligt binnen de stap, en een scheur in dezelfde stap komt vóór het glippen; dan houdt het pincet vast', () => {
+  it('L13 tegenlezing T3: glippen ligt binnen de stap, en van een scheur en glippen in dezelfde stap houdt elk zijn eigen moment', () => {
     // The slip falls on its own moment within a step, not at a step end.
     const glip = pull({ forceps: { needleHold: 0.5 } }, 60);
     const at = (glip.first?.t as number) - glip.s.sim.tStart;
@@ -619,8 +622,8 @@ describe('Ronde 10.2 L13: de dubbele greep, per vaste stap', () => {
     expect(tear, 'een scheur').toBeTruthy();
     expect(slip, 'en later glippen').toBeTruthy();
     expect((tear as { t: number }).t).toBeLessThan((slip as { t: number }).t);
-    // The slip of the step of the tear is not counted: it slips in a later step.
-    expect(stepOf(both.s.sim, (slip as { t: number }).t)).toBeGreaterThan(stepOf(both.s.sim, (tear as { t: number }).t));
+    // Review R10.2 (B1): the slip has its own moment, also in the step of the tear; not earlier than the step of the tear.
+    expect(stepOf(both.s.sim, (slip as { t: number }).t)).toBeGreaterThanOrEqual(stepOf(both.s.sim, (tear as { t: number }).t));
   }, 60_000);
 
   it('L13 tegenlezing T1: de stijfheid van de gaten is die van de fysica: wat het paneel de gaten laat dragen, dragen ze, in x, y en z', () => {
@@ -822,7 +825,7 @@ describe('Ronde 10.2 L16: naspelen, debrief en labels', () => {
     expect(old.model).toBe('ok-11.4');
     expect(old.setup.forceps.needleHold).toBeUndefined();
     const r = readExport(text);
-    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-11\.4; dit is ok-10\.2\)/);
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-11\.4; dit is ok-10\.2\.1\)/);
     expect(r.attempt.sim.opts.forceps).toMatchObject(forcepsGrasp());
     expect(r.same).toBe(false);
     expect(r.attempt.sim.opgevangen).toBe(1);
@@ -876,21 +879,21 @@ describe('Ronde 10.2 L17: een proef voor de dubbele greep', () => {
  * L16: what may change in the earlier OK tests, fixed beforehand (les 17; docs/rondes/ronde-10.md, "De lijst van L16").
  * Base: `main` at 7746f3e (11.3 and 11.4 merged). Every changed line carries `L16 V<n>`; without those lines each file is
  * what it was on the base without the listed lines (`old`, line numbers on the base). `marked` is the hash of the marked lines.
- * V1 the model name ok-11.4 becomes ok-10.2; V2 this test file is known to the lists of N5, P7 and Q7; V3 the hashes in those
+ * V1 the model name ok-11.4 becomes ok-10.2 (ok-10.2.1 after review R10.2); V2 this test file is known to the lists of N5, P7 and Q7; V3 the hashes in those
  * lists that follow from V1, V2, V4 and V5; V4 the new debrief rows (`opvang_*`) and the new numbers of the forceps in the
  * export stay out of the comparisons of 10.1 and 11.2a; V5 closing round the needle grasps it (L4 of 10.1, PINCET_GRENZEN).
  */
 const L16_LIST: Record<string, { rows: string[]; old: number[]; hash: string; marked: string }> = {
   'annulus.test.ts': { rows: [], old: [], hash: '8782bee27e9223b0bd6eadbeecb1ca15f185e22fcc1a38f175fb804112ce0827', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde10-herstel.test.ts': { rows: ['V1'], old: [431], hash: '72a00e8d1b53a6719344c90ccb4477516e50f6c001e27287175d9a084d195af2', marked: 'f302d34b353fd7a9592f3cc19b59a232350e597030067ee0e5728259e7a22a2f' },
-  'ronde10-review.test.ts': { rows: ['V1'], old: [876], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: 'c281c4bc9207a9e3b5603543d6794e0aa9dbfd9b8cbd68f7f7c45883ec615449' },
+  'ronde10-review.test.ts': { rows: ['V1'], old: [876], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: '94b820008987d3f7bc2b157c6d2f4e755fbb10ff11eefffddfa1cbe47e1ab140' },
   'ronde10.test.ts': { rows: ['V4', 'V5'], old: [230, 241, 244, 245, 250, 256, 257, 258, 462], hash: '6d07fba1b1f8a2720778f7969e430879cfa6d1a5244e8fa1741c9766d2318b22', marked: 'ab166939b69689791b3067cd91d6678153c38d6a9eb5853e0e26c60330ec6196' },
-  'ronde11-2.test.ts': { rows: ['V1', 'V2', 'V3', 'V4', 'V5'], old: [99, 114, 153, 154, 155, 156, 157, 167, 936, 1068, 1103, 1127], hash: 'ded532098dc539381976c8acbeb4037ea96b4bcdc7879642e7074d7801c76409', marked: '4ada5c2709fc3028ce72cdff73e79aef7c9a1864475332ff6ea518a2050db8c4' },
-  'ronde11-2b.test.ts': { rows: ['V1'], old: [1006, 1019], hash: '78fd0e12f9497b6fa22d3928bf90c6e7475b732980067bdac4a06d025a823d9f', marked: 'b4065f18890195afab670038021c75da9581148f8b1370def807bc157d61ce29' },
-  'ronde11-3.test.ts': { rows: ['V1', 'V2', 'V3'], old: [394, 395, 396, 397, 398, 399, 400, 410, 435, 436, 440], hash: 'd33b7f96f5fa33b72f78dce64674b45f7899430e5cb927e7680b4ff2068dea46', marked: 'afab6ac1c154d1b95fed97c04e6ff12a0ce3e94df1a5524d92425ab92bee4226' },
-  'ronde11-4.test.ts': { rows: ['V1'], old: [237, 238, 537, 946, 947, 950], hash: 'f0137795daaeff936da5c8fc839617c6b263ba6a9682a7b0fbcac038172bc0f9', marked: '1bfb78fbaf4aa95602146c097d2e60f45206d280995a17f4ec01c46daa830d7c' },
-  'ronde11-review.test.ts': { rows: ['V1'], old: [723, 725], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: '6d8f6eaeaa6eabbe8b2efb77f322331833bf99bfcd3dbb3103d26903d8577b16' },
-  'ronde11.test.ts': { rows: ['V1', 'V2', 'V3'], old: [360, 361, 362, 367, 692, 700, 718], hash: '354962ef83b9e7a1c13847d506ee6130b608aff86ea6695333de8f831f14330f', marked: 'c7593936a30a2e96236d1249b4073dfdc686bed8cc94cb11a84f1b5206c96153' },
+  'ronde11-2.test.ts': { rows: ['V1', 'V2', 'V3', 'V4', 'V5'], old: [99, 114, 153, 154, 155, 156, 157, 167, 936, 1068, 1103, 1127], hash: 'ded532098dc539381976c8acbeb4037ea96b4bcdc7879642e7074d7801c76409', marked: '43516aa3fa3227227c6bcc7762bc3b621a450ac98b475bc0116e1afc584183b7' },
+  'ronde11-2b.test.ts': { rows: ['V1'], old: [1006, 1019], hash: '78fd0e12f9497b6fa22d3928bf90c6e7475b732980067bdac4a06d025a823d9f', marked: 'bbf037561d3bb7e3979e005e79bae61c8cbd630d72843d583978be947c2efa48' },
+  'ronde11-3.test.ts': { rows: ['V1', 'V2', 'V3'], old: [394, 395, 396, 397, 398, 399, 400, 410, 435, 436, 440], hash: 'd33b7f96f5fa33b72f78dce64674b45f7899430e5cb927e7680b4ff2068dea46', marked: '27ec2aafe174fb411870d18d5363ccedf6e13a9635adc02101c0152350a347f7' },
+  'ronde11-4.test.ts': { rows: ['V1'], old: [237, 238, 537, 946, 947, 950], hash: 'f0137795daaeff936da5c8fc839617c6b263ba6a9682a7b0fbcac038172bc0f9', marked: '1b7f0e89fd0dedff6c9c4056a207b6fa478c5e26928022d6ad12a235b4a766be' },
+  'ronde11-review.test.ts': { rows: ['V1'], old: [723, 725], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: '2f9ee44b761ed929aa5bfff396b479c20a7f259d2cce24925cf30d1dcb5ca69c' },
+  'ronde11.test.ts': { rows: ['V1', 'V2', 'V3'], old: [360, 361, 362, 367, 692, 700, 718], hash: '354962ef83b9e7a1c13847d506ee6130b608aff86ea6695333de8f831f14330f', marked: 'b7ecc0b98599c78b034706dba3d8506eaa8e8653517920353f27f207ed26fd25' },
   'ronde7.test.ts': { rows: [], old: [], hash: '51a7274cd98f5800ad2b631093dccfe31ee01322ac16d1c65f8910c056feaaab', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde8b.test.ts': { rows: [], old: [], hash: '15a0a7715d087cb32d5239e5a660c2c1a7efc1cf15d8209b35e8606b446ee4df', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde9.test.ts': { rows: [], old: [], hash: '75c825630d0729670d84d73a1b1c732937d90d5db1041bcb308b946cd77dba8a', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
@@ -978,5 +981,231 @@ describe('Ronde 10.2: tegenlezing', () => {
     expect(s.sim.gevallen).toBe(1);
     expect(s.sim.grip).toMatchObject({ at: 0.45, angle: 85 });
     expect(s.sim.events.find((e) => /De naald valt/.test(e.text))?.text).toMatch(/45 % van de draad naar de punt, 85°/);
+  }, 60_000);
+});
+
+/** Review R10.2 (issue #124, B1–B8): the reviewer's probes, each red on ok-10.2. */
+describe('Review R10.2', () => {
+  const STEP = 1 / 120;
+  /** One frame in which the hands move by these distances (mm) along the wound, or along `v` and `f`. */
+  function stap(s: Setup, v: number | Vec3, f: number | Vec3, dt = STEP, turn = 0) {
+    const h = s.hands;
+    const vec = (x: number | Vec3): Vec3 => (typeof x === 'number' ? [x, 0, 0] : x);
+    const plus = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+    h.hand = { ...h.hand, c: plus(h.hand.c, vec(v)) };
+    h.f = { ...h.f, p: plus(h.f.p, vec(f)) };
+    h.frame(dt, turn);
+  }
+  const glipt = (e: { kind: string; text: string }) => e.kind === 'pincet' && /glipt/.test(e.text);
+  const alleenPincet = (s: Setup) => {
+    vang(s);
+    s.sim.release();
+    s.hands.still(2);
+    return s;
+  };
+  const beide = (s: Setup) => {
+    vang(s);
+    return s;
+  };
+  /** The same motion in one step or in n steps: which limits, and where on the way (0 to 1). */
+  function grenzen(s: Setup, v: Vec3, f: Vec3, n: number) {
+    const part = (x: Vec3): Vec3 => [x[0] / n, x[1] / n, x[2] / n];
+    const t0 = s.sim.t;
+    const n0 = s.sim.events.length;
+    for (let i = 0; i < n; i++) stap(s, s.sim.grip ? part(v) : 0, part(f));
+    return s.sim.events.slice(n0).filter((e) => e.kind === 'scheur' || glipt(e)).map((e) => ({ kind: e.kind, a: (e.t - t0) / STEP / n }));
+  }
+
+  it('B1 de naaldvoerder beweegt: in één grote stap glipt het pincet waar het in kleine stappen glipt, en scheurt het gat pas daarna', () => {
+    for (const hold of [2, 0.5]) {
+      const mk = () => beide(bitten('pp5_h13_rond', 40, { forceps: { needleHold: hold } }));
+      const big = grenzen(mk(), [3, 0, 0], [0, 0, 0], 1);
+      const small = grenzen(mk(), [3, 0, 0], [0, 0, 0], 300);
+      expect(big.map((e) => e.kind), `${hold} N`).toEqual(['pincet', ...big.slice(1).map(() => 'scheur')]);
+      expect(big.length, `${hold} N: en daarna een scheur`).toBeGreaterThan(1);
+      expect(small.map((e) => e.kind), `${hold} N`).toEqual(big.map((e) => e.kind));
+      big.forEach((e, i) => expect(Math.abs(e.a - (small[i] as { a: number }).a) * 3, `${hold} N, ${i}`).toBeLessThan(0.02));
+    }
+  }, 120_000);
+
+  it('B1 rond de omslag van de houdkracht (2,32 en 2,33 N) en voor willekeurige bewegingen van beide handen: één stap is gelijk aan 150 kleine', () => {
+    let seed = 7;
+    const rnd = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const vec = (m: number): Vec3 => [(rnd() - 0.5) * 2 * m, rnd() * 0.5 * m, (rnd() - 0.5) * 2 * m];
+    const zacht = { p: { tearForce: 1.6, lateralK: 2.5 } };
+    const nul: Vec3 = [0, 0, 0];
+    const cases: [string, () => Setup, Vec3, Vec3][] = [
+      ['2,32 N', () => beide(bitten('pp5_h13_rond', 40, { forceps: { needleHold: 2.32 } })), [3, 0, 0], nul],
+      ['2,33 N', () => beide(bitten('pp5_h13_rond', 40, { forceps: { needleHold: 2.33 } })), [3, 0, 0], nul],
+    ];
+    for (let i = 0; i < 6; i++) {
+      cases.push([`beide ${i}`, () => beide(bitten()), vec(3), vec(3)]);
+      cases.push([`beide, zwak weefsel ${i}`, () => beide(bitten('pp5_h13_rond', 40, zacht)), vec(3), vec(3)]);
+      cases.push([`pincet, zwak weefsel ${i}`, () => alleenPincet(bitten('pp5_h13_rond', 40, zacht)), nul, vec(3)]);
+    }
+    let events = 0;
+    for (const [name, mk, v, f] of cases) {
+      const a = mk();
+      const b = mk();
+      // Holes that tear in one step are one tear (rule N13 of 11.1): tears less than 0,006 of the way apart count as one here.
+      const samen = (es: { kind: string; a: number }[]) => es.filter((e, i) => !(e.kind === 'scheur' && es[i - 1]?.kind === 'scheur' && e.a - (es[i - 1] as { a: number }).a < 0.006));
+      const big = samen(grenzen(a, v, f, 1));
+      const small = samen(grenzen(b, v, f, 150));
+      expect(big.map((e) => e.kind), name).toEqual(small.map((e) => e.kind));
+      big.forEach((e, i) => expect(Math.abs(e.a - (small[i] as { a: number }).a), `${name}, ${i}`).toBeLessThan(0.02));
+      expect(a.sim.houder, name).toBe(b.sim.houder);
+      expect(Math.hypot(...a.sim.c.map((x, i) => x - (b.sim.c[i] as number))), name).toBeLessThan(0.03);
+      events += big.length;
+    }
+    expect(events, 'er zijn grenzen gehaald').toBeGreaterThan(20);
+  }, 240_000);
+
+  it('B2 met alleen het pincet stopt een geglipte naald waar hij glipte: één glip bij de houdkracht, geen scheur, geen val, hoe groot de stap ook is', () => {
+    const stop = (d: number, n: number) => {
+      const s = alleenPincet(bitten());
+      const x0 = s.sim.c[0];
+      for (let i = 0; i < n; i++) stap(s, 0, d / n);
+      s.hands.still(2);
+      expect(s.sim.tears, `${d}`).toBe(0);
+      expect(s.sim.gevallen, `${d}`).toBe(0);
+      return { s, x: s.sim.c[0] - x0 };
+    };
+    const under = stop(1.2, 1);
+    expect(under.s.sim.houder).toBe('pincet');
+    expect(under.x).toBeCloseTo(1.2, 9);
+    const ref = stop(3, 300);
+    for (const [d, n] of [[1.3, 1], [3, 1], [6, 1], [3, 300]] as const) {
+      const { s, x } = stop(d, n);
+      expect(s.sim.naaldGeglipt, `${d}`).toBe(1);
+      expect(s.sim.houder, `${d}`).toBe('niemand');
+      expect(Math.abs(x - ref.x), `${d}`).toBeLessThan(1e-6);
+      expect(Math.abs(s.sim.force.needle - s.fsp.needleHold), `${d}`).toBeLessThan(1e-6);
+      expect(s.sim.events.filter(glipt)[0]?.text, `${d}`).toMatch(/\(2,00 N; houdkracht 2,0 N/);
+    }
+  }, 120_000);
+
+  it('B3 direct na G (en direct na C) telt elke beweging mee: hetzelfde moment van glippen als met een pauze, bij elke beeldsnelheid', () => {
+    for (const mk of [() => attempt(), () => bitten()]) {
+      const run = (pauze: boolean, rate: number | 'reeks') => {
+        const s = mk();
+        const g = s.sim.grip as { at: number; angle: number };
+        alleenPincet(s);
+        expect(s.sim.grasp(g.at, g.angle)).toBe(true);
+        if (pauze) stap(s, 0, 0);
+        const t0 = s.sim.t;
+        for (const dt of frames(rate, 0.1)) stap(s, 0, 60 * dt, dt);
+        const e = s.sim.events.find(glipt);
+        expect(e, `${pauze} ${rate}`).toBeTruthy();
+        return (e as { t: number }).t - t0;
+      };
+      const ref = run(true, 60);
+      for (const rate of [...RATES, 'reeks'] as const) expect(Math.abs(run(false, rate) - ref), `${rate}`).toBeLessThan(1e-9);
+      if (mk().sim.inTissue) continue;
+      // L17: in the air the hold force is reached at a difference of 3 mm.
+      expect(ref * 60).toBeCloseTo(3, 6);
+    }
+    // Closing in the middle of a motion of the needle holder: what it moved after the grasp is the difference.
+    const s = attempt();
+    s.hands.forcepsTo(pakPlek(s.sim, s.fsp) as ForcepsPose, 10);
+    s.hands.still(2);
+    s.hands.f = { ...s.hands.f, open: 0 };
+    stap(s, 0.1, 0);
+    expect(s.sim.houder).toBe('beide');
+    const wire = s.sim.opts.needle?.wire as number;
+    expect(Math.hypot(...((s.sim.dubbel as NonNullable<OrSim['dubbel']>).delta))).toBeCloseTo((0.1 * wire) / s.fsp.maxOpening, 9);
+  }, 180_000);
+
+  it('B4 een groene aanwijzing en een stille naald: sluiten pakt, bij elke beeldsnelheid en elke aanloop binnen een stap', () => {
+    for (const rate of [60, 144, 165, 240, 360, 1000]) {
+      for (const lead of [0, 0.001, 0.0045]) {
+        const s = attempt();
+        const h = s.hands;
+        h.forcepsTo(pakPlek(s.sim, s.fsp) as ForcepsPose, 10);
+        h.still(2);
+        if (lead) h.frame(lead);
+        expect(s.sim.aanwijzing()?.ok).toBe(true);
+        for (const d of frames(rate, 0.3)) {
+          h.f = { ...h.f, open: Math.max(0, h.f.open - 30 * d) };
+          h.frame(d);
+        }
+        expect(s.sim.houder, `${rate} ${lead}`).toBe('beide');
+        expect(s.sim.opgevangen, `${rate} ${lead}`).toBe(1);
+        expect(s.sim.forcepsClosures, `${rate} ${lead}`).toBe(1);
+        expect(s.sim.forceps?.open, `${rate} ${lead}`).toBe(s.sim.opts.needle?.wire);
+        expect(s.sim.events.some((e) => /pakt hem niet/.test(e.text)), `${rate} ${lead}`).toBe(false);
+      }
+    }
+  }, 180_000);
+
+  it('B5 30 graden aan het wiel is 30 graden aan de naald, bij elke beeldsnelheid', () => {
+    for (const rate of [10, 30, 60, 120, 144, 1000, 'reeks'] as const) {
+      const s = alleenPincet(bitten());
+      const start = s.sim.theta;
+      for (const d of frames(rate, 0.5)) s.hands.frame(d, 60 * d);
+      s.hands.still(1);
+      expect(s.sim.theta - start, `${rate}`).toBeCloseTo(30, 6);
+      expect(s.sim.phase, `${rate}`).toBe('uitdraaien');
+    }
+  }, 120_000);
+
+  it('B6 het pincet openen onder spanning: de naald blijft staan, in het weefsel en erboven, en volgt daarna de naaldvoerder', () => {
+    for (const mk of [() => bitten(), () => attempt()]) {
+      const s = beide(mk());
+      const p0 = s.hands.f.p;
+      s.hands.forcepsTo({ p: [p0[0] + 0.3, p0[1], p0[2]] }, 6);
+      s.hands.still(2);
+      expect(Math.hypot(...((s.sim.dubbel as NonNullable<OrSim['dubbel']>).x))).toBeGreaterThan(0.01);
+      const before = s.sim.pose();
+      s.hands.open(s.fsp.maxOpening);
+      expect(s.sim.houder).toBe('naaldvoerder');
+      expect(jump(before, s.sim.pose())).toBeLessThan(1e-9);
+      s.hands.still(1);
+      expect(jump(before, s.sim.pose())).toBeLessThan(1e-9);
+      expect(s.sim.gevallen).toBe(0);
+      stap(s, 0.2, 0);
+      expect(s.sim.pose().c[0] - before.c[0]).toBeCloseTo(0.2, 9);
+    }
+  }, 60_000);
+
+  it('B7 het moment van glippen volgt de tijd van de beweging, en de tijd van de dubbele greep loopt van pakken tot glippen', () => {
+    for (const [move, want] of [[0.001, 0.0005], [0.004, 0.002], [STEP, STEP / 2]] as const) {
+      const s = beide(attempt());
+      const t0 = s.sim.t;
+      const grasped = s.sim.events.find((e) => /pakt de naald/.test(e.text))?.t as number;
+      stap(s, 0, 6, move);
+      if (move < STEP) stap(s, 0, 0, STEP - move);
+      const slip = s.sim.events.find(glipt)?.t as number;
+      expect(slip - t0, `${move}`).toBeCloseTo(want, 9);
+      expect(s.sim.dubbelTijd, `${move}`).toBeCloseTo(slip - grasped, 9);
+    }
+  }, 60_000);
+
+  it('B8 het paneel leest waar het pincet de naald nu houdt; de debrief houdt de plek waar hij gepakt werd', () => {
+    const s = alleenPincet(bitten());
+    const caught = s.sim.pincetAchterPunt as number;
+    expect(caught).toBeCloseTo(s.sim.pincetNaald?.achterPunt as number, 12);
+    s.hands.wheel(30);
+    expect(s.sim.pincetAchterPunt).toBeCloseTo(caught + (30 * Math.PI * s.sim.p.needleRadius) / 180, 6);
+    uitdraaien(s);
+    s.sim.pullThrough();
+    expect(s.sim.opvang[0]?.waar).toBeCloseTo(caught, 12);
+    expect(readFileSync(new URL('../screens/Ok.tsx', import.meta.url), 'utf8')).toMatch(/het pincet houdt hem \$\{nl\(sim\.pincetAchterPunt/);
+  }, 60_000);
+
+  it('B1–B7 naspelen: een poging met grote stappen, glippen, G, wiel en openen onder spanning speelt uit haar export exact na', () => {
+    const s = beide(bitten('pp5_h13_rond', 40, { stitches: 2 }));
+    stap(s, 0.3, 0, 0.003);
+    s.hands.open(s.fsp.maxOpening);
+    alleenPincet(s);
+    for (const d of frames(144, 0.1)) s.hands.frame(d, 60 * d);
+    stap(s, 0, 3);
+    expect(s.sim.naaldGeglipt).toBe(1);
+    const r = readExport(JSON.stringify(exportAttempt(attemptOf(s.sim))));
+    expect(r.note).toBeNull();
+    expect(r.same).toBe(true);
+    expect(JSON.stringify([r.attempt.sim.events, r.attempt.sim.poses, r.attempt.sim.dubbelTijd])).toBe(JSON.stringify([s.sim.events, s.sim.poses, s.sim.dubbelTijd]));
   }, 60_000);
 });
