@@ -37,7 +37,7 @@ staat in `docs/tijdpad-R2.md`. Nieuwe rondes staan elk in een eigen bestand in
 | U5 | UI | U5a basis, U5b startscherm, U5c kop en trainingsbalk op telefoon en tablet | samengevoegd | `docs/rondes/ronde-U5.md` |
 | U6 | UI | U6a de app op de telefoon: installeerbaar (PWA), offline, liggend, GitHub Pages | samengevoegd | `docs/rondes/ronde-U6.md` |
 | U7 | UI | het parameterregister: veld Groep past in de werkbalk, knop Opmerking rustig en met een naam per rij | in review | `docs/rondes/ronde-U7.md` |
-| U8 | UI | het lab en de OK op de telefoon liggend: U8a het lab (schuiven naast één weergave), U8b de OK (melding dat de oefening muis en toetsen vraagt) | criteria akkoord (27 december); U8a gebouwd, wacht op samenvoegen en speelmoment; daarna U8c (inkeping iPhone), U8b en U8d (lab op een tablet) | `docs/rondes/ronde-U8.md` |
+| U8 | UI | het lab en de OK op de telefoon liggend: U8a het lab (schuiven naast één weergave), U8b de OK (melding dat de oefening muis en toetsen vraagt) | criteria akkoord (27 december); U8a gebouwd, wacht op samenvoegen en speelmoment; daarna U8d (lab op een tablet); U8c (inkeping iPhone, criteria geschreven) en U8b op de telefoon liggen stil | `docs/rondes/ronde-U8.md` |
 
 ## Ronde 1 — Eerlijke beoordeling en terugkoppeling (klaar)
 
