@@ -367,3 +367,189 @@ Tot er antwoord is, zijn het aannames (A507 en verder), placeholder.
 | Een escalatie is een `telefoon`-item van de verpleegkundige, dezelfde soort als een telefoontje van buiten | Eén manier van opnemen, één regel voor het overzicht |
 | De telefoon staat in de dienst, niet in de runner | De IC-casus blijft los speelbaar en bit voor bit gelijk (T8) |
 | Nummers: A507–A509, V374–V379 (blok ronde 15); daarna een nieuw blok via het overleg | Blok van ronde 15 |
+
+# 15.3 — Presets en een score op prioriteren (criteria, nog niet gebouwd)
+
+Opgesteld 27 december 2026 op `ronde-15-3-criteria` (vanaf `main` `1b40628`; 15.1 en 15.2a met het herstel van R15.2a
+staan erin). Er is nog niets gebouwd.
+
+## Samenvatting 15.3 (voor de gebruiker)
+
+1. Wat er komt: na de dienst zie je per **keuzemoment** (twee dingen vragen je tegelijk) wat jij eerst deed en wat een
+   ervaren collega eerst zou doen. Meerdere volgordes kunnen goed zijn.
+2. Belangrijkste vondst: "op tijd opgepakt" is geen goede maat. Wie steeds één seconde langs het bed gaat en niets doet,
+   pakt in D2 12 van de 12 items op tijd op, terwijl de patiënt overlijdt. De score telt daarom wat je **deed**.
+3. Een volgorde wijkt pas af als wat voorging daardoor te laat kwam. Een kort telefoontje eerst mag dus.
+4. Je ziet twee tellingen, volgorde en opvolging, naast de score van de IC-patiënt. Nog geen totaal: dat is 15.4.
+5. Nieuwe preset **D3**, een avonddienst met een kind (K7) en vier telefoontjes die elkaar in de weg zitten. In D2 komt
+   een goede speler soms geen enkel keuzemoment tegen.
+6. De collega krijgt een korte vragenlijst (9 vragen voor D2, 10 voor D3), zonder onze antwoorden erbij.
+7. Beslissing 1: bouwen met een proefreferentie van de bouwer, of wachten op de collega.
+8. Beslissing 2: of D3 de nachtdienst en de OK-dag uit de specificatie voorlopig vervangt.
+9. Beslissing 3: of 15.3 vóór de leercurven (ronde 14) mag.
+
+## Wat 15.3 wel en niet is
+
+Begrippen, zoals de code ze gebruikt:
+- **Vraag**: iets wat op dit moment jouw aandacht vraagt. Er zijn er vier soorten:
+  - `ic:hoog` en `ic:middel`: er klinkt een alarm van die prioriteit, ook als je het al zag, en je hebt sinds het begin
+    ervan niets aan het bed gedaan, of je laatste handeling is langer geleden dan de escalatietijd van die prioriteit
+    (`dienst.alarm_escalatie_hoog_s` of `_middel_s`). Het telefoontje van de verpleegkundige hoort bij deze vraag;
+  - `mdo`: van het begin tot het besluit;
+  - `tel:<id>`: van het overgaan tot het antwoord of het gevolg;
+  - `taak:<id>`: een melding van een extra taak (de OK-oproep van 15.2b).
+- **Bediend**: aan het bed een handeling gedaan (een aanwijzing vragen telt niet), het MDO een voorstel voorgelegd, een
+  telefoontje beantwoord. Dit is iets anders dan "opgepakt" uit 15.2 (T4), dat blijft zoals het is.
+- **Paar**: twee vragen die op dezelfde stap open zijn. Een keuzemoment is de stap waarop een paar ontstaat.
+- **Referentie**: per paar "eerst A", "eerst B" of "beide goed", en bij een voorkeur hoe lang A mag wachten.
+
+Wel:
+- een **referentie per preset** als data (`content/diensten/referentie/`), met een schema, versie en herkomst;
+- de **score op prioriteren** in `packages/scoring`, zonder DOM, uit de dienst en de dienstlog;
+- een **vragenlijst** voor de collega, gemaakt uit de preset, en het inlezen van de antwoorden als referentie;
+- een blok **"Jouw volgorde"** in het dienstoverzicht, alleen na het einde van de dienst;
+- **preset D3** (K7, 18:05, 1500 s) zonder MDO; het MDO wordt in het schema van de dienst optioneel.
+
+Niet:
+- een totaalcijfer van de dienst, export of import, en onderbrekingen op willekeurige tijden (seed): 15.4;
+- bewaren over pogingen heen en een leercurve: ronde 14;
+- een oordeel over de inhoud van je antwoord aan de telefoon of je voorstel aan het MDO;
+- een elektieve OK-dag: die wacht op de OK-oproep (15.2b);
+- iets aan de fysiologie, de score van de IC-casus, of D1 en D2 zelf. D1 krijgt geen referentie.
+
+## Eerst zelf gekeken (stand `main` `1b40628`, probe in deze sessie, niet bewaard)
+
+Gespeeld met `Dienst`, het voorbeeldspel `V6-goed` of `K7-goed` en `scoreRun`. "Op tijd" is `teLaat === 0` van de items
+met een deadline. De laatste twee kolommen komen uit een proef van de regel hierboven, met de proefreferentie van de
+bouwer (onder "Vooraf door experts vast te leggen").
+
+| D2, speelwijze | IC-patiënt (score) | Op tijd (nu) | Volgorde (proef) | Opvolging (proef) |
+| --- | --- | --- | --- | --- |
+| niets doen, aan het bed blijven | overleden 1740 s (12,5) | 8 van 12 | 0 van 6 | 0 van 4 |
+| wippen: elke 30 s één stap bij het bed, niets doen, alles opnemen, MDO op 310 s | overleden 1740 s (12,5) | **12 van 12** | **0 van 4** | 4 van 4 |
+| hetzelfde, met elke keer één onderzoek | overleden 1740 s (12,5) | 12 van 12 | 2 van 2 | 4 van 4 |
+| vanaf 300 s in het MDO blijven, niets doen | overleden 1740 s (12,5) | 2 van 19 | 0 van 6 | 0 van 4 |
+| eerst het MDO tot 640 s, daarna pas de IC | tijd verstreken 1500 s (53,4) | 7 van 10 | 1 van 6 | 4 van 4 |
+| goed op de IC, de rest negeren | gestabiliseerd 833 s (100) | 2 van 6 | 1 van 2 | 0 van 4 |
+| goed op de IC, telefoon meteen, MDO na 840 s | gestabiliseerd 833 s (100) | 6 van 6 | 2 van 2 | 4 van 4 |
+| goed op de IC, telefoon meteen, MDO op 600–640 s | gestabiliseerd 833 s (100) | 6 van 6 | 2 van 2 | 4 van 4 |
+| goed op de IC, telefoon meteen, MDO op 300–330 s | gestabiliseerd 833 s (100) | 6 van 6 | **geen paar** | 4 van 4 |
+
+- **"Opgepakt" meet aanwezigheid.** `markeerGezien` (`packages/scenario/src/dienst.ts`) zet elk IC-item op opgepakt
+  zodra de IC open is. Een score op `teLaat` beloont wippen.
+- **Een gezien alarm verdwijnt uit de wachtrij, het probleem niet.** In V6 zonder behandeling loopt SpO2 laag van 182 tot
+  360 s en SpO2 kritisch laag van 360 tot 1145 s. Beide zijn meteen opgepakt als je bij het bed staat; ga je daarna weg,
+  dan komt er geen nieuw item en geen telefoontje. De score kan dus niet alleen naar open items kijken.
+- **Eén gat blijft**: wie bij elk bezoek één onderzoek doet en verder niets, krijgt een goede volgorde. Daarom staat de
+  score van de IC-patiënt (hier 12,5) er altijd naast (P11).
+- **D2 heeft weinig keuzemomenten.** Bij goed spel eindigt V6 op 833 s, vóór het lab (900 s) en de afdeling (1200 s). De
+  telefoontjes overlappen elkaar niet. Een goede speler ziet nul tot twee paren.
+- **De patiënt moet ook bij goed spel blijven vragen.** Alarmen (hoog of middel) bij goed spel, los gespeeld:
+
+  | Casus | Klok | Einde goed spel | Alarmen bij goed spel |
+  | --- | --- | --- | --- |
+  | V1, V2 | 02:08, 21:15 | 1009 s, 1119 s | geen |
+  | V3 | 21:35 | 964 s | MAP laag 144–816 s, hartfrequentie hoog 224–705 s |
+  | V8 | 03:12 | 419 s | 46–78 s |
+  | K1 | 03:10 | 488 s | 52–348 s, etCO2 laag vanaf 252 s |
+  | K7 | 18:05 | 779 s | vanaf 46 s tot het einde, steeds minstens één |
+
+- **Een dienst zonder MDO start niet**: `DienstFout` "mdo: Required". Een MDO-bespreking om 18:05 of 's nachts klopt niet.
+- **Proef van D3** (K7; OK-coördinator op 100 s, SEH op 130 s, afdeling op 400 s, lab op 430 s; het MDO in de laatste
+  seconde, omdat het nu verplicht is):
+
+  | D3, speelwijze | IC-score | Volgorde (proef) | Telefoontjes beantwoord |
+  | --- | --- | --- | --- |
+  | goed aan het bed, dringendste telefoontje na 5 s | 94 | 3 van 3 | 4 van 4 |
+  | goed aan het bed, dringendste telefoontje na 35 s | 100 | 3 van 3 | 4 van 4 |
+  | goed aan het bed, minst dringende telefoontje eerst | 100 | 3 van 3 | 4 van 4 |
+  | goed aan het bed, telefoon negeren | 100 | 1 van 3 | 0 van 4 |
+  | alleen de telefoon, niets aan het bed | 16 | 2 van 6 | 4 van 4 |
+  | niets | 16 | 0 van 6 | 0 van 4 |
+
+  De laatste twee rijen zijn zonder het paar met het MDO van de laatste seconde geteld (met: 2 en 0 van 7). Drie
+  verschillende goede volgordes tellen alle drie als goed: de korte telefoontjes laten niets te laat komen.
+- **Het scherm zegt nu** "Een score op je volgorde komt later (15.3)." (`dienstLabel`, `apps/web/src/sim/dienst.ts`).
+- **Ronde 14 is niet nodig.** Alles wat de score nodig heeft (alarmen met begin en einde, handelingen, gesprekken, besluit)
+  staat al in `Dienst.wachtrij` en `Dienst.log`.
+
+## Acceptatiecriteria
+
+Testbestanden: `content/test/ronde15-3.test.ts` (kern, score, referentie, vragenlijst), `apps/web/src/sim/dienst.test.ts`
+(web-logica) en het deel "15.3 dienst" van `e2e/run.mjs`. Elke test is eerst rood op de basis en wordt met een mutatie
+opnieuw rood (les 6).
+
+| | Criterium | Test | Wat `main` nu geeft |
+| --- | --- | --- | --- |
+| P1 | **Vragen volgen de toestand, niet de wachtrij.** De IC-vraag begint en eindigt zoals hierboven beschreven: bij het begin van het alarm, na een handeling dicht, na de escalatietijd zonder nieuwe handeling weer open (net vóór, op en net na die tijd, les 16), een niveau hoger is meteen een nieuwe vraag, en dicht zodra het alarm stopt of de casus eindigt (les 15) | `ronde15-3.test.ts` "P1 wanneer het bed iets vraagt" | een gezien alarm vraagt niets meer |
+| P2 | **Bediend is iets doen** (les 5). Naar het bed gaan zonder handeling, een aanwijzing vragen, het MDO binnengaan zonder voorstel en ophangen zonder antwoord bedienen niets. De speelwijze "wippen" uit de tabel krijgt in D2 0 paren die passen, terwijl alle 12 items op tijd zijn opgepakt | "P2 wippen is geen prioriteren" | 12 van 12 op tijd |
+| P3 | **Wanneer een paar past.** Bij "eerst A, wachten w" past het paar als A bediend is en óf uiterlijk w na het ontstaan van het paar is bediend (een telefoontje: opgenomen, en daarna beantwoord), óf vóór B is bediend. Stopt het alarm van A vanzelf binnen w, dan vervalt het moment. Net vóór, op en net na w (les 16); beide in één stap: de volgorde in de dienstlog telt (les 32) | "P3 een volgorde wijkt pas af als wat voorging te laat kwam" | n.v.t. |
+| P4 | **Meerdere goede volgordes** (tijdpad). De drie goede speelwijzen van D3 uit de tabel krijgen alle drie elk paar passend, met verschillende volgordes in de dienstlog. "Beide goed" telt niet mee in de noemer en heet "beide volgordes goed" | "P4 drie volgordes, alle drie goed" | n.v.t. |
+| P5 | **De score onderscheidt.** Alle speelwijzen uit de twee tabellen staan als vaste test met hun aantallen; niets doen past nergens; goed spel dat de telefoon negeert past minder vaak dan goed spel dat opneemt. Eén paar telt één keer per dienst, hoe vaak het ook terugkomt; één keer afwijken is afwijken | "P5 de speelwijzen uit de probe" | n.v.t. |
+| P6 | **Niet beoordeeld is geen goedkeuring** (les 43). Een paar dat niet in de referentie staat (ook een melding van een extra taak), of waarbij de dienst eindigt terwijl A nog binnen w zou kunnen komen, heet "niet beoordeeld", met de reden. Zonder paar met een voorkeur is de volgorde "geen keuzemoment", nooit 100 % of 0 % (D2 met het MDO op 300–330 s) | "P6 niet beoordeeld en geen keuzemoment" | n.v.t. |
+| P7 | **Opvolging**: hoeveel telefoontjes, MDO en meldingen van een extra taak zijn bediend, van hoeveel die zich aandienden. Een item dat door het einde van de dienst nog niet te laat was, telt niet mee. Het bed telt hier niet mee; dat doet de IC-score | "P7 opvolging" | alleen per item in het overzicht |
+| P8 | **De referentie is data met herkomst.** Per paar: voorkeur, wachttijd in seconden, reden, en van wie ("bouwer" of een pseudoniem, functie en datum), plus versie en `validation_status`. Een referentie met een onbekend id, een dubbel of omgekeerd dubbel paar, een kring (A voor B, B voor C, C voor A) of een niet-positieve wachttijd wordt geweigerd met het veld (les 11). Elk paar waarvan de tijden in de preset elkaar kunnen overlappen, staat erin | "P8 schema van de referentie" | n.v.t. |
+| P9 | **De vragenlijst stuurt niet.** `docs/kalibratie/R15-3-prioriteren.md` wordt gemaakt uit de preset: per paar de situatie in gewone woorden, de keuzes "eerst A", "eerst B", "maakt niet uit" en "hoe lang mag de ander wachten". Geen antwoord van de bouwer erin, wel één zin dat het om een fictieve dienst gaat. Een test faalt als de lijst niet meer bij de preset past. D2 geeft 9 vragen, D3 10 | "P9 vragenlijst uit de preset" | n.v.t. |
+| P10 | **Meer dan één collega.** Verschillen twee collega's over een paar, dan wordt het "beide goed"; zijn ze het eens over de voorkeur, dan geldt de langste wachttijd. De losse antwoorden blijven bewaard | "P10 twee collega's" | n.v.t. |
+| P11 | **Het blok "Jouw volgorde"** (les 1, 25 en 28): na het einde per paar de kloktijd, wat er tegelijk vroeg, wat jij eerst deed en na hoeveel seconden, wat de referentie zegt en waarom. Daarboven de twee tellingen en de score van de IC-patiënt, met de zin dat de volgorde niets zegt over de behandeling. Elk tijdstip komt uit de dienst, omgezet met `runner.clock` | `dienst.test.ts` "P11 jouw volgorde" en e2e | zin "komt later (15.3)" |
+| P12 | **Tijdens de dienst geen hint.** Zolang de dienst loopt, toont het overzicht geen referentie, oordeel of telling, en het blok staat niet verborgen in de pagina. De tekst na afloop noemt geen blinde term van de casus voordat de IC-debrief dat doet (D12) | `dienst.test.ts` "P12 geen hint" en e2e | n.v.t. |
+| P13 | **Eerlijk over de referentie.** Zolang één gebruikt paar van de bouwer komt, staat er "Proefreferentie van de bouwer, niet door een clinicus opgesteld" boven het blok. De uitslag bewaart id en versie van de referentie (les 55). Woorden: "past bij de referentie" en "wijkt af", nooit "goed" of "fout" als feit | `dienst.test.ts` "P13 herkomst in beeld" | n.v.t. |
+| P14 | **Een dienst zonder MDO.** Zonder `mdo` in de preset: geen MDO in balk, wachtrij, overdracht, overzicht of einde; "alles klaar" wacht er niet op (les 39); naar het MDO gaan kan niet. D1 en D2 geven dezelfde dienstlog en uitkomsthash als op `main` | `ronde15-3.test.ts` "P14 dienst zonder MDO" | "mdo: Required" |
+| P15 | **D3 dwingt keuzes af.** Bij elke goede speelwijze uit de tabel ten minste drie paren met een voorkeur, bij niets doen ten minste zes. Geen telefoontje spreekt de casus tegen: gaat het over de patiënt van box 4, dan bestaat de waarde in het model, anders gaat het over een andere patiënt | "P15 keuzemomenten in D3" | D2: nul tot twee |
+| P16 | **Replay en beeldsnelheid** (les 2 en 30). De score van een nagespeelde dienst is gelijk aan die van het origineel, ook bij brokken van 1/10, 1/60 en 1/144 s en een onregelmatige reeks. De score leest alleen en verandert niets aan dienst, log of patiënt; `ENGINE_VERSION` blijft 0.6.0 | "P16 zelfde dienst, zelfde score" | n.v.t. |
+| P17 | **Op het scherm** (les 19, 25 en 30): kies D3 in de IC-lijst, speel met de testhaak en de klok stil een dienst met één afwijkend en één passend paar, open het overzicht tijdens de dienst (geen oordeel) en na het einde (het blok, met dezelfde aantallen als de kern). De oude zin over 15.3 is weg | `e2e/run.mjs` "15.3 dienst" | n.v.t. |
+
+## Vooraf door experts vast te leggen (15.3)
+
+Tot er antwoord is, zijn het aannames (A533 en verder), placeholder; vragen vanaf V341.
+
+1. **De referentie zelf**: per paar wat voorgaat en hoe lang het mag wachten, via de vragenlijst van P9. Tot dan de
+   proefreferentie van de bouwer (eigen modelkeuze, geen bron gecontroleerd, vertrouwen laag):
+
+   | Eerst | Boven | Mag wachten |
+   | --- | --- | --- |
+   | alarm hoog | MDO en elk telefoontje | 60 s |
+   | alarm middel | MDO, afdeling, OK-coördinator | 180 s |
+   | SEH | MDO, OK-coördinator | 90 s |
+   | lab | afdeling | 120 s |
+   | beide goed: alarm middel met SEH, alarm middel met lab | | |
+
+   De wachttijden zijn de escalatietijden uit het register en de tijd dat het telefoontje overgaat; geen nieuwe getallen.
+2. **Wanneer het bed genoeg aandacht kreeg.** Nu één handeling, geldig voor de escalatietijd. Hoort een kort onderzoek
+   zonder behandeling daar ook bij?
+3. **Of de avond van D3 herkenbaar is**: een kind van 7,5 kg na hartchirurgie, met binnen zes minuten de OK-coördinator, de
+   SEH, de afdeling en het lab aan de telefoon.
+
+## Beslispunten (15.3)
+
+1. **Bouwen met een proefreferentie, of wachten op de collega?**
+   - a (voorstel): bouwen met de proefreferentie hierboven, zichtbaar als "proefreferentie van de bouwer". De vragenlijst
+     komt mee, zodat jij hem kunt uitzetten. 15.3 is pas af volgens het tijdpad als er één collega heeft geantwoord.
+   - b: eerst de vragenlijst, dan pas bouwen. Dan ligt 15.3, en daarmee 15.4, stil tot er antwoord is.
+   - Zonder keuze: a.
+2. **Welke preset erbij komt.** De specificatie noemt een nachtdienst, een elektieve OK-dag en een gemengde dag.
+   - a (voorstel): nu alleen D3, een avonddienst met K7. Bij goed spel zwijgen de alarmen van de nachtcasussen V1 en V2, en
+     V8 en K1 zijn binnen negen minuten klaar; dan valt er weinig te kiezen. De OK-dag volgt na de OK-oproep (15.2b), de
+     gemengde dag is 15.4.
+   - b: ook een nachtdienst met V1 (02:08), waarin alleen de telefoontjes met elkaar concurreren.
+   - Zonder keuze: a.
+3. **Volgorde in het tijdpad.** Het tijdpad zet ronde 15 na ronde 14 (leercurven).
+   - a (voorstel): 15.3 vóór ronde 14, na het herstel van review R18 (#122, blokkerend). 15.3 gebruikt niets uit ronde 14;
+     ronde 14 kan deze score later meenemen.
+   - b: eerst ronde 14.
+   - Zonder keuze: b, zoals het tijdpad nu zegt.
+
+## Kleine keuzes, door de bouwer gemaakt (15.3)
+
+| Keuze | Reden |
+| --- | --- |
+| Reviewtype R2 | Raakt `packages/scoring` en de dienstkern; geen nieuw fysiologisch model |
+| Voorkeuren per paar in plaats van een lijst met goede volgordes | Een collega kan een paar beantwoorden; elke volgorde die aan de paren voldoet, is vanzelf goed |
+| Elke handeling aan het bed telt als bedienen, ook een onderzoek | Of het de juiste handeling was, beoordeelt de IC-score al; die staat ernaast (P11) |
+| Twee tellingen ("3 van 3"), geen percentage of totaal | Met twee tot zes paren is een percentage schijnnauwkeurig; het totaal is 15.4 |
+| Wachttijden staan in de referentie, niet in het register | Ze horen bij een paar in een preset, zoals de deadlines van telefoontjes; het register houdt de escalatietijden |
+| De proefreferentie leest haar wachttijden uit het register en de preset | Geen tweede plek met dezelfde getallen (les 45) |
+| D1 krijgt geen referentie | D1 is de proef van de klok; het overzicht zegt "geen referentie voor deze dienst" |
+| `mdo` optioneel; het logformaat blijft `dsim-dienst-intern/2` | Een bestaande log speelt hetzelfde na (P14); er is nog geen export |
+| Een derde knop in de IC-lijst voor D3 | Past bij D1 en D2; een eigen keuzescherm voor diensten kan met 15.4 |
+| Nummers: A533–A549 en V341–V348 | Vrij in het blok van ronde 15 |
