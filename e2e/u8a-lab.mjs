@@ -328,7 +328,8 @@ export async function u8aChecks(b, file, check) {
 
   await criterion('U8a.11: lab op desktop en tablet en de demobalk op andere schermen: dezelfde plaatsen als vóór U8a, zonder weergavekeuze of "Meer"', async (bad, info) => {
     const ref = readRef();
-    bad.push(...differences(ref, await measure(b, file)));
+    const now = await measure(b, file, ref);
+    bad.push(...differences(ref, now));
     for (const [w, h] of [[1366, 768], [1920, 1080], [1024, 768]]) {
       const { ctx, p } = await open(w, h);
       if ((await p.getByRole('radiogroup', { name: 'Weergave' }).count()) || (await p.getByRole('button', { name: 'Meer', exact: true }).count())) bad.push(`${w}x${h}: telefoonbediening op een groot scherm`);
@@ -341,7 +342,7 @@ export async function u8aChecks(b, file, check) {
       if (n !== want) bad.push(`${h} px hoog: ${n} weergavekeuzes in plaats van ${want}`);
       await ctx.close();
     }
-    info.push(`${Object.values(ref).reduce((n, x) => n + Object.keys(x).length, 0)} plaatsen`);
+    info.push(`${Object.values(now).reduce((n, x) => n + Object.keys(x.now ?? x).length, 0)} plaatsen`);
   });
 }
 
