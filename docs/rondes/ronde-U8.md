@@ -8,11 +8,11 @@
   een scherm dat niet te bedienen is. Er komt geen aanraakbediening en de 3D-scène start niet.
 - Eén scherm per pull request: eerst U8a, dan U8b; ze hangen niet van elkaar af.
 - Op een laptop of desktop (venster hoger dan 500 px) verandert er niets. Model, waarden en teksten van de uitleg blijven gelijk.
-- **Voor jou (onderaan):** krijgt een tablet zonder muis dezelfde melding in de OK, en krijgen twee vondsten buiten deze
-  ronde (het lab op een tablet, de inkeping van een iPhone) een eigen kleine pull request?
+- **Besloten (27 december, onderaan):** een tablet zonder muis krijgt in de OK dezelfde melding, en twee vondsten krijgen
+  een eigen kleine pull request: de inkeping van een iPhone (U8c) en het lab op een tablet (U8d).
 
-Spoor UI. Stand: criteria geschreven, niets gebouwd. Aanleiding: `docs/ui/audit-2026-12-11.md` (P1, lab en OK) en
-`docs/sporen/ui.md`, punt 8.
+Spoor UI. Stand: criteria akkoord (27 december), niets gebouwd. Volgorde: U8a, U8c, U8b, U8d.
+Aanleiding: `docs/ui/audit-2026-12-11.md` (P1, lab en OK) en `docs/sporen/ui.md`, punt 8.
 
 ## Wat het wel en niet is
 
@@ -82,10 +82,10 @@ hooguit 500 px, dezelfde grens als de kop (A612). Alle controles komen in `e2e/r
 | U8a.11 | Desktop en tablet blijven gelijk: op 1366×768, 1920×1080 en 1024×768 hebben werkbalk, schuiven, diagram, waarden en grafieken in L0, L1 en L3 dezelfde rechthoeken als `main` (hooguit 1 px verschil), en is er geen weergavekeuze of knop "Meer" | e2e "U8a.11", tegen maten die vóór het bouwen op `main` zijn vastgelegd | de referentie |
 | U8a.12 | Alle bestaande controles blijven groen, ook "lab: SVR-schuif verandert de waarden" en het demopad | `pnpm check` | groen in de CI |
 
-## U8b: de OK (tweede pull request)
+## U8b: de OK (eigen pull request, na U8c)
 
 De melding verschijnt als aanraken de hoofdbediening is (`pointer: coarse`) en het scherm hooguit 500 px hoog is
-(telefoon), of er geen muis of trackpad is (tablet, beslispunt 1).
+(telefoon), of er geen muis of trackpad is (tablet, besluit 1).
 
 Voorstel voor de tekst:
 
@@ -100,8 +100,8 @@ Voorstel voor de tekst:
 | U8b.2 | De melding belooft niets wat niet bestaat: ze zegt dat aanraken niet werkt, noemt geen datum of latere aanraakversie, en er staat geen knop die de oefening toch opent | e2e "U8b.2", op de tekst en de knoppen | niet van toepassing |
 | U8b.3 | Achter de melding draait niets: er is geen `canvas`, geen 3D-scène, geen ruisvloermeting en geen lopende poging (`window.dsimOk` bestaat niet) | e2e "U8b.3" | scène draait |
 | U8b.4 | Wie de oefening kan bedienen, krijgt haar: geen melding op 1366×768 met muis, op 844×390 met muis (een klein venster) en op een laptop met aanraakscherm (`pointer: fine`) | e2e "U8b.4" | oefening |
-| U8b.5 | Tablet, 1024×768 met aanraking: zonder muis de melding, met muis of trackpad (`any-pointer: fine`) de oefening. Sluit je een muis aan, dan verschijnt de oefening zonder herladen (vervalt bij "nee" op beslispunt 1) | e2e "U8b.5", met een nagebootste `matchMedia` en haar `change` | altijd oefening |
-| U8b.6 | Een lopende poging gaat niet verloren: valt de muis weg tijdens een poging, dan ligt de melding eroverheen; komt hij terug, dan staan taak, steken en naald er nog (vervalt met U8b.5) | e2e "U8b.6": de export vóór en na heeft dezelfde steken en gebeurtenissen | niet van toepassing |
+| U8b.5 | Tablet, 1024×768 met aanraking: zonder muis de melding, met muis of trackpad (`any-pointer: fine`) de oefening. Sluit je een muis aan, dan verschijnt de oefening zonder herladen | e2e "U8b.5", met een nagebootste `matchMedia` en haar `change` | altijd oefening |
+| U8b.6 | Een lopende poging gaat niet verloren: valt de muis weg tijdens een poging, dan ligt de melding eroverheen; komt hij terug, dan staan taak, steken en naald er nog | e2e "U8b.6": de export vóór en na heeft dezelfde steken en gebeurtenissen | niet van toepassing |
 | U8b.7 | Alle bestaande controles blijven groen, ook alle OK-controles | `pnpm check` | groen in de CI |
 
 ## Lessen die hier gelden
@@ -139,16 +139,18 @@ Niets: er komt geen klinische waarde of uitspraak bij.
 | Hoe U8a.6 wordt opgelost, kiest de bouwer | `pan-y` alleen is niet genoeg; pas de waarde bijvoorbeeld pas toe als de beweging horizontaal blijkt |
 | Reviewtype R0 voor deze pull request, U8a en U8b | Docs en UI-spoor: de CI plus het speelmoment |
 
-## Beslispunten
+## Beslispunten: alle drie akkoord
+
+De gebruiker koos op 27 december 2026 alle voorstellen. U8c en U8d krijgen eigen criteria voordat ze worden gebouwd.
+U8c komt vóór het speelmoment van U8a.
 
 1. **De OK op een tablet zonder muis: dezelfde melding?** Je uitgangspunt noemde alleen de telefoon. Op een tablet past
    het scherm wel, maar draaien, hoogte, pakken en doortrekken kunnen ook daar niet zonder wiel of toetsen.
-   *Voorstel:* ja, met de oefening zodra er een muis of trackpad is. *Kies je niets:* het voorstel. Bij "nee" vervallen
-   U8b.5 en U8b.6.
+   *Besluit:* ja, met de oefening zodra er een muis of trackpad is (U8b.5 en U8b.6).
 2. **Het lab op een tablet (1024×768).** Gevonden bij het meten: de waardentabel is daar 20 px hoog en 2 van de 4
-   schuiven zijn direct te raken. De audit noemde de tablet goed. *Voorstel:* niet in U8a, wel een eigen kleine pull
-   request erna. *Kies je niets:* het voorstel.
+   schuiven zijn direct te raken. De audit noemde de tablet goed. *Besluit:* niet in U8a, wel een eigen kleine pull
+   request erna (U8d).
 3. **De inkeping van een iPhone.** De app vraagt het hele scherm (`viewport-fit=cover`), maar geen stijl houdt rekening
    met de veilige rand (`safe-area-inset`). Liggend kan de inkeping dus op elk scherm over de linker- of rechterrand
-   vallen. Uit de code gelezen, niet op een iPhone gezien. *Voorstel:* een eigen kleine pull request voor alle schermen,
-   vóór het speelmoment van U8a. *Kies je niets:* het voorstel.
+   vallen. Uit de code gelezen, niet op een iPhone gezien. *Besluit:* een eigen kleine pull request voor alle schermen,
+   vóór het speelmoment van U8a (U8c).

@@ -1,6 +1,6 @@
 # Werkstand UI-spoor
 
-Bijgewerkt: 11 december 2026 (U7).
+Bijgewerkt: 27 december 2026 (criteria U8 akkoord).
 
 ## Waar we zijn
 
@@ -34,6 +34,9 @@ Criteria U4: `docs/rondes/ronde-U4.md`; verslag en tegenlezing: `docs/verslag-ui
 - **U7 (het register):** criteria in `docs/rondes/ronde-U7.md`, verslag `docs/verslag-ui-7.md`, branch
   `claude/gallant-mendel-7pe7fu`. Veld Groep hooguit 320 px (was 1349 px, liep op elk formaat buiten beeld), knop
   Opmerking rustig en met een naam per rij voor een schermlezer. Alleen de U7-controles: `node e2e/u7-alleen.mjs`.
+- **U8 (lab en OK op de telefoon liggend):** criteria in `docs/rondes/ronde-U8.md` (#123), akkoord op 27 december; nog
+  niets gebouwd. Volgorde: U8a lab, U8c de inkeping van een iPhone (alle schermen, vóór het speelmoment van U8a), U8b
+  de melding in de OK, U8d het lab op een tablet. U8c en U8d hebben nog geen criteria.
 - **Gevonden in de tegenlezing van U5a (T2), voor de IC-ronde van dit spoor:** op smalle IC-tegels (urine en andere
   met een herkomstknop) wordt het P-merkje afgesneden door `.ntile { overflow: hidden }` en
   `.ntile-head { white-space: nowrap }`; op 800 px valt er één helemaal weg. Bestond al op `main`; U5a maakt het niet
@@ -41,7 +44,8 @@ Criteria U4: `docs/rondes/ronde-U4.md`; verslag en tegenlezing: `docs/verslag-ui
 
 ## Volgende stap
 
-1. U7 (register, #88): de CI. De audit van alle schermen staat in `docs/ui/audit-2026-12-11.md` (14/20, Goed; zwak:
+0. U8a bouwen (`/ronde-bouw U8a`).
+1. De audit van alle schermen staat in `docs/ui/audit-2026-12-11.md` (14/20, Goed; zwak:
    de telefoon liggend). Voorstel daaruit: U8 lab en OK op de telefoon liggend, U9 kleine tekst en kleine doelen
    buiten de IC, en na #80 het IC-bed liggend (vraag 6) met de IC-punten uit de audit. Zie vraag 8.
 2. Speelmoment U4 (zie hieronder, vraag 4).
@@ -73,7 +77,8 @@ Geen.
    (App Store en Play Store, liggend overal vast; nodig: Xcode, een Apple-ontwikkelaarsaccount en bouwen per platform).
    Gekozen (11 december): (a) eerst, in U6a; (b) kan later op dezelfde code.
 
-8. Audit 11 december: volgorde van de volgende rondes (U8 lab en OK op de telefoon, U9 kleine tekst en doelen, daarna
+8. Beslist (27 december): deze volgorde, en voor de OK alleen de melding, ook op een tablet zonder muis (zie
+   `docs/rondes/ronde-U8.md`). De vraag was: audit 11 december: volgorde van de volgende rondes (U8 lab en OK op de telefoon, U9 kleine tekst en doelen, daarna
    het IC-bed liggend na #80), en voor de OK op de telefoon: alleen een eerlijke melding "deze oefening vraagt muis en
    toetsen" (voorstel), of ook een aanraakbediening (een eigen OK-ronde, ander spoor). Zonder antwoord: deze volgorde
    en alleen de melding.
