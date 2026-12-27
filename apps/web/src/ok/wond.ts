@@ -209,6 +209,37 @@ function solveBand(L: Float64Array, invD: Float64Array, nd: number, bw: number, 
   }
 }
 
+/** Round 10.3: how many right-hand sides `solveBand4` takes at once. */
+export const SAMEN = 4;
+/** Round 10.3: `solveBand` for four right-hand sides side by side in v (entry r of side q at 4r + q): the same sums in the same order, so the same numbers, in far less time. */
+function solveBand4(L: Float64Array, invD: Float64Array, nd: number, bw: number, v: Float64Array, first: number) {
+  const w = bw + 1;
+  for (let i = first; i < nd; i++) {
+    const ri = i * w + bw - i;
+    const o = SAMEN * i;
+    let s0 = v[o] as number; let s1 = v[o + 1] as number; let s2 = v[o + 2] as number; let s3 = v[o + 2 + 1] as number;
+    for (let j = Math.max(first, i - bw); j < i; j++) {
+      const l = L[ri + j] as number;
+      const p = SAMEN * j;
+      s0 -= l * (v[p] as number); s1 -= l * (v[p + 1] as number); s2 -= l * (v[p + 2] as number); s3 -= l * (v[p + 2 + 1] as number);
+    }
+    const d = invD[i] as number;
+    v[o] = s0 * d; v[o + 1] = s1 * d; v[o + 2] = s2 * d; v[o + 2 + 1] = s3 * d;
+  }
+  for (let i = nd - 1; i >= 0; i--) {
+    const ri = i * w + bw - i;
+    const o = SAMEN * i;
+    const d = invD[i] as number;
+    const a0 = (v[o] as number) * d; const a1 = (v[o + 1] as number) * d; const a2 = (v[o + 2] as number) * d; const a3 = (v[o + 2 + 1] as number) * d;
+    v[o] = a0; v[o + 1] = a1; v[o + 2] = a2; v[o + 2 + 1] = a3;
+    for (let j = Math.max(0, i - bw); j < i; j++) {
+      const l = L[ri + j] as number;
+      const p = SAMEN * j;
+      v[p] = (v[p] as number) - l * a0; v[p + 1] = (v[p + 1] as number) - l * a1; v[p + 2] = (v[p + 2] as number) - l * a2; v[p + 2 + 1] = (v[p + 2 + 1] as number) - l * a3;
+    }
+  }
+}
+
 /** Solve a small dense system by Gaussian elimination with partial pivoting. */
 function solveDense(A0: number[][], b0: number[]): number[] {
   const m = b0.length;
@@ -499,6 +530,35 @@ export class WondMaas {
     });
     solveBand(this.L, this.invD, this.nd, this.bw, v, first);
     return { dofs, wt, v };
+  }
+
+  /** Round 10.3: the responses K⁻¹·e to unit forces at these (node, component) places, four at a time: what `rij` gives for each. */
+  eenheden(plek: readonly (readonly [number, number])[]): Float64Array[] {
+    const out: Float64Array[] = [];
+    const v = new Float64Array(SAMEN * this.nd);
+    for (let at = 0; at < plek.length; at += SAMEN) {
+      v.fill(0);
+      let first = this.nd;
+      const n = Math.min(SAMEN, plek.length - at);
+      for (let q = 0; q < n; q++) {
+        const [a, comp] = plek[at + q] as readonly [number, number];
+        const d = (this.dof[a] as number) + comp;
+        v[SAMEN * d + q] = 1;
+        if (d < first) first = d;
+      }
+      solveBand4(this.L, this.invD, this.nd, this.bw, v, first);
+      for (let q = 0; q < n; q++) out.push(Float64Array.from({ length: this.nd }, (_, d) => v[SAMEN * d + q] as number));
+    }
+    return out;
+  }
+
+  /** Round 10.3: the responses of `knoopZ` for these nodes, made together and kept. */
+  knopenZ(nodes: readonly number[]) {
+    const nieuw = nodes.filter((n) => !this.nodesZ.has(n) && (this.dof[n] as number) >= 0);
+    this.eenheden(nieuw.map((n) => [n, 2] as const)).forEach((v, q) => {
+      const n = nieuw[q] as number;
+      this.nodesZ.set(n, { dofs: Int32Array.of((this.dof[n] as number) + 2), wt: Float64Array.of(1), v });
+    });
   }
 
   /**
@@ -1567,8 +1627,13 @@ export class WondToestand {
     return s.xs.filter((x) => x >= s.x0 - GRID_EPS && x <= s.x1 + GRID_EPS);
   }
 
+  /** Round 10.3: the same at rest. */
+  wandInRust(side: Zijde): V3[][] {
+    return this.wand(side, this.mesh.X);
+  }
+
   /** The wall of the wound on a side, as the nodes of its cut face: rows from the surface down, along the wound. */
-  wand(side: Zijde): V3[][] {
+  wand(side: Zijde, x: Float64Array = this.x): V3[][] {
     const m = this.mesh;
     const { xs } = m.spec;
     const out: V3[][] = [];
@@ -1577,7 +1642,7 @@ export class WondToestand {
       for (let i = 0; i <= m.nx; i++) {
         if ((xs[i] as number) < m.spec.x0 - GRID_EPS || (xs[i] as number) > m.spec.x1 + GRID_EPS) continue;
         const a = DIM * m.nodeOn(i, j, m.kc, side);
-        row.push([this.x[a] as number, this.x[a + 1] as number, this.x[a + 2] as number]);
+        row.push([x[a] as number, x[a + 1] as number, x[a + 2] as number]);
       }
       out.push(row);
     }

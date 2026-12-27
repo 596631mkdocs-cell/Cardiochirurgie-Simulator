@@ -788,6 +788,12 @@ export class KussenToestand {
     this.joint = [];
   }
 
+  /** Whether no instrument is coupled in this step. */
+  get leeg(): boolean {
+    for (const g of this.groups.values()) if (g.size) return false;
+    return true;
+  }
+
   /** Remove every coupling of one instrument. */
   clear(group: string) {
     const g = this.groups.get(group);
@@ -846,6 +852,20 @@ export class KussenToestand {
       for (const c of pulling) { c.active = false; c.lam = 0; }
     }
     return pivot;
+  }
+
+  /**
+   * Round 10.3: the couplings of this step into another state of the same pad, each with its target moved by `schuif` (the
+   * displacement the pad already has there along the coupling's direction). A pressing coupling whose instrument no longer
+   * reaches the moved surface is left out.
+   */
+  naar(uit: KussenToestand, schuif: (p: Patch) => number) {
+    uit.begin();
+    for (const [group, g] of this.groups) for (const c of g.values()) {
+      const target = c.target - schuif(c);
+      if (c.oneSided && target * c.target <= 0) continue;
+      uit.couple(group, { role: c.role, comp: c.comp, deep: c.deep, x: c.x, z: c.z, target, oneSided: c.oneSided });
+    }
   }
 
   /** The force of a coupling on the tissue along its direction (N), solved with its own instrument's couplings. */

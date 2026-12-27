@@ -42,6 +42,13 @@ export interface WeefselKeuze {
 /** Whether a tissue blanches where it is pressed too hard (a property of the material, not a value of the model). */
 const VERBLEEKT: Record<WeefselId, boolean> = { kussen: true, atrium: true, aorta: true, prothese: false };
 
+/**
+ * Round 10.3 (A358): whether pressing too hard with the forceps is a fault in a tissue. In the prosthesis the limit is reached
+ * after a fraction of a millimetre, almost at a touch: there it does not count.
+ */
+const TE_HARD_TELT: Record<WeefselId, boolean> = { kussen: true, atrium: true, aorta: true, prothese: false };
+export const teHardTelt = (k: WeefselKeuze | null | undefined): boolean => TE_HARD_TELT[k ? k.naam : 'kussen'];
+
 /** The words for a tissue: its name, and where a consequence happened ("in de aorta"). */
 export const WEEFSEL_NL: Record<WeefselId, { naam: string; titel: string; in: string }> = {
   kussen: { naam: 'oefenkussen', titel: 'Oefenkussen', in: 'in het oefenkussen' },

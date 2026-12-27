@@ -221,20 +221,22 @@ export function forcepsSpec(task: TaskId): ForcepsSpec {
   };
 }
 
-/** Round 10.2: the values of grasping the needle with the forceps and of the double grip, from the register (A346). */
-export function forcepsGrasp(): Pick<ForcepsSpec, 'needleHold' | 'kHolder' | 'kForceps' | 'crossShare'> {
+/** Round 10.2: the values of grasping the needle with the forceps and of the double grip, from the register (A346); round 10.3: when pressing is too hard (A358). */
+export function forcepsGrasp(): Pick<ForcepsSpec, 'needleHold' | 'kHolder' | 'kForceps' | 'crossShare' | 'pressLimit' | 'tipRise'> {
   return {
     needleHold: reg('pincet.houdkracht_naald_n'),
     kHolder: reg('naaldvoerder.handstijfheid_n_mm'),
     kForceps: reg('pincet.handstijfheid_n_mm'),
     crossShare: reg('pincet.kruis_deel'),
+    pressLimit: reg('pincet.drukgrens_n'),
+    tipRise: reg('pincet.onderkant_oploop'),
   };
 }
 
 /**
- * Round 10.2 (L16): the forceps of an export. One made before 10.2 has no values for grasping the needle; they come from the
+ * Round 10.2 (L16): the forceps of an export. One made before 10.2 has no values for grasping the needle, one before 10.3 no values for pressing; they come from the
  * register (the replay also carries the message about the model, since the export names an older one).
  */
-export function withGrasp(f: Omit<ForcepsSpec, 'needleHold' | 'kHolder' | 'kForceps' | 'crossShare'> & Partial<ForcepsSpec>): ForcepsSpec {
+export function withGrasp(f: Omit<ForcepsSpec, 'needleHold' | 'kHolder' | 'kForceps' | 'crossShare' | 'pressLimit' | 'tipRise'> & Partial<ForcepsSpec>): ForcepsSpec {
   return { ...forcepsGrasp(), ...f };
 }

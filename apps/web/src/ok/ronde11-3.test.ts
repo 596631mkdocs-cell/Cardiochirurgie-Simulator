@@ -391,13 +391,13 @@ describe('Ronde 11.3 Q5 en Q6: paneel, debrief en label', () => {
  */
 const Q7_LIST: Record<string, { rows: string[]; old: number[]; hash: string; marked: string }> = {
   'annulus.test.ts': { rows: [], old: [], hash: '8782bee27e9223b0bd6eadbeecb1ca15f185e22fcc1a38f175fb804112ce0827', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
-  'ronde10-herstel.test.ts': { rows: ['R1'], old: [431], hash: '72a00e8d1b53a6719344c90ccb4477516e50f6c001e27287175d9a084d195af2', marked: 'f302d34b353fd7a9592f3cc19b59a232350e597030067ee0e5728259e7a22a2f' }, // L16 V3
-  'ronde10-review.test.ts': { rows: ['R1'], old: [876], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: '94b820008987d3f7bc2b157c6d2f4e755fbb10ff11eefffddfa1cbe47e1ab140' }, // L16 V3
-  'ronde10.test.ts': { rows: ['R4'], old: [425], hash: '1197781bab472e77e552cf28fad287922b11407c2a1b45e3b223fa088672f9dd', marked: '27b8d59af538654f1f190184c6219b246fed4c63819d8ceea9097a3365c2613c' }, // L16 V3
-  'ronde11-2.test.ts': { rows: ['R1', 'R2', 'R3', 'R4'], old: [114, 153, 154, 155, 156, 157, 167, 1067, 1068, 1103, 1127], hash: '97a6fd8e15f6931fab83da938e05f9073e57f901c6b9425e2d18ab78e9de35cc', marked: '81398a4aedb76c94e824093cde128b94eef049b62d8503fe8919689011945d0a' }, // L16 V3
-  'ronde11-2b.test.ts': { rows: ['R1'], old: [1006, 1019], hash: '78fd0e12f9497b6fa22d3928bf90c6e7475b732980067bdac4a06d025a823d9f', marked: 'bbf037561d3bb7e3979e005e79bae61c8cbd630d72843d583978be947c2efa48' }, // L16 V3
-  'ronde11-review.test.ts': { rows: ['R1'], old: [723, 725], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: '2f9ee44b761ed929aa5bfff396b479c20a7f259d2cce24925cf30d1dcb5ca69c' }, // L16 V3
-  'ronde11.test.ts': { rows: ['R1', 'R2', 'R3'], old: [360, 361, 362, 367, 691, 692, 700, 718], hash: '14626342ac496fc1df5989f8d1ffb8024860f57efb2e16ced74b407a31a651e7', marked: 'dbed54260654649bff2c49c23bf64a99f6cacbbf93616b058f856924ea9d310e' }, // L16 V3
+  'ronde10-herstel.test.ts': { rows: ['R1'], old: [431], hash: '72a00e8d1b53a6719344c90ccb4477516e50f6c001e27287175d9a084d195af2', marked: 'cbd35fb0362d1ff5d2e98fe87b13ebf4e90ea9fae39b6f45adabf787a4f5b879' }, // L16 V3 · L24 X2
+  'ronde10-review.test.ts': { rows: ['R1'], old: [876], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: 'e8c8b24c33e0ef769900203a819aa5c63c048323fb554caa89d98264f9b899b1' }, // L16 V3 · L24 X2
+  'ronde10.test.ts': { rows: ['R4'], old: [425], hash: '1c6ddf699f0553854a2110a69d2764dbd1b99d28b1c58cf7e5d4b703d4eba1c8', marked: '27b8d59af538654f1f190184c6219b246fed4c63819d8ceea9097a3365c2613c' }, // L16 V3 · L24 X2
+  'ronde11-2.test.ts': { rows: ['R1', 'R2', 'R3', 'R4'], old: [114, 153, 154, 155, 156, 157, 167, 1067, 1068, 1103, 1127], hash: 'a8bf9e1ddd394dfa0f6266af27af751d73f39f3ae043f1de634f14009433af79', marked: '15774f23e0d606cb4dbcef420ba834458492410dc873066847845e3b9b49643b' }, // L16 V3 · L24 X2
+  'ronde11-2b.test.ts': { rows: ['R1'], old: [1006, 1019], hash: '78fd0e12f9497b6fa22d3928bf90c6e7475b732980067bdac4a06d025a823d9f', marked: '914f6e6791fdc7dae2ca099f6d62537e6c7961b808e6ccb202c10269d4dea824' }, // L16 V3 · L24 X2
+  'ronde11-review.test.ts': { rows: ['R1'], old: [723, 725], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: 'eaf995fae2e7dfc2995556336a985aa802755a51864e7ead66df3757b5ec841b' }, // L16 V3 · L24 X2
+  'ronde11.test.ts': { rows: ['R1', 'R2', 'R3'], old: [360, 361, 362, 367, 691, 692, 700, 718], hash: '885b55edf9e9a77cd23194f4802f74d7be42baa3640a5a3e9a736ea336c03fd3', marked: 'fee806960be19d540f0fffac48e83803c9616f74a0c6e3aea391613666a86220' }, // L16 V3 · L24 X2
   'ronde7.test.ts': { rows: [], old: [], hash: '51a7274cd98f5800ad2b631093dccfe31ee01322ac16d1c65f8910c056feaaab', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde8b.test.ts': { rows: [], old: [], hash: '15a0a7715d087cb32d5239e5a660c2c1a7efc1cf15d8209b35e8606b446ee4df', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde9.test.ts': { rows: [], old: [], hash: '75c825630d0729670d84d73a1b1c732937d90d5db1041bcb308b946cd77dba8a', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
@@ -407,7 +407,7 @@ const Q7_LIST: Record<string, { rows: string[]; old: number[]; hash: string; mar
 describe('Ronde 11.3 Q7: de steek zelf verandert niet', () => {
   it('Q7 lijst: buiten de gemerkte regels zijn de testbestanden van de OK zoals op de basis', () => {
     const dir = new URL('./', import.meta.url);
-    const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts') && f !== 'ronde11-3.test.ts' && f !== 'ronde11-4.test.ts' && f !== 'ronde10-2.test.ts'); // L16 V2
+    const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts') && f !== 'ronde11-3.test.ts' && f !== 'ronde11-4.test.ts' && f !== 'ronde10-2.test.ts' && f !== 'ronde10-3.test.ts'); // L16 V2 · L24 X2
     expect(files.sort()).toEqual(Object.keys(Q7_LIST).sort());
     for (const f of files) {
       const lines = readFileSync(new URL(f, dir), 'utf8').split('\n');
@@ -433,11 +433,11 @@ describe('Ronde 11.3 Q7: de steek zelf verandert niet', () => {
 
 describe('Ronde 11.3 Q8: naspelen', () => {
   it('Q8 naspelen: een export met een lekkend en een dicht gat speelt bitgelijk na, met dezelfde uitslag per gat; model ok-10.2', () => { // L16 V1
-    expect(OK_MODEL).toBe('ok-10.2.1'); // L16 V1
+    expect(OK_MODEL).toBe('ok-10.3a'); // L16 V1 · L24 X1
     const o = uitDeBoog([1, 0, 0], 'blijft');
     expect(uitslag(o)).toEqual(['lekt', 'dicht']);
     const json = exportAttempt(attemptOf(o.sim));
-    expect(json.model).toBe('ok-10.2.1'); // L16 V1
+    expect(json.model).toBe('ok-10.3a'); // L16 V1 · L24 X1
     const r = readExport(JSON.stringify(json));
     expect(r.note).toBeNull();
     expect(r.same).toBe(true);

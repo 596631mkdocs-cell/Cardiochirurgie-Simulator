@@ -825,7 +825,7 @@ describe('Ronde 10.2 L16: naspelen, debrief en labels', () => {
     expect(old.model).toBe('ok-11.4');
     expect(old.setup.forceps.needleHold).toBeUndefined();
     const r = readExport(text);
-    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-11\.4; dit is ok-10\.2\.1\)/);
+    expect(r.note).toMatch(/ander model van de OK-fysica \(ok-11\.4; dit is ok-10\.3a\)/); // L24 X1
     expect(r.attempt.sim.opts.forceps).toMatchObject(forcepsGrasp());
     expect(r.same).toBe(false);
     expect(r.attempt.sim.opgevangen).toBe(1);
@@ -885,15 +885,15 @@ describe('Ronde 10.2 L17: een proef voor de dubbele greep', () => {
  */
 const L16_LIST: Record<string, { rows: string[]; old: number[]; hash: string; marked: string }> = {
   'annulus.test.ts': { rows: [], old: [], hash: '8782bee27e9223b0bd6eadbeecb1ca15f185e22fcc1a38f175fb804112ce0827', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
-  'ronde10-herstel.test.ts': { rows: ['V1'], old: [431], hash: '72a00e8d1b53a6719344c90ccb4477516e50f6c001e27287175d9a084d195af2', marked: 'f302d34b353fd7a9592f3cc19b59a232350e597030067ee0e5728259e7a22a2f' },
-  'ronde10-review.test.ts': { rows: ['V1'], old: [876], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: '94b820008987d3f7bc2b157c6d2f4e755fbb10ff11eefffddfa1cbe47e1ab140' },
-  'ronde10.test.ts': { rows: ['V4', 'V5'], old: [230, 241, 244, 245, 250, 256, 257, 258, 462], hash: '6d07fba1b1f8a2720778f7969e430879cfa6d1a5244e8fa1741c9766d2318b22', marked: 'ab166939b69689791b3067cd91d6678153c38d6a9eb5853e0e26c60330ec6196' },
-  'ronde11-2.test.ts': { rows: ['V1', 'V2', 'V3', 'V4', 'V5'], old: [99, 114, 153, 154, 155, 156, 157, 167, 936, 1068, 1103, 1127], hash: 'ded532098dc539381976c8acbeb4037ea96b4bcdc7879642e7074d7801c76409', marked: '43516aa3fa3227227c6bcc7762bc3b621a450ac98b475bc0116e1afc584183b7' },
-  'ronde11-2b.test.ts': { rows: ['V1'], old: [1006, 1019], hash: '78fd0e12f9497b6fa22d3928bf90c6e7475b732980067bdac4a06d025a823d9f', marked: 'bbf037561d3bb7e3979e005e79bae61c8cbd630d72843d583978be947c2efa48' },
-  'ronde11-3.test.ts': { rows: ['V1', 'V2', 'V3'], old: [394, 395, 396, 397, 398, 399, 400, 410, 435, 436, 440], hash: 'd33b7f96f5fa33b72f78dce64674b45f7899430e5cb927e7680b4ff2068dea46', marked: '27ec2aafe174fb411870d18d5363ccedf6e13a9635adc02101c0152350a347f7' },
-  'ronde11-4.test.ts': { rows: ['V1'], old: [237, 238, 537, 946, 947, 950], hash: 'f0137795daaeff936da5c8fc839617c6b263ba6a9682a7b0fbcac038172bc0f9', marked: '1b7f0e89fd0dedff6c9c4056a207b6fa478c5e26928022d6ad12a235b4a766be' },
-  'ronde11-review.test.ts': { rows: ['V1'], old: [723, 725], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: '2f9ee44b761ed929aa5bfff396b479c20a7f259d2cce24925cf30d1dcb5ca69c' },
-  'ronde11.test.ts': { rows: ['V1', 'V2', 'V3'], old: [360, 361, 362, 367, 692, 700, 718], hash: '354962ef83b9e7a1c13847d506ee6130b608aff86ea6695333de8f831f14330f', marked: 'b7ecc0b98599c78b034706dba3d8506eaa8e8653517920353f27f207ed26fd25' },
+  'ronde10-herstel.test.ts': { rows: ['V1'], old: [431], hash: '72a00e8d1b53a6719344c90ccb4477516e50f6c001e27287175d9a084d195af2', marked: 'cbd35fb0362d1ff5d2e98fe87b13ebf4e90ea9fae39b6f45adabf787a4f5b879' }, // L24 X2
+  'ronde10-review.test.ts': { rows: ['V1'], old: [876], hash: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: 'e8c8b24c33e0ef769900203a819aa5c63c048323fb554caa89d98264f9b899b1' }, // L24 X2
+  'ronde10.test.ts': { rows: ['V4', 'V5'], old: [230, 241, 244, 245, 250, 256, 257, 258, 462], hash: '48d9b6fde79612a944efa45228a944b32a2ee95f348d89d05c975a432cc2da31', marked: 'ab166939b69689791b3067cd91d6678153c38d6a9eb5853e0e26c60330ec6196' }, // L24 X2
+  'ronde11-2.test.ts': { rows: ['V1', 'V2', 'V3', 'V4', 'V5'], old: [99, 114, 153, 154, 155, 156, 157, 167, 936, 1068, 1103, 1127], hash: '82f99cd0978c506d9a8101559ebe40c3afed8ab16a88b69b15d341180dd40aa8', marked: '01b9e979bf07c347b1e63c65299c9eaadf55902e5aa9eca96e5fe8ec12f3809d' }, // L24 X2
+  'ronde11-2b.test.ts': { rows: ['V1'], old: [1006, 1019], hash: '78fd0e12f9497b6fa22d3928bf90c6e7475b732980067bdac4a06d025a823d9f', marked: '914f6e6791fdc7dae2ca099f6d62537e6c7961b808e6ccb202c10269d4dea824' }, // L24 X2
+  'ronde11-3.test.ts': { rows: ['V1', 'V2', 'V3'], old: [394, 395, 396, 397, 398, 399, 400, 410, 435, 436, 440], hash: 'd33b7f96f5fa33b72f78dce64674b45f7899430e5cb927e7680b4ff2068dea46', marked: '0d31ddf27f9995f6c8afa8f6a2d6586517bcd45f069addc4c0d3eafb84d2647b' }, // L24 X2
+  'ronde11-4.test.ts': { rows: ['V1'], old: [237, 238, 537, 946, 947, 950], hash: 'f0137795daaeff936da5c8fc839617c6b263ba6a9682a7b0fbcac038172bc0f9', marked: '2615fa8a12f58331df2e97d293e67f0a7e1c314099a6fe0467dd404b675035e3' }, // L24 X2
+  'ronde11-review.test.ts': { rows: ['V1'], old: [723, 725], hash: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: 'eaf995fae2e7dfc2995556336a985aa802755a51864e7ead66df3757b5ec841b' }, // L24 X2
+  'ronde11.test.ts': { rows: ['V1', 'V2', 'V3'], old: [360, 361, 362, 367, 692, 700, 718], hash: 'e8db7adc62e10c42d946fd0b70c38c10d1278b241f16b075e956ab0364ad510b', marked: '50b5ec7eb033352051f3b787fcb1717fed308d5a0182ae07e596647473caacbd' }, // L24 X2
   'ronde7.test.ts': { rows: [], old: [], hash: '51a7274cd98f5800ad2b631093dccfe31ee01322ac16d1c65f8910c056feaaab', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde8b.test.ts': { rows: [], old: [], hash: '15a0a7715d087cb32d5239e5a660c2c1a7efc1cf15d8209b35e8606b446ee4df', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
   'ronde9.test.ts': { rows: [], old: [], hash: '75c825630d0729670d84d73a1b1c732937d90d5db1041bcb308b946cd77dba8a', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
@@ -903,7 +903,7 @@ const L16_LIST: Record<string, { rows: string[]; old: number[]; hash: string; ma
 describe('Ronde 10.2 L16: de lijst van wat mag veranderen', () => {
   it('L16 lijst: buiten de gemerkte regels zijn de testbestanden van de OK zoals op de basis', () => {
     const dir = new URL('./', import.meta.url);
-    const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts') && f !== 'ronde10-2.test.ts');
+    const files = readdirSync(dir).filter((f) => f.endsWith('.test.ts') && f !== 'ronde10-2.test.ts' && f !== 'ronde10-3.test.ts'); // L24 X2
     expect(files.sort()).toEqual(Object.keys(L16_LIST).sort());
     for (const f of files) {
       const lines = readFileSync(new URL(f, dir), 'utf8').split('\n');

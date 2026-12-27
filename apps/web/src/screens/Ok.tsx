@@ -6,7 +6,7 @@ import { angleOnNeedle } from '../ok/geometry';
 import { bestGrasp, driveIdeal, jawLowest, padBite, pronate } from '../ok/holder';
 import { DRUKPROEF_NOTE, drukproefRegels } from '../ok/lek';
 import { needleSpec, TASK_NEEDLES, type NeedleId } from '../ok/needles';
-import { SLEPEN_TEKST, T0_INSTRUCTIE, verbleekt, voorWeefsel, weefselNote, weefselKeuze, WEEFSELS, WEEFSEL_NL, type WeefselId } from '../ok/weefsel';
+import { SLEPEN_TEKST, T0_INSTRUCTIE, teHardTelt, verbleekt, voorWeefsel, weefselNote, weefselKeuze, WEEFSELS, WEEFSEL_NL, type WeefselId } from '../ok/weefsel';
 import { SKID_TEXT } from '../ok/pad';
 import type { DrawSizes } from '../ok/scale';
 import { HOUDER_NL, needleFrame, needlePoint, needleTangent, OrSim, padPredictions, PHASE_NL, PINCET_GRENZEN, punctureThreshold, surfaceAngle, WEEFSEL_NOTE, wondNote, type TaskId, type Vec3 } from '../ok/sim';
@@ -219,6 +219,13 @@ function ForcepsPanel({ sim }: { sim: OrSim }) {
       <p className="small" role="status" data-testid="ok-forceps">
         Pincet: {f.open <= 0 ? 'dicht' : f.open >= spec.maxOpening ? `open (${nl(f.open, 1)} mm)` : `${nl(f.open, 1)} mm open`}; {sim.greep ? 'houdt een wondrand vast (zie de greep hieronder)' : low >= 0 ? `punten ${nl(low, 1)} mm boven het weefsel` : `drukt het weefsel ${nl(-low, 1)} mm in (${nl(sim.forcepsForce, 2)} N, modelwaarde)`}.
       </p>
+      {/* Round 10.3 (L22): how hard it presses, against the limit; in the prosthesis it does not count, T0 and MA have no limit. */}
+      {sim.druk && (
+        <p className="small" role="status" data-testid="ok-druk-grens">
+          Druk van het pincet: {nl(sim.forcepsForce, 2)} N <LoadBar value={sim.forcepsForce} limit={spec.pressLimit} blanch={verbleekt(sim.opts.weefsel) ? sim.p.blanchForce : Infinity} />{' '}
+          {teHardTelt(sim.opts.weefsel) ? `Te hard boven ${nl(spec.pressLimit, 1)} N: een modelgrens zonder bron; ${sim.teHard}× te hard.` : `In de prothese telt te hard drukken (hier de balk tot ${nl(spec.pressLimit, 1)} N) niet als fout.`}
+        </p>
+      )}
       {/* Round 10.2 (L10, L13): who holds the needle, whether closing now would grasp it, and the double grip. */}
       <NaaldInPincet sim={sim} />
       <p className="small muted" data-testid="ok-forceps-limits">{PINCET_GRENZEN} Punt {nl(spec.tipWidth, 1)} × {nl(spec.tipThickness, 1)} mm, grootste opening {nl(spec.maxOpening, 0)} mm: aannames zonder bron, alle placeholder. {sim.forcepsClosures}× gesloten.</p>

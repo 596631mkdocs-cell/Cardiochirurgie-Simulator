@@ -3,8 +3,7 @@
  * (the middle between its two points), the direction towards the hand (turned about the vertical, and tilted up), the
  * turn about its own axis (the plane in which the legs open) and the opening between the points in millimetres. From
  * the pose follow the two points, which is all the physics needs in this subgoal: the forceps moves, opens and closes,
- * and presses the tissue in. It does not grasp the needle (10.2) or the tissue (round 11) yet, and it does not change
- * the needle's physics (10.3). Sizes come from the register (needles.ts, `forcepsSpec`). Units: mm and degrees.
+ * and presses the tissue in (in T1 on the cut pad with a table under it, druk.ts). The needle does not feel that yet (10.3b). Sizes come from the register (needles.ts, `forcepsSpec`). Units: mm and degrees.
  */
 import { cross, rad, rotateAbout, type Vec3 } from './geometry';
 
@@ -39,6 +38,10 @@ export interface ForcepsSpec {
   kHolder: number;
   kForceps: number;
   crossShare: number;
+  /** Round 10.3 (model limit, placeholder, no source): pressing on the tissue with more than this force is too hard (N). */
+  pressLimit: number;
+  /** ...and how much the underside of a point rises over its half width, as a share of its depth (druk.ts, A359). */
+  tipRise: number;
 }
 
 /** How fast the forceps opens and closes (mm/s between the points): a choice for the desktop controls, not a clinical value. */

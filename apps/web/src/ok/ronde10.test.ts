@@ -62,7 +62,7 @@ function stitch(sim: OrSim, c: Vec3, from: number, to: number, f: (i: number) =>
 }
 
 const needleSide = (s: OrSim) => JSON.stringify([
-  s.stitches, s.holes, s.holeD, s.events.filter((e) => e.kind !== 'pincet'), s.metrics().filter((m) => !PINCET.includes(m.id)),
+  s.stitches, s.holes, s.holeD, s.events.filter((e) => e.kind !== 'pincet' && !/te hard/.test(e.text)), s.metrics().filter((m) => ![...PINCET, 'pincet_te_hard'].includes(m.id)).map((m) => (m.id === 'fouten' ? (m.value as number) - s.teHard : m)), // L24 X5: pressing too hard is a fault of the forceps
   s.grip, s.regrasps, s.loadPeaks, s.peakForce, s.phase, s.c, s.theta,
 ]);
 
@@ -290,7 +290,7 @@ describe('Ronde 10.1 (L5): niet door het weefsel', () => {
     sim.update(FRAME, sim.c, sim.theta, 0, 0, at(level, [-10, 0.4, 8], 6));
     expect(sim.deform.forceps).toEqual([]);
     expect(sim.forcepsForce).toBe(0);
-    expect(sim.metrics().find((m) => m.id === 'fouten')?.value).toBe(faults);
+    expect(sim.metrics().find((m) => m.id === 'fouten')?.value).toBe((faults as number) + 2); // L24 X5: 1,6 mm and the tilted points press too hard
     // The needle's own load on the tissue never contains the forceps.
     expect(sim.force.tissue).toBe(0);
     expect(sim.loadPeaks.kaken).toBe(0);
@@ -307,8 +307,9 @@ describe('Ronde 10.1 (L5): niet door het weefsel', () => {
     }
     expect(ok).toBe(true);
     expect(shown).toBeGreaterThan(0.5);
-    expect(sim.forcepsPeak).toBe(shown);
-    expect(sim.metrics().find((m) => m.id === 'pincet_druk')?.value).toBe(shown);
+    expect(sim.forcepsPeak - shown).toBeGreaterThanOrEqual(0); // L24 X5: a bend between two steps counts too
+    expect(sim.forcepsPeak - shown).toBeLessThan(0.001); // L24 X5
+    expect(sim.metrics().find((m) => m.id === 'pincet_druk')?.value).toBe(sim.forcepsPeak); // L24 X5
   });
 });
 

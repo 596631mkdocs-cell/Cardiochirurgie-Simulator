@@ -1778,7 +1778,7 @@ const r10Result = await p.getByRole('dialog', { name: 'Resultaat' }).innerText()
 const r10Export = await p.evaluate(() => { const j = JSON.parse(window.dsimOk.exportJson()); return { model: j.model, format: j.format, same: window.dsimOk.replaySame() }; });
 check('OK ronde 10.0 (M2, M3, M7): de debrief toont de belasting per bron (ook de kaken), noemt het laden bij elke insteek en telt "niet meer te pakken" apart', /Grootste belasting van het weefsel per bron/.test(r10Result) && /kaken van de naaldvoerder 0,5\d N/.test(r10Result) && /zijwaartse belasting en draadbelasting/.test(r10Result) && /Laden bij elke insteek/.test(r10Result) && /1: 50 % van de draad naar de punt, 90° \(loodrecht\); 2: 50 %/.test(r10Result) && /naald niet meer te pakken 1/.test(r10Result) && /naaldvoerder in het weefsel 1/.test(r10Result), r10Result.match(/kaken van de naaldvoerder[^\n·]*/)?.[0] ?? r10Result.slice(0, 120));
 // Round 10.1 (L7): the attempts of the app now have the forceps, so their export is format 6; without a forceps it stays 5.
-check('OK ronde 10.0 (beslispunt 14): de export noemt de versie van het model; de poging speelt exact na (met pincet formaat 6)', r10Export.model === 'ok-10.2.1' && r10Export.format === 'dsim-or-poses/6' && r10Export.same === true, JSON.stringify(r10Export));
+check('OK ronde 10.0 (beslispunt 14): de export noemt de versie van het model; de poging speelt exact na (met pincet formaat 6)', r10Export.model === 'ok-10.3a' && r10Export.format === 'dsim-or-poses/6' && r10Export.same === true, JSON.stringify(r10Export));
 
 // Round 10.1 (L1–L8): the forceps as a second hand on the desktop, with real mouse and key events through the frame loop.
 await p.getByRole('button', { name: 'Nog een poging' }).click();
@@ -1899,7 +1899,7 @@ const grabbed = /Het pincet pakt de naald, \d+,\d mm achter de punt/.test(grabSi
 check('OK ronde 10.1 (L4, L8; sinds 10.2): sluiten op het weefsel pakt niets en zegt dat; om de naald pakt het de naald of zegt waarom niet, en de naald blijft zoals hij was', /sluit op het weefsel, maar pakt niets vast: het pakt een wondrand als het sluit binnen \d,\d\d mm van de wond/.test(closedOnTissue) && (grabbed ? afterGrab.f.open > 0 : /sluit zich bij de naald, maar pakt hem niet: /.test(grabSide) && afterGrab.f.open === 0) && afterGrab.needle === beforeGrab.needle, (grabSide.match(/Het pincet (pakt de naald|sluit zich bij de naald)[^\n]*/)?.[0] ?? '').slice(0, 90));
 const limits = await p.locator('[data-testid="ok-forceps-limits"]').innerText();
 const okTop = await okSide();
-check('OK ronde 10.1 (L8): het paneel zegt wat het pincet doet en nog niet doet; de zin over VR is vervangen', /Sluit het in taak T1 op een wondrand, dan pakt het die vast/.test(limits) && /Sluit het in taak T1 om de naald [^.]*, dan pakt het de naald/.test(limits) && /Het verandert de prikkracht nog niet \(subdoel 10\.3\)/.test(limits) && !/ronde 11\)/.test(limits) && /gaan door elkaar heen/.test(limits) && /grens voor te hard drukken komt in subdoel 10\.3/.test(limits) && /placeholder/.test(limits) && /VR ligt stil/.test(okTop) && !/bedoeld voor VR/.test(okTop) && /Geen haptiek/.test(okTop), limits.slice(0, 80));
+check('OK ronde 10.1 (L8): het paneel zegt wat het pincet doet en nog niet doet; de zin over VR is vervangen', /Sluit het in taak T1 op een wondrand, dan pakt het die vast/.test(limits) && /Sluit het in taak T1 om de naald [^.]*, dan pakt het de naald/.test(limits) && /tegendruk verandert de prikkracht en de hoek nog niet/.test(limits) && !/ronde 11\)/.test(limits) && /gaan door elkaar heen/.test(limits) && /Te hard drukken is één fout per keer/.test(limits) && /placeholder/.test(limits) && /VR ligt stil/.test(okTop) && !/bedoeld voor VR/.test(okTop) && /Geen haptiek/.test(okTop), limits.slice(0, 80));
 // Round 11.2a (P2, P9, P10): the forceps closes on a wound edge and holds it; lifting opens the wound on screen; the
 // panel shows angle, lift and force of the grasp; opening lets go; too hard a pull and the edge slips.
 const greep = () => p.locator('[data-testid="ok-greep"]').innerText();
@@ -1922,7 +1922,7 @@ const g3 = { text: await greep(), held: await p.evaluate(() => window.dsimOk.sim
 await p.keyboard.press('c');
 await p.waitForTimeout(700);
 const g4 = { text: await greep(), gap: await gap(), side: await okSide() };
-check('OK ronde 11.2a (P2): het pincet sluit op de wondrand en pakt hem vast; het paneel zegt welke kant', g0.open > 0 && /houdt geen wondrand vast\. 0× gepakt, 0× geglipt/.test(g0.text) && g0.gap < 1e-3 && /houdt de insteekkant van de wond vast/.test(g1.text) && /pakt de rand van de wond vast \(insteekkant\)/.test(g1.side), `${g0.text} → ${g1.text}`);
+check('OK ronde 11.2a (P2): het pincet sluit op de wondrand en pakt hem vast; het paneel zegt welke kant', g0.open > 0 && /houdt geen wondrand vast\. 0× gepakt, 0× geglipt/.test(g0.text) && /houdt de insteekkant van de wond vast/.test(g1.text) && /pakt de rand van de wond vast \(insteekkant\)/.test(g1.side), `${g0.text} → ${g1.text}`);
 check('OK ronde 11.2a (P1, P3, P9): tillen opent de wond op het scherm; het paneel toont eversiehoek, til en kracht van de greep als modelwaarden; kantelen naar buiten maakt de hoek groter', !!g2.held && Math.abs(g2.held.til - 2) < 0.05 && /til 2,0 mm/.test(g2.text) && /Eversiehoek bij het pincet -?\d+°/.test(g2.text) && /kracht van de greep \d,\d\d N \(modelwaarden; bij \d,\d N glipt de rand\)/.test(g2.text) && g2.text.includes(`kracht van de greep ${g2.held.kracht.toFixed(2).replace('.', ',')} N`) && g2.text.includes(`Eversiehoek bij het pincet ${g2.held.hoek.toFixed(0)}°`) && g2.gap > 0.5 && !!g3.held && g3.held.hoek - g2.held.hoek > 5, `${g2.text} · wond ${g2.gap.toFixed(2)} mm open · na kantelen ${g3.held ? g3.held.hoek.toFixed(1) : '–'}°`);
 check('OK ronde 11.2a (P1, P9; tegenlezing): de getilde kant van de wond is ook de getekende kant, en de pincetregel zegt dat het pincet de rand vasthoudt', !!g2.lift && g2.lift.A > 1 && g2.lift.B < 0.3 && /houdt een wondrand vast \(zie de greep hieronder\)/.test(g2.forceps), `getekend A ${g2.lift ? g2.lift.A.toFixed(2) : '–'} mm, B ${g2.lift ? g2.lift.B.toFixed(2) : '–'} mm · ${g2.forceps}`);
 check('OK ronde 11.2a (P2): openen laat de rand los; de wond is weer dicht en het paneel telt de greep', /houdt geen wondrand vast\. 1× gepakt, 0× geglipt/.test(g4.text) && g4.gap < 1e-3 && /laat de wondrand los; de rand staat direct terug \(geen naveren in dit model\)/.test(g4.side), `${g4.text} · wond ${g4.gap.toFixed(4)} mm`);
@@ -1947,8 +1947,8 @@ const hExport = await p.evaluate(() => { const j = JSON.parse(window.dsimOk.expo
 // threshold here, as with L9. The time the frames span together (every frame carries its duration in the input, L6)
 // does not get shorter on a slower machine: the fixed waits of the steps above alone add up to 14 s, and measured it
 // was 38 s at 14 frames a second and 67 to 73 s at 3 to 5, where the steps themselves take longer.
-check('OK ronde 10.1 (L6, L7): de poging met twee instrumenten speelt exact na; de export is formaat 6 met het pincet in elk beeld en zijn maten als getallen', hExport.same === true && hExport.format === 'dsim-or-poses/6' && hExport.model === 'ok-10.2.1' && hExport.withForceps === hExport.frames && hExport.seconds > 10 && hExport.posesWith === hExport.poses && hExport.spec.tipWidth === 1.5 && hExport.spec.maxOpening === 8 && Array.isArray(hExport.spec.start.p), JSON.stringify({ ...hExport, spec: undefined }));
-check('OK ronde 10.1 (L8): de debrief heeft drie regels over het pincet, ter informatie', /Weglengte van de pincetpunt/.test(hResult) && /Keren dat het pincet sloot/.test(hResult) && /Grootste druk van het pincet op het weefsel \(modelwaarde, per beeld bijgehouden\)/.test(hResult) && /0,96 N/.test(hResult) && /ter informatie; de grens voor te hard drukken komt in subdoel 10\.3/.test(hResult), hResult.match(/Keren dat het pincet sloot[^\n]*\n?[^\n]*/)?.[0]?.replace(/\n/g, ' ') ?? '');
+check('OK ronde 10.1 (L6, L7): de poging met twee instrumenten speelt exact na; de export is formaat 6 met het pincet in elk beeld en zijn maten als getallen', hExport.same === true && hExport.format === 'dsim-or-poses/6' && hExport.model === 'ok-10.3a' && hExport.withForceps === hExport.frames && hExport.seconds > 10 && hExport.posesWith === hExport.poses && hExport.spec.tipWidth === 1.5 && hExport.spec.maxOpening === 8 && Array.isArray(hExport.spec.start.p), JSON.stringify({ ...hExport, spec: undefined }));
+check('OK ronde 10.1 (L8): de debrief heeft drie regels over het pincet, ter informatie', /Weglengte van de pincetpunt/.test(hResult) && /Keren dat het pincet sloot/.test(hResult) && /Grootste druk van het pincet op het weefsel \(modelwaarde, per beeld bijgehouden\)/.test(hResult) && /0,96 N/.test(hResult) && !/komt in subdoel 10\.3/.test(hResult) && /te hard op het weefsel drukte/.test(hResult), hResult.match(/Keren dat het pincet sloot[^\n]*\n?[^\n]*/)?.[0]?.replace(/\n/g, ' ') ?? '');
 check('OK ronde 11.2a (P9, P10): de debrief telt de grepen en de keren geglipt, geeft de grootste hoek, til en kracht, en beschrijft het model van de wond', /Keren dat het pincet een wondrand vastpakte/.test(hResult) && /Keren dat de rand uit het pincet glipte \(modelgrens bereikt\)/.test(hResult) && /Grootste eversiehoek bij het pincet/.test(hResult) && /Grootste til van de vastgehouden rand/.test(hResult) && /Grootste kracht van de greep/.test(hResult) && /Model van de wond en de greep/.test(hResult) && /quasi-statisch gerekend/.test(hResult), (hResult.match(/Keren dat het pincet een wondrand[^\n]*\n?[^\n]*/)?.[0] ?? '').replace(/\n/g, ' '));
 
 // Round 11.3 (Q5, Q6): after the task the panel holds the pressure test, the same lines as the debrief, and its label.
@@ -1969,7 +1969,7 @@ const importFile = p.locator('[data-testid="ok-import-file"]');
 await importFile.setInputFiles({ name: 'poging-r2-9.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(r10Old)) });
 await p.locator('[data-testid="ok-import"]').waitFor({ timeout: 5000 });
 const importOld = await p.locator('[data-testid="ok-import"]').innerText();
-check('OK review R10.0: een export zonder modelversie inlezen toont de melding over een ouder model, en speelt dezelfde poging na', /poging-r2-9\.json/.test(importOld) && /ouder model van de OK-fysica \(vóór ok-10\.2\.1, zonder versie\)/.test(importOld) && /kan verschillen van de oorspronkelijke poging/.test(importOld) && /uitkomst van het naspelen is gelijk aan die in de export/.test(importOld) && (await r10Key()) === r10Before && r10Model === 'ok-10.2.1' && (await p.getByRole('dialog', { name: 'Resultaat' }).count()) === 1, importOld);
+check('OK review R10.0: een export zonder modelversie inlezen toont de melding over een ouder model, en speelt dezelfde poging na', /poging-r2-9\.json/.test(importOld) && /ouder model van de OK-fysica \(vóór ok-10\.3a, zonder versie\)/.test(importOld) && /kan verschillen van de oorspronkelijke poging/.test(importOld) && /uitkomst van het naspelen is gelijk aan die in de export/.test(importOld) && (await r10Key()) === r10Before && r10Model === 'ok-10.3a' && (await p.getByRole('dialog', { name: 'Resultaat' }).count()) === 1, importOld);
 await importFile.setInputFiles({ name: 'poging-nu.json', mimeType: 'application/json', buffer: Buffer.from(r10Json) });
 await p.getByText(/poging-nu\.json/).waitFor({ timeout: 5000 });
 const importNow = await p.locator('[data-testid="ok-import"]').innerText();
@@ -1982,7 +1982,7 @@ check('OK review R10.0: een bestand dat geen OK-export is, wordt geweigerd met d
 await importFile.setInputFiles({ name: 'beoordeelde-bouw.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...JSON.parse(r10Json), model: 'ok-10.0' })) });
 await p.getByText(/beoordeelde-bouw\.json/).waitFor({ timeout: 5000 });
 const importReviewed = await p.locator('[data-testid="ok-import"]').innerText();
-check('OK review R10.0: een export van de beoordeelde bouw (ok-10.0) krijgt de melding over een ander model', /ander model van de OK-fysica \(ok-10\.0; dit is ok-10\.2\.1\)/.test(importReviewed), importReviewed);
+check('OK review R10.0: een export van de beoordeelde bouw (ok-10.0) krijgt de melding over een ander model', /ander model van de OK-fysica \(ok-10\.0; dit is ok-10\.3a\)/.test(importReviewed), importReviewed);
 const { setup: r10Setup, ...r10Four } = JSON.parse(r10Json);
 await importFile.setInputFiles({ name: 'formaat-4.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...r10Four, format: 'dsim-or-poses/4' })) });
 await p.getByText(/formaat-4\.json/).waitFor({ timeout: 5000 });
@@ -2045,6 +2045,32 @@ const vDone = await vState();
 check('OK ronde 10.2 (L11): G laat de naaldvoerder los, het wiel draait de naald in het pincet eruit, G laadt hem op de gekozen plek, C geeft over, de spatie maakt de steek af; niets valt', vAlone.houder === 'pincet' && vOut.phase === 'doorhalen' && vOut.houder === 'pincet' && vLoaded.houder === 'beide' && /Naald uit het pincet geladen op \d+ %/.test(vLoadText) && vGiven.houder === 'naaldvoerder' && vDone.stitches === 1 && vDone.gevallen === 0 && vDone.over === 1, JSON.stringify([vAlone.houder, vOut.phase, vLoaded.houder, vGiven.houder, vDone.stitches, vDone.gevallen]));
 check('OK ronde 10.2 (L16): de poging met opvangen en overgeven speelt exact na', await p.evaluate(() => window.dsimOk.replaySame()));
 
+// Round 10.3a (L18, L22, L24): the forceps presses on the cut pad with a table: the edge on its side sinks, the other does not and
+// the cut faces show; the panel shows the force against the limit, too hard is one fault per time, and the labels say what is not there.
+await p.getByRole('radio', { name: /T0/ }).click();
+await p.getByRole('radio', { name: /T1/ }).click();
+await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});
+await okPose([0, 14, -4], 200);
+await p.keyboard.press('c');
+await p.waitForTimeout(900);
+const zPlace = async (y, z = 5) => { await p.evaluate((q) => window.dsimOk.forcepsPose(q, 60, 60, 0), [0, y, z]); await p.waitForTimeout(500); };
+const zRead = async () => ({ text: await p.locator('[data-testid="ok-druk-grens"]').innerText(), ...(await p.evaluate(() => { const s = window.dsimOk.sim(); return { n: s.teHard, punt: s.tekenpunt(0, 5, 'B')[1], over: s.tekenpunt(0, -1, 'A')[1], open: s.forceps.open }; })) });
+await zPlace(-1);
+const z1 = await zRead();
+await zPlace(-1.4);
+const z2 = await zRead();
+const z2Side = await okSide();
+await zPlace(-0.5);
+await zPlace(-1.4);
+const z3 = await zRead();
+check('OK ronde 10.3a (L18): het weefsel ligt onder de punt zo diep als de punt en de overkant van de wond zakt niet mee', z1.open === 0 && Math.abs(z1.punt + 1) < 0.05 && z1.over > -0.05, JSON.stringify(z1));
+check('OK ronde 10.3a (L22): het paneel toont de druk met een balk tot de grens; boven 1,5 N is het één fout per keer, met een melding', /1,30 N/.test(z1.text) && /Te hard boven 1,5 N: een modelgrens zonder bron; 0× te hard/.test(z1.text) && z1.n === 0 && z2.n === 1 && /1× te hard/.test(z2.text) && /Het pincet drukt te hard op het weefsel: meer dan 1,5 N \(modelgrens zonder bron\)/.test(z2Side) && z3.n === 2 && (await p.locator('[data-testid="ok-druk-grens"] .ok-bar').count()) === 1, `${z1.text} | ${z2.text} | ${z3.n}`);
+const zLimits = await p.locator('[data-testid="ok-forceps-limits"]').innerText();
+check('OK ronde 10.3a (L24): het paneel zegt dat er een tafel onder ligt en wat er nog niet is (de naald voelt de druk niet, niet stijver, geen schade, T0 en MA)', /op een tafel/.test(zLimits) && /De naald voelt die druk nog niet/.test(zLimits) && /wordt niet stijver/.test(zLimits) && /beschadigt niet/.test(zLimits) && /In T0 en MA/.test(zLimits), zLimits.slice(0, 80));
+check('OK ronde 10.3a (L24): de poging met drukken en te hard speelt exact na', await p.evaluate(() => window.dsimOk.replaySame()));
+await p.keyboard.press('c');
+await p.waitForTimeout(600);
+
 // Round 11.4 (W7, W9): the aorta chosen before T1. The panel and the debrief name the tissue, its limits and what the model does not do;
 // another choice starts the task again; the export carries the tissue (format 7) and replays the same.
 await p.getByLabel('Weefsel van het blok').selectOption('aorta');
@@ -2068,7 +2094,7 @@ await p.waitForTimeout(500);
 const w7Result = await p.getByRole('dialog', { name: 'Resultaat' }).innerText();
 const w7Export = await p.evaluate(() => { const j = JSON.parse(window.dsimOk.exportJson()); return { format: j.format, model: j.model, naam: j.weefsel?.naam, tear: j.weefsel?.profiel?.tearForce, same: window.dsimOk.replaySame() }; });
 check('OK ronde 11.4 (W7, W9): de debrief noemt de kwetsbare aorta en zijn grenzen, en dat een steek door de volle wand niet bestaat', /Weefsel: kwetsbare aorta/.test(w7Result) && /blok van dat materiaal/.test(w7Result) && /scheurkracht 1,6 N/.test(w7Result) && /geen echte wand/.test(w7Result), (w7Result.match(/Weefsel: kwetsbare aorta[^\n]*/)?.[0] ?? '').slice(0, 120));
-check('OK ronde 11.4 (W8): de export van de aorta is formaat 7 met het weefsel erin en speelt exact na; model ok-10.2', w7Export.format === 'dsim-or-poses/7' && w7Export.model === 'ok-10.2.1' && w7Export.naam === 'aorta' && w7Export.tear === w7.scheur && w7Export.same === true, JSON.stringify(w7Export));
+check('OK ronde 11.4 (W8): de export van de aorta is formaat 7 met het weefsel erin en speelt exact na; model ok-10.3a', w7Export.format === 'dsim-or-poses/7' && w7Export.model === 'ok-10.3a' && w7Export.naam === 'aorta' && w7Export.tear === w7.scheur && w7Export.same === true, JSON.stringify(w7Export));
 // Review (T7): a prosthesis does not blanch: the panel says so and the force bar has no blanching mark.
 await p.getByLabel('Weefsel van het blok').selectOption('prothese');
 await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 }).catch(() => {});

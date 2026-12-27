@@ -82,8 +82,16 @@ function controle(d: DrukToestand, tips: DrukPunt[], naam: string) {
       }
     }
   };
-  for (const row of A) for (const q of row) tegen(B, q, -1);
-  for (const row of B) for (const q of row) tegen(A, q, 1);
+  // Nodes, and points between them (les 44: two walls can cross at their edges between the nodes).
+  const punten = (rows: Vec3[][]): Vec3[] => rows.slice(0, -1).flatMap((row, r) => row.slice(0, -1).flatMap((a, i) => {
+    const [b, c, e] = [rows[r + 1]?.[i], row[i + 1], rows[r + 1]?.[i + 1]] as [Vec3, Vec3, Vec3];
+    const out: Vec3[] = [];
+    for (const [p, q, s] of [[a, b, c], [c, b, e]] as [Vec3, Vec3, Vec3][]) for (let u = 0; u <= 4; u++) for (let v = 0; u + v <= 4; v++) out.push([0, 1, 2].map((n) => ((4 - u - v) * (p[n] as number) + u * (q[n] as number) + v * (s[n] as number)) / 4) as Vec3);
+    return out;
+  }));
+  const dichtbij = (p: Vec3) => tips.some((t) => Math.abs(t.x - p[0]) < 6);
+  for (const q of punten(A).filter(dichtbij)) tegen(B, q, -1);
+  for (const q of punten(B).filter(dichtbij)) tegen(A, q, 1);
   expect(overlap, `${naam}: wanden door elkaar`).toBeLessThan(0.05);
   for (const s of ['A', 'B'] as const) {
     if (tips.some((t) => (s === 'A' ? t.z <= d.halveBreedte : t.z >= -d.halveBreedte))) continue;
@@ -126,7 +134,7 @@ describe('Ronde 10.3a L18: één oppervlak, op de snede met een tafel', () => {
   it('L18 door de simulatie: het pincet omlaag geeft precies dat evenwicht; paneel en tekening lezen hetzelfde, en loslaten zet het weefsel in dezelfde stap terug', () => {
     const { sim, f } = start();
     const g = naar(sim, f, { p: [0, -1, 5] });
-    const apart = new DrukToestand(druk(sim).mesh, sim.p.tentSigma, (sim.opts.forceps as ForcepsSpec).tipWidth / 2);
+    const apart = new DrukToestand(druk(sim).mesh, sim.p.tentSigma, (sim.opts.forceps as ForcepsSpec).tipWidth / 2, (sim.opts.forceps as ForcepsSpec).tipRise);
     apart.zet([{ x: 0, z: 5, depth: 1 }]);
     for (const [x, z, side] of REF.plekken) expect(sim.tekenpunt(x, z, side)[1]).toBeCloseTo(apart.verplaatsing(x, z, side)[1], 9);
     expect(sim.tekenpunt(0, 5, 'B')[1]).toBeCloseTo(-1, 6);
@@ -140,11 +148,20 @@ describe('Ronde 10.3a L18: één oppervlak, op de snede met een tafel', () => {
   it('L18 mutatie: zonder tafel zakt de losse bodem en kantelt de rand mee', () => {
     const { sim } = start();
     const d = druk(sim);
-    const zonder = new DrukToestand(d.mesh, d.sigma, d.halveBreedte, { tafel: false });
+    const zonder = new DrukToestand(d.mesh, d.sigma, d.halveBreedte, d.oploop, { tafel: false });
     const tips = [{ x: 0, z: 5, depth: 1 }];
     zonder.zet(tips);
     expect(() => controle(zonder, tips, 'zonder tafel')).toThrow();
     expect(zonder.verplaatsing(0, 0, 'B')[1]).toBeLessThan(-0.5);
+  }, 60_000);
+
+  it('L18 mutatie: paren de wanden alleen zoals ze in rust lagen, dan gaan ze door elkaar', () => {
+    const { sim } = start();
+    const d = druk(sim);
+    const vast = new DrukToestand(d.mesh, d.sigma, d.halveBreedte, d.oploop, { wanden: false });
+    const tips = [{ x: -2.4, z: 1.2, depth: 1 }];
+    vast.zet(tips);
+    expect(() => controle(vast, tips, 'vaste paren')).toThrow(/wanden door elkaar/);
   }, 60_000);
 
   it('L18 erboven: met het pincet boven het weefsel is een hele steek bitgelijk aan een steek met het pincet stil in de lucht', () => {
@@ -180,13 +197,24 @@ describe('Ronde 10.3a L18: één oppervlak, op de snede met een tafel', () => {
     }
   }, 60_000);
 
-  it('L18 greep: sluiten op de wondrand pakt nog steeds, en een vastgehouden rand heeft geen tafeldruk (11.2a ongewijzigd)', () => {
+  it('L18 greep: sluiten op de wondrand pakt nog steeds, zonder sprong in de tekening; opgetild draagt de rand zijn deuk mee', () => {
     const { sim, f } = start();
     const g = naar(sim, f, { p: [0, -1, 1], open: 4 });
     expect(druk(sim).drukt).toBe(true);
-    naar(sim, g, { open: 0 });
+    const dicht = naar(sim, g, { open: 0 });
     expect(sim.greep?.zijde).toBe('B');
-    expect(druk(sim).drukt).toBe(false);
+    const apart = new DrukToestand(druk(sim).mesh, sim.p.tentSigma, druk(sim).halveBreedte, druk(sim).oploop);
+    apart.zet([{ x: 0, z: 1, depth: 1 }]);
+    const gelijk = () => {
+      for (const [x, z, side] of REF.plekken) expect(Math.abs(sim.tekenpunt(x, z, side)[1] - apart.verplaatsing(x, z, side)[1])).toBeLessThan(1e-9);
+      for (const side of ['A', 'B'] as const) sim.wondwand(side)?.forEach((row, r) => row.forEach((q, i) => q.forEach((v, c) => expect(Math.abs(v - (apart.wand(side)[r]?.[i]?.[c] as number))).toBeLessThan(1e-9))));
+    };
+    gelijk();
+    // Still, held: the same drawing; lifted, the edge comes up with it.
+    const y = naar(sim, dicht, {}, 3);
+    gelijk();
+    naar(sim, y, { p: [0, 0, 1] });
+    expect(sim.tekenpunt(0, 1, 'B')[1]).toBeGreaterThan(apart.verplaatsing(0, 1, 'B')[1] + 0.9);
   }, 60_000);
 });
 
@@ -267,7 +295,10 @@ describe('Ronde 10.3a L22: te hard', () => {
   }, 60_000);
 
   it('L22 les 11: een drukgrens van nul, negatief of oneindig geeft een fout bij de start, met het id', () => {
-    for (const v of [0, -1, Infinity, NaN]) expect(() => start('kussen', { pressLimit: v })).toThrow(/pincet\.drukgrens_n/);
+    for (const v of [0, -1, Infinity, NaN]) {
+      expect(() => start('kussen', { pressLimit: v })).toThrow(/pincet\.drukgrens_n/);
+      expect(() => start('kussen', { tipRise: v })).toThrow(/pincet\.onderkant_oploop/);
+    }
   });
 
   it('L22 T0 en MA: het pincet drukt daar zoals voorheen, zonder fout', () => {
@@ -307,33 +338,41 @@ describe('Ronde 10.3a L24: naspelen en labels', () => {
     const { sim, f } = start();
     naar(sim, f, { p: [0, 1, 5] });
     const json = exportAttempt(attemptOf(sim));
-    const { pressLimit: _weg, ...oud } = json.setup?.forceps as ForcepsSpec;
+    const { pressLimit: _weg, tipRise: _ook, ...oud } = json.setup?.forceps as ForcepsSpec;
     const r = readExport(JSON.stringify({ ...json, model: 'ok-10.2.1', setup: { ...json.setup, forceps: oud } }));
     expect(r.note).toMatch(/ander model van de OK-fysica \(ok-10\.2\.1; dit is ok-10\.3a\)/);
     expect(r.attempt.sim.opts.forceps?.pressLimit).toBe(1.5);
+    expect(r.attempt.sim.opts.forceps?.tipRise).toBe(2);
   }, 60_000);
 
   it('L24 restoreBefore: terug tot vóór een steek met een drukkend pincet geeft dezelfde stand als toen', () => {
     const p = withNeedle({ ...orParams(), noiseFloorS: 0.1, t1Stitches: 2 }, needleSpec(TASK_NEEDLES.T1.standard));
     const sim = new OrSim(p, 'T1', undefined, { needle: needleSpec(TASK_NEEDLES.T1.standard), holder: holderSpec(), forceps: forcepsSpec('T1') });
-    const m = sim.marker(0);
-    const c: Vec3 = [m.entry[0], p.needleRadius - 2, 0];
     const half = (Math.acos((p.needleRadius - 2) / p.needleRadius) * 180) / Math.PI;
-    const f: ForcepsPose = { p: [c[0] + 3, -1.2, 6], yaw: 90, pitch: 90, turn: 0, open: 0 };
-    for (let i = 0; i < 12; i++) sim.update(FRAME, [c[0], c[1] + 8, c[2]], 270 - half - 8, 0, 0, f);
-    for (let i = 1; i <= 40; i++) sim.update(FRAME, [c[0], c[1] + 8 - (8 * i) / 40, c[2]], 270 - half - 8, 0, 0, f);
-    driveIdeal(sim, { c, yaw: 0, roll: 0 }, 270 - half - 8, 270 + half + 40, FRAME);
-    sim.pullThrough();
-    expect(sim.stitches.length).toBe(1);
-    const terug = restoreBefore(attemptOf(sim), 0);
-    expect(terug.sim.stitches.length).toBe(0);
-    expect(terug.sim.teHard).toBe(1);
-    expect(terug.sim.forcepsPeak).toBeCloseTo(indentForce(p, 1.2), 12);
+    const steek = (k: number, druk: number) => {
+      const c: Vec3 = [sim.marker(k).entry[0], p.needleRadius - 2, 0];
+      const f: ForcepsPose = { p: [c[0] + 3, -druk, 6], yaw: 90, pitch: 90, turn: 0, open: 0 };
+      for (let i = 0; i <= 50; i++) sim.update(FRAME, [c[0], c[1] + 8 - (8 * Math.max(0, i - 10)) / 40, c[2]], 270 - half - 8, 0, 0, f);
+      driveIdeal(sim, { c, yaw: 0, roll: 0 }, 270 - half - 8, 270 + half + 40, FRAME);
+      sim.pullThrough();
+      expect(sim.stitches.length).toBe(k + 1);
+    };
+    const stand = (s: OrSim) => [s.teHard, s.forcepsPeak, s.forcepsForce, ...REF.plekken.map(([x, z, side]) => s.tekenpunt(x, z, side)[1])];
+    steek(0, 1.2);
+    const toen = stand(sim);
+    expect(toen[0]).toBe(1);
+    // More pressing in the second stitch, which going back undoes.
+    for (const y of [0.5, 0.5, -1.5, -1.5, 0.5, 0.5]) sim.update(FRAME, sim.pose().c, sim.pose().theta, 0, 0, { p: [0, y, 6], yaw: 90, pitch: 90, turn: 0, open: 0 });
+    steek(1, 1.4);
+    expect(sim.teHard).toBe(3);
+    const terug = restoreBefore(attemptOf(sim), 1);
+    expect(terug?.sim.stitches.length).toBe(1);
+    expect(stand((terug as NonNullable<typeof terug>).sim)).toEqual(toen);
   }, 60_000);
 
   it('L24 labels: het paneel zegt wat er is en wat niet, zonder "10.3" als belofte in de debrief', () => {
     expect(OK_MODEL).toBe('ok-10.3a');
-    expect(PINCET_GRENZEN).toMatch(/de naald voelt die druk nog niet/);
+    expect(PINCET_GRENZEN).toMatch(/De naald voelt die druk nog niet/);
     expect(PINCET_GRENZEN).toMatch(/op een tafel/);
     expect(PINCET_GRENZEN).toMatch(/wordt niet stijver/);
     expect(PINCET_GRENZEN).toMatch(/beschadigt niet/);
@@ -347,6 +386,22 @@ describe('Ronde 10.3a L24: naspelen en labels', () => {
 
   it('L24 hangt de rand nog aan de naald, dan drukt het pincet er niet op de snede; de app zegt dat', () => {
     expect(PINCET_GRENZEN).toMatch(/Hangt een losgelaten rand nog aan de naald/);
+  });
+});
+
+describe('Ronde 10.3a: geen klinische getallen', () => {
+  it('N12 scan: in druk.ts staan alleen kleine structurele getallen, en elke constante heeft uitleg', () => {
+    const lines = readFileSync(new URL('druk.ts', import.meta.url), 'utf8').split('\n');
+    lines.forEach((l, i) => {
+      if (/^\s*(\/\/|\*|\/\*\*)/.test(l)) return;
+      if (/^const [A-Z][A-Z_0-9]+ = /.test(l)) {
+        const above = lines.slice(0, i).reverse().find((x) => !/^const [A-Z][A-Z_0-9]+ = /.test(x)) ?? '';
+        if (!l.startsWith('const DIM')) expect(/^\s*(\*\/|\/\/|\/\*\*)/.test(above), `druk.ts: ${l.trim()}`).toBe(true);
+        return;
+      }
+      const nums = (l.replace(/'[^']*'|`[^`]*`/g, '').match(/(?<![\w.])\d+(\.\d+)?(e-?\d+)?(?![\w])/g) ?? []).map(Number);
+      expect(nums.filter((x) => ![0, 1, 2, 3, 4].includes(x)), `druk.ts: ${l.trim()}`).toEqual([]);
+    });
   });
 });
 
@@ -368,20 +423,30 @@ describe('Ronde 10.3a L25: rekentijd', () => {
       lees().forEach((y, k) => expect(Math.abs(y - (koud[k] as number))).toBeLessThan(1e-7));
     }
     let vorig: number[] | null = null;
-    for (let z = -4; z <= 4; z += 0.01) {
+    // Over the wound the other edge follows the underside of the point (2,7 mm per mm at 1 mm deep); a step of 0,002 mm may then
+    // move a point of the surface 0,01 mm, plus what the walls are allowed to overlap (0,01 mm). A jump would be far more.
+    for (let z = -4; z <= 4; z += Math.abs(z) < 1 ? 0.002 : 0.01) {
       d.zet([{ x: 0.47, z, depth: 1 }]);
       const nu = lees();
-      // Per 0,01 mm of travel no point of the surface moves more than 0,03 mm: no jump anywhere.
-      if (vorig) nu.forEach((y, k) => expect(Math.abs(y - ((vorig as number[])[k] as number)), `z ${z.toFixed(2)}, plek ${k}`).toBeLessThan(0.03));
+      if (vorig) nu.forEach((y, k) => expect(Math.abs(y - ((vorig as number[])[k] as number)), `z ${z.toFixed(3)}, plek ${k}`).toBeLessThan(0.02));
       vorig = nu;
     }
   }, 120_000);
 
   it('L25 vooraf: tijdens een ruisvloer van tien seconden bij 60 beelden per seconde komen alle reacties in het werkgebied klaar', () => {
-    const app = newAttempt('T1', { needle: TASK_NEEDLES.T1.standard, forceps: true }).sim;
-    const n = Math.floor(app.p.noiseFloorS / FRAME);
-    for (let i = 0; i < n; i++) app.update(FRAME, PARK, 200, 0, 0, { ...(app.forceps as ForcepsPose) });
+    // A pad of its own, so that no other test has made its responses already.
+    const std = newAttempt('T1', { needle: TASK_NEEDLES.T1.standard, forceps: true }).sim;
+    const app = new OrSim(std.p, 'T1', undefined, { ...std.opts, kussen: { young: 0.0501 } });
+    expect(druk(app).basis.voorbereiden(0)).toBe(false);
+    for (let i = 0; i < Math.floor(app.p.noiseFloorS / FRAME); i++) app.update(FRAME, PARK, 200, 0, 0, { ...(app.forceps as ForcepsPose) });
     expect(druk(app).basis.voorbereiden(0)).toBe(true);
+    // At five frames a second too (a slow machine), and what is made four at a time is bit for bit what is made one at a time.
+    const traag = new OrSim(std.p, 'T1', undefined, { ...std.opts, kussen: { young: 0.0502 } });
+    for (let i = 0; i < 49; i++) traag.update(0.2, PARK, 200, 0, 0, { ...(traag.forceps as ForcepsPose) });
+    expect(druk(traag).basis.voorbereiden(0)).toBe(true);
+    const m = druk(traag).mesh;
+    const plek = [[m.loose[40], 1], [m.nodeOn(12, m.ny, 14, 'B'), 1], [m.nodeOn(9, 2, m.kc, 'A'), 2], [m.loose[200], 1], [m.nodeOn(3, m.ny, 5, 'A'), 1]] as [number, number][];
+    m.eenheden(plek).forEach((v, i) => expect(v).toEqual(m.rij([[...(plek[i] as [number, number]), 1]]).v));
   }, 120_000);
 });
 
@@ -390,8 +455,22 @@ describe('Ronde 10.3a L25: rekentijd', () => {
  * `main` at 1b40628. Every changed line carries `L24 X<n>`; `rest` is the hash of a file without those lines, `marked` that of
  * the marked lines.
  */
-const L24_LIST: Record<string, { rows: string[]; rest: string; marked: string }> = {
-  // L24-LIJST
+const L24_LIST: Record<string, { rows: string[]; old: number[]; rest: string; marked: string }> = {
+  'annulus.test.ts': { rows: [], old: [], rest: '8782bee27e9223b0bd6eadbeecb1ca15f185e22fcc1a38f175fb804112ce0827', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
+  'ronde10-2.test.ts': { rows: ['X1', 'X2'], old: [828, 888, 889, 890, 891, 892, 893, 894, 895, 896, 906], rest: '0c8d921a395ec419a16743c08266897a2b4ebf2024a14e73973852a7bf8d05fe', marked: '2aa85ad912a180514056d76ef8c64fd25c0bef251ac0346327151cbc2f758ce9' },
+  'ronde10-herstel.test.ts': { rows: ['X1'], old: [431], rest: '72a00e8d1b53a6719344c90ccb4477516e50f6c001e27287175d9a084d195af2', marked: 'cbd35fb0362d1ff5d2e98fe87b13ebf4e90ea9fae39b6f45adabf787a4f5b879' },
+  'ronde10-review.test.ts': { rows: ['X1'], old: [876], rest: 'e3d4e6a276554661770796bf1aba01b90c5a883dc5a6e8d1a5136bce4e78cba0', marked: 'e8c8b24c33e0ef769900203a819aa5c63c048323fb554caa89d98264f9b899b1' },
+  'ronde10.test.ts': { rows: ['X5'], old: [65, 293, 310, 311], rest: '28355b3fe42742e1b85de6aa9c19eb5cab1bb33f31fd90ce8959a1605e60de76', marked: '9c580da0bcf6d51539dc1f6085c9f85e45dbef59c6fea78b06ac9506589faf3e' },
+  'ronde11-2.test.ts': { rows: ['X1', 'X2', 'X3'], old: [99, 126, 140, 153, 154, 155, 156, 157, 167, 431, 434, 1068, 1103, 1127], rest: '41a2e029b568472082dea4d390b09db1df08bb0fc902a3775675331802e6f2ba', marked: '1a51a9ab13d3443fda00d4d16fddd76a4d180b81f079272f1e28952aa1e0b178' },
+  'ronde11-2b.test.ts': { rows: ['X1'], old: [1006, 1019], rest: '78fd0e12f9497b6fa22d3928bf90c6e7475b732980067bdac4a06d025a823d9f', marked: '914f6e6791fdc7dae2ca099f6d62537e6c7961b808e6ccb202c10269d4dea824' },
+  'ronde11-3.test.ts': { rows: ['X1', 'X2'], old: [394, 395, 396, 397, 398, 399, 400, 410, 436, 440], rest: '6f8b790ccb24be3f9a2f7c17be29ef6f5ff03b1e4638ef1c4e2a37b46b6b0a4b', marked: 'd85a751abd60016e276b7910c70a450e5ca91bfc5d0b1537d42b8bad3123718d' },
+  'ronde11-4.test.ts': { rows: ['X1'], old: [238, 537, 947, 950], rest: 'd2115914d29e3baf0d5ff82a545986e43e83030428fdc226482d64b8d6a992e8', marked: '46177f1efa1225ef98c42c984d8ab70c733d99a8f20c2cd22054f4b26d69b1a8' },
+  'ronde11-review.test.ts': { rows: ['X1'], old: [723, 725], rest: 'c460f1836f7c951f479d4291065058b6d89f3370ab529055fe8e9acc683e5bba', marked: 'eaf995fae2e7dfc2995556336a985aa802755a51864e7ead66df3757b5ec841b' },
+  'ronde11.test.ts': { rows: ['X1', 'X2', 'X3'], old: [360, 361, 362, 367, 584, 585, 692, 700, 718], rest: 'a3fe9aadd9d0e8c7fe5998550136078c1c127832456c669464829b4eda87d4d2', marked: '0e1793c4e820f463237a801fca4be7f2f5dc4928f192ca20dfeb72a2c9359917' },
+  'ronde7.test.ts': { rows: [], old: [], rest: '51a7274cd98f5800ad2b631093dccfe31ee01322ac16d1c65f8910c056feaaab', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
+  'ronde8b.test.ts': { rows: [], old: [], rest: '15a0a7715d087cb32d5239e5a660c2c1a7efc1cf15d8209b35e8606b446ee4df', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
+  'ronde9.test.ts': { rows: [], old: [], rest: '75c825630d0729670d84d73a1b1c732937d90d5db1041bcb308b946cd77dba8a', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
+  'sim.test.ts': { rows: [], old: [], rest: 'dc23cb02a6e7c75f0cf66c5253dc381c33caf56e2f86d6e7e7c6e9391e9259e1', marked: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
 };
 describe('Ronde 10.3a L24: de lijst van wat mag veranderen', () => {
   it('L24 lijst: buiten de gemerkte regels zijn de testbestanden van de OK zoals op de basis', () => {
