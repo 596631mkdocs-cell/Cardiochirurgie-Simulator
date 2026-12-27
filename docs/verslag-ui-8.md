@@ -32,7 +32,14 @@ Criteria: `docs/rondes/ronde-U8.md`. Dit verslag gaat over U8a (het lab); U8b, U
 
 ## Controle
 
-- Referentie vooraf: 142 plaatsen (desktop, tablet en de demobalk op het reviewscherm), gemeten vóór de wijziging.
+- Referentie vooraf: desktop, tablet en de demobalk op het reviewscherm, gemeten vóór de wijziging.
+- **Rode CI op U8a.11, hersteld.** De demobalk leek op de CI tot 9 px verschoven. De oorzaak zat in de referentie, niet in de
+  demobalk: de plaatsen daar volgen de breedte van de tekst, en die verschilt per machine (font hinting). De code van vóór
+  U8a geeft met `--font-render-hinting=full` precies de getallen van de CI (stap 296 px, knoppen 154 en 87 px). De
+  referentie van de demobalk is nu de oude balk zelf, bevroren met haar stijlen en in dezelfde pagina en browser gemeten;
+  de marge blijft 1 px, en de tijd wordt nu ook vergeleken. Oud en nieuw zijn gelijk bij drie soorten hinting; vier
+  mutaties van de demobalk en één van de werkbalk (steeds 2 px of een zichtbaar onderdeel) worden bij twee soorten hinting
+  rood. De referentie van het lab zelf is niet veranderd.
 - Op de basis faalden U8a.1 t/m U8a.10; U8a.11 (desktop blijft gelijk) slaagde, zoals bedoeld.
 - Mutatieproeven, vijf, elk rood op de bedoelde controle: de schuif neemt de eerste aanraking aan (U8a.6), de
   desktopwerkbalk 3 px ruimer (U8a.11), de legenda breekt niet af (U8a.4), een andere beginstand (U8a.3), L0 scrolt niet

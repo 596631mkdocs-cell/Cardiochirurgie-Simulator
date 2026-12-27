@@ -45,8 +45,12 @@ Criteria U4: `docs/rondes/ronde-U4.md`; verslag en tegenlezing: `docs/verslag-ui
 
 ## Volgende stap
 
-0. Criteria voor U8c (de inkeping van een iPhone, alle schermen: `/ronde-criteria U8c`) en bouwen, vóór het speelmoment
-   van U8a. Daarna U8b (`/ronde-bouw U8b`; kijk eerst met `pnpm stand` of het OK-spoor in `Ok.tsx` werkt).
+0. **De telefoon ligt stil (besluit gebruiker, 27 december); de tablet gaat door.** U8a (#129) wordt nog afgerond. U8c (de
+   inkeping, criteria in #130) en U8b op de telefoon wachten tot de gebruiker de telefoon weer oppakt.
+   Volgende: criteria voor U8d, het lab op een tablet (`/ronde-criteria U8d`). Al gemeten (27 december, met aanraking):
+   1024×768: 1 van 4 schuiven heel in beeld, waardentabel 20 px hoog en over de grafieken; 768×1024: 2 van 4 schuiven,
+   2 van 8 rijen; 1133×744, 820×1180 en 1180×820: L1 (bijna) heel, L3 scrolt; 1366×1024: goed. Op alle maten verzet een
+   verticale veeg over een schuif de waarde (1 → 0,85), zoals op de telefoon vóór U8a.
 1. De audit van alle schermen staat in `docs/ui/audit-2026-12-11.md` (14/20, Goed; zwak:
    de telefoon liggend). Voorstel daaruit: U8 lab en OK op de telefoon liggend, U9 kleine tekst en kleine doelen
    buiten de IC, en na #80 het IC-bed liggend (vraag 6) met de IC-punten uit de audit. Zie vraag 8.
