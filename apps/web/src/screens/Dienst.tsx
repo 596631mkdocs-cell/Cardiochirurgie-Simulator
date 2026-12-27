@@ -259,7 +259,8 @@ function MdoTaak({ d, onChange }: { d: Dienst; onChange: () => void }) {
             Voorleggen aan het panel
           </button>
           {wacht && <p className="muted small" role="status">Je voorstel wordt vastgelegd in de volgende seconde van de klok.</p>}
-          {rejected && !b && <p className="warn" role="alert" data-testid="mdo-niet-te-volgen">{rationaleRejectText(rejected, 'panel')} De dienstklok loopt door.</p>}
+          {/* Review R18 B5: the rejection asks for a new rationale, so it shows only while one can still be put. */}
+          {rejected && !b && d.mdo.status === 'open' && <p className="warn" role="alert" data-testid="mdo-niet-te-volgen">{rationaleRejectText(rejected, 'panel')} De dienstklok loopt door.</p>}
           {!b && d.mdo.status === 'besloten zonder jou' && <p className="warn small" role="status" data-testid="mdo-waarom-niet">{d.mdo.waaromNiet}</p>}
           {!b && !wacht && d.mdo.status === 'open' && !kan && <p className="muted small">Kies een beleid en schrijf een onderbouwing. Het panel kijkt eerst of het je onderbouwing kan volgen. Je tekst blijft staan als je even naar de IC gaat.</p>}
         </Panel>

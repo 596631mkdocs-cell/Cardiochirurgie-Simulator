@@ -2673,6 +2673,44 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
   }
   await tctx.close();
 
+  // Review R18 (issue #122) B5: a rationale the panel could not follow, then the deadline passes without leaving the
+  // MDO. Before the deadline only the rejection shows (a new attempt is possible); after it only the reason that
+  // putting a proposal is over. Own context; the clock is paused and stepped with the test hook.
+  const r18ctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+  const r18 = await r18ctx.newPage();
+  r18.setDefaultTimeout(8000);
+  r18.on('pageerror', (e) => errors.push(e.message));
+  r18.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  try {
+    const st = () => r18.evaluate(() => window.dsim.dienst.state());
+    const naar = async (tot) => { const k = await st(); await r18.evaluate((n) => window.dsim.dienst.stappen(n), tot - k.stap); await r18.waitForTimeout(250); return st(); };
+    await r18.goto(file + '#/ic');
+    await r18.locator('[data-testid="naar-dienst-D2"]').click();
+    await r18.locator('[data-testid="dienst-start"]').click();
+    await r18.locator('[data-testid="dienst-aan-het-werk"]').click();
+    await r18.locator('[data-testid="dienst-pauze"]').click();
+    await naar(300);
+    await r18.locator('[data-testid="wachtrij-item"][data-soort="mdo_begin"] [data-testid="wachtrij-knop"]').click();
+    await r18.locator('[data-testid="dienst-mdo"]').waitFor();
+    await r18.locator('[data-testid="dienst-mdo"] .mdo-options [role="radio"]').first().click();
+    await r18.locator('[data-testid="mdo-waarom"]').fill('aanval klepring gewicht');
+    await r18.locator('[data-testid="mdo-voorleggen"]').click();
+    const afwijzing = r18.locator('[data-testid="mdo-niet-te-volgen"]');
+    const waarom = r18.locator('[data-testid="mdo-waarom-niet"]');
+    await afwijzing.waitFor();
+    const voor = { afwijzing: await afwijzing.count(), waarom: await waarom.count(), tekst: await afwijzing.innerText() };
+    check('R18 B5 dienst D2: vóór de deadline staat alleen de afwijzing, met de vraag om een nieuwe onderbouwing', voor.afwijzing === 1 && voor.waarom === 0 && /Schrijf een nieuwe onderbouwing/.test(voor.tekst), JSON.stringify(voor));
+    const na = await naar(901);
+    await waarom.waitFor();
+    const daarna = { afwijzing: await afwijzing.count(), waarom: await waarom.count(), tekst: await waarom.innerText(), knop: await r18.locator('[data-testid="mdo-voorleggen"]').isDisabled(), paneel: await r18.locator('[data-testid="dienst-mdo"] .mdo-you').innerText() };
+    check('R18 B5 dienst D2: na de deadline, zonder weg te gaan, staat alleen de reden dat voorleggen niet meer kan; niets vraagt nog om een nieuwe onderbouwing',
+      na.mdo.status === 'besloten zonder jou' && na.focus === 'mdo' && daarna.afwijzing === 0 && daarna.waarom === 1 && daarna.knop && /zonder jouw voorstel besloten; voorleggen kan niet meer/.test(daarna.tekst) && !/nieuwe onderbouwing/.test(daarna.paneel),
+      JSON.stringify({ status: na.mdo.status, focus: na.focus, ...daarna, paneel: undefined }));
+  } catch (e) {
+    check('R18 B5 dienst D2: het blok liep zonder fout', false, String(e).slice(0, 300));
+  }
+  await r18ctx.close();
+
   // Review R15.2a (issue #113): B1, every ringing call can be picked up on the screen, also behind more than four new
   // items; B4, nothing rings during the handover. Own context; the clock is paused and stepped with the test hook.
   const vctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
