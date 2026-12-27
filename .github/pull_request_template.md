@@ -2,7 +2,7 @@
 
 - Ronde: <!-- bijvoorbeeld 10 — Twee instrumenten tegelijk -->
 - Spoor: <!-- OK of IC -->
-- Bouwer: <!-- model en account, bijvoorbeeld Opus 5.5 (account 1) -->
+- Bouwer: <!-- model en account, bijvoorbeeld Opus 5.6 (account 1) -->
 - Reviewtype (voorstel): <!-- R0 (docs, scripts, werkwijze, UI: alleen CI), R1 (afgebakende functie of bugfix), R2 (engine, scoring, OK-fysica, numeriek, formaten) of R3 (nieuw model, architectuur), met één regel reden. Het overleg beslist (skill review-plannen). -->
 
 ## Doel

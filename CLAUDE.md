@@ -129,7 +129,7 @@ onder "Modelkeuze". Geef een subagent wat hij nodig heeft in de opdracht zelf; h
 
 ## Modelkeuze
 
-Het model volgt het werk; de gebruiker hoeft per chat niets in te stellen. Een sessie start op **Opus 5.5, effort
+Het model volgt het werk; de gebruiker hoeft per chat niets in te stellen. Een sessie start op **Opus 5.6, effort
 medium** (`.claude/settings.json`). Zwaarder of lichter werk gaat naar een subagent met zijn eigen model, of naar een
 skill met een hogere effort:
 
