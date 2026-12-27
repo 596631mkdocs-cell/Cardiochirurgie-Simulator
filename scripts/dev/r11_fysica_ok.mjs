@@ -22,8 +22,9 @@
 //
 // Met --druk (ronde 10.3a, L25): de rekentijd met een drukkend, bewegend pincet op de snede met tafel, dicht en open (3 mm), in het
 // kussen en het dunne atrium. Het pincet zakt eerst boven het weefsel naar zijn plek; het beeld van het eerste contact staat apart. Dan
-// 182 beelden van 60 Hz langs en over de wond (5 mm/s), 0,3 tot 1 mm diep, de naald hangt erboven. A is `sim.update`, B met één
-// uitlezing van de tekening. Het script stopt met een foutcode als het pincet niet in elk beeld drukt.
+// 182 beelden van 60 Hz langs en over de wond (5 mm/s), 0,3 tot 1 mm diep; de naald hangt erboven, of drukt 0,2 mm in (dan tekent het scherm naald en pincet samen). Het
+// oppervlak wordt opgelost als iets het leest; de tijd per stap is daarom die van het hele beeld (twee stappen en één uitlezing van
+// de tekening) gedeeld door twee. Het script stopt met een foutcode als het pincet niet in elk beeld drukt.
 //
 // Headless Chromium met softwarerendering; het tekenen zelf is hier niet gemeten. Gebruik:
 //   PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scripts/dev/r11_fysica_ok.mjs [pad/naar/build.html] [--rondes=5] [--greep] [--druk]
@@ -42,7 +43,7 @@ const all = { koud: { A: [], B: [] }, warm: { A: [], B: [] } };
 let failed = false;
 if (args.includes('--druk')) {
   const alle = [];
-  for (const weefsel of ['kussen', 'atrium']) for (const open of [0, 3]) {
+  for (const weefsel of ['kussen', 'atrium']) for (const [open, naald] of [[0, false], [3, false], [0, true]]) {
     const st = [];
     const bb = [];
     const eerste = [];
@@ -54,26 +55,27 @@ if (args.includes('--druk')) {
       if (weefsel !== 'kussen') await p.getByLabel('Weefsel van het blok').selectOption(weefsel);
       await p.evaluate(() => window.dsimOk.pose([0, 14, -4], 200));
       await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 60000 });
-      const r = await p.evaluate(([gap]) => {
+      const r = await p.evaluate(([gap, naald]) => {
         const s = window.dsimOk.sim();
         const klaar = s.druk.basis.voorbereiden(0);
         const f = (i) => { const a = i / 182; return { p: [-7.5 + 15 * a, -(0.65 + 0.35 * Math.sin(9 * a)), 1 + 4 * Math.cos(5 * a)], yaw: 90, pitch: 90, turn: 0, open: gap }; };
-        const one = (q) => { const t0 = performance.now(); const n = s.stepsTaken; s.update(1 / 60, [0, 14, -4], 200, 0, 0, q); const t1 = performance.now(); s.tekenpunt(0, 3, 'B'); return { a: t1 - t0, b: performance.now() - t0, n: s.stepsTaken - n, drukt: s.druk.drukt }; };
+        const r0 = s.p.needleRadius; const hand = naald ? [0, -0.2, -4 + r0] : [0, 14, -4]; const hoek = naald ? 180 : 200; const one = (q) => { const t0 = performance.now(); const n = s.stepsTaken; s.update(1 / 60, hand, hoek, 0, 0, q); s.tekenpunt(0, 3, 'B'); return { b: performance.now() - t0, n: s.stepsTaken - n, drukt: s.druk.drukt }; };
+        if (naald) for (let i = 0; i < 30; i++) s.update(1 / 60, [0, 2 - (2.2 * i) / 29, -4 + r0], 180, 0, 0, { ...f(0), p: [-7.5, 2, 5] });
         for (let i = 0; i < 12; i++) one({ ...f(0), p: [f(0).p[0], 0.5, f(0).p[2]] });
         const eerste = one(f(0));
         const uit = [];
         for (let i = 1; i <= 182; i++) uit.push(one(f(i)));
-        return { klaar, eerste: eerste.a, uit };
-      }, [open]);
+        return { klaar, eerste: eerste.b, uit };
+      }, [open, naald]);
       if (!r.uit.every((q) => q.n === 2 && q.drukt)) failed = true;
-      st.push(...r.uit.map((q) => q.a / 2));
+      st.push(...r.uit.map((q) => q.b / 2));
       bb.push(...r.uit.map((q) => q.b));
       eerste.push(`${fmt(r.eerste)}${r.klaar ? '' : ' (reacties nog niet allemaal klaar)'}`);
       await p.close();
     }
     const g = st.reduce((x, y) => x + y, 0) / st.length;
     alle.push(g);
-    console.log(`${weefsel}, pincet ${open ? `${open} mm open` : 'dicht'} (n = ${st.length} beelden): per stap gemiddeld ${fmt(g)} ms (L25: hoogstens 4 ms), mediaan ${fmt(quant(st, 0.5))}, p95 ${fmt(quant(st, 0.95))}, hoogste ${fmt(Math.max(...st))} ms; per beeld met uitlezing p95 ${fmt(quant(bb, 0.95))} ms; het beeld van het eerste contact ${eerste.join(' / ')} ms`);
+    console.log(`${weefsel}, pincet ${open ? `${open} mm open` : 'dicht'}${naald ? ', naald 0,2 mm in het weefsel' : ''} (n = ${st.length} beelden): per stap gemiddeld ${fmt(g)} ms (L25: hoogstens 4 ms), mediaan ${fmt(quant(st, 0.5))}, p95 ${fmt(quant(st, 0.95))}, hoogste ${fmt(Math.max(...st))} ms; per beeld met uitlezing gemiddeld ${fmt(bb.reduce((x, y) => x + y, 0) / bb.length)}, p95 ${fmt(quant(bb, 0.95))} ms; het beeld van het eerste contact ${eerste.join(' / ')} ms`);
   }
   await b.close();
   if (failed) console.error('De meting is niet geldig: niet in elk beeld twee stappen met een drukkend pincet.');

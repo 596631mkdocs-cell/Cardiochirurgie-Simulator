@@ -8,7 +8,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { attemptOf, exportAttempt, newAttempt, readExport, replayAttempt, restoreBefore } from './attempt';
 import { DrukToestand, type DrukPunt } from './druk';
-import type { ForcepsPose, ForcepsSpec } from './forceps';
+import { forcepsTips, type ForcepsPose, type ForcepsSpec } from './forceps';
 import { driveIdeal } from './holder';
 import { forcepsSpec, holderSpec, needleSpec, TASK_NEEDLES, withNeedle } from './needles';
 import { orParams } from './params';
@@ -240,6 +240,109 @@ describe('Ronde 10.3a L18: één oppervlak, op de snede met een tafel', () => {
   }, 60_000);
 });
 
+describe('Ronde 10.3a: tegenlezing', () => {
+  it('T1 wanden: ook bij een open, gedraaid pincet over de wond gaan de wanden nergens door elkaar (ribben die elkaar kruisen)', () => {
+    const cases: [WeefselId, Vec3, number, number][] = [
+      ['atrium', [-1.5, -1.55, 0], 4, 120], ['atrium', [-1.5, -1.2, 0], 4, 120], ['atrium', [-1.5, -0.8, 0], 4, 120],
+      ['atrium', [0, -1.6, 1.5], 3, 105], ['kussen', [-3.5, -0.95, 0], 4, 45], ['aorta', [-1.5, -0.55, 0], 4, 120],
+    ];
+    for (const [w, p, open, turn] of cases) {
+      const { sim, f } = start(w);
+      naar(sim, { ...f, p: [p[0], 1, p[2]], open, turn }, { p }, 8);
+      expect(druk(sim).drukt).toBe(true);
+      controle(druk(sim), [...druk(sim).stand], `${w} ${JSON.stringify(p)} ${open} ${turn}`);
+    }
+    let seed = 14;
+    const r = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (const w of ['atrium', 'kussen'] as const) {
+      const d = druk(start(w).sim);
+      for (let i = 0; i < 60; i++) {
+        const [x, z, open, h] = [(r() - 0.5) * 12, (r() - 0.5) * 4, 1 + 6 * r(), 2 * Math.PI * r()];
+        const max = w === 'atrium' ? 1.7 : 1.1;
+        const tips = [-1, 1].map((k) => ({ x: x + (k * open * Math.cos(h)) / 2, z: z + (k * open * Math.sin(h)) / 2, depth: 0.1 + (max - 0.1) * r() }));
+        d.zet(tips);
+        controle(d, tips, `${w} ${i} ${JSON.stringify(tips)}`);
+      }
+    }
+  }, 300_000);
+
+  it('T2 sprong: twee punten schuin over de wond, in stappen van 0,0002 mm: geen enkele richting springt', () => {
+    for (const [w, D, van] of [['atrium', 1.5, 0.36], ['kussen', 0.95, 0.475]] as const) {
+      const d = druk(start(w).sim);
+      let vorig: number[] | null = null;
+      for (let i = 0; i <= 120; i++) {
+        const s = van + i * 0.0002;
+        d.zet([{ x: s - 1, z: -1.73, depth: D }, { x: s + 1, z: 1.73, depth: D }]);
+        const nu = (['A', 'B'] as const).flatMap((k) => [...d.verplaatsing(0.5, 0, k), ...d.verplaatsing(-0.5, 0, k)]);
+        if (vorig) nu.forEach((v, q) => expect(Math.abs(v - ((vorig as number[])[q] as number)), `${w} s ${s.toFixed(4)}, ${q}`).toBeLessThan(0.02));
+        vorig = nu;
+      }
+    }
+  }, 120_000);
+
+  it('T5 puls: boven 120 beelden per seconde telt een puls ook met de naald in het pincet, en vlak voor het pakken van een rand', () => {
+    const { sim, f } = start();
+    const g = { ...f, open: 4 };
+    sim.update(1 / 120, PARK, 200, 0, 0, { ...g, p: [0, 0.2, 1] });
+    for (const q of [{ p: [0, -1.6, 1] as Vec3, open: 4 }, { p: [0, -0.5, 1] as Vec3, open: 0 }]) sim.update(1 / 1000, PARK, 200, 0, 0, { ...g, ...q });
+    for (let i = 0; i < 3; i++) sim.update(1 / 120, PARK, 200, 0, 0, { ...g, p: [0, -0.5, 1], open: 0 });
+    expect(sim.greep).not.toBeNull();
+    expect(sim.teHard).toBe(1);
+    expect(sim.forcepsPeak).toBeCloseTo(indentForce(sim.p, 1.6), 9);
+  }, 60_000);
+
+  it('T6 naast het blok: een punt voorbij de rand drukt nergens op: geen kracht, geen fout, geen deuk', () => {
+    for (const p of [[0, -2, 20], [0, -2, 25], [35, -2, 0]] as Vec3[]) {
+      const { sim, f } = start();
+      naar(sim, { ...f, p: [p[0], 1, p[2]] }, { p });
+      expect([sim.forcepsForce, sim.forcepsPeak, sim.teHard, sim.deform.forceps.length, druk(sim).drukt], JSON.stringify(p)).toEqual([0, 0, 0, 0, false]);
+    }
+  }, 60_000);
+
+  it('T7 twee punten: een open pincet geeft door de simulatie twee deuken, elk zo diep als zijn punt', () => {
+    const { sim, f } = start();
+    naar(sim, { ...f, yaw: 0, open: 5 }, { p: [0, -0.7, 5] });
+    expect(druk(sim).stand.length).toBe(2);
+    for (const t of forcepsTips(sim.forceps as ForcepsPose)) expect(sim.tekenpunt(t[0], t[2], t[2] > 0 ? 'B' : 'A')[1]).toBeCloseTo(t[1], 3);
+  }, 60_000);
+
+  it('T7 hangt: zit de naald in een losgelaten rand, dan drukt het pincet op het hele kussen en niet op de snede', () => {
+    const { sim, f } = start();
+    expect(sim.grasp(0.06, 90)).toBe(true);
+    const g = naar(sim, naar(sim, { ...f, open: 4 }, { p: [0, -1, -1], open: 4 }), { open: 0 });
+    expect(sim.greep?.zijde).toBe('A');
+    const r = sim.p.needleRadius;
+    const half = (Math.acos((r - 2) / r) * 180) / Math.PI;
+    for (let k = 0; k < 30; k++) sim.update(FRAME, [0, r + 4 - (6 * k) / 29, 0], 270 - half - 20, 0, 0, g);
+    for (let t = 270 - half - 20; t < 270 - half + 30; t += 0.5) sim.update(FRAME, [0, r - 2, 0], t, 0, 0, g);
+    expect(sim.holes.length).toBe(1);
+    const c = sim.pose();
+    for (let i = 0; i < 12; i++) sim.update(FRAME, c.c, c.theta, 0, 0, { ...g, open: Math.min(4, i), p: [3, -0.8, -5] });
+    expect(sim.events.some((e) => /de rand hangt aan de naald/.test(e.text))).toBe(true);
+    expect(sim.forcepsForce).toBeGreaterThan(0.5);
+    expect(druk(sim).drukt).toBe(false);
+    expect((sim.kussen as NonNullable<OrSim['kussen']>).oppervlak(3, -5)[1]).toBeLessThan(-0.1);
+  }, 60_000);
+
+  it('T7 samen: beweegt een van beide handen, dan verandert de gezamenlijke tekening mee; en het weefsel zakt onder de naald niet dieper dan een van beide het duwt', () => {
+    const { sim, f } = start();
+    const r = sim.p.needleRadius;
+    const beeld = (naald: number, dz: number) => {
+      sim.update(FRAME, [0, naald, -4 + r], 180, 0, 0, { ...f, p: [0, -0.9, -4 + dz] });
+      return sim.tekenpunt(0, -4, 'A')[1];
+    };
+    for (let y = 2; y > -0.2; y -= 0.1) beeld(y, 3);
+    const ver = beeld(-0.22, 3);
+    expect(sim.phase).toBe('indrukken');
+    const dicht = beeld(-0.22, 2);
+    expect(dicht).toBeLessThan(ver - 0.05);
+    const alleen = Math.min((sim.kussen as NonNullable<OrSim['kussen']>).oppervlak(0, -4)[1], druk(sim).verplaatsing(0, -4, 'A')[1]);
+    expect(dicht).toBeGreaterThan(alleen - 0.05);
+    // And back: the same picture as before.
+    expect(beeld(-0.22, 3)).toBeCloseTo(ver, 3);
+  }, 60_000);
+});
+
 describe('Ronde 10.3a L22: te hard', () => {
   it.each(['kussen', 'atrium', 'aorta'] as const)('L22 grens: %s: net onder de grens 0 fouten, net erboven 1; drie keer te hard is 3', (w) => {
     const { sim, f } = start(w);
@@ -260,7 +363,7 @@ describe('Ronde 10.3a L22: te hard', () => {
     expect(sim.metrics().find((m) => m.id === 'pincet_te_hard')?.value).toBe(3);
     expect(sim.metrics().find((m) => m.id === 'fouten')?.value).toBe(3);
     // Message, panel (the attempt's own value) and debrief name the same number, and that it has no source.
-    expect(teHard(sim)[0]?.text).toMatch(/1,5 N/);
+    expect(teHard(sim)[0]?.text).toMatch(/drukt te hard op het weefsel: 1,50 N, meer dan 1,5 N/);
     expect(teHard(sim)[0]?.text).toMatch(/modelgrens zonder bron/);
     const m = sim.metrics().find((x) => x.id === 'pincet_te_hard');
     expect(`${m?.target} ${m?.note}`).toMatch(/1,5 N.*modelgrens zonder bron/);

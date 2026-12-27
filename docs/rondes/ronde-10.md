@@ -769,9 +769,10 @@ rekentijd niet, dan het hele kussen met een label. (2) Het weefsel naast het pin
 Gebouwd op `ronde-10-3a-tafel`, vanaf `main` `1b40628`; model `ok-10.3a`. Verslag: `docs/verslag-ronde-10.md`, deel 10.3a.
 Aannames A356–A361, vragen V283 en V284. Keuzes en afwijkingen, elk terug te draaien:
 
-1. **De snede met tafel haalt de rekentijd; de terugval is niet nodig.** Exact opgelost, geen benadering.
+1. **De snede met tafel haalt de rekentijd op het kussen; de terugval is niet gebruikt.** Exact opgelost, en alleen als iets het
+   oppervlak leest. Het atrium met een open pincet zit op 4,7 ms per stap; voor 10.3b, waar de naald elke stap leest, moet dat omlaag.
 2. **De wanden schuiven langs elkaar.** Vaste paren van knopen gaven tot 0,17 mm overlap en 0,2 mm verschil met de referentie. Nu
-   geldt knoop tegen vlak, zoals in de greep na review R11.2 (B1).
+   geldt knoop tegen vlak en rib tegen rib, zoals in de greep na review R11.2 (B1).
 3. **Een punt over de wond** neemt de andere rand mee met een oplopende onderkant (A359). Zonder die oploop sprong de rand 0,3 mm.
 4. **De deuk bij het pakken van een rand** is die van de druk, zodat er bij het sluiten niets verspringt. De greep zelf (krachten,
    glippen, vorm) is ongewijzigd.

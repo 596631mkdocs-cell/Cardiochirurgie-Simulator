@@ -14,7 +14,7 @@
  *   So the other edge meets the point without a jump.
  * - The walls slide past each other when one edge sinks. So a contact between them is a node of one wall against the face of the
  *   other that it faces now, as in the grasp (review R11.2, B1). The solution starts from the walls as they lie at rest; where they
- *   slid or overlap, the faces are sought again and it is solved again (`WAND_RONDES`). Always from the same start, so a pose
+ *   slid or overlap, the faces (and the edges of the two walls that cross each other, tegenlezing T1) are sought again and it is solved again (`WAND_RONDES`). Always from the same start, so a pose
  *   of the forceps has one answer, whatever came before.
  * - Contacts push and never pull (a linear complementarity problem). It is solved exactly by block pivoting, starting from
  *   the contacts of the last step, which decides how fast the answer comes and not what it is (up to rounding).
@@ -32,7 +32,7 @@ const GRID_EPS = 1e-9;
 /** The patch of round 11.1 reaches this many σ, shifted to zero there. */
 const REACH = 3;
 /** Structural: a gap or push smaller than this fraction of the largest in the problem is rounding, not a violation. */
-const LCP_EPS = 1e-10;
+const LCP_EPS = 1e-8;
 /** Structural: block pivoting flips all violations at once this many times without progress before it flips one at a time. */
 const BLOCK_TRIES = 8;
 /** Structural: rounds of pivoting before the solver gives up (never reached in the tests). */
@@ -42,11 +42,13 @@ const MAX_ROUNDS = 2000;
  * (two points on one place, a node and the face its twin belongs to) stay solvable. Not a stiffness.
  */
 const EIGEN_GIVE = 1e-9;
+/** Structural: the same for a contact between the walls, of which several can say almost the same (nodes and crossings of one spot). */
+const WAND_GIVE = 1e-6;
 /**
  * Structural: how often at most the faces the walls' nodes lie against are sought again; and when that is done: no node of a wall
  * deeper than this in the other (mm; the drawing may show 0,05), and no face moved further than this along the wall (mm).
  */
-const WAND_RONDES = 8;
+const WAND_RONDES = 16;
 const WAND_TOL = 0.01;
 const SCHUIF_TOL = 0.05;
 /** Structural: two twins of the walls closer together than this along the wall (mm) are one contact. */
@@ -73,6 +75,10 @@ export class DrukBasis {
   readonly dubbel: { w: number; twin: number; i: number; kant: 0 | 1 }[] = [];
   /** Per side and column of the mesh: the drawn triangles of the wall between that column and the next (places in `wand`). */
   readonly vlakken: [number[][], number[][]];
+  /** Per side and column: the edges of those triangles (pairs of places in `wand`), numbered over the whole side. */
+  readonly ribben: [number[][], number[][]];
+  /** The edges of a side, each as two places in `wand`. */
+  readonly rib: [number[], number[]] = [[], []];
   private readonly uitDof: Int32Array;
   private readonly conDof: Int32Array;
   private readonly opp = new Map<number, Kolom>();
@@ -105,6 +111,20 @@ export class DrukBasis {
       }
     }
     this.wand = Int32Array.from(wand);
+    this.ribben = [this.vlakken[0].map(() => []), this.vlakken[1].map(() => [])];
+    for (const kant of [0, 1] as const) {
+      const gezien = new Set<number>();
+      this.vlakken[kant].forEach((tri, i) => {
+        for (let t = 0; t < tri.length; t += TRI) for (const [a, b] of [[0, 1], [1, 2], [0, 2]] as const) {
+          const [p, q] = [tri[t + a] as number, tri[t + b] as number];
+          const key = Math.min(p, q) * wand.length + Math.max(p, q);
+          if (gezien.has(key)) continue;
+          gezien.add(key);
+          (this.ribben[kant][i] as number[]).push(this.rib[kant].length / 2);
+          this.rib[kant].push(p, q);
+        }
+      });
+    }
     for (let i = 0; i <= m.nx; i++) for (let j = 0; j <= m.ny; j++) {
       const g = m.node(i, j, m.kc);
       const a = m.copyA[g] as number;
@@ -222,10 +242,11 @@ function cel(a: number[], v: number): number {
 interface Voorwaarde { d: number; lees: [number, number][]; vlek: [number, number][]; con: Float64Array }
 
 /**
- * The contacts between the walls in one round, by their place in `DrukBasis.dubbel`: whether that node has one (`aan`), whether it is
- * still the one with its twin at rest (`rust`), and the node and the face it lies against as terms of the gap.
+ * The contacts between the walls in one round. First the nodes, by their place in `DrukBasis.dubbel`: whether that node has one (`aan`), whether it is
+ * still the one with its twin at rest (`rust`), and the node and the face it lies against as terms of the gap. Then, as many places
+ * again, crossings of an edge of one wall with an edge of the other; `kruis` says which.
  */
-interface Wandcontact { aan: Uint8Array; rust: Uint8Array; knoop: Int32Array; gewicht: Float64Array }
+interface Wandcontact { kruis: number[]; aan: Uint8Array; rust: Uint8Array; knoop: Int32Array; gewicht: Float64Array }
 
 /** The pad of one attempt with the forceps pressing on it. */
 export class DrukToestand {
@@ -244,12 +265,14 @@ export class DrukToestand {
   private duw = new Float64Array(0);
   private veld: Float64Array | null = null;
   private sleutel = '';
+  private wacht = false;
   /** Per round of the walls what it ended with in the last step: the contacts that pushed (where the same round starts now) and their factor. */
-  private readonly vorige: { tafel: number[]; wand: number[]; raakt: boolean[]; factor: Factor }[] = [];
+  private readonly vorige: { tafel: number[]; wand: number[]; raakt: boolean[]; kruis: number[]; factor: Factor }[] = [];
   private readonly stap: number;
   private readonly werk: Factor;
   private readonly rust: Wandcontact;
   /** The contacts between the walls found for this pose so far (by node of `wand`): one that was found stays. */
+  private readonly kruisingen = new Map<number, { knoop: number[]; gewicht: number[] }>();
   private readonly gezien = new Map<number, { knoop: Int32Array; gewicht: Float64Array }>();
   /** How many rounds the last solve took, and how often the faces of the walls were sought (for the measurement). */
   rondes = 0;
@@ -258,14 +281,14 @@ export class DrukToestand {
   /** `tafel: false` takes the table away, `wanden: false` keeps the walls as they lay at rest (structural, for the mutation tests of L18 only). */
   constructor(readonly mesh: WondMaas, readonly sigma: number, readonly halveBreedte: number, readonly oploop: number, private readonly opts: { tafel?: boolean; wanden?: boolean } = {}) {
     this.basis = drukBasisFor(mesh, sigma);
-    this.stap = this.basis.los.length + this.basis.dubbel.length;
+    this.stap = this.basis.los.length + 2 * this.basis.dubbel.length;
     this.werk = new Factor(this.stap);
     this.rust = this.wandInRust();
   }
 
   /** Whether a point presses now. */
   get drukt(): boolean {
-    return this.punten.length > 0;
+    return this.tips.length > 0;
   }
 
   /** The points that press now. */
@@ -284,6 +307,7 @@ export class DrukToestand {
     this.lam = new Float64Array(0);
     this.duw = new Float64Array(0);
     this.veld = null;
+    this.wacht = false;
     this.sleutel = '';
   }
 
@@ -350,10 +374,15 @@ export class DrukToestand {
     return y;
   }
 
+  /** Whether (x, z) lies over the block (tegenlezing T6: past its edge a point presses on nothing). */
+  opBlok(x: number, z: number): boolean {
+    const { xs, zs } = this.mesh.spec;
+    return Math.abs(x) < (xs[xs.length - 1] as number) && Math.abs(z) < (zs[zs.length - 1] as number);
+  }
+
   /** The points of the forceps in the tissue in this step (none: at rest). */
   zet(tips: readonly DrukPunt[]) {
-    const { xs, zs, x0, x1 } = this.mesh.spec;
-    const on = tips.filter((t) => t.depth > 0 && Math.abs(t.x) < (xs[xs.length - 1] as number) && Math.abs(t.z) < (zs[zs.length - 1] as number));
+    const on = tips.filter((t) => t.depth > 0 && this.opBlok(t.x, t.z));
     const sleutel = on.map((t) => `${t.x},${t.z},${t.depth}`).join(';');
     if (sleutel === this.sleutel) return;
     if (!on.length) {
@@ -363,6 +392,18 @@ export class DrukToestand {
     this.sleutel = sleutel;
     this.tips = on.map((t) => ({ ...t }));
     this.veld = null;
+    this.wacht = true;
+  }
+
+  /**
+   * The equilibrium for the points as they are now, made when something reads it: a pose has one answer, so a step in which nothing
+   * reads the surface needs none.
+   */
+  private zorg() {
+    if (!this.wacht) return;
+    this.wacht = false;
+    const { x0, x1 } = this.mesh.spec;
+    const on = this.tips;
     const conds: Voorwaarde[] = [];
     for (const t of on) {
       const side: Zijde = t.z > 0 ? 'B' : 'A';
@@ -379,6 +420,7 @@ export class DrukToestand {
     this.rondes = 0;
     this.gezocht = 0;
     this.gezien.clear();
+    this.kruisingen.clear();
     this.losOp(this.rust);
     while (this.opts.wanden !== false && this.gezocht < WAND_RONDES) {
       const c = this.zoekWanden();
@@ -396,8 +438,8 @@ export class DrukToestand {
   }
 
   private leeg(): Wandcontact {
-    const n = this.basis.dubbel.length;
-    return { aan: new Uint8Array(n), rust: new Uint8Array(n), knoop: new Int32Array(TERMEN * n), gewicht: new Float64Array(TERMEN * n) };
+    const n = 2 * this.basis.dubbel.length;
+    return { kruis: [], aan: new Uint8Array(n), rust: new Uint8Array(n), knoop: new Int32Array(TERMEN * n), gewicht: new Float64Array(TERMEN * n) };
   }
 
   /** Contact r is the one of the walls at rest: the node of wall A against its twin. */
@@ -428,6 +470,7 @@ export class DrukToestand {
     for (const q of this.opWand) duwt[q] = 1;
     const uit = this.leeg();
     let klaar = true;
+    const schoof = new Uint8Array(this.mesh.nx + 2);
     for (let r = 0; r < b.dubbel.length; r++) {
       const { w, twin, i, kant } = b.dubbel[r] as DrukBasis['dubbel'][number];
       const px = P[DIM * w] as number;
@@ -439,6 +482,7 @@ export class DrukToestand {
       const was = this.gezien.get(w);
       // A node that has hardly slid off its twin keeps it, once per pair (unless it got a face of its own in this pose).
       const slip = Math.hypot(px - (P[DIM * twin] as number), py - (P[DIM * twin + 1] as number));
+      if (slip >= TWEELING) schoof[i] = 1;
       if (!was && slip < TWEELING && !this.gezien.has(twin)) {
         if (sgn * (pz - (P[DIM * twin + 2] as number)) < -WAND_TOL) klaar = false;
         if (kant) continue;
@@ -491,7 +535,57 @@ export class DrukToestand {
       this.gezien.set(w, { knoop: uit.knoop.slice(at, at + TERMEN), gewicht: uit.gewicht.slice(at, at + TERMEN) });
       uit.aan[r] = 1;
     }
+    // Only once the nodes are right: before that nearly every edge overlaps, and the nodes put most of them right.
+    if (this.zoekRibben(P, klaar, schoof)) klaar = false;
+    for (const [key, k] of this.kruisingen) {
+      const r = b.dubbel.length + uit.kruis.length;
+      if (r >= uit.aan.length) break;
+      uit.kruis.push(key);
+      uit.aan[r] = 1;
+      uit.knoop.set(k.knoop, TERMEN * r);
+      uit.gewicht.set(k.gewicht, TERMEN * r);
+    }
     return klaar ? null : uit;
+  }
+
+  /**
+   * Tegenlezing T1 (les 44): two walls can pass through each other where an edge of one crosses an edge of the other, with every node
+   * clear (`schoof`: the columns of nodes that slid; elsewhere the edges lie as at rest). Such a crossing becomes a contact when it overlaps, and stays one for this pose. Whether any overlaps now.
+   */
+  private zoekRibben(P: Float64Array, nieuw: boolean, schoof: Uint8Array): boolean {
+    if (!nieuw && !this.kruisingen.size) return false;
+    const b = this.basis;
+    const [ribA, ribB] = b.rib;
+    const nB = ribB.length / 2;
+    const at = (w: number, c: number) => P[DIM * w + c] as number;
+    let diep = false;
+    for (let i = 0; i < b.ribben[0].length; i++) if (schoof[i] || schoof[i + 1]) for (const ia of b.ribben[0][i] as number[]) {
+      const [a1, a2] = [ribA[2 * ia] as number, ribA[2 * ia + 1] as number];
+      const [ax, ay] = [at(a1, 0), at(a1, 1)];
+      const [dx, dy] = [at(a2, 0) - ax, at(a2, 1) - ay];
+      for (let j = Math.max(0, i - 1); j <= Math.min(b.ribben[1].length - 1, i + 1); j++) for (const ib of b.ribben[1][j] as number[]) {
+        const b1 = ribB[2 * ib] as number;
+        const b2 = ribB[2 * ib + 1] as number;
+        if (b1 === a1 || b1 === a2 || b2 === a1 || b2 === a2) continue;
+        const bx = at(b1, 0);
+        const by = at(b1, 1);
+        const ex = at(b2, 0) - bx;
+        const ey = at(b2, 1) - by;
+        const det = dx * ey - dy * ex;
+        if (!(Math.abs(det) > GRID_EPS)) continue;
+        const s = ((bx - ax) * ey - (by - ay) * ex) / det;
+        if (s < 0 || s > 1) continue;
+        const t = ((bx - ax) * dy - (by - ay) * dx) / det;
+        if (t < 0 || t > 1) continue;
+        const gap = (1 - t) * at(b1, 2) + t * at(b2, 2) - (1 - s) * at(a1, 2) - s * at(a2, 2);
+        const key = ia * nB + ib;
+        const had = this.kruisingen.has(key);
+        if (gap < -WAND_TOL && (nieuw || had)) diep = true;
+        else if (!had) continue;
+        this.kruisingen.set(key, { knoop: [b1, b2, a1, a2], gewicht: [1 - t, t, s - 1, -s] });
+      }
+    }
+    return diep;
   }
 
   /** Solve the pressing points with the table and these contacts between the walls. */
@@ -499,16 +593,18 @@ export class DrukToestand {
     const b = this.basis;
     const P = this.punten;
     const nl = b.los.length;
-    const nc = nl + b.dubbel.length;
+    const nn = b.dubbel.length;
+    const nc = nl + nn + W.kruis.length;
     const inF = new Uint8Array(nc);
     const eerste = this.opts.tafel === false ? nl : 0;
     // Where this round of the walls ended in the last step; a round that is new starts where the round before it ended.
     const beurt = this.gezocht;
-    const oud = (this.vorige[beurt] ??= { tafel: this.opTafel, wand: this.opWand, raakt: this.raakt, factor: new Factor(this.stap) });
+    const oud = (this.vorige[beurt] ??= { tafel: this.opTafel, wand: this.opWand, raakt: this.raakt, kruis: [], factor: new Factor(this.stap) });
     for (const q of oud.tafel) inF[q] = 1;
     const was = new Uint8Array(b.wand.length);
     for (const q of oud.wand) was[q] = 1;
     b.dubbel.forEach((q, r) => { if (W.aan[r] && was[q.w]) inF[nl + r] = 1; });
+    W.kruis.forEach((key, r) => { if (oud.kruis.includes(key)) inF[nl + nn + r] = 1; });
     const inT = oud.raakt.length === P.length ? [...oud.raakt] : P.map(() => true);
     if (!inT.some(Boolean)) inT.fill(true);
     // What a push of contact c does at every contact dof, and at the reading of each point (how deep).
@@ -539,7 +635,7 @@ export class DrukToestand {
       for (let e = TERMEN * (c - nl); e < TERMEN * (c - nl + 1); e++) g += (W.gewicht[e] as number) * (v[nl + (W.knoop[e] as number)] as number);
       return g;
     };
-    const A = (c: number, d: number): number => gapVan(conVan(c), d) * (c === d && c >= nl ? 1 + EIGEN_GIVE : 1);
+    const A = (c: number, d: number): number => gapVan(conVan(c), d) * (c === d && c >= nl ? 1 + WAND_GIVE : 1);
     const G = this.eigen;
     const scale = Math.max(...P.map((q) => q.d));
     // Pushes are compared on the scale of the push that a point alone needs.
@@ -597,9 +693,9 @@ export class DrukToestand {
         const opTafel: number[] = [];
         F.forEach((c, q) => { if (c < nl) { this.opTafel.push(c); opTafel.push(lam[q] as number); } });
         this.lam = Float64Array.from(opTafel);
-        this.opWand = F.filter((c) => c >= nl).map((c) => (b.dubbel[c - nl] as { w: number }).w);
+        this.opWand = F.filter((c) => c >= nl && c < nl + nn).map((c) => (b.dubbel[c - nl] as { w: number }).w);
         this.duw = duw;
-        Object.assign(oud, { tafel: this.opTafel, wand: this.opWand, raakt: inT });
+        Object.assign(oud, { tafel: this.opTafel, wand: this.opWand, raakt: inT, kruis: F.filter((c) => c >= nl + nn).map((c) => W.kruis[c - nl - nn] as number) });
         return;
       }
       let which = flip;
@@ -635,7 +731,8 @@ export class DrukToestand {
 
   /** The displacement of the surface that lies at (x, 0, z) at rest, on a side of the wound (mm). */
   verplaatsing(x: number, z: number, side: Zijde): V3 {
-    if (!this.punten.length) return [0, 0, 0];
+    if (!this.tips.length) return [0, 0, 0];
+    this.zorg();
     const v = this.lezing();
     const u: V3 = [0, 0, 0];
     for (const [n, w] of this.hoeken(x, z, side)) {
@@ -649,6 +746,7 @@ export class DrukToestand {
   wand(side: Zijde): V3[][] {
     const m = this.mesh;
     const { xs, x0, x1 } = m.spec;
+    this.zorg();
     const v = this.punten.length ? this.lezing() : null;
     const out: V3[][] = [];
     for (let j = m.ny; j >= 0; j--) {
@@ -669,6 +767,7 @@ export class DrukToestand {
   alles(): Float64Array {
     const m = this.mesh;
     const u = new Float64Array(DIM * m.n);
+    this.zorg();
     if (!this.punten.length) return u;
     const loads: [number, number, number][] = [];
     this.punten.forEach((p, i) => { for (const [n, w] of p.vlek) loads.push([n, 1, -w * (this.mu[i] as number)]); });

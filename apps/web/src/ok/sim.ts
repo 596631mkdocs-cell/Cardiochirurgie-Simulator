@@ -161,7 +161,7 @@ export const WEEFSEL_NOTE = 'Het kussen is quasi-statisch en lineair elastisch g
 /** Round 11.2a: what the panel and the debrief say about the wound and the grasp (P10). */
 export const wondNote = (w: Pick<WondParams, 'holdForce' | 'maxAngle' | 'tableSlack' | 'maxVolume' | 'helling'>): string => `De wond is een snede in een eigen maas van het kussen, waar alleen het pincet aan trekt. Ook die is quasi-statisch gerekend: losgelaten staat de rand direct terug, zonder naveren. De rand glipt uit het pincet bij een modelgrens zonder bron: de houdkracht (${nl(w.holdForce, 1)} N), een cel van de maas die te ver wordt samengedrukt of meer dan ${nl(w.maxVolume, 0)} keer haar rustvolume opgerekt, meer dan ${nl(w.maxAngle, 0)}° draaien sinds het sluiten, of de losse bodem meer dan ${nl(w.tableSlack, 1)} mm in de tafel. Onder de losse strook naast de wond ligt in dit model geen tafel: een vastgehouden rand die je aandrukt of naar binnen kantelt, zakt bijna zonder weerstand weg, tot hij bij die grens uit het pincet glipt. De wanden van de wond gaan niet door elkaar: elk punt van een wand bij de greep blijft aan zijn kant van het vlak van de andere wand, gemeten dwars op de wond; het contact duwt alleen dwars op de wond en kent geen wrijving. Hoe ver een rand meegaat voordat hij glipt, hangt ook af van waar langs de wond je pakt (het rooster van de maas). Het weefsel scheurt niet onder het pincet. De naald voelt de vastgehouden rand: een steek wordt gerekend in het plaatselijke stelsel van het weefsel waar de punt drukte (plek en helling van de rand op dat moment), en daar gelden de prik- en scheurwet van ronde 7. Alleen de punt wordt zo star gelezen; lijf en kaken voelen het weefsel waar ze zijn. De greep maakt het weefsel onder de naald niet stijver. Een steek die in de vastgehouden rand begint, wordt helemaal in dat stelsel gerekend, ook het stuk dat de wond over gaat naar de andere rand; een steek die in de andere rand begint, ziet de vastgehouden rand niet. Laat het pincet los terwijl de naald, met een insteek die je in de vastgehouden rand maakte, in het stuk van de rand zit dat het pincet meenam, dan blijft de rand staan zoals het pincet hem liet tot de naald eruit is: hij volgt de naald niet, en opnieuw pakken kan dan niet. Het loslaten zelf scheurt de rand niet; beweegt de naald daarna zijwaarts, dan scheurt de hangende rand volgens dezelfde wet als een vastgehouden rand (hoe een losse rand met de naald meegeeft, zit niet in het model). Gaat zo'n steek de wond over, dan komt de naald op het scherm niet uit waar het uitsteekgat op de overkant getekend wordt: bij een ver gekantelde rand komt de punt in de lucht uit. De app meldt dat bij de uitsteek. Komt de naald binnen de helft van de streefhap van dat gat uit, dan telt de steek; verder weg kan het model niet beoordelen of de naald de andere rand vatte, en dan telt de hap niet als steek en niet als fout. Boven een ver gekantelde rand ziet de naald de rand pas vlak erboven; onder een opgetilde rand ziet ze geen weefsel van die rand. De helling die de naald leest, is gemiddeld over ${nl(w.helling, 1)} mm. Bij het doorhalen rekent het model met een vlakke rand. De naald merkt de snede niet: hij gaat eronder door als door heel weefsel. Eversiehoek, til en kracht van de greep zijn modelwaarden (placeholder); de krachtschaal hangt aan de stijfheid van het kussen, waarvoor geen meting is.`;
 /** Round 11.2a: what the forceps does and does not do yet, for the panel (P10). */
-export const PINCET_GRENZEN = 'Het pincet beweegt, opent en sluit (C) en drukt het weefsel in. Sluit het in taak T1 op een wondrand, dan pakt het die vast: tillen en kantelen (Shift en het wiel, Q en E) everteert de rand, openen laat los. Ver everteren lukt alleen als je tegelijk tilt en kantelt, alsof de rand om een scharnier naast de wond draait; alleen kantelen of alleen tillen laat de rand eerder glippen. Sluit het in taak T1 om de naald (het deel buiten het weefsel, niet op de punt en niet waar de naaldvoerder hem houdt), dan pakt het de naald, ook als er een wondrand binnen bereik is: één pincet houdt één ding. Houdt alleen het pincet de naald, dan volgt de naald het pincet star, en na de uitsteek draait het wiel hem langs zijn boog; G laadt hem in de naaldvoerder, openen (C) geeft hem over. Houden beide de naald, dan trekken ze aan elkaar: alleen een verschil in plaats telt, niet in draaiing (A347). De naald glipt uit het pincet boven de houdkracht, een modelgrens zonder bron (besluit 18); de naald buigt niet en draait niet in het pincet. Laat niemand de naald vast buiten het weefsel, dan valt hij (één fout). In taak MA pakt het pincet de naald nog niet. Drukt het pincet in taak T1 op het weefsel, dan zakt de rand aan die kant en de overkant niet; de losse rand naast de snede ligt daarbij op een tafel, een harde ondergrond (modelkeuze zonder bron). De naald voelt die druk nog niet: tegendruk verandert de prikkracht en de hoek nog niet. Het weefsel naast het pincet wordt niet stijver, het beschadigt niet onder het pincet en schuift er niet onder weg. Hangt een losgelaten rand nog aan de naald, dan drukt het pincet niet op de snede maar op het hele kussen. Te hard drukken is één fout per keer, behalve in de prothese; de grens is een modelgrens zonder bron. In T0 en MA drukt het pincet zoals voorheen, op een heel oppervlak en zonder fout voor te hard drukken. De instrumenten raken elkaar nog niet: ze gaan door elkaar heen.';
+export const PINCET_GRENZEN = 'Het pincet beweegt, opent en sluit (C) en drukt het weefsel in. Sluit het in taak T1 op een wondrand, dan pakt het die vast: tillen en kantelen (Shift en het wiel, Q en E) everteert de rand, openen laat los. Ver everteren lukt alleen als je tegelijk tilt en kantelt, alsof de rand om een scharnier naast de wond draait; alleen kantelen of alleen tillen laat de rand eerder glippen. Sluit het in taak T1 om de naald (het deel buiten het weefsel, niet op de punt en niet waar de naaldvoerder hem houdt), dan pakt het de naald, ook als er een wondrand binnen bereik is: één pincet houdt één ding. Houdt alleen het pincet de naald, dan volgt de naald het pincet star, en na de uitsteek draait het wiel hem langs zijn boog; G laadt hem in de naaldvoerder, openen (C) geeft hem over. Houden beide de naald, dan trekken ze aan elkaar: alleen een verschil in plaats telt, niet in draaiing (A347). De naald glipt uit het pincet boven de houdkracht, een modelgrens zonder bron (besluit 18); de naald buigt niet en draait niet in het pincet. Laat niemand de naald vast buiten het weefsel, dan valt hij (één fout). In taak MA pakt het pincet de naald nog niet. Drukt het pincet in taak T1 op het weefsel, dan zakt de rand aan die kant en de overkant niet; de losse rand naast de snede ligt daarbij op een tafel, een harde ondergrond (modelkeuze zonder bron). De naald voelt die druk nog niet: tegendruk verandert de prikkracht en de hoek nog niet. Het weefsel naast het pincet wordt niet stijver, het beschadigt niet onder het pincet en schuift er niet onder weg. Hangt een losgelaten rand nog aan de naald, dan drukt het pincet niet op de snede maar op het hele kussen. De druk in het paneel, waarmee ook te hard wordt beoordeeld, volgt alleen uit de diepte van de diepste punt; dat de losse rand meegeeft of dat er twee punten drukken, telt daarin niet mee. Te hard drukken is één fout per keer, behalve in de prothese; de grens is een modelgrens zonder bron. In T0 en MA drukt het pincet zoals voorheen, op een heel oppervlak en zonder fout voor te hard drukken. De instrumenten raken elkaar nog niet: ze gaan door elkaar heen.';
 /** Round 10.2: who holds the needle. */
 export type Houder = 'naaldvoerder' | 'beide' | 'pincet' | 'niemand';
 export const HOUDER_NL: Record<Houder, string> = { naaldvoerder: 'de naaldvoerder', beide: 'naaldvoerder en pincet', pincet: 'het pincet', niemand: 'niemand' };
@@ -460,7 +460,7 @@ const DRUK_PREP_DEEL = 0.6;
 const DRUK_PREP_MAX = 12;
 /** Round 10.3, structural: at most this many turns to draw needle and forceps together, and when they are done (mm; far below what is drawn). */
 const SAMEN_RONDES = 40;
-const SAMEN_KLAAR = 1e-3;
+const SAMEN_KLAAR = 0.01;
 /** Round 11.2a: the two edges of the wound in words (the markers put the entry on side A). */
 const ZIJDE_NL: Record<Zijde, string> = { A: 'insteekkant', B: 'uitsteekkant' };
 /** Round 11.2a: the limits at which an edge slips out of the forceps, in the order in which a tie is decided. */
@@ -897,6 +897,7 @@ export class OrSim {
   private drukVorig: { t: number; depth: number } | null = null;
   /** Round 10.3: what is drawn while forceps and needle press together (made when first asked for in a step). */
   private samen: { druk: DrukToestand; kussen: KussenToestand } | null = null;
+  private samenBeeld: { druk: DrukToestand; kussen: KussenToestand } | null = null;
   private samenKlaar = false;
   readonly wp: WondParams;
   greep: { zijde: Zijde; hoek: number; til: number; kracht: number; moment: number } | null = null;
@@ -1902,7 +1903,7 @@ export class OrSim {
     } else {
       const tips = next.open > 0 ? forcepsTips(next) : [next.p];
       tips.forEach((tip, i) => {
-        if (tip[1] >= 0) return;
+        if (tip[1] >= 0 || (this.druk && !this.druk.opBlok(tip[0], tip[2]))) return;
         dents.push({ p: [tip[0], 0, tip[2]], depth: -tip[1] });
         deepest = Math.max(deepest, -tip[1]);
         // Round 11.1: each point presses its own patch of the pad (the tissue gives way under it); the forceps does not
@@ -1929,11 +1930,12 @@ export class OrSim {
     if (!this.druk || !spec || !this.started) return;
     const max = spec.maxOpening;
     const diep = (f: ForcepsPose): number => {
-      const g = { ...f, open: Math.max(0, Math.min(max, f.open)) };
-      return Math.max(0, ...(g.open > 0 ? forcepsTips(g) : [g.p]).map((q) => -q[1]));
+      const g = { ...f, open: this.pincetNaald ? this.draadDikte() : Math.max(0, Math.min(max, f.open)) };
+      return Math.max(0, ...(g.open > 0 ? forcepsTips(g) : [g.p]).filter((q) => this.druk?.opBlok(q[0], q[2])).map((q) => -q[1]));
     };
     const vorig = this.drukVorig;
-    const weg = this.held || this.pincetNaald ? [] : this.fTrail.filter((q) => !vorig || q.t > vorig.t).map((q) => ({ t: q.t, depth: diep(q.pose) }));
+    // Tegenlezing T5: up to the moment an edge is held.
+    const weg = this.fTrail.filter((q) => (!vorig || q.t > vorig.t) && (!this.held || q.t < this.held.t)).map((q) => ({ t: q.t, depth: diep(q.pose) }));
     weg.push({ t: this.t, depth: this.held ? 0 : deepest });
     let a = vorig;
     for (const b of weg) {
@@ -1946,7 +1948,7 @@ export class OrSim {
           const grens = indentFor(this.p, spec.pressLimit);
           const t = a && b.depth > a.depth && a.depth < grens ? a.t + ((b.t - a.t) * (grens - a.depth)) / (b.depth - a.depth) : b.t;
           this.teHard++;
-          this.log('fout', `Het pincet drukt te hard op het weefsel: meer dan ${nl(spec.pressLimit, 1)} N (modelgrens zonder bron). Til het pincet iets op.`, t);
+          this.log('fout', `Het pincet drukt te hard op het weefsel: ${nl(f, 2)} N, meer dan ${nl(spec.pressLimit, 1)} N (modelgrens zonder bron). Til het pincet iets op.`, t);
         }
       }
       a = b;
@@ -1965,22 +1967,25 @@ export class OrSim {
     if (!d || !k || !d.drukt) return null;
     // The needle leaves the pad alone: the forceps' own surface is the drawing.
     if (k.leeg) return { druk: d, kussen: k };
-    if (this.samenKlaar && this.samen) return this.samen;
+    if (this.samenKlaar && this.samenBeeld) return this.samenBeeld;
     if (!this.samen) this.samen = { druk: new DrukToestand(d.mesh, d.sigma, d.halveBreedte, d.oploop), kussen: new KussenToestand(k.mesh, k.minVolume) };
     const s = this.samen;
     const kant = (z: number): Zijde => (z > 0 ? 'B' : 'A');
-    s.druk.zet(d.stand);
+    // Tegenlezing T4: the forceps' own surface first; where the needle does not move it, no other solution is needed.
+    let nuDruk = d;
     let vorig = d.stand;
     for (let round = 0; round < SAMEN_RONDES; round++) {
-      k.naar(s.kussen, (p) => s.druk.verplaatsing(p.x, p.z, kant(p.z))[p.comp]);
+      k.naar(s.kussen, (p) => nuDruk.verplaatsing(p.x, p.z, kant(p.z))[p.comp]);
       const nu = d.stand.map((q) => ({ ...q, depth: Math.max(0, q.depth + s.kussen.oppervlak(q.x, q.z)[1]) }));
       const move = Math.max(...nu.map((q, i) => Math.abs(q.depth - (vorig[i] as DrukPunt).depth)));
-      s.druk.zet(nu);
-      vorig = nu;
       if (move < SAMEN_KLAAR) break;
+      s.druk.zet(nu);
+      nuDruk = s.druk;
+      vorig = nu;
     }
     this.samenKlaar = true;
-    return s;
+    this.samenBeeld = { druk: nuDruk, kussen: s.kussen };
+    return this.samenBeeld;
   }
 
   /**
