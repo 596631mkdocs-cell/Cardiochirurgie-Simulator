@@ -554,8 +554,6 @@ en L8 (de zin over het pincet). Verder geen enkele verwachting.
   beeldgrens in de stap valt. De tekst en de soort zijn exact gelijk.
 - De doorgetrokken lengte bij glippen (L14) is gelijk binnen 0,05 mm tussen beeldsnelheden, niet exact: het doorhalen
   volgt deelstappen die van de beeldsnelheid afhangen (ronde 10.0).
-- Bij de dubbele greep staat de naald in de stap van het glippen waar de houdkracht hem zette, geschaald langs het
-  verschil aan het eind van de stap (A349): een benadering als de handen binnen één stap van richting wisselen.
 - `kn + kp + kw` wordt niet bij het starten gecontroleerd op een positieve waarde (les 11): de registerbereiken houden
   hem positief, een handmatige nul niet.
 - Het pincet trekt de naald niet naar het midden van de punten; een naald die schuin tussen wijd open punten ligt, wordt
@@ -589,3 +587,28 @@ Uit de laatste `pnpm check` van deze sessie (na de tegenlezing, op `main` `95b2a
 (61 bestanden, waarvan `ronde10-2.test.ts` 29), `pnpm test:zwaar` 879 van 879, lint, typecheck en build groen. De
 end-to-end daarna opnieuw na één wijziging in `e2e/run.mjs` (Z in plaats van X om de plek van G te kiezen: de plek van
 het loslaten lag bij de punt): 424 van 424.
+
+# Herstel na review R10.2 (27 december 2026)
+
+Issue #124, branch `ronde-10-2-herstel`, model `ok-10.2.1`. Eerst nagespeeld met de invoer van de reviewer: alle
+bevindingen klopten. De tests staan in `ronde10-2.test.ts` onder "Review R10.2"; de negen tests van B1 tot en met B8 falen op de code van
+`ok-10.2`.
+
+| | Wat er mis was | Herstel | Nu |
+| --- | --- | --- | --- |
+| B1 | Bewoog de naaldvoerder, dan kreeg een scheur voorrang op eerder glippen | De stap wordt geknipt op het eerste grensmoment van beide handen; de rest gaat verder met wie de naald nog heeft | 3 mm in één stap: glippen op 6,664 ms (2,40 mm), dan pas de scheur; gelijk aan 300 kleine stappen |
+| B2 | Een geglipte naald ging de rest van de stap nog mee en scheurde het weefsel | Het moment van glippen wordt gezocht vóór de stap wordt uitgevoerd | 1,3, 3 en 6 mm: dezelfde stopplaats (1,22637 mm), één glip, geen scheur, geen val |
+| B3 | De eerste beweging na G telde niet mee | De nulstand ligt vast op het moment van pakken, ook bij C | Glippen na 50,000 ms bij elke beeldsnelheid, met en zonder pauze |
+| B4 | Sluiten tussen twee stappen pakte niet | De stand van het pincet bij de laatste stap blijft bewaard; ook aan het eind van een beeld wordt gepakt | Pakt bij 60 tot 1000 beelden per seconde, met elke geteste aanloop |
+| B5 | Een deel van het wiel ging verloren | De rest van de draai gaat mee naar de volgende stap | 30° bij elke beeldsnelheid |
+| B6 | Openen onder spanning verplaatste de naald | De naaldvoerder neemt de naald over waar hij staat | Geen sprong, met en zonder weefsel |
+| B7 | Gliptijd en duur volgden alleen de naaldvoerder | Eén tijdlijn voor beide handen; de duur loopt van pakken tot glippen | 0,5, 2 en 4,167 ms |
+| B8 | Het paneel noemde de eerste pakplek | Het paneel leest de plek van nu; de debrief houdt de eerste. De tekst biedt het wiel niet meer aan om de plek te kiezen | 0,9 mm wordt 3,0 mm na 30° |
+| B9 | "Bitgelijk" in L13 haalde de afronding niet | Tolerantie van 1e-9 s vastgelegd in L13 | – |
+
+**Extra gecontroleerd.** 98 willekeurige bewegingen (beide handen, pincet alleen, zwak weefsel, in de lucht) in één stap en in
+300 kleine: 96 gelijk. De andere twee stuitten op de bek van de naaldvoerder, waar de rest van een beweging vervalt (regel van 10.0,
+A355). Twintig van zulke gevallen staan als test vast. Een stap in de dubbele greep kost 2,5 tot 2,7 ms (was 2,5 ms).
+
+**Wat nog niet klopt.** Het bovenstaande geldt zolang het pincet de naald houdt. Houdt alleen de naaldvoerder hem, dan leest een
+stap met een scheur zijn moment nog lineair tussen begin en eind (N13 van 11.1).
