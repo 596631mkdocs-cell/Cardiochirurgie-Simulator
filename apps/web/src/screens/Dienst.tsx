@@ -6,7 +6,7 @@ import { audio } from '../audio/audio';
 import { Modal } from '../icu/Dialogs';
 import { MDO_CASES, MDO_SOURCES, rationaleCheck } from '../mdo/cases';
 import { navigate } from '../router';
-import { DIENSTEN, dienstLabel, dienstOverzicht, huidigeDienst, mdoConcept, openDienstDebrief, sluitDienst, startDienst, startKlok, stopKlok, wachtrijKnop, wachtrijRegel } from '../sim/dienst';
+import { DIENSTEN, dienstLabel, dienstOverzicht, huidigeDienst, mdoConcept, openDienstDebrief, sluitDienst, startDienst, startKlok, stopKlok, wachtrijKnop, wachtrijRegel, wachtrijZichtbaar } from '../sim/dienst';
 import { useApp } from '../store';
 import { AppHeader, P, Panel } from '../ui';
 import { IcuRun } from './Icu';
@@ -97,6 +97,7 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
   const overdracht = d.stilOm.includes('overdracht') && !ended;
   const paused = d.stilOm.includes('pauze');
   const nieuw = d.nieuw();
+  const zichtbaar = wachtrijZichtbaar(d);
   const focus: DienstFocus = ended ? terug : d.focus;
   const casus = MDO_CASES.find((c) => c.id === d.mdo.casus.id);
   const s = d.runner.scenario;
@@ -143,7 +144,7 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
           {nieuw.length === 0 && <span className="muted small">Niets nieuw.</span>}
           {d.mdo.status === 'gepland' && <span className="muted small" data-testid="mdo-gepland">MDO gepland om {d.klok(d.mdo.beginStap)}.</span>}
           <ul>
-            {nieuw.slice(-4).map((x) => {
+            {zichtbaar.map((x) => {
               const knop = ended ? null : wachtrijKnop(d, x);
               const tot = x.deadline !== null && x.opgepakt === null && x.gevolg === null && x.deadline >= d.stapIndex ? ` (urgentie ${URGENTIE_NL[x.urgentie]}, tot ${d.klok(x.deadline)})` : '';
               return (
@@ -154,7 +155,7 @@ function DienstLoopt({ dienst: d, onNieuw }: { dienst: Dienst; onNieuw: () => vo
               );
             })}
           </ul>
-          {nieuw.length > 4 && <span className="muted small">en {nieuw.length - 4} eerder</span>}
+          {nieuw.length > zichtbaar.length && <span className="muted small">en {nieuw.length - zichtbaar.length} eerder</span>}
         </section>
         <p className="muted small dienst-label" data-testid="dienst-label">{label}</p>
       </header>

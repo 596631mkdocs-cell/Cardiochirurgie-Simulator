@@ -324,3 +324,23 @@ mist in een kleine aparte pull request vanaf `main`. De scenario's uit de tegenl
 | T6 | De gevolgtekst plakte "kreeg geen gehoor" achter "opgehangen zonder antwoord" | Tekst: "Opgehangen zonder antwoord (beller); het gevolg is als bij niet opnemen: …". Een eigen presetveld is formaatwerk voor later |
 
 Mutatieproeven van de tegenlezer: acht, zeven gevangen; de achtste (T4) heeft nu een test.
+
+# Review R15.2a verwerkt (27 december 2026)
+
+[Issue #113](https://github.com/596631mkdocs-cell/Cardiochirurgie-Simulator/issues/113), nagespeeld op `main` b3c58d5 (met #117) met `scripts/dev/r15-2a-review.ts`;
+hersteld op `ronde-15-2a-review-113`.
+
+| | Nagespeeld op `main` | Nu | Test |
+| --- | --- | --- | --- |
+| B1 | Klopt. D2, vanaf 300 in het MDO: op 1327 gaat `afdeling` (item 21) over tot 1380, maar de balk toont items 26–29 | Elk telefoontje dat overgaat houdt zijn regel met knop, naast de nieuwste vier (A530) | `dienst.test.ts` "review R15.2a B1" (elke stap van D2; vijf tegelijk); e2e: klik op de afdeling op 1327, en de oudste van vijf |
+| B2 | Klopt. Ophangen op 479 en 480: "niemand nam op"; op 481: geen gevolg | Op 479, 480, 481 en 490 precies één keer de achterwacht, met "je nam op, maar hing op …"; naar bed gaan (ook in dezelfde stap) voorkomt haar (A531, V340) | `ronde15-2-review.test.ts` B2 |
+| B3 | Al opgelost door #117: 525 geeft een fout, 526 start. Ook met begin 479,5, 480,2 en 480,5 s heeft elke dienst die start een antwoordstap | Geen codewijziging; de grens is nu met fractionele tijden getoetst | `ronde15-2-review.test.ts` B3 |
+| B4 | Klopt. Met `begin_s` 0 staat de SEH tijdens de overdracht op "gaat over", met een signaal | Gepland tot "Aan het werk"; dan één keer, op stap 0, deadline 90 (A532) | `ronde15-2-review.test.ts` B4, `dienst.test.ts` "review R15.2a B4", e2e |
+
+- Negen nieuwe tests waren rood vóór het herstel; de B3-tests en de tegenproeven (naar bed, uitluisteren, casus
+  afgelopen) waren al groen en bewaken dat er verder niets verandert.
+- Geen formaatwijziging: de dienstlog blijft `dsim-dienst-intern/2`. Een interne log van vóór dit herstel met ophangen na
+  de deadline geeft bij het naspelen nu wel de achterwacht.
+- Nieuwe testhaak `dsim.dienst.start` voor een dienst met eigen telefoontjes in de schermtest.
+- Voor 15.2b: een melding van een extra taak (de OK-oproep) kan nog achter de nieuwste vier items verdwijnen. Krijgt die
+  taak geen eigen knop in de balk, dan geldt les 58 ook daar.

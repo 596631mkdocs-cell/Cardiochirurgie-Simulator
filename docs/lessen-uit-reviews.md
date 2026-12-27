@@ -217,3 +217,12 @@ waar het vandaan komt.
     iets anders dan de melding. Test paneel, uitleg en resultaat tegen `sim.p` voor elke naald. (Review R11.4, B4.)
 57. **Een vlag die uit het materiaal volgt, is geen vrij veld.** Weiger een export die het materiaal tegenspreekt, en zet in
     een test geen getal van het register vast waar het besluit een eigenschap is. (Review R11.4, B5, B6.)
+58. **Een ingekorte lijst verbergt geen knop die nergens anders staat.** Toont een lijst alleen de nieuwste regels, dan houdt
+    elke regel met de enige bediening van iets wat nog loopt zijn plaats. Toets op elke stap van een volle dienst dat
+    alles wat loopt een knop in beeld heeft, en klik in de schermtest op de oudste. (Review R15.2a, B1.)
+59. **Een controle op precies de deadline mist wat pas daarna misgaat.** Hangt een gevolg af van een toestand die na de grens
+    nog kan veranderen, toets dan ophangen, weggaan en stoppen net vóór, op en net na de grens, met de goede afloop
+    (hier: naar bed) als tegenproef in dezelfde stap. De tekst volgt uit wat is vastgelegd, niet uit welke tak liep.
+    (Review R15.2a, B2.)
+60. **Toets begintijd nul via het startpunt van de app.** Zet de weblaag de klok pas na de constructor stil, dan is er al iets
+    gebeurd. Geef de stilstand mee bij het maken, en toets dat vrijgeven precies één keer aanbiedt. (Review R15.2a, B4.)

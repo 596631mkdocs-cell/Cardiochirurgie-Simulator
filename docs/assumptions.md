@@ -1436,3 +1436,15 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   verplaatst (tegenlezing T1).
 - **A353** (OK 10.2, tegenlezing T2) Houdt alleen het pincet de naald, dan draait het wiel haar alleen na de uitsteek
   (uitdraaien en doorhalen). Daarvoor gaat de naald waar het pincet haar brengt; de app zegt dat één keer per greep.
+- **A530** (IC 15.2a, review R15.2a B1) De dienstbalk toont de nieuwste vier wachtrij-items en daarnaast elk telefoontje
+  dat nog overgaat, hoe oud ook, in volgorde van ontstaan: de regel van een telefoontje heeft de enige knop om op te
+  nemen. "En N eerder" telt wat niet in beeld staat. Vier is indeling, geen klinische waarde.
+- **A531** (IC 15.2a, review R15.2a B2; vult A507 aan) Hangt de dienstdoende na de deadline van de verpleegkundige op
+  voordat het gesprek klaar is, dan wordt de achterwacht ingeschakeld aan het eind van de stap van het ophangen, tenzij
+  hij in die stap naar het bed gaat, het alarm voorbij is of de casus is afgelopen. Vóór of op de deadline opgehangen:
+  op de deadline, zoals in A507. De tekst onderscheidt "je nam op, maar hing op" van "niemand nam op". Wie het gesprek
+  uitluistert, krijgt geen achterwacht (ongewijzigd). De tijden blijven placeholder (V374, V340).
+- **A532** (IC 15.2a, review R15.2a B4) Een telefoontje dat op stap 0 begint, gaat over zodra de klok na de overdracht
+  wordt vrijgegeven: één keer, op stap 0 en met dezelfde deadline. Houdt ook de pauze de klok vast, dan pas na de pauze.
+  De dienstlog legt de overdracht niet vast. Een dienst die tijdens de overdracht wordt beëindigd, legt zo'n telefoontje
+  daarom vast als "niet beantwoord", hetzelfde als bij het naspelen.
