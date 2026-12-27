@@ -1,8 +1,16 @@
 # Werkstand IC-spoor
 
-Bijgewerkt: 2026-12-17, na de bouw van 15.2a (Opus 5.5).
+Bijgewerkt: 2026-12-27, na het verwerken van review R18.
 
 ## Waar we zijn
+
+- **Review R18 (issue #122) verwerkt** op `ronde-18-herstel` (basis `main` 1b40628; ronde 18 stond al in `main`).
+  B1–B6 nagespeeld, alle zes kloppen en zijn hersteld, elk eerst als falende test of proef: getallen vullen de poort
+  niet (B1), een proxy krijgt de sleutel nooit en Instellingen toont de bestemming (B2), een antwoord hoort bij zijn
+  aanvraag (B3), lege modelantwoorden vallen terug (B4), na de deadline in de dienst geen vraag om een nieuwe
+  onderbouwing (B5), wissen meldt de uitkomst (B6). A587–A588, lessen 64–66. Verslag: `docs/verslag-ronde-18.md`.
+  Hercontrole (RH) door het overleg; samenvoegen doet het overleg. **B9 staat open:** vijf echte M2-antwoorden van het
+  taalmodel, met een echte sleutel; pas na het samenvoegen van dit herstel.
 
 - **15.2a (urgentie, deadline en gevolg; de telefoon): gebouwd** op `claude/project-thread-agb6a3` (basis `main`
   3cad160), besluiten 1–4 voorstel a. T1–T15 groen, blinde tegenlezing verwerkt (T1–T7 hersteld met tests, T8 als

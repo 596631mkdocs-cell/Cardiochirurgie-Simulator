@@ -165,3 +165,26 @@ Op 16 december 2026, na het verwerken van de tegenlezing (commit dd18209, met `m
 | typecheck | groen |
 | build | groen, `dist/dienstsimulator.html` 2758 kB |
 | e2e | 417/417 geslaagd |
+
+## Review R18 (issue #122), verwerkt op 27 december 2026
+
+Branch `ronde-18-herstel` vanaf `main` 1b40628 (ronde 18 staat al in `main`, caf3b78). Alle zes bevindingen zijn
+nagespeeld met de invoer van de reviewer en kloppen; geen is afgewezen.
+
+| | Wat ik zag op `main` | Herstel | Test |
+| --- | --- | --- | --- |
+| B1 (blokkerend) | `de het en aanval 123 456` is "te volgen" in M2; `de het en lactaat 123 456` in V4. De getallen 123 en 456 vulden het minimum van drie inhoudswoorden | Een token dat met een cijfer begint, telt niet mee voor dat minimum (A588). De poort is dezelfde functie in de module, aan bed en in de dienst | `content/test/ronde18.test.ts`, "review R18 B1": de invoer van de reviewer in M2, V4 en elke dienst; telegramstijl met meetwaarden blijft te volgen |
+| B2 (blokkerend) | Eén verzoek aan `https://proxy.invalid/v1/messages` met `Authorization: Bearer dummy18`. Na wissen bleef "Sleutel ingesteld" staan door de proxy | Twee gescheiden standen: een proxy krijgt nooit inloggegevens, ook niet uit een met de hand gemaakte configuratie (A587). Instellingen noemt de bestemming, of er een sleutel is opgeslagen, en heeft "Proxy verwijderen" | `apps/web/src/feedback/ronde18-herstel.test.ts`, "B2": beide instelvolgordes, onderschepte fetch, de tekst in Instellingen |
+| B3 (belangrijk) | Na Opnieuw en een tweede poging zonder sleutel sprong de bron van `trefwoorden` naar `taalmodel` toen het eerste antwoord binnenkwam. Dezelfde tekst met een andere keuze gaf hetzelfde resultaatobject | Elke aanvraag krijgt een nummer en een handtekening van de hele aanvraag (dus ook de keuze); alleen het antwoord van de lopende aanvraag vult de opslag, en het scherm toont feedback alleen bij dezelfde aanvraag | idem, "B3": beide antwoordvolgordes, zelfde tekst met andere keuze, oud antwoord na reset met en zonder nieuwe aanvraag |
+| B4 (belangrijk) | Vier keer `inhoudelijk_juist` met lege teksten kwam terug als bron `taalmodel` | Lege of uit spaties bestaande teksten maken het antwoord onbruikbaar: de trefwoordcontrole met de reden (A588). De fixture van B6 heeft nu toelichtingen | idem, "B4": de proef van de reviewer en elke tekst apart |
+| B5 (belangrijk) | In de browser (D2, 1366×768): na de deadline stonden `mdo-niet-te-volgen` en `mdo-waarom-niet` tegelijk | De afwijzing staat er alleen zolang het MDO open is | `e2e/run.mjs`, "R18 B5": vóór en na de deadline zonder weg te gaan |
+| B6 (belangrijk) | `hasLlmKey()` bleef `true` na een mislukte `removeItem`, en de knop zei "Sleutel gewist." | Opslaan en wissen lezen terug wat er staat en geven de uitkomst door; de knop meldt dat wissen mislukt is en de sleutel nog gebruikt wordt | `ronde18-herstel.test.ts`, "B6": mislukt verwijderen, mislukt schrijven met proxy, een opslag die zwijgend niets doet, en geslaagd wissen |
+
+Geen nulmeting of referentie-export verandert: runner, score en debrief zijn niet geraakt; de bestaande onderbouwingen
+in scripts, voorbeeldruns en end-to-endcontroles blijven te volgen (18A A3).
+
+Wat de poort na B1 nog doorlaat: `de het en aanval klepring gewicht` (drie functiewoorden en drie trefwoorden) is "te
+volgen". De poort leest vorm, geen inhoud; dat een zin iets betekent, kan alleen de feedback van 18B of een mens zien.
+
+**B9 blijft open:** de vijf echte M2-antwoorden van het taalmodel ontbreken nog; daarvoor is een echte sleutel nodig en
+die is hier niet gebruikt.
