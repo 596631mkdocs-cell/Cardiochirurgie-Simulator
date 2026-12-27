@@ -12,7 +12,9 @@
   een eigen kleine pull request: de inkeping van een iPhone (U8c) en het lab op een tablet (U8d).
 
 Spoor UI. Stand: criteria U8a en U8b akkoord (27 december); U8a gebouwd (`docs/verslag-ui-8.md`); criteria U8c
-geschreven, met één beslispunt open; U8d heeft nog geen criteria. Volgorde: U8a, U8c, U8b, U8d.
+geschreven, met één beslispunt open; U8d heeft nog geen criteria.
+**De telefoon ligt stil (besluit gebruiker, 27 december); de tablet gaat door.** Eerst dus U8d; U8c en U8b op de telefoon
+wachten.
 Aanleiding: `docs/ui/audit-2026-12-11.md` (P1, lab en OK) en `docs/sporen/ui.md`, punt 8.
 
 ## Wat het wel en niet is
@@ -118,7 +120,7 @@ Voorstel voor de tekst:
 - **Voor jou:** het IC-bed op de telefoon verliest door de veilige rand de getallen op de monitor. Wacht het IC-bed op zijn
   eigen ronde? Zie het beslispunt.
 
-Stand: criteria geschreven, niets gebouwd.
+Stand: criteria geschreven, niets gebouwd. Ligt stil met de rest van de telefoon (27 december).
 
 ### Wat het wel en niet is
 
