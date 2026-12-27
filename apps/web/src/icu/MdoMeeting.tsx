@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MDO_LABEL, MDO_OPTIONS, rationaleQuality, rationaleRejectText, type MdoOption, type MdoRecord, type RationaleVerdict, type ScenarioRunner } from '@dsim/scenario';
-import { hasLlmKey, mdoKey, noteRejected, requestFromScenario, startFeedback } from '../feedback';
+import { llmEnabled, mdoKey, noteRejected, requestFromScenario, startFeedback } from '../feedback';
 import { Modal } from './Dialogs';
 import { fmt } from './format';
 
@@ -78,7 +78,7 @@ export function MdoDialog({ runner, onDecide, onClose }: { runner: ScenarioRunne
           <p className={shown.adopted ? 'ok' : 'warn'}>{shown.text}</p>
           {shown.executed && <p className="muted">{shown.executed}</p>}
           {shown.decision === null && shown.t !== null && <p className="muted small">Er is nu niets besloten; je kunt het team later opnieuw bijeenroepen.</p>}
-          {shown.choice && <p className="muted small" data-testid="mdo-feedback-later">Feedback op je onderbouwing staat in de debrief{hasLlmKey() ? ', ook die van het taalmodel' : ''}.</p>}
+          {shown.choice && <p className="muted small" data-testid="mdo-feedback-later">Feedback op je onderbouwing staat in de debrief{llmEnabled() ? ', ook die van het taalmodel' : ''}.</p>}
         </div>
       )}
       {!open && !shown && <p className="muted">Er loopt nu geen overleg.</p>}

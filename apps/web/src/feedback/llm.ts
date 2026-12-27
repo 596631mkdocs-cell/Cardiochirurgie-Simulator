@@ -10,11 +10,14 @@ export const LLM_TIMEOUT_MS = 8000;
 /** Room for the structured answer (and the model's own thinking); the answer itself is short. */
 const MAX_TOKENS = 4000;
 
-/** Where the request goes: direct with the learner's key, or (later) through a proxy that holds the key. */
+/**
+ * Where the request goes: direct with the learner's key, or through a proxy that holds its own key. The two never mix:
+ * with a `baseURL` no credential is sent, whatever `apiKey` says (review R18 B2).
+ */
 export interface LlmConfig {
-  /** The learner's own key, from localStorage only. Null with a proxy that adds the key itself. */
+  /** The learner's own key, from localStorage only; used for the direct call only. Null with a proxy. */
   apiKey: string | null;
-  /** A proxy URL that replaces the direct call (https://api.anthropic.com). */
+  /** A proxy URL that replaces the direct call (https://api.anthropic.com). The proxy never gets the learner's key. */
   baseURL?: string;
   model?: string;
   /** A fetch to use instead of the browser's (tests; a proxy that needs its own transport). */
@@ -87,6 +90,10 @@ export function toFeedback(req: FeedbackRequest, answer: LlmAnswer, model: strin
   const checked = LlmAnswer.safeParse(answer);
   if (!checked.success) throw new LlmAnswerError('het antwoord paste niet in het afgesproken schema');
   const a = checked.data;
+  // Review R18 B4: an answer without its texts says nothing the learner can check; four ticks without a reason are not
+  // feedback. Every required text must hold something after trimming.
+  const texts = [...a.afwegingen.map((x) => x.toelichting), ...a.klopt_niet, a.vervolgvraag, a.samenvatting];
+  if (texts.some((t) => t.trim() === '')) throw new LlmAnswerError('het taalmodel gaf een antwoord zonder toelichting, vervolgvraag of samenvatting');
   const items = numbered(req);
   const ids = a.afwegingen.map((x) => x.id);
   const want = items.map((x) => x.id);
@@ -98,24 +105,26 @@ export function toFeedback(req: FeedbackRequest, answer: LlmAnswer, model: strin
     model,
     afwegingen: items.map((it) => {
       const x = a.afwegingen.find((y) => y.id === it.id)!;
-      return { afweging: it.text, status: x.status, toelichting: x.toelichting };
+      return { afweging: it.text, status: x.status, toelichting: x.toelichting.trim() };
     }),
-    kloptNiet: a.klopt_niet,
-    vervolgvraag: a.vervolgvraag,
-    samenvatting: a.samenvatting,
+    kloptNiet: a.klopt_niet.map((x) => x.trim()),
+    vervolgvraag: a.vervolgvraag.trim(),
+    samenvatting: a.samenvatting.trim(),
   };
 }
 
 /** The default client: the browser calls the API (or the proxy) directly; no retries, so the time-out holds. */
 export function makeClient(cfg: LlmConfig): LlmClient {
+  // A proxy adds its own key: the learner's key goes to the provider only, never to another address.
+  const apiKey = cfg.baseURL ? null : cfg.apiKey;
   return new Anthropic({
-    apiKey: cfg.apiKey,
+    apiKey,
     baseURL: cfg.baseURL,
     maxRetries: 0,
     timeout: LLM_TIMEOUT_MS,
     ...(cfg.fetch ? { fetch: cfg.fetch } : {}),
-    // Through a proxy without a key: send no credential at all (the proxy adds its own), and pick none up elsewhere.
-    ...(cfg.apiKey === null ? { authToken: null, defaultHeaders: { Authorization: null, 'X-Api-Key': null } } : {}),
+    // Without a key: send no credential at all, and pick none up elsewhere.
+    ...(apiKey === null ? { authToken: null, defaultHeaders: { Authorization: null, 'X-Api-Key': null } } : {}),
     // The key is the learner's own, typed into this app on their own device; it never enters the build.
     dangerouslyAllowBrowser: true,
   });

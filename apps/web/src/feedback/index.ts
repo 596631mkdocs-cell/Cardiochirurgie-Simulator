@@ -27,35 +27,81 @@ function readStored(): Stored {
   }
 }
 
-/** The configuration for the language model, or null without a key (and without a proxy). */
+const storedKey = (s: Stored): string | null => (typeof s.sleutel === 'string' && s.sleutel.trim() ? s.sleutel.trim() : null);
+const storedProxy = (s: Stored): string | null => (typeof s.proxy === 'string' && s.proxy.trim() ? s.proxy.trim() : null);
+
+/** The direct destination: the provider's own API. */
+export const LLM_DIRECT_URL = 'https://api.anthropic.com';
+
+/**
+ * The configuration for the language model, or null without a key and without a proxy. Two modes, never mixed
+ * (review R18 B2): direct, to the provider with the learner's key; or through a proxy, which gets no key at all (it adds
+ * its own), also when a key is stored.
+ */
 export function llmConfig(): LlmConfig | null {
   const s = readStored();
-  const key = typeof s.sleutel === 'string' && s.sleutel.trim() ? s.sleutel.trim() : null;
-  const proxy = typeof s.proxy === 'string' && s.proxy.trim() ? s.proxy.trim() : undefined;
-  if (!key && !proxy) return null;
-  return { apiKey: key, baseURL: proxy };
+  const proxy = storedProxy(s);
+  if (proxy) return { apiKey: null, baseURL: proxy };
+  const key = storedKey(s);
+  return key ? { apiKey: key, baseURL: undefined } : null;
 }
 
-export function hasLlmKey(): boolean {
+/** Is feedback by the language model on (a key, or a proxy)? */
+export function llmEnabled(): boolean {
   return llmConfig() !== null;
+}
+
+/** Is a personal key stored in this browser? (A proxy alone is not a key.) */
+export function hasLlmKey(): boolean {
+  return storedKey(readStored()) !== null;
+}
+
+export interface LlmStatus {
+  /** Where requests go: nowhere, straight to the provider, or to a proxy. */
+  modus: 'geen' | 'direct' | 'proxy';
+  /** The address the case and the rationale are sent to; null when nothing is sent. */
+  bestemming: string | null;
+  sleutelOpgeslagen: boolean;
+}
+
+/** What the settings show: the real destination and whether a key is stored. */
+export function llmStatus(): LlmStatus {
+  const s = readStored();
+  const proxy = storedProxy(s);
+  const sleutelOpgeslagen = storedKey(s) !== null;
+  if (proxy) return { modus: 'proxy', bestemming: proxy, sleutelOpgeslagen };
+  return sleutelOpgeslagen ? { modus: 'direct', bestemming: LLM_DIRECT_URL, sleutelOpgeslagen } : { modus: 'geen', bestemming: null, sleutelOpgeslagen };
+}
+
+/** Write the item (or remove it when empty) and read it back: true only when the storage now holds exactly this. */
+function writeStored(next: Stored): boolean {
+  try {
+    const key = storedKey(next);
+    const proxy = storedProxy(next);
+    if (!key && !proxy) globalThis.localStorage?.removeItem(LLM_STORAGE_KEY);
+    else globalThis.localStorage?.setItem(LLM_STORAGE_KEY, JSON.stringify({ ...(key ? { sleutel: key } : {}), ...(proxy ? { proxy } : {}) }));
+    const now = readStored();
+    return storedKey(now) === key && storedProxy(now) === proxy;
+  } catch {
+    return false;
+  } finally {
+    emit();
+  }
 }
 
 /** Store the key (true when it was stored; false when the browser refuses). An empty key removes it. */
 export function saveLlmKey(key: string): boolean {
-  try {
-    const s = readStored();
-    const next: Stored = { ...s, sleutel: key.trim() || undefined };
-    if (!next.sleutel && !next.proxy) globalThis.localStorage?.removeItem(LLM_STORAGE_KEY);
-    else globalThis.localStorage?.setItem(LLM_STORAGE_KEY, JSON.stringify(next));
-    emit();
-    return true;
-  } catch {
-    return false;
-  }
+  return writeStored({ ...readStored(), sleutel: key.trim() || undefined });
 }
 
-export function clearLlmKey(): void {
-  saveLlmKey('');
+/** Remove the key. False when the browser did not remove it: the key is then still stored and still in use. */
+export function clearLlmKey(): boolean {
+  return saveLlmKey('');
+}
+
+/** Remove the proxy: back to the direct mode (with the stored key) or to no language model. */
+export function clearLlmProxy(): boolean {
+  return writeStored({ ...readStored(), proxy: undefined });
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -74,6 +120,9 @@ function reasonOf(e: unknown, timeoutMs: number): string {
   return 'fout bij het taalmodel';
 }
 
+/** The fallback reason when no language model is set up. */
+export const NO_LLM = 'geen sleutel voor het taalmodel ingesteld (Instellingen)';
+
 export interface AskOptions {
   /** The configuration; default: from localStorage. Null: no language model. */
   config?: LlmConfig | null;
@@ -88,7 +137,7 @@ export interface AskOptions {
  */
 export async function askFeedback(req: FeedbackRequest, opts: AskOptions = {}): Promise<Feedback> {
   const cfg = opts.config === undefined ? llmConfig() : opts.config;
-  if (!cfg) return { ...keywordFeedback(req), terugval: 'geen sleutel voor het taalmodel ingesteld (Instellingen)' };
+  if (!cfg) return { ...keywordFeedback(req), terugval: NO_LLM };
   // The model reads only along the case's considerations; without them there is nothing to read against.
   if (req.afwegingen.length === 0) return { ...keywordFeedback(req), terugval: 'deze casus heeft geen afwegingen van het panel om de onderbouwing tegen te lezen' };
   const timeoutMs = opts.timeoutMs ?? LLM_TIMEOUT_MS;
@@ -117,9 +166,17 @@ export async function askFeedback(req: FeedbackRequest, opts: AskOptions = {}): 
 export interface FeedbackState {
   /** Rationales the panel or team sent back (round 18A), in order. */
   afgewezen: string[];
-  /** The rationale the feedback is about, and the feedback (null while it is being asked). */
+  /** The request the feedback is about (its signature) and its rationale, and the feedback (null while it is asked). */
+  aanvraag?: string;
   onderbouwing?: string;
   feedback?: Feedback | null;
+  /** The number of the request in flight or answered: only its own answer may fill `feedback` (review R18 B3). */
+  nummer?: number;
+}
+
+/** Everything the feedback depends on: the same text with another choice or case is another request. */
+export function requestSignature(req: FeedbackRequest): string {
+  return JSON.stringify(req);
 }
 
 const states = new Map<string, FeedbackState>();
@@ -148,15 +205,24 @@ export function noteRejected(key: string, text: string): void {
   emit();
 }
 
-/** Ask feedback on the rationale the panel or team accepted; once per key and text. */
+let requests = 0;
+
+/**
+ * Ask feedback on the rationale the panel or team accepted; once per key and request. An answer fills the store only
+ * when its own request is still the current one of that key: not after a newer request, and not after a reset (also
+ * when the new attempt asks exactly the same).
+ */
 export function startFeedback(key: string, req: FeedbackRequest, opts: AskOptions = {}): Promise<Feedback> {
   const s = states.get(key) ?? { afgewezen: [] };
-  if (s.onderbouwing === req.onderbouwing && s.feedback) return Promise.resolve(s.feedback);
-  states.set(key, { ...s, onderbouwing: req.onderbouwing, feedback: null });
+  const aanvraag = requestSignature(req);
+  if (s.aanvraag === aanvraag && s.feedback) return Promise.resolve(s.feedback);
+  requests += 1;
+  const nummer = requests;
+  states.set(key, { ...s, aanvraag, onderbouwing: req.onderbouwing, feedback: null, nummer });
   emit();
   return askFeedback(req, opts).then((f) => {
     const now = states.get(key);
-    if (now?.onderbouwing === req.onderbouwing) {
+    if (now?.nummer === nummer) {
       states.set(key, { ...now, feedback: f });
       emit();
     }
