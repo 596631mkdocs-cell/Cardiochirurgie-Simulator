@@ -11,7 +11,7 @@
 - **Besloten (27 december, onderaan):** een tablet zonder muis krijgt in de OK dezelfde melding, en twee vondsten krijgen
   een eigen kleine pull request: de inkeping van een iPhone (U8c) en het lab op een tablet (U8d).
 
-Spoor UI. Stand: criteria akkoord (27 december), niets gebouwd. Volgorde: U8a, U8c, U8b, U8d.
+Spoor UI. Stand: criteria akkoord (27 december); U8a gebouwd (`docs/verslag-ui-8.md`), de rest nog niet. Volgorde: U8a, U8c, U8b, U8d.
 Aanleiding: `docs/ui/audit-2026-12-11.md` (P1, lab en OK) en `docs/sporen/ui.md`, punt 8.
 
 ## Wat het wel en niet is

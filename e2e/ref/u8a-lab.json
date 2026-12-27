@@ -1,0 +1,1762 @@
+{
+ "1366x768 L0": {
+  ".toolbar": [
+   12,
+   92,
+   1342,
+   48
+  ],
+  ".lab-controls": [
+   12,
+   148,
+   360,
+   610
+  ],
+  ".l0-grid": [
+   12,
+   148,
+   1342,
+   610
+  ],
+  ".l0-result": [
+   380,
+   148,
+   974,
+   610
+  ],
+  "#l0-hr": [
+   30,
+   281.5,
+   328,
+   22
+  ],
+  "#l0-sv": [
+   30,
+   340.3,
+   328,
+   22
+  ],
+  "#l0-svr": [
+   30,
+   399.2,
+   328,
+   22
+  ],
+  "#l0-cvp": [
+   30,
+   458,
+   328,
+   22
+  ]
+ },
+ "1366x768 L1": {
+  ".toolbar": [
+   12,
+   92,
+   1342,
+   52
+  ],
+  ".lab-grid": [
+   12,
+   152,
+   1342,
+   606
+  ],
+  ".lab-controls": [
+   12,
+   152,
+   300,
+   606
+  ],
+  ".lab-sliders": [
+   24,
+   207.7,
+   276,
+   406.3
+  ],
+  ".explain": [
+   24,
+   621.9,
+   276,
+   126.1
+  ],
+  ".guyton-panel": [
+   320,
+   152,
+   477.2,
+   268
+  ],
+  ".guyton-panel svg": [
+   332,
+   162,
+   453.2,
+   248
+  ],
+  ".values-panel": [
+   320,
+   428,
+   477.2,
+   330
+  ],
+  ".lab-charts": [
+   805.2,
+   152,
+   548.8,
+   606
+  ],
+  ".charts-stack": [
+   817.2,
+   212.8,
+   524.8,
+   508
+  ],
+  "#sl-volume": [
+   39,
+   253.9,
+   246,
+   22
+  ],
+  "#sl-svr": [
+   39,
+   329.6,
+   246,
+   22
+  ],
+  "#sl-contractility": [
+   39,
+   386.5,
+   246,
+   22
+  ],
+  "#sl-hr": [
+   39,
+   443.3,
+   246,
+   22
+  ]
+ },
+ "1366x768 L3": {
+  ".toolbar": [
+   12,
+   92,
+   1342,
+   52
+  ],
+  ".lab-grid": [
+   12,
+   152,
+   1342,
+   606
+  ],
+  ".lab-controls": [
+   12,
+   152,
+   300,
+   606
+  ],
+  ".lab-sliders": [
+   24,
+   207.7,
+   276,
+   406.3
+  ],
+  ".explain": [
+   24,
+   621.9,
+   276,
+   126.1
+  ],
+  ".guyton-panel": [
+   320,
+   152,
+   477.2,
+   268
+  ],
+  ".guyton-panel svg": [
+   332,
+   162,
+   453.2,
+   248
+  ],
+  ".values-panel": [
+   320,
+   428,
+   477.2,
+   330
+  ],
+  ".lab-charts": [
+   805.2,
+   152,
+   548.8,
+   606
+  ],
+  ".charts-stack": [
+   817.2,
+   229.4,
+   524.8,
+   518.6
+  ],
+  "#sl-volume": [
+   39,
+   253.9,
+   246,
+   22
+  ],
+  "#sl-svr": [
+   39,
+   329.6,
+   246,
+   22
+  ],
+  "#sl-contractility": [
+   39,
+   386.5,
+   246,
+   22
+  ],
+  "#sl-hr": [
+   39,
+   443.3,
+   246,
+   22
+  ],
+  "#sl-pvr": [
+   39,
+   532.5,
+   246,
+   22
+  ],
+  "#sl-rv": [
+   39,
+   589.4,
+   246,
+   22
+  ],
+  "#sl-fio2": [
+   39,
+   678.6,
+   246,
+   22
+  ],
+  "#sl-rr": [
+   39,
+   735.5,
+   246,
+   22
+  ],
+  "#sl-peep": [
+   39,
+   792.3,
+   246,
+   22
+  ],
+  "#sl-shunt": [
+   39,
+   849.1,
+   246,
+   22
+  ],
+  "#sl-hb": [
+   39,
+   906,
+   246,
+   22
+  ],
+  "#sl-vo2": [
+   39,
+   962.8,
+   246,
+   22
+  ]
+ },
+ "1920x1080 L0": {
+  ".toolbar": [
+   12,
+   92,
+   1896,
+   48
+  ],
+  ".lab-controls": [
+   12,
+   148,
+   360,
+   922
+  ],
+  ".l0-grid": [
+   12,
+   148,
+   1896,
+   922
+  ],
+  ".l0-result": [
+   380,
+   148,
+   1528,
+   922
+  ],
+  "#l0-hr": [
+   30,
+   281.5,
+   328,
+   22
+  ],
+  "#l0-sv": [
+   30,
+   340.3,
+   328,
+   22
+  ],
+  "#l0-svr": [
+   30,
+   399.2,
+   328,
+   22
+  ],
+  "#l0-cvp": [
+   30,
+   458,
+   328,
+   22
+  ]
+ },
+ "1920x1080 L1": {
+  ".toolbar": [
+   12,
+   92,
+   1896,
+   52
+  ],
+  ".lab-grid": [
+   12,
+   152,
+   1896,
+   918
+  ],
+  ".lab-controls": [
+   12,
+   152,
+   300,
+   918
+  ],
+  ".lab-sliders": [
+   24,
+   207.7,
+   276,
+   718.3
+  ],
+  ".explain": [
+   24,
+   933.9,
+   276,
+   126.1
+  ],
+  ".guyton-panel": [
+   320,
+   152,
+   734.9,
+   268
+  ],
+  ".guyton-panel svg": [
+   332,
+   162,
+   710.9,
+   248
+  ],
+  ".values-panel": [
+   320,
+   428,
+   734.9,
+   642
+  ],
+  ".lab-charts": [
+   1062.9,
+   152,
+   845.1,
+   918
+  ],
+  ".charts-stack": [
+   1074.9,
+   212.8,
+   821.1,
+   508
+  ],
+  "#sl-volume": [
+   39,
+   253.9,
+   246,
+   22
+  ],
+  "#sl-svr": [
+   39,
+   329.6,
+   246,
+   22
+  ],
+  "#sl-contractility": [
+   39,
+   386.5,
+   246,
+   22
+  ],
+  "#sl-hr": [
+   39,
+   443.3,
+   246,
+   22
+  ]
+ },
+ "1920x1080 L3": {
+  ".toolbar": [
+   12,
+   92,
+   1896,
+   52
+  ],
+  ".lab-grid": [
+   12,
+   152,
+   1896,
+   918
+  ],
+  ".lab-controls": [
+   12,
+   152,
+   300,
+   918
+  ],
+  ".lab-sliders": [
+   24,
+   207.7,
+   276,
+   718.3
+  ],
+  ".explain": [
+   24,
+   933.9,
+   276,
+   126.1
+  ],
+  ".guyton-panel": [
+   320,
+   152,
+   734.9,
+   268
+  ],
+  ".guyton-panel svg": [
+   332,
+   162,
+   710.9,
+   248
+  ],
+  ".values-panel": [
+   320,
+   428,
+   734.9,
+   642
+  ],
+  ".lab-charts": [
+   1062.9,
+   152,
+   845.1,
+   918
+  ],
+  ".charts-stack": [
+   1074.9,
+   229.4,
+   821.1,
+   524
+  ],
+  "#sl-volume": [
+   39,
+   253.9,
+   246,
+   22
+  ],
+  "#sl-svr": [
+   39,
+   329.6,
+   246,
+   22
+  ],
+  "#sl-contractility": [
+   39,
+   386.5,
+   246,
+   22
+  ],
+  "#sl-hr": [
+   39,
+   443.3,
+   246,
+   22
+  ],
+  "#sl-pvr": [
+   39,
+   532.5,
+   246,
+   22
+  ],
+  "#sl-rv": [
+   39,
+   589.4,
+   246,
+   22
+  ],
+  "#sl-fio2": [
+   39,
+   678.6,
+   246,
+   22
+  ],
+  "#sl-rr": [
+   39,
+   735.5,
+   246,
+   22
+  ],
+  "#sl-peep": [
+   39,
+   792.3,
+   246,
+   22
+  ],
+  "#sl-shunt": [
+   39,
+   849.1,
+   246,
+   22
+  ],
+  "#sl-hb": [
+   39,
+   906,
+   246,
+   22
+  ],
+  "#sl-vo2": [
+   39,
+   962.8,
+   246,
+   22
+  ]
+ },
+ "1024x768 L0": {
+  ".toolbar": [
+   12,
+   110,
+   1000,
+   48
+  ],
+  ".lab-controls": [
+   12,
+   166,
+   360,
+   592
+  ],
+  ".l0-grid": [
+   12,
+   166,
+   1000,
+   592
+  ],
+  ".l0-result": [
+   380,
+   166,
+   632,
+   592
+  ],
+  "#l0-hr": [
+   30,
+   299.5,
+   328,
+   22
+  ],
+  "#l0-sv": [
+   30,
+   358.3,
+   328,
+   22
+  ],
+  "#l0-svr": [
+   30,
+   417.2,
+   328,
+   22
+  ],
+  "#l0-cvp": [
+   30,
+   476,
+   328,
+   22
+  ]
+ },
+ "1024x768 L1": {
+  ".toolbar": [
+   12,
+   110,
+   1000,
+   96
+  ],
+  ".lab-grid": [
+   12,
+   214,
+   1000,
+   544
+  ],
+  ".lab-controls": [
+   12,
+   214,
+   496,
+   268
+  ],
+  ".lab-sliders": [
+   24,
+   250.8,
+   472,
+   121.2
+  ],
+  ".explain": [
+   24,
+   380,
+   472,
+   92
+  ],
+  ".guyton-panel": [
+   516,
+   214,
+   496,
+   268
+  ],
+  ".guyton-panel svg": [
+   528,
+   224,
+   472,
+   248
+  ],
+  ".values-panel": [
+   516,
+   490,
+   496,
+   20
+  ],
+  ".lab-charts": [
+   12,
+   490,
+   1000,
+   268
+  ],
+  ".charts-stack": [
+   24,
+   550.8,
+   976,
+   197.2
+  ],
+  "#sl-volume": [
+   39,
+   297.1,
+   442,
+   22
+  ],
+  "#sl-svr": [
+   39,
+   353.9,
+   442,
+   22
+  ],
+  "#sl-contractility": [
+   39,
+   410.8,
+   442,
+   22
+  ],
+  "#sl-hr": [
+   39,
+   467.6,
+   442,
+   22
+  ]
+ },
+ "1024x768 L3": {
+  ".toolbar": [
+   12,
+   110,
+   1000,
+   96
+  ],
+  ".lab-grid": [
+   12,
+   214,
+   1000,
+   544
+  ],
+  ".lab-controls": [
+   12,
+   214,
+   496,
+   268
+  ],
+  ".lab-sliders": [
+   24,
+   250.8,
+   472,
+   121.2
+  ],
+  ".explain": [
+   24,
+   380,
+   472,
+   92
+  ],
+  ".guyton-panel": [
+   516,
+   214,
+   496,
+   268
+  ],
+  ".guyton-panel svg": [
+   528,
+   224,
+   472,
+   248
+  ],
+  ".values-panel": [
+   516,
+   490,
+   496,
+   20
+  ],
+  ".lab-charts": [
+   12,
+   490,
+   1000,
+   268
+  ],
+  ".charts-stack": [
+   24,
+   567.4,
+   976,
+   180.6
+  ],
+  "#sl-volume": [
+   39,
+   297.1,
+   442,
+   22
+  ],
+  "#sl-svr": [
+   39,
+   353.9,
+   442,
+   22
+  ],
+  "#sl-contractility": [
+   39,
+   410.8,
+   442,
+   22
+  ],
+  "#sl-hr": [
+   39,
+   467.6,
+   442,
+   22
+  ],
+  "#sl-pvr": [
+   39,
+   556.8,
+   442,
+   22
+  ],
+  "#sl-rv": [
+   39,
+   613.7,
+   442,
+   22
+  ],
+  "#sl-fio2": [
+   39,
+   702.9,
+   442,
+   22
+  ],
+  "#sl-rr": [
+   39,
+   759.8,
+   442,
+   22
+  ],
+  "#sl-peep": [
+   39,
+   816.6,
+   442,
+   22
+  ],
+  "#sl-shunt": [
+   39,
+   873.5,
+   442,
+   22
+  ],
+  "#sl-hb": [
+   39,
+   930.3,
+   442,
+   22
+  ],
+  "#sl-vo2": [
+   39,
+   987.1,
+   442,
+   22
+  ]
+ },
+ "844x390 demobalk review": {
+  "tag": "div",
+  "style": {
+   "display": "flex",
+   "position": "static",
+   "box-sizing": "border-box",
+   "flex-direction": "row",
+   "flex-wrap": "wrap",
+   "flex-grow": "0",
+   "flex-shrink": "0",
+   "flex-basis": "auto",
+   "align-items": "center",
+   "align-self": "auto",
+   "align-content": "normal",
+   "justify-content": "normal",
+   "order": "0",
+   "row-gap": "6px",
+   "column-gap": "14px",
+   "padding-top": "6px",
+   "padding-right": "12px",
+   "padding-bottom": "6px",
+   "padding-left": "12px",
+   "margin-top": "0px",
+   "margin-right": "0px",
+   "margin-bottom": "0px",
+   "margin-left": "0px",
+   "border-top-width": "1px",
+   "border-right-width": "1px",
+   "border-bottom-width": "1px",
+   "border-left-width": "1px",
+   "border-top-style": "solid",
+   "border-right-style": "solid",
+   "border-bottom-style": "solid",
+   "border-left-style": "solid",
+   "min-width": "auto",
+   "min-height": "auto",
+   "max-width": "none",
+   "max-height": "none",
+   "overflow-x": "visible",
+   "overflow-y": "visible",
+   "vertical-align": "baseline",
+   "float": "none",
+   "transform": "none",
+   "font-family": "Inter, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+   "font-size": "13px",
+   "font-weight": "400",
+   "font-style": "normal",
+   "font-stretch": "100%",
+   "font-variant-numeric": "normal",
+   "font-feature-settings": "normal",
+   "font-kerning": "auto",
+   "line-height": "18.85px",
+   "letter-spacing": "normal",
+   "word-spacing": "0px",
+   "text-transform": "none",
+   "text-indent": "0px",
+   "text-align": "start",
+   "white-space": "normal",
+   "overflow-wrap": "normal",
+   "word-break": "normal",
+   "hyphens": "manual"
+  },
+  "nodes": [
+   {
+    "tag": "span",
+    "part": "step",
+    "style": {
+     "display": "block",
+     "position": "static",
+     "box-sizing": "border-box",
+     "flex-direction": "row",
+     "flex-wrap": "nowrap",
+     "flex-grow": "0",
+     "flex-shrink": "1",
+     "flex-basis": "auto",
+     "align-items": "normal",
+     "align-self": "auto",
+     "align-content": "normal",
+     "justify-content": "normal",
+     "order": "0",
+     "row-gap": "normal",
+     "column-gap": "normal",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "margin-top": "0px",
+     "margin-right": "0px",
+     "margin-bottom": "0px",
+     "margin-left": "0px",
+     "border-top-width": "0px",
+     "border-right-width": "0px",
+     "border-bottom-width": "0px",
+     "border-left-width": "0px",
+     "border-top-style": "none",
+     "border-right-style": "none",
+     "border-bottom-style": "none",
+     "border-left-style": "none",
+     "min-width": "auto",
+     "min-height": "auto",
+     "max-width": "none",
+     "max-height": "none",
+     "overflow-x": "visible",
+     "overflow-y": "visible",
+     "vertical-align": "baseline",
+     "float": "none",
+     "transform": "none",
+     "font-family": "Inter, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "font-style": "normal",
+     "font-stretch": "100%",
+     "font-variant-numeric": "normal",
+     "font-feature-settings": "normal",
+     "font-kerning": "auto",
+     "line-height": "18.85px",
+     "letter-spacing": "normal",
+     "word-spacing": "0px",
+     "text-transform": "none",
+     "text-indent": "0px",
+     "text-align": "start",
+     "white-space": "normal",
+     "overflow-wrap": "normal",
+     "word-break": "normal",
+     "hyphens": "manual"
+    },
+    "nodes": [
+     "Demopad · stap ",
+     "4",
+     " van 4 · ",
+     {
+      "tag": "strong",
+      "style": {
+       "display": "inline",
+       "position": "static",
+       "box-sizing": "border-box",
+       "flex-direction": "row",
+       "flex-wrap": "nowrap",
+       "flex-grow": "0",
+       "flex-shrink": "1",
+       "flex-basis": "auto",
+       "align-items": "normal",
+       "align-self": "auto",
+       "align-content": "normal",
+       "justify-content": "normal",
+       "order": "0",
+       "row-gap": "normal",
+       "column-gap": "normal",
+       "padding-top": "0px",
+       "padding-right": "0px",
+       "padding-bottom": "0px",
+       "padding-left": "0px",
+       "margin-top": "0px",
+       "margin-right": "0px",
+       "margin-bottom": "0px",
+       "margin-left": "0px",
+       "border-top-width": "0px",
+       "border-right-width": "0px",
+       "border-bottom-width": "0px",
+       "border-left-width": "0px",
+       "border-top-style": "none",
+       "border-right-style": "none",
+       "border-bottom-style": "none",
+       "border-left-style": "none",
+       "min-width": "0px",
+       "min-height": "0px",
+       "max-width": "none",
+       "max-height": "none",
+       "overflow-x": "visible",
+       "overflow-y": "visible",
+       "vertical-align": "baseline",
+       "float": "none",
+       "transform": "none",
+       "font-family": "Inter, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+       "font-size": "13px",
+       "font-weight": "700",
+       "font-style": "normal",
+       "font-stretch": "100%",
+       "font-variant-numeric": "normal",
+       "font-feature-settings": "normal",
+       "font-kerning": "auto",
+       "line-height": "18.85px",
+       "letter-spacing": "normal",
+       "word-spacing": "0px",
+       "text-transform": "none",
+       "text-indent": "0px",
+       "text-align": "start",
+       "white-space": "normal",
+       "overflow-wrap": "normal",
+       "word-break": "normal",
+       "hyphens": "manual"
+      },
+      "nodes": [
+       "Reviewmodus"
+      ]
+     },
+     " (",
+     "2",
+     " min)"
+    ]
+   },
+   {
+    "tag": "span",
+    "part": "text",
+    "style": {
+     "display": "block",
+     "position": "static",
+     "box-sizing": "border-box",
+     "flex-direction": "row",
+     "flex-wrap": "nowrap",
+     "flex-grow": "1",
+     "flex-shrink": "1",
+     "flex-basis": "380px",
+     "align-items": "normal",
+     "align-self": "auto",
+     "align-content": "normal",
+     "justify-content": "normal",
+     "order": "0",
+     "row-gap": "normal",
+     "column-gap": "normal",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "margin-top": "0px",
+     "margin-right": "0px",
+     "margin-bottom": "0px",
+     "margin-left": "0px",
+     "border-top-width": "0px",
+     "border-right-width": "0px",
+     "border-bottom-width": "0px",
+     "border-left-width": "0px",
+     "border-top-style": "none",
+     "border-right-style": "none",
+     "border-bottom-style": "none",
+     "border-left-style": "none",
+     "min-width": "auto",
+     "min-height": "auto",
+     "max-width": "none",
+     "max-height": "none",
+     "overflow-x": "visible",
+     "overflow-y": "visible",
+     "vertical-align": "baseline",
+     "float": "none",
+     "transform": "none",
+     "font-family": "Inter, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "font-style": "normal",
+     "font-stretch": "100%",
+     "font-variant-numeric": "normal",
+     "font-feature-settings": "normal",
+     "font-kerning": "auto",
+     "line-height": "18.85px",
+     "letter-spacing": "normal",
+     "word-spacing": "0px",
+     "text-transform": "none",
+     "text-indent": "0px",
+     "text-align": "start",
+     "white-space": "normal",
+     "overflow-wrap": "normal",
+     "word-break": "normal",
+     "hyphens": "manual"
+    },
+    "nodes": [
+     "Beoordeel het beloop eerst blind met de scorekaart, markeer een tijdstip met een opmerking en exporteer de feedback als JSON en verslag."
+    ]
+   },
+   {
+    "tag": "span",
+    "part": "time",
+    "style": {
+     "display": "block",
+     "position": "static",
+     "box-sizing": "border-box",
+     "flex-direction": "row",
+     "flex-wrap": "nowrap",
+     "flex-grow": "0",
+     "flex-shrink": "1",
+     "flex-basis": "auto",
+     "align-items": "normal",
+     "align-self": "auto",
+     "align-content": "normal",
+     "justify-content": "normal",
+     "order": "0",
+     "row-gap": "normal",
+     "column-gap": "normal",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "margin-top": "0px",
+     "margin-right": "0px",
+     "margin-bottom": "0px",
+     "margin-left": "0px",
+     "border-top-width": "0px",
+     "border-right-width": "0px",
+     "border-bottom-width": "0px",
+     "border-left-width": "0px",
+     "border-top-style": "none",
+     "border-right-style": "none",
+     "border-bottom-style": "none",
+     "border-left-style": "none",
+     "min-width": "auto",
+     "min-height": "auto",
+     "max-width": "none",
+     "max-height": "none",
+     "overflow-x": "visible",
+     "overflow-y": "visible",
+     "vertical-align": "baseline",
+     "float": "none",
+     "transform": "none",
+     "font-family": "Inter, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "font-style": "normal",
+     "font-stretch": "100%",
+     "font-variant-numeric": "tabular-nums",
+     "font-feature-settings": "normal",
+     "font-kerning": "auto",
+     "line-height": "18.85px",
+     "letter-spacing": "normal",
+     "word-spacing": "0px",
+     "text-transform": "none",
+     "text-indent": "0px",
+     "text-align": "start",
+     "white-space": "normal",
+     "overflow-wrap": "normal",
+     "word-break": "normal",
+     "hyphens": "manual"
+    },
+    "nodes": [
+     "0:00",
+     " / ",
+     "2",
+     ":00 · totaal ",
+     "0:00"
+    ]
+   },
+   {
+    "tag": "button",
+    "part": "next",
+    "style": {
+     "display": "block",
+     "position": "static",
+     "box-sizing": "border-box",
+     "flex-direction": "row",
+     "flex-wrap": "nowrap",
+     "flex-grow": "0",
+     "flex-shrink": "1",
+     "flex-basis": "auto",
+     "align-items": "normal",
+     "align-self": "auto",
+     "align-content": "normal",
+     "justify-content": "normal",
+     "order": "0",
+     "row-gap": "normal",
+     "column-gap": "normal",
+     "padding-top": "0px",
+     "padding-right": "16px",
+     "padding-bottom": "0px",
+     "padding-left": "16px",
+     "margin-top": "0px",
+     "margin-right": "0px",
+     "margin-bottom": "0px",
+     "margin-left": "0px",
+     "border-top-width": "1px",
+     "border-right-width": "1px",
+     "border-bottom-width": "1px",
+     "border-left-width": "1px",
+     "border-top-style": "solid",
+     "border-right-style": "solid",
+     "border-bottom-style": "solid",
+     "border-left-style": "solid",
+     "min-width": "auto",
+     "min-height": "40px",
+     "max-width": "none",
+     "max-height": "none",
+     "overflow-x": "visible",
+     "overflow-y": "visible",
+     "vertical-align": "baseline",
+     "float": "none",
+     "transform": "none",
+     "font-family": "Inter, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+     "font-size": "13px",
+     "font-weight": "600",
+     "font-style": "normal",
+     "font-stretch": "100%",
+     "font-variant-numeric": "normal",
+     "font-feature-settings": "normal",
+     "font-kerning": "auto",
+     "line-height": "normal",
+     "letter-spacing": "normal",
+     "word-spacing": "0px",
+     "text-transform": "none",
+     "text-indent": "0px",
+     "text-align": "center",
+     "white-space": "normal",
+     "overflow-wrap": "normal",
+     "word-break": "normal",
+     "hyphens": "manual"
+    },
+    "nodes": [
+     "Demopad afronden"
+    ]
+   },
+   {
+    "tag": "button",
+    "part": "stop",
+    "style": {
+     "display": "block",
+     "position": "static",
+     "box-sizing": "border-box",
+     "flex-direction": "row",
+     "flex-wrap": "nowrap",
+     "flex-grow": "0",
+     "flex-shrink": "1",
+     "flex-basis": "auto",
+     "align-items": "normal",
+     "align-self": "auto",
+     "align-content": "normal",
+     "justify-content": "normal",
+     "order": "0",
+     "row-gap": "normal",
+     "column-gap": "normal",
+     "padding-top": "0px",
+     "padding-right": "16px",
+     "padding-bottom": "0px",
+     "padding-left": "16px",
+     "margin-top": "0px",
+     "margin-right": "0px",
+     "margin-bottom": "0px",
+     "margin-left": "0px",
+     "border-top-width": "1px",
+     "border-right-width": "1px",
+     "border-bottom-width": "1px",
+     "border-left-width": "1px",
+     "border-top-style": "solid",
+     "border-right-style": "solid",
+     "border-bottom-style": "solid",
+     "border-left-style": "solid",
+     "min-width": "auto",
+     "min-height": "40px",
+     "max-width": "none",
+     "max-height": "none",
+     "overflow-x": "visible",
+     "overflow-y": "visible",
+     "vertical-align": "baseline",
+     "float": "none",
+     "transform": "none",
+     "font-family": "Inter, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+     "font-size": "13px",
+     "font-weight": "600",
+     "font-style": "normal",
+     "font-stretch": "100%",
+     "font-variant-numeric": "normal",
+     "font-feature-settings": "normal",
+     "font-kerning": "auto",
+     "line-height": "normal",
+     "letter-spacing": "normal",
+     "word-spacing": "0px",
+     "text-transform": "none",
+     "text-indent": "0px",
+     "text-align": "center",
+     "white-space": "normal",
+     "overflow-wrap": "normal",
+     "word-break": "normal",
+     "hyphens": "manual"
+    },
+    "nodes": [
+     "Stoppen"
+    ]
+   }
+  ]
+ },
+ "1366x768 demobalk review": {
+  "tag": "div",
+  "style": {
+   "display": "flex",
+   "position": "static",
+   "box-sizing": "border-box",
+   "flex-direction": "row",
+   "flex-wrap": "wrap",
+   "flex-grow": "0",
+   "flex-shrink": "0",
+   "flex-basis": "auto",
+   "align-items": "center",
+   "align-self": "auto",
+   "align-content": "normal",
+   "justify-content": "normal",
+   "order": "0",
+   "row-gap": "6px",
+   "column-gap": "14px",
+   "padding-top": "6px",
+   "padding-right": "12px",
+   "padding-bottom": "6px",
+   "padding-left": "12px",
+   "margin-top": "0px",
+   "margin-right": "0px",
+   "margin-bottom": "0px",
+   "margin-left": "0px",
+   "border-top-width": "1px",
+   "border-right-width": "1px",
+   "border-bottom-width": "1px",
+   "border-left-width": "1px",
+   "border-top-style": "solid",
+   "border-right-style": "solid",
+   "border-bottom-style": "solid",
+   "border-left-style": "solid",
+   "min-width": "auto",
+   "min-height": "auto",
+   "max-width": "none",
+   "max-height": "none",
+   "overflow-x": "visible",
+   "overflow-y": "visible",
+   "vertical-align": "baseline",
+   "float": "none",
+   "transform": "none",
+   "font-family": "Inter, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+   "font-size": "13px",
+   "font-weight": "400",
+   "font-style": "normal",
+   "font-stretch": "100%",
+   "font-variant-numeric": "normal",
+   "font-feature-settings": "normal",
+   "font-kerning": "auto",
+   "line-height": "18.85px",
+   "letter-spacing": "normal",
+   "word-spacing": "0px",
+   "text-transform": "none",
+   "text-indent": "0px",
+   "text-align": "start",
+   "white-space": "normal",
+   "overflow-wrap": "normal",
+   "word-break": "normal",
+   "hyphens": "manual"
+  },
+  "nodes": [
+   {
+    "tag": "span",
+    "part": "step",
+    "style": {
+     "display": "block",
+     "position": "static",
+     "box-sizing": "border-box",
+     "flex-direction": "row",
+     "flex-wrap": "nowrap",
+     "flex-grow": "0",
+     "flex-shrink": "1",
+     "flex-basis": "auto",
+     "align-items": "normal",
+     "align-self": "auto",
+     "align-content": "normal",
+     "justify-content": "normal",
+     "order": "0",
+     "row-gap": "normal",
+     "column-gap": "normal",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "margin-top": "0px",
+     "margin-right": "0px",
+     "margin-bottom": "0px",
+     "margin-left": "0px",
+     "border-top-width": "0px",
+     "border-right-width": "0px",
+     "border-bottom-width": "0px",
+     "border-left-width": "0px",
+     "border-top-style": "none",
+     "border-right-style": "none",
+     "border-bottom-style": "none",
+     "border-left-style": "none",
+     "min-width": "auto",
+     "min-height": "auto",
+     "max-width": "none",
+     "max-height": "none",
+     "overflow-x": "visible",
+     "overflow-y": "visible",
+     "vertical-align": "baseline",
+     "float": "none",
+     "transform": "none",
+     "font-family": "Inter, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "font-style": "normal",
+     "font-stretch": "100%",
+     "font-variant-numeric": "normal",
+     "font-feature-settings": "normal",
+     "font-kerning": "auto",
+     "line-height": "18.85px",
+     "letter-spacing": "normal",
+     "word-spacing": "0px",
+     "text-transform": "none",
+     "text-indent": "0px",
+     "text-align": "start",
+     "white-space": "normal",
+     "overflow-wrap": "normal",
+     "word-break": "normal",
+     "hyphens": "manual"
+    },
+    "nodes": [
+     "Demopad · stap ",
+     "4",
+     " van 4 · ",
+     {
+      "tag": "strong",
+      "style": {
+       "display": "inline",
+       "position": "static",
+       "box-sizing": "border-box",
+       "flex-direction": "row",
+       "flex-wrap": "nowrap",
+       "flex-grow": "0",
+       "flex-shrink": "1",
+       "flex-basis": "auto",
+       "align-items": "normal",
+       "align-self": "auto",
+       "align-content": "normal",
+       "justify-content": "normal",
+       "order": "0",
+       "row-gap": "normal",
+       "column-gap": "normal",
+       "padding-top": "0px",
+       "padding-right": "0px",
+       "padding-bottom": "0px",
+       "padding-left": "0px",
+       "margin-top": "0px",
+       "margin-right": "0px",
+       "margin-bottom": "0px",
+       "margin-left": "0px",
+       "border-top-width": "0px",
+       "border-right-width": "0px",
+       "border-bottom-width": "0px",
+       "border-left-width": "0px",
+       "border-top-style": "none",
+       "border-right-style": "none",
+       "border-bottom-style": "none",
+       "border-left-style": "none",
+       "min-width": "0px",
+       "min-height": "0px",
+       "max-width": "none",
+       "max-height": "none",
+       "overflow-x": "visible",
+       "overflow-y": "visible",
+       "vertical-align": "baseline",
+       "float": "none",
+       "transform": "none",
+       "font-family": "Inter, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+       "font-size": "13px",
+       "font-weight": "700",
+       "font-style": "normal",
+       "font-stretch": "100%",
+       "font-variant-numeric": "normal",
+       "font-feature-settings": "normal",
+       "font-kerning": "auto",
+       "line-height": "18.85px",
+       "letter-spacing": "normal",
+       "word-spacing": "0px",
+       "text-transform": "none",
+       "text-indent": "0px",
+       "text-align": "start",
+       "white-space": "normal",
+       "overflow-wrap": "normal",
+       "word-break": "normal",
+       "hyphens": "manual"
+      },
+      "nodes": [
+       "Reviewmodus"
+      ]
+     },
+     " (",
+     "2",
+     " min)"
+    ]
+   },
+   {
+    "tag": "span",
+    "part": "text",
+    "style": {
+     "display": "block",
+     "position": "static",
+     "box-sizing": "border-box",
+     "flex-direction": "row",
+     "flex-wrap": "nowrap",
+     "flex-grow": "1",
+     "flex-shrink": "1",
+     "flex-basis": "380px",
+     "align-items": "normal",
+     "align-self": "auto",
+     "align-content": "normal",
+     "justify-content": "normal",
+     "order": "0",
+     "row-gap": "normal",
+     "column-gap": "normal",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "margin-top": "0px",
+     "margin-right": "0px",
+     "margin-bottom": "0px",
+     "margin-left": "0px",
+     "border-top-width": "0px",
+     "border-right-width": "0px",
+     "border-bottom-width": "0px",
+     "border-left-width": "0px",
+     "border-top-style": "none",
+     "border-right-style": "none",
+     "border-bottom-style": "none",
+     "border-left-style": "none",
+     "min-width": "auto",
+     "min-height": "auto",
+     "max-width": "none",
+     "max-height": "none",
+     "overflow-x": "visible",
+     "overflow-y": "visible",
+     "vertical-align": "baseline",
+     "float": "none",
+     "transform": "none",
+     "font-family": "Inter, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "font-style": "normal",
+     "font-stretch": "100%",
+     "font-variant-numeric": "normal",
+     "font-feature-settings": "normal",
+     "font-kerning": "auto",
+     "line-height": "18.85px",
+     "letter-spacing": "normal",
+     "word-spacing": "0px",
+     "text-transform": "none",
+     "text-indent": "0px",
+     "text-align": "start",
+     "white-space": "normal",
+     "overflow-wrap": "normal",
+     "word-break": "normal",
+     "hyphens": "manual"
+    },
+    "nodes": [
+     "Beoordeel het beloop eerst blind met de scorekaart, markeer een tijdstip met een opmerking en exporteer de feedback als JSON en verslag."
+    ]
+   },
+   {
+    "tag": "span",
+    "part": "time",
+    "style": {
+     "display": "block",
+     "position": "static",
+     "box-sizing": "border-box",
+     "flex-direction": "row",
+     "flex-wrap": "nowrap",
+     "flex-grow": "0",
+     "flex-shrink": "1",
+     "flex-basis": "auto",
+     "align-items": "normal",
+     "align-self": "auto",
+     "align-content": "normal",
+     "justify-content": "normal",
+     "order": "0",
+     "row-gap": "normal",
+     "column-gap": "normal",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "margin-top": "0px",
+     "margin-right": "0px",
+     "margin-bottom": "0px",
+     "margin-left": "0px",
+     "border-top-width": "0px",
+     "border-right-width": "0px",
+     "border-bottom-width": "0px",
+     "border-left-width": "0px",
+     "border-top-style": "none",
+     "border-right-style": "none",
+     "border-bottom-style": "none",
+     "border-left-style": "none",
+     "min-width": "auto",
+     "min-height": "auto",
+     "max-width": "none",
+     "max-height": "none",
+     "overflow-x": "visible",
+     "overflow-y": "visible",
+     "vertical-align": "baseline",
+     "float": "none",
+     "transform": "none",
+     "font-family": "Inter, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+     "font-size": "13px",
+     "font-weight": "400",
+     "font-style": "normal",
+     "font-stretch": "100%",
+     "font-variant-numeric": "tabular-nums",
+     "font-feature-settings": "normal",
+     "font-kerning": "auto",
+     "line-height": "18.85px",
+     "letter-spacing": "normal",
+     "word-spacing": "0px",
+     "text-transform": "none",
+     "text-indent": "0px",
+     "text-align": "start",
+     "white-space": "normal",
+     "overflow-wrap": "normal",
+     "word-break": "normal",
+     "hyphens": "manual"
+    },
+    "nodes": [
+     "0:00",
+     " / ",
+     "2",
+     ":00 · totaal ",
+     "0:00"
+    ]
+   },
+   {
+    "tag": "button",
+    "part": "next",
+    "style": {
+     "display": "block",
+     "position": "static",
+     "box-sizing": "border-box",
+     "flex-direction": "row",
+     "flex-wrap": "nowrap",
+     "flex-grow": "0",
+     "flex-shrink": "1",
+     "flex-basis": "auto",
+     "align-items": "normal",
+     "align-self": "auto",
+     "align-content": "normal",
+     "justify-content": "normal",
+     "order": "0",
+     "row-gap": "normal",
+     "column-gap": "normal",
+     "padding-top": "0px",
+     "padding-right": "16px",
+     "padding-bottom": "0px",
+     "padding-left": "16px",
+     "margin-top": "0px",
+     "margin-right": "0px",
+     "margin-bottom": "0px",
+     "margin-left": "0px",
+     "border-top-width": "1px",
+     "border-right-width": "1px",
+     "border-bottom-width": "1px",
+     "border-left-width": "1px",
+     "border-top-style": "solid",
+     "border-right-style": "solid",
+     "border-bottom-style": "solid",
+     "border-left-style": "solid",
+     "min-width": "auto",
+     "min-height": "40px",
+     "max-width": "none",
+     "max-height": "none",
+     "overflow-x": "visible",
+     "overflow-y": "visible",
+     "vertical-align": "baseline",
+     "float": "none",
+     "transform": "none",
+     "font-family": "Inter, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+     "font-size": "13px",
+     "font-weight": "600",
+     "font-style": "normal",
+     "font-stretch": "100%",
+     "font-variant-numeric": "normal",
+     "font-feature-settings": "normal",
+     "font-kerning": "auto",
+     "line-height": "normal",
+     "letter-spacing": "normal",
+     "word-spacing": "0px",
+     "text-transform": "none",
+     "text-indent": "0px",
+     "text-align": "center",
+     "white-space": "normal",
+     "overflow-wrap": "normal",
+     "word-break": "normal",
+     "hyphens": "manual"
+    },
+    "nodes": [
+     "Demopad afronden"
+    ]
+   },
+   {
+    "tag": "button",
+    "part": "stop",
+    "style": {
+     "display": "block",
+     "position": "static",
+     "box-sizing": "border-box",
+     "flex-direction": "row",
+     "flex-wrap": "nowrap",
+     "flex-grow": "0",
+     "flex-shrink": "1",
+     "flex-basis": "auto",
+     "align-items": "normal",
+     "align-self": "auto",
+     "align-content": "normal",
+     "justify-content": "normal",
+     "order": "0",
+     "row-gap": "normal",
+     "column-gap": "normal",
+     "padding-top": "0px",
+     "padding-right": "16px",
+     "padding-bottom": "0px",
+     "padding-left": "16px",
+     "margin-top": "0px",
+     "margin-right": "0px",
+     "margin-bottom": "0px",
+     "margin-left": "0px",
+     "border-top-width": "1px",
+     "border-right-width": "1px",
+     "border-bottom-width": "1px",
+     "border-left-width": "1px",
+     "border-top-style": "solid",
+     "border-right-style": "solid",
+     "border-bottom-style": "solid",
+     "border-left-style": "solid",
+     "min-width": "auto",
+     "min-height": "40px",
+     "max-width": "none",
+     "max-height": "none",
+     "overflow-x": "visible",
+     "overflow-y": "visible",
+     "vertical-align": "baseline",
+     "float": "none",
+     "transform": "none",
+     "font-family": "Inter, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+     "font-size": "13px",
+     "font-weight": "600",
+     "font-style": "normal",
+     "font-stretch": "100%",
+     "font-variant-numeric": "normal",
+     "font-feature-settings": "normal",
+     "font-kerning": "auto",
+     "line-height": "normal",
+     "letter-spacing": "normal",
+     "word-spacing": "0px",
+     "text-transform": "none",
+     "text-indent": "0px",
+     "text-align": "center",
+     "white-space": "normal",
+     "overflow-wrap": "normal",
+     "word-break": "normal",
+     "hyphens": "manual"
+    },
+    "nodes": [
+     "Stoppen"
+    ]
+   }
+  ]
+ }
+}

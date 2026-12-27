@@ -1,6 +1,6 @@
 # Werkstand UI-spoor
 
-Bijgewerkt: 27 december 2026 (criteria U8 akkoord).
+Bijgewerkt: 27 december 2026 (U8a gebouwd).
 
 ## Waar we zijn
 
@@ -34,8 +34,9 @@ Criteria U4: `docs/rondes/ronde-U4.md`; verslag en tegenlezing: `docs/verslag-ui
 - **U7 (het register):** criteria in `docs/rondes/ronde-U7.md`, verslag `docs/verslag-ui-7.md`, branch
   `claude/gallant-mendel-7pe7fu`. Veld Groep hooguit 320 px (was 1349 px, liep op elk formaat buiten beeld), knop
   Opmerking rustig en met een naam per rij voor een schermlezer. Alleen de U7-controles: `node e2e/u7-alleen.mjs`.
-- **U8 (lab en OK op de telefoon liggend):** criteria in `docs/rondes/ronde-U8.md` (#123), akkoord op 27 december; nog
-  niets gebouwd. Volgorde: U8a lab, U8c de inkeping van een iPhone (alle schermen, vóór het speelmoment van U8a), U8b
+- **U8 (lab en OK op de telefoon liggend):** criteria in `docs/rondes/ronde-U8.md` (#123), akkoord op 27 december.
+  U8a is gebouwd op branch `ronde-U8a-lab` (verslag `docs/verslag-ui-8.md`; alleen deze controles:
+  `node e2e/u8a-lab.mjs`, de desktopreferentie: `node e2e/u8a-maat.mjs`). Volgorde: U8a lab, U8c de inkeping van een iPhone (alle schermen, vóór het speelmoment van U8a), U8b
   de melding in de OK, U8d het lab op een tablet. U8c en U8d hebben nog geen criteria.
 - **Gevonden in de tegenlezing van U5a (T2), voor de IC-ronde van dit spoor:** op smalle IC-tegels (urine en andere
   met een herkomstknop) wordt het P-merkje afgesneden door `.ntile { overflow: hidden }` en
@@ -44,7 +45,12 @@ Criteria U4: `docs/rondes/ronde-U4.md`; verslag en tegenlezing: `docs/verslag-ui
 
 ## Volgende stap
 
-0. U8a bouwen (`/ronde-bouw U8a`).
+0. **De telefoon ligt stil (besluit gebruiker, 27 december); de tablet gaat door.** U8a (#129) wordt nog afgerond. U8c (de
+   inkeping, criteria in #130) en U8b op de telefoon wachten tot de gebruiker de telefoon weer oppakt.
+   Volgende: criteria voor U8d, het lab op een tablet (`/ronde-criteria U8d`). Al gemeten (27 december, met aanraking):
+   1024×768: 1 van 4 schuiven heel in beeld, waardentabel 20 px hoog en over de grafieken; 768×1024: 2 van 4 schuiven,
+   2 van 8 rijen; 1133×744, 820×1180 en 1180×820: L1 (bijna) heel, L3 scrolt; 1366×1024: goed. Op alle maten verzet een
+   verticale veeg over een schuif de waarde (1 → 0,85), zoals op de telefoon vóór U8a.
 1. De audit van alle schermen staat in `docs/ui/audit-2026-12-11.md` (14/20, Goed; zwak:
    de telefoon liggend). Voorstel daaruit: U8 lab en OK op de telefoon liggend, U9 kleine tekst en kleine doelen
    buiten de IC, en na #80 het IC-bed liggend (vraag 6) met de IC-punten uit de audit. Zie vraag 8.
@@ -83,6 +89,9 @@ Geen.
    toetsen" (voorstel), of ook een aanraakbediening (een eigen OK-ronde, ander spoor). Zonder antwoord: deze volgorde
    en alleen de melding.
 
+9. Speelmoment U8a, op een echte telefoon, na U8c: zie je schuif en diagram tegelijk, en kun je scrollen zonder iets te
+   verzetten? Is het diagram groot genoeg? Zonder antwoord blijft het zo.
+
 ## Nummers
 
-Aannames A600–A699, vragen V400–V499. Uitgedeeld: A600–A614 (A600 vervallen), V400–V401.
+Aannames A600–A699, vragen V400–V499. Uitgedeeld: A600–A616 (A600 vervallen), V400–V401.

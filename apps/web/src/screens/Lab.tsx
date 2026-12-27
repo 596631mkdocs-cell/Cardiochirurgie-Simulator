@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { POPULATIONS, formatNumber, formatQuantity, type Population } from '@dsim/parameters';
 import { applyAction, guytonCurves, snapshot, staticRelations, step, WOOD_TO_DYN, type EngineAction, type GuytonCurves, type Layer, type PatientState, type PerturbTarget, type Snapshot } from '@dsim/physio-engine';
 import { LineChart, type Series } from '../charts/LineChart';
@@ -8,9 +8,12 @@ import { labPatient, POPULATION_LABELS } from '../sim/patients';
 import { useApp } from '../store';
 import { AppHeader, Disclaimer, P, Panel, Segmented } from '../ui';
 import { DemoBar } from '../demo/DemoBar';
+import { MoreMenu, Slider, useLowScreen } from './labPhone';
 
 type SliderId = 'volume' | 'svr' | 'contractility' | 'hr' | 'pvr' | 'rv' | 'fio2' | 'rr' | 'peep' | 'shunt' | 'hb' | 'vo2';
 type Group = 'L1' | 'L2' | 'L3';
+/** On a phone one of these stands next to the sliders (UI round U8a). */
+type View = 'guyton' | 'values' | 'charts';
 
 interface SliderDef {
   id: SliderId;
@@ -44,6 +47,11 @@ const PERTURB: Partial<Record<SliderId, PerturbTarget>> = {
 };
 
 extend('nl', {
+  'lab.view': 'Weergave',
+  'lab.view.guyton': 'Guyton',
+  'lab.view.values': 'Waarden',
+  'lab.view.charts': 'Verloop',
+  'lab.more': 'Meer',
   'lab.s.volume': 'Vulling (stressed volume)',
   'lab.s.volume.help': 'Meer stressed volume verhoogt de mean systemic filling pressure (MSFP). De veneuze-terugstroomlijn schuift naar rechts: CVD en CO stijgen, tot de hartfunctiecurve afvlakt (plateau).',
   'lab.s.svr': 'SVR (systemische vaatweerstand)',
@@ -74,6 +82,11 @@ extend('nl', {
   'lab.l0.cvp': 'CVD',
 });
 extend('en', {
+  'lab.view': 'View',
+  'lab.view.guyton': 'Guyton',
+  'lab.view.values': 'Values',
+  'lab.view.charts': 'Course',
+  'lab.more': 'More',
   'lab.s.volume': 'Filling (stressed volume)',
   'lab.s.volume.help': 'More stressed volume raises the mean systemic filling pressure. The venous return line shifts right: CVP and CO rise until the cardiac function curve flattens.',
   'lab.s.svr': 'SVR (systemic vascular resistance)',
@@ -153,6 +166,11 @@ export function Lab() {
   const [running, setRunning] = useState(true);
   const [chartGroup, setChartGroup] = useState<'hemo' | 'gas'>('hemo');
   const [focus, setFocus] = useState<SliderId>('svr');
+  const low = useLowScreen();
+  const [view, setView] = useState<View>('guyton');
+  const list = useRef<HTMLDivElement>(null);
+  /** Where the slider just used stood, so that the explanation moving under it does not move the slider itself. */
+  const held = useRef<{ id: SliderId; top: number } | null>(null);
   const [, setTick] = useState(0);
   const eng = useRef<Engines | null>(null);
   const [values, setValues] = useState<Record<SliderId, number> | null>(null);
@@ -210,11 +228,22 @@ export function Lab() {
     return () => cancelAnimationFrame(raf);
   }, [running, speed, layer]);
 
+  useLayoutEffect(() => {
+    const h = held.current;
+    held.current = null;
+    const row = h && document.getElementById(`sl-${h.id}`);
+    if (h && row && list.current) list.current.scrollTop += row.getBoundingClientRect().top - h.top;
+  }, [focus]);
+
   const e = eng.current;
   if (!e || !values) return null;
 
-  const change = (id: SliderId, v: number) => {
+  const use = (id: SliderId) => {
+    const row = low && id !== focus ? document.getElementById(`sl-${id}`) : null;
+    if (row) held.current = { id, top: row.getBoundingClientRect().top };
     setFocus(id);
+  };
+  const change = (id: SliderId, v: number) => {
     setValues({ ...values, [id]: v });
     const a = actionFor(id, v, e.on, e.on.p.rampS);
     applyAction(e.on, a);
@@ -305,111 +334,149 @@ export function Lab() {
 
   const focusDef = SLIDERS.find((s) => s.id === focus);
 
+  const explain = (
+    <div id="lab-explain" className="explain" aria-live="polite">
+      <strong>{focusDef ? t(`lab.s.${focusDef.id}`) : ''}</strong>
+      <p>{focusDef ? t(`lab.s.${focusDef.id}.help`) : ''}</p>
+    </div>
+  );
+  const sliders = (
+    <div className="lab-sliders" ref={list}>
+      {groups.map((g) => (
+        <fieldset key={g} className="slider-group">
+          <legend>{t(`lab.group.${g}`)}</legend>
+          {SLIDERS.filter((s) => s.group === g).map((s) => (
+            <Fragment key={s.id}>
+              <div className={`slider-row ${focus === s.id ? 'focus' : ''}`}>
+                <label htmlFor={`sl-${s.id}`}>
+                  <span>{t(`lab.s.${s.id}`)}</span>
+                  <span className="tab slider-val">
+                    {s.id === 'volume' && values[s.id] > 0 ? '+' : ''}
+                    {formatNumber(values[s.id], s.decimals, lang)} {s.unit}
+                  </span>
+                </label>
+                <Slider id={`sl-${s.id}`} min={s.min} max={s.max} step={s.step} value={values[s.id]} guardTouch={low}
+                  onValue={(v) => change(s.id, v)} onUsed={() => use(s.id)} describedBy="lab-explain" />
+              </div>
+              {low && focus === s.id && explain}
+            </Fragment>
+          ))}
+        </fieldset>
+      ))}
+      {low && <p className="hint">{t('lab.oneAtATime')}</p>}
+    </div>
+  );
+  const guyton = (
+    <GuytonPlot
+      current={guytonCurves(e.on, xMax)}
+      baseline={e.baseline}
+      open={compare ? guytonCurves(e.off, xMax) : null}
+      xMax={xMax}
+      yMax={yMax}
+      height={248}
+      fill={low}
+      labels={{ title: t('lab.guyton.title'), vr: t('lab.guyton.vr'), cf: t('lab.guyton.cf'), base: t('lab.guyton.base'), x: t('lab.guyton.x'), y: t('lab.guyton.y'), open: t('lab.series.off') }}
+    />
+  );
+  const valuesTable = (
+    <table className="values">
+      <thead>
+        <tr><th scope="col" /><th scope="col">{t('lab.series.on')}</th>{compare && <th scope="col">{t('lab.values.open')}</th>}<th scope="col" /></tr>
+      </thead>
+      <tbody>
+        {rows.map(([label, unit, f, pid]) => (
+          <tr key={label}>
+            <th scope="row">{label} {settings.provenance && <P title={`rust op o.a. ${pid}`} />}</th>
+            <td className="tab">{f(son)}</td>
+            {compare && <td className="tab muted">{f(soff)}</td>}
+            <td className="unit">{unit}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+  const chartChoice = layer === 'L3' ? (
+    <Segmented label="Grafieken" value={chartGroup} onChange={setChartGroup} options={[['hemo', t('lab.charts.hemo')], ['gas', t('lab.charts.gas')]]} />
+  ) : undefined;
+  const chartLegend = (
+    <div className="shared-legend" aria-hidden="true">
+      <span><i className="lg-solid" /> {t('lab.series.on')}</span>
+      {compare && <span><i className="lg-dash" /> {t('lab.series.off')}</span>}
+    </div>
+  );
+  const charts = chartDefs.map((c) => (
+    <LineChart key={c.key} title={c.title} unit={c.unit} decimals={c.dec} series={seriesFor(c.key, c.scale)} x0={x0} x1={x1} legend={false} height={chartDefs.length > 4 ? 84 : 124} />
+  ));
+
+  const compareBox = (
+    <label className="tb-item check">
+      <input type="checkbox" checked={compare} onChange={(ev) => setCompare(ev.target.checked)} />
+      {t('lab.compare')}
+    </label>
+  );
+  const speedChoice = <Segmented label={t('common.speed')} value={String(speed)} onChange={(v) => setSpeed(Number(v))} options={[['1', '1×'], ['5', '5×'], ['10', '10×'], ['30', '30×']]} />;
+  const pauseButton = <button className="btn" onClick={() => setRunning((r) => !r)}>{running ? t('common.pause') : t('common.resume')}</button>;
+  const resetButton = <button className="btn" onClick={resetAll}>{t('common.reset')}</button>;
+  const clock = <span className="tb-time tab">{mmssLong(tNow)}</span>;
+
   return (
-    <div className={`screen ${settings.night ? 'night' : ''}`}>
+    <div className={`screen ${low ? 'lab-low' : ''} ${settings.night ? 'night' : ''}`}>
       <AppHeader />
       <Disclaimer />
       <DemoBar />
       <div className="toolbar" role="toolbar" aria-label={t('lab.title')}>
         <h1 className="screen-title">{t('lab.title')}</h1>
         <label className="tb-item">
-          {t('lab.profile')}
+          <span className="tb-label">{t('lab.profile')}</span>
           <select value={population} onChange={(ev) => setPopulation(ev.target.value as Population)}>
             {POPULATIONS.map((p) => <option key={p} value={p}>{POPULATION_LABELS[p][lang]}</option>)}
           </select>
         </label>
-        <Segmented label={t('lab.layer')} value={layer} onChange={(l) => setLayer(l)} options={(['L0', 'L1', 'L2', 'L3'] as Layer[]).map((l) => [l, t(`lab.layer.${l}`)])} />
-        {layer !== 'L0' && (
+        <Segmented label={t('lab.layer')} value={layer} onChange={(l) => setLayer(l)} options={(['L0', 'L1', 'L2', 'L3'] as Layer[]).map((l) => [l, t(`lab.layer.${l}`)])} short={low ? (l) => l : undefined} />
+        {layer !== 'L0' && !low && <>{compareBox}{speedChoice}{pauseButton}{resetButton}{clock}</>}
+        {layer !== 'L0' && low && (
           <>
-            <label className="tb-item check">
-              <input type="checkbox" checked={compare} onChange={(ev) => setCompare(ev.target.checked)} />
-              {t('lab.compare')}
-            </label>
-            <Segmented label={t('common.speed')} value={String(speed)} onChange={(v) => setSpeed(Number(v))} options={[['1', '1×'], ['5', '5×'], ['10', '10×'], ['30', '30×']]} />
-            <button className="btn" onClick={() => setRunning((r) => !r)}>{running ? t('common.pause') : t('common.resume')}</button>
-            <button className="btn" onClick={resetAll}>{t('common.reset')}</button>
-            <span className="tb-time tab">{mmssLong(tNow)}</span>
+            <Segmented label={t('lab.view')} value={view} onChange={setView} options={(['guyton', 'values', 'charts'] as View[]).map((v) => [v, t(`lab.view.${v}`)])} />
+            {pauseButton}
+            <MoreMenu label={t('lab.more')}>{compareBox}{speedChoice}{resetButton}{clock}</MoreMenu>
           </>
         )}
       </div>
 
       {layer === 'L0' ? (
-        <L0View base={e.baselineSnap} />
+        <L0View base={e.baselineSnap} low={low} />
       ) : (
         <main className="lab-grid">
           <Panel className="lab-controls">
-            <p className="hint">{t('lab.oneAtATime')}</p>
-            <div className="lab-sliders">
-              {groups.map((g) => (
-                <fieldset key={g} className="slider-group">
-                  <legend>{t(`lab.group.${g}`)}</legend>
-                  {SLIDERS.filter((s) => s.group === g).map((s) => (
-                    <div key={s.id} className={`slider-row ${focus === s.id ? 'focus' : ''}`}>
-                      <label htmlFor={`sl-${s.id}`}>
-                        <span>{t(`lab.s.${s.id}`)}</span>
-                        <span className="tab slider-val">
-                          {s.id === 'volume' && values[s.id] > 0 ? '+' : ''}
-                          {formatNumber(values[s.id], s.decimals, lang)} {s.unit}
-                        </span>
-                      </label>
-                      <input id={`sl-${s.id}`} type="range" min={s.min} max={s.max} step={s.step} value={values[s.id]}
-                        onChange={(ev) => change(s.id, Number(ev.target.value))} onFocus={() => setFocus(s.id)}
-                        aria-describedby="lab-explain" />
-                    </div>
-                  ))}
-                </fieldset>
-              ))}
-            </div>
-            <div id="lab-explain" className="explain" aria-live="polite">
-              <strong>{focusDef ? t(`lab.s.${focusDef.id}`) : ''}</strong>
-              <p>{focusDef ? t(`lab.s.${focusDef.id}.help`) : ''}</p>
-            </div>
+            {!low && <p className="hint">{t('lab.oneAtATime')}</p>}
+            {sliders}
+            {!low && explain}
           </Panel>
 
-          <div className="lab-center">
-            <Panel className="guyton-panel">
-              <GuytonPlot
-                current={guytonCurves(e.on, xMax)}
-                baseline={e.baseline}
-                open={compare ? guytonCurves(e.off, xMax) : null}
-                xMax={xMax}
-                yMax={yMax}
-                height={248}
-                labels={{ title: t('lab.guyton.title'), vr: t('lab.guyton.vr'), cf: t('lab.guyton.cf'), base: t('lab.guyton.base'), x: t('lab.guyton.x'), y: t('lab.guyton.y'), open: t('lab.series.off') }}
-              />
-            </Panel>
-            <Panel title={t('lab.values')} className="values-panel">
-              <table className="values">
-                <thead>
-                  <tr><th scope="col" /><th scope="col">{t('lab.series.on')}</th>{compare && <th scope="col">{t('lab.values.open')}</th>}<th scope="col" /></tr>
-                </thead>
-                <tbody>
-                  {rows.map(([label, unit, f, pid]) => (
-                    <tr key={label}>
-                      <th scope="row">{label} {settings.provenance && <P title={`rust op o.a. ${pid}`} />}</th>
-                      <td className="tab">{f(son)}</td>
-                      {compare && <td className="tab muted">{f(soff)}</td>}
-                      <td className="unit">{unit}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Panel>
-          </div>
-
-          <Panel className="lab-charts" title={t('lab.window')} actions={layer === 'L3' ? (
-            <Segmented label="Grafieken" value={chartGroup} onChange={setChartGroup} options={[['hemo', t('lab.charts.hemo')], ['gas', t('lab.charts.gas')]]} />
-          ) : undefined}>
-            <div className="shared-legend" aria-hidden="true">
-              <span><i className="lg-solid" /> {t('lab.series.on')}</span>
-              {compare && <span><i className="lg-dash" /> {t('lab.series.off')}</span>}
-            </div>
-            <div className="charts-stack">
-              {chartDefs.map((c) => (
-                <LineChart key={c.key} title={c.title} unit={c.unit} decimals={c.dec} series={seriesFor(c.key, c.scale)} x0={x0} x1={x1} legend={false} height={chartDefs.length > 4 ? 84 : 124} />
-              ))}
-            </div>
-          </Panel>
+          {low ? (
+            // One view at a time; what does not fit scrolls inside it and can be reached by keyboard.
+            <section className="panel lab-view" aria-label={t(`lab.view.${view}`)}>
+              {view === 'guyton' && <div className="guyton-panel">{guyton}</div>}
+              {view === 'values' && <div className="lab-scroll" role="region" tabIndex={0} aria-label={t('lab.values')}>{valuesTable}</div>}
+              {view === 'charts' && (
+                <>
+                  <div className="lab-charts-head">{chartLegend}{chartChoice}</div>
+                  <div className="charts-stack" role="region" tabIndex={0} aria-label={t('lab.window')}>{charts}</div>
+                </>
+              )}
+            </section>
+          ) : (
+            <>
+              <div className="lab-center">
+                <Panel className="guyton-panel">{guyton}</Panel>
+                <Panel title={t('lab.values')} className="values-panel">{valuesTable}</Panel>
+              </div>
+              <Panel className="lab-charts" title={t('lab.window')} actions={chartChoice}>
+                {chartLegend}
+                <div className="charts-stack">{charts}</div>
+              </Panel>
+            </>
+          )}
         </main>
       )}
     </div>
@@ -424,7 +491,7 @@ function mmssLong(t: number) {
 }
 
 /** L0: pure static relations, one term per slider (§8.2). */
-function L0View({ base }: { base: Snapshot }) {
+function L0View({ base, low }: { base: Snapshot; low: boolean }) {
   const { t, settings } = useApp();
   const lang = settings.lang;
   const [hr, setHr] = useState(Math.round(base.hr));
@@ -442,7 +509,7 @@ function L0View({ base }: { base: Snapshot }) {
   const row = (key: string, value: number, set: (v: number) => void, min: number, max: number, stepV: number, unit: string, d: number) => (
     <div className="slider-row">
       <label htmlFor={`l0-${key}`}><span>{t(`lab.l0.${key}`)}</span><span className="tab slider-val">{fmt(value, d)} {unit}</span></label>
-      <input id={`l0-${key}`} type="range" min={min} max={max} step={stepV} value={value} onChange={(e) => set(Number(e.target.value))} />
+      <Slider id={`l0-${key}`} min={min} max={max} step={stepV} value={value} onValue={set} guardTouch={low} />
     </div>
   );
   return (

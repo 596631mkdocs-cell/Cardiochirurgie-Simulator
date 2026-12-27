@@ -3,6 +3,7 @@
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 import { debriefTexts } from './u4-debrieftekst.mjs';
+import { u8aChecks } from './u8a-lab.mjs';
 
 const U4_REF = new URL('./ref/u4-debrieftekst.json', import.meta.url);
 
@@ -419,6 +420,8 @@ check('U1: trainingsbalk staat bovenaan, over de volle breedte', u1Banner !== nu
   check('U5c.4: 1366 px: zeven navigatieknoppen zichtbaar, geen menuknop, balk met uitleg op één regel', t1366.shown === 7 && !t1366.menu && t1366.extraShown && !t1366.uitleg && t1366.bannerH <= 30, JSON.stringify({ shown: t1366.shown, menu: t1366.menu, h: t1366.bannerH }));
   check('U5c.5: versie uit één bron die niet veroudert', t1366.release === 'Prototype R2, in ontwikkeling' && !/R1a|ronde 9|R2\.9/.test(t1366.title + t1366.release) && t1366.title.startsWith('Dienstsimulator kinder-cardiothoracale chirurgie'), `${t1366.release} | ${t1366.title}`);
 }
+// UI round U8a: the lab on a phone held in landscape (docs/rondes/ronde-U8.md).
+await u8aChecks(b, file, check);
 {
   // UI round U6a: the app on a phone, installable and offline, landscape (docs/rondes/ronde-U6.md).
   const { createServer } = await import('node:http');

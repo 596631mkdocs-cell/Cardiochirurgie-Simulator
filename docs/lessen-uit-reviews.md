@@ -234,3 +234,6 @@ waar het vandaan komt.
 63. **Beelden die sneller gaan dan de vaste stap, mogen geen invoer kwijtraken.** Toets boven 120 beelden per seconde en met een
     aanloop van 1 ms, en meet de uitkomst na een vaste hoeveelheid invoer; doorgaan tot het lukt verbergt verlies.
     (Review R10.2, B4, B5.)
+64. **Een vaste pixelmaat die van tekst afhangt, geldt alleen op de machine waar ze is gemeten.** Dezelfde code gaf hier
+    293,1 px en op de CI 296 px, door font hinting. Vergelijk zo'n plaats met de oude opmaak in dezelfde browser, en draai de
+    controle vóór de pull request ook met `--font-render-hinting=full`; maak de marge niet ruimer. (CI van U8a, U8a.11.)
