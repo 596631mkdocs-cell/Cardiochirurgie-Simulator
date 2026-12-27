@@ -65,14 +65,14 @@ export function startDienst(id: string, over: Partial<Pick<DienstPresetInvoer, '
   // The level chosen in the start menu holds in the shift as on the ICU alone, unless the preset fixes one.
   const sc = scenarioById(parsed.ic.scenario);
   const preset = parsed.ic.niveau || !sc ? parsed : { ...parsed, ic: { ...parsed.ic, niveau: levelFor(sc, appLevelNu()) } };
-  const d = new Dienst(preset, DIENST_CONTEXT);
+  // Held for the handover from the first moment: nothing rings before the learner goes to work (review R15.2a B4).
+  const d = new Dienst(preset, DIENST_CONTEXT, [], { stil: ['overdracht'] });
   const s = d.runner.scenario;
   const st: DienstState = { dienst: d, uur: { idx: hourIndex(s, d.runner.t), cum: d.runner.snap.urineCum }, concept: { keuze: null, waarom: '' }, run: null, timer: null, bij: null, tips: new Set<number>() };
   d.naStap.push((x) => {
     const idx = hourIndex(s, x.runner.t);
     if (idx !== st.uur.idx) st.uur = { idx, cum: x.runner.snap.urineCum };
   });
-  d.stil('overdracht', true);
   states.set(d, st);
   current = st;
   emit();
@@ -174,6 +174,19 @@ export function wachtrijKnop(d: Dienst, x: WachtrijItem): { label: string; doe: 
   }
   if (x.taak === 'telefoon') return { label: 'Naar het overzicht', doe: () => { d.kies('overzicht'); return true; } };
   return { label: x.taak === 'ic' ? 'Naar de IC' : x.taak === 'mdo' ? 'Naar het MDO' : `Naar ${x.taak}`, doe: () => { d.kies(x.taak); return true; } };
+}
+
+/** Structural: how many of the newest queue items the shift bar shows (layout, not a clinical value). */
+export const WACHTRIJ_REGELS = 4;
+/**
+ * The queue lines the shift bar shows: the newest ones, and every call that still rings, however old (review R15.2a B1):
+ * its line holds the only button to pick it up. In the order they arose.
+ */
+export function wachtrijZichtbaar(d: Dienst): WachtrijItem[] {
+  const nieuw = d.nieuw();
+  const vanaf = nieuw.length - WACHTRIJ_REGELS;
+  // `nieuw` holds a call only while it rings.
+  return nieuw.filter((x, i) => i >= vanaf || x.soort === 'telefoon');
 }
 
 export interface OverzichtRegel {
@@ -309,6 +322,8 @@ if (typeof window !== 'undefined') {
         urineCum: d.runner.snap.urineCum, uur: uurStart(d),
       };
     },
+    /** Start a shift with parts of the preset replaced (a check that needs its own calls); open its screen after this. */
+    start: (id: string, over: Parameters<typeof startDienst>[1]) => startDienst(id, over).stapIndex,
     /** Take n steps now (the clock may be paused: a check must not race the clock, lesson 19). */
     stappen: (n: number) => {
       const d = huidigeDienst();

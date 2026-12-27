@@ -2,9 +2,9 @@
 // (docs/rondes/ronde-15.md, D10, D11, D12, D14, D16). De kern staat in content/test/ronde15.test.ts.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { findBlindTerms, playScript, type Dienst } from '@dsim/scenario';
-import { RUN_SCRIPTS, SCENARIOS, scenarioById } from '@dsim/content';
+import { DIENSTEN, RUN_SCRIPTS, SCENARIOS, scenarioById } from '@dsim/content';
 import { hourIndex, lastRun, referenceRun, setAppLevel, setLast } from './session';
-import { dienstLabel, dienstNoot, dienstOverzicht, klokStilRedenen, openDienstDebrief, sluitDienst, startDienst, startKlok, stopKlok, tipsGezien, uurStart, wachtrijRegel } from './dienst';
+import { dienstLabel, dienstNoot, dienstOverzicht, klokStilRedenen, openDienstDebrief, sluitDienst, startDienst, startKlok, stopKlok, tipsGezien, uurStart, wachtrijKnop, wachtrijRegel, wachtrijZichtbaar } from './dienst';
 
 const speel = (d: Dienst, tot: number, plan: { stap: number; doe: (x: Dienst) => void }[] = []) => {
   while (d.status === 'loopt' && d.stapIndex < tot) {
@@ -336,5 +336,55 @@ describe('aanvulling A2: een vervallen telefoontje van de verpleegkundige', () =
     expect(r.teLaatTekst).toMatch(/zegt niets over hoe het met de patiënt gaat/);
     expect(wachtrijRegel(d, d.wachtrij.find((x) => x.id === g.item)!, true)).toMatch(/\(vervallen\)$/);
     expect(r.gevolg).toBeNull();
+  });
+});
+
+describe('review R15.2a B1: elke oproep die overgaat is op te nemen', () => {
+  const overgaand = (d: Dienst) => d.telefoon.gesprekken.filter((g) => g.status === 'gaat over').map((g) => g.id);
+  const bedienbaar = (d: Dienst) => wachtrijZichtbaar(d).filter((x) => x.soort === 'telefoon' && wachtrijKnop(d, x) !== null).map((x) => x.telefoon);
+  it('D2 vanaf 300 s in het MDO: op elke stap staat elk rinkelend telefoontje met een knop in beeld (de afdeling op 1327)', () => {
+    const d = startDienst('D2');
+    d.stil('overdracht', false);
+    const gemist: string[] = [];
+    let meer = 0;
+    while (d.status === 'loopt') {
+      if (d.stapIndex === 300) d.kies('mdo');
+      if (d.nieuw().length > 4 && overgaand(d).length > 0) meer++;
+      if (d.stapIndex === 1327) expect(overgaand(d)).toContain('afdeling');
+      for (const id of overgaand(d)) if (!bedienbaar(d).includes(id)) gemist.push(`${id}@${d.stapIndex}`);
+      d.stap();
+    }
+    expect(meer).toBeGreaterThan(0);
+    expect(gemist).toEqual([]);
+  });
+  it('vijf oproepen tegelijk: alle vijf in beeld, op volgorde; de oudste is als eerste op te nemen', () => {
+    const seh = DIENSTEN.find((x) => x.id === 'D2')!.telefoons!.find((t) => t.id === 'seh')!;
+    const d = startDienst('D2', { telefoons: [1, 2, 3, 4, 5].map((n) => ({ ...seh, id: `seh-${n}`, begin_s: 10, deadline_s: n === 1 ? 5 : 90 })) });
+    d.stil('overdracht', false);
+    speel(d, 10);
+    expect(bedienbaar(d)).toEqual(['seh-1', 'seh-2', 'seh-3', 'seh-4', 'seh-5']);
+    expect(wachtrijKnop(d, wachtrijZichtbaar(d)[0]!)?.doe()).toBe(true);
+    expect(d.lijn?.id).toBe('seh-1');
+  });
+  it('de nieuwste vier items blijven in beeld, zonder dubbele regels', () => {
+    const d = startDienst('D2');
+    d.stil('overdracht', false);
+    speel(d, 1327, [{ stap: 300, doe: (x) => x.kies('mdo') }]);
+    const ids = wachtrijZichtbaar(d).map((x) => x.id);
+    expect(ids.slice(-4)).toEqual(d.nieuw().slice(-4).map((x) => x.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect([...ids].sort((a, b) => a - b)).toEqual(ids);
+  });
+});
+
+describe('review R15.2a B4: een oproep op stap nul en de overdracht', () => {
+  it('tijdens de overdracht gaat niets over; "Aan het werk" biedt de oproep één keer aan op stap 0', () => {
+    const t = structuredClone(DIENSTEN.find((x) => x.id === 'D2')!.telefoons!);
+    t[0]!.begin_s = 0;
+    const d = startDienst('D2', { telefoons: t });
+    expect([d.stilOm, d.telefoon.gesprek('seh')?.status, d.signalen]).toEqual([['overdracht'], 'gepland', 0]);
+    d.stil('overdracht', false);
+    expect(d.telefoon.gesprek('seh')?.status).toBe('gaat over');
+    expect(d.wachtrij.filter((x) => x.telefoon === 'seh').map((x) => [x.stap, x.deadline])).toEqual([[0, 90]]);
   });
 });

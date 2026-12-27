@@ -2669,6 +2669,63 @@ check('OK ronde 8b (J3): de vorige poging naast de nieuwe: steek 3 eerst krap, n
     check('15.2 dienst: het blok liep zonder fout', false, String(e).slice(0, 300));
   }
   await tctx.close();
+
+  // Review R15.2a (issue #113): B1, every ringing call can be picked up on the screen, also behind more than four new
+  // items; B4, nothing rings during the handover. Own context; the clock is paused and stepped with the test hook.
+  const vctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
+  const v = await vctx.newPage();
+  v.setDefaultTimeout(8000);
+  v.on('pageerror', (e) => errors.push(e.message));
+  v.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const vs = () => v.evaluate(() => window.dsim.dienst.state());
+  const vstap = async (tot) => { const k = await vs(); await v.evaluate((n) => window.dsim.dienst.stappen(n), tot - k.stap); await v.waitForTimeout(250); return vs(); };
+  const knopVan = (id) => v.locator(`[data-testid="wachtrij-item"][data-item="${id}"] [data-testid="wachtrij-knop"]`);
+  try {
+    await v.goto(file + '#/ic');
+    await v.locator('[data-testid="naar-dienst-D2"]').click();
+    await v.locator('[data-testid="dienst-start"]').click();
+    await v.locator('[data-testid="dienst-aan-het-werk"]').click();
+    await v.locator('[data-testid="dienst-pauze"]').click();
+    await vstap(300);
+    await v.locator('[data-testid="taak-mdo"]').click();
+    const w = await vstap(1327);
+    const afd = w.wachtrij.find((x) => x.telefoon === 'afdeling');
+    const plek = w.nieuw.length - w.nieuw.indexOf(afd?.id);
+    const regels = await v.locator('[data-testid="wachtrij-item"]').count();
+    const meer = await v.locator('[data-testid="wachtrij"]').innerText();
+    await knopVan(afd.id).click();
+    const w1 = await vs();
+    check('review R15.2a B1: op 1327 is de afdeling, ouder dan de laatste vier items, op te nemen met haar knop in de wachtrij', plek > 4 && w1.lijn === 'afdeling' && w1.focus === 'telefoon' && meer.includes(`en ${w.nieuw.length - regels} eerder`), `plek ${plek} van achteren, ${regels} regels, lijn ${w1.lijn}`);
+
+    // Five calls at once, all from 10 s; the first gives up after 5 s.
+    await v.goto(file + '#/ic');
+    const seh = w.log.preset.telefoons.find((t) => t.id === 'seh');
+    const vijf = [1, 2, 3, 4, 5].map((n) => ({ ...seh, id: `seh-${n}`, begin_s: 10, deadline_s: n === 1 ? 5 : 90 }));
+    await v.evaluate((t) => window.dsim.dienst.start('D2', { telefoons: t }), vijf);
+    await v.goto(file + '#/dienst/D2');
+    await v.locator('[data-testid="dienst-aan-het-werk"]').click();
+    await v.locator('[data-testid="dienst-pauze"]').click();
+    const f0 = await vstap(10);
+    const knoppen = await v.locator('[data-testid="wachtrij-item"][data-soort="telefoon"] [data-testid="wachtrij-knop"]').count();
+    await v.locator('[data-testid="wachtrij-item"][data-soort="telefoon"] [data-testid="wachtrij-knop"]').first().click();
+    const f1 = await vs();
+    check('review R15.2a B1: vijf oproepen tegelijk geven vijf knoppen; de oudste is als eerste op te nemen', f0.stap === 10 && f0.telefoon.filter((g) => g.status === 'gaat over').length === 5 && knoppen === 5 && f1.lijn === 'seh-1', `${knoppen} knoppen, lijn ${f1.lijn}`);
+
+    await v.goto(file + '#/ic');
+    await v.evaluate((t) => window.dsim.dienst.start('D2', { telefoons: t }), [{ ...seh, begin_s: 0 }]);
+    await v.goto(file + '#/dienst/D2');
+    await v.locator('[data-testid="dienst-aan-het-werk"]').waitFor();
+    const o0 = await vs();
+    const rinkelt = await v.locator('[data-testid="taak-telefoon"]').count();
+    await v.locator('[data-testid="dienst-aan-het-werk"]').click();
+    await v.locator('[data-testid="dienst-pauze"]').click();
+    const o1 = await vs();
+    const oproep = o1.wachtrij.filter((x) => x.telefoon === 'seh');
+    check('review R15.2a B4: een oproep op stap 0 gaat niet over tijdens de overdracht; na "Aan het werk" één keer, op stap 0 met deadline 90', o0.telefoon[0].status === 'gepland' && o0.wachtrij.length === 0 && rinkelt === 0 && o1.telefoon[0].status === 'gaat over' && oproep.length === 1 && oproep[0].stap === 0 && oproep[0].deadline === 90, `${o0.telefoon[0].status} | ${rinkelt} | ${JSON.stringify(oproep)}`);
+  } catch (e) {
+    check('review R15.2a: het blok liep zonder fout', false, String(e).slice(0, 300));
+  }
+  await vctx.close();
 }
 
 // Review R8c.3 B1, B3, B4 (tegenlezing T3, T4): a short run (V8, skin exam at 0:05, ended at 0:45), the exam left out.
