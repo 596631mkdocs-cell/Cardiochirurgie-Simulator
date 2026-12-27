@@ -4,7 +4,7 @@ De chat waarin de gebruiker de twee bouwsporen aanstuurt. Die chat bouwt geen mo
 begint hier: lees dit bestand, draai `pnpm stand` (skill `stand`) en ga verder. Werk dit bestand bij als er iets
 verandert aan wat op de gebruiker wacht, via een pull request met alleen docs.
 
-Bijgewerkt: 26 december 2026 (geen push of review sinds 19 december; R15.1 hergecontroleerd, R15.2a nagespeeld op `main`, R10.2 vóór R18 gezet).
+Bijgewerkt: 27 december 2026 (R15.2a-herstel #126 in `main` en nagespeeld; reviews R10.2 (#124) en R18 (#122) binnen; criteria 10.3 en U8 in `main`).
 
 ## Wat het overleg doet
 
@@ -54,17 +54,15 @@ Wat blijft: de **nummerblokken** die toen zijn uitgedeeld, zodat geen nummer dub
 - 8c: A570–A579 en V357–V359;
 - ronde 12: A320–A339 en V270–V279.
 
-## Stand van de sporen (26 december)
+## Stand van de sporen (27 december)
 
-- `main` `a28a01c`, CI groen, geen open pull requests, geen branch met nieuw werk.
-- **IC:** eerst de review R15.2a verwerken (issue #113). Nagespeeld door het overleg op `main` (met #117 erin):
-  - B1 staat nog open: op stap 1327 gaat `afdeling` nog over, maar het item (21) valt buiten `nieuw.slice(-4)`;
-  - B2 staat nog open: ophangen bij 479 en 480 geeft gevolg 7 met "niemand nam op", bij 481 geen gevolg;
-  - B3 is door #117 opgelost: dienstduur 525 geeft een fout op `telefoons.0.duur_s`, 526 is geldig;
-  - B4 staat nog open: met `begin_s` 0 staat de SEH tijdens de overdracht al op `gaat over`.
-- **OK:** criteria van 10.3 opnieuw schrijven (L18–L24 gaan nog uit van het hoogteveld van vóór ronde 11). Bouwen pas na
-  de review R10.2; daarna ook het speelmoment van 10.2.
-- **UI:** U8 (lab en OK op de telefoon liggend) kan starten met de criteria; telt niet mee voor R2.
+- `main` `ed8f5fd`, geen open pull requests.
+- **OK:** eerst de review R10.2 verwerken (#124: B1 en B2 blokkerend). Criteria 10.3 staan in `main` (#125), met drie
+  beslispunten voor de gebruiker; zonder keuze gelden de voorstellen. Bouwen van 10.3 pas na het herstel; daarna het
+  speelmoment van 10.2.
+- **IC:** R15.2a is hersteld (#126). Volgende: review R18 verwerken (#122: B1 en B2 blokkerend; B2: een opgeslagen proxy
+  ontvangt de persoonlijke sleutel). Tot dat herstel geen echte sleutel in de app invullen.
+- **UI:** criteria U8 staan in `main` (#123); volgende is U8a bouwen. De drie beslispunten zijn klein: de voorstellen gelden.
 - **Nieuw nummerblok voor ronde 15** (het oude is op): A530–A549 en V340–V348 (V340–V348 komt uit het blok van 6b).
 - `pnpm test` slaat de zware analyse- en replaybestanden over (`vitest.zwaar.ts`); `pnpm test:zwaar` draait ze apart.
 - Open besluit met standaard: V320 (vragenlijst R6-4 met vast venster). Standaard: nu niets doen.
@@ -79,11 +77,11 @@ nu aan de beurt is. Prioriteit: blokkerend, belangrijk, uitstelbaar.
 | 1 | R11.2 (11.2a en 11.2b, achteraf) | OK | #66 en #69; herstel in #92, `main` `c7220cc` | R2, bundel | afgehandeld | Astra | High | – | – | 14 dec: de OK-chat verwerkte alle elf bevindingen (issue #85), de gebruiker voegde #92 samen om 15:10 UTC, vóór mijn akkoord. Hercontrole door het overleg op `main` (14 dec): de herstel-tests B1, B3, B6, B7, B8, B9, B10, B11 slagen. B6 faalt zonder herstel op `c0b2ef6` met een echte uitkomst (−0,115 mm waar ≥ 0,1 verwacht); B1 en B8 zijn alleen door de tests van de bouwer gedekt (op `c0b2ef6` ontbreken hun helpers, dus geen eigen falende proef). Een tweede OK-chat verwerkte dezelfde review op `claude/dazzling-johnson-j9c1nk` zonder PR: dubbel werk, niet gebruiken |
 | – | RH R15.1 (issue #61), achteraf | IC | #59, in `main` als `4af1913` | RH | afgehandeld | het overleg zelf | – | – | – | 26 dec: hercontrole van B1 (blokkerend) op `main`: de 93 tests van `dienst.test.ts` en `ronde15.test.ts` slagen; zonder het herstel (`setLast` uit `openDienstDebrief`) faalt de B1-test, de debrief krijgt dan de voorbeeldrun in plaats van de eigen run. Alleen met Vitest nagespeeld, niet in Chromium |
 | 2 | R17.3a (twaalf afleidingen uit het model), achteraf | IC | #80, samengevoegd als `f2a570e`; herstel #99, `main` `fbc2f1a` | R3 | afgehandeld | Astra 6.3 | High | – | – | 16 dec: de IC-chat verwerkte B1–B7 (issue #91, #99). Hercontrole door het overleg: de 34 herstelproeven falen op `main` zonder herstel met echte uitkomsten (B1 142,49 i.p.v. 155,30; B5 +0,97 i.p.v. −0,67; B4 uitzondering; B2, B3, B6 rood) en slagen op de branch; akkoord geplaatst, V380 blijft een vraag voor de chirurg |
-| 1 | R15.2a (urgentie, deadline, gevolg; de telefoon), achteraf | IC | #110, `625a3ae`, in `main` als `1654da5` | R2 | belangrijk | Astra | onbekend | – | 15.3 | 17 dec: #110 is samengevoegd vóór de review. Issue #113: herstel gevraagd, B1–B3 belangrijk (een overgaande oproep zonder knop bij meer dan vier nieuwe items; ophangen op of vóór de deadline slaat de achterwacht verkeerd over; een preset zonder antwoordmoment start), B4 klein. Volgende stap: IC-chat `/review-verwerken R15.2a` op een nieuwe branch vanaf `main`; daarna hercontrole door het overleg. 26 dec: nagespeeld op `main`: B3 opgelost door #117; B1, B2 en B4 nog open |
+| – | R15.2a (urgentie, deadline, gevolg; de telefoon), achteraf | IC | #110; herstel #126, `main` `ed8f5fd` | R2, herstel RH | afgehandeld | Astra | onbekend | – | – | 27 dec: issue #113 verwerkt in #126 (samengevoegd 17:24 door de gebruiker, vóór de hercontrole). Hercontrole door het overleg: de B1-, B2- en B4-tests falen zonder herstel (4 en 6 rood) en slagen op `main` (51/51) |
 | – | R11.4 (andere weefsels, achteraf) | OK | #98; herstel #112, `main` `7746f3e` | R2 | afgehandeld | Astra 6.3 | High | – | – | 17 dec: issue #108, B1 blokkerend (een aortasteek hing van de beeldsnelheid af). De OK-chat verwerkte B1–B6 en B8 in #112; hercontrole door het overleg: de twee B1-tests rood op `main` zonder herstel (bij 120 Hz `[0, 1, 'lekt']` waar de andere snelheden `[1, 0, 'lekt']` geven), groen met herstel; akkoord geplaatst en samengevoegd. Geen R3-hercontrole. V279 (welke uitkomst fysisch juist is vlak onder de grens) blijft open. 10.2 kan bouwen |
 | 4 | R11.3 (gaten die lekken) | OK | #93, `ec85a48`; herstel #105 `262136b` | R2 | afgehandeld | Astra 6.3 | High | – | – | 16 dec: issue #104 (B1–B6, geen blokkerende; advies eerst herstellen). De OK-chat verwerkte alles in #105; hercontrole door het overleg: de herstelproeven falen op `main` zonder herstel (7 rood) en slagen erop; akkoord geplaatst en samengevoegd. V261 blijft een vraag voor de chirurg |
-| 2 | R18 (MDO-feedback, taalmodel-adapter), achteraf | IC | #102, in `main` als `caf3b78` (19 dec, door de gebruiker, vóór de review); diff `c4adac1...e31f020` | R2 | belangrijk | Astra 6.3 | Medium | R10.2 eerst | – | 16 dec: IC-chat moet `main` binnenhalen; review daarna. 17 dec 14:15: bijgewerkt, nog steeds in conflict. Let op: sleutelopslag in de browser voor de externe adapter, geen geheimen in de repo. 17 dec 18:30: geen push sinds 14:15, nog in conflict. 17 dec 18:10: bijgewerkt (e31f020, 17:40), CI groen, geen conflict; aan de beurt, Codex-prompt op de pagina Stand R2 |
-| 1 | R10.2 (naald opvangen en overgeven met het pincet), achteraf | OK | #116, in `main` als `5df9a04` (19 dec, door de gebruiker, vóór de review); head `1805393` | R2 | blokkerend | Astra 6.3 | High | – | bouwen van 10.3 | 17 dec 21:20: PR groen, geen conflict; 26 dec: nu aan de beurt, vóór R18, want 10.3 bouwt hierop verder en op R18 wacht niets. Prompt op de pagina Stand R2 |
+| – | R18 (MDO-feedback, taalmodel-adapter), achteraf | IC | #102, in `main` als `caf3b78` | R2 | blokkerend | Astra 6.3 | Medium | – | 15.2b | 27 dec: issue #122, B1 en B2 blokkerend, B3–B6 belangrijk; IC-chat `/review-verwerken R18` |
+| – | R10.2 (naald opvangen en overgeven met het pincet), achteraf | OK | #116, in `main` als `5df9a04` | R2 | blokkerend | Astra 6.3 | High | – | bouwen van 10.3 | 27 dec: issue #124, B1 en B2 blokkerend, B3–B7 belangrijk, B8–B9 klein; OK-chat `/review-verwerken R10.2` |
 
 Waarom R11.2 R2 High en geen R3: een snede, een greep en de naald op de rand zijn nieuwe mechanismen in het bestaande
 quasi-statische kussen van 11.1, geen nieuw model. Twee gestapelde pull requests in dezelfde module: één bundel. Van
@@ -112,16 +110,18 @@ twee keer (één R1, één R2) dezelfde commit nog eens, blind, één niveau hog
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 11 dec | R11.2 | R2, bundel | Astra High | onbekend | onbekend | 3 blokkerend, 6 belangrijk, 2 klein | onbekend (de bouwer noemt in de PR geen tegenlezing met aantallen) | geen | alle 11 verwerkt in #92 (14 dec) | – |
 | 14 dec | R17.3a | R3 | Astra 6.3 High | onbekend | onbekend | 0 blokkerend, 6 belangrijk, 1 klein | onbekend | geen | volgt (IC-chat) | – |
+| 27 dec | R10.2 | R2 | Astra High | onbekend | onbekend | 2 blokkerend, 5 belangrijk, 2 klein | onbekend | geen | volgt (OK-chat) | – |
+| 27 dec | R18 | R2 | Astra, reasoning onbekend | onbekend | onbekend | 2 blokkerend, 4 belangrijk | onbekend | geen | volgt (IC-chat) | – |
 | 17 dec | R15.2a | R2 | Astra, reasoning onbekend | onbekend | onbekend | 0 blokkerend, 3 belangrijk, 1 klein | B1, B3 en B4 (de review noemt ze als niet gedekt door de tegenlezing) | geen | volgt (IC-chat) | – |
 
 ## Wat op de gebruiker wacht
 
-1. **Codex:** review R10.2, daarna R18 (prompts op de pagina Stand R2).
-2. **IC-chat starten:** `/review-verwerken R15.2a`.
-3. **OK-chat starten:** `/ronde-criteria 10.3`.
-4. **UI-chat starten, mag wachten:** `/ronde-criteria U8`.
-5. **Zonder haast:** de probe van ronde 18 (sleutel als `DSIM_ANTHROPIC_KEY` in de cloudomgeving, zie
-   `docs/sporen/ic-18.md`); vragenlijst R6 nog niet uitzetten; issue #10 nog niet doorgenomen.
+1. **OK-chat starten:** `/review-verwerken R10.2`.
+2. **IC-chat starten:** `/review-verwerken R18`.
+3. **Beslispunten 10.3** (drie; zonder keuze gelden de voorstellen).
+4. **UI-chat starten, mag wachten:** U8a bouwen.
+5. **Zonder haast:** de probe van ronde 18 (pas na het herstel van B2; zie `docs/sporen/ic-18.md`); vragenlijst R6 nog
+   niet uitzetten; issue #10 nog niet doorgenomen.
 
 ## Staat open, zonder haast
 
@@ -178,3 +178,4 @@ daarvoor onderweg in dit bestand wat stroef liep (korte regels, met datum), zoda
 - 19 dec: de gebruiker voegde #102 en #116 samen vóór de review; een geplande ronde mag geen sessies starten (create_trigger vraagt goedkeuring), dus IC (R15.2a herstel, sinds 17 dec) en OK (criteria 10.3) wachten op een chat van de gebruiker.
 - 26 dec: een week zonder voortgang: alle volgende stappen wachtten op een chat of Codex-opdracht van de gebruiker. De
   hercontrole R15.1 lag sinds 10 december bij het overleg zelf en was blijven liggen.
+- 27 dec: #126 is samengevoegd vóór de hercontrole (zevende keer vóór review of hercontrole); achteraf nagespeeld.
