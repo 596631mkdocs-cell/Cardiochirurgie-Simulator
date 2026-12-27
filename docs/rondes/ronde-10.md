@@ -45,7 +45,7 @@ bouwen van 10.0 en 10.1, en dezelfde dag na het verwerken van de review van R10.
 | 10.0 herstel | M1–M7 | Gebouwd; review R10.0 verwerkt (B1–B7 hersteld, B8 naar ronde 11); pull request #8 wacht op hertoets en samenvoegen |
 | 10.1 pincet | L1–L9 | Gebouwd op de herstelde code van 10.0, groen; samengevoegd in de branch van 10.0 (pull request #8); wacht op review en speelmoment |
 | 10.2 opvangen en overgeven | L10–L17 | Gebouwd en in `main` (#116); review R10.2 (#124) verwerkt op `ronde-10-2-herstel` (model `ok-10.2.1`), wacht op hercontrole |
-| 10.3 tegendruk | L18–L25 | Criteria herschreven op 27 december op het weefsel van ronde 11; drie beslispunten open; bouwen als dat herstel in `main` staat |
+| 10.3 tegendruk | L18–L25 | Criteria van 27 december; beslispunten besloten (27 december); 10.3a in aanbouw op `ronde-10-3a-tafel`, daarna 10.3b |
 | 10.4 hand en richting | volgt na 10.3 | |
 
 ## Doel en subdoelen
@@ -742,6 +742,10 @@ Bouwen begint pas daarna, en L20, L21 en `L24 naspelen` worden dan tegen het her
 
 ## Beslispunten 10.3
 
+**Besloten door de gebruiker op 27 december 2026: van elk punt het voorstel.** (1) De snede met een tafel; haalt die de
+rekentijd niet, dan het hele kussen met een label. (2) Het weefsel naast het pincet wordt niet stijver. (3) Te hard is
+1,5 N voor kussen, atrium en aorta; in de prothese geen fout. Vastgelegd als A356 tot en met A358.
+
 1. **Waar het pincet op drukt: de snede met een tafel, of het hele kussen.** *Voorstel:* de snede van 11.2 met een tafel
    onder de losse rand. De ingedrukte rand zakt dan alleen, en ronde 12 kan de tafel hergebruiken als de draad aan de
    randen trekt. Het kost een nieuw contact, en de rekentijd is onzeker (65 ms in het prototype, 4 ms toegestaan).
@@ -784,7 +788,7 @@ hierboven.
 
 ## Open
 
-De drie beslispunten van 10.3 (zie "Beslispunten 10.3" hierboven). Die van 10.2 zijn op 14 december besloten.
+Geen. Die van 10.2 zijn op 14 december besloten, die van 10.3 op 27 december (zie "Beslispunten 10.3" hierboven).
 
 ## Besloten door jou op 29 november 2026
 
