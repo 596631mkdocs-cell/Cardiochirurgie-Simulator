@@ -44,8 +44,8 @@ bouwen van 10.0 en 10.1, en dezelfde dag na het verwerken van de review van R10.
 | --- | --- | --- |
 | 10.0 herstel | M1–M7 | Gebouwd; review R10.0 verwerkt (B1–B7 hersteld, B8 naar ronde 11); pull request #8 wacht op hertoets en samenvoegen |
 | 10.1 pincet | L1–L9 | Gebouwd op de herstelde code van 10.0, groen; samengevoegd in de branch van 10.0 (pull request #8); wacht op review en speelmoment |
-| 10.2 opvangen en overgeven | L10–L17 | Gebouwd op 17 december op `ronde-10-2-opvangen` (vanaf `main` met 11.4), groen; wacht op review (voorstel R2) |
-| 10.3 tegendruk | L18–L24 | Voorlopig, tot na het speelmoment van 10.1 |
+| 10.2 opvangen en overgeven | L10–L17 | Gebouwd en in `main` (#116); review R10.2 loopt |
+| 10.3 tegendruk | L18–L25 | Criteria herschreven op 27 december op het weefsel van ronde 11; drie beslispunten open; bouwen na de review R10.2 |
 | 10.4 hand en richting | volgt na 10.3 | |
 
 ## Doel en subdoelen
@@ -57,7 +57,7 @@ Ronde 10: met naaldvoerder en pincet tegelijk werken (`docs/rondeplan.md`).
 | 10.0 | Herstel na de review van R2.9: kaakcontact, bereikbaarheid van de naald, herkenning van gaten, volgorde van schade | De vier kruisproeven slagen als test en blijven als regressietest staan |
 | 10.1 | Een tweede hand op de desktop: het pincet bewegen, openen en sluiten naast de naaldvoerder | Beide instrumenten onafhankelijk te bedienen; een poging met beide speelt exact opnieuw af |
 | 10.2 | De naald bij de punt opvangen met het pincet en overgeven | Overgeven lukt zonder de naald te laten vallen; allebei tegelijk aan de naald geeft belasting en zo nodig een scheur |
-| 10.3 | Tegendruk met het pincet op het huidige weefsel | Tegendruk verandert indrukking en prikkracht zichtbaar en meetbaar; eversie volgt in ronde 11 |
+| 10.3 | Tegendruk met het pincet op het vervormbare weefsel van ronde 11 | Tegendruk verandert indrukking en prikkracht zichtbaar en meetbaar |
 | 10.4 | Hand en richting: voorkeurshand en spiegelen, een naderingszijde die niet omklapt, forehand en backhand, de hand van boven (V100), het draaibereik van de pols (A164) | Criteria volgen na 10.3 |
 
 Elk subdoel is een eigen pull request. 10.0 tot en met 10.3 veranderen modelgedrag en krijgen elk een volledige
@@ -538,72 +538,229 @@ Kleine keuzes en afwijkingen van de criteria, met reden; elk is terug te draaien
 
 # Subdoel 10.3 — Tegendruk
 
-**Voorlopig.** Deze criteria worden na het speelmoment van 10.1 opnieuw bekeken en dan pas voorgelegd.
+Criteria herschreven op 27 december 2026 op de branch `ronde-10-3-criteria` (vanaf `main`, `b3c58d5`), op het
+vervormbare kussen, de snede en de weefsels van 11.1–11.4 en het pincet van 10.2. Ze vervangen de voorlopige criteria
+L18–L24 van 29 november, die op het hoogteveld van vóór ronde 11 rekenden. Besluit 19 (te hard boven 1,5 N, placeholder)
+geldt nog, tenzij beslispunt 3 het verandert. Nog niets gebouwd. Alle getallen zijn modelwaarden met placeholders.
 
-Het pincet drukt op het weefsel bij de uitsteek, zodat de punt er eerder en loodrechter doorheen komt. Op het weefsel
-van nu (hoogteveld); vastpakken en everteren van de rand volgen in ronde 11.
+## Samenvatting
+
+1. Nu doet tegendruk niets: met het pincet 1 mm in het weefsel naast de uitsteek is de steek exact dezelfde.
+2. Straks voelt de naald het weefsel zoals het pincet het indrukt: hoe diep het ligt en hoe schuin het staat.
+3. Druk voorbij de uitsteek helpt: 1 mm diep komt de punt 0,7 mm lager door, onder 64–67° in plaats van 59°. De kracht
+   daalt maar 4 tot 7 %; de winst van 13–27 % uit november klopt niet meer.
+4. Druk aan de wondkant werkt tegen: 31° en 0,39 N in plaats van 59° en 0,27 N; een ondiepere hap glijdt weg.
+5. De losse rand naast de snede ligt in het model nog niet op een tafel. Zonder tafel zakt hij door de onderkant en
+   keert het effect om: goede tegendruk maakt de hoek dan juist slechter. Daarom krijgt de rand in 10.3 een tafel onder
+   zich.
+6. Elk weefsel krijgt zijn eigen gevolg. In de aorta is 1,5 N al 0,57 mm diep, in het dunne atrium pas 1,78 mm.
+7. Te hard drukken wordt een fout; de debrief toont dezelfde steek met en zonder tegendruk.
+8. Van jou: de snede met een tafel of het hele kussen (1), of het weefsel naast het pincet stijver wordt (2), en wat te
+   hard is per weefsel (3).
+
+## Wat 10.3 wel en niet is
+
+Wel:
+- Het drukkende pincet (open of dicht) verandert hoogte en helling van het oppervlak dat de naald raakt, bij insteek en
+  uitsteek, in T1 in alle vier de weefsels.
+- De snede telt mee: de ingedrukte rand zakt, de overkant niet; de losse bodem rust op de tafel.
+- De gaten verschuiven met het weefsel mee; hun belasting volgt uit waar ze dan liggen.
+- Te hard drukken, de debrief met en zonder tegendruk, en het deel over tegendruk in de proef voor het oefenkussen.
+
+Niet:
+- Everteren en een vastgehouden rand (11.2): ongewijzigd. Eén pincet houdt of drukt.
+- De tafel onder een rand die het pincet vasthoudt: daar blijft de glipgrens van 11.2a.
+- Weefsel dat beschadigt onder het pincet, wegschuift onder de punt of naveert; wrijving tussen pincet en weefsel.
+- Instrumenten die elkaar tegenhouden, en de benen van het pincet als contact.
+- Taak MA (eigen klepmodel zonder maas) en T0 (daar is geen steek): het pincet drukt daar zoals nu, en het paneel zegt
+  dat.
+- Hand en richting (10.4).
 
 ## Eerst zelf gekeken
 
-- **De deuk is alleen tekening.** De weergave deukt het kussen in onder de kaken en straks onder het pincet, maar de
-  fysica rekent met een vlak oppervlak op hoogte 0. De naald merkt niets van een deuk ernaast.
-- **De uitsteek nu.** Komt de punt van onderen bij het oppervlak, dan tilt hij het op tot de kracht de uitsteekkracht
-  bij die hoek haalt (0,8 × prikkracht / sin hoek). Vlakker dan 25° glijdt hij weg. Met de standaardnaald en een hap
-  van 2 mm: hoek 59°, 0,28 N, 0,30 mm optillen.
-- **De hoek doet ertoe.** De prikkracht groeit met 1/sin van de hoek tussen punt en oppervlak. Wie het oppervlak ter
-  plaatse kantelt, verandert dus de kracht.
+Op `main` (`b3c58d5`, model `ok-10.2`), met een losse meetproef die niet in de repo staat (de opdracht was alleen
+criteria; L18 vraagt bij het bouwen een vastgelegde versie). Echte `OrSim`, T1, standaardnaald 5-0 H13, leerboekhap van
+2 mm diep, 60 beelden per seconde.
+
+**Tegendruk doet niets.** Insteek 58°, 0,38 N; uitsteek na 0,3 mm optillen bij 0,27 N. Met het pincet op het weefsel
+zijn alle gebeurtenissen gelijk, tot op de tijd: dicht 1 mm diep op z = 5 mm en op z = 3,5 mm (paneel 1,30 N), en open 3
+mm op 0,8 mm diep (0,96 N). Oorzaak: `stepForceps` drukt met een eigen groep (`pincet0`, `pincet1`), en `indent` en
+`lift` meten de punt tegen hoogte 0 (A266).
+
+**Dicht bij de wond is sluiten een greep.** Sluit het pincet in het weefsel op z = 2 mm, dan pakt het de rand (11.2a).
+Drukken met een dicht pincet kan daar alleen als het al boven het weefsel sloot.
+
+**De deuk is dieper dan het pincet.** De maas legt het gemiddelde van een vlekje vast, niet het punt eronder. Bij 1 mm
+zakt het weefsel onder de punt 1,6 mm. Dat was tekening; zodra de naald het voelt, maakt het tegendruk te sterk.
+Hieronder is de deuk daarom geschaald tot hij onder de punt zo diep is als de punt.
+
+**Drie manieren om dezelfde druk te rekenen**, 1 mm diep, dicht, 1,5 mm voorbij de uitsteek (kussen):
+
+| Weefsel | Hoek bij de uitsteek | Kracht | Doorkomst | Wondrand aan de drukkant | Overkant |
+| --- | --- | --- | --- | --- | --- |
+| Geen pincet | 59° | 0,27 N | +0,29 mm | 0 | 0 |
+| Het hele, vastgelijmde kussen (11.1) | 67° | 0,25 N | −0,33 mm | 0,00 mm | 0,00 mm |
+| De snede van 11.2, zonder tafel | **41°** | **0,33 N** | −0,75 mm | −1,11 mm | +0,34 mm |
+| De snede van 11.2, met een tafel | 64° | 0,26 N | −0,41 mm | −0,07 mm | +0,08 mm |
+
+Zonder tafel zakt de losse bodem (6 mm per kant) onder de tafel en kantelt de hele rand mee. De snede kan dus alleen met
+een tafel eronder; dat contact bestaat nog niet (A290 en punt 9 in `docs/sporen/ok.md`).
+
+**Het rekenvoorbeeld**, op de snede met tafel. "Hoek" is die op het moment dat de punt het oppervlak raakt, "optillen"
+is ten opzichte van het ingedrukte oppervlak, "doorkomst" de hoogte van de punt boven de onbelaste stand.
+
+| Pincet (kussen, hap 2 mm) | Hoek | Kracht | Optillen | Doorkomst |
+| --- | --- | --- | --- | --- |
+| geen | 59° | 0,27 N | 0,29 mm | +0,29 mm |
+| dicht, 0,5 mm, 1,5 mm voorbij | 62° | 0,26 N | 0,28 mm | −0,09 mm |
+| dicht, 1 mm, 1,5 mm voorbij | 64° | 0,26 N | 0,28 mm | −0,41 mm |
+| dicht, 1 mm, 2 mm voorbij | 67° | 0,25 N | 0,27 mm | −0,32 mm |
+| dicht, 1 mm, 3 mm voorbij | 67° | 0,25 N | 0,27 mm | −0,08 mm |
+| dicht, 1 mm, 5 mm voorbij | 61° | 0,26 N | 0,28 mm | +0,23 mm |
+| dicht, 1 mm, 8 mm voorbij | 59° | 0,27 N | 0,29 mm | +0,29 mm |
+| dicht, 0,5 mm, 1,5 mm ervoor (wondkant) | 45° | 0,31 N | 0,32 mm | +0,01 mm |
+| dicht, 1 mm, 1,5 mm ervoor (wondkant) | 31° | 0,39 N | 0,39 mm | −0,25 mm |
+| open 3 mm over de uitsteek, 0,8 mm | 48° | 0,31 N | 0,32 mm | −0,57 mm |
+| open 3 mm, 1,5 mm voorbij, 0,8 mm | 63° | 0,26 N | 0,28 mm | −0,35 mm |
+
+- **De hoek is het beste op 2 tot 3 mm voorbij de uitsteek**, niet zo dicht mogelijk erbij. De hoogte daalt het meest
+  dichtbij.
+- **Met een punt aan elke kant van de uitsteek** komt de naald lager door, maar schuiner. Dat is wel de stand om hem op
+  te vangen.
+- **De uitsteek schuift naar de wond:** in het weefsel zelf van 3,54 naar 3,23 mm (1 mm diep, 1,5 mm voorbij).
+- **Wegglijden:** een hap van 1,6 mm (52°) glijdt weg bij 1 mm druk aan de wondkant (22°). Een te vlakke uitsteek (0,35
+  mm diep, 24°) grijpt wel met 1 mm druk op 2 mm voorbij (27°).
+- **Bij de insteek** (zonder pincet raakt de punt onder 59° en prikt hij bij 0,38 N): met 1 mm druk 1,5 mm achter de
+  insteek 64° en 0,35 N; met de druk ervoor 31°, en de punt glijdt weg.
+- **De gaten merken het:** druk bij de uitsteek trekt aan het insteekgat, 0,10 N (scheurgrens van het kussen 3,5 N).
+
+**Per weefsel**, dicht, 1,5 mm voorbij de uitsteek, op de snede met tafel:
+
+| Weefsel | Uitsteek zonder | Met 1 mm diep | Druk bij 1 mm (paneel) | Diepte bij 1,5 N | Kracht bij 1 mm aan de wondkant |
+| --- | --- | --- | --- | --- | --- |
+| Kussen (4 mm) | 59°, 0,27 N | 64°, 0,26 N | 1,30 N | 1,11 mm | 0,39 N |
+| Dun atrium (2,5 mm) | 59°, 0,18 N | 66°, 0,17 N | 0,65 N | 1,78 mm | 0,25 N |
+| Kwetsbare aorta (3 mm) | 59°, 0,36 N | 66°, 0,35 N | 3,12 N | 0,57 mm | 0,56 N |
+| Prothese (2,5 mm) | 59°, 0,55 N | 66°, 0,52 N | 13,0 N | 0,17 mm | 0,90 N |
+
+De vorm is overal bijna gelijk; wat verschilt, is hoeveel kracht hij kost. In de aorta kost 0,57 mm al 1,5 N: 63° en
+doorkomst op −0,24 mm is daar het meeste dat zonder fout kan.
+
+**Stijver naast het pincet?** Houdt het pincet het weefsel star vast, dan is het onder de punt op het hele kussen
+stijver: 5,4 keer op 1 mm, 2,7 keer op 1,5 mm, 1,8 keer op 2 mm, 1,2 keer op 3 mm. De uitsteekkracht blijft gelijk, het
+optillen zou op 1,5 mm dalen van 0,28 naar ongeveer 0,10 mm. Zie beslispunt 2.
+
+**Rekentijd.** Het prototype lost tot 198 contacten (tafel en wondwanden) op in 65 ms per stand (p95 115 ms). De grens
+is 4 ms per stap (P12). Dit is het onzekerste stuk. Wat helpt: bij een vaste plek en één punt is de vorm evenredig met
+de diepte (gemeten bij 0,25, 0,5 en 1 mm), dus alleen verplaatsen kost een nieuwe oplossing.
 
 ## Ontwerp in het kort
 
-- **Eén oppervlak.** De fysica krijgt een functie voor het oppervlak zoals het pincet het indrukt: de hoogte en de
-  helling op elke plek, uit de diepte van de pincetpunten en de bestaande breedte van een deuk (`or.tent_sigma_mm`).
-  De weergave tekent met dezelfde functie. Wat je ziet, is wat de naald voelt.
-- **De naald ziet dat oppervlak.** Bij de insteek en bij de uitsteek telt de plaatselijke hoogte (wanneer de punt het
-  oppervlak raakt en hoeveel hij het indrukt of optilt) en de plaatselijke helling (de hoek, en daarmee de kracht en
-  het wegglijden). Er komt geen nieuw getal bij voor het effect zelf.
-- **Alleen het pincet telt mee.** De deuken van de kaken en van het naaldlijf blijven tekening tot ronde 11.
-- **Te hard.** Boven een drukgrens (nieuw, placeholder, voorstel 1,5 N) is het één fout per keer. Het weefsel
-  verbleekt al vanaf de bestaande verbleekgrens (1 N).
+- **Eén oppervlak.** Het drukkende pincet krijgt zijn eigen evenwicht op de wondmaas: de punten drukken eenzijdig, de
+  losse bodem kan niet onder de tafel, de wondwanden kunnen niet door elkaar. Onder elke punt is de deuk zo diep als de
+  punt.
+- **Elk contact leest zijn eigen plek.** De naaldpunt meet hoogte en hoek tegen het ingedrukte oppervlak waar hij is;
+  elk gat ligt waar het weefsel het brengt. Er is dus niet één stelsel voor de hele naald, zoals bij een vastgehouden
+  rand (A298): de insteek ligt aan de andere kant van de snede en doet niet mee.
+- **De krachtwetten van ronde 7 blijven**, gelezen ten opzichte van dat oppervlak. De naald leest zijn eigen last op het
+  kussen van 11.1, zoals nu.
+- **De druk in het paneel blijft die van 10.1:** de wet van het weefsel bij de diepste punt. De maas geeft alleen de
+  vorm (A262).
+- **Tekenen:** pincet en naald samen, zoals nu; geen van beide steekt zichtbaar door het weefsel.
+- **Geen nieuwe registerwaarde voor het effect zelf;** alleen de drukgrens (besluit 19 en beslispunt 3).
 
-**Rekenvoorbeeld** (uit de formules, met de standaardnaald; de deuk heeft de breedte uit het register):
-
-| Hap | Pincet | Hoek bij de uitsteek | Uitsteekkracht | De punt komt door op |
-| --- | --- | --- | --- | --- |
-| 2 mm | geen | 59° | 0,28 N | 0,30 mm boven het vlak |
-| 2 mm | 0,5 mm diep (0,5 N), 1,5 mm voorbij de uitsteek | 70° | 0,26 N | 0,03 mm onder het vlak |
-| 2 mm | 1 mm diep (1,3 N), 1,5 mm voorbij de uitsteek | 81° | 0,24 N | 0,35 mm onder het vlak |
-| 2 mm | 1 mm diep, 1,5 mm vóór de uitsteek (wondkant) | 37° | 0,40 N | 0,21 mm onder het vlak |
-| 2 mm | 1 mm diep, 4,5 mm voorbij de uitsteek | 60° | 0,28 N | 0,28 mm boven het vlak |
-| 1 mm | geen | 41° | 0,37 N | 0,37 mm boven het vlak |
-| 1 mm | 1 mm diep, 1,5 mm voorbij de uitsteek | 63° | 0,27 N | 0,32 mm onder het vlak |
-| 1 mm | 1 mm diep, 1,5 mm vóór de uitsteek | 19° | glijdt weg | |
-
-Tegendruk op de goede plek scheelt hier 13 tot 27 % in kracht en 0,65 mm in optillen; op de verkeerde plek kost het
-kracht of glijdt de punt weg; op 4,5 mm afstand doet het niets meer.
+**Twee pull requests, gestapeld**, met het lastigste stuk eerst:
+- **10.3a:** het oppervlak met tafel, zichtbaar en binnen de rekentijd, en te hard (L18, L22, L25 en het deel van L24
+  dat erbij hoort). De naald voelt het nog niet, en het paneel zegt dat.
+- **10.3b:** de naald voelt het (L19, L20, L21, L23 en de rest van L24).
 
 ## Acceptatiecriteria 10.3
 
-Unit: `apps/web/src/ok/ronde10-3.test.ts`. End-to-end: `e2e/run.mjs`.
+Unit: `apps/web/src/ok/ronde10-3.test.ts`; de namen van de tests beginnen met het nummer. End-to-end: `e2e/run.mjs`. De
+nummers blijven die van november, de inhoud is nieuw; L25 is erbij. "Referentie" is een vastgelegd bestand uit een
+onafhankelijke berekening (`scripts/dev/r10_3/`), niet uit de productcode zelf (les 41).
 
-| | Acceptatiecriterium | Test |
+| | Criterium | Test | `main` nu |
+| --- | --- | --- | --- |
+| L18 | **Eén oppervlak, op de snede.** Drukt het pincet in T1, dan volgt het oppervlak uit één evenwicht: onder elke punt zo diep als de punt, de losse bodem nergens onder de tafel, de wanden niet door elkaar, de overkant niet mee omlaag. Paneel, tekening en (vanaf 10.3b) naald lezen datzelfde evenwicht. Raakt het pincet het weefsel niet, dan is alles bitgelijk aan `ok-10.2` | `L18 oppervlak`: diepte onder de punt binnen 0,05 mm, bodem hooguit 0,01 mm onder de tafel, wandoverlap hooguit 0,05 mm (P8), staat er geen punt op de overkant, dan zakt die hooguit 0,05 mm; twintig plekken binnen 0,05 mm van de referentie, in vier weefsels, dicht en open, ook met de punten ongelijk diep en over de wond. `L18 mutatie`: zonder tafel wordt de test rood. `L18 erboven`: steek met het pincet boven het weefsel bitgelijk. `L18 samen`: naald en pincet tegelijk getekend, geen punt meer dan 0,05 mm onder het getekende weefsel | Deuk 1,6 mm bij 1 mm; de overkant zakt mee (−0,8 mm bij druk aan de wondkant); geen tafel |
+| L19 | **Tegendruk bij de uitsteek.** De punt begint op te tillen waar het oppervlak nu ligt en komt erdoor als de kracht de uitsteekkracht bij de plaatselijke hoek haalt. Voorbij de uitsteek: lager en steiler; aan de wondkant: vlakker en met meer kracht. Wegglijden volgt de plaatselijke hoek, beide kanten op | `L19 voorbeeld`: de elf rijen van het rekenvoorbeeld en de vier weefsels door de simulatie gespeeld, tegen de referentie: hoek binnen 2°, kracht binnen 0,02 N, hoogte binnen 0,05 mm. `L19 verloop`: doorkomst daalt met de diepte (0, 0,25, 0,5, 0,75, 1 mm); op 8 mm verschil onder 1° en 0,02 mm. `L19 glijden`: hap 1,6 mm glijdt weg bij druk aan de wondkant; de vlakke uitsteek grijpt met druk op 2 mm voorbij; net onder en net boven de glijhoek (les 16). `L19 beeldsnelheid`: 10, 30, 60, 120, 1000 Hz en de onregelmatige reeks, ook met een bewegend pincet: zelfde gebeurtenissen, moment binnen 1e-9 s, kracht binnen 1e-9 N (les 2, 24, 37) | Met en zonder pincet gelijk: 0,3 mm, 0,27 N |
+| L20 | **Insteek en gaten, elk op zijn plek.** Dezelfde regel bij de insteek: druk erachter maakt steiler, ervoor vlakker. Elk gat ligt waar het weefsel het brengt; zijn belasting, rek (11.3) en scheur volgen daaruit. Komt het pincet los, dan ligt het weefsel in dezelfde stap terug en krijgt een gat met de naald erin de belasting van die stand. Steekafstanden en diepte worden in het weefsel zelf gemeten | `L20 insteek`: 1 mm op 1,5 mm achter: 64° en 0,35 N, zelfde marges als L19; ervoor: 31° en wegglijden; gespiegeld geeft dezelfde hoeken. `L20 gaten`: insteekgat 0,10 N bij 1 mm druk bij de uitsteek, binnen 0,03 N. `L20 loslaten`: pincet weg na de uitsteek: belasting gelijk aan die van dezelfde stand zonder pincet, binnen 1e-9. `L20 scheur`: een pincet dat een gat over de scheurgrens trekt, scheurt het op zijn moment binnen de stap, en de melding noemt het pincet als oorzaak alleen als het zonder pincet niet scheurde (les 45) | Insteek en gaten merken het pincet niet |
+| L21 | **Tegendruk en opvangen in één beweging.** Met een pincetpunt aan elke kant van de uitsteek komt de naaldpunt ertussen omhoog; sluiten pakt hem (L10), ook als het pincet nog in het weefsel drukt. Komt de naaldpunt onder een pincetpunt uit, dan is dat één fout per keer, met een melding; de naald gaat door. Houdt het pincet de naald, dan drukt het alleen waar een punt onder het oppervlak komt | `L21 opvangen`: open 3 mm, 0,8 mm diep: uitsteek, C pakt, G, wiel, steek klaar, 0 keer gevallen. `L21 staal`: recht onder een punt: één fout; net ernaast (halve puntbreedte ± 0,05 mm): wel en niet (les 26). E2E met echte toetsen en een schermafdruk | Opvangen werkt; de naald komt zonder melding door het staal |
+| L22 | **Te hard.** Boven de drukgrens is het één fout per keer, met de kracht, de grens en "modelgrens zonder bron" (besluit 19). Een nieuwe keer telt pas als de druk eronder is geweest. Het paneel toont een balk tot de grens met het streepje van de verbleekgrens. In de prothese telt het niet als fout (beslispunt 3), en het paneel zegt dat | `L22 grens`: per weefsel net onder en net boven: 0 en 1 fout; drie keer te hard: 3; bij vijf beeldsnelheden hetzelfde aantal, ook bij een puls binnen één beeld (les 37, 42); prothese 0. Melding, paneel en debrief noemen hetzelfde getal (les 28, 56). E2E: balk en melding | Geen grens; de debrief zegt "komt in subdoel 10.3" |
+| L23 | **Meetbaar in de debrief.** Per steek: tegendruk bij insteek en uitsteek ja of nee, waar (mm voorbij of voor) en hoe hard, op het moment van doorkomen; hoek, optillen, doorkomst en kracht. Daarnaast dezelfde steek zonder tegendruk: nagespeeld met dezelfde naald en het pincet van het weefsel af, met het label "modelberekening met placeholders, geen voorspelling". Glijdt de naald in de vergelijking weg, of hield het pincet de naald, dan staat dat er in plaats van een getal | `L23 debrief`: met en zonder tegendruk de juiste regels, uit dezelfde boekhouding als het paneel (les 1). `L23 vergelijking`: gelijk aan een poging met dezelfde naaldinvoer en het pincet erboven, bitgelijk; de twee gevallen zonder getal | Alleen grootste druk, weglengte en keren gesloten |
+| L24 | **Naspelen, labels, en wat gelijk blijft.** Geen nieuwe invoer; formaat 6, en 7 met een weefsel. De drukgrens staat in de export (les 55). Nieuwe modelnaam per pull request (`ok-10.3a`, `ok-10.3`); een oudere export krijgt de melding (les 27). Het paneel zegt wat er niet is: stijver weefsel naast het pincet, schade, wegschuiven, MA en T0; hangt een losgelaten rand nog aan de naald (11.2b), dan voelt de naald de druk niet en staat dat er. De proef voor het oefenkussen krijgt een deel over tegendruk, met de voorspelling uit dezelfde code. Wat in oude tests mag veranderen, ligt vast in de lijst hieronder | `L24 naspelen`: poging met drukken, te hard, opvangen en loslaten: `replayAttempt`, export en `restoreBefore` geven dezelfde JSON, in kussen en aorta; ook na een andere registerwaarde. `L24 lijst`: alleen de gemerkte regels veranderd (les 17). `L24 proef`: `padPredictions` gelijk aan de simulatie; `docs/kalibratie/R7-oefenkussen.md`. E2E: de labels staan op het scherm (les 25) | `PINCET_GRENZEN`: "verandert de prikkracht nog niet" |
+| L25 | **Rekentijd.** Met een drukkend, bewegend pincet gemiddeld hooguit 4 ms per stap op de meetmachine van P12, het eerste contact apart gemeld (les 38). De start van T1 wordt niet langer (W10 staat al open); voorbereiden gebeurt tijdens de ruisvloer. Een snellere benadering mag, als ze binnen de marges van L18 en L19 blijft | Meting met `scripts/dev/r11_fysica_ok.mjs`, uitgebreid met een drukkend pincet, dicht en open; uitvoer in het verslag. `L25 benadering`: tegen de volledige oplossing op willekeurige standen, zonder sprong tussen twee roosterplekken | Prototype: 65 ms per stand |
+
+**De lijst van L24** (elke regel krijgt een merk `// L24 X<n>`):
+
+| | Wat verandert | Waar |
 | --- | --- | --- |
-| L18 | **Eén oppervlak.** De fysica heeft één functie voor de hoogte en de helling van het oppervlak onder de druk van het pincet, en de weergave tekent ermee. Raakt het pincet het weefsel niet, dan is het oppervlak overal vlak en is alles bitgelijk aan de stand na 10.2 | Unit: de hoogte onder een punt is min de indrukking; de helling is de afgeleide van de hoogte (numeriek nagerekend op twintig plekken); twee punten tellen op; zonder contact hoogte en helling 0. Dezelfde steek met het pincet erboven en zonder pincet: bitgelijk. De weergave en de fysica geven op een rooster van punten dezelfde hoogte |
-| L19 | **Tegendruk bij de uitsteek.** De punt begint het oppervlak op te tillen waar het oppervlak nu ligt, en komt erdoor als de kracht de uitsteekkracht bij de plaatselijke hoek haalt. Druk voorbij de uitsteek geeft minder optillen en minder kracht; hoe dieper, hoe meer; hoe verder weg, hoe minder. Druk vóór de uitsteek, aan de wondkant, maakt de hoek vlakker en de kracht groter. Een uitsteek die zonder tegendruk wegglijdt, grijpt met tegendruk op de goede plek; een die zonder tegendruk grijpt, kan met druk op de verkeerde plek wegglijden | Unit: de acht rijen van het rekenvoorbeeld door de simulatie gespeeld: hoek, kracht en hoogte van doorkomen gelijk aan de formule binnen 1e-6. Monotoon in de diepte (0, 0,25, 0,5, 0,75, 1 mm) en in de afstand (1 tot 5 mm); verder dan drie keer de deukbreedte is het verschil kleiner dan 0,001 N en 0,001 mm. De hap van 1 mm met druk vóór de uitsteek glijdt weg; een vlakke hap die zonder pincet wegglijdt, komt met tegendruk door. Bij 10, 60 en 120 stappen per seconde dezelfde uitsteek binnen 0,05 mm en 1 % |
-| L20 | **Dezelfde regel bij de insteek.** Ook daar tellen de plaatselijke hoogte en hoek. Druk achter de insteek maakt de insteek loodrechter, druk ervoor vlakker. Gespiegeld geeft gespiegelde getallen | Unit: de insteek van de standaardhap met het pincet 1 mm diep op 1,5 mm achter en vóór de insteek: indrukking en prikkracht volgens de formule; de gespiegelde opstelling bij de uitsteek geeft dezelfde verandering van hoek |
-| L21 | **Tegendruk en opvangen in één beweging.** Staat het open pincet met een punt aan elke kant van de uitsteek, dan komt de naaldpunt ertussen omhoog en pakt sluiten hem (L10). Komt de naaldpunt onder een pincetpunt uit, dan is dat één fout per keer (de punt tegen het staal), met een melding; de naald komt er wel door | Unit: open pincet over de uitsteek, 0,8 mm diep: de punt komt tussen de punten door en C pakt hem; met een pincetpunt recht op de uitsteek: één fout. E2E met echte toetsen: pincet open over de uitsteek, naald doordraaien, C, G, wiel, steek klaar; een schermafdruk |
-| L22 | **Te hard.** Boven de drukgrens telt het als fout, één per keer, met de kracht en de grens in de melding. Het paneel toont de druk met een balk tot de grens en het streepje van de verbleekgrens. De zin uit 10.1 dat de grens in 10.3 komt, is weg | Unit: net onder de grens geen fout, net erboven één; drie keer te hard is drie fouten; de grootste druk per beeld bijgehouden (L5). E2E: de balk en de melding |
-| L23 | **Meetbaar in de debrief.** Per steek: tegendruk bij de uitsteek ja of nee, waar (mm voorbij of vóór de uitsteek) en hoe hard (N); het optillen en de uitsteekkracht mét tegendruk; en dezelfde steek zonder tegendruk, nagespeeld met het pincet van het weefsel af. Dat laatste heet een modelberekening met placeholders (zoals J5) | Unit: een steek met en een zonder tegendruk: de regels en hun waarden; de vergelijking zonder tegendruk is gelijk aan dezelfde naaldinvoer zonder pincet; de tekst noemt modelberekening en placeholder |
-| L24 | **Proef, naspelen en wat gelijk blijft.** Het protocol van het oefenkussen krijgt een deel over tegendruk: met de weegschaal onder het kussen de druk van het pincet, en het optillen bij de uitsteek met en zonder; de voorspelling komt uit dezelfde code en staat in de app bij "Vergelijken met een oefenkussen". Naspelen blijft exact en het formaat blijft 6. De tests van eerdere subdoelen slagen ongewijzigd, behalve het deel van L2 waarin het pincet op het weefsel drukt | Unit: `padPredictions` geeft de tabel met tegendruk en die is gelijk aan wat de simulatie doet; `replayAttempt` en de export na een steek met tegendruk. `docs/kalibratie/R7-oefenkussen.md`, nieuw deel. `pnpm test`, `node e2e/run.mjs` |
+| X1 | De modelnaam | Dezelfde regels als `L16 V1`, `ronde10-2.test.ts` en `e2e/run.mjs` |
+| X2 | Het nieuwe testbestand is bekend; de hashes in de lijsten van N5, P7, Q7 en L16 | `ronde11.test.ts`, `ronde11-2.test.ts`, `ronde11-3.test.ts`, `ronde10-2.test.ts` |
+| X3 | Een pincet dat op het weefsel drukt, verandert naald en tekening. Met het pincet erboven blijven deze tests bitgelijk | `ronde10.test.ts` (L2), `ronde11-2.test.ts` (P7: alleen het deel "drukkend") |
+| X4 | De teksten "nog niet" en "komt in subdoel 10.3" | `PINCET_GRENZEN` en de regel `pincet_druk` in `sim.ts`, met hun verwachtingen |
 
-10.3 is af als L18–L24 slagen en de vijf commando's groen zijn, met een volledige blinde review (`Review R10.3`).
-Daarna volgt het speelmoment van de ronde: een steek met twee handen voelt als hoe je het in het echt doet.
+Blijkt bij het bouwen meer nodig, dan komt het eerst in deze lijst, met reden.
+
+**Lessen nagelopen.** In de tabel: 1, 2, 16, 17, 24–28, 37, 38, 41, 42, 45, 55 en 56. Verder: 3 (de tafel houdt tegen,
+te hard heeft een gevolg), 6 (elke test eerst rood, plus een mutatie per criterium), 9 (waarden binnen het
+registerbereik), 19 en 30 (end-to-end gepauzeerd, geen beelden tellen), 21 (de tafel geldt in elk beeld, ook vóór de
+taak begint), 29 (drukken, houden en loslaten hebben elk een uitgang), 36 (beide pincetpunten, of pincet en naald, op
+dezelfde plek: eindige uitkomst), 39 (een herstel krijgt een nieuwe modelnaam), 44 (contact op ribben én knopen), 46
+(elke combinatie van naald en weefsel).
+
+10.3a en 10.3b zijn elk af als hun criteria slagen en `pnpm check` groen is, met een tegenlezing en een review. Vindt
+R10.2 iets in het opvangen, dan worden L20, L21 en `L24 naspelen` eerst nagelopen. Daarna het **speelmoment van de
+ronde**: een steek met twee handen voelt als hoe je het in het echt doet.
 
 ## Vooraf door experts vast te leggen
 
-- Waar je het pincet zet bij de uitsteek: voorbij de uitsteek, eroverheen met een punt aan elke kant, of anders; en of
-  je bij de insteek ook steunt (beslispunt 19).
-- Vanaf welke druk het pincet het weefsel beschadigt, en waaraan je dat ziet.
-- Of de richting klopt: komt de naald er bij jou met tegendruk merkbaar eerder en makkelijker door?
+- Waar je het pincet zet bij de uitsteek: voorbij de uitsteek (hoe ver), of met een punt aan elke kant; en of je bij de
+  insteek ook steunt.
+- Of de winst klopt: komt de naald vooral lager en steiler door, met bijna dezelfde kracht, of voel je ook duidelijk
+  minder kracht?
+- Hoeveel minder het weefsel optilt als het pincet het ernaast vasthoudt (V250, V254; beslispunt 2).
+- Vanaf welke druk het pincet atrium en aorta beschadigt, en waaraan je dat ziet (beslispunt 3).
+- Of een wondrand in de operatie op iets rust. De tafel van het model is een harde ondergrond; een vrije vaatwand heeft
+  die niet.
+
+## Beslispunten 10.3
+
+1. **Waar het pincet op drukt: de snede met een tafel, of het hele kussen.** *Voorstel:* de snede van 11.2 met een tafel
+   onder de losse rand. De ingedrukte rand zakt dan alleen, en ronde 12 kan de tafel hergebruiken als de draad aan de
+   randen trekt. Het kost een nieuw contact, en de rekentijd is onzeker (65 ms in het prototype, 4 ms toegestaan).
+   *Alternatief:* het hele kussen van 11.1. Dat is er al en is snel; de naald merkt op het kussen weinig verschil (hoek
+   hooguit 5°, kracht 0,02 N, hoogte 0,1 mm), maar bij druk aan de wondkant zakt de overkant in beeld mee (−0,49 mm in
+   plaats van +0,17 mm). *Kies je niets:* het voorstel; haalt 10.3a de rekentijd niet, dan het alternatief, met een
+   label.
+2. **Wordt het weefsel naast het pincet stijver?** Dan tilt de naald het 2,7 keer minder op bij 1,5 mm afstand; de
+   uitsteekkracht verandert niet. *Voorstel:* nee, zoals je op 3 december voor een vastgehouden rand besloot. Het getal
+   hangt af van hoe breed het model een pincetpunt maakt, en er is geen meting. Het gevolg: de winst van tegendruk zit
+   in hoogte en hoek, en het optillen zelf verandert nauwelijks. *Alternatief:* ja, met een label. *Kies je niets:* nee,
+   en de app zegt het.
+3. **Te hard, per weefsel.** Je besloot 1,5 N toen er alleen een kussen was. *Voorstel:* 1,5 N voor kussen, atrium en
+   aorta; in de prothese geen fout, want 1,5 N is daar 0,17 mm, bijna aanraken. *Alternatief:* de grens meeschalen met
+   de scheurkracht (atrium 0,86 N, aorta 0,69 N); dan is te hard al fout vóór het weefsel verbleekt (1 N). *Kies je
+   niets:* het voorstel.
+
+## Kleine keuzes, door de bouwer gemaakt (10.3, 27 december)
+
+Van de kleine keuzes van 29 november gelden 27 (geen nieuwe invoer), 30 (punt tegen staal is een fout, geen blokkade) en
+31 (te hard is een fout, geen blokkade) nog. 28 en 29 rekenden op het hoogteveld en zijn vervangen door het ontwerp
+hierboven.
+
+| Keuze | Reden |
+| --- | --- |
+| Twee pull requests, 10.3a en 10.3b | Eerst het onzekerste stuk (tafel en rekentijd); zoals 11.2a en 11.2b |
+| Bouwen pas na de verwerkte review R10.2 | 10.3 bouwt op het opvangen; zo staat het in de wachtrij van het overleg |
+| De deuk onder de punt is zo diep als de punt | Nu 1,6 keer zo diep; staal kan het weefsel niet dieper duwen dan het zelf komt |
+| Elk contact leest zijn eigen plek, geen stelsel voor de hele naald | De insteek ligt aan de andere kant van de snede; één stelsel zou hem laten meezakken (A298) |
+| De tafel geldt alleen voor drukken, niet voor de greep | 11.2a blijft bitgelijk; punt 9 in `docs/sporen/ok.md` blijft voor de greep open |
+| Een rand die aan de naald hangt: tegendruk doet daar niets, met een melding | Twee vervormingen op dezelfde rand is een nieuw model |
+| De druk in het paneel blijft de wet van 10.1 | Eén boekhouding; de reactiekracht van de maas hangt aan E, die alleen de vorm bepaalt (A262) |
+| Alleen T1 | T0 heeft geen steek, MA heeft een eigen klepmodel |
+| De fysica-ontwerper niet ingezet bij de criteria | De metingen beantwoordden de ontwerpvraag; voor een snelle oplossing van het contact mag het bij 10.3a |
+| Reviewtype: 10.3a en 10.3b R2, deze criteria R0 | OK-fysica en numeriek contact binnen het quasi-statische model; geen nieuw model (dan R3) |
 
 ---
 
@@ -611,7 +768,7 @@ Daarna volgt het speelmoment van de ronde: een steek met twee handen voelt als h
 
 ## Open
 
-Geen. De beslispunten van 10.2 zijn op 14 december besloten; de criteria van 10.3 komen na 10.2 opnieuw langs.
+De drie beslispunten van 10.3 (zie "Beslispunten 10.3" hierboven). Die van 10.2 zijn op 14 december besloten.
 
 ## Besloten door jou op 29 november 2026
 
@@ -624,7 +781,7 @@ Geen. De beslispunten van 10.2 zijn op 14 december besloten; de criteria van 10.
 | 19 | Tegendruk: waar, en wat te hard is | Het voorstel (de richting uit het model; te hard boven 1,5 N) als placeholder; meldingen en debrief zeggen dat het een modelgrens zonder bron is |
 
 Voor 10.2 en 10.3 betekent 18 en 19: elke melding en elke debriefregel die de houdkracht of de drukgrens noemt, zegt
-erbij dat het een modelgrens zonder bron is. Dat komt als eis in L13, L14, L16 en L22 als die criteria definitief worden.
+erbij dat het een modelgrens zonder bron is. Dat staat als eis in L13, L14, L16 en L22.
 
 ## Kleine keuzes, door de bouwer gemaakt
 
