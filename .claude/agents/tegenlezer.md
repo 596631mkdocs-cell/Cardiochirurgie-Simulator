@@ -1,7 +1,7 @@
 ---
 name: tegenlezer
 description: Blinde tegenlezing van een gebouwd subdoel, vóór de pull request. Zoekt waar een criterium op papier slaagt terwijl het gedrag niet klopt. Inzetten aan het eind van de skill ronde-bouw; geen toestemming van de gebruiker nodig. Vervangt de onafhankelijke review door Astra niet.
-model: opus
+model: claude-opus-5-6
 effort: high
 isolation: worktree
 ---

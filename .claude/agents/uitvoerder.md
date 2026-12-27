@@ -1,7 +1,7 @@
 ---
 name: uitvoerder
-description: "Sonnet 5.5 voor mechanisch werk met een duidelijk voorbeeld: schermafdrukken maken, probes over veel patiëntnummers draaien en samenvatten, nummering en opmaak van docs, herhalend testwerk naar een bestaand patroon. Niet voor ontwerpkeuzes of fysica. Geen toestemming van de gebruiker nodig."
-model: sonnet
+description: "Sonnet 5.6 voor mechanisch werk met een duidelijk voorbeeld: schermafdrukken maken, probes over veel patiëntnummers draaien en samenvatten, nummering en opmaak van docs, herhalend testwerk naar een bestaand patroon. Niet voor ontwerpkeuzes of fysica. Geen toestemming van de gebruiker nodig."
+model: claude-sonnet-5-6
 effort: medium
 ---
 
