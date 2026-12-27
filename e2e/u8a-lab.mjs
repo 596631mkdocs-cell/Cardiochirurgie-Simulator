@@ -334,6 +334,13 @@ export async function u8aChecks(b, file, check) {
       if ((await p.getByRole('radiogroup', { name: 'Weergave' }).count()) || (await p.getByRole('button', { name: 'Meer', exact: true }).count())) bad.push(`${w}x${h}: telefoonbediening op een groot scherm`);
       await ctx.close();
     }
+    // Both sides of the limit of the phone layout.
+    for (const [h, want] of [[500, 1], [501, 0]]) {
+      const { ctx, p } = await open(844, h);
+      const n = await p.getByRole('radiogroup', { name: 'Weergave' }).count();
+      if (n !== want) bad.push(`${h} px hoog: ${n} weergavekeuzes in plaats van ${want}`);
+      await ctx.close();
+    }
     info.push(`${Object.values(ref).reduce((n, x) => n + Object.keys(x).length, 0)} plaatsen`);
   });
 }

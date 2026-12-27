@@ -1458,3 +1458,10 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   grens nagekeken (structurele constante, geen klinische waarde). Gaten die binnen 0,01 mm handweg na elkaar scheuren,
   tellen als één scheur, zoals gaten in één stap (regel N13 van 11.1). Stuit de bek van de naaldvoerder, dan geldt nog de regel van
   10.0: de rest van de beweging vervalt, dus een grote en een kleine stap kunnen daar verschillen.
+- **A615** (UI, U8a) Op een laag scherm (≤ 500 px hoog, dezelfde grens als de kop in A612) heeft het lab een eigen
+  indeling: links de schuiven, rechts één weergave (Guyton, Waarden of Verloop), met vergelijken, snelheid, Herstel en
+  de tijd achter "Meer". De uitleg staat er onder de laatst gebruikte schuif. Dat geldt ook voor een laag venster op een
+  laptop.
+- **A616** (UI, U8a) Op een laag scherm neemt een schuif bij aanraken pas een waarde aan als de vinger 6 px opzij is
+  gegaan, of als hij zonder verschuiven wordt opgetild (een tik). Een verticale veeg scrolt en verzet niets. De 6 px is
+  een eigen keuze voor de bediening, geen klinische waarde. Muis en toetsenbord werken zoals eerst.
