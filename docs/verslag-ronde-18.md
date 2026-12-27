@@ -188,3 +188,6 @@ volgen". De poort leest vorm, geen inhoud; dat een zin iets betekent, kan alleen
 
 **B9 blijft open:** de vijf echte M2-antwoorden van het taalmodel ontbreken nog; daarvoor is een echte sleutel nodig en
 die is hier niet gebruikt.
+
+`pnpm check` op 27 december 2026 na het herstel: test 66 bestanden en 1626 tests, zwaar 12 bestanden en 879 tests, lint,
+typecheck en build groen, end-to-end 444/444.
