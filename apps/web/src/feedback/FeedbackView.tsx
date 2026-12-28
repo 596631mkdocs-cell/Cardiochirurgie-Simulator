@@ -1,8 +1,23 @@
 import { useState, useSyncExternalStore } from 'react';
 import {
-  clearLlmKey, feedbackState, feedbackVersion, hasLlmKey, keywordFeedback, LLM_MODEL, saveLlmKey, subscribeFeedback,
-  type FeedbackRequest, type FeedbackStatus,
+  clearLlmKey, clearLlmProxy, feedbackState, feedbackVersion, keywordFeedback, LLM_MODEL, llmEnabled, llmStatus, NO_LLM,
+  requestSignature, saveLlmKey, subscribeFeedback, type FeedbackRequest, type FeedbackStatus, type LlmStatus,
 } from './index';
+
+/** What the Wissen button says (review R18 B6): success only when the key is really gone. */
+export const LLM_CLEARED = 'Sleutel gewist.';
+export const LLM_CLEAR_FAILED = 'Wissen is mislukt: de sleutel staat nog in deze browser en wordt nog gebruikt. Wis de sitegegevens in je browser om hem te verwijderen.';
+export const LLM_PROXY_CLEARED = 'Proxy verwijderd.';
+export const LLM_PROXY_CLEAR_FAILED = 'Verwijderen is mislukt: de proxy staat nog in deze browser en wordt nog gebruikt.';
+
+/** Where the case and the rationale go, and with which key (review R18 B2): the real destination, per mode. */
+export function llmDestinationText(st: LlmStatus): string {
+  if (st.modus === 'proxy') {
+    return `De casus en je onderbouwing gaan naar de proxy ${st.bestemming}, niet rechtstreeks naar Anthropic. ${st.sleutelOpgeslagen ? 'Je opgeslagen sleutel wordt niet naar de proxy gestuurd.' : 'Er is geen sleutel opgeslagen.'} Een sleutel die je hier invult, wordt bewaard maar niet gebruikt zolang de proxy is ingesteld.`;
+  }
+  if (st.modus === 'direct') return `Sleutel ingesteld: de casus en je onderbouwing gaan naar de API van Anthropic (${st.bestemming}), met je sleutel.`;
+  return 'Geen sleutel: je krijgt de trefwoordcontrole en er wordt niets verstuurd.';
+}
 
 const STATUS: Record<FeedbackStatus, string> = {
   inhoudelijk_juist: '✓ genoemd en inhoudelijk juist',
@@ -22,10 +37,12 @@ export function FeedbackBlock({ stateKey, request, who }: { stateKey: string; re
   useFeedbackStore();
   const s = feedbackState(stateKey);
   const rejected = s?.afgewezen.length ?? 0;
-  const pending = s?.onderbouwing === request.onderbouwing && s.feedback === null;
-  const f = s?.onderbouwing === request.onderbouwing && s.feedback
+  // The feedback belongs to one request: the same text with another choice is not this one (review R18 B3).
+  const same = s?.aanvraag === requestSignature(request);
+  const pending = same && s?.feedback === null;
+  const f = same && s?.feedback
     ? s.feedback
-    : { ...keywordFeedback(request), terugval: hasLlmKey() ? 'voor deze onderbouwing is in deze sessie geen feedback gevraagd' : 'geen sleutel voor het taalmodel ingesteld (Instellingen)' };
+    : { ...keywordFeedback(request), terugval: llmEnabled() ? 'voor deze onderbouwing is in deze sessie geen feedback gevraagd' : NO_LLM };
   return (
     <div className="mdo-llm" data-testid="mdo-llm">
       <h3>Feedback op je onderbouwing</h3>
@@ -73,19 +90,20 @@ export function LlmKeyControl() {
   useFeedbackStore();
   const [draft, setDraft] = useState('');
   const [note, setNote] = useState('');
-  const has = hasLlmKey();
+  const st = llmStatus();
   return (
     <fieldset className="llm-key" data-testid="llm-sleutel">
       <legend>Feedback door een taalmodel (MDO)</legend>
       <p className="muted small">
-        Optioneel. Met je eigen Anthropic API-sleutel geeft een taalmodel feedback op je MDO-onderbouwing. De sleutel blijft alleen in deze browser. De casus en je onderbouwing gaan naar de API van Anthropic. Niet gevalideerd; het besluit en de score hangen er niet van af.
+        Optioneel. Met je eigen Anthropic API-sleutel geeft een taalmodel feedback op je MDO-onderbouwing. De sleutel blijft alleen in deze browser en gaat alleen naar de API van Anthropic. Niet gevalideerd; het besluit en de score hangen er niet van af.
       </p>
-      <input type="password" autoComplete="off" spellCheck={false} aria-label="API-sleutel voor het taalmodel" placeholder={has ? 'Sleutel ingesteld' : 'sk-ant-…'} value={draft} onChange={(e) => setDraft(e.target.value)} />
+      <input type="password" autoComplete="off" spellCheck={false} aria-label="API-sleutel voor het taalmodel" placeholder={st.sleutelOpgeslagen ? 'Sleutel opgeslagen' : 'sk-ant-…'} value={draft} onChange={(e) => setDraft(e.target.value)} />
       <div className="llm-key-actions">
-        <button type="button" className="btn" disabled={!draft.trim()} onClick={() => { setNote(saveLlmKey(draft) ? 'Opgeslagen in deze browser.' : 'Deze browser staat opslaan niet toe.'); setDraft(''); }}>Opslaan</button>
-        <button type="button" className="btn" disabled={!has} onClick={() => { clearLlmKey(); setNote('Sleutel gewist.'); }}>Wissen</button>
+        <button type="button" className="btn" disabled={!draft.trim()} onClick={() => { setNote(saveLlmKey(draft) ? 'Opgeslagen in deze browser.' : 'Opslaan is mislukt: deze browser staat het niet toe.'); setDraft(''); }}>Opslaan</button>
+        <button type="button" className="btn" disabled={!st.sleutelOpgeslagen} onClick={() => setNote(clearLlmKey() ? LLM_CLEARED : LLM_CLEAR_FAILED)}>Wissen</button>
+        {st.modus === 'proxy' && <button type="button" className="btn" data-testid="llm-proxy-weg" onClick={() => setNote(clearLlmProxy() ? LLM_PROXY_CLEARED : LLM_PROXY_CLEAR_FAILED)}>Proxy verwijderen</button>}
       </div>
-      <p className="muted small" role="status" data-testid="llm-sleutel-stand">{has ? 'Sleutel ingesteld: feedback door een taalmodel staat aan.' : 'Geen sleutel: je krijgt de trefwoordcontrole.'} {note}</p>
+      <p className={st.modus === 'proxy' ? 'warn small' : 'muted small'} role="status" data-testid="llm-sleutel-stand">{llmDestinationText(st)} {note}</p>
     </fieldset>
   );
 }

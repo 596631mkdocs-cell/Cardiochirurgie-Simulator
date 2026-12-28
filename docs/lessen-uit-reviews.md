@@ -234,3 +234,13 @@ waar het vandaan komt.
 63. **Beelden die sneller gaan dan de vaste stap, mogen geen invoer kwijtraken.** Toets boven 120 beelden per seconde en met een
     aanloop van 1 ms, en meet de uitkomst na een vaste hoeveelheid invoer; doorgaan tot het lukt verbergt verlies.
     (Review R10.2, B4, B5.)
+64. **Een geheim heeft één ontvanger; toets elke combinatie van instellingen en elke volgorde.** Kan een instelling het
+    adres van een verzoek veranderen, vang dan het verzoek op en kijk welke kop meegaat: met sleutel, met proxy, met beide,
+    in beide instelvolgordes, en na een mislukte opslag. Het scherm noemt de werkelijke bestemming. (Review R18, B2, B6.)
+65. **Een laat antwoord hoort bij zijn aanvraag, niet bij de sleutel van het scherm.** Geef elke aanvraag een eigen nummer,
+    vergelijk de hele aanvraag en niet alleen de tekst, en toets beide antwoordvolgordes en een antwoord na opnieuw
+    beginnen. (Review R18, B3.)
+66. **Opvulling: getallen, spaties en lege teksten.** Toets elk minimum (woorden, verplichte velden) met invoer die het
+    alleen met cijfers of witruimte haalt, bij de cursist en bij het antwoord van een model. Zet twee meldingen die elkaar
+    kunnen tegenspreken samen op het scherm in een toets vóór en na de overgang. (Review R18, B1, B4, B5.)
+

@@ -1262,6 +1262,15 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   van elke export. De browser roept de API rechtstreeks aan (met de kop voor directe browsertoegang); een `proxy`-veld
   in hetzelfde item vervangt de directe aanroep, en zonder sleutel stuurt de app dan geen enkele inloggegevens mee.
   Er is nog geen scherm voor de proxy en geen proxy-server.
+- **A587** (IC ronde 18, review R18 B2) Direct en proxy zijn twee gescheiden standen. Staat er een `proxy` in het item,
+  dan gaat elk verzoek daarheen zonder enige inloggegevens, ook als er een sleutel is opgeslagen; de sleutel gaat alleen
+  naar `https://api.anthropic.com`. Een keuze om de sleutel met een proxy te delen bestaat niet. Instellingen toont de
+  werkelijke bestemming en of er een sleutel is opgeslagen, en heeft een knop om de proxy te verwijderen. Vervangt de
+  zin in A586 dat de app "zonder sleutel" niets meestuurt: ze stuurt een proxy nooit iets mee.
+- **A588** (IC ronde 18, review R18 B1, B4) Voor het minimum van drie inhoudswoorden telt een token dat met een cijfer
+  begint niet mee (123, 4,5, 200ml); "ScvO2" en "CI" tellen wel. Een antwoord van het taalmodel waarin een toelichting,
+  de vervolgvraag, de samenvatting of een regel onder "klopt niet" leeg is of alleen uit spaties bestaat, is onbruikbaar
+  en valt terug op de trefwoordcontrole. Beide grenzen zijn structureel, geen klinische waarden.
 - **A309** (ronde 11.3) Na het uittrekken van de naald blijft een deel van de breedte van het naaldgat open
   (terugveer 0,30, `or.gat_terugveer`, placeholder zonder bron). Daarmee is een goede steek met een ronde naald dicht
   in de drukproef en lekt een gat dat duidelijk zijwaarts belast is; een goede steek met een omgekeerd snijdende naald

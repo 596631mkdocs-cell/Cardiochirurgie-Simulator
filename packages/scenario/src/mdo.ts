@@ -49,7 +49,7 @@ export const MDO_SOURCE_TEXT: Record<string, string> = {
  * choice, not a judgement of content. The checks run in this order; the first that fails is the verdict:
  * - `leeg`: no words;
  * - `onzin`: too many of the content tokens are not recognisable words (keyboard mashing), or one word is repeated;
- * - `te_kort`: too few words, or too few distinct content words, to hold a consideration;
+ * - `te_kort`: too few words, or too few distinct content words, to hold a consideration (numbers are not words);
  * - `losse_woorden`: no sentence, only loose words: no function word at all, or one without any punctuation that links
  *   parts (telegram style with ";", ":" or "," and one linking word such as "ondanks" does pass);
  * - `geen_afweging`: none of the case's considerations is named (only when the case has keywords). A keyword counts
@@ -110,6 +110,8 @@ const LINKING_PUNCTUATION = /[,;:→=()]/u;
 const VOWEL = /[aeiouyàáâäèéêëìíîïòóôöùúûü]/u;
 const LETTERS = /^\p{L}+$/u;
 const TOKEN = /[\p{L}\p{N}]+/gu;
+/** A token that starts with a digit is a number or a measurement (123, 200ml), not a word (ScvO2 is). */
+const STARTS_WITH_DIGIT = /^\p{N}/u;
 
 /** Lower case without diacritics, so "bètablokker" and "betablokker" are one keyword. */
 function fold(text: string): string {
@@ -184,7 +186,9 @@ export function rationaleQuality(keys: { label: string; words: string[] }[], tex
   const distinct = new Set(words).size;
   if ((content.length > 0 && odd / content.length >= NONSENSE_SHARE) || (words.length >= NONSENSE_MIN_REPEAT && distinct / words.length < DISTINCT_SHARE)) return 'onzin';
   if (words.length < RATIONALE_MIN_WORDS) return 'te_kort';
-  if (new Set(content.map((t) => t.w).filter((w) => w.length >= MIN_CONTENT_LENGTH)).size < MIN_CONTENT_WORDS) return 'te_kort';
+  // Review R18 B1: only words fill this minimum. A bare number (123, 45) or a number with a unit glued on (200ml)
+  // belongs to a rationale but carries none of it, so padding a single keyword with numbers stays too short.
+  if (new Set(content.map((t) => t.w).filter((w) => w.length >= MIN_CONTENT_LENGTH && !STARTS_WITH_DIGIT.test(w))).size < MIN_CONTENT_WORDS) return 'te_kort';
   const functionWords = new Set(words.filter((w) => FUNCTION_WORDS.has(w))).size;
   if (functionWords === 0 || (functionWords === 1 && !LINKING_PUNCTUATION.test(text))) return 'losse_woorden';
   if (keys.length > 0 && !gateHits(keys, text, labels).some(Boolean)) return 'geen_afweging';

@@ -7,7 +7,7 @@ import { RUN_SCRIPTS, scenarioById } from '@dsim/content';
 import { MDO_CASES } from '../mdo/cases';
 import {
   askFeedback, clearLlmKey, feedbackState, hasLlmKey, keywordFeedback, LLM_MODEL, LLM_STORAGE_KEY, LLM_TIMEOUT_MS,
-  llmConfig, mdoKey, noteRejected, requestFromCase, requestFromScenario, resetFeedback, saveLlmKey, startFeedback,
+  llmConfig, llmEnabled, mdoKey, noteRejected, requestFromCase, requestFromScenario, resetFeedback, saveLlmKey, startFeedback,
   type FeedbackProvider, type FeedbackRequest,
 } from './index';
 import { llmProvider, makeClient, SYSTEM_PROMPT, userMessage, type LlmAnswer, type LlmClient } from './llm';
@@ -232,9 +232,11 @@ describe('18B B5: de sleutel en de proxy', () => {
     expect(seen[1]!.url).toBe('https://proxy.voorbeeld.nl/anthropic/v1/messages');
     expect(auth(seen[1]!.headers)).toBeNull();
   });
-  it('een proxy zonder sleutel telt als ingesteld', () => {
+  it('een proxy zonder sleutel zet het taalmodel aan, maar is geen sleutel (review R18 B2)', () => {
     store.set(LLM_STORAGE_KEY, JSON.stringify({ proxy: 'https://proxy.voorbeeld.nl' }));
     expect(llmConfig()).toEqual({ apiKey: null, baseURL: 'https://proxy.voorbeeld.nl' });
+    expect(llmEnabled()).toBe(true);
+    expect(hasLlmKey()).toBe(false);
   });
 });
 
@@ -248,7 +250,7 @@ describe('18B B6: het model verandert niets aan de simulatie, de score of een re
     const rec = r.mdos.find((m) => m.choice)!;
     const key = mdoKey.bed(s.id, rec.openedAt);
     noteRejected(key, 'zxcv');
-    const { client } = fakeClient(parsed({ ...answer(), afwegingen: s.mdo!.panel.map((_, i) => ({ id: `A${i + 1}`, status: 'genoemd', toelichting: '' })) }));
+    const { client } = fakeClient(parsed({ ...answer(), afwegingen: s.mdo!.panel.map((_, i) => ({ id: `A${i + 1}`, status: 'genoemd', toelichting: `t${i + 1}` })) }));
     const f = await startFeedback(key, requestFromScenario(s, rec.question, rec.choice as MdoOption, rec.why), { config: CFG, provider: withClient(client) });
     expect(f.bron).toBe('taalmodel');
     expect(feedbackState(key)?.afgewezen).toEqual(['zxcv']);
