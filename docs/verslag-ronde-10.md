@@ -615,7 +615,7 @@ stap met een scheur zijn moment nog lineair tussen begin en eind (N13 van 11.1).
 
 # Subdoel 10.3a — Het pincet drukt op de snede met een tafel, en te hard (27 en 28 december 2026)
 
-Branch `ronde-10-3a-tafel` vanaf `main` `1b40628`, model `ok-10.3a`. Criteria L18, L22, L25 en het deel van L24 dat erbij
+Branch `ronde-10-3a-tafel` vanaf `main` `68eb844`, model `ok-10.3a`. Criteria L18, L22, L25 en het deel van L24 dat erbij
 hoort. **De naald voelt de druk nog niet; dat is 10.3b.** Alle getallen zijn modelwaarden met placeholders.
 
 ## Wat er nu is

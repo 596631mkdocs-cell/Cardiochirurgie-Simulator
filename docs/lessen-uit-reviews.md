@@ -244,6 +244,6 @@ waar het vandaan komt.
     alleen met cijfers of witruimte haalt, bij de cursist en bij het antwoord van een model. Zet twee meldingen die elkaar
     kunnen tegenspreken samen op het scherm in een toets vóór en na de overgang. (Review R18, B1, B4, B5.)
 
-64. **Sluit je een laag op een drempel af, toets dan de volgende laag.** Een oplosser die stopt als "de knopen goed liggen", mist wat pas
+67. **Sluit je een laag op een drempel af, toets dan de volgende laag.** Een oplosser die stopt als "de knopen goed liggen", mist wat pas
     daarna misgaat (ribben die elkaar kruisen). Toets met gedraaide en schuine standen, niet alleen haaks op de wond, en lees een sprong in
     alle drie de richtingen. (Tegenlezing 10.3a, T1 en T2.)
