@@ -639,10 +639,13 @@ oplossing opnieuw gezocht, evenwicht nagerekend tot 1e-14). Zes standen maal twi
 
 | Weefsel | Grootste verschil | Gemiddeld |
 | --- | --- | --- |
-| Kussen | 0,011 mm | 0,0007 mm |
-| Dun atrium | 0,007 mm | 0,0005 mm |
-| Kwetsbare aorta | 0,009 mm | 0,0006 mm |
-| Prothese | 0,007 mm | 0,0005 mm |
+| Kussen | 0,011 mm | 0,0008 mm |
+| Dun atrium | 0,011 mm | 0,0006 mm |
+| Kwetsbare aorta | 0,009 mm | 0,0004 mm |
+| Prothese | 0,011 mm | 0,0006 mm |
+
+De referentie kent de contacten tussen kruisende ribben niet (T1 hieronder). Voor gedraaide, open standen is er dus geen onafhankelijke
+referentie; daar toetsen de tests alleen dat de wanden niet door elkaar gaan en dat het oppervlak de punten volgt.
 
 **Rekentijd** (`r11_fysica_ok.mjs --druk`, Chromium zonder videokaart, bewegend pincet, drie rondes van 182 beelden). Het
 oppervlak wordt opgelost als iets het leest, en in 10.3a is dat alleen de tekening. De tijd per stap is het hele beeld (twee

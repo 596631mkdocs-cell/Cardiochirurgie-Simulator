@@ -1483,7 +1483,7 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
 - **A360** (OK 10.3a) Het oppervlak onder het drukkende pincet is lineair elastisch en quasi-statisch gerekend, zonder draaiing
   van de cellen (anders dan de greep van 11.2a, die de vorm herbouwt). Het pincet duwt met het vlekje van 11.1, met de kracht die
   het oppervlak recht onder de punt op de diepte van de punt brengt. De wanden schuiven zonder wrijving langs elkaar; elke knoop van
-  een wand wordt tegen het vlak gehouden waar hij nu tegenover ligt. Een knoop die minder dan 0,02 mm verschoof, houdt zijn tweeling.
+  een wand wordt tegen het vlak gehouden waar hij nu tegenover ligt. Kruisen twee ribben elkaar, dan duwen die elkaar ook weg. Een knoop die minder dan 0,02 mm verschoof, houdt zijn tweeling.
 - **A361** (OK 10.3a) Zolang de naald de druk niet voelt (tot 10.3b) hebben naald en pincet elk hun eigen maas; het scherm telt ze op en
   brengt om en om elk instrument op zijn plek. Binnen ongeveer 1 mm van elkaar lukt dat niet altijd: tilt de naald het weefsel van
   onderen op met het pincet er 0,8 mm naast, dan steekt de punt 0,18 mm door het getekende weefsel. Krachten en score lezen dit beeld niet.
