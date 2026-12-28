@@ -4,7 +4,7 @@ De chat waarin de gebruiker de twee bouwsporen aanstuurt. Die chat bouwt geen mo
 begint hier: lees dit bestand, draai `pnpm stand` (skill `stand`) en ga verder. Werk dit bestand bij als er iets
 verandert aan wat op de gebruiker wacht, via een pull request met alleen docs.
 
-Bijgewerkt: 27 december 2026 (R15.2a-herstel #126 in `main` en nagespeeld; reviews R10.2 (#124) en R18 (#122) binnen; criteria 10.3 en U8 in `main`).
+Bijgewerkt: 28 december 2026 (R10.2-herstel #131 en R18-herstel #132 in `main`, #132 nagespeeld door het overleg; U8a-speelmoment klaargezet); eerder 27 december (R15.2a-herstel #126 in `main` en nagespeeld; reviews R10.2 (#124) en R18 (#122) binnen; criteria 10.3 en U8 in `main`).
 
 ## Wat het overleg doet
 
@@ -54,7 +54,9 @@ Wat blijft: de **nummerblokken** die toen zijn uitgedeeld, zodat geen nummer dub
 - 8c: A570–A579 en V357–V359;
 - ronde 12: A320–A339 en V270–V279.
 
-## Stand van de sporen (27 december)
+## Stand van de sporen (28 december)
+
+- 28 dec: `main` `68eb844`. #131 (R10.2) en #132 (R18) samengevoegd. Open: #129 (U8a, wacht op speelmoment gebruiker) en #130 (U8c-criteria). Een geplande ronde mag geen bouwsessies starten (auto-modus weigert create_trigger): prompts voor OK 10.3a (`/ronde-bouw 10.3a`, voorstellen gelden) en IC 15.3-criteria staan op de pagina Stand R2.
 
 - `main` `ed8f5fd`, geen open pull requests.
 - **OK:** eerst de review R10.2 verwerken (#124: B1 en B2 blokkerend). Criteria 10.3 staan in `main` (#125), met drie
