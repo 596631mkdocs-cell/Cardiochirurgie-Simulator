@@ -843,6 +843,42 @@
    ]
   },
   {
+   "id": "pincet.drukgrens_n",
+   "description": "Druk van het pincet op het weefsel waarboven het te hard is (modelgrens zonder bron; in de prothese telt het niet als fout)",
+   "unit": "N",
+   "source": "Eigen modelkeuze ronde 10.3, geen bron (A358; besluit 19 en beslispunt 3 van 10.3).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     1.5,
+     0.5,
+     3.0
+    ]
+   ]
+  },
+  {
+   "id": "pincet.onderkant_oploop",
+   "description": "Hoeveel de onderkant van een pincetpunt over zijn halve breedte oploopt, als deel van de diepte: zo diep raakt een punt boven de wond ook de andere wondrand (1 min dit getal aan de zijkant van de punt)",
+   "unit": "–",
+   "source": "Eigen modelkeuze ronde 10.3, geen bron (A359).",
+   "confidence": "low",
+   "reviewed_by": null,
+   "reviewed_on": null,
+   "validation_status": "placeholder",
+   "rows": [
+    [
+     "alle",
+     2.0,
+     1.5,
+     4.0
+    ]
+   ]
+  },
+  {
    "id": "pincet.houdkracht_naald_n",
    "description": "Kracht waarboven de naald uit het gesloten pincet glipt (houdkracht van het pincet op de naald; modelgrens zonder bron)",
    "unit": "N",

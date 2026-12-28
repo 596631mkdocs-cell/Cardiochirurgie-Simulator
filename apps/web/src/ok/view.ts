@@ -39,6 +39,9 @@ const HOLE_R = 0.3;
 const SLIT_R = 0.22;
 /** Round 11.2a, structural: the two edges of the wound closer together than this are drawn as one surface (mm; rounding). */
 const WOUND_CLOSED = 1e-4;
+/** Round 10.3 (drawing only): the dark line of the wound, in this many pieces along the wound, and its height (mm). */
+const WOUND_SEG = 42;
+const WOUND_Y = -0.15;
 /** Blanching starts at half the blanching threshold and is full at one and a half times it. */
 const BLANCH_FROM = 0.5;
 /** Most of the colour a loaded spot can take on (it never turns white). */
@@ -224,8 +227,9 @@ export class OrView {
       w.visible = false;
       this.scene.add(w);
     }
-    this.wound = new THREE.Mesh(new THREE.BoxGeometry(PAD_W * 0.7, 0.4, 0.5), new THREE.MeshStandardMaterial({ color: '#3b0d10', roughness: 0.4 }));
-    this.wound.position.set(0, -0.15, 0);
+    this.wound = new THREE.Mesh(new THREE.BoxGeometry(PAD_W * 0.7, 0.4, 0.5, WOUND_SEG, 1, 1), new THREE.MeshStandardMaterial({ color: '#3b0d10', roughness: 0.4 }));
+    this.wound.position.set(0, WOUND_Y, 0);
+    this.woundRest = Float32Array.from((this.wound.geometry.attributes.position as THREE.BufferAttribute).array);
     this.scene.add(this.wound, this.well, this.risks);
     // Instruments: a curved 3/8 needle, a needle holder whose shaft lies along the rotation axis
     // (wrist rotation drives the needle), and forceps for counter traction.
@@ -618,6 +622,8 @@ export class OrView {
   }
 
   private padKey = '';
+  private woundRest = new Float32Array(0);
+  private woundBent = false;
 
   /** Deform and colour the pad from the simulation's deformation, loads, holes and slits. */
   private drawPad() {
@@ -716,6 +722,7 @@ export class OrView {
     }
     this.wasDeformed = deformed;
     this.drawWalls();
+    this.drawWoundLine();
   }
 
   /**
@@ -727,6 +734,24 @@ export class OrView {
     const { gap, lift } = joinWoundNormals(this.pad.geometry, WOUND_CLOSED);
     this.woundGap = gap;
     this.woundLift = lift;
+  }
+
+  /** Round 10.3: the dark line of the wound lies on its edges, each side on its own, while the forceps presses; otherwise it is straight. */
+  private drawWoundLine() {
+    const sim = this.sim;
+    const on = !!sim?.druk?.drukt && !sim.greep;
+    if (!sim || (!on && !this.woundBent)) return;
+    const pos = this.wound.geometry.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const x = this.woundRest[i * 3] as number;
+      const y = this.woundRest[i * 3 + 1] as number;
+      const z = this.woundRest[i * 3 + 2] as number;
+      const u = on ? sim.tekenpunt(x, z, z > 0 ? 'B' : 'A') : [0, 0, 0];
+      pos.setXYZ(i, x + (u[0] as number), y + (u[1] as number), z + (u[2] as number));
+    }
+    pos.needsUpdate = true;
+    this.wound.geometry.computeVertexNormals();
+    this.woundBent = on;
   }
 
   /** Round 11.2a: the cut faces of the wound while a grasp holds it open (rows from the surface down, along the wound). */

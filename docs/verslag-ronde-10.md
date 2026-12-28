@@ -612,3 +612,140 @@ A355). Twintig van zulke gevallen staan als test vast. Een stap in de dubbele gr
 
 **Wat nog niet klopt.** Het bovenstaande geldt zolang het pincet de naald houdt. Houdt alleen de naaldvoerder hem, dan leest een
 stap met een scheur zijn moment nog lineair tussen begin en eind (N13 van 11.1).
+
+# Subdoel 10.3a — Het pincet drukt op de snede met een tafel, en te hard (27 en 28 december 2026)
+
+Branch `ronde-10-3a-tafel` vanaf `main` `68eb844`, model `ok-10.3a`. Criteria L18, L22, L25 en het deel van L24 dat erbij
+hoort. **De naald voelt de druk nog niet; dat is 10.3b.** Alle getallen zijn modelwaarden met placeholders.
+
+## Wat er nu is
+
+- Drukt het pincet in T1, dan zakt de rand aan die kant en de overkant niet. De losse rand rust op een tafel, de wondwanden
+  schuiven langs elkaar en gaan niet door elkaar. Onder de punt ligt het weefsel zo diep als de punt (was 1,6 keer zo diep).
+- Te hard drukken (meer dan 1,5 N) is één fout per keer, in kussen, atrium en aorta. In de prothese telt het niet, en de app zegt dat.
+- Het paneel toont een balk tot de grens, met het streepje van de verbleekgrens. Melding, paneel en debrief noemen dezelfde grens.
+
+## Hoe het werkt
+
+`apps/web/src/ok/druk.ts`. Het weefsel is lineair, dus alles volgt uit de reactie op een eenheidskracht per knoop. Die reacties
+worden tijdens de ruisvloer gemaakt en gedeeld tussen pogingen. Een stap lost alleen op welke contacten duwen (tafel, wanden,
+punten): exact, met blokpivotering, vanaf de contacten van de vorige stap. Een stand geeft altijd hetzelfde antwoord, los van wat
+ervoor kwam (getoetst op 1e-7 mm).
+
+## Gemeten
+
+**Tegen de referentie** (`scripts/dev/r10_3/referentie.ts`: andere maascode, geprojecteerde Gauss-Seidel, wanden na elke
+oplossing opnieuw gezocht, evenwicht nagerekend tot 1e-14). Zes standen maal twintig plekken; de grens is 0,05 mm:
+
+| Weefsel | Grootste verschil | Gemiddeld |
+| --- | --- | --- |
+| Kussen | 0,011 mm | 0,0008 mm |
+| Dun atrium | 0,011 mm | 0,0006 mm |
+| Kwetsbare aorta | 0,009 mm | 0,0004 mm |
+| Prothese | 0,011 mm | 0,0006 mm |
+
+De referentie kent de contacten tussen kruisende ribben niet (T1 hieronder). Voor gedraaide, open standen is er dus geen onafhankelijke
+referentie; daar toetsen de tests alleen dat de wanden niet door elkaar gaan en dat het oppervlak de punten volgt.
+
+**Rekentijd** (`r11_fysica_ok.mjs --druk`, Chromium zonder videokaart, bewegend pincet, drie rondes van 182 beelden). Het
+oppervlak wordt opgelost als iets het leest, en in 10.3a is dat alleen de tekening. De tijd per stap is het hele beeld (twee
+stappen en één uitlezing) gedeeld door twee; de grens is 4 ms gemiddeld:
+
+| | Per stap | Per beeld, gemiddeld | Per beeld, p95 | Eerste contact |
+| --- | --- | --- | --- | --- |
+| Kussen, dicht | 2,24 ms | 4,5 ms | 9,9 ms | 20–31 ms |
+| Kussen, 3 mm open | 3,15 ms | 6,3 ms | 14,9 ms | 49–75 ms |
+| Kussen, dicht, met de naald in het weefsel | 4,22 ms | 8,5 ms | 18,3 ms | 21–24 ms |
+| Atrium, dicht | 3,09 ms | 6,2 ms | 13,4 ms | 22–28 ms |
+| Atrium, 3 mm open | **4,70 ms** | 9,4 ms | 19,4 ms | 54–77 ms |
+| Atrium, dicht, met de naald in het weefsel | **6,83 ms** | 13,7 ms | 27,2 ms | 26–35 ms |
+
+Het prototype kostte 65 ms per stand. Op het oefenkussen, het blok van P12, haalt het pincet de grens. Het atrium met een open
+pincet en de tekening van naald en pincet samen zitten erboven, maar gemiddeld binnen een beeld van 60 Hz (16,7 ms). De terugval op
+het hele kussen is daarom niet gebruikt. **Voor 10.3b telt dit zwaarder:** daar leest de naald het oppervlak in elke stap. Elke
+stap oplossen kostte in deze sessie 2,8 en 4,0 ms (kussen, dicht en open) en 3,8 en 6,2 ms (atrium).
+
+## Gevonden bij de eigen controle, en opgelost
+
+- Vaste paren van wandknopen gaven tot 0,17 mm overlap en 0,2 mm verschil met de referentie bij de overkant: nu knoop tegen vlak.
+- De andere wondrand sprong 0,3 mm als een punt de wond naderde: de onderkant van de punt loopt nu op (A359).
+- Bij het pakken van een rand versprong de tekening 0,44 mm: de deuk van de greep is nu die van de druk.
+- Op een trage machine was de voorbereiding niet klaar na de ruisvloer en haperde het eerste contact 0,9 s: ze volgt nu de tijd.
+- De donkere wondlijn op het scherm bleef vlak terwijl de randen bewogen: ze volgt de randen nu.
+- `L18 samen` toetste maar één kant op en bleef bij een mutatie groen: aangescherpt.
+
+## Wat nog niet klopt
+
+- De naald leest nog op het onbelaste oppervlak (10.3b). Tot dan kan de naaldpunt binnen ongeveer 1 mm van een pincetpunt zichtbaar
+  door het getekende weefsel steken (gemeten: 0,18 mm op 0,8 mm afstand, A361).
+- Gaten, markeringen en draad worden nog op hun rustplek getekend terwijl het pincet drukt (10.3b, L20).
+- Over de wond kan een punt van het oppervlak nog 0,03 mm (kussen) tot 0,05 mm (atrium) verspringen als het pincet 0,002 mm beweegt.
+  Dat komt van de tolerantie op de wanden (0,01 mm); vóór de tegenlezing was het 0,24 mm. Strenger kan, maar kost tot twee keer zoveel tijd.
+- Buiten het fijne rooster (meer dan 10,5 mm van het midden) is de maas grof en is de overlap van de wanden niet getoetst.
+- De druk in het paneel volgt de diepte van de diepste punt (de wet van 10.1), niet de kracht van het evenwicht. Bij de grens geeft het
+  evenwicht 0,3 tot 1,3 N. Het paneel zegt nu dat het zo is (A262).
+- Het model is lineair: bij 1 mm in het dunne atrium wordt een cel tot 0,7 keer zijn volume samengedrukt. Dieper dan de grens voor
+  te hard is de vorm minder betrouwbaar.
+
+## Tegenlezing
+
+Blind gelezen op commit `5cad81b`, door een algemene agent met de instructies van `tegenlezer.md` (de subagent zelf was in deze
+sessie niet beschikbaar). Acht bevindingen, alle nagespeeld:
+
+| | Bevinding | Wat ermee gedaan is |
+| --- | --- | --- |
+| T1 (blokkerend) | Wanden tot 0,34 mm door elkaar bij een open, gedraaid pincet over de wond | Hersteld: ribben die elkaar kruisen zijn nu ook contacten. Test met de zes standen van de tegenlezer en 120 willekeurige |
+| T2 (blokkerend) | Het oppervlak springt 0,24 mm bij 0,0002 mm beweging | Hersteld door T1; rest van hooguit 0,05 mm staat hierboven. Test in alle richtingen |
+| T3 | Druk in het paneel is niet de kracht van het evenwicht | Bewuste keuze in de criteria ("de druk blijft die van 10.1"); het paneel zegt het nu |
+| T4 | Tekenen van naald en pincet samen kostte ongeveer 20 ms | Minder oplossingen: gemiddeld 8,5 ms per beeld in het kussen. In de meting opgenomen |
+| T5 (klein) | Een puls boven 120 Hz telde niet vlak voor het pakken, of met de naald in het pincet | Hersteld, met test |
+| T6 (klein) | "Te hard" naast het blok | Hersteld: een punt voorbij de rand drukt nergens op |
+| T7 | Vier mutaties bleven groen | Voor elk een test die nu rood wordt |
+| T8 (klein) | A359 en X5 stonden nog niet in de documenten; de melding noemde de kracht niet | Bijgewerkt; de melding noemt kracht en grens |
+
+## Lessen nagelopen (`docs/lessen-uit-reviews.md`)
+
+De nummers 35 tot en met 39 en 45 tot en met 47 komen in de lijst dubbel voor; het onderwerp staat erbij.
+
+| Les | Gedaan |
+| --- | --- |
+| 1, 28, 56 (paneel, melding en debrief) | Kracht en grens komen uit `forcepsForce` en `pressLimit` van de poging; `L22 grens` |
+| 2, 37 (tijdstap, vaste stap) | `L22 beeldsnelheid`: 10 tot 1000 Hz en een onregelmatige reeks, zelfde aantal en moment binnen 1e-9 s |
+| 3 (grens heeft een gevolg) | De tafel en de wanden houden tegen; te hard is een fout |
+| 4 (drempel volgt de maat) | Over de wond telt de halve puntbreedte uit het register |
+| 5, 43 (benoem de toestand) | "Telt hier niet" in de prothese; hangt de rand aan de naald, dan staat dat in het paneel |
+| 6 (rood kunnen worden) | 25 van de 27 tests faalden op de basis; mutaties op tafel, wandparen, tellen, erboven en samen |
+| 7, 8 (referenties) | Referentiebestand met eigen controle op evenwicht; het script stopt met een foutcode |
+| 9 (binnen het bereik) | Drukgrens 0,9 N in `L24 naspelen` ligt binnen 0,5–3 |
+| 10 (scanners) | Eigen scan voor `druk.ts` |
+| 11 (delers) | `L22 les 11`: nul, negatief, oneindig en NaN, voor beide nieuwe waarden |
+| 12 (modelkeuze in register) | `pincet.onderkant_oploop` uit de code naar het register gehaald |
+| 13 (bronnen) | Beide waarden: eigen modelkeuze, geen bron |
+| 14, 18 (getallen uit de uitvoer) | Tabellen hierboven komen uit deze sessie |
+| 15, 29 (toestanden eindigen) | Drukken, pakken en loslaten: `L18 door de simulatie`, `L18 greep` |
+| 16, 26 (beide kanten) | 1e-4 mm onder en boven de grens; `L18 samen` in twee richtingen |
+| 17 (lijst vooraf) | Lijst van L24, plus X5 met reden |
+| 19, 30 (end-to-end en de klok) | Geen aantallen beelden; vaste standen |
+| 20 (tekst volgt toestand) | De tekst leest `teHardTelt`, dezelfde beslissing als de telling |
+| 21 (grens in elk beeld) | De tafel geldt in elke oplossing, ook vóór de taak begint |
+| 22 (melding belooft) | "Til het pincet iets op" zet de teller weer op scherp |
+| 23 (zoeker is controle) | Niet van toepassing: geen zoeker |
+| 24, 42 (langs de weg, wat gebeurde) | `L22 puls`: een puls korter dan een stap telt |
+| 25 (de gebruiker ziet het) | End-to-end op balk, melding en labels |
+| 27, 39, 44 (modelversie, herstel, ribben) | `ok-10.3a`; punten tussen de wandknopen getoetst |
+| 31 (terugkoppeling) | Niet van toepassing: elke stap is een evenwicht |
+| 32 (samen in één stap) | Fout en grootste druk volgen elke knik van de weg |
+| 33 (identiteit) | Niet van toepassing: geen nieuwe hashes van pogingen |
+| 34, 35 (vergelijkingen, oude runlogs) | Een export van `ok-10.2.1` krijgt de melding en de nieuwe waarden |
+| 36 (zelfde plek) | Twee punten 1e-7 mm uit elkaar |
+| 38 (biedt de test aan wat hij noemt) | Eerste contact apart gemeld; het script stopt als het pincet niet drukt |
+| 40 (beide kanten van een maat) | Overlap van de wanden op hun getekende plek, ook tussen de knopen |
+| 41 (model bewijst zichzelf niet) | Referentie met andere maascode en andere oplosser |
+| 45–47 IC (tekeningen) | Eén oppervlak voor paneel en tekening |
+| 45 OK, 50–54 (gaten en draad) | Niet van toepassing: gaten volgen in 10.3b |
+| 46, 47 OK (lagen, proefwaarde op de grens) | Vier weefsels; de grens staat los van de naaldschaling |
+| 48 (hoeken van het bereik) | Niet apart getoetst: beide registerbereiken alleen op hun grenzen van geldigheid |
+| 49 (meetproef) | Niet van toepassing |
+| 55, 57 (export) | Drukgrens en oploop staan in `setup.forceps`; prothese telt niet volgt uit het materiaal |
+| 58, 59, 60 (dienst) | Niet van toepassing: IC |
+| 61, 62, 63 (knippen, nulstand, snelle beelden) | Druk volgt de weg van het pincet, ook boven 120 beelden per seconde |

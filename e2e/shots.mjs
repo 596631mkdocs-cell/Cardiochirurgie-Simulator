@@ -108,6 +108,15 @@ const routes = [
   ['mdo', '#/mdo/M4', async (p) => { await p.waitForTimeout(400); }],
   ['ok-T1', '#/ok', async (p) => { await p.getByRole('radio', { name: /T1/ }).click(); await p.waitForTimeout(12000); }],
   // Round 7: one stitch under the loupe, needle dragged sideways in the tissue (load above the blanching threshold).
+  // Round 10.3a: the forceps pressing on the cut pad with a table, past the exit (closed) and close to the wound (open).
+  ...[['ok-r10-3-druk', [0, -1, 5], true], ['ok-r10-3-rand', [0, -1, 1.6], true], ['ok-r10-3-open', [0, -0.8, 3.5], false]].map(([name, q, dicht]) => [name, '#/ok', async (p) => {
+    await p.getByRole('radio', { name: /T1/ }).click();
+    await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 60000 });
+    await p.evaluate(() => window.dsimOk.pose([0, 14, -4], 200));
+    if (dicht) { await p.keyboard.press('c'); await p.waitForTimeout(900); }
+    await p.evaluate((x) => window.dsimOk.forcepsPose(x, 60, 60, 0), q);
+    await p.waitForTimeout(700);
+  }]),
   ['ok-r7-steek', '#/ok', async (p) => {
     await p.getByRole('radio', { name: /T1/ }).click();
     await p.getByText(/Ruisvloermeting/).waitFor({ state: 'detached', timeout: 40000 });

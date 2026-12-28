@@ -514,3 +514,8 @@ vastlegt. V97–V100 blijven staan; dit zijn de aangescherpte vragen. V101 (een 
 - **V340** (IC 15.2a, review R15.2a B2) De dienstdoende neemt op bij de verpleegkundige, hangt op voordat het gesprek klaar
   is en komt niet. Belt zij dan meteen de achterwacht, belt ze eerst de dienstdoende terug, of wacht ze nog even? Nu:
   op haar deadline (60 s na haar eerste telefoontje), of meteen als die al voorbij is (A531).
+- **V283** (OK 10.3, A356) Rust een wondrand in de operatie ergens op als je er met het pincet op drukt? Het model legt de losse rand
+  op een harde, vlakke tafel; een vrije vaatwand of boezemwand heeft die niet, en zakt dan verder en kantelt mee. Voor welk weefsel
+  klopt welke van de twee?
+- **V284** (OK 10.3, A358) Vanaf welke druk beschadigt een pincet een dunne boezemwand en een kwetsbare aorta, en waaraan zie je dat? Nu:
+  1,5 N voor allebei, zonder bron.

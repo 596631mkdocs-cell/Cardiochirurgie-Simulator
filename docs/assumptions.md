@@ -1467,3 +1467,23 @@ Alle waarden zijn placeholders van de meting in `scripts/dev/r11_kussen/`; er is
   grens nagekeken (structurele constante, geen klinische waarde). Gaten die binnen 0,01 mm handweg na elkaar scheuren,
   tellen als één scheur, zoals gaten in één stap (regel N13 van 11.1). Stuit de bek van de naaldvoerder, dan geldt nog de regel van
   10.0: de rest van de beweging vervalt, dus een grote en een kleine stap kunnen daar verschillen.
+- **A356** (OK 10.3, beslispunt 1, besluit van de gebruiker op 27 december 2026) Het pincet drukt op de snede van 11.2 met een
+  tafel onder de losse rand: een harde, vlakke ondergrond op de hoogte van de onderkant van het blok, waar de losse bodem
+  op rust en van los kan komen. De tafel geldt alleen voor drukken; een vastgehouden rand houdt de glipgrens van 11.2a. Placeholder:
+  of een wondrand in de operatie op iets rust, is een vraag voor de expert (V283).
+- **A357** (OK 10.3, beslispunt 2, besluit van de gebruiker op 27 december 2026) Het weefsel naast het drukkende pincet wordt voor
+  de naald niet stijver. Het gevolg: het optillen bij de uitsteek verandert nauwelijks door tegendruk. De app zegt dat het
+  niet is gemodelleerd.
+- **A358** (OK 10.3, besluit 19 en beslispunt 3, besluit van de gebruiker op 27 december 2026) Te hard drukken is meer dan 1,5 N
+  (`pincet.drukgrens_n`, bereik 0,5–3 N) in kussen, atrium en aorta. In de prothese telt het niet als fout: 1,5 N is daar 0,17 mm.
+  Een modelgrens zonder bron; melding, paneel en debrief zeggen dat.
+- **A359** (OK 10.3a) Een pincetpunt die over de wond steekt, raakt ook de andere rand. De onderkant van de punt loopt daarvoor op
+  van het midden naar de zijkant (`pincet.onderkant_oploop` 2, bereik 1,5–4): recht boven de wond gaan beide randen even diep, op een
+  kwart van de puntbreedte staat de andere rand op rusthoogte, en aan de zijkant raakt hij hem niet meer. Eigen modelkeuze, geen bron.
+- **A360** (OK 10.3a) Het oppervlak onder het drukkende pincet is lineair elastisch en quasi-statisch gerekend, zonder draaiing
+  van de cellen (anders dan de greep van 11.2a, die de vorm herbouwt). Het pincet duwt met het vlekje van 11.1, met de kracht die
+  het oppervlak recht onder de punt op de diepte van de punt brengt. De wanden schuiven zonder wrijving langs elkaar; elke knoop van
+  een wand wordt tegen het vlak gehouden waar hij nu tegenover ligt. Kruisen twee ribben elkaar, dan duwen die elkaar ook weg. Een knoop die minder dan 0,02 mm verschoof, houdt zijn tweeling.
+- **A361** (OK 10.3a) Zolang de naald de druk niet voelt (tot 10.3b) hebben naald en pincet elk hun eigen maas; het scherm telt ze op en
+  brengt om en om elk instrument op zijn plek. Binnen ongeveer 1 mm van elkaar lukt dat niet altijd: tilt de naald het weefsel van
+  onderen op met het pincet er 0,8 mm naast, dan steekt de punt 0,18 mm door het getekende weefsel. Krachten en score lezen dit beeld niet.
