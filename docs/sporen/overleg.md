@@ -4,7 +4,7 @@ De chat waarin de gebruiker de twee bouwsporen aanstuurt. Die chat bouwt geen mo
 begint hier: lees dit bestand, draai `pnpm stand` (skill `stand`) en ga verder. Werk dit bestand bij als er iets
 verandert aan wat op de gebruiker wacht, via een pull request met alleen docs.
 
-Bijgewerkt: 28 december 2026 (R10.2-herstel #131 en R18-herstel #132 in `main`, #132 nagespeeld door het overleg; U8a-speelmoment klaargezet); eerder 27 december (R15.2a-herstel #126 in `main` en nagespeeld; reviews R10.2 (#124) en R18 (#122) binnen; criteria 10.3 en U8 in `main`).
+Bijgewerkt: 28 december 2026, ronde 06:00 UTC (#134, OK 10.3a, open en in de wachtrij; #129 meldt bij GitHub een conflict met main); eerder 28 december (R10.2-herstel #131 en R18-herstel #132 in `main`, #132 nagespeeld door het overleg; U8a-speelmoment klaargezet); eerder 27 december (R15.2a-herstel #126 in `main` en nagespeeld; reviews R10.2 (#124) en R18 (#122) binnen; criteria 10.3 en U8 in `main`).
 
 ## Wat het overleg doet
 
@@ -83,6 +83,7 @@ nu aan de beurt is. Prioriteit: blokkerend, belangrijk, uitstelbaar.
 | – | R11.4 (andere weefsels, achteraf) | OK | #98; herstel #112, `main` `7746f3e` | R2 | afgehandeld | Astra 6.3 | High | – | – | 17 dec: issue #108, B1 blokkerend (een aortasteek hing van de beeldsnelheid af). De OK-chat verwerkte B1–B6 en B8 in #112; hercontrole door het overleg: de twee B1-tests rood op `main` zonder herstel (bij 120 Hz `[0, 1, 'lekt']` waar de andere snelheden `[1, 0, 'lekt']` geven), groen met herstel; akkoord geplaatst en samengevoegd. Geen R3-hercontrole. V279 (welke uitkomst fysisch juist is vlak onder de grens) blijft open. 10.2 kan bouwen |
 | 4 | R11.3 (gaten die lekken) | OK | #93, `ec85a48`; herstel #105 `262136b` | R2 | afgehandeld | Astra 6.3 | High | – | – | 16 dec: issue #104 (B1–B6, geen blokkerende; advies eerst herstellen). De OK-chat verwerkte alles in #105; hercontrole door het overleg: de herstelproeven falen op `main` zonder herstel (7 rood) en slagen erop; akkoord geplaatst en samengevoegd. V261 blijft een vraag voor de chirurg |
 | – | R18 (MDO-feedback, taalmodel-adapter), achteraf | IC | #102, in `main` als `caf3b78` | R2 | blokkerend | Astra 6.3 | Medium | – | 15.2b | 27 dec: issue #122, B1 en B2 blokkerend, B3–B6 belangrijk; IC-chat `/review-verwerken R18` |
+| 1 | R10.3a (pincet drukt op de snede, tafel, te hard is een fout) | OK | #134, `2a8b6f4` (basis `a3ca412`) | R2 | blokkerend | Astra | High | – | 10.3b | 28 dec: nieuwe contactoplosser en meerdere mechanismen (tafel, grens, rekentijd), dus High; de bouwer stelt R2 voor. Atrium met open pincet haalt de 4 ms niet (4,70 ms): bekend in de PR. Codex-prompt op de pagina Stand R2 |
 | – | R10.2 (naald opvangen en overgeven met het pincet), achteraf | OK | #116, in `main` als `5df9a04` | R2 | blokkerend | Astra 6.3 | High | – | bouwen van 10.3 | 27 dec: issue #124, B1 en B2 blokkerend, B3–B7 belangrijk, B8–B9 klein; OK-chat `/review-verwerken R10.2` |
 
 Waarom R11.2 R2 High en geen R3: een snede, een greep en de naald op de rand zijn nieuwe mechanismen in het bestaande
